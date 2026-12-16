@@ -1,0 +1,38 @@
+== Phase 1 Round 1 selftest ==
+2026-12-16T20:30:54Z
+wrote Phase 1 fixtures to ~/projects/fettle/tools/verify/fixtures/out/phase1
+wrote 17 hostile fixtures to ~/projects/fettle/tools/verify/hostile/fixtures (zip_bomb=102671 bytes, zip_bomb_extra=103241 bytes)
+PASS check_3mf strict-opc accepts valid cube10.3mf
+PASS cube10 3mf counts: 1 object, 12 tris, 12 instanced
+PASS cube10 3mf unit millimeter
+PASS check_3mf strict-opc accepts colours+multi-build 3MF
+PASS multi-build 3MF: 2 build items, 24 instanced triangles
+PASS multi-build 3MF: basematerials and colorgroup parsed
+PASS multi-build 3MF: pid usage recorded
+PASS multi-build 3MF: build item transform + resolved triangles
+PASS check_3mf accepts foreign namespace prefix (strict-opc)
+PASS check_3mf accepts declared extra part
+PASS check_3mf lists ignored Metadata part
+PASS check_3mf missing file exit 2
+PASS 3MF geometry loader applies transform: 24 tris, volume 2000, watertight
+PASS 3MF geometry loader bbox spans 0..30 (translated second item)
+PASS hostile 3MF validator foreign_prefix: expected valid=True got=True exit=0 errs=[]
+PASS hostile 3MF validator empty_zip: expected valid=False got=False exit=1 errs=['empty zip package']
+PASS hostile 3MF validator missing_content_types: expected valid=False got=False exit=1 errs=['missing [Content_Types].xml']
+PASS hostile 3MF validator missing_rels: expected valid=False got=False exit=1 errs=['missing _rels/.rels']
+PASS hostile 3MF validator malformed_xml: expected valid=False got=False exit=1 errs=['malformed XML in 3D/3dmodel.model: no element found: line 1, column 49']
+PASS hostile 3MF validator path_traversal: expected valid=False got=False exit=1 errs=["unsafe zip entry '../../evil_p1_hostile.txt': path traversal ('..') entry"]
+PASS hostile 3MF validator truncated_zip: expected valid=False got=False exit=1 errs=['not a valid zip/OPC package: File is not a zip file']
+PASS hostile 3MF validator absurd_counts: expected valid=False got=False exit=1 errs=['object 3D/3dmodel.model#1: invalid triangle index (4294967295,1,2) with 3 vertices']
+PASS hostile 3MF validator zip_bomb: expected valid=False got=False exit=1 errs=["zip bomb guard: entry '3D/3dmodel.model' expands 104.9 MB at ratio 1029x"]
+PASS hostile 3MF validator zip_bomb_extra: expected valid=False got=False exit=1 errs=["zip bomb guard: entry 'Metadata/padding.bin' expands 104.9 MB at ratio 1029x"]
+PASS roundtrip_p1 valid pairs 6/6 (exit=0, got 6)
+PASS roundtrip_p1 catches cube20 vs cube10 mismatch (exit 1)
+PASS roundtrip_p1 degrades gracefully with no engineer manifest
+PASS hostile_p1 validator-only run passes (CLI absent degrades gracefully)
+PASS hostile_p1 CLI sandbox path passes with fake clean CLI
+PASS hostile_p1 detects path-traversal escape by hostile CLI (expected failure)
+PASS phase1_gate_runner plan emits anchor solid definition
+PASS phase1_gate_runner e2e degrades gracefully without CLI
+PASS phase1_gate_runner perf2m degrades gracefully without CLI
+PHASE1 SELFTEST OK: 33 checks passed

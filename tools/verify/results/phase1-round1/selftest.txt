@@ -1,5 +1,5 @@
 == Phase 1 Round 1 selftest ==
-2026-12-16T19:52:37Z
+2026-12-16T20:30:54Z
 wrote Phase 1 fixtures to ~/projects/fettle/tools/verify/fixtures/out/phase1
 wrote 17 hostile fixtures to ~/projects/fettle/tools/verify/hostile/fixtures (zip_bomb=102671 bytes, zip_bomb_extra=103241 bytes)
 PASS check_3mf strict-opc accepts valid cube10.3mf
@@ -23,7 +23,7 @@ PASS hostile 3MF validator missing_rels: expected valid=False got=False exit=1 e
 PASS hostile 3MF validator malformed_xml: expected valid=False got=False exit=1 errs=['malformed XML in 3D/3dmodel.model: no element found: line 1, column 49']
 PASS hostile 3MF validator path_traversal: expected valid=False got=False exit=1 errs=["unsafe zip entry '../../evil_p1_hostile.txt': path traversal ('..') entry"]
 PASS hostile 3MF validator truncated_zip: expected valid=False got=False exit=1 errs=['not a valid zip/OPC package: File is not a zip file']
-PASS hostile 3MF validator absurd_counts: expected valid=False got=False exit=1 errs=['object 1: invalid triangle index (4294967295,1,2) with 3 vertices']
+PASS hostile 3MF validator absurd_counts: expected valid=False got=False exit=1 errs=['object 3D/3dmodel.model#1: invalid triangle index (4294967295,1,2) with 3 vertices']
 PASS hostile 3MF validator zip_bomb: expected valid=False got=False exit=1 errs=["zip bomb guard: entry '3D/3dmodel.model' expands 104.9 MB at ratio 1029x"]
 PASS hostile 3MF validator zip_bomb_extra: expected valid=False got=False exit=1 errs=["zip bomb guard: entry 'Metadata/padding.bin' expands 104.9 MB at ratio 1029x"]
 PASS roundtrip_p1 valid pairs 6/6 (exit=0, got 6)

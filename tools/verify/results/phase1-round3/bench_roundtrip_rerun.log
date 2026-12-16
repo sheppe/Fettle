@@ -1,0 +1,13 @@
+fettle-bench roundtrip — corpus — 600 files written/re-read in their own format
+  P1-A corpus round-trip    PASS  600/600 (100.0%)  triangle-equal 600/600  volume<=1e-4 600/600  max rel delta 5.40e-7
+  3MF samples (corpus/3mf-samples): 10/10 pass (triangles equal, volume<=1e-4, colours preserved)
+    bambu-flowrate-pass1.3mf: tris 6920, vol delta 0.00e0, colours 1->1, PASS
+    bambu-flowrate-pass2.3mf: tris 5596, vol delta 0.00e0, colours 1->1, PASS
+    bambu-pa-line-dual.3mf: tris 192, vol delta 8.50e-12, colours 0->0, PASS
+    bambu-pa-line-single-all.3mf: tris 816, vol delta 1.23e-11, colours 0->0, PASS
+    orca-badge.3mf: tris 72586, vol delta 9.80e-15, colours 0->0, PASS
+    orca-linearflow-fine.3mf: tris 27976, vol delta 5.36e-16, colours 1->1, PASS
+    orca-sliced.3mf: tris 256568, vol delta 5.70e-14, colours 0->0, PASS
+    prusa-fdm-roundtrip1.3mf: tris 72, vol delta 0.00e0, colours 0->0, PASS
+    prusa-production-ext.3mf: tris 12, vol delta 0.00e0, colours 0->0, PASS
+    prusa-seam-test-object.3mf: tris 225154, vol delta 7.11e-14, colours 0->0, PASS

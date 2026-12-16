@@ -1,0 +1,52 @@
+=== fuzz_stl: runs=20000 max_time=60s ===
+"\001\011" # Uses: 26
+"_\002\000\000\000\000\000\000" # Uses: 14
+"lid\017\017" # Uses: 9
+"\377\377\377\377\377\377\377\000" # Uses: 4
+"7\000\000\000\000" # Uses: 0
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          188
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              116
+=== fuzz_obj: runs=20000 max_time=60s ===
+"\030\000\000\000\000\000\000\000" # Uses: 20
+"\000\000\000\314" # Uses: 22
+"\001\000\000\000\000\000\000\000" # Uses: 19
+".-F" # Uses: 8
+"\001\000\000\000\000\000\000\201" # Uses: 2
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          303
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              100
+=== fuzz_ply: runs=20000 max_time=60s ===
+"foscii" # Uses: 10
+"\001\000\000\000\000\000\000\000" # Uses: 24
+"/roperty" # Uses: 12
+"/\000\000\000" # Uses: 15
+"uint" # Uses: 4
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          306
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              168
+=== fuzz_3mf: runs=20000 max_time=60s ===
+"\026\000\213\002" # Uses: 9
+"\377\377\377\377" # Uses: 7
+"\000\000\000\270" # Uses: 8
+"metadata" # Uses: 7
+"\000\000\000\000" # Uses: 0
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          214
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              403

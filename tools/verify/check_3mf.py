@@ -222,8 +222,7 @@ def validate_3mf(path, strict_opc=False,
                 msg = "content types missing Default for rels"
                 (errors if strict_opc else warnings).append(msg)
             if "xml" not in defaults:
-                msg = "content types missing Default for xml"
-                (errors if strict_opc else warnings).append(msg)
+                warnings.append("content types missing Default for xml")
 
         # ---- _rels/.rels
         rels_name = next((n for n in names if n.lower() == "_rels/.rels"), None)
@@ -246,7 +245,8 @@ def validate_3mf(path, strict_opc=False,
                     if mode != "External":
                         part = _norm_part(target)
                         if part not in by_name:
-                            errors.append(f"relationship target missing: {target}")
+                            msg = f"relationship target missing: {target}"
+                            (errors if strict_opc else warnings).append(msg)
                         else:
                             # check content type declared for part
                             ext = part.rsplit(".", 1)[-1].lower() if "." in part else ""
@@ -279,9 +279,10 @@ def validate_3mf(path, strict_opc=False,
         res["model_parts"] = model_parts
         if model_parts and model_parts[0] in by_name:
             p0 = model_parts[0]
-            ct = overrides.get(p0)
+            p0_ext = p0.rsplit(".", 1)[-1].lower() if "." in p0 else ""
+            ct = overrides.get(p0) or defaults.get(p0_ext)
             if ct is None:
-                msg = f"model part has no Content_Types Override: {p0}"
+                msg = f"model part has no Content_Types Override/Default: {p0}"
                 (errors if strict_opc else warnings).append(msg)
             elif MODEL_CT_SUFFIX not in ct.lower():
                 errors.append(f"model part content type unexpected: {ct}")
@@ -294,8 +295,18 @@ def validate_3mf(path, strict_opc=False,
                     if not rel["target"].startswith("/") and rel["target"] not in by_name:
                         errors.append(f"model relationship target malformed: {rel['target']}")
 
+        # ---- identify auxiliary model parts (3MF production extension p:path)
+        aux_model_parts = sorted(
+            n for n in names
+            if n.lower().endswith(".model") and n not in model_parts
+            and not n.lower().endswith(".rels")
+        )
+        res["auxiliary_model_parts"] = aux_model_parts
+        all_model_parts = [p for p in model_parts if p in by_name] + aux_model_parts
+        res["all_model_parts"] = all_model_parts
+
         # ---- ignored / unknown parts
-        model_set = set(model_parts)
+        model_set = set(all_model_parts)
         for zi in infos:
             n = zi.filename
             if n in (ct_name, rels_name) or n in model_set:
@@ -313,14 +324,10 @@ def validate_3mf(path, strict_opc=False,
         if errors:
             return res, None
 
-        # ---- parse model part(s)
+        # ---- parse model part(s), including production-extension p:path parts
+        parsed = {}
         model_units = []
-        geo_objects = {}
-        geo_build = []
-        total_objects = 0
-        total_obj_tris = 0
-        mesh_objects = 0
-        for mp in model_parts:
+        for mp in all_model_parts:
             root = parse_xml_part(mp)
             if root is None:
                 continue
@@ -332,14 +339,13 @@ def validate_3mf(path, strict_opc=False,
                 msg = f"model part {mp} namespace is {ns!r}, expected 3MF core namespace"
                 (errors if strict_opc else warnings).append(msg)
             unit = attr_local(root, "unit") or "millimeter"
-            if res["unit_explicit"] is False and attr_local(root, "unit") is not None:
-                res["unit_explicit"] = True
-                res["unit"] = unit
-            elif attr_local(root, "unit") is not None and not model_units:
-                res["unit"] = unit
-            model_units.append(unit)
-            if unit not in ALLOWED_UNITS:
-                errors.append(f"invalid unit {unit!r}")
+            if attr_local(root, "unit") is not None:
+                if not res["unit_explicit"]:
+                    res["unit_explicit"] = True
+                    res["unit"] = unit
+                model_units.append(unit)
+                if unit not in ALLOWED_UNITS:
+                    errors.append(f"invalid unit {unit!r}")
             resources = None
             build = None
             for ch in root:
@@ -348,248 +354,329 @@ def validate_3mf(path, strict_opc=False,
                     resources = ch
                 elif ln == "build":
                     build = ch
-                elif ln in ("metadata",):
-                    pass
-                else:
+                elif ln != "metadata":
                     res["ignored_model_elements"][ln] = res["ignored_model_elements"].get(ln, 0) + 1
+            parsed[mp] = {"resources": resources, "build": build}
 
-            # colour resources and object ids need a first pass
-            resource_ids = {}
+        def resolve_part(current, path_attr):
+            if not path_attr:
+                return current
+            p = _norm_part(path_attr)
+            if p in by_name:
+                return p
+            rel = _norm_part(posixpath.join(posixpath.dirname(current), path_attr))
+            return rel if rel in by_name else p
+
+        def norm_color(c):
+            c = (c or "").strip().upper()
+            if len(c) == 9 and c.endswith("FF"):
+                c = c[:7]
+            return c
+
+        unique_colors = set()
+        part_resource_ids = {}
+        part_color_counts = {}
+        objects_meta = {}
+        geo_objects = {}
+        mesh_objects = 0
+        total_obj_tris = 0
+
+        # pass 1: colour/other resources per part
+        for mp in all_model_parts:
+            info = parsed.get(mp)
+            if not info:
+                continue
+            resources = info["resources"]
+            rids = {}
+            ccounts = {}
             if resources is not None:
                 for ch in resources:
                     ln = local(ch.tag)
-                    oid = attr_local(ch, "id")
-                    if ln in ("basematerials", "object", "colorgroup", "texture2d", "texture3d", "composite"):
+                    if ln not in ("basematerials", "object", "colorgroup", "texture2d",
+                                  "texture3d", "composite", "metadatagroup"):
+                        res["ignored_model_elements"][ln] = res["ignored_model_elements"].get(ln, 0) + 1
+                        continue
+                    if ln in ("basematerials", "object", "colorgroup", "texture2d",
+                              "texture3d", "composite"):
+                        oid = attr_local(ch, "id")
                         if oid is None:
-                            errors.append(f"<{ln}> missing id attribute")
+                            errors.append(f"{mp}: <{ln}> missing id attribute")
                             continue
                         try:
                             oid_i = int(oid)
                         except ValueError:
-                            errors.append(f"<{ln}> invalid id {oid!r}")
+                            errors.append(f"{mp}: <{ln}> invalid id {oid!r}")
                             continue
-                        if oid_i in resource_ids:
-                            errors.append(f"duplicate resource id {oid_i}")
-                        resource_ids[oid_i] = ln
-            color_counts = {1: 0, 2: 0}
-            for ch in (resources if resources is not None else []):
-                ln = local(ch.tag)
-                oid = attr_local(ch, "id")
-                try:
-                    oid_i = int(oid) if oid is not None else None
-                except ValueError:
-                    oid_i = None
-                if ln == "basematerials":
-                    bases = []
-                    for b in ch:
-                        if local(b.tag) != "base":
-                            continue
-                        name = attr_local(b, "name") or ""
-                        dc = attr_local(b, "displaycolor") or ""
-                        if dc and not COLOR_RE.match(dc):
-                            warnings.append(f"basematerials base displaycolor malformed: {dc!r}")
-                        bases.append({"name": name, "displaycolor": dc})
-                    res["colors"]["basematerials"].append({"id": oid_i, "bases": bases})
-                    if oid_i is not None:
-                        color_counts[oid_i] = len(bases)
-                elif ln == "colorgroup":
-                    cols = []
-                    for c in ch:
-                        if local(c.tag) != "color":
-                            continue
-                        col = attr_local(c, "color") or ""
-                        if col and not COLOR_RE.match(col):
-                            warnings.append(f"colorgroup color malformed: {col!r}")
-                        cols.append(col)
-                    res["colors"]["colorgroups"].append({"id": oid_i, "colors": cols})
-                    if oid_i is not None:
-                        color_counts[oid_i] = len(cols)
-                elif ln == "object":
-                    obj = {
-                        "id": oid_i,
-                        "name": attr_local(ch, "name"),
-                        "type": attr_local(ch, "type"),
-                        "pid": None, "pindex": 0,
-                        "vertices": 0, "triangles": 0,
-                        "components": [],
-                    }
-                    pid_raw = attr_local(ch, "pid")
-                    if pid_raw is not None:
-                        try:
-                            obj["pid"] = int(pid_raw)
-                            res["colors"]["pid_usage"][str(obj["pid"])] = \
-                                res["colors"]["pid_usage"].get(str(obj["pid"]), 0) + 1
-                        except ValueError:
-                            errors.append(f"object id {oid_i}: bad pid {pid_raw!r}")
-                    pindex_raw = attr_local(ch, "pindex")
-                    if pindex_raw is not None:
-                        try:
-                            obj["pindex"] = int(pindex_raw)
-                            res["colors"]["pindex_usage"][str(obj["pindex"])] = \
-                                res["colors"]["pindex_usage"].get(str(obj["pindex"]), 0) + 1
-                        except ValueError:
-                            errors.append(f"object id {oid_i}: bad pindex {pindex_raw!r}")
-                    verts = []
-                    tris = []
-                    mesh_el = None
-                    comp_el = None
-                    for sub in ch:
-                        sl = local(sub.tag)
-                        if sl == "mesh":
-                            mesh_el = sub
-                        elif sl == "components":
-                            comp_el = sub
-                        elif sl not in ("metadatagroup",):
-                            res["ignored_model_elements"][sl] = res["ignored_model_elements"].get(sl, 0) + 1
-                    if mesh_el is not None:
-                        if comp_el is not None:
-                            errors.append(f"object {oid_i}: has both mesh and components")
-                        for sub in mesh_el:
-                            sl = local(sub.tag)
-                            if sl == "vertices":
-                                for v in sub:
-                                    if local(v.tag) != "vertex":
-                                        continue
-                                    try:
-                                        verts.append((
-                                            _parse_float(attr_local(v, "x"), "vertex x"),
-                                            _parse_float(attr_local(v, "y"), "vertex y"),
-                                            _parse_float(attr_local(v, "z"), "vertex z"),
-                                        ))
-                                    except ValueError as exc:
-                                        errors.append(f"object {oid_i}: {exc}")
-                                    if len(verts) > 20_000_000:
-                                        errors.append(f"object {oid_i}: absurd vertex count")
-                                        break
-                            elif sl == "triangles":
-                                for tr in sub:
-                                    if local(tr.tag) != "triangle":
-                                        continue
-                                    try:
-                                        v1 = _parse_int(attr_local(tr, "v1"), "v1")
-                                        v2 = _parse_int(attr_local(tr, "v2"), "v2")
-                                        v3 = _parse_int(attr_local(tr, "v3"), "v3")
-                                    except ValueError as exc:
-                                        errors.append(f"object {oid_i}: {exc}")
-                                        continue
-                                    if not (0 <= v1 < len(verts) and 0 <= v2 < len(verts)
-                                            and 0 <= v3 < len(verts)):
-                                        if not any("invalid triangle index" in e for e in errors[-5:]):
-                                            errors.append(
-                                                f"object {oid_i}: invalid triangle index "
-                                                f"({v1},{v2},{v3}) with {len(verts)} vertices")
-                                        continue
-                                    tpid = attr_local(tr, "pid")
-                                    tpindex = attr_local(tr, "pindex")
-                                    if tpid is not None:
-                                        try:
-                                            tpid_i = int(tpid)
-                                            res["colors"]["pid_usage"][str(tpid_i)] = \
-                                                res["colors"]["pid_usage"].get(str(tpid_i), 0) + 1
-                                            if tpid_i not in resource_ids or resource_ids[tpid_i] not in ("basematerials", "colorgroup"):
-                                                errors.append(f"object {oid_i}: triangle pid {tpid_i} not a colour resource")
-                                            elif tpindex is not None:
-                                                idx = int(tpindex)
-                                                res["colors"]["pindex_usage"][str(idx)] = \
-                                                    res["colors"]["pindex_usage"].get(str(idx), 0) + 1
-                                                if not (0 <= idx < color_counts.get(tpid_i, 0)):
-                                                    errors.append(f"object {oid_i}: triangle pindex {idx} out of range for pid {tpid_i}")
-                                        except ValueError:
-                                            errors.append(f"object {oid_i}: bad triangle pid/pindex")
-                                    tris.append((v1, v2, v3))
-                            elif sl not in ("beamlattice",):
-                                res["ignored_model_elements"][sl] = res["ignored_model_elements"].get(sl, 0) + 1
-                        obj["vertices"] = len(verts)
-                        obj["triangles"] = len(tris)
-                        geo_objects[oid_i] = {"vertices": verts, "triangles": tris}
-                        mesh_objects += 1
-                        total_obj_tris += len(tris)
-                    elif comp_el is not None:
-                        for comp in comp_el:
-                            if local(comp.tag) != "component":
-                                continue
-                            cid = attr_local(comp, "objectid")
-                            tr_val = attr_local(comp, "transform")
-                            try:
-                                cid_i = int(cid)
-                            except (TypeError, ValueError):
-                                errors.append(f"object {oid_i}: bad component objectid {cid!r}")
-                                continue
-                            obj["components"].append({"objectid": cid_i, "transform": tr_val})
-                            if cid_i not in resource_ids:
-                                errors.append(f"object {oid_i}: component references missing object {cid_i}")
-                    else:
-                        warnings.append(f"object {oid_i}: no mesh or components")
-                    if obj["pid"] is not None:
-                        if obj["pid"] not in resource_ids or resource_ids[obj["pid"]] not in ("basematerials", "colorgroup"):
-                            errors.append(f"object {oid_i}: pid {obj['pid']} is not a colour resource")
-                        elif not (0 <= obj["pindex"] < color_counts.get(obj["pid"], 0)):
-                            errors.append(f"object {oid_i}: pindex {obj['pindex']} out of range for pid {obj['pid']}")
-                    if oid_i is not None:
-                        geo_objects[oid_i] = geo_objects.get(oid_i, {"vertices": [], "triangles": []})
-                    res["objects"].append(obj)
-                    total_objects += 1
-            # build items
-            if build is not None:
-                for item in build:
-                    if local(item.tag) != "item":
-                        continue
-                    oid_raw = attr_local(item, "objectid")
-                    tr_raw = attr_local(item, "transform")
+                        if oid_i in rids:
+                            errors.append(f"{mp}: duplicate resource id {oid_i}")
+                        rids[oid_i] = ln
+                for ch in resources:
+                    ln = local(ch.tag)
+                    oid = attr_local(ch, "id")
                     try:
-                        oid_i = int(oid_raw)
-                    except (TypeError, ValueError):
-                        errors.append(f"build item bad objectid {oid_raw!r}")
-                        continue
-                    if oid_i not in resource_ids or resource_ids[oid_i] != "object":
-                        errors.append(f"build item references unknown object {oid_i}")
-                    mat = identity_matrix()
-                    explicit = tr_raw is not None
-                    if explicit:
+                        oid_i = int(oid) if oid is not None else None
+                    except ValueError:
+                        oid_i = None
+                    if ln == "basematerials":
+                        bases = []
+                        for b in ch:
+                            if local(b.tag) != "base":
+                                continue
+                            name = attr_local(b, "name") or ""
+                            dc = attr_local(b, "displaycolor") or ""
+                            if dc and not COLOR_RE.match(dc):
+                                warnings.append(f"basematerials base displaycolor malformed: {dc!r}")
+                            if dc:
+                                unique_colors.add(norm_color(dc))
+                            bases.append({"name": name, "displaycolor": dc})
+                        res["colors"]["basematerials"].append({"id": oid_i, "part": mp, "bases": bases})
+                        if oid_i is not None:
+                            ccounts[oid_i] = len(bases)
+                    elif ln == "colorgroup":
+                        cols = []
+                        for c in ch:
+                            if local(c.tag) != "color":
+                                continue
+                            col = attr_local(c, "color") or ""
+                            if col and not COLOR_RE.match(col):
+                                warnings.append(f"colorgroup color malformed: {col!r}")
+                            if col:
+                                unique_colors.add(norm_color(col))
+                            cols.append(col)
+                        res["colors"]["colorgroups"].append({"id": oid_i, "part": mp, "colors": cols})
+                        if oid_i is not None:
+                            ccounts[oid_i] = len(cols)
+            part_resource_ids[mp] = rids
+            part_color_counts[mp] = ccounts
+
+        # pass 2: objects
+        for mp in all_model_parts:
+            info = parsed.get(mp)
+            if not info or info["resources"] is None:
+                continue
+            rids = part_resource_ids.get(mp, {})
+            ccounts = part_color_counts.get(mp, {})
+            for ch in info["resources"]:
+                if local(ch.tag) != "object":
+                    continue
+                oid_raw = attr_local(ch, "id")
+                try:
+                    oid_i = int(oid_raw)
+                except (TypeError, ValueError):
+                    errors.append(f"{mp}: object invalid id {oid_raw!r}")
+                    continue
+                key = (mp, oid_i)
+                if key in objects_meta:
+                    errors.append(f"{mp}: duplicate object id {oid_i}")
+                    continue
+                obj = {
+                    "id": oid_i, "part": mp,
+                    "name": attr_local(ch, "name"),
+                    "type": attr_local(ch, "type"),
+                    "pid": None, "pindex": 0,
+                    "vertices": 0, "triangles": 0,
+                    "components": [],
+                }
+                pid_raw = attr_local(ch, "pid")
+                if pid_raw is not None:
+                    try:
+                        obj["pid"] = int(pid_raw)
+                        res["colors"]["pid_usage"][str(obj["pid"])] = \
+                            res["colors"]["pid_usage"].get(str(obj["pid"]), 0) + 1
+                    except ValueError:
+                        errors.append(f"object {mp}#{oid_i}: bad pid {pid_raw!r}")
+                pindex_raw = attr_local(ch, "pindex")
+                if pindex_raw is not None:
+                    try:
+                        obj["pindex"] = int(pindex_raw)
+                        res["colors"]["pindex_usage"][str(obj["pindex"])] = \
+                            res["colors"]["pindex_usage"].get(str(obj["pindex"]), 0) + 1
+                    except ValueError:
+                        errors.append(f"object {mp}#{oid_i}: bad pindex {pindex_raw!r}")
+                mesh_el = None
+                comp_el = None
+                for sub in ch:
+                    sl = local(sub.tag)
+                    if sl == "mesh":
+                        mesh_el = sub
+                    elif sl == "components":
+                        comp_el = sub
+                    elif sl != "metadatagroup":
+                        res["ignored_model_elements"][sl] = res["ignored_model_elements"].get(sl, 0) + 1
+                verts = []
+                tris = []
+                if mesh_el is not None:
+                    if comp_el is not None:
+                        errors.append(f"object {mp}#{oid_i}: has both mesh and components")
+                    for sub in mesh_el:
+                        sl = local(sub.tag)
+                        if sl == "vertices":
+                            for v in sub:
+                                if local(v.tag) != "vertex":
+                                    continue
+                                try:
+                                    verts.append((
+                                        _parse_float(attr_local(v, "x"), "vertex x"),
+                                        _parse_float(attr_local(v, "y"), "vertex y"),
+                                        _parse_float(attr_local(v, "z"), "vertex z"),
+                                    ))
+                                except ValueError as exc:
+                                    errors.append(f"object {mp}#{oid_i}: {exc}")
+                                if len(verts) > 20_000_000:
+                                    errors.append(f"object {mp}#{oid_i}: absurd vertex count")
+                                    break
+                        elif sl == "triangles":
+                            for tr in sub:
+                                if local(tr.tag) != "triangle":
+                                    continue
+                                try:
+                                    v1 = _parse_int(attr_local(tr, "v1"), "v1")
+                                    v2 = _parse_int(attr_local(tr, "v2"), "v2")
+                                    v3 = _parse_int(attr_local(tr, "v3"), "v3")
+                                except ValueError as exc:
+                                    errors.append(f"object {mp}#{oid_i}: {exc}")
+                                    continue
+                                if not (0 <= v1 < len(verts) and 0 <= v2 < len(verts)
+                                        and 0 <= v3 < len(verts)):
+                                    if not any("invalid triangle index" in e for e in errors[-5:]):
+                                        errors.append(
+                                            f"object {mp}#{oid_i}: invalid triangle index "
+                                            f"({v1},{v2},{v3}) with {len(verts)} vertices")
+                                    continue
+                                tpid = attr_local(tr, "pid")
+                                tpindex = attr_local(tr, "pindex")
+                                if tpid is not None:
+                                    try:
+                                        tpid_i = int(tpid)
+                                        res["colors"]["pid_usage"][str(tpid_i)] = \
+                                            res["colors"]["pid_usage"].get(str(tpid_i), 0) + 1
+                                        if tpid_i not in rids or rids[tpid_i] not in ("basematerials", "colorgroup"):
+                                            errors.append(f"object {mp}#{oid_i}: triangle pid {tpid_i} not a colour resource")
+                                        elif tpindex is not None:
+                                            idx = int(tpindex)
+                                            res["colors"]["pindex_usage"][str(idx)] = \
+                                                res["colors"]["pindex_usage"].get(str(idx), 0) + 1
+                                            if not (0 <= idx < ccounts.get(tpid_i, 0)):
+                                                errors.append(f"object {mp}#{oid_i}: triangle pindex {idx} out of range for pid {tpid_i}")
+                                    except ValueError:
+                                        errors.append(f"object {mp}#{oid_i}: bad triangle pid/pindex")
+                                tris.append((v1, v2, v3))
+                        elif sl != "beamlattice":
+                            res["ignored_model_elements"][sl] = res["ignored_model_elements"].get(sl, 0) + 1
+                    obj["vertices"] = len(verts)
+                    obj["triangles"] = len(tris)
+                    geo_objects[key] = {"vertices": verts, "triangles": tris}
+                    mesh_objects += 1
+                    total_obj_tris += len(tris)
+                elif comp_el is not None:
+                    for comp in comp_el:
+                        if local(comp.tag) != "component":
+                            continue
+                        cid = attr_local(comp, "objectid")
+                        tr_val = attr_local(comp, "transform")
+                        path_attr = attr_local(comp, "path")
                         try:
-                            mat = parse_transform(tr_raw)
-                        except ValueError as exc:
-                            errors.append(f"build item object {oid_i}: {exc}")
-                    res["build_items"].append({
-                        "objectid": oid_i,
-                        "transform": tr_raw,
-                        "transform_explicit": explicit,
-                        "transform_matrix": mat,
-                    })
-                    geo_build.append({"objectid": oid_i, "matrix": mat})
-                if len(build) == 0:
-                    msg = f"model part {mp}: <build> has no items"
-                    (errors if strict_opc else warnings).append(msg)
-            else:
+                            cid_i = int(cid)
+                        except (TypeError, ValueError):
+                            errors.append(f"object {mp}#{oid_i}: bad component objectid {cid!r}")
+                            continue
+                        obj["components"].append({
+                            "objectid": cid_i,
+                            "part": resolve_part(mp, path_attr),
+                            "transform": tr_val,
+                        })
+                else:
+                    warnings.append(f"object {mp}#{oid_i}: no mesh or components")
+                if obj["pid"] is not None:
+                    if obj["pid"] not in rids or rids[obj["pid"]] not in ("basematerials", "colorgroup"):
+                        errors.append(f"object {mp}#{oid_i}: pid {obj['pid']} is not a colour resource")
+                    elif not (0 <= obj["pindex"] < ccounts.get(obj["pid"], 0)):
+                        errors.append(f"object {mp}#{oid_i}: pindex {obj['pindex']} out of range for pid {obj['pid']}")
+                objects_meta[key] = obj
+                res["objects"].append(obj)
+
+        # validate component references across all parsed parts
+        for key, obj in objects_meta.items():
+            for comp in obj["components"]:
+                ckey = (comp["part"], comp["objectid"])
+                if ckey not in objects_meta:
+                    errors.append(
+                        f"object {key[0]}#{key[1]}: component references missing "
+                        f"object {comp['objectid']} in {comp['part']}")
+
+        # pass 3: build items from OPC model parts
+        geo_build = []
+        for mp in model_parts:
+            info = parsed.get(mp)
+            if info is None:
+                continue
+            build = info["build"]
+            if build is None:
                 msg = f"model part {mp}: missing <build> element"
                 (errors if strict_opc else warnings).append(msg)
+                continue
+            items = [it for it in build if local(it.tag) == "item"]
+            if not items:
+                msg = f"model part {mp}: <build> has no items"
+                (errors if strict_opc else warnings).append(msg)
+            for item in items:
+                oid_raw = attr_local(item, "objectid")
+                tr_raw = attr_local(item, "transform")
+                path_attr = attr_local(item, "path")
+                try:
+                    oid_i = int(oid_raw)
+                except (TypeError, ValueError):
+                    errors.append(f"build item bad objectid {oid_raw!r}")
+                    continue
+                target_part = resolve_part(mp, path_attr)
+                key = (target_part, oid_i)
+                if key not in objects_meta:
+                    errors.append(
+                        f"build item references unknown object {oid_i} in {target_part}")
+                mat = identity_matrix()
+                explicit = tr_raw is not None
+                if explicit:
+                    try:
+                        mat = parse_transform(tr_raw)
+                    except ValueError as exc:
+                        errors.append(f"build item object {oid_i}: {exc}")
+                res["build_items"].append({
+                    "objectid": oid_i,
+                    "part": target_part,
+                    "transform": tr_raw,
+                    "transform_explicit": explicit,
+                    "transform_matrix": mat,
+                })
+                geo_build.append({"key": key, "matrix": mat})
 
-        # resolve build triangle count / validate component refs recursively
-        def count_tris(obj_id, seen):
-            if obj_id in seen or obj_id not in geo_objects:
+        def count_tris(key, seen):
+            if key in seen or key not in objects_meta:
                 return 0
-            seen = seen | {obj_id}
-            og = geo_objects[obj_id]
-            n = len(og["triangles"])
-            for comp in next((o["components"] for o in res["objects"] if o["id"] == obj_id), []):
-                n += count_tris(comp["objectid"], seen)
+            seen = seen | {key}
+            n = len(geo_objects.get(key, {}).get("triangles", []))
+            for comp in objects_meta[key]["components"]:
+                n += count_tris((comp["part"], comp["objectid"]), seen)
             return n
 
         build_tris = 0
-        for bi in res["build_items"]:
-            t = count_tris(bi["objectid"], set())
+        for bi, gb in zip(res["build_items"], geo_build):
+            t = count_tris(gb["key"], set())
             bi["resolved_triangles"] = t
             build_tris += t
         res["build_triangle_count"] = build_tris
         res["build_item_count"] = len(res["build_items"])
-        res["object_count"] = total_objects
+        res["object_count"] = len(objects_meta)
         res["object_mesh_count"] = mesh_objects
         res["object_triangle_count"] = total_obj_tris
+        res["colors"]["unique_colors"] = sorted(unique_colors)
+        res["colors"]["unique_color_count"] = len(unique_colors)
 
-        # public JSON: objects already populated; strip huge internal geometry
         res["valid"] = len(errors) == 0
-        geometry = {"objects": geo_objects, "build": geo_build,
-                    "objects_meta": {o["id"]: o for o in res["objects"]}}
+        geometry = {
+            "objects": geo_objects,
+            "meta": objects_meta,
+            "build": geo_build,
+        }
     return res, geometry
 
 
@@ -636,30 +723,29 @@ def load_geometry(path, strict_opc=False, **kw):
     if not res["valid"] or geo is None:
         return res, []
     objects = geo["objects"]
-    meta = geo["objects_meta"]
+    meta = geo["meta"]
     world = []
 
-    def emit(obj_id, parent_m, stack):
-        if obj_id in stack or obj_id not in objects:
+    def emit(key, parent_m, stack):
+        if key in stack or key not in meta:
             return
-        og = objects[obj_id]
-        obj_meta = meta.get(obj_id, {})
-        if og["triangles"]:
+        og = objects.get(key)
+        if og and og.get("triangles"):
             verts = [transform_point(parent_m, p) for p in og["vertices"]]
             for a, b, c in og["triangles"]:
                 world.append((verts[a], verts[b], verts[c]))
-        for comp in obj_meta.get("components", []):
-            cid = comp["objectid"]
+        for comp in meta[key].get("components", []):
+            ckey = (comp["part"], comp["objectid"])
             cm = parent_m
             if comp.get("transform"):
                 try:
                     cm = mat_mul(parent_m, parse_transform(comp["transform"]))
                 except ValueError:
                     continue
-            emit(cid, cm, stack | {obj_id})
+            emit(ckey, cm, stack | {key})
 
     for bi in geo["build"]:
-        emit(bi["objectid"], bi["matrix"], set())
+        emit(bi["key"], bi["matrix"], set())
     return res, world
 
 

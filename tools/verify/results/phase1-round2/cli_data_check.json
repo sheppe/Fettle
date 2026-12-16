@@ -1,0 +1,167 @@
+{
+  "schema": "fettle.verify.cli_data/1",
+  "checks": [
+    {
+      "name": "help_exit0_stdout",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "stdout_head": "fettle 0.1.0 \u2014 Repair. Reshape. Print.\n\nUSAGE:\nfettle repair <in> [-o <out>] [--",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "version",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "stdout": "fettle 0.1.0"
+      }
+    },
+    {
+      "name": "noargs_exit2_stderr",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "stderr_head": "fettle 0.1.0 \u2014 Repair. Reshape. Print.\n\nUSAGE:\nfettle repair <in> [-o <out>] [--"
+      }
+    },
+    {
+      "name": "unknown_exit2",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "stderr": "error: unknown command 'bogus'. Run 'fettle --help' for usage."
+      }
+    },
+    {
+      "name": "zero_triangles_exit2",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "stderr": "[repair] reading ~/.hermes/profiles/application-tester/cache/scratch/phase1_cli_checks/zero.stl\nerror: cannot repair ~/.hermes/profiles/application-tester/cache/scratch/phase1_cli_checks/zero.stl: the mesh has 0 triangles. Check that you exported the model and not only the build plate."
+      }
+    },
+    {
+      "name": "unsupported_format_exit2",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "stderr": "error: cannot read ~/.hermes/profiles/application-tester/cache/scratch/phase1_cli_checks/x.step: unsupported format '.step'. Fettle reads STL, OBJ, PLY, and 3MF."
+      }
+    },
+    {
+      "name": "convert_missing_o_exit2",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "stderr_head": "error: convert needs -o <out>. Run 'fettle --help' for usage.\n"
+      }
+    },
+    {
+      "name": "repair_clean",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "schema": "fettle.repair-report/1",
+        "result": {
+          "status": "clean",
+          "triangles": 12,
+          "watertight": true,
+          "volume_mm3": 999.9999999999999,
+          "issues_found": 0,
+          "issues_fixed": 0,
+          "issues_remaining": 0,
+          "simplify": null
+        },
+        "stdout": "Result: Already clean \u2014 0 issues found. Checked 12 triangles; the model was not changed."
+      }
+    },
+    {
+      "name": "combine_merge",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "exists": true,
+        "result": {
+          "issues_fixed": 0,
+          "issues_found": 0,
+          "issues_remaining": 0,
+          "simplify": null,
+          "status": "combined",
+          "triangles": 26,
+          "volume_mm3": 1120.0000017881396,
+          "watertight": true
+        },
+        "stdout_tail": "Result: Combined \u2014 merge; 26 triangles; volume 1,120.0 mm\u00b3; watertight."
+      }
+    },
+    {
+      "name": "combine_intersect",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "exists": true,
+        "result": {
+          "issues_fixed": 0,
+          "issues_found": 0,
+          "issues_remaining": 0,
+          "simplify": null,
+          "status": "combined",
+          "triangles": 12,
+          "volume_mm3": 40.00000059604645,
+          "watertight": true
+        },
+        "stdout_tail": "Result: Combined \u2014 intersect; 12 triangles; volume 40.0 mm\u00b3; watertight."
+      }
+    },
+    {
+      "name": "combine_subtract",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "exists": true,
+        "combine_block": {
+          "op": "subtract",
+          "minus": "a-b"
+        },
+        "stdout_tail": "Result: Combined \u2014 subtract (a \u2212 b); 20 triangles; volume 120.0 mm\u00b3; watertight.",
+        "stderr": "[combine] a: reading /tmp/p1fix2/thin_plate.stl\n[combine] a: repairing 12 triangles\n[combine] b: reading /tmp/p1fix2/cube10.stl\n[combine] b: repairing 12 triangles\n[combine] boolean subtract (/tmp/p1f"
+      }
+    },
+    {
+      "name": "convert_schema",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "schema": "fettle.convert-report/1",
+        "input": {
+          "colours": 0,
+          "format": "stl",
+          "path": "/tmp/p1fix2/cube10.stl",
+          "triangles": 12
+        },
+        "output": {
+          "colours": 0,
+          "colours_preserved": false,
+          "format": "3mf",
+          "path": "~/.hermes/profiles/application-tester/cache/scratch/phase1_cli_checks/cube.3mf",
+          "triangles": 12
+        }
+      }
+    },
+    {
+      "name": "3mf_notes_colours",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "stdout_head": "Note: 3MF contained 9 build items; merged into 1 mesh with transforms applied.\nColours imported: 1 colours.\nNote: production metadata ignored (slicer settings, thumbnails, support data).\nResult: Converted 3mf \u2192 3mf \u2014 6,920 triangles; colour",
+        "in_colours": 1,
+        "out_colours": 1,
+        "preserved": true
+      }
+    }
+  ],
+  "passed": 13,
+  "total": 13
+}

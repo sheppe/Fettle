@@ -1,0 +1,114 @@
+{
+  "cli": "target/release/fettle",
+  "gate_pass": true,
+  "hardware": {
+    "cpu_model": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+    "cpu_threads": "12",
+    "git_head": "c1a85a9",
+    "memory_gib": 15.33,
+    "os": "Linux 7.3.8-1-cachyos x86_64",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "timestamp_utc": "2026-12-16T20:16:19Z"
+  },
+  "protocol": {
+    "command": "{cli} repair {in} -o {out}",
+    "external_wall_clock": true,
+    "jobs": 1,
+    "method": "time.monotonic() around repair subprocess (STL read + repair + STL write)",
+    "reps": 5,
+    "thresholds_ms": {
+      "1M": 5000.0,
+      "2M": 10000.0,
+      "5M": 30000.0
+    },
+    "warm_up_runs": 1
+  },
+  "results": [
+    {
+      "artifact_sanity": {
+        "bytes": 99878484,
+        "exists": true,
+        "header_size_consistent": true,
+        "matches_input_triangles": true,
+        "stl_triangles": 1997568
+      },
+      "delta_vs_run1_pct": 50.63,
+      "gate_pass": true,
+      "label": "2M",
+      "max_ms": 5423.59,
+      "median_ms": 5346.69,
+      "min_ms": 5238.4,
+      "n": 408,
+      "output_written": true,
+      "run1_median_ms": 3549.65801,
+      "threshold_ms": 10000.0,
+      "times_ms": [
+        5381.27,
+        5423.59,
+        5346.69,
+        5332.69,
+        5238.4
+      ],
+      "triangles": 1997568,
+      "warmup_ms": 5212.41
+    },
+    {
+      "artifact_sanity": {
+        "bytes": 50112684,
+        "exists": true,
+        "header_size_consistent": true,
+        "matches_input_triangles": true,
+        "stl_triangles": 1002252
+      },
+      "delta_vs_run1_pct": 53.01,
+      "gate_pass": true,
+      "label": "1M",
+      "max_ms": 2542.75,
+      "median_ms": 2507.13,
+      "min_ms": 2486.06,
+      "n": 289,
+      "output_written": true,
+      "run1_median_ms": 1638.545436,
+      "threshold_ms": 5000.0,
+      "times_ms": [
+        2507.13,
+        2542.75,
+        2486.06,
+        2499.22,
+        2529.36
+      ],
+      "triangles": 1002252,
+      "warmup_ms": 2573.43
+    },
+    {
+      "artifact_sanity": {
+        "bytes": 249615084,
+        "exists": true,
+        "header_size_consistent": true,
+        "matches_input_triangles": true,
+        "stl_triangles": 4992300
+      },
+      "delta_vs_run1_pct": 58.08,
+      "gate_pass": true,
+      "label": "5M",
+      "max_ms": 14492.34,
+      "median_ms": 14317.61,
+      "min_ms": 14026.06,
+      "n": 645,
+      "output_written": true,
+      "run1_median_ms": 9057.078832000001,
+      "threshold_ms": 30000.0,
+      "times_ms": [
+        14492.34,
+        14354.69,
+        14214.43,
+        14317.61,
+        14026.06
+      ],
+      "triangles": 4992300,
+      "warmup_ms": 14407.11
+    }
+  ],
+  "schema": "fettle.verify.phase1_perf/1",
+  "status": "ok"
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "fettle.verify.pair_inputs_roundtrip/1",
+  "pairs_total": 120,
+  "pairs_passed": 120,
+  "failures": [],
+  "expected_pairs": 120
+}

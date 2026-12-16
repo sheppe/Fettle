@@ -134,7 +134,7 @@ check(proc.returncode == 0 and "Nothing to check yet" in proc.stdout,
       "roundtrip_p1 degrades gracefully with no engineer manifest")
 
 # ---------------- hostile_p1 (validator-only, no CLI)
-proc = run([here / "hostile_p1.py", "--json", "--out", res / "hostile_validator_only.json"])
+proc = run([here / "hostile_p1.py", "--cli", "/nonexistent/fettle", "--json", "--out", res / "hostile_validator_only.json"])
 try:
     hp = json.loads(proc.stdout)
 except Exception:
@@ -151,7 +151,10 @@ fake.write_text(
     f"SRC = {str(out / 'cube10.stl')!r}\n"
     "args = sys.argv[1:]\n"
     "if len(args) >= 3 and args[0] == 'convert':\n"
-    "    inp, outp = args[1], args[2]\n"
+    "    if '-o' in args:\n"
+    "        i = args.index('-o'); inp, outp = args[1], args[i+1]\n"
+    "    else:\n"
+    "        inp, outp = args[1], args[2]\n"
     "    if 'foreign_prefix' in inp or 'zip_bomb_extra' in inp:\n"
     "        shutil.copyfile(SRC, outp); sys.exit(0)\n"
     "sys.exit(2)\n")

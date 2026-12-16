@@ -51,7 +51,7 @@ import check_3mf  # noqa: E402
 
 REPAIR_CMD = "{cli} repair {in} -o {out} --json {json}"
 CONVERT_CMD = "{cli} convert {in} -o {out}"
-COMBINE_CMD = "{cli} combine {op} {a} {b} -o {out}"
+COMBINE_CMD = "{cli} combine {a} {b} --op {op} -o {out}"
 PERF_REPAIR_CMD = "{cli} repair {in} -o {out}"
 DEFAULT_CLI = REPO / "target/release/fettle"
 DEFAULT_MANIFEST = REPO / "corpus/generated/manifest.json"
@@ -300,10 +300,16 @@ def cmd_e2e(args):
             status = (report.get("result") or {}).get("status")
             remaining = (report.get("result") or {}).get("issues_remaining")
             strict_ok = st_stl["watertight"]
-            if status in ("clean", "repaired", "flagged"):
+            if status in ("clean", "repaired", "flagged", "checked"):
                 consist = (remaining == 0 and strict_ok)
             elif status in ("could_not_repair", "partially_repaired"):
+                # remaining must be reported; artifact may still be D5-strict
+                # when the residual issue is e.g. a self-intersection
                 consist = (remaining is not None and remaining > 0 and not strict_ok)
+                if not consist and remaining and remaining > 0 and strict_ok:
+                    codes = [i.get("category") for i in report.get("issues", [])
+                             if i.get("outcome") in ("unfixed", "partial")]
+                    consist = "self_intersections" in codes
             else:
                 consist = False
             rec["report_status"] = status
@@ -377,13 +383,52 @@ def generate_grid_stl(n, path):
     return 12 * n * n
 
 
+def _cmd_out(cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception as exc:
+        return f"error: {exc}"
+
+
+def _hardware():
+    model = ""
+    for line in _cmd_out(["lscpu"]).splitlines():
+        if line.lower().startswith("model name"):
+            model = line.split(":", 1)[1].strip()
+    mem_gib = None
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemTotal:"):
+                mem_gib = round(int(line.split()[1]) / 1024 / 1024, 2)
+    except Exception:
+        pass
+    return {
+        "cpu_model": model,
+        "cpu_threads": _cmd_out(["nproc"]),
+        "memory_gib": mem_gib,
+        "os": _cmd_out(["bash", "-lc", "uname -srm"]),
+        "rustc": _cmd_out(["rustc", "--version"]),
+        "git_head": _cmd_out(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"]),
+        "timestamp_utc": _cmd_out(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"]),
+    }
+
+
 def cmd_perf2m(args):
     cli = Path(args.cli)
+    run1_path = REPO / "docs/benchmarks/phase1-run1.json"
+    run1_map = {}
+    if run1_path.is_file():
+        try:
+            for r in json.loads(run1_path.read_text()).get("perf", {}).get("results", []):
+                run1_map[r.get("label")] = r
+        except Exception:
+            run1_map = {}
     out = {"schema": "fettle.verify.phase1_perf/1", "protocol": {
         "external_wall_clock": True, "jobs": 1, "warm_up_runs": 1,
         "reps": args.reps, "command": args.repair_cmd,
+        "method": "time.monotonic() around repair subprocess (STL read + repair + STL write)",
         "thresholds_ms": {"2M": P1C_2M_MS, "1M": P1C_1M_MS, "5M": P1C_5M_MS},
-    }, "cli": str(cli)}
+    }, "cli": str(cli), "hardware": _hardware()}
     if not cli.is_file():
         out.update({"status": "nothing_to_check",
                     "message": f"Nothing to check yet: fettle CLI not found at {cli}"})
@@ -406,7 +451,7 @@ def cmd_perf2m(args):
                     results.append({"label": label, "error": f"gen-grid failed: {r.stderr[-200:]}"})
                     continue
             else:
-                tris = generate_grid_stl(n, inp)
+                generate_grid_stl(n, inp)
         hdr = inp.read_bytes()[:84] if inp.is_file() else b""
         tris = struct.unpack_from("<I", hdr, 80)[0] if len(hdr) >= 84 else None
         times = []
@@ -426,6 +471,15 @@ def cmd_perf2m(args):
                 ok_all = False
         times_sorted = sorted(times)
         med = times_sorted[len(times_sorted) // 2] if times_sorted else None
+        art = {"exists": o.is_file(),
+               "bytes": o.stat().st_size if o.is_file() else 0}
+        if o.is_file() and art["bytes"] >= 84:
+            ohdr = o.read_bytes()[:84]
+            art["stl_triangles"] = struct.unpack_from("<I", ohdr, 80)[0]
+            art["matches_input_triangles"] = art["stl_triangles"] == tris
+            art["header_size_consistent"] = art["bytes"] == 84 + 50 * art["stl_triangles"]
+        r1 = run1_map.get(label, {})
+        r1med = r1.get("median_ms")
         results.append({
             "label": label, "n": n, "triangles": tris,
             "warmup_ms": round(warm, 2) if warm else None,
@@ -433,11 +487,16 @@ def cmd_perf2m(args):
             "min_ms": min(times) if times else None,
             "max_ms": max(times) if times else None,
             "threshold_ms": threshold,
-            "gate_pass": bool(med is not None and med <= threshold and ok_all),
+            "gate_pass": bool(med is not None and med <= threshold and ok_all
+                              and art.get("matches_input_triangles")),
+            "run1_median_ms": r1med,
+            "delta_vs_run1_pct": (round((med - r1med) / r1med * 100.0, 2)
+                                  if med is not None and r1med else None),
+            "artifact_sanity": art,
             "output_written": o.is_file(),
         })
         print(f"[perf2m] {label}: tris={tris} median={med} ms threshold={threshold} "
-              f"pass={results[-1]['gate_pass']}")
+              f"run1={r1med} pass={results[-1]['gate_pass']}")
     out["status"] = "ok"
     out["results"] = results
     out["gate_pass"] = bool(results and all(r.get("gate_pass") for r in results))

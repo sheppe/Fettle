@@ -1,7 +1,7 @@
 {
   "cli": null,
   "cli_available": false,
-  "cli_command_template": "{cli} convert {in} {out}",
+  "cli_command_template": "{cli} convert {in} -o {out}",
   "cli_results": [],
   "failures": [],
   "fixtures_dir": "~/projects/fettle/tools/verify/hostile/fixtures",
@@ -174,7 +174,7 @@
     {
       "bytes": 991,
       "errors": [
-        "object 1: invalid triangle index (4294967295,1,2) with 3 vertices"
+        "object 3D/3dmodel.model#1: invalid triangle index (4294967295,1,2) with 3 vertices"
       ],
       "expected_valid": false,
       "file": "absurd_counts.3mf",

@@ -1,0 +1,52 @@
+=== fuzz_stl: runs=20000 max_time=60s ===
+")\013\013\013\013" # Uses: 30
+"\001\000\000\000\000\000\000\001" # Uses: 27
+"\001\010" # Uses: 8
+"E\000\000\000\000\000\000\000" # Uses: 10
+"solid" # Uses: 1
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          165
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              116
+=== fuzz_obj: runs=20000 max_time=60s ===
+"\200\000" # Uses: 23
+"\000\000\000\000\000\000\003\262" # Uses: 14
+"!\000\000\000" # Uses: 15
+"0\000\000\000" # Uses: 9
+"\377\377\377\037" # Uses: 3
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          239
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              99
+=== fuzz_ply: runs=20000 max_time=60s ===
+"\000\000\000\000\000\000\000\000" # Uses: 31
+"H\222$I\222$I\002" # Uses: 34
+"double" # Uses: 29
+"VUUUUUU\005" # Uses: 16
+"M\000\000\000\000\000\000\000" # Uses: 10
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          218
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              168
+=== fuzz_3mf: runs=20000 max_time=60s ===
+"\001\000\000\000\000\000\000\250" # Uses: 87
+"PK\001\002" # Uses: 16
+"\025\000\000\000\000\000\000\000" # Uses: 13
+"\002\000\000\000\000\000\000\000" # Uses: 9
+"\002\001KP" # Uses: 1
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          128
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              414

@@ -1,0 +1,174 @@
+{
+  "schema": "fettle.verify.affected_checks/1",
+  "real_39160": {
+    "exit": 1,
+    "result": {
+      "status": "partially_repaired",
+      "triangles": 23740,
+      "watertight": true,
+      "volume_mm3": 105558.49299140945,
+      "issues_found": 4,
+      "issues_fixed": 3,
+      "issues_remaining": 1,
+      "warnings": 0,
+      "simplify": null
+    },
+    "post_self_intersections": 1,
+    "post_self_intersections_checked": true,
+    "issues": [
+      [
+        "open_holes",
+        "blocking",
+        1,
+        "fixed"
+      ],
+      [
+        "degenerate_triangles",
+        "info",
+        544,
+        "fixed"
+      ],
+      [
+        "nonmanifold_vertices",
+        "blocking",
+        6,
+        "fixed"
+      ],
+      [
+        "self_intersections",
+        "blocking",
+        1,
+        "unfixed"
+      ]
+    ],
+    "result_line": [
+      "Result: Partially repaired \u2014 4 found, 3 fixed, 1 remaining (self-intersection). Mesh is watertight but not cleanly printable."
+    ]
+  },
+  "flipped_face_001": {
+    "exit": 0,
+    "result": {
+      "status": "repaired",
+      "triangles": 12,
+      "watertight": true,
+      "volume_mm3": 13125.0,
+      "issues_found": 1,
+      "issues_fixed": 1,
+      "issues_remaining": 0,
+      "warnings": 0,
+      "simplify": null
+    },
+    "issues": [
+      [
+        "flipped_normals",
+        1,
+        "fixed",
+        {
+          "faces_flipped": 1,
+          "inconsistent_edges": 3,
+          "inverted_shells": 0
+        }
+      ]
+    ],
+    "stdout": "Found 1 flipped face (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong.\nFixed: reoriented 1 face.\nResult: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.\n"
+  },
+  "thin_plate": {
+    "exit": 0,
+    "result": {
+      "status": "checked",
+      "triangles": 12,
+      "watertight": true,
+      "volume_mm3": 160.0000023841858,
+      "issues_found": 0,
+      "issues_fixed": 0,
+      "issues_remaining": 0,
+      "warnings": 1,
+      "simplify": null
+    },
+    "issues": [
+      [
+        "thin_walls",
+        "warning",
+        2,
+        "unchanged"
+      ]
+    ],
+    "stdout": "Found 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.4 mm < 0.8 mm.\n"
+  },
+  "duplicate_shell_001": {
+    "exit": 0,
+    "fixed_lines": [
+      "Fixed: removed 12 duplicate faces.",
+      "Fixed: resolved 18 non-manifold edges."
+    ],
+    "stdout": "Found 12 duplicate faces (warning) \u2014 the same surface appears more than once.\nFixed: removed 12 duplicate faces.\nFound 18 non-manifold edges (blocking) \u2014 more than two faces meet at the same edge.\nFixed: resolved 18 non-manifold edges.\nResult: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight.\nOutput: not written (pass -o <out> to save the repaired mesh).\n"
+  },
+  "io_errors": {
+    "missing_input": {
+      "exit": 2,
+      "stderr": "[repair] reading /nonexistent/nope.stl\nerror: cannot read /nonexistent/nope.stl: no such file. Check the path and try again."
+    },
+    "missing_out_dir": {
+      "exit": 2,
+      "stderr": "[repair] reading corpus/generated/cases/control_001.stl\n[repair] repairing 12 triangles\n[repair] writing /nonexistent_dir_xyz/out.stl\nerror: cannot write /nonexistent_dir_xyz/out.stl: the folder does not exist. Create it or choose another -o <out>."
+    },
+    "corrupt_stl": {
+      "exit": 2,
+      "stderr": "[repair] reading /tmp/bad_r3.stl\nerror: cannot read /tmp/bad_r3.stl: the file is not a valid STL (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool."
+    }
+  },
+  "missing_content_types": {
+    "convert_exit": 0,
+    "convert_stdout": [
+      "Note: 3MF package is missing [Content_Types].xml or _rels/.rels \u2014 imported tolerantly.",
+      "Result: Converted 3mf \u2192 stl \u2014 1 triangles; colours not applicable (source has none)."
+    ],
+    "convert_json_has_notes": false,
+    "repair_exit": 1,
+    "repair_notes": [
+      {
+        "code": "3mf_package_incomplete",
+        "level": "warning",
+        "message": "Note: 3MF package is missing [Content_Types].xml or _rels/.rels \u2014 imported tolerantly."
+      }
+    ],
+    "repair_result": {
+      "status": "partially_repaired",
+      "triangles": 2,
+      "watertight": false,
+      "volume_mm3": 0.0,
+      "issues_found": 1,
+      "issues_fixed": 1,
+      "issues_remaining": 0,
+      "warnings": 0,
+      "simplify": null
+    }
+  },
+  "missing_rels": {
+    "convert_exit": 0,
+    "convert_stdout": [
+      "Note: 3MF package is missing [Content_Types].xml or _rels/.rels \u2014 imported tolerantly.",
+      "Result: Converted 3mf \u2192 stl \u2014 1 triangles; colours not applicable (source has none)."
+    ],
+    "convert_json_has_notes": false,
+    "repair_exit": 1,
+    "repair_notes": [
+      {
+        "code": "3mf_package_incomplete",
+        "level": "warning",
+        "message": "Note: 3MF package is missing [Content_Types].xml or _rels/.rels \u2014 imported tolerantly."
+      }
+    ],
+    "repair_result": {
+      "status": "partially_repaired",
+      "triangles": 2,
+      "watertight": false,
+      "volume_mm3": 0.0,
+      "issues_found": 1,
+      "issues_fixed": 1,
+      "issues_remaining": 0,
+      "warnings": 0,
+      "simplify": null
+    }
+  }
+}

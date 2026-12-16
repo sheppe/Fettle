@@ -1,0 +1,88 @@
+{
+  "class_coverage": {
+    "ascii_precision": 15,
+    "bowtie_vertices": 20,
+    "degenerate_triangles": 26,
+    "deleted_faces": 44,
+    "disconnected_components": 20,
+    "duplicate_shells": 27,
+    "flipped_normals": 54,
+    "multi_model_pairs": 30,
+    "non_manifold_edges": 27,
+    "nonuniform_scale": 20,
+    "self_intersecting": 25,
+    "stray_points": 15,
+    "wrong_unit_scale": 5,
+    "wrong_winding": 22
+  },
+  "controls": {
+    "checked": 30,
+    "watertight": 30
+  },
+  "corpus": "corpus",
+  "counts": {
+    "controls": 30,
+    "generated_defects": 310,
+    "pair_files": 60,
+    "pairs": 30,
+    "real": 200
+  },
+  "counts_by_class": {
+    "ascii_precision": 15,
+    "bowtie_vertices": 20,
+    "control": 30,
+    "degenerate_triangles": 20,
+    "deleted_faces": 44,
+    "disconnected_components": 20,
+    "duplicate_shells": 27,
+    "flipped_normals": 52,
+    "multi_model_pairs": 60,
+    "non_manifold_edges": 25,
+    "nonuniform_scale": 20,
+    "real": 200,
+    "self_intersecting": 25,
+    "stray_points": 15,
+    "wrong_unit_scale": 5,
+    "wrong_winding": 22
+  },
+  "counts_by_dir": {
+    "generated": 400,
+    "real": 200
+  },
+  "defect_checks": {
+    "absent": 0,
+    "checked": 370,
+    "present": 370,
+    "unverifiable": 0
+  },
+  "digest": "c0a2c81a860f8be51c2c22e4d3fb24cc57958148ad2f4e84545da1f93b027e73",
+  "digest_base": "corpus/generated",
+  "digest_files": 402,
+  "failures": [],
+  "files_total": 600,
+  "manifest": {
+    "entries": 600,
+    "generator": {
+      "generator": "fettle-corpusgen",
+      "seed": "0x0F3E77D12026C0DE",
+      "version": 1
+    },
+    "listed": 600,
+    "manifests": [
+      "generated/manifest.json",
+      "generated/pairs.json",
+      "real/manifest.json"
+    ],
+    "markdown_manifest": true,
+    "missing_files": 0,
+    "unlisted_files": 0
+  },
+  "missing_classes": [],
+  "real_provenance": {
+    "files": 200,
+    "with_source_and_license": 200
+  },
+  "status": "audited",
+  "unverifiable": [],
+  "warnings": []
+}

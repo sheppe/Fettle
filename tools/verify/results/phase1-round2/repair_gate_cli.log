@@ -1,0 +1,67 @@
+{
+ "cases_total": 540,
+ "g1_generated": {
+  "total": 310,
+  "pass": 310,
+  "wt": 310,
+  "vol_ok": 310
+ },
+ "g1_generated_rate": 1.0,
+ "real": {
+  "total": 200,
+  "pass": 200
+ },
+ "controls": {
+  "total": 30,
+  "unchanged": 30
+ },
+ "detection": {
+  "total": 310,
+  "detected": 310
+ },
+ "wrong_unit": {
+  "total": 5,
+  "flagged": 5
+ },
+ "report_artifact_mismatches": 0,
+ "result_line_mismatches": 0,
+ "zero_count_fixed_lines": [
+  "duplicate_shell_001",
+  "duplicate_shell_002",
+  "duplicate_shell_003",
+  "duplicate_shell_004",
+  "duplicate_shell_005",
+  "duplicate_shell_006",
+  "duplicate_shell_007",
+  "duplicate_shell_008",
+  "duplicate_shell_009",
+  "duplicate_shell_010",
+  "duplicate_shell_011",
+  "duplicate_shell_012",
+  "duplicate_shell_013",
+  "duplicate_shell_014",
+  "duplicate_shell_015",
+  "duplicate_shell_016",
+  "duplicate_shell_017",
+  "duplicate_shell_018",
+  "duplicate_shell_019",
+  "duplicate_shell_020",
+  "duplicate_shell_021",
+  "duplicate_shell_022",
+  "duplicate_shell_023",
+  "duplicate_shell_024",
+  "duplicate_shell_025",
+  "mixed_002",
+  "mixed_007"
+ ],
+ "pluralization_violations": [],
+ "pre_inverted_shells_mismatch_count": 0,
+ "status_counts": {
+  "clean": 107,
+  "repaired": 276,
+  "flagged": 25,
+  "checked": 131,
+  "partially_repaired": 1
+ }
+}
+RECONCILE_EXIT=0

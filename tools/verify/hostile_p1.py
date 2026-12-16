@@ -74,7 +74,7 @@ def mem_limits(mb):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Phase 1 hostile-input harness")
     ap.add_argument("--cli", default=None)
-    ap.add_argument("--cli-cmd", default="{cli} convert {in} {out}")
+    ap.add_argument("--cli-cmd", default="{cli} convert {in} -o {out}")
     ap.add_argument("--fixtures", default=str(FIXTURE_DIR))
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--json", action="store_true")

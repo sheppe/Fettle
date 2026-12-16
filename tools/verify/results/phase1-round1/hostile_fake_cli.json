@@ -1,10 +1,10 @@
 {
   "cli": "~/.hermes/profiles/application-tester/cache/scratch/phase1_selftest/fake_fettle.py",
   "cli_available": true,
-  "cli_command_template": "{cli} convert {in} {out}",
+  "cli_command_template": "{cli} convert {in} -o {out}",
   "cli_results": [
     {
-      "elapsed_ms": 29.5,
+      "elapsed_ms": 26.5,
       "exit_code": 0,
       "expect": "accept",
       "failures": [],
@@ -23,7 +23,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 29.2,
+      "elapsed_ms": 25.2,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -37,7 +37,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 34.2,
+      "elapsed_ms": 25.3,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -51,7 +51,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 31.0,
+      "elapsed_ms": 24.8,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -65,7 +65,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 33.1,
+      "elapsed_ms": 25.1,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -79,7 +79,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 29.9,
+      "elapsed_ms": 25.7,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -93,7 +93,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 27.2,
+      "elapsed_ms": 25.7,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -107,7 +107,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 27.2,
+      "elapsed_ms": 25.3,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -121,7 +121,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 35.6,
+      "elapsed_ms": 28.2,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -135,7 +135,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 29.2,
+      "elapsed_ms": 25.3,
       "exit_code": 0,
       "expect": "error_or_safe_ignore",
       "failures": [],
@@ -149,7 +149,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 27.2,
+      "elapsed_ms": 25.0,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -163,7 +163,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 28.7,
+      "elapsed_ms": 27.4,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -177,7 +177,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 26.9,
+      "elapsed_ms": 24.9,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -191,7 +191,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 26.0,
+      "elapsed_ms": 25.6,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -205,7 +205,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 27.4,
+      "elapsed_ms": 24.8,
       "exit_code": 2,
       "expect": "error_or_empty",
       "failures": [],
@@ -219,7 +219,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 28.6,
+      "elapsed_ms": 24.9,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -233,7 +233,7 @@
       "traversal_escape": []
     },
     {
-      "elapsed_ms": 28.3,
+      "elapsed_ms": 24.8,
       "exit_code": 2,
       "expect": "error",
       "failures": [],
@@ -417,7 +417,7 @@
     {
       "bytes": 991,
       "errors": [
-        "object 1: invalid triangle index (4294967295,1,2) with 3 vertices"
+        "object 3D/3dmodel.model#1: invalid triangle index (4294967295,1,2) with 3 vertices"
       ],
       "expected_valid": false,
       "file": "absurd_counts.3mf",

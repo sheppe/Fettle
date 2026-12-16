@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "name": "fmt",
+      "cmd": "cargo fmt --all --check",
+      "exit": 0,
+      "elapsed_s": 0.2,
+      "tail": ""
+    },
+    {
+      "name": "layers",
+      "cmd": "cargo xtask layers",
+      "exit": 0,
+      "elapsed_s": 0.1,
+      "tail": "xtask layers: OK \u2014 8 core crate(s) checked, no UI dependencies (fettle-bench, fettle-cli, fettle-corpusgen, fettle-geom, fettle-io, fettle-kernel, fettle-repair, xtask).\n  rule: core crates must not depend on egui/eframe/wgpu/winit or UI shell crates\n"
+    },
+    {
+      "name": "test",
+      "cmd": "cargo test --workspace",
+      "exit": 0,
+      "elapsed_s": 27.1,
+      "tail": "af58ec0083b35a5/out/fettle-8af58ec0083b35a5)\n     Running tests/corpus_scan.rs (target/debug/build/fettle-cli/fd4e81626db6249e/out/corpus_scan-fd4e81626db6249e)\n     Running tests/pipeline.rs (target/debug/build/fettle-cli/fcffa344d1d2fd62/out/pipeline-fcffa344d1d2fd62)\n     Running unittests src/main.rs (target/debug/build/fettle-corpusgen/6cd9c58c18cfe6b1/out/fettle_corpusgen-6cd9c58c18cfe6b1)\n     Running unittests src/lib.rs (target/debug/build/fettle-geom/c84b8d86db93cafb/out/fettle_geom-c84b8d86db93cafb)\n     Running unittests src/lib.rs (target/debug/build/fettle-io/d8dccb09218f2db7/out/fettle_io-d8dccb09218f2db7)\n     Running tests/mutation_smoke.rs (target/debug/build/fettle-io/c9e02624bb858a8f/out/mutation_smoke-c9e02624bb858a8f)\n     Running unittests src/lib.rs (target/debug/build/fettle-kernel/cc84254483aebc92/out/fettle_kernel-cc84254483aebc92)\n     Running unittests src/lib.rs (target/debug/build/fettle-repair/1e75982bcdbea8b3/out/fettle_repair-1e75982bcdbea8b3)\n     Running unittests src/main.rs (target/debug/build/xtask/a0da11e12bfa0a15/out/xtask-a0da11e12bfa0a15)\n   Doc-tests fettle_geom\n   Doc-tests fettle_io\n   Doc-tests fettle_kernel\n   Doc-tests fettle_repair\n"
+    },
+    {
+      "name": "clippy",
+      "cmd": "cargo clippy --workspace --all-targets -- -D warnings",
+      "exit": 0,
+      "elapsed_s": 0.1,
+      "tail": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s\n"
+    },
+    {
+      "name": "regression_run2",
+      "exit": 0,
+      "tail": "bench regression check:\n  generated pass: 310 (baseline 310, required >= 310)\n  volume pass: 310 (baseline 310, required >= 310)\n  controls unchanged: 30 (baseline 30, required >= 30)\n  defects detected: 310 (baseline 310, required >= 310)\n  report/artifact consistency mismatches: 0\n  merge pass: 30 (baseline 30)\n  subtract pass: 30 (baseline 30)\n  perf 1M: 1654.8 ms (baseline 1644.0 ms, tolerance 5000.0 ms)\n  perf 2M: 3373.4 ms (threshold 10000 ms)\n  perf 5M: 9081.4 ms (baseline 8989.5 ms, tolerance 30000.0 ms)\n  e2e: 310/310 (100.0%)\nRESULT: PASS\n"
+    }
+  ]
+}

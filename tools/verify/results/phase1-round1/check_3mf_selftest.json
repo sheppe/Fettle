@@ -75,7 +75,7 @@
       "valid": false,
       "exit": 1,
       "errors": [
-        "object 1: invalid triangle index (4294967295,1,2) with 3 vertices"
+        "object 3D/3dmodel.model#1: invalid triangle index (4294967295,1,2) with 3 vertices"
       ],
       "bytes": 991
     },

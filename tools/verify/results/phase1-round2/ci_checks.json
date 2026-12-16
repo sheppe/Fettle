@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "name": "fmt",
+      "cmd": "cargo fmt --all --check",
+      "exit": 0,
+      "elapsed_s": 0.4,
+      "tail": ""
+    },
+    {
+      "name": "layers",
+      "cmd": "cargo xtask layers",
+      "exit": 0,
+      "elapsed_s": 0.2,
+      "tail": "xtask layers: OK \u2014 8 core crate(s) checked, no UI dependencies (fettle-bench, fettle-cli, fettle-corpusgen, fettle-geom, fettle-io, fettle-kernel, fettle-repair, xtask).\n  rule: core crates must not depend on egui/eframe/wgpu/winit or UI shell crates\n"
+    },
+    {
+      "name": "test",
+      "cmd": "cargo test --workspace",
+      "exit": 0,
+      "elapsed_s": 7.0,
+      "tail": "asured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s\n     Running unittests src/main.rs (target/debug/build/fettle-bench/624d9190705cdcc1/out/fettle_bench-624d9190705cdcc1)\n     Running unittests src/main.rs (target/debug/build/fettle-cli/e3464f70778af08e/out/fettle-e3464f70778af08e)\n     Running tests/pipeline.rs (target/debug/build/fettle-cli/5fa154d1cda8d6ed/out/pipeline-5fa154d1cda8d6ed)\n     Running unittests src/main.rs (target/debug/build/fettle-corpusgen/6cd9c58c18cfe6b1/out/fettle_corpusgen-6cd9c58c18cfe6b1)\n     Running unittests src/lib.rs (target/debug/build/fettle-geom/c84b8d86db93cafb/out/fettle_geom-c84b8d86db93cafb)\n     Running unittests src/lib.rs (target/debug/build/fettle-io/d8dccb09218f2db7/out/fettle_io-d8dccb09218f2db7)\n     Running tests/mutation_smoke.rs (target/debug/build/fettle-io/c9e02624bb858a8f/out/mutation_smoke-c9e02624bb858a8f)\n     Running unittests src/lib.rs (target/debug/build/fettle-kernel/cc84254483aebc92/out/fettle_kernel-cc84254483aebc92)\n     Running unittests src/lib.rs (target/debug/build/fettle-repair/1e75982bcdbea8b3/out/fettle_repair-1e75982bcdbea8b3)\n     Running unittests src/main.rs (target/debug/build/xtask/a0da11e12bfa0a15/out/xtask-a0da11e12bfa0a15)\n   Doc-tests fettle_geom\n   Doc-tests fettle_io\n   Doc-tests fettle_kernel\n   Doc-tests fettle_repair\n"
+    },
+    {
+      "name": "mutation_smoke",
+      "cmd": "cargo test -p fettle-io --test mutation_smoke",
+      "exit": 0,
+      "elapsed_s": 0.9,
+      "tail": "\nrunning 1 test\ntest parsers_survive_deterministic_mutations ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s\n\n   Compiling fettle-geom v0.1.0 (~/projects/fettle/crates/geom)\n   Compiling fettle-io v0.1.0 (~/projects/fettle/crates/io)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.73s\n     Running tests/mutation_smoke.rs (target/debug/build/fettle-io/c1c95a9481705ec6/out/mutation_smoke-c1c95a9481705ec6)\n"
+    },
+    {
+      "name": "clippy",
+      "cmd": "cargo clippy --workspace --all-targets -- -D warnings",
+      "exit": 0,
+      "elapsed_s": 0.1,
+      "tail": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s\n"
+    }
+  ]
+}

@@ -1,0 +1,1874 @@
+{
+  "schema": "fettle.verify.booleans/1",
+  "pairs_total": 30,
+  "merge_valid": 30,
+  "subtract_valid": 30,
+  "pairs_both_valid": 30,
+  "pair_pass_rate": 1.0,
+  "threshold": 0.8,
+  "failures": [],
+  "discrepancy_count": 0,
+  "discrepancies": [],
+  "pairs": [
+    {
+      "id": "pair_001",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_001_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 999.9999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_001_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1000.0000000000001,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_001_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 1664.0000000000002,
+          "expected_volume": 1664.0,
+          "volume_rel_error": 1.3664283380001927e-16,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_001_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 664.0000000000001,
+          "expected_volume": 664.0,
+          "volume_rel_error": 1.7121511705062656e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_002",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_002_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_002_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 999.9999999999997,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_002_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 4295.000000000001,
+          "expected_volume": 4295.0,
+          "volume_rel_error": 2.1175662439416257e-16,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_002_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 3294.999999999999,
+          "expected_volume": 3295.0,
+          "volume_rel_error": 2.7602267125126805e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_003",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_003_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 7999.999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_003_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1000.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_003_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 8988.0,
+          "expected_volume": 8988.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_003_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 7988.000000000001,
+          "expected_volume": 7988.0,
+          "volume_rel_error": 1.138576241578528e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_004",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_004_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 15624.999999999998,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_004_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1000.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_004_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 16601.0,
+          "expected_volume": 16601.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_004_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 15601.0,
+          "expected_volume": 15601.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_005",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_005_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 999.9999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_005_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1728.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_005_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 2603.0,
+          "expected_volume": 2603.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_005_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 875.0000000000002,
+          "expected_volume": 875.0,
+          "volume_rel_error": 2.598556290779795e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_006",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_006_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_006_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1728.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_006_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 4887.0,
+          "expected_volume": 4887.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_006_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 3159.0,
+          "expected_volume": 3159.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_007",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_007_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 7999.999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_007_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1728.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_007_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 9698.0,
+          "expected_volume": 9698.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_007_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 7970.0,
+          "expected_volume": 7970.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_008",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_008_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 15624.999999999998,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_008_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1728.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_008_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 17122.0,
+          "expected_volume": 17122.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_008_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 15394.0,
+          "expected_volume": 15394.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_009",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_009_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 999.9999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_009_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_009_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 4351.0,
+          "expected_volume": 4351.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_009_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 976.0000000000001,
+          "expected_volume": 976.0,
+          "volume_rel_error": 1.1648241569837709e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_010",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_010_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_010_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_010_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 6246.0,
+          "expected_volume": 6246.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_010_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 2871.0,
+          "expected_volume": 2871.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_011",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_011_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 7999.999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_011_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_011_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 10891.000000000002,
+          "expected_volume": 10891.0,
+          "volume_rel_error": 1.6701766628829826e-16,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_011_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 7516.000000000002,
+          "expected_volume": 7516.0,
+          "volume_rel_error": 2.4201562048241836e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_012",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_012_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 15624.999999999998,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_012_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_012_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 18584.0,
+          "expected_volume": 18584.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_012_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 15209.0,
+          "expected_volume": 15209.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_013",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_013_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 999.9999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_013_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 8000.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_013_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 8976.0,
+          "expected_volume": 8976.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_013_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 975.9999999999999,
+          "expected_volume": 976.0,
+          "volume_rel_error": 1.1648241569837709e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_014",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_014_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_014_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 8000.000000000001,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_014_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 11351.0,
+          "expected_volume": 11351.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_014_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 3351.0,
+          "expected_volume": 3351.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_015",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_015_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 7999.999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_015_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 8000.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_015_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 15272.0,
+          "expected_volume": 15272.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_015_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 7271.999999999998,
+          "expected_volume": 7272.0,
+          "volume_rel_error": 2.5013605659321457e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_016",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_016_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 15624.999999999998,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_016_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 7999.999999999999,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_016_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 22437.000000000004,
+          "expected_volume": 22437.0,
+          "volume_rel_error": 1.621419444262474e-16,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_016_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 14437.000000000002,
+          "expected_volume": 14437.0,
+          "volume_rel_error": 1.259949715000247e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_017",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_017_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 999.9999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_017_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1000.0000000000001,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_017_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 1919.9999999999998,
+          "expected_volume": 1920.0,
+          "volume_rel_error": 1.1842378929335003e-16,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_017_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 920.0,
+          "expected_volume": 920.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_018",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_018_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_018_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1000.0000000000001,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_018_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 4351.000000000001,
+          "expected_volume": 4351.0,
+          "volume_rel_error": 2.0903118864006624e-16,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_018_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 3351.0,
+          "expected_volume": 3351.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_019",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_019_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 7999.999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_019_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1000.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_019_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 8664.0,
+          "expected_volume": 8664.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_019_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 7664.0,
+          "expected_volume": 7664.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_020",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_020_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 15624.999999999998,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_020_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1000.0000000000002,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_020_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 16545.0,
+          "expected_volume": 16545.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_020_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 15545.000000000002,
+          "expected_volume": 15545.0,
+          "volume_rel_error": 1.1701443573791293e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_021",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_021_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 999.9999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_021_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1728.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_021_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 2716.0,
+          "expected_volume": 2716.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_021_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 988.0,
+          "expected_volume": 988.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_022",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_022_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_022_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1728.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_022_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 5079.0,
+          "expected_volume": 5079.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_022_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 3351.0,
+          "expected_volume": 3351.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_023",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_023_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 7999.999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_023_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1728.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_023_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 9008.0,
+          "expected_volume": 9008.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_023_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 7280.0,
+          "expected_volume": 7280.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_024",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_024_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 15624.999999999998,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_024_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 1728.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_024_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 17325.0,
+          "expected_volume": 17325.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_024_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 15597.0,
+          "expected_volume": 15597.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_025",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_025_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 999.9999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_025_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_025_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 4087.0,
+          "expected_volume": 4087.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_025_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 712.0000000000001,
+          "expected_volume": 712.0,
+          "volume_rel_error": 1.5967252488991015e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_026",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_026_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_026_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_026_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 6334.0,
+          "expected_volume": 6334.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_026_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 2958.999999999999,
+          "expected_volume": 2959.0,
+          "volume_rel_error": 3.0736556328926265e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_027",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_027_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 7999.999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_027_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_027_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 10935.0,
+          "expected_volume": 10935.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_027_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 7560.0,
+          "expected_volume": 7560.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_028",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_028_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 15624.999999999998,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_028_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_028_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 18976.0,
+          "expected_volume": 18976.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_028_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 15601.0,
+          "expected_volume": 15601.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_029",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_029_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 999.9999999999999,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_029_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 8000.000000000001,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_029_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 8920.000000000002,
+          "expected_volume": 8920.0,
+          "volume_rel_error": 2.0392257887285387e-16,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_029_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 920.0000000000001,
+          "expected_volume": 920.0,
+          "volume_rel_error": 1.2357264969740873e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    },
+    {
+      "id": "pair_030",
+      "inputs": {
+        "a": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_030_a_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 3375.0,
+          "triangles": 12
+        },
+        "b": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_030_b_repaired.stl",
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "signed_volume": 7999.999999999999,
+          "triangles": 12
+        }
+      },
+      "a_repaired_watertight": true,
+      "b_repaired_watertight": true,
+      "ops": {
+        "merge": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_030_merge.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 36,
+          "signed_volume": 11095.0,
+          "expected_volume": 11095.0,
+          "volume_rel_error": 0.0,
+          "volume_ok_1pct": true
+        },
+        "subtract": {
+          "out": "~/.hermes/profiles/application-tester/cache/scratch/phase1_pairs/pair_030_subtract.stl",
+          "valid": true,
+          "watertight": true,
+          "closed_manifold": true,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_inconsistent_edges": 0,
+          "triangles": 24,
+          "signed_volume": 3095.000000000001,
+          "expected_volume": 3095.0,
+          "volume_rel_error": 2.9385935436928216e-16,
+          "volume_ok_1pct": true
+        }
+      },
+      "pair_valid": true
+    }
+  ]
+}
