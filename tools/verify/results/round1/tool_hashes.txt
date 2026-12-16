@@ -1,0 +1,3 @@
+575d3f50a3ace2e17454f25184a7e012f8f1f1f73d4cb251c94a5d03661bcfa3  tools/verify/check_mesh.py
+09ade7a1469389575982a60441550faab8ad9db8835c28d01ca526405ae501ef  tools/verify/audit_corpus.py
+d0ec6f3c9ae36fce28d91c612ff0a41dd9a43c3694d4ce7371198c86bf67c7c2  tools/verify/selftest.sh
