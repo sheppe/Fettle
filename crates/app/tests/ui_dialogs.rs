@@ -289,11 +289,13 @@ fn corrupt_stl_and_real_3mf_import_via_seam() {
     enabled_node(&h, "Import").click();
     h.run();
     assert_eq!(h.state().scene().objects.len(), 0);
+    let want = format!(
+        "Cannot read {}: the file is not a valid STL (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool.",
+        corrupt.display()
+    );
+    assert_eq!(h.state().status_message(), want);
     assert!(
-        h.state()
-            .status_message()
-            .to_lowercase()
-            .contains("cannot read"),
+        !h.state().status_message().contains("unrecognized"),
         "{}",
         h.state().status_message()
     );
@@ -334,4 +336,154 @@ fn undo_redo_100_pairs_stable() {
     h.run();
     assert_eq!(h.state().digest(), after);
     assert_eq!(h.state().scene().objects.len(), 1);
+}
+
+#[test]
+fn repair_advisory_checked_line_and_clean_line() {
+    let dir = tmpdir("d9");
+    let thin = dir.join("thin_plate.stl");
+    let clean = dir.join("clean_plate.stl");
+    let tm = fettle_geom::shapes::box_mesh(Vec3::new(0.0, 0.0, 0.0), Vec3::new(20.0, 20.0, 0.4));
+    let cm = fettle_geom::shapes::box_mesh(Vec3::new(0.0, 0.0, 0.0), Vec3::splat(20.0));
+    std::fs::write(&thin, fettle_io::stl::write_binary(&tm)).unwrap();
+    std::fs::write(&clean, fettle_io::stl::write_binary(&cm)).unwrap();
+    let mut h = harness_with(vec![
+        thin.to_string_lossy().into_owned(),
+        clean.to_string_lossy().into_owned(),
+    ]);
+    // Import thin plate, select, Repair -> report dialog + Checked copy.
+    h.get_by_label("Import").click();
+    h.run();
+    enabled_node(&h, "Import").click();
+    h.run();
+    enabled_node(&h, "thin_plate").click();
+    h.run();
+    open_menu(&mut h, "Modify", "Repair");
+    let dialog_line = "Result: Checked — 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls — thinnest 0.4 mm < 0.8 mm.";
+    assert!(
+        matches!(h.state().dialog, Some(Dialog::RepairReport(_))),
+        "status={}",
+        h.state().status_message()
+    );
+    assert!(
+        h.get_all_by_label(dialog_line).count() >= 1,
+        "dialog missing Checked result line"
+    );
+    assert!(
+        h.query_by_label_contains("Already clean").is_none(),
+        "advisory dialog must not say Already clean"
+    );
+    let main_line = "Checked \"thin_plate\" — 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls — thinnest 0.4 mm < 0.8 mm.";
+    assert_eq!(h.state().status_message(), main_line);
+    enabled_node(&h, "Close").click();
+    h.run();
+    assert_eq!(h.state().dialog, None);
+    assert_eq!(h.state().status_message(), dialog_line);
+    // Clean control: no dialog, Already clean + Checked N triangles line.
+    h.get_by_label("Import").click();
+    h.run();
+    enabled_node(&h, "Import").click();
+    h.run();
+    enabled_node(&h, "clean_plate").click();
+    h.run();
+    h.key_press(egui::Key::Escape);
+    h.run();
+    enabled_node(&h, "clean_plate").click();
+    h.run();
+    open_menu(&mut h, "Modify", "Repair");
+    assert_eq!(
+        h.state().dialog,
+        None,
+        "clean repair must not open a report dialog"
+    );
+    assert_eq!(
+        h.state().status_message(),
+        "Result: Already clean — 0 issues found. Checked 12 triangles; the model was not changed."
+    );
+    assert!(h.query_by_label_contains("Warning: thin walls").is_none());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn async_boolean_progress_label_timing_and_completion() {
+    let dir = tmpdir("async");
+    let a = dir.join("grid_a.stl");
+    let b = dir.join("grid_b.stl");
+    let g1 = fettle_geom::shapes::grid_cube(32, 20.0);
+    let g2 = fettle_geom::shapes::grid_cube(32, 20.0);
+    assert!(g1.tris.len() > 10_000);
+    std::fs::write(&a, fettle_io::stl::write_binary(&g1)).unwrap();
+    std::fs::write(&b, fettle_io::stl::write_binary(&g2)).unwrap();
+    let mut h = harness_with(vec![
+        a.to_string_lossy().into_owned(),
+        b.to_string_lossy().into_owned(),
+    ]);
+    for _ in 0..2 {
+        h.get_by_label("Import").click();
+        h.run();
+        enabled_node(&h, "Import").click();
+        h.run();
+    }
+    assert_eq!(
+        h.state().scene().objects.len(),
+        2,
+        "status={}",
+        h.state().status_message()
+    );
+    enabled_node(&h, "grid_a").click();
+    h.run();
+    enabled_node(&h, "grid_b").click_modifiers(Modifiers::COMMAND);
+    h.run();
+    assert_eq!(h.state().scene().selection.len(), 2);
+    h.get_by_label("Combine").click();
+    h.run();
+    assert!(h.state().last_boolean_ms.is_none());
+    enabled_node(&h, "Merge").click();
+    h.step();
+    let mut seen_progress: Option<String> = None;
+    let mut seen_cancel = false;
+    let mut guard = 0;
+    while h.state().is_busy() && guard < 6000 {
+        if seen_progress.is_none() {
+            seen_progress = h.state().async_progress();
+        }
+        if h.query_by_label("Cancel operation").is_some() {
+            seen_cancel = true;
+        }
+        h.step();
+        std::thread::sleep(std::time::Duration::from_millis(2));
+        guard += 1;
+    }
+    assert!(
+        !h.state().is_busy(),
+        "async boolean did not finish in {guard} steps"
+    );
+    let prog = seen_progress.expect("progress text observed while busy");
+    assert!(prog.starts_with("Merging… "), "progress={prog}");
+    assert!(prog.ends_with(" s"), "progress={prog}");
+    let elapsed_part = prog.trim_start_matches("Merging… ").trim_end_matches(" s");
+    assert!(elapsed_part.parse::<f64>().is_ok(), "progress={prog}");
+    assert!(
+        seen_cancel,
+        "Cancel operation button must be present while busy"
+    );
+    let ms = h
+        .state()
+        .last_boolean_ms
+        .expect("last_boolean_ms set on async completion");
+    assert!(ms > 0.0, "async boolean timing {ms}");
+    assert_eq!(
+        h.state().scene().objects.len(),
+        1,
+        "status={}",
+        h.state().status_message()
+    );
+    assert!(
+        h.state()
+            .status_message()
+            .starts_with("Boolean: Merge (2 operands) — \"grid_a\" + \"grid_b\" → \"grid_a\""),
+        "{}",
+        h.state().status_message()
+    );
+    let _ = std::fs::remove_dir_all(&dir);
 }

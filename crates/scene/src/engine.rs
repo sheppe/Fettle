@@ -495,10 +495,23 @@ impl Engine {
                 fettle_io::IoError::Unsupported(s) => format!(
                     "cannot read {path_display}: unsupported format '{s}'. Fettle reads STL, OBJ, PLY, and 3MF."
                 ),
-                fettle_io::IoError::Parse(m) => format!(
-                    "cannot read {path_display}: the file is not a valid {} (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool. ({m})",
-                    path.extension().and_then(|e| e.to_str()).unwrap_or("model").to_ascii_lowercase()
-                ),
+                fettle_io::IoError::Parse(_m) => {
+                    let kind = match path
+                        .extension()
+                        .and_then(|e| e.to_str())
+                        .map(|e| e.to_ascii_lowercase())
+                        .as_deref()
+                    {
+                        Some("stl") => "STL",
+                        Some("obj") => "OBJ",
+                        Some("ply") => "PLY",
+                        Some("3mf") => "3MF",
+                        _ => "model",
+                    };
+                    format!(
+                        "cannot read {path_display}: the file is not a valid {kind} (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool."
+                    )
+                }
             };
             ExecError::fatal(msg)
         })?;
@@ -742,15 +755,22 @@ impl Engine {
                     fmt_len(thr)
                 )
             });
-        let mut line = if found == 0 {
+        let warnings = report.result.warnings;
+        let mut line = if found == 0 && warnings > 0 {
+            format!(
+                "Checked \"{name}\" — {} warning{}, 0 issues to fix. Mesh is watertight.",
+                warnings,
+                if warnings == 1 { "" } else { "s" }
+            )
+        } else if found == 0 {
             format!("Already clean \"{name}\" — 0 issues found. Mesh is watertight.")
         } else {
             format!(
                 "Repaired \"{name}\" — {found} found, {fixed} fixed, 0 remaining. Mesh is watertight."
             )
         };
-        if let Some(w) = thin_warning {
-            line.push_str(&w);
+        if let Some(w) = &thin_warning {
+            line.push_str(w);
         }
         let after_mesh = outcome.mesh.clone();
         if let Some(o) = self.scene.object_mut(id) {
@@ -772,16 +792,17 @@ impl Engine {
             .find(|i| matches!(i.outcome.as_str(), "unfixed" | "partial" | "flagged"))
             .map(|i| i.category.clone());
         let after_diag = diagnose(&after_mesh);
-        let result_line = if found == 0 {
+        let result_line = if found == 0 && warnings == 0 {
             format!(
                 "Already clean — 0 issues found. Checked {} triangles; the model was not changed.",
                 fmt_int(after_mesh.tris.len())
             )
-        } else if report.result.warnings > 0 && fixed == 0 && report.result.issues_remaining == 0 {
+        } else if found == 0 || (warnings > 0 && fixed == 0 && report.result.issues_remaining == 0)
+        {
             let mut s = format!(
                 "Checked — {} warning{}, 0 issues to fix. Mesh is watertight.",
-                report.result.warnings,
-                if report.result.warnings == 1 { "" } else { "s" }
+                warnings,
+                if warnings == 1 { "" } else { "s" }
             );
             if let Some(i) = report.issues.iter().find(|i| i.category == "thin_walls") {
                 let min = i

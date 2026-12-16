@@ -850,10 +850,14 @@ impl ViewportRenderer {
         cam: &Camera,
         size_px: [u32; 2],
         smooth: bool,
+        scene_version: u64,
     ) -> Option<egui::TextureId> {
         let width = size_px[0].clamp(1, 8192);
         let height = size_px[1].clamp(1, 8192);
-        let key = Self::scene_key(scene, smooth);
+        // Cheap key: the app bumps `scene_version` on every scene/selection
+        // change, so no per-frame full-mesh digest is needed.
+        let key = scene_version.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (smooth as u64);
+        let _ = scene;
         if key != self.built_key || self.vbuf.is_none() {
             self.rebuild(scene);
             self.built_key = key;

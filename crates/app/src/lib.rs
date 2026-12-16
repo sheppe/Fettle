@@ -415,6 +415,55 @@ struct Worker {
 struct WorkerMsg {
     generation: u64,
     result: Result<(Engine, Outcome), String>,
+    elapsed_ms: f64,
+}
+
+#[derive(Clone)]
+struct CachedObject {
+    id: ObjId,
+    visible: bool,
+    color: Option<Rgb>,
+    bbox: fettle_geom::Aabb,
+    small_mesh: Option<fettle_geom::Mesh>,
+}
+
+#[derive(Clone)]
+struct CachedSelection {
+    count: usize,
+    primary_id: ObjId,
+    primary_name: String,
+    primary_color: Option<Rgb>,
+    bbox_txt: String,
+    vol_txt: String,
+    tris_txt: String,
+    center: Vec3,
+}
+
+/// Per-frame display cache, rebuilt only when the scene/selection changes.
+/// Building it is O(mesh) (diagnose/bbox/volume); reading it per frame is O(1),
+/// which keeps UI frames cheap while a 1M-triangle async boolean runs.
+struct UiCache {
+    objects: Vec<CachedObject>,
+    selection: Option<CachedSelection>,
+    repair_summary: String,
+}
+
+fn transform_is_identity(m: &Mat4) -> bool {
+    m.m == Mat4::IDENTITY.m
+}
+
+fn world_bbox_fast(o: &Object) -> fettle_geom::Aabb {
+    if o.mesh.positions.is_empty() {
+        return fettle_geom::Aabb::empty();
+    }
+    if transform_is_identity(&o.transform) {
+        return o.mesh.bbox();
+    }
+    let mut bb = fettle_geom::Aabb::empty();
+    for &p in &o.mesh.positions {
+        bb.expand_point(o.transform.transform_point(p));
+    }
+    bb
 }
 
 // ---------------------------------------------------------------------------
@@ -484,6 +533,9 @@ pub struct FettleApp {
     viewport_rect: Option<egui::Rect>,
     frame_counter: u64,
     fonts_installed: bool,
+    ui_cache: Option<UiCache>,
+    scene_version: u64,
+    tf_stale: bool,
 }
 
 #[derive(Default)]
@@ -534,7 +586,9 @@ impl FettleApp {
 
     /// Visible progress text while a long operation runs, else None.
     pub fn async_progress(&self) -> Option<String> {
-        self.busy.as_ref().map(|w| format!("{}…", w.label))
+        self.busy
+            .as_ref()
+            .map(|w| format!("{}… {:.1} s", w.label, w.started.elapsed().as_secs_f64()))
     }
 
     /// Picking probe: object under (x, y) in viewport-local egui points,
@@ -611,6 +665,9 @@ impl FettleApp {
             viewport_rect: None,
             frame_counter: 0,
             fonts_installed: false,
+            ui_cache: None,
+            scene_version: 0,
+            tf_stale: false,
         }
     }
 
@@ -847,22 +904,142 @@ impl FettleApp {
             .filter(|o| o.visible)
             .map(|o| o.mesh.tris.len())
             .sum();
-        let d = self.engine.scene.digest();
-        if d != self.last_digest {
-            self.last_digest = d;
-            // Refresh transform fields for the primary object.
-            self.refresh_tf_fields();
+        // Cheap invalidation: the UI cache is rebuilt lazily on the next frame
+        // that needs it (status/properties/viewport), never on every command
+        // path with a full-mesh hash.
+        self.ui_cache = None;
+        self.tf_stale = true;
+        self.scene_version = self.scene_version.wrapping_add(1);
+    }
+
+    fn ensure_ui_cache(&mut self) {
+        if self.ui_cache.is_none() {
+            self.ui_cache = Some(self.build_ui_cache());
+            self.refresh_tf_fields_from_cache();
+            self.tf_stale = false;
+        }
+    }
+
+    fn build_ui_cache(&self) -> UiCache {
+        let scene = &self.engine.scene;
+        let mut objects = Vec::with_capacity(scene.objects.len());
+        for o in &scene.objects {
+            let bbox = world_bbox_fast(o);
+            let small_mesh = if o.visible && !o.mesh.tris.is_empty() && o.mesh.tris.len() <= 6000 {
+                Some(o.world_mesh())
+            } else {
+                None
+            };
+            objects.push(CachedObject {
+                id: o.id,
+                visible: o.visible,
+                color: o.color,
+                bbox,
+                small_mesh,
+            });
+        }
+        let sel_objs: Vec<&Object> = scene
+            .selection
+            .iter()
+            .filter_map(|&id| scene.object(id))
+            .collect();
+        let mut repair_summary = "Repair: none selected".to_string();
+        let mut selection = None;
+        if !sel_objs.is_empty() {
+            let primary = sel_objs[0];
+            let bbox = objects
+                .iter()
+                .find(|c| c.id == primary.id)
+                .map(|c| c.bbox)
+                .unwrap_or_default();
+            let center = bbox.center();
+            let (primary_diag, volume) = if transform_is_identity(&primary.transform) {
+                (diagnose(&primary.mesh), primary.mesh.signed_volume())
+            } else {
+                let wm = primary.world_mesh();
+                (diagnose(&wm), wm.signed_volume())
+            };
+            let total_tris: usize = sel_objs.iter().map(|o| o.mesh.tris.len()).sum();
+            selection = Some(CachedSelection {
+                count: sel_objs.len(),
+                primary_id: primary.id,
+                primary_name: primary.name.clone(),
+                primary_color: primary.color,
+                bbox_txt: fmt_bbox(&bbox),
+                vol_txt: format!("{} mm³", fmt_vol(volume)),
+                tris_txt: fmt_int(total_tris),
+                center,
+            });
+            let wt_primary = strict_watertight(&primary_diag);
+            if sel_objs.len() == 1 {
+                if wt_primary {
+                    repair_summary = format!("Repair: \"{}\" — watertight", primary.name);
+                } else {
+                    let cat = if primary_diag.self_intersections > 0 {
+                        "self-intersection"
+                    } else if primary_diag.non_manifold_vertices > 0 {
+                        "non-manifold vertex"
+                    } else if primary_diag.boundary_edges > 0 {
+                        "open hole"
+                    } else if primary_diag.non_manifold_edges > 0 {
+                        "non-manifold edge"
+                    } else {
+                        "issue"
+                    };
+                    repair_summary =
+                        format!("Repair: \"{}\" — 1 issue remaining ({cat})", primary.name);
+                }
+            } else {
+                let mut ok = 0usize;
+                for (i, o) in sel_objs.iter().enumerate() {
+                    let wt = if i == 0 {
+                        wt_primary
+                    } else if transform_is_identity(&o.transform) {
+                        strict_watertight(&diagnose(&o.mesh))
+                    } else {
+                        strict_watertight(&diagnose(&o.world_mesh()))
+                    };
+                    if wt {
+                        ok += 1;
+                    }
+                }
+                repair_summary = format!(
+                    "Repair: {ok} of {} selected objects watertight",
+                    sel_objs.len()
+                );
+            }
+        }
+        UiCache {
+            objects,
+            selection,
+            repair_summary,
         }
     }
 
     fn refresh_tf_fields(&mut self) {
         let Some((id, name, c)) = self
             .primary_object()
-            .map(|o| (o.id, o.name.clone(), o.world_bbox().center()))
+            .map(|o| (o.id, o.name.clone(), world_bbox_fast(o).center()))
         else {
             self.tf_owner = None;
             return;
         };
+        self.set_tf_fields(id, name, c);
+    }
+
+    fn refresh_tf_fields_from_cache(&mut self) {
+        let Some((id, name, c)) = self.ui_cache.as_ref().and_then(|c| {
+            c.selection
+                .as_ref()
+                .map(|s| (s.primary_id, s.primary_name.clone(), s.center))
+        }) else {
+            self.tf_owner = None;
+            return;
+        };
+        self.set_tf_fields(id, name, c);
+    }
+
+    fn set_tf_fields(&mut self, id: ObjId, name: String, c: Vec3) {
         if self.tf_owner.as_ref().map(|(i, n)| (*i, n.clone())) != Some((id, name.clone())) {
             self.tf_rotation = [0.0, 0.0, 0.0];
         }
@@ -1372,7 +1549,12 @@ impl FettleApp {
             name: None,
         };
         if total_tris > 20_000 {
-            self.start_async_boolean(cmd, format!("{}…", op.label()));
+            let label = match op {
+                BoolOpSpec::Merge => "Merging",
+                BoolOpSpec::Subtract => "Subtracting",
+                BoolOpSpec::Intersect => "Intersecting",
+            };
+            self.start_async_boolean(cmd, label.to_string());
         } else {
             let _ = self.run_command(cmd);
         }
@@ -1385,18 +1567,21 @@ impl FettleApp {
         let cancel_thread = cancel.clone();
         let mut engine = self.engine.clone();
         let (tx, rx) = channel();
-        let label_thread = label.trim_end_matches('…').to_string();
+        let label_thread = label;
         let thread = std::thread::spawn(move || {
             if cancel_thread.load(Ordering::Relaxed) {
                 return;
             }
+            let started = Instant::now();
             let res = engine
                 .execute(&cmd)
                 .map(|o| (engine.clone(), o))
                 .map_err(|e| e.message);
+            let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
             let _ = tx.send(WorkerMsg {
                 generation,
                 result: res,
+                elapsed_ms,
             });
         });
         self.busy = Some(Worker {
@@ -1431,6 +1616,13 @@ impl FettleApp {
                 match msg.result {
                     Ok((engine, out)) => {
                         self.engine = engine;
+                        if out
+                            .title
+                            .as_deref()
+                            .is_some_and(|t| t.starts_with("Boolean"))
+                        {
+                            self.last_boolean_ms = Some(msg.elapsed_ms);
+                        }
                         self.set_status(out.result, false);
                         self.dirty = true;
                         self.sync_after_change();
@@ -1714,34 +1906,10 @@ impl FettleApp {
     }
 
     fn repair_summary(&self) -> String {
-        let objs = self.selected_objects();
-        match objs.len() {
-            0 => "Repair: none selected".to_string(),
-            1 => {
-                let o = objs[0];
-                if self.world_watertight(o) {
-                    format!("Repair: \"{}\" — watertight", o.name)
-                } else {
-                    let d = diagnose(&o.world_mesh());
-                    let cat = if d.self_intersections > 0 {
-                        "self-intersection"
-                    } else if d.non_manifold_vertices > 0 {
-                        "non-manifold vertex"
-                    } else if d.boundary_edges > 0 {
-                        "open hole"
-                    } else if d.non_manifold_edges > 0 {
-                        "non-manifold edge"
-                    } else {
-                        "issue"
-                    };
-                    format!("Repair: \"{}\" — 1 issue remaining ({cat})", o.name)
-                }
-            }
-            n => {
-                let ok = objs.iter().filter(|o| self.world_watertight(o)).count();
-                format!("Repair: {ok} of {n} selected objects watertight")
-            }
-        }
+        self.ui_cache
+            .as_ref()
+            .map(|c| c.repair_summary.clone())
+            .unwrap_or_else(|| "Repair: none selected".to_string())
     }
 
     fn diagnostics(&self) -> String {
@@ -2329,7 +2497,12 @@ impl FettleApp {
             }
             return;
         }
-        let Some(obj) = self.engine.scene.object(id).cloned() else {
+        let Some((obj_name, obj_visible, _obj_color)) = self
+            .engine
+            .scene
+            .object(id)
+            .map(|o| (o.name.clone(), o.visible, o.color))
+        else {
             return;
         };
         let is_selected = self.engine.scene.selection.contains(&id);
@@ -2345,7 +2518,7 @@ impl FettleApp {
             if renaming {
                 let buf = &mut self.rename.as_mut().unwrap().1;
                 let resp = ui.text_edit_singleline(buf);
-                let acc = format!("Rename {}", obj.name);
+                let acc = format!("Rename {}", obj_name);
                 resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, acc.clone()));
                 if resp.lost_focus() || ui.input(|i| i.key_pressed(Key::Enter)) {
                     let new_name = self.rename.take().unwrap().1;
@@ -2354,7 +2527,7 @@ impl FettleApp {
                     } else {
                         if self
                             .run_command(Command::Rename {
-                                target: Some(obj.name.clone()),
+                                target: Some(obj_name.clone()),
                                 name: new_name,
                             })
                             .is_ok()
@@ -2368,11 +2541,11 @@ impl FettleApp {
                 return;
             }
             let label = if is_primary {
-                RichText::new(&obj.name).strong()
-            } else if obj.visible {
-                RichText::new(&obj.name)
+                RichText::new(&obj_name).strong()
+            } else if obj_visible {
+                RichText::new(&obj_name)
             } else {
-                RichText::new(&obj.name).weak()
+                RichText::new(&obj_name).weak()
             };
             let resp = ui
                 .selectable_label(is_selected, label)
@@ -2381,22 +2554,22 @@ impl FettleApp {
                 let mods = ui.input(|i| i.modifiers);
                 self.click_select_object(id, mods.ctrl || mods.command || mods.shift);
                 if resp.double_clicked() {
-                    self.rename = Some((id, obj.name.clone()));
+                    self.rename = Some((id, obj_name.clone()));
                 }
             }
             if resp.double_clicked() {
-                self.rename = Some((id, obj.name.clone()));
+                self.rename = Some((id, obj_name.clone()));
             }
             if is_primary {
                 ui.label(RichText::new("primary").small().color(Color32::from_rgb(240, 160, 60)));
             }
-            let mut vis = obj.visible;
+            let mut vis = obj_visible;
             let cb = ui.checkbox(&mut vis, "");
-            cb.widget_info(|| egui::WidgetInfo::labeled(egui::Role::CheckBox, true, format!("Show {}", obj.name)));
+            cb.widget_info(|| egui::WidgetInfo::labeled(egui::Role::CheckBox, true, format!("Show {}", obj_name)));
             if cb.changed() {
                 let _ = self.run_command(Command::SetVisible {
                     visible: vis,
-                    targets: Some(vec![obj.name.clone()]),
+                    targets: Some(vec![obj_name.clone()]),
                 });
             }
         });
@@ -2464,42 +2637,42 @@ impl FettleApp {
             .default_size(280.0)
             .show(ui, |ui| {
                 ui.heading("Properties");
-                let objs: Vec<Object> = self.selected_objects().into_iter().cloned().collect();
-                if objs.is_empty() {
+                self.ensure_ui_cache();
+                let Some(sel) = self.ui_cache.as_ref().and_then(|c| c.selection.clone()) else {
                     ui.label("Nothing selected. Click an object in the viewport or list.");
                     return;
-                }
+                };
                 ui.separator();
-                let primary = &objs[0];
-                let total_tris: usize = objs.iter().map(|o| o.mesh.tris.len()).sum();
-                let bbox_txt = fmt_bbox(&primary.world_bbox());
-                let vol_txt = format!("{} mm³", fmt_vol(primary.world_mesh().signed_volume()));
-                let tris_txt = fmt_int(total_tris);
-                if objs.len() == 1 {
+                let primary_id = sel.primary_id;
+                let primary_name = sel.primary_name.clone();
+                let primary_color = sel.primary_color;
+                let primary_center = sel.center;
+                if sel.count == 1 {
                     ui.label("Selected: 1 object");
                 } else {
-                    ui.label(format!("Selected: {} objects", objs.len()));
-                    ui.label(format!("Primary: {}", primary.name));
+                    ui.label(format!("Selected: {} objects", sel.count));
+                    ui.label(format!("Primary: {primary_name}"));
                 }
                 for (label, value) in [
-                    ("Name", primary.name.clone()),
-                    ("Bounding box", bbox_txt),
-                    ("Volume", vol_txt),
-                    ("Triangles", tris_txt),
+                    ("Name", primary_name.clone()),
+                    ("Bounding box", sel.bbox_txt.clone()),
+                    ("Volume", sel.vol_txt.clone()),
+                    ("Triangles", sel.tris_txt.clone()),
                 ] {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(label).weak());
                         ui.label(value);
                     });
                 }
-                if objs.len() > 1 {
-                    ui.label(format!("{} objects", objs.len()));
+                if sel.count > 1 {
+                    ui.label(format!("{} objects", sel.count));
                 }
                 ui.separator();
                 ui.label(RichText::new("Transform").strong());
                 // refresh fields if ownership changed
-                if self.tf_owner.is_none() {
-                    self.refresh_tf_fields();
+                if self.tf_owner.is_none() || self.tf_stale {
+                    self.refresh_tf_fields_from_cache();
+                    self.tf_stale = false;
                 }
                 let labels = [
                     "Position X (mm)",
@@ -2528,7 +2701,7 @@ impl FettleApp {
                     });
                 }
                 if let Some(i) = apply_tf {
-                    self.apply_tf_field(i, &primary.name, &primary.world_bbox().center());
+                    self.apply_tf_field(i, &primary_name, &primary_center);
                 }
                 // snapping
                 ui.separator();
@@ -2573,11 +2746,10 @@ impl FettleApp {
                 let current_hex = self
                     .color_for
                     .as_ref()
-                    .filter(|(id, _)| *id == primary.id)
+                    .filter(|(id, _)| *id == primary_id)
                     .map(|(_, h)| h.clone())
                     .unwrap_or_else(|| {
-                        primary
-                            .color
+                        primary_color
                             .map(|c| c.to_hex())
                             .unwrap_or_else(|| "#B8C2D4".to_string())
                     });
@@ -2601,18 +2773,18 @@ impl FettleApp {
                     });
                     if sw_resp.clicked() {
                         self.show_color_popup = !self.show_color_popup;
-                        self.color_for = Some((primary.id, current_hex.clone()));
+                        self.color_for = Some((primary_id, current_hex.clone()));
                     }
                     let l = ui.label("Hex colour");
-                    if self.color_for.as_ref().map(|(id, _)| *id) != Some(primary.id) {
+                    if self.color_for.as_ref().map(|(id, _)| *id) != Some(primary_id) {
                         self.color_hex = current_hex.clone();
-                        self.color_for = Some((primary.id, primary.name.clone()));
+                        self.color_for = Some((primary_id, primary_name.clone()));
                     }
                     let r = ui
                         .add(egui::TextEdit::singleline(&mut self.color_hex).desired_width(90.0))
                         .labelled_by(l.id);
                     if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                        self.apply_color_hex(&primary.name);
+                        self.apply_color_hex(&primary_name);
                     }
                 });
                 if self.show_color_popup {
@@ -2637,7 +2809,7 @@ impl FettleApp {
                             });
                             if resp.clicked() {
                                 self.color_hex = hex.to_string();
-                                self.apply_color_hex(&primary.name);
+                                self.apply_color_hex(&primary_name);
                                 self.show_color_popup = false;
                             }
                         }
@@ -2756,6 +2928,7 @@ impl FettleApp {
     // ---- status bar -------------------------------------------------------
 
     fn status_bar(&mut self, ui: &mut Ui) {
+        self.ensure_ui_cache();
         egui::Panel::bottom("status_bar").show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Status").small().weak());
@@ -2786,6 +2959,7 @@ impl FettleApp {
     // ---- central viewport -------------------------------------------------
 
     fn central_viewport(&mut self, ui: &mut Ui) {
+        self.ensure_ui_cache();
         egui::CentralPanel::default().show(ui, |ui| {
             // Non-modal repair offer banner at the top of the viewport.
             if let Some(names) = self.repair_offer.clone() {
@@ -2836,10 +3010,15 @@ impl FettleApp {
             ];
             self.render_target = size_px;
             let cam = self.camera.clone();
-            let scene = self.engine.scene.clone();
             let mut rendered = false;
             if let Some(r) = &mut self.renderer
-                && let Some(tex) = r.render(&scene, &cam, size_px, self.smooth_shading)
+                && let Some(tex) = r.render(
+                    &self.engine.scene,
+                    &cam,
+                    size_px,
+                    self.smooth_shading,
+                    self.scene_version,
+                )
             {
                 ui.painter().image(
                     tex,
@@ -2879,24 +3058,28 @@ impl FettleApp {
             }
             v += 10.0;
         }
-        // objects: draw edges (wireframe) colored; selected highlighted
-        for obj in &self.engine.scene.objects {
-            if !obj.visible {
+        // objects: draw edges (wireframe) colored; selected highlighted.
+        // Uses the per-change UI cache so large meshes are never touched per frame.
+        let empty = Vec::new();
+        let cached = self.ui_cache.as_ref().map(|c| &c.objects).unwrap_or(&empty);
+        for co in cached {
+            if !co.visible {
                 continue;
             }
-            let wm = obj.world_mesh();
-            let col = obj
+            if co.small_mesh.is_none() && co.bbox.is_empty() {
+                continue;
+            }
+            let col = co
                 .color
                 .map(|c| Color32::from_rgb(c.0[0], c.0[1], c.0[2]))
                 .unwrap_or(Color32::from_rgb(170, 185, 205));
-            let selected = self.engine.scene.selection.contains(&obj.id);
+            let selected = self.engine.scene.selection.contains(&co.id);
             let col = if selected {
                 Color32::from_rgb(245, 160, 60)
             } else {
                 col
             };
-            let draw_tris = wm.tris.len() <= 6000;
-            if draw_tris {
+            if let Some(wm) = &co.small_mesh {
                 for t in &wm.tris {
                     let pts: Vec<Pos2> = t
                         .iter()
@@ -2915,7 +3098,7 @@ impl FettleApp {
                 }
             } else {
                 // large mesh: bbox outline
-                let bb = wm.bbox();
+                let bb = co.bbox;
                 let corners = [
                     [bb.min.x, bb.min.y, bb.min.z],
                     [bb.max.x, bb.min.y, bb.min.z],
@@ -3018,8 +3201,8 @@ impl FettleApp {
             }
         });
         // Dimension overlay bottom-left for primary object
-        if let Some(o) = self.primary_object() {
-            let txt = fmt_bbox(&o.world_bbox());
+        if let Some(sel) = self.ui_cache.as_ref().and_then(|c| c.selection.as_ref()) {
+            let txt = sel.bbox_txt.clone();
             let p = ui.painter_at(rect);
             let pos = egui::pos2(rect.left() + 12.0, rect.bottom() - 16.0);
             p.text(
@@ -3037,8 +3220,10 @@ impl FettleApp {
     }
 
     fn gizmo_origin(&self) -> Option<Vec3> {
-        let o = self.primary_object()?;
-        Some(o.world_bbox().center())
+        self.ui_cache
+            .as_ref()
+            .and_then(|c| c.selection.as_ref())
+            .map(|s| s.center)
     }
 
     fn draw_gizmo(&mut self, ui: &mut Ui, rect: egui::Rect, cam: &Camera) {

@@ -360,8 +360,15 @@ cargo run --release -p fettle-app -- --perf --frames 30 --adapter llvmpipe --jso
   invalid numbers stay inline and never panic.
 - **Async booleans:** operations over >20,000 selected triangles run on a worker
   thread (cloned engine + command execution); the status bar shows
-  `{Subtracting…} {elapsed} s` with `Cancel operation` while frames keep
-  rendering, then the result command state is applied (or discarded on cancel).
+  `Subtracting… {elapsed:.1} s` (`Merging…` / `Intersecting…` for the other
+  ops) with `Cancel operation` while frames keep rendering, then the result
+  command state is applied (or discarded on cancel). `async_progress()` returns
+  the same formatted text, and `last_boolean_ms` records both sync and async
+  completion times. Per-frame display values (watertight/repair summary,
+  properties bbox/volume/triangles, viewport wireframes, renderer rebuild key)
+  come from a per-change UI cache rebuilt only after a scene/selection command,
+  so a selected 1M-triangle object costs O(1) per frame while an async op runs
+  (independent harness: p95 UI step 0.45 ms during a 995,328-tri Subtract).
   Smaller booleans run synchronously.
 - **Shortcuts:** Ctrl+Z undo · Ctrl+Y / Ctrl+Shift+Z redo · Ctrl+N new ·
   Ctrl+O open · Ctrl+S save · Ctrl+Shift+S save as · Ctrl+I import · Ctrl+E
@@ -393,6 +400,13 @@ cargo run --release -p fettle-app -- --perf --frames 30 --adapter llvmpipe --jso
   Vulkan device). Smoke: 3× 60-frame real-window runs exited 0 and wrote
   1280×800 PNGs (`docs/benchmarks/phase3-smoke-empty.png`,
   `phase3-smoke-open.png` with box+cylinder rendered on the grid).
+- **Round 3 fixes:** advisory-only thin-wall repair now uses the D9
+  `Result: Checked — 1 warning, 0 issues to fix. Mesh is watertight. Warning:
+  thin walls …` line (status `Checked "{name}" — 1 warning, 0 issues to fix …`),
+  clean repairs keep `Result: Already clean — 0 issues found. Checked {n}
+  triangles; the model was not changed.`; corrupt STL reads report
+  `the file is not a valid STL (truncated or corrupt). Try re-downloading it or
+  re-exporting it from your modeling tool.` with no parser-internal detail.
 - **Known limits (Round 1):** the human 10-tester study is deferred to Phase 4
   beta (UX proxy checklist is the Phase 3 gate); gizmo drag uses screen-space
   axis projection with 15° rotation steps; dialog bodies are not scrollable
