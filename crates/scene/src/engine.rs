@@ -1,0 +1,1925 @@
+//! Command execution engine: every mutation goes through `execute`, failures
+//! are transactional, and undo/redo checkpoints are snapshots of the scene.
+
+use crate::command::*;
+use crate::model::{Group, ObjId, Object, Rgb, Scene};
+use crate::project;
+use fettle_geom::{Mat4, Mesh, Vec3, diagnose, strict_watertight};
+use fettle_ops::{booleans, cut, emboss, hollow, primitives, relief, settle, transforms};
+use fettle_repair::simplify as repair_simplify;
+
+pub fn fmt_int(n: usize) -> String {
+    let s = n.to_string();
+    let mut out = String::with_capacity(s.len() + s.len() / 3);
+    let bytes = s.as_bytes();
+    for (i, b) in bytes.iter().enumerate() {
+        if i > 0 && (bytes.len() - i) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(*b as char);
+    }
+    out
+}
+
+fn comma_fixed(v: f64, decimals: usize) -> String {
+    let s = format!("{:.*}", decimals, v);
+    let (sign, rest) = if let Some(r) = s.strip_prefix('-') {
+        ("-", r)
+    } else {
+        ("", s.as_str())
+    };
+    let (int_part, frac) = match rest.split_once('.') {
+        Some((a, b)) => (a, Some(b)),
+        None => (rest, None),
+    };
+    let mut grouped = String::new();
+    let ib = int_part.as_bytes();
+    for (i, b) in ib.iter().enumerate() {
+        if i > 0 && (ib.len() - i) % 3 == 0 {
+            grouped.push(',');
+        }
+        grouped.push(*b as char);
+    }
+    match frac {
+        Some(f) => format!("{sign}{grouped}.{f}"),
+        None => format!("{sign}{grouped}"),
+    }
+}
+
+/// Length in mm: 1 decimal, trailing .0 trimmed (matches the UX examples).
+pub fn fmt_len(v: f64) -> String {
+    let r = (v * 10.0).round() / 10.0;
+    let r = if r == 0.0 { 0.0 } else { r };
+    if (r - r.round()).abs() < 1e-9 {
+        format!("{:.0}", r)
+    } else {
+        format!("{:.1}", r)
+    }
+}
+
+/// Volume in mm^3: 1 decimal with thousands separators.
+pub fn fmt_vol(v: f64) -> String {
+    if v.abs() < 0.05 {
+        "0.0".to_string()
+    } else {
+        comma_fixed(v, 1)
+    }
+}
+
+pub fn fmt_pct(v: f64) -> String {
+    format!("{:.1}", v)
+}
+
+pub fn fmt_point(v: Vec3) -> String {
+    format!("({}, {}, {})", fmt_len(v.x), fmt_len(v.y), fmt_len(v.z))
+}
+
+fn fmt_plain_tuple(v: Vec3) -> String {
+    fmt_point(v)
+}
+
+#[derive(Clone, Debug)]
+pub struct Outcome {
+    pub result: String,
+    pub object_ids: Vec<ObjId>,
+    pub extra_lines: Vec<String>,
+    pub inputs: Option<Vec<String>>,
+    pub empty: Option<bool>,
+    pub title: Option<String>,
+    pub undoable: bool,
+}
+
+impl Outcome {
+    fn ok(result: String, object_ids: Vec<ObjId>) -> Self {
+        Self {
+            result,
+            object_ids,
+            extra_lines: Vec::new(),
+            inputs: None,
+            empty: None,
+            title: None,
+            undoable: false,
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct ExecError {
+    pub message: String,
+    pub exit_code: i32,
+}
+
+impl ExecError {
+    pub fn op(msg: impl Into<String>) -> Self {
+        ExecError {
+            message: msg.into(),
+            exit_code: 1,
+        }
+    }
+    pub fn fatal(msg: impl Into<String>) -> Self {
+        ExecError {
+            message: msg.into(),
+            exit_code: 2,
+        }
+    }
+}
+
+#[derive(Clone)]
+struct HistoryEntry {
+    title: String,
+    scene: Scene,
+    last_ref: Option<ObjId>,
+}
+
+pub struct Engine {
+    pub scene: Scene,
+    undo: Vec<HistoryEntry>,
+    redo: Vec<HistoryEntry>,
+    pub last_ref: Option<ObjId>,
+    pub outputs: Vec<String>,
+}
+
+impl Default for Engine {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Engine {
+    pub fn new() -> Self {
+        Self {
+            scene: Scene::default(),
+            undo: Vec::new(),
+            redo: Vec::new(),
+            last_ref: None,
+            outputs: Vec::new(),
+        }
+    }
+    pub fn undo_depth(&self) -> usize {
+        self.undo.len()
+    }
+    pub fn redo_depth(&self) -> usize {
+        self.redo.len()
+    }
+
+    /// Execute a command transactionally (undoable commands push history on
+    /// success and clear redo; a failure leaves scene, selection and stacks
+    /// unchanged).
+    pub fn execute(&mut self, cmd: &Command) -> Result<Outcome, ExecError> {
+        match cmd {
+            Command::Undo => return self.exec_undo(),
+            Command::Redo => return self.exec_redo(),
+            Command::Open { .. } => return self.exec_open(cmd),
+            Command::Save { .. } | Command::Export { .. } => return self.exec_side_effect(cmd),
+            _ => {}
+        }
+        let before_scene = self.scene.clone();
+        let before_last = self.last_ref;
+        match self.exec_undoable(cmd) {
+            Ok(mut out) => {
+                let title = out.title.clone().unwrap_or_else(|| "Command".to_string());
+                self.undo.push(HistoryEntry {
+                    title: title.clone(),
+                    scene: before_scene,
+                    last_ref: before_last,
+                });
+                self.redo.clear();
+                out.title = Some(title);
+                out.undoable = true;
+                Ok(out)
+            }
+            Err(e) => {
+                self.scene = before_scene;
+                self.last_ref = before_last;
+                Err(e)
+            }
+        }
+    }
+
+    fn exec_undo(&mut self) -> Result<Outcome, ExecError> {
+        let Some(entry) = self.undo.pop() else {
+            return Ok(Outcome::ok("Nothing to undo.".to_string(), Vec::new()));
+        };
+        let cur_scene = self.scene.clone();
+        let cur_last = self.last_ref;
+        self.scene = entry.scene.clone();
+        self.last_ref = entry.last_ref;
+        self.redo.push(HistoryEntry {
+            title: entry.title.clone(),
+            scene: cur_scene,
+            last_ref: cur_last,
+        });
+        Ok(Outcome::ok(
+            format!("Undo: {}.", entry.title),
+            self.scene.selection.clone(),
+        ))
+    }
+
+    fn exec_redo(&mut self) -> Result<Outcome, ExecError> {
+        let Some(entry) = self.redo.pop() else {
+            return Ok(Outcome::ok("Nothing to redo.".to_string(), Vec::new()));
+        };
+        let cur_scene = self.scene.clone();
+        let cur_last = self.last_ref;
+        self.scene = entry.scene.clone();
+        self.last_ref = entry.last_ref;
+        self.undo.push(HistoryEntry {
+            title: entry.title.clone(),
+            scene: cur_scene,
+            last_ref: cur_last,
+        });
+        Ok(Outcome::ok(
+            format!("Redo: {}.", entry.title),
+            self.scene.selection.clone(),
+        ))
+    }
+
+    fn exec_open(&mut self, cmd: &Command) -> Result<Outcome, ExecError> {
+        let Command::Open { path, display_path } = cmd else {
+            unreachable!()
+        };
+        // Loading errors are fatal script errors (exit 2), scene unchanged.
+        let mut scene = project::load_scene(path, display_path).map_err(ExecError::fatal)?;
+        scene.selection.clear();
+        let n = scene.objects.len();
+        self.scene = scene;
+        self.last_ref = None;
+        self.undo.clear();
+        self.redo.clear();
+        Ok(Outcome::ok(
+            format!(
+                "Opened {display_path}: {n} objects, format version {}.",
+                project::PROJECT_VERSION
+            ),
+            Vec::new(),
+        ))
+    }
+
+    fn exec_side_effect(&mut self, cmd: &Command) -> Result<Outcome, ExecError> {
+        match cmd {
+            Command::Save { path, display_path } => {
+                project::save_scene(path, display_path, &self.scene).map_err(ExecError::fatal)?;
+                let n = self.scene.objects.len();
+                self.outputs.push(display_path.clone());
+                Ok(Outcome::ok(
+                    format!("Saved scene: {n} objects -> {display_path}."),
+                    Vec::new(),
+                ))
+            }
+            Command::Export {
+                path,
+                display_path,
+                targets,
+            } => self.exec_export(path, display_path, targets.as_ref()),
+            _ => unreachable!(),
+        }
+    }
+
+    fn resolve_ref(&self, s: &str) -> Result<ObjId, ExecError> {
+        if s == "last" {
+            if let Some(id) = self.last_ref
+                && (self.scene.object(id).is_some() || self.scene.group(id).is_some())
+            {
+                return Ok(id);
+            }
+            return Err(ExecError::op("no object has been created or selected yet"));
+        }
+        if let Some(rest) = s.strip_prefix('#') {
+            let id: ObjId = rest
+                .parse()
+                .map_err(|_| ExecError::op(format!("invalid object reference \"{s}\"")))?;
+            if self.scene.object(id).is_some() || self.scene.group(id).is_some() {
+                return Ok(id);
+            }
+            return Err(ExecError::op(format!("no object with id #{id}")));
+        }
+        self.scene
+            .any_name(s)
+            .ok_or_else(|| ExecError::op(format!("unknown object \"{s}\"")))
+    }
+
+    fn resolve_targets(&self, refs: Option<&Vec<String>>) -> Result<Vec<ObjId>, ExecError> {
+        let mut ids = Vec::new();
+        match refs {
+            Some(list) => {
+                for r in list {
+                    let id = self.resolve_ref(r)?;
+                    if !ids.contains(&id) {
+                        ids.push(id);
+                    }
+                }
+            }
+            None => {
+                for &id in &self.scene.selection {
+                    if !ids.contains(&id) {
+                        ids.push(id);
+                    }
+                }
+            }
+        }
+        if ids.is_empty() {
+            return Err(ExecError::op("nothing is selected"));
+        }
+        Ok(ids)
+    }
+
+    fn single_object(
+        &self,
+        refs: Option<&Vec<String>>,
+        single: Option<&String>,
+    ) -> Result<ObjId, ExecError> {
+        if let Some(t) = single {
+            let id = self.resolve_ref(t)?;
+            self.require_object(id)?;
+            return Ok(id);
+        }
+        let ids = self.resolve_targets(refs)?;
+        let id = ids[0];
+        self.require_object(id)?;
+        Ok(id)
+    }
+
+    fn require_object(&self, id: ObjId) -> Result<&Object, ExecError> {
+        if let Some(o) = self.scene.object(id) {
+            Ok(o)
+        } else if let Some(g) = self.scene.group(id) {
+            Err(ExecError::op(format!(
+                "\"{}\" is a group; ungroup it or target its objects",
+                g.name
+            )))
+        } else {
+            Err(ExecError::op(format!("no object with id #{id}")))
+        }
+    }
+
+    fn object_name(&self, id: ObjId) -> String {
+        self.scene
+            .object(id)
+            .map(|o| o.name.clone())
+            .or_else(|| self.scene.group(id).map(|g| g.name.clone()))
+            .unwrap_or_else(|| format!("#{id}"))
+    }
+
+    fn exec_undoable(&mut self, cmd: &Command) -> Result<Outcome, ExecError> {
+        match cmd {
+            Command::Import {
+                path_display,
+                path,
+                name,
+            } => self.exec_import(path_display, path, name.as_deref()),
+            Command::Add { spec, name, at_mm } => self.exec_add(spec, name.as_deref(), *at_mm),
+            Command::Repair {
+                targets,
+                thickness_mm,
+            } => self.exec_repair(targets.as_ref(), *thickness_mm),
+            Command::Duplicate { targets } => self.exec_duplicate(targets.as_ref()),
+            Command::Delete { targets } => self.exec_delete(targets.as_ref()),
+            Command::Select { targets } => self.exec_select(targets),
+            Command::Move { by_mm, targets } => self.exec_move(*by_mm, targets.as_ref()),
+            Command::Rotate {
+                rotation,
+                degrees,
+                targets,
+            } => self.exec_rotate(rotation, *degrees, targets.as_ref()),
+            Command::Scale { factors, targets } => self.exec_scale(*factors, targets.as_ref()),
+            Command::Snap {
+                mode,
+                step_mm,
+                to,
+                targets,
+            } => self.exec_snap(mode, *step_mm, to.as_deref(), targets.as_ref()),
+            Command::Group { targets, name } => self.exec_group(targets.as_ref(), name.as_deref()),
+            Command::Ungroup { target } => self.exec_ungroup(target.as_ref()),
+            Command::Boolean { op, targets, name } => {
+                self.exec_boolean(op, targets.as_ref(), name.as_deref())
+            }
+            Command::Cut {
+                plane,
+                keep,
+                target,
+            } => self.exec_cut(plane, keep, target.as_ref()),
+            Command::Hollow {
+                thickness_mm,
+                target,
+            } => self.exec_hollow(*thickness_mm, target.as_ref()),
+            Command::Simplify { spec, target } => self.exec_simplify(spec, target.as_ref()),
+            Command::Emboss {
+                text,
+                font_path,
+                size_mm,
+                depth_mm,
+                raised,
+                placement,
+                target,
+            } => self.exec_emboss(
+                text,
+                font_path,
+                *size_mm,
+                *depth_mm,
+                *raised,
+                placement,
+                target.as_ref(),
+            ),
+            Command::Settle { face, target } => self.exec_settle(face.as_ref(), target.as_ref()),
+            Command::Lithophane {
+                image_path,
+                image_display,
+                width_mm,
+                height_mm,
+                min_thickness_mm,
+                max_thickness_mm,
+                resolution_mm,
+                invert,
+                name,
+            } => self.exec_lithophane(
+                image_path,
+                image_display,
+                *width_mm,
+                *height_mm,
+                *min_thickness_mm,
+                *max_thickness_mm,
+                *resolution_mm,
+                *invert,
+                name.as_deref(),
+            ),
+            Command::SetColor { color, targets } => self.exec_set_color(*color, targets.as_ref()),
+            _ => unreachable!(),
+        }
+    }
+
+    fn exec_import(
+        &mut self,
+        path_display: &str,
+        path: &std::path::Path,
+        name: Option<&str>,
+    ) -> Result<Outcome, ExecError> {
+        let rm = fettle_io::read_mesh_ex(path).map_err(|e| {
+            let msg = match e {
+                fettle_io::IoError::Io(ioe) => match ioe.kind() {
+                    std::io::ErrorKind::NotFound => format!(
+                        "cannot read {path_display}: no such file. Check the path and try again."
+                    ),
+                    std::io::ErrorKind::PermissionDenied => format!(
+                        "cannot read {path_display}: permission denied. Check that you can read the file and try again."
+                    ),
+                    _ => format!("cannot read {path_display}: the file could not be accessed."),
+                },
+                fettle_io::IoError::Unsupported(s) => format!(
+                    "cannot read {path_display}: unsupported format '{s}'. Fettle reads STL, OBJ, PLY, and 3MF."
+                ),
+                fettle_io::IoError::Parse(m) => format!(
+                    "cannot read {path_display}: the file is not a valid {} (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool. ({m})",
+                    path.extension().and_then(|e| e.to_str()).unwrap_or("model").to_ascii_lowercase()
+                ),
+            };
+            ExecError::fatal(msg)
+        })?;
+        if rm.mesh.tris.is_empty() {
+            return Err(ExecError::fatal(format!(
+                "cannot read {path_display}: the mesh has 0 triangles. Check that you exported the model and not only the build plate."
+            )));
+        }
+        let default_name = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Imported")
+            .to_string();
+        let chosen = match name {
+            Some(n) => {
+                if self.scene.name_exists(n, None) {
+                    return Err(ExecError::op(format!(
+                        "an object named \"{n}\" already exists"
+                    )));
+                }
+                n.to_string()
+            }
+            None => self.scene.unique_name(&default_name),
+        };
+        let ext = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        let d = diagnose(&rm.mesh);
+        let strict = strict_watertight(&d);
+        let id = self.scene.alloc_id();
+        let tris = rm.mesh.tris.len();
+        let color = rm.colors.as_ref().and_then(|cols| {
+            // Use the first vertex colour if all vertices share it.
+            let first = cols.first().copied().unwrap_or([255, 255, 255, 255]);
+            if cols.iter().all(|c| *c == first) {
+                Some(Rgb([first[0], first[1], first[2]]))
+            } else {
+                None
+            }
+        });
+        self.scene.objects.push(Object {
+            id,
+            name: chosen.clone(),
+            kind: "import".to_string(),
+            parent: None,
+            mesh: rm.mesh,
+            transform: Mat4::IDENTITY,
+            color,
+            visible: true,
+        });
+        self.scene.selection = vec![id];
+        self.last_ref = Some(id);
+        let mut line = format!("Imported \"{chosen}\": {} tris ({ext}).", fmt_int(tris));
+        if !strict {
+            line.push_str(" Not watertight (run repair).");
+        }
+        let mut out = Outcome::ok(line, vec![id]);
+        out.extra_lines = rm
+            .notes
+            .iter()
+            .map(|n| format!("  {}", n.message))
+            .collect();
+        out.title = Some("Import".to_string());
+        Ok(out)
+    }
+
+    fn exec_add(
+        &mut self,
+        spec: &PrimSpec,
+        name: Option<&str>,
+        at_mm: Option<Vec3>,
+    ) -> Result<Outcome, ExecError> {
+        let mesh: Mesh = match spec {
+            PrimSpec::Box { size } => primitives::box_mesh(*size),
+            PrimSpec::Wedge { size } => primitives::wedge_mesh(*size),
+            PrimSpec::Cylinder {
+                radius,
+                height,
+                segments,
+            } => primitives::cylinder_mesh(*radius, *height, *segments),
+            PrimSpec::Cone {
+                radius,
+                top_radius,
+                height,
+                segments,
+            } => primitives::cone_mesh(*radius, *top_radius, *height, *segments),
+            PrimSpec::Sphere {
+                radius,
+                segments,
+                rings,
+            } => primitives::sphere_mesh(*radius, *segments, *rings),
+            PrimSpec::Torus {
+                major_radius,
+                minor_radius,
+                segments,
+                tube_segments,
+            } => primitives::torus_mesh(*major_radius, *minor_radius, *segments, *tube_segments),
+        }
+        .map_err(|e| ExecError::op(e.to_string()))?;
+        let kind_key = spec.kind_key();
+        let default_name = {
+            let n = self.scene.next_counter(kind_key);
+            format!("{kind_key} {n}")
+        };
+        let chosen = match name {
+            Some(n) => {
+                if self.scene.name_exists(n, None) {
+                    return Err(ExecError::op(format!(
+                        "an object named \"{n}\" already exists"
+                    )));
+                }
+                n.to_string()
+            }
+            None => default_name,
+        };
+        let id = self.scene.alloc_id();
+        let transform = at_mm.map(Mat4::translation).unwrap_or(Mat4::IDENTITY);
+        self.scene.objects.push(Object {
+            id,
+            name: chosen.clone(),
+            kind: spec.kind_lower().to_string(),
+            parent: None,
+            mesh,
+            transform,
+            color: None,
+            visible: true,
+        });
+        self.scene.selection = vec![id];
+        self.last_ref = Some(id);
+        let line = match spec {
+            PrimSpec::Box { size } => format!(
+                "Added Box \"{chosen}\": {} x {} x {} mm.",
+                fmt_len(size[0]),
+                fmt_len(size[1]),
+                fmt_len(size[2])
+            ),
+            PrimSpec::Wedge { size } => format!(
+                "Added Wedge \"{chosen}\": {} x {} x {} mm.",
+                fmt_len(size[0]),
+                fmt_len(size[1]),
+                fmt_len(size[2])
+            ),
+            PrimSpec::Cylinder {
+                radius,
+                height,
+                segments,
+            } => format!(
+                "Added Cylinder \"{chosen}\": radius {} mm, height {} mm, {} segments.",
+                fmt_len(*radius),
+                fmt_len(*height),
+                segments
+            ),
+            PrimSpec::Cone {
+                radius,
+                height,
+                segments,
+                ..
+            } => format!(
+                "Added Cone \"{chosen}\": radius {} mm, height {} mm, {} segments.",
+                fmt_len(*radius),
+                fmt_len(*height),
+                segments
+            ),
+            PrimSpec::Sphere {
+                radius,
+                segments,
+                rings,
+            } => format!(
+                "Added Sphere \"{chosen}\": radius {} mm, {} x {} segments.",
+                fmt_len(*radius),
+                segments,
+                rings
+            ),
+            PrimSpec::Torus {
+                major_radius,
+                minor_radius,
+                segments,
+                tube_segments,
+            } => format!(
+                "Added Torus \"{chosen}\": major radius {} mm, minor radius {} mm, {} x {} segments.",
+                fmt_len(*major_radius),
+                fmt_len(*minor_radius),
+                segments,
+                tube_segments
+            ),
+        };
+        let mut out = Outcome::ok(line, vec![id]);
+        out.title = Some(format!("Add {kind_key}"));
+        Ok(out)
+    }
+
+    fn exec_repair(
+        &mut self,
+        targets: Option<&Vec<String>>,
+        thickness_mm: f64,
+    ) -> Result<Outcome, ExecError> {
+        let id = self.single_object(targets, None)?;
+        let world = self.scene.object(id).unwrap().world_mesh();
+        let mut opts = fettle_repair::RepairOptions::default();
+        opts.wall_thickness_mm = Some(thickness_mm);
+        let outcome = fettle_repair::repair_with_options(&world, &opts);
+        let report = outcome.report;
+        if report.result.issues_remaining > 0 || !report.result.watertight {
+            return Err(ExecError::op(format!(
+                "repair still has {} remaining issue(s)",
+                report.result.issues_remaining
+            )));
+        }
+        let name = self.scene.object(id).unwrap().name.clone();
+        let fixed = report.result.issues_fixed;
+        let found = report.result.issues_found;
+        let thin_warning = report
+            .issues
+            .iter()
+            .find(|i| i.category == "thin_walls")
+            .map(|i| {
+                let min = i
+                    .detail
+                    .get("min_thickness_mm")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(0.0);
+                let thr = i
+                    .detail
+                    .get("threshold_mm")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(thickness_mm);
+                format!(
+                    " Warning: thin walls: thinnest {} mm < {} mm.",
+                    fmt_len(min),
+                    fmt_len(thr)
+                )
+            });
+        let mut line = if found == 0 {
+            format!("Already clean \"{name}\": 0 issues found. Mesh is watertight.")
+        } else {
+            format!(
+                "Repaired \"{name}\": {found} found, {fixed} fixed, 0 remaining. Mesh is watertight."
+            )
+        };
+        if let Some(w) = thin_warning {
+            line.push_str(&w);
+        }
+        if let Some(o) = self.scene.object_mut(id) {
+            o.mesh = outcome.mesh;
+            o.transform = Mat4::IDENTITY;
+        }
+        let mut out = Outcome::ok(line, vec![id]);
+        out.title = Some("Repair".to_string());
+        Ok(out)
+    }
+
+    fn exec_duplicate(&mut self, targets: Option<&Vec<String>>) -> Result<Outcome, ExecError> {
+        let ids = self.resolve_targets(targets)?;
+        let mut created = Vec::new();
+        let mut pairs = Vec::new();
+        for id in ids {
+            let Some(orig) = self.scene.object(id).cloned() else {
+                return Err(ExecError::op("cannot duplicate a group"));
+            };
+            let base = format!("{} copy", orig.name);
+            let new_name = if !self.scene.name_exists(&base, None) {
+                base
+            } else {
+                let mut n = 2;
+                loop {
+                    let cand = format!("{} copy {n}", orig.name);
+                    if !self.scene.name_exists(&cand, None) {
+                        break cand;
+                    }
+                    n += 1;
+                }
+            };
+            let new_id = self.scene.alloc_id();
+            self.scene.objects.push(Object {
+                id: new_id,
+                name: new_name.clone(),
+                kind: orig.kind.clone(),
+                parent: orig.parent,
+                mesh: orig.mesh.clone(),
+                transform: orig.transform,
+                color: orig.color,
+                visible: orig.visible,
+            });
+            if let Some(pid) = orig.parent
+                && let Some(g) = self.scene.group_mut(pid)
+            {
+                g.children.push(new_id);
+            }
+            pairs.push((orig.name, new_name));
+            created.push(new_id);
+        }
+        self.scene.selection = created.clone();
+        self.last_ref = created.first().copied();
+        let line = if pairs.len() == 1 {
+            format!("Duplicated \"{}\" -> \"{}\".", pairs[0].0, pairs[0].1)
+        } else {
+            let names: Vec<String> = pairs
+                .iter()
+                .map(|(a, b)| format!("\"{a}\" -> \"{b}\""))
+                .collect();
+            format!("Duplicated {} objects: {}.", pairs.len(), names.join(", "))
+        };
+        let mut out = Outcome::ok(line, created);
+        out.title = Some("Duplicate".to_string());
+        Ok(out)
+    }
+
+    fn exec_delete(&mut self, targets: Option<&Vec<String>>) -> Result<Outcome, ExecError> {
+        let ids = self.resolve_targets(targets)?;
+        if ids.len() == 1 {
+            let id = ids[0];
+            if let Some(g) = self.scene.group(id).cloned() {
+                let objs = self.scene.descendants_of_group(id);
+                let mut all_groups = vec![id];
+                // remove descendant groups
+                let mut stack = vec![id];
+                while let Some(gid) = stack.pop() {
+                    if let Some(gg) = self.scene.group(gid) {
+                        for &c in &gg.children {
+                            if self.scene.is_group(c) {
+                                all_groups.push(c);
+                                stack.push(c);
+                            }
+                        }
+                    }
+                }
+                self.scene.remove_objects(&objs);
+                self.scene.groups.retain(|g| !all_groups.contains(&g.id));
+                self.scene.selection.clear();
+                if self.last_ref.is_some_and(|l| {
+                    !self.scene.object(l).is_some() && !self.scene.group(l).is_some()
+                }) {
+                    self.last_ref = None;
+                }
+                let line = format!("Deleted \"{}\" ({} objects).", g.name, objs.len());
+                let mut out = Outcome::ok(line, objs);
+                out.title = Some("Delete".to_string());
+                return Ok(out);
+            }
+        }
+        let mut names = Vec::new();
+        let mut all_obj_ids = Vec::new();
+        for &id in &ids {
+            if self.scene.is_group(id) {
+                let objs = self.scene.descendants_of_group(id);
+                names.push(self.object_name(id));
+                all_obj_ids.extend(objs);
+            } else if let Some(o) = self.scene.object(id) {
+                names.push(o.name.clone());
+                all_obj_ids.push(id);
+            }
+        }
+        for &id in &ids {
+            if self.scene.is_group(id) {
+                // detach and prune descendant groups
+                let mut gids = vec![id];
+                let mut stack = vec![id];
+                while let Some(gid) = stack.pop() {
+                    if let Some(gg) = self.scene.group(gid) {
+                        for &c in &gg.children {
+                            if self.scene.is_group(c) {
+                                gids.push(c);
+                                stack.push(c);
+                            }
+                        }
+                    }
+                }
+                self.scene.groups.retain(|g| !gids.contains(&g.id));
+            }
+        }
+        // detach groups from parents
+        for g in &mut self.scene.groups {
+            g.children.retain(|c| !all_obj_ids.contains(c));
+        }
+        self.scene.remove_objects(&all_obj_ids);
+        self.scene.selection.clear();
+        if self
+            .last_ref
+            .is_some_and(|l| self.scene.object(l).is_none() && self.scene.group(l).is_none())
+        {
+            self.last_ref = None;
+        }
+        let line = if names.len() == 1 && !ids.iter().any(|&i| self.scene.is_group(i)) {
+            format!("Deleted \"{}\".", names[0])
+        } else {
+            let quoted: Vec<String> = names.iter().map(|n| format!("\"{n}\"")).collect();
+            format!("Deleted {} objects: {}.", names.len(), quoted.join(", "))
+        };
+        let mut out = Outcome::ok(line, all_obj_ids);
+        out.title = Some("Delete".to_string());
+        Ok(out)
+    }
+
+    fn exec_select(&mut self, targets: &SelectSpec) -> Result<Outcome, ExecError> {
+        let ids: Vec<ObjId> = match targets {
+            SelectSpec::Clear => Vec::new(),
+            SelectSpec::All => self.scene.all_object_ids(),
+            SelectSpec::Last => {
+                let id = self.resolve_ref("last")?;
+                vec![id]
+            }
+            SelectSpec::List(list) => {
+                let mut v = Vec::new();
+                for r in list {
+                    let id = self.resolve_ref(r)?;
+                    if !v.contains(&id) {
+                        v.push(id);
+                    }
+                }
+                v
+            }
+        };
+        self.scene.selection = ids.clone();
+        self.last_ref = ids.first().copied();
+        let line = if ids.is_empty() {
+            "Selection cleared.".to_string()
+        } else if ids.len() == 1 {
+            format!("Selected \"{}\".", self.object_name(ids[0]))
+        } else {
+            let mut parts = Vec::new();
+            for (i, &id) in ids.iter().enumerate() {
+                let n = self.object_name(id);
+                if i == 0 {
+                    parts.push(format!("\"{n}\" (primary)"));
+                } else {
+                    parts.push(format!("\"{n}\""));
+                }
+            }
+            format!("Selected {} objects: {}.", ids.len(), parts.join(", "))
+        };
+        let mut out = Outcome::ok(line, ids);
+        out.title = Some("Select".to_string());
+        Ok(out)
+    }
+
+    fn object_targets_expanded(
+        &self,
+        targets: Option<&Vec<String>>,
+    ) -> Result<Vec<ObjId>, ExecError> {
+        let ids = self.resolve_targets(targets)?;
+        let mut objs = Vec::new();
+        for id in ids {
+            if self.scene.is_group(id) {
+                objs.extend(self.scene.expand_objects(id));
+            } else {
+                objs.push(id);
+            }
+        }
+        objs.sort_by_key(|id| {
+            self.scene
+                .objects
+                .iter()
+                .position(|o| o.id == *id)
+                .unwrap_or(usize::MAX)
+        });
+        Ok(objs)
+    }
+
+    fn word_objects(n: usize) -> String {
+        if n == 1 {
+            "1 object".to_string()
+        } else {
+            format!("{n} objects")
+        }
+    }
+
+    fn exec_move(&mut self, by: Vec3, targets: Option<&Vec<String>>) -> Result<Outcome, ExecError> {
+        let ids = self.object_targets_expanded(targets)?;
+        for &id in &ids {
+            if let Some(o) = self.scene.object_mut(id) {
+                o.transform = Mat4::translation(by).mul(&o.transform);
+            }
+        }
+        if ids.len() == 1 {
+            let o = self.scene.object(ids[0]).unwrap();
+            let origin = Vec3::new(
+                o.transform.m[0][3],
+                o.transform.m[1][3],
+                o.transform.m[2][3],
+            );
+            let mut out = Outcome::ok(
+                format!(
+                    "Moved \"{}\" by {} mm: origin {} mm.",
+                    o.name,
+                    fmt_point(by),
+                    fmt_point(origin)
+                ),
+                ids,
+            );
+            out.title = Some("Move".to_string());
+            Ok(out)
+        } else {
+            let mut out = Outcome::ok(
+                format!(
+                    "Moved {} by {} mm.",
+                    Self::word_objects(ids.len()),
+                    fmt_point(by)
+                ),
+                ids,
+            );
+            out.title = Some("Move".to_string());
+            Ok(out)
+        }
+    }
+
+    fn exec_rotate(
+        &mut self,
+        rotation: &RotateSpec,
+        degrees: f64,
+        targets: Option<&Vec<String>>,
+    ) -> Result<Outcome, ExecError> {
+        let ids = self.object_targets_expanded(targets)?;
+        let r = match rotation {
+            RotateSpec::Axis { axis, .. } => Mat4::rotation_axis(*axis, degrees),
+            RotateSpec::Euler(e) => Mat4::rotation_euler_deg(e[0], e[1], e[2]),
+        };
+        for &id in &ids {
+            if let Some(o) = self.scene.object_mut(id) {
+                o.transform = o.transform.mul(&r);
+            }
+        }
+        let line = if ids.len() == 1 {
+            let name = self.object_name(ids[0]);
+            match rotation {
+                RotateSpec::Euler(e) => format!(
+                    "Rotated \"{name}\" by euler ({}, {}, {}) deg.",
+                    fmt_len(e[0]),
+                    fmt_len(e[1]),
+                    fmt_len(e[2])
+                ),
+                RotateSpec::Axis { label, axis } => match label {
+                    Some(l) => format!("Rotated \"{name}\" {} deg about {l}.", fmt_len(degrees)),
+                    None => format!(
+                        "Rotated \"{name}\" {} deg about axis {}.",
+                        fmt_len(degrees),
+                        fmt_plain_tuple(*axis)
+                    ),
+                },
+            }
+        } else {
+            match rotation {
+                RotateSpec::Euler(e) => format!(
+                    "Rotated {} by euler ({}, {}, {}) deg.",
+                    Self::word_objects(ids.len()),
+                    fmt_len(e[0]),
+                    fmt_len(e[1]),
+                    fmt_len(e[2])
+                ),
+                RotateSpec::Axis { label, .. } => match label {
+                    Some(l) => format!(
+                        "Rotated {} {} deg about {l}.",
+                        Self::word_objects(ids.len()),
+                        fmt_len(degrees)
+                    ),
+                    None => format!(
+                        "Rotated {} {} deg about axis.",
+                        Self::word_objects(ids.len()),
+                        fmt_len(degrees)
+                    ),
+                },
+            }
+        };
+        let mut out = Outcome::ok(line, ids);
+        out.title = Some("Rotate".to_string());
+        Ok(out)
+    }
+
+    fn exec_scale(
+        &mut self,
+        factors: [f64; 3],
+        targets: Option<&Vec<String>>,
+    ) -> Result<Outcome, ExecError> {
+        let ids = self.object_targets_expanded(targets)?;
+        let s = Mat4::scale(Vec3::new(factors[0], factors[1], factors[2]));
+        for &id in &ids {
+            if let Some(o) = self.scene.object_mut(id) {
+                o.transform = o.transform.mul(&s);
+            }
+        }
+        let ft = format!(
+            "({}, {}, {})",
+            fmt_len(factors[0]),
+            fmt_len(factors[1]),
+            fmt_len(factors[2])
+        );
+        if ids.len() == 1 {
+            let name = self.object_name(ids[0]);
+            let bb = self.scene.object(ids[0]).unwrap().world_bbox();
+            let e = bb.extents();
+            let mut out = Outcome::ok(
+                format!(
+                    "Scaled \"{name}\" by {ft}: bbox {} x {} x {} mm.",
+                    fmt_len(e.x),
+                    fmt_len(e.y),
+                    fmt_len(e.z)
+                ),
+                ids,
+            );
+            out.title = Some("Scale".to_string());
+            Ok(out)
+        } else {
+            let mut out = Outcome::ok(
+                format!("Scaled {} by {ft}.", Self::word_objects(ids.len())),
+                ids,
+            );
+            out.title = Some("Scale".to_string());
+            Ok(out)
+        }
+    }
+
+    fn exec_snap(
+        &mut self,
+        mode: &SnapMode,
+        step_mm: f64,
+        to: Option<&str>,
+        targets: Option<&Vec<String>>,
+    ) -> Result<Outcome, ExecError> {
+        match mode {
+            SnapMode::Grid => {
+                let ids = self.object_targets_expanded(targets)?;
+                let mut changed = 0usize;
+                for &id in &ids {
+                    let delta = {
+                        let o = self.scene.object(id).unwrap();
+                        let origin = Vec3::new(
+                            o.transform.m[0][3],
+                            o.transform.m[1][3],
+                            o.transform.m[2][3],
+                        );
+                        transforms::snap_grid_delta(origin, step_mm)
+                    };
+                    if delta.length() < 1e-9 {
+                        changed += 0;
+                    } else {
+                        changed += 1;
+                        if let Some(o) = self.scene.object_mut(id) {
+                            o.transform = Mat4::translation(delta).mul(&o.transform);
+                        }
+                    }
+                }
+                let line = if ids.len() == 1 {
+                    let o = self.scene.object(ids[0]).unwrap();
+                    let origin = Vec3::new(
+                        o.transform.m[0][3],
+                        o.transform.m[1][3],
+                        o.transform.m[2][3],
+                    );
+                    let mut s = format!(
+                        "Snapped \"{}\" to grid {} mm: origin {} mm.",
+                        self.object_name(ids[0]),
+                        fmt_len(step_mm),
+                        fmt_point(origin)
+                    );
+                    if changed == 0 {
+                        s.push_str(" (unchanged)");
+                    }
+                    s
+                } else {
+                    format!(
+                        "Snapped {} to grid {} mm.{}",
+                        Self::word_objects(ids.len()),
+                        fmt_len(step_mm),
+                        if changed == 0 { " (unchanged)" } else { "" }
+                    )
+                };
+                let mut out = Outcome::ok(line, ids);
+                out.title = Some("Snap".to_string());
+                Ok(out)
+            }
+            SnapMode::Vertex | SnapMode::Centre => {
+                let Some(to_ref) = to else {
+                    return Err(ExecError::op("snap mode needs a \"to\" object"));
+                };
+                let to_id = self.resolve_ref(to_ref)?;
+                self.require_object(to_id)?;
+                let ids = self.object_targets_expanded(targets)?;
+                let id = ids[0];
+                let a_bbox = self.scene.object(id).unwrap().world_bbox();
+                let b_bbox = self.scene.object(to_id).unwrap().world_bbox();
+                let delta = match mode {
+                    SnapMode::Vertex => transforms::snap_vertex_delta(&a_bbox, &b_bbox),
+                    SnapMode::Centre => transforms::snap_centre_delta(&a_bbox, &b_bbox),
+                    SnapMode::Grid => unreachable!(),
+                };
+                let unchanged = delta.length() < 1e-9;
+                if let Some(o) = self.scene.object_mut(id) {
+                    o.transform = Mat4::translation(delta).mul(&o.transform);
+                }
+                let to_name = self.object_name(to_id);
+                let name = self.object_name(id);
+                let line = match mode {
+                    SnapMode::Vertex => {
+                        let o = self.scene.object(id).unwrap();
+                        let origin = Vec3::new(
+                            o.transform.m[0][3],
+                            o.transform.m[1][3],
+                            o.transform.m[2][3],
+                        );
+                        let mut s = format!(
+                            "Snapped \"{name}\" vertex to \"{to_name}\": origin {} mm.",
+                            fmt_point(origin)
+                        );
+                        if unchanged {
+                            s.push_str(" (unchanged)");
+                        }
+                        s
+                    }
+                    SnapMode::Centre => {
+                        let c = self.scene.object(id).unwrap().world_bbox().center();
+                        let mut s = format!(
+                            "Snapped \"{name}\" centre to \"{to_name}\": bbox centre {} mm.",
+                            fmt_point(c)
+                        );
+                        if unchanged {
+                            s.push_str(" (unchanged)");
+                        }
+                        s
+                    }
+                    SnapMode::Grid => unreachable!(),
+                };
+                let mut out = Outcome::ok(line, vec![id]);
+                out.title = Some("Snap".to_string());
+                Ok(out)
+            }
+        }
+    }
+
+    fn exec_group(
+        &mut self,
+        targets: Option<&Vec<String>>,
+        name: Option<&str>,
+    ) -> Result<Outcome, ExecError> {
+        let ids = self.resolve_targets(targets)?;
+        let chosen = match name {
+            Some(n) => {
+                if self.scene.name_exists(n, None) {
+                    return Err(ExecError::op(format!(
+                        "an object named \"{n}\" already exists"
+                    )));
+                }
+                n.to_string()
+            }
+            None => {
+                let n = self.scene.next_counter("Group");
+                format!("Group {n}")
+            }
+        };
+        let gid = self.scene.alloc_id();
+        let mut children = Vec::new();
+        for id in &ids {
+            // avoid grouping a group into its own descendant
+            if self.scene.is_group(*id) && self.scene.is_ancestor(*id, gid) {
+                return Err(ExecError::op("cannot group a group into itself"));
+            }
+            self.scene.detach_object(*id);
+            self.scene.detach_group(*id);
+            children.push(*id);
+        }
+        let group = Group {
+            id: gid,
+            name: chosen.clone(),
+            parent: None,
+            children: children.clone(),
+            visible: true,
+        };
+        self.scene.groups.push(group);
+        for &c in &children {
+            if let Some(o) = self.scene.object_mut(c) {
+                o.parent = Some(gid);
+            } else if let Some(g) = self.scene.group_mut(c) {
+                g.parent = Some(gid);
+            }
+        }
+        self.scene.selection = vec![gid];
+        self.last_ref = Some(gid);
+        let line = format!(
+            "Grouped {} into \"{chosen}\".",
+            Self::word_objects(children.len())
+        );
+        let mut out = Outcome::ok(line, vec![gid]);
+        out.title = Some("Group".to_string());
+        Ok(out)
+    }
+
+    fn exec_ungroup(&mut self, target: Option<&String>) -> Result<Outcome, ExecError> {
+        let gid = if let Some(t) = target {
+            self.resolve_ref(t)?
+        } else {
+            let ids = self.resolve_targets(None)?;
+            ids[0]
+        };
+        let Some(g) = self.scene.group(gid).cloned() else {
+            return Err(ExecError::op(format!(
+                "\"{}\" is not a group",
+                self.object_name(gid)
+            )));
+        };
+        let children = g.children.clone();
+        for &c in &children {
+            if let Some(o) = self.scene.object_mut(c) {
+                o.parent = g.parent;
+            } else if let Some(gg) = self.scene.group_mut(c) {
+                gg.parent = g.parent;
+            }
+        }
+        if let Some(pid) = g.parent
+            && let Some(pg) = self.scene.group_mut(pid)
+        {
+            // replace group id by its children in the parent's child list
+            if let Some(pos) = pg.children.iter().position(|&c| c == gid) {
+                pg.children.remove(pos);
+                for (i, &c) in children.iter().enumerate() {
+                    pg.children.insert(pos + i, c);
+                }
+            }
+        }
+        self.scene.groups.retain(|x| x.id != gid);
+        self.scene.selection = children.clone();
+        self.last_ref = children.first().copied();
+        let line = format!(
+            "Ungrouped \"{}\" into {}.",
+            g.name,
+            Self::word_objects(children.len())
+        );
+        let mut out = Outcome::ok(line, children);
+        out.title = Some("Ungroup".to_string());
+        Ok(out)
+    }
+
+    fn exec_boolean(
+        &mut self,
+        op: &BoolOpSpec,
+        targets: Option<&Vec<String>>,
+        name: Option<&str>,
+    ) -> Result<Outcome, ExecError> {
+        let raw_ids = self.resolve_targets(targets)?;
+        for &id in &raw_ids {
+            if self.scene.is_group(id) {
+                return Err(ExecError::op(format!(
+                    "group \"{}\" cannot be a boolean operand; ungroup it first",
+                    self.object_name(id)
+                )));
+            }
+        }
+        if raw_ids.len() < 2 {
+            return Err(ExecError::op(format!(
+                "needs at least 2 solid objects; selection has {}",
+                raw_ids.len()
+            )));
+        }
+        let names: Vec<String> = raw_ids.iter().map(|&id| self.object_name(id)).collect();
+        let mut meshes = Vec::new();
+        for &id in &raw_ids {
+            let o = self.scene.object(id).unwrap();
+            let world = o.world_mesh();
+            let d = diagnose(&world);
+            if !strict_watertight(&d) {
+                return Err(ExecError::op(format!(
+                    "\"{}\" is not a closed solid (run repair first)",
+                    o.name
+                )));
+            }
+            meshes.push(world);
+        }
+        let result_mesh = booleans::nary_boolean(op.to_ops(), &meshes)
+            .map_err(|e| ExecError::op(e.to_string()))?;
+        let formula = match op {
+            BoolOpSpec::Merge => names
+                .iter()
+                .map(|n| format!("\"{n}\""))
+                .collect::<Vec<_>>()
+                .join(" + "),
+            BoolOpSpec::Intersect => names
+                .iter()
+                .map(|n| format!("\"{n}\""))
+                .collect::<Vec<_>>()
+                .join(" & "),
+            BoolOpSpec::Subtract => {
+                if names.len() == 2 {
+                    format!("\"{}\" - \"{}\"", names[0], names[1])
+                } else {
+                    let rest: Vec<String> = names[1..].iter().map(|n| format!("\"{n}\"")).collect();
+                    format!("\"{}\" - ({})", names[0], rest.join(" + "))
+                }
+            }
+        };
+        let title = format!("Boolean - {}", op.label());
+        let prefix = format!(
+            "Boolean: {} ({} operands): {formula} -> ",
+            op.label(),
+            names.len()
+        );
+        let primary_id = raw_ids[0];
+        match result_mesh {
+            None => {
+                // Empty result: operands removed, no object created, selection cleared.
+                let objs: Vec<ObjId> = raw_ids.clone();
+                for &id in &objs {
+                    self.scene.detach_object(id);
+                }
+                self.scene.remove_objects(&objs);
+                self.scene.selection.clear();
+                if self.last_ref.is_some_and(|l| objs.contains(&l)) {
+                    self.last_ref = None;
+                }
+                let mut out = Outcome::ok(format!("{prefix}empty; nothing remains."), Vec::new());
+                out.inputs = Some(names);
+                out.empty = Some(true);
+                out.title = Some(title);
+                return Ok(out);
+            }
+            Some(mesh) => {
+                let orig_name = self.object_name(primary_id);
+                let result_name = match name {
+                    Some(n) => {
+                        if self.scene.name_exists(n, Some(primary_id))
+                            && !raw_ids.iter().any(|&id| self.object_name(id) == n)
+                        {
+                            return Err(ExecError::op(format!(
+                                "an object named \"{n}\" already exists"
+                            )));
+                        }
+                        n.to_string()
+                    }
+                    None => orig_name,
+                };
+                let tris = mesh.tris.len();
+                let primary_obj = self.scene.object(primary_id).unwrap().clone();
+                // Remove other operands
+                for &id in &raw_ids[1..] {
+                    self.scene.detach_object(id);
+                }
+                self.scene.remove_objects(&raw_ids[1..]);
+                if let Some(o) = self.scene.object_mut(primary_id) {
+                    o.mesh = mesh;
+                    o.transform = Mat4::IDENTITY;
+                    o.name = result_name.clone();
+                    o.kind = "boolean".to_string();
+                    o.color = primary_obj.color;
+                    o.visible = primary_obj.visible;
+                }
+                self.scene.selection = vec![primary_id];
+                self.last_ref = Some(primary_id);
+                let mut out = Outcome::ok(
+                    format!(
+                        "{prefix}\"{result_name}\" (1 object, {} tris).",
+                        fmt_int(tris)
+                    ),
+                    vec![primary_id],
+                );
+                out.inputs = Some(names);
+                out.empty = Some(false);
+                out.title = Some(title);
+                Ok(out)
+            }
+        }
+    }
+
+    fn replace_object_with_parts(
+        &mut self,
+        target_id: ObjId,
+        mut parts: Vec<(String, Mesh, Vec3)>,
+    ) -> Vec<ObjId> {
+        let target = self.scene.object(target_id).unwrap().clone();
+        let pos = self
+            .scene
+            .objects
+            .iter()
+            .position(|o| o.id == target_id)
+            .unwrap_or(self.scene.objects.len());
+        self.scene.detach_object(target_id);
+        // remove from parent's children at slot, remember slot
+        let mut parent_slot = None;
+        if let Some(pid) = target.parent
+            && let Some(g) = self.scene.group_mut(pid)
+        {
+            if let Some(p) = g.children.iter().position(|&c| c == target_id) {
+                g.children.remove(p);
+                parent_slot = Some((pid, p));
+            }
+        }
+        self.scene.objects.remove(pos);
+        let mut new_ids = Vec::new();
+        for (i, (name, mesh, _bbox_min)) in parts.drain(..).enumerate() {
+            let id = self.scene.alloc_id();
+            let obj = Object {
+                id,
+                name,
+                kind: "cut".to_string(),
+                parent: target.parent,
+                mesh,
+                transform: Mat4::IDENTITY,
+                color: target.color,
+                visible: target.visible,
+            };
+            self.scene.objects.insert(pos + i, obj);
+            if let Some((pid, p)) = parent_slot
+                && let Some(g) = self.scene.group_mut(pid)
+            {
+                g.children.insert(p + i, id);
+            }
+            new_ids.push(id);
+        }
+        new_ids
+    }
+
+    fn exec_cut(
+        &mut self,
+        plane: &PlaneSpec,
+        keep: &str,
+        target: Option<&String>,
+    ) -> Result<Outcome, ExecError> {
+        let id = self.single_object(None, target)?;
+        let name = self.object_name(id);
+        let world = self.scene.object(id).unwrap().world_mesh();
+        let (point, normal) = match plane {
+            PlaneSpec::Axis { axis, offset_mm } => {
+                let n = match axis.as_str() {
+                    "x" => Vec3::new(1.0, 0.0, 0.0),
+                    "y" => Vec3::new(0.0, 1.0, 0.0),
+                    _ => Vec3::new(0.0, 0.0, 1.0),
+                };
+                (n * *offset_mm, n)
+            }
+            PlaneSpec::PointNormal { point, normal } => (*point, *normal),
+        };
+        let keep_enum = match keep {
+            "top" => cut::CutKeep::Top,
+            "bottom" => cut::CutKeep::Bottom,
+            _ => cut::CutKeep::Both,
+        };
+        let parts = cut::cut_mesh(&world, point, normal, keep_enum)
+            .map_err(|e| ExecError::op(e.to_string()))?;
+        let mut new_parts: Vec<(String, Mesh, Vec3)> = Vec::new();
+        let top_name = format!("{name} top");
+        let bottom_name = format!("{name} bottom");
+        if parts.bottom.is_some() {
+            if self.scene.name_exists(&bottom_name, Some(id)) {
+                return Err(ExecError::op(format!(
+                    "an object named \"{bottom_name}\" already exists"
+                )));
+            }
+        }
+        if parts.top.is_some() {
+            if self.scene.name_exists(&top_name, Some(id)) {
+                return Err(ExecError::op(format!(
+                    "an object named \"{top_name}\" already exists"
+                )));
+            }
+        }
+        if let Some(m) = &parts.bottom {
+            new_parts.push((bottom_name.clone(), m.clone(), Vec3::ZERO));
+        }
+        if let Some(m) = &parts.top {
+            new_parts.push((top_name.clone(), m.clone(), Vec3::ZERO));
+        }
+        let ids = self.replace_object_with_parts(id, new_parts.clone());
+        self.scene.selection = ids.clone();
+        self.last_ref = ids.first().copied();
+        let desc = |mesh: &Mesh| {
+            format!(
+                "({} tris, {} mm^3)",
+                fmt_int(mesh.tris.len()),
+                fmt_vol(mesh.signed_volume())
+            )
+        };
+        let parts_line = match (keep, &parts.bottom, &parts.top) {
+            ("both", Some(b), Some(t)) => {
+                format!("\"{bottom_name}\" {}, \"{top_name}\" {}", desc(b), desc(t))
+            }
+            ("top", _, Some(t)) => format!("\"{top_name}\" {}", desc(t)),
+            ("bottom", Some(b), _) => format!("\"{bottom_name}\" {}", desc(b)),
+            _ => String::new(),
+        };
+        let where_str = match plane {
+            PlaneSpec::Axis { axis, offset_mm } => {
+                format!("at {axis} = {} mm", fmt_len(*offset_mm))
+            }
+            PlaneSpec::PointNormal { point, normal } => format!(
+                "at plane through {} mm, normal {}",
+                fmt_point(*point),
+                fmt_point(*normal)
+            ),
+        };
+        let line = format!("Cut: keep {keep} {where_str}: \"{name}\" -> {parts_line}.");
+        let mut out = Outcome::ok(line, ids);
+        out.title = Some("Cut".to_string());
+        Ok(out)
+    }
+
+    fn exec_hollow(
+        &mut self,
+        thickness_mm: f64,
+        target: Option<&String>,
+    ) -> Result<Outcome, ExecError> {
+        let id = self.single_object(None, target)?;
+        let name = self.object_name(id);
+        let world = self.scene.object(id).unwrap().world_mesh();
+        let res =
+            hollow::hollow_mesh(&world, thickness_mm).map_err(|e| ExecError::op(e.to_string()))?;
+        if let Some(o) = self.scene.object_mut(id) {
+            o.mesh = res.mesh;
+            o.transform = Mat4::IDENTITY;
+        }
+        let line = format!(
+            "Hollowed \"{name}\": {} mm wall (method: {}).",
+            fmt_len(thickness_mm),
+            res.method.as_str()
+        );
+        let mut out = Outcome::ok(line, vec![id]);
+        out.title = Some("Hollow".to_string());
+        Ok(out)
+    }
+
+    fn exec_simplify(
+        &mut self,
+        spec: &SimplifySpec,
+        target: Option<&String>,
+    ) -> Result<Outcome, ExecError> {
+        let id = self.single_object(None, target)?;
+        let name = self.object_name(id);
+        let world = self.scene.object(id).unwrap().world_mesh();
+        let res = match spec {
+            SimplifySpec::Ratio(r) => repair_simplify::simplify_ratio(&world, *r),
+            SimplifySpec::Target(t) => repair_simplify::simplify_to_target(&world, *t),
+        }
+        .map_err(ExecError::op)?;
+        if let Some(o) = self.scene.object_mut(id) {
+            o.mesh = res.mesh;
+            o.transform = Mat4::IDENTITY;
+        }
+        let line = format!(
+            "Simplified \"{name}\": {} -> {} tris (-{}%), volume change {}%.",
+            fmt_int(res.before_triangles),
+            fmt_int(res.after_triangles),
+            fmt_pct(res.reduction_pct),
+            fmt_pct(res.volume_change_pct)
+        );
+        let mut out = Outcome::ok(line, vec![id]);
+        out.title = Some("Simplify".to_string());
+        Ok(out)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn exec_emboss(
+        &mut self,
+        text: &str,
+        font_path: &std::path::Path,
+        size_mm: f64,
+        depth_mm: f64,
+        raised: bool,
+        placement: &EmbossPlacement,
+        target: Option<&String>,
+    ) -> Result<Outcome, ExecError> {
+        let id = self.single_object(None, target)?;
+        let name = self.object_name(id);
+        let world = self.scene.object(id).unwrap().world_mesh();
+        let p = match placement {
+            EmbossPlacement::Named(f) => emboss::FacePlacement::Named(f.clone()),
+            EmbossPlacement::Plane { point, normal } => emboss::FacePlacement::Plane {
+                point: *point,
+                normal: *normal,
+            },
+        };
+        let (mesh, glyphs, _area) =
+            emboss::emboss_mesh(&world, font_path, text, size_mm, depth_mm, raised, &p)
+                .map_err(|e| ExecError::op(e.to_string()))?;
+        if let Some(o) = self.scene.object_mut(id) {
+            o.mesh = mesh;
+            o.transform = Mat4::IDENTITY;
+        }
+        let mode = if raised { "raised" } else { "engraved" };
+        let line = format!(
+            "Embossed \"{text}\" on \"{name}\": {mode} {} mm, {glyphs} glyphs.",
+            fmt_len(depth_mm)
+        );
+        let mut out = Outcome::ok(line, vec![id]);
+        out.title = Some("Emboss".to_string());
+        Ok(out)
+    }
+
+    fn exec_settle(
+        &mut self,
+        face: Option<&SettleFace>,
+        target: Option<&String>,
+    ) -> Result<Outcome, ExecError> {
+        let id = self.single_object(None, target)?;
+        let name = self.object_name(id);
+        let world = self.scene.object(id).unwrap().world_mesh();
+        let selector = match face {
+            None => None,
+            Some(SettleFace::Index(i)) => Some(*i),
+            Some(SettleFace::Named(dir)) => {
+                let faces = settle::planar_faces(&world);
+                let want = match dir.as_str() {
+                    "top" => Vec3::new(0.0, 0.0, 1.0),
+                    "bottom" => Vec3::new(0.0, 0.0, -1.0),
+                    "right" => Vec3::new(1.0, 0.0, 0.0),
+                    "left" => Vec3::new(-1.0, 0.0, 0.0),
+                    "back" => Vec3::new(0.0, 1.0, 0.0),
+                    "front" => Vec3::new(0.0, -1.0, 0.0),
+                    _ => {
+                        return Err(ExecError::op(format!("unknown settle face \"{dir}\"")));
+                    }
+                };
+                let found = faces
+                    .iter()
+                    .filter(|f| f.normal.dot(want) > 0.999)
+                    .max_by(|a, b| {
+                        a.area
+                            .partial_cmp(&b.area)
+                            .unwrap_or(std::cmp::Ordering::Equal)
+                            .then_with(|| b.index.cmp(&a.index))
+                    });
+                match found {
+                    Some(f) => Some(f.index),
+                    None => {
+                        return Err(ExecError::op(format!(
+                            "no planar {dir} face was found to settle on"
+                        )));
+                    }
+                }
+            }
+        };
+        let res =
+            settle::settle_mesh(&world, selector).map_err(|e| ExecError::op(e.to_string()))?;
+        if let Some(o) = self.scene.object_mut(id) {
+            o.mesh = res.mesh;
+            o.transform = Mat4::IDENTITY;
+        }
+        let line = format!(
+            "Settled \"{name}\" on face {}: height {} mm, grounded at z = 0.",
+            res.face_index,
+            fmt_len(res.height_mm)
+        );
+        let mut out = Outcome::ok(line, vec![id]);
+        out.title = Some("Settle".to_string());
+        Ok(out)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn exec_lithophane(
+        &mut self,
+        image_path: &std::path::Path,
+        image_display: &str,
+        width_mm: f64,
+        height_mm: f64,
+        min_thickness_mm: f64,
+        max_thickness_mm: f64,
+        resolution_mm: f64,
+        invert: bool,
+        name: Option<&str>,
+    ) -> Result<Outcome, ExecError> {
+        let params = relief::LithophaneParams {
+            image_path: image_path.to_path_buf(),
+            width_mm,
+            height_mm,
+            min_thickness_mm,
+            max_thickness_mm,
+            resolution_mm,
+            invert,
+        };
+        let res = relief::lithophane(&params).map_err(|e| ExecError::op(e.to_string()))?;
+        let chosen = match name {
+            Some(n) => {
+                if self.scene.name_exists(n, None) {
+                    return Err(ExecError::op(format!(
+                        "an object named \"{n}\" already exists"
+                    )));
+                }
+                n.to_string()
+            }
+            None => {
+                let n = self.scene.next_counter("Lithophane");
+                format!("Lithophane {n}")
+            }
+        };
+        let id = self.scene.alloc_id();
+        self.scene.objects.push(Object {
+            id,
+            name: chosen.clone(),
+            kind: "lithophane".to_string(),
+            parent: None,
+            mesh: res.mesh,
+            transform: Mat4::IDENTITY,
+            color: None,
+            visible: true,
+        });
+        self.scene.selection = vec![id];
+        self.last_ref = Some(id);
+        let line = format!(
+            "Lithophane \"{chosen}\" from {image_display}: {} x {} mm, thickness {:.1}-{:.1} mm, {} x {} grid.",
+            fmt_len(width_mm),
+            fmt_len(height_mm),
+            min_thickness_mm,
+            max_thickness_mm,
+            res.grid_x,
+            res.grid_y
+        );
+        let mut out = Outcome::ok(line, vec![id]);
+        out.title = Some("Lithophane".to_string());
+        Ok(out)
+    }
+
+    fn exec_set_color(
+        &mut self,
+        color: Rgb,
+        targets: Option<&Vec<String>>,
+    ) -> Result<Outcome, ExecError> {
+        let ids = self.object_targets_expanded(targets)?;
+        for &id in &ids {
+            if let Some(o) = self.scene.object_mut(id) {
+                o.color = Some(color);
+            }
+        }
+        let line = if ids.len() == 1 {
+            format!(
+                "Set colour \"{}\" to {}.",
+                self.object_name(ids[0]),
+                color.to_hex()
+            )
+        } else {
+            format!(
+                "Set colour {} to {}.",
+                Self::word_objects(ids.len()),
+                color.to_hex()
+            )
+        };
+        let mut out = Outcome::ok(line, ids);
+        out.title = Some("Set colour".to_string());
+        Ok(out)
+    }
+
+    fn exec_export(
+        &mut self,
+        path: &std::path::Path,
+        display_path: &str,
+        targets: Option<&Vec<String>>,
+    ) -> Result<Outcome, ExecError> {
+        let ids: Vec<ObjId> = if let Some(refs) = targets {
+            let mut v = Vec::new();
+            for r in refs {
+                let id = self.resolve_ref(r)?;
+                if self.scene.is_group(id) {
+                    for oid in self.scene.expand_objects(id) {
+                        if !v.contains(&oid) {
+                            v.push(oid);
+                        }
+                    }
+                } else if !v.contains(&id) {
+                    v.push(id);
+                }
+            }
+            v
+        } else if !self.scene.selection.is_empty() {
+            let sel = self.scene.selection.clone();
+            let mut v = Vec::new();
+            for id in sel {
+                if self.scene.is_group(id) {
+                    for oid in self.scene.expand_objects(id) {
+                        if !v.contains(&oid) {
+                            v.push(oid);
+                        }
+                    }
+                } else if !v.contains(&id) {
+                    v.push(id);
+                }
+            }
+            v
+        } else {
+            self.scene.visible_object_ids()
+        };
+        if ids.is_empty() {
+            return Err(ExecError::op("nothing to export (the scene is empty)"));
+        }
+        let ext = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        let mut positions: Vec<Vec3> = Vec::new();
+        let mut tris: Vec<[u32; 3]> = Vec::new();
+        let mut colors: Vec<[u8; 4]> = Vec::new();
+        let mut any_color = false;
+        let mut distinct_colors: std::collections::BTreeSet<[u8; 3]> =
+            std::collections::BTreeSet::new();
+        for &id in &ids {
+            let o = self.scene.object(id).unwrap();
+            let wm = o.world_mesh();
+            let off = positions.len() as u32;
+            positions.extend_from_slice(&wm.positions);
+            for t in &wm.tris {
+                tris.push([t[0] + off, t[1] + off, t[2] + off]);
+            }
+            let rgba = o.color.map(|c| c.to_rgba()).unwrap_or([255, 255, 255, 255]);
+            if let Some(c) = o.color {
+                any_color = true;
+                distinct_colors.insert(c.0);
+            }
+            for _ in 0..wm.positions.len() {
+                colors.push(rgba);
+            }
+        }
+        let mesh = Mesh { positions, tris };
+        let supports_color = matches!(ext.as_str(), "3mf" | "ply");
+        let write_colors: Option<&[[u8; 4]]> = if supports_color && any_color {
+            Some(colors.as_slice())
+        } else {
+            None
+        };
+        fettle_io::write_mesh_colored(path, &mesh, write_colors).map_err(|e| match e {
+            fettle_io::IoError::Io(ioe) => match ioe.kind() {
+                std::io::ErrorKind::PermissionDenied => ExecError::fatal(format!(
+                    "cannot write {display_path}: permission denied. Choose a writable path with -o <dir> or fix the script path."
+                )),
+                std::io::ErrorKind::NotFound => ExecError::fatal(format!(
+                    "cannot write {display_path}: the folder does not exist. Create it or choose another path with -o <dir>."
+                )),
+                _ => ExecError::fatal(format!(
+                    "cannot write {display_path}: the output could not be written. Choose another path."
+                )),
+            },
+            _ => ExecError::fatal(format!(
+                "cannot write {display_path}: the output could not be written. Choose another path."
+            )),
+        })?;
+        self.outputs.push(display_path.to_string());
+        let tris_n = mesh.tris.len();
+        let color_part = if ext == "3mf" && any_color {
+            let n = distinct_colors.len();
+            format!(", {} {}", n, if n == 1 { "colour" } else { "colours" })
+        } else {
+            String::new()
+        };
+        let line = if ids.len() == 1 {
+            format!(
+                "Exported \"{}\" -> {display_path} ({} tris{color_part}).",
+                self.object_name(ids[0]),
+                fmt_int(tris_n)
+            )
+        } else {
+            format!(
+                "Exported {} objects -> {display_path} ({} tris{color_part}).",
+                ids.len(),
+                fmt_int(tris_n)
+            )
+        };
+        Ok(Outcome::ok(line, ids))
+    }
+}

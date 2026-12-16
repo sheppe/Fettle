@@ -180,6 +180,42 @@ pub fn inspect(mesh: &Mesh) -> Result<KernelInspect, KernelError> {
     })
 }
 
+/// Generate a closed mesh from a signed distance function via manifold-rust's
+/// marching-tetrahedra level set. `f(p) > 0` is inside the solid.
+pub fn sdf_level_set<F: Fn(Vec3) -> f64 + Sync>(
+    f: F,
+    min: Vec3,
+    max: Vec3,
+    edge_length: f64,
+) -> Result<Mesh, KernelError> {
+    if !(edge_length > 0.0) || !min.is_finite() || !max.is_finite() {
+        return Err(KernelError::Kernel(
+            "invalid SDF bounds or edge length".into(),
+        ));
+    }
+    let bounds = manifold_rust::types::Box::from_points(
+        manifold_rust::linalg::Vec3::new(min.x, min.y, min.z),
+        manifold_rust::linalg::Vec3::new(max.x, max.y, max.z),
+    );
+    let imp =
+        manifold_rust::sdf::level_set_simple(|p| f(Vec3::new(p.x, p.y, p.z)), bounds, edge_length);
+    let m = Manifold::from_impl(imp);
+    let st = m.status();
+    if st != MError::NoError {
+        return Err(map_status(st));
+    }
+    if m.is_empty() {
+        return Err(KernelError::Kernel("SDF produced an empty mesh".into()));
+    }
+    Ok(export(&m))
+}
+
+/// Kernel genus if the mesh is a valid closed manifold solid.
+pub fn genus(mesh: &Mesh) -> Result<i32, KernelError> {
+    let m = import(mesh)?;
+    Ok(m.genus())
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct KernelInspect {
     pub volume: f64,

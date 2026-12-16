@@ -257,4 +257,123 @@ impl Mat4 {
             m[2][0] * v.x + m[2][1] * v.y + m[2][2] * v.z,
         )
     }
+
+    /// Rotation about an arbitrary axis (Rodrigues formula), degrees.
+    pub fn rotation_axis(axis: Vec3, deg: f64) -> Self {
+        let a = axis.normalized();
+        if a.length_sq() == 0.0 {
+            return Self::IDENTITY;
+        }
+        let (s, c) = deg.to_radians().sin_cos();
+        let t = 1.0 - c;
+        let x = a.x;
+        let y = a.y;
+        let z = a.z;
+        let mut r = Self::IDENTITY;
+        r.m[0][0] = t * x * x + c;
+        r.m[0][1] = t * x * y - s * z;
+        r.m[0][2] = t * x * z + s * y;
+        r.m[1][0] = t * x * y + s * z;
+        r.m[1][1] = t * y * y + c;
+        r.m[1][2] = t * y * z - s * x;
+        r.m[2][0] = t * x * z - s * y;
+        r.m[2][1] = t * y * z + s * x;
+        r.m[2][2] = t * z * z + c;
+        r
+    }
+    /// Euler XYZ rotation in degrees (Rz * Ry * Rx applied to column vectors).
+    pub fn rotation_euler_deg(rx: f64, ry: f64, rz: f64) -> Self {
+        Self::rotation_z(rz)
+            .mul(&Self::rotation_y(ry))
+            .mul(&Self::rotation_x(rx))
+    }
+    /// Compose translation * rotation(XYZ Euler degrees) * scale.
+    pub fn compose_trs(t: Vec3, rotation_deg: [f64; 3], scale: Vec3) -> Self {
+        Self::translation(t)
+            .mul(&Self::rotation_euler_deg(
+                rotation_deg[0],
+                rotation_deg[1],
+                rotation_deg[2],
+            ))
+            .mul(&Self::scale(scale))
+    }
+    pub fn determinant3(&self) -> f64 {
+        let m = &self.m;
+        m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
+            - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+            + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
+    }
+    pub fn is_finite(&self) -> bool {
+        self.m.iter().flatten().all(|v| v.is_finite())
+    }
+    /// Inverse of an affine matrix (last row must be [0,0,0,1]).
+    pub fn inverse(&self) -> Option<Mat4> {
+        if !self.is_finite() {
+            return None;
+        }
+        if self.m[3][0].abs() > 1e-12
+            || self.m[3][1].abs() > 1e-12
+            || self.m[3][2].abs() > 1e-12
+            || (self.m[3][3] - 1.0).abs() > 1e-12
+        {
+            return None;
+        }
+        let m = &self.m;
+        let a = Mat3 {
+            m: [
+                [m[0][0], m[0][1], m[0][2]],
+                [m[1][0], m[1][1], m[1][2]],
+                [m[2][0], m[2][1], m[2][2]],
+            ],
+        };
+        let det = a.determinant();
+        if det.abs() < 1e-18 || !det.is_finite() {
+            return None;
+        }
+        let inv_det = 1.0 / det;
+        let am = &a.m;
+        let cof = [
+            [
+                (am[1][1] * am[2][2] - am[1][2] * am[2][1]) * inv_det,
+                (am[0][2] * am[2][1] - am[0][1] * am[2][2]) * inv_det,
+                (am[0][1] * am[1][2] - am[0][2] * am[1][1]) * inv_det,
+            ],
+            [
+                (am[1][2] * am[2][0] - am[1][0] * am[2][2]) * inv_det,
+                (am[0][0] * am[2][2] - am[0][2] * am[2][0]) * inv_det,
+                (am[0][2] * am[1][0] - am[0][0] * am[1][2]) * inv_det,
+            ],
+            [
+                (am[1][0] * am[2][1] - am[1][1] * am[2][0]) * inv_det,
+                (am[0][1] * am[2][0] - am[0][0] * am[2][1]) * inv_det,
+                (am[0][0] * am[1][1] - am[0][1] * am[1][0]) * inv_det,
+            ],
+        ];
+        let t = Vec3::new(m[0][3], m[1][3], m[2][3]);
+        let it = Vec3::new(
+            -(cof[0][0] * t.x + cof[0][1] * t.y + cof[0][2] * t.z),
+            -(cof[1][0] * t.x + cof[1][1] * t.y + cof[1][2] * t.z),
+            -(cof[2][0] * t.x + cof[2][1] * t.y + cof[2][2] * t.z),
+        );
+        let mut r = Mat4::IDENTITY;
+        for i in 0..3 {
+            for j in 0..3 {
+                r.m[i][j] = cof[i][j];
+            }
+        }
+        r.m[0][3] = it.x;
+        r.m[1][3] = it.y;
+        r.m[2][3] = it.z;
+        Some(r)
+    }
+    pub fn approx_eq(&self, o: &Mat4, tol: f64) -> bool {
+        for i in 0..4 {
+            for j in 0..4 {
+                if (self.m[i][j] - o.m[i][j]).abs() > tol {
+                    return false;
+                }
+            }
+        }
+        true
+    }
 }

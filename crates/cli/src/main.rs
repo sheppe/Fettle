@@ -16,43 +16,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn usage_main() -> String {
     format!(
-        "fettle {VERSION} — Repair. Reshape. Print.\n\
-\n\
-USAGE:\n\
-  fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>]\n\
-  fettle combine <a> <b> --op merge|subtract|intersect -o <out> [--json <path>]\n\
-  fettle convert <in> -o <out> [--json <path>]\n\
-  fettle --help | -h | --version\n\
-  fettle <command> --help | -h | --version\n\
-\n\
-COMMANDS:\n\
-  repair    Repair a mesh (STL/OBJ/PLY/3MF), report found/fixed issues in plain\n\
-            language, optionally write the repaired mesh (-o), simplify it, and\n\
-            warn about thin walls (default threshold 0.8 mm, --thickness).\n\
-  combine   Repair two meshes and boolean them. --op subtract computes a − b\n\
-            (the second input is cut out of the first); merge and intersect use\n\
-            the same a/b order. -o is required.\n\
-  convert   Convert between STL, OBJ, PLY and 3MF without repairing. Colours are\n\
-            preserved for 3MF/PLY targets when the source has them.\n\
-\n\
-OPTIONS:\n\
-  -o <out>          Output file (format from extension: .stl .obj .ply .3mf)\n\
-  --json <path>     Write machine-readable JSON report to this file\n\
-  --thickness <mm>  Thin-wall threshold in mm (repair; default 0.8)\n\
-  --simplify <v>    After repair: decimal in (0,1) = fraction of triangles to\n\
-                    keep; integer >= 1 = target triangle count\n\
-  --op <op>         merge | subtract | intersect (combine)\n\
-  --help, -h        Show help (exit 0); also works per subcommand\n\
-  --version         Print one line `fettle {VERSION}` (exit 0)\n\
-\n\
-EXIT CODES:\n\
-  0  clean, fully repaired, or combine/convert succeeded\n\
-  1  repair finished with remaining issues, combine blocked/failed, or a\n\
-     requested simplify was rejected\n\
-  2  usage, IO or parse error (nothing written)\n\
-\n\
-Human output goes to stdout; progress ([repair] ...) and warnings\n\
-(warning: ...) go to stderr.\n",
+        "fettle {VERSION} - Repair. Reshape. Print.\n\nUSAGE:\n  fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>]\n  fettle combine <a> <b> --op merge|subtract|intersect -o <out> [--json <path>]\n  fettle convert <in> -o <out> [--json <path>]\n  fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]\n  fettle --help | -h | --version\n  fettle <command> --help | -h | --version\n\nCOMMANDS:\n  repair    Repair a mesh (STL/OBJ/PLY/3MF), report found/fixed issues in plain\n            language, optionally write the repaired mesh (-o), simplify it, and\n            warn about thin walls (default threshold 0.8 mm, --thickness).\n  combine   Repair two meshes and boolean them. --op subtract computes a - b\n            (the second input is cut out of the first); merge and intersect use\n            the same a/b order. -o is required.\n  convert   Convert between STL, OBJ, PLY and 3MF without repairing. Colours are\n            preserved for 3MF/PLY targets when the source has them.\n  run       Execute a Fettle script: import, primitives, transforms, snap,\n            group, n-ary booleans, cut, hollow, simplify, emboss, settle, lithophane,\n            colour, undo/redo, save/open .fettle, export. Prints one result line per\n            command; the script is the command log.\n\nOPTIONS:\n  -o <out>          Output file for repair/combine/convert\n  -o <dir>          Run only: base directory for saved/exported files (default: script folder)\n  --json <path>     Write machine-readable JSON report to this file\n  --thickness <mm>  Thin-wall threshold in mm (repair; default 0.8)\n  --simplify <v>    After repair: decimal in (0,1) = fraction of triangles to\n                    keep; integer >= 1 = target triangle count\n  --op <op>         merge | subtract | intersect (combine)\n  --font-dir <dir>  Run only: extra folder to search for bare font file names\n  --help, -h        Show help (exit 0); also works per subcommand\n  --version         Print one line `fettle {VERSION}` (exit 0)\n\nEXIT CODES:\n  0  all measured gates PASS / all script commands succeeded\n  1  gate FAILS, remaining issues, combine blocked/failed, or a script command failed\n  2  bad arguments, missing/unreadable files, invalid script, or parse error\n\nHuman output goes to stdout; progress ([repair] ..., [run] ...) and warnings\n(warning: ...) go to stderr.\n"
     )
 }
 
@@ -89,6 +53,10 @@ Formats from extension: .stl (binary+ASCII), .obj, .ply (ASCII+binary), .3mf\n\
 (geometry + colours). 3MF/PLY target preserves colours when source has them;\n\
 dropping colours prints a warning on stderr and exit stays 0.\n"
         .to_string()
+}
+
+fn usage_run() -> String {
+    "fettle run - execute a Fettle script (headless modeling)\n\nUSAGE: fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]\n\nPaths inside the script are relative to the script folder unless absolute.\n-o <dir> prefixes save/export outputs (default: the script folder).\n--font-dir adds a folder searched for bare emboss font names.\n--json writes fettle.run-report/1 to that path (cwd-relative).\n\nExit: 0 all commands succeeded, 1 a command failed at runtime,\n2 usage/script validation/IO error (nothing executed).\nSee docs/phase2/ux.md for the full script schema.\n".to_string()
 }
 
 fn fail(msg: &str) -> ! {
@@ -1493,6 +1461,98 @@ fn cmd_convert(args: &[String]) -> i32 {
     0
 }
 
+fn cmd_run(args: &[String]) -> i32 {
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("{}", usage_run());
+        return 0;
+    }
+    if args.iter().any(|a| a == "--version") {
+        println!("fettle {VERSION}");
+        return 0;
+    }
+    let mut script: Option<String> = None;
+    let mut out_dir: Option<String> = None;
+    let mut json_out: Option<String> = None;
+    let mut font_dirs: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        let a = &args[i];
+        match a.as_str() {
+            "-o" => {
+                i += 1;
+                let Some(v) = args.get(i) else {
+                    fail("run -o needs a folder");
+                };
+                out_dir = Some(v.clone());
+            }
+            "--json" => {
+                i += 1;
+                let Some(v) = args.get(i) else {
+                    fail("run --json needs a path");
+                };
+                json_out = Some(v.clone());
+            }
+            "--font-dir" => {
+                i += 1;
+                let Some(v) = args.get(i) else {
+                    fail("run --font-dir needs a folder");
+                };
+                font_dirs.push(v.clone());
+            }
+            "--version" | "--help" | "-h" => {
+                println!("fettle {VERSION}");
+                return 0;
+            }
+            other if other.starts_with('-') => {
+                fail_usage(&format!("unknown option '{other}' for run."));
+            }
+            other => {
+                if script.is_some() {
+                    fail_usage("run takes exactly one script file.");
+                }
+                script = Some(other.to_string());
+            }
+        }
+        i += 1;
+    }
+    let Some(script_display) = script else {
+        eprintln!("error: run needs a script file. Run 'fettle run --help' for usage.");
+        return 2;
+    };
+    let opts = fettle_scene::script::RunOptions {
+        script_path: std::path::PathBuf::from(&script_display),
+        script_display: script_display.clone(),
+        out_dir: out_dir.as_ref().map(std::path::PathBuf::from),
+        out_dir_display: out_dir.clone(),
+        font_dirs: font_dirs.iter().map(std::path::PathBuf::from).collect(),
+    };
+    match fettle_scene::script::run_script(opts) {
+        Ok(res) => {
+            for line in &res.stdout {
+                println!("{line}");
+            }
+            for line in &res.stderr {
+                eprintln!("{line}");
+            }
+            if let Some(path) = &json_out
+                && let Err(e) = write_json_file(path, &res.report)
+            {
+                eprintln!("error: {e}");
+                return 2;
+            }
+            res.exit_code
+        }
+        Err(fettle_scene::script::RunFailure::Cli(msg)) => {
+            eprintln!("error: {msg}");
+            2
+        }
+        Err(fettle_scene::script::RunFailure::Script(msg)) => {
+            eprintln!("error: {script_display}: {msg}");
+            2
+        }
+    }
+}
+
 fn main() {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     if raw.is_empty() {
@@ -1521,6 +1581,11 @@ fn main() {
         }
         "convert" => {
             let code = cmd_convert(&raw[1..]);
+            let _ = std::io::stdout().flush();
+            std::process::exit(code);
+        }
+        "run" => {
+            let code = cmd_run(&raw[1..]);
             let _ = std::io::stdout().flush();
             std::process::exit(code);
         }

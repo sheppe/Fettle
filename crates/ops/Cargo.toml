@@ -1,0 +1,18 @@
+[package]
+name = "fettle-ops"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fettle-geom = { path = "../geom" }
+fettle-kernel = { path = "../kernel" }
+ttf-parser = "0.25.1"
+lyon_tessellation = "1.0.23"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+
+[dev-dependencies]
+proptest = "1.12.0"
