@@ -220,13 +220,44 @@ fn parse_targets(k: usize, map: &Map<String, Value>) -> Result<Option<Vec<String
     Ok(None)
 }
 
-fn resolve_input(script_dir: &Path, given: &str) -> PathBuf {
+fn resolve_input(script_dir: &Path, out_dir: Option<&PathBuf>, given: &str) -> PathBuf {
     let p = Path::new(given);
     if p.is_absolute() {
-        p.to_path_buf()
-    } else {
-        script_dir.join(p)
+        return p.to_path_buf();
     }
+    // D10: script folder first, then the -o folder when given.
+    let a = script_dir.join(p);
+    if a.is_file() {
+        return a;
+    }
+    if let Some(base) = out_dir {
+        let b = base.join(given.trim_start_matches("./"));
+        if b.is_file() {
+            return b;
+        }
+    }
+    a
+}
+
+fn display_out_dir(dd: &str) -> String {
+    let p = Path::new(dd);
+    if p.is_absolute() {
+        if let Ok(cwd) = std::env::current_dir()
+            && let Ok(rel) = p.strip_prefix(&cwd)
+        {
+            let s = rel.to_string_lossy().trim_end_matches('/').to_string();
+            if !s.is_empty() {
+                return s;
+            }
+        }
+        if let Some(name) = p.file_name() {
+            return name.to_string_lossy().into_owned();
+        }
+        return String::new();
+    }
+    dd.trim_end_matches('/')
+        .trim_start_matches("./")
+        .to_string()
 }
 
 fn resolve_output(
@@ -241,16 +272,13 @@ fn resolve_output(
     }
     match out_dir {
         Some(base) => {
-            let dd = out_dir_display
-                .unwrap_or("")
-                .trim_end_matches('/')
-                .to_string();
-            let display = if dd.is_empty() {
-                given.to_string()
-            } else {
-                format!("{dd}/{}", given.trim_start_matches("./"))
-            };
+            let dd = display_out_dir(out_dir_display.unwrap_or(""));
             let cleaned = given.trim_start_matches("./");
+            let display = if dd.is_empty() {
+                cleaned.to_string()
+            } else {
+                format!("{dd}/{cleaned}")
+            };
             (base.join(cleaned), display)
         }
         None => (script_dir.join(p), given.to_string()),
@@ -418,7 +446,7 @@ fn parse_command(
         "import" => {
             check_keys(k, map, &["path", "name"])?;
             let path_s = req_str(k, map, "path")?;
-            let resolved = resolve_input(script_dir, &path_s);
+            let resolved = resolve_input(script_dir, out_dir, &path_s);
             if !resolved.is_file() {
                 return Err(cmd_err(
                     k,
@@ -936,7 +964,7 @@ fn parse_command(
                 _ => return Err(cmd_err(k, "\"mode\" must be raised or engraved")),
             };
             let placement = parse_placement(k, map, scale)?;
-            let font_path = resolve_font(&font_name, script_dir, font_dirs).ok_or_else(|| {
+            let font_path = resolve_font(&font_name, script_dir, out_dir, font_dirs).ok_or_else(|| {
                 cmd_err(
                     k,
                     format!(
@@ -952,6 +980,7 @@ fn parse_command(
                 Command::Emboss {
                     text,
                     font_path,
+                    font_display: font_name.clone(),
                     size_mm,
                     depth_mm,
                     raised,
@@ -1015,7 +1044,7 @@ fn parse_command(
                 ],
             )?;
             let image_s = req_str(k, map, "image")?;
-            let image_path = resolve_input(script_dir, &image_s);
+            let image_path = resolve_input(script_dir, out_dir, &image_s);
             if !image_path.is_file() {
                 return Err(cmd_err(
                     k,
@@ -1134,7 +1163,19 @@ fn parse_command(
             if ext != "fettle" {
                 return Err(cmd_err(k, "open path must end with .fettle"));
             }
-            let resolved = resolve_input(script_dir, &path_s);
+            let script_cand = resolve_input(script_dir, None, &path_s);
+            let out_cand = out_dir.map(|b| b.join(path_s.trim_start_matches("./")));
+            let resolved = if script_cand.is_file() || pending_saves.contains(&script_cand) {
+                script_cand
+            } else if let Some(c) = out_cand {
+                if c.is_file() || pending_saves.contains(&c) {
+                    c
+                } else {
+                    script_cand
+                }
+            } else {
+                script_cand
+            };
             if !resolved.is_file() && !pending_saves.contains(&resolved) {
                 return Err(cmd_err(
                     k,
@@ -1180,18 +1221,28 @@ fn parse_command(
     }
 }
 
-fn resolve_font(font: &str, script_dir: &Path, font_dirs: &[PathBuf]) -> Option<PathBuf> {
+fn resolve_font(
+    font: &str,
+    script_dir: &Path,
+    out_dir: Option<&PathBuf>,
+    font_dirs: &[PathBuf],
+) -> Option<PathBuf> {
     let p = Path::new(font);
     if p.is_absolute() {
         return p.is_file().then(|| p.to_path_buf());
     }
-    if font.contains('/') || font.contains('\\') {
-        let cand = script_dir.join(p);
-        return cand.is_file().then_some(cand);
-    }
     let cand = script_dir.join(p);
     if cand.is_file() {
         return Some(cand);
+    }
+    if let Some(base) = out_dir {
+        let c = base.join(p);
+        if c.is_file() {
+            return Some(c);
+        }
+    }
+    if font.contains('/') || font.contains('\\') {
+        return None;
     }
     for d in font_dirs {
         let c = d.join(p);
@@ -1386,6 +1437,19 @@ fn column_major(m: &fettle_geom::Mat4) -> Vec<f64> {
     out
 }
 
+fn cmd_word(n: usize) -> String {
+    if n == 1 {
+        "command".to_string()
+    } else {
+        "commands".to_string()
+    }
+}
+
+fn round3(v: f64) -> f64 {
+    let r = (v * 1000.0).round() / 1000.0;
+    if r == 0.0 { 0.0 } else { r }
+}
+
 fn scene_json(engine: &Engine) -> Value {
     let mut objects = Vec::new();
     for o in &engine.scene.objects {
@@ -1394,7 +1458,12 @@ fn scene_json(engine: &Engine) -> Value {
         } else {
             let b = o.world_bbox();
             Some(json!([
-                b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z
+                round3(b.min.x),
+                round3(b.min.y),
+                round3(b.min.z),
+                round3(b.max.x),
+                round3(b.max.y),
+                round3(b.max.z)
             ]))
         };
         objects.push(json!({
@@ -1450,7 +1519,8 @@ pub fn run_script(opts: RunOptions) -> Result<RunResult, RunFailure> {
     let total = parsed.commands.len();
     let mut stdout = Vec::new();
     stdout.push(format!(
-        "fettle run — {script_display} ({unit_desc}, {total} commands)."
+        "fettle run — {script_display} ({unit_desc}, {total} {}).",
+        cmd_word(total)
     ));
     let mut stderr = Vec::new();
     let mut engine = Engine::new();
@@ -1491,8 +1561,9 @@ pub fn run_script(opts: RunOptions) -> Result<RunResult, RunFailure> {
                 };
                 stderr.push(format!("error: command {k} ({cmd_name}): {emsg}"));
                 stdout.push(format!(
-                    "Script stopped at command {k} of {total} — {} commands run, 1 error.",
-                    k - 1
+                    "Script stopped at command {k} of {total} — {} {} run, 1 error.",
+                    k - 1,
+                    cmd_word(k - 1)
                 ));
                 let mut rec = Map::new();
                 rec.insert("index".into(), json!(k));
@@ -1522,7 +1593,10 @@ pub fn run_script(opts: RunOptions) -> Result<RunResult, RunFailure> {
         }
     }
     if exit_code == 0 {
-        stdout.push(format!("Script finished — {total} commands, 0 errors."));
+        stdout.push(format!(
+            "Script finished — {total} {}, 0 errors.",
+            cmd_word(total)
+        ));
     }
     let commands_run = if failed_command.is_some() {
         executed

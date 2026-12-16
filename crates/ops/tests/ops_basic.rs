@@ -246,3 +246,19 @@ fn hollow_sdf_fallback_path_is_strict_and_named() {
     assert_eq!(h.method, hollow::HollowMethod::SdfFallback);
     assert!(h.mesh.signed_volume() < 8000.0 && h.mesh.signed_volume() > 100.0);
 }
+
+#[test]
+fn hollow_rejects_no_cavity_and_accepts_thin_cavity() {
+    let a = primitives::box_mesh([20.0, 20.0, 20.0]).unwrap();
+    for t in [10.0, 12.0, 15.0, 25.0] {
+        let err = hollow::hollow_mesh(&a, t).expect_err("no cavity must fail");
+        assert!(err.to_string().contains("no cavity"), "t={t} err={err}");
+    }
+    let ok2 = hollow::hollow_mesh(&a, 2.0).unwrap();
+    assert_eq!(ok2.method, hollow::HollowMethod::Offset);
+    assert!((ok2.mesh.signed_volume() - 3904.0).abs() < 39.04);
+    let ok99 = hollow::hollow_mesh(&a, 9.9).unwrap();
+    assert_eq!(ok99.method, hollow::HollowMethod::SdfFallback);
+    check_solid("hollow t=9.9", &ok99.mesh);
+    assert!(ok99.mesh.signed_volume() < 8000.0);
+}

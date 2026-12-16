@@ -238,9 +238,25 @@ fn validate_hollow_result(outer: &Mesh, result: &Mesh) -> bool {
     }
 }
 
+/// True when a wall of `thickness` can geometrically leave an inner cavity:
+/// an inscribed ball of radius `thickness` has diameter `2*thickness`, which
+/// cannot fit inside a solid whose smallest bounding-box extent is smaller.
+/// A wall exactly half the smallest extent leaves a degenerate (zero-volume)
+/// cavity and is rejected too (D8).
+pub fn has_cavity_room(mesh: &Mesh, thickness: f64) -> bool {
+    if !thickness.is_finite() || thickness <= 0.0 {
+        return false;
+    }
+    let e = mesh.bbox().extents();
+    let min_extent = e.x.min(e.y).min(e.z);
+    min_extent.is_finite() && min_extent > 0.0 && 2.0 * thickness < min_extent
+}
+
 /// Hollow `mesh` with wall thickness `thickness` (mm). Tries the inward offset
 /// first; if the offset or its boolean subtraction cannot be validated, falls
-/// back to a signed-distance level-set shell and names that method.
+/// back to a signed-distance level-set shell and names that method. Rejects a
+/// wall that leaves no cavity (empty inner shell or an inner shell within
+/// 1e-4 relative volume of the outer solid) with a distinct "no cavity" error.
 pub fn hollow_mesh(mesh: &Mesh, thickness: f64) -> OpResult<HollowOutcome> {
     if !thickness.is_finite() || thickness <= 0.0 {
         return Err(OpError::new("wall thickness must be a positive number"));
@@ -249,27 +265,38 @@ pub fn hollow_mesh(mesh: &Mesh, thickness: f64) -> OpResult<HollowOutcome> {
     if outer_vol <= 0.0 {
         return Err(OpError::new("mesh is not a closed solid"));
     }
+    if !has_cavity_room(mesh, thickness) {
+        return Err(OpError::new(
+            "wall thickness leaves no cavity in the part; use a thinner wall",
+        ));
+    }
     // Offset path
-    if let Some(inner) = offset_inner(mesh, thickness)
-        && inner.signed_volume() < outer_vol * 0.999
-        && let Ok(result) = fettle_kernel::boolean(mesh, &inner, BoolOp::Subtract)
-        && validate_hollow_result(mesh, &result)
-    {
-        let mut out = result;
-        crate::ensure_positive(&mut out);
-        return Ok(HollowOutcome {
-            mesh: out,
-            method: HollowMethod::Offset,
-        });
+    if let Some(inner) = offset_inner(mesh, thickness) {
+        let inner_vol = inner.signed_volume();
+        let reduction = (outer_vol - inner_vol) / outer_vol;
+        if inner_vol > 0.0
+            && reduction >= 1e-4
+            && inner_vol < outer_vol * 0.999
+            && let Ok(result) = fettle_kernel::boolean(mesh, &inner, BoolOp::Subtract)
+            && validate_hollow_result(mesh, &result)
+        {
+            let mut out = result;
+            crate::ensure_positive(&mut out);
+            return Ok(HollowOutcome {
+                mesh: out,
+                method: HollowMethod::Offset,
+            });
+        }
     }
     // SDF fallback
-    if let Some(shell) = sdf_hollow(mesh, thickness)
-        && validate_hollow_result(mesh, &shell)
-    {
-        return Ok(HollowOutcome {
-            mesh: shell,
-            method: HollowMethod::SdfFallback,
-        });
+    if let Some(shell) = sdf_hollow(mesh, thickness) {
+        let reduction = (outer_vol - shell.signed_volume()) / outer_vol;
+        if reduction >= 1e-4 && validate_hollow_result(mesh, &shell) {
+            return Ok(HollowOutcome {
+                mesh: shell,
+                method: HollowMethod::SdfFallback,
+            });
+        }
     }
     Err(OpError::new(
         "hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset",
@@ -283,6 +310,11 @@ pub fn hollow_sdf_only(mesh: &Mesh, thickness: f64) -> OpResult<HollowOutcome> {
         return Err(OpError::new("wall thickness must be a positive number"));
     }
     let outer_vol = mesh.signed_volume();
+    if !has_cavity_room(mesh, thickness) {
+        return Err(OpError::new(
+            "wall thickness leaves no cavity in the part; use a thinner wall",
+        ));
+    }
     let shell = sdf_hollow(mesh, thickness).ok_or_else(|| {
         OpError::new("SDF hollow failed (mesh may be too large or the wall too thick)")
     })?;

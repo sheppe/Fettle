@@ -192,6 +192,7 @@ pub enum Command {
     Emboss {
         text: String,
         font_path: PathBuf,
+        font_display: String,
         size_mm: f64,
         depth_mm: f64,
         raised: bool,

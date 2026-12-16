@@ -339,13 +339,13 @@ pub fn text_solid(
     if size_mm.is_nan() || size_mm <= 0.0 || height_mm.is_nan() || height_mm <= 0.0 {
         return Err(OpError::new("emboss size and depth must be positive"));
     }
-    let data = std::fs::read(font_path)
-        .map_err(|e| OpError::new(format!("cannot read font file: {e}")))?;
+    let data =
+        std::fs::read(font_path).map_err(|_| OpError::new("not a valid TrueType/OpenType font"))?;
     let face =
-        Face::parse(&data, 0).map_err(|e| OpError::new(format!("invalid font file: {e:?}")))?;
+        Face::parse(&data, 0).map_err(|_| OpError::new("not a valid TrueType/OpenType font"))?;
     let upem = face.units_per_em() as f32;
     if upem <= 0.0 {
-        return Err(OpError::new("invalid font file: zero units per em"));
+        return Err(OpError::new("not a valid TrueType/OpenType font"));
     }
     let scale = (size_mm as f32) / upem;
     let mut path_builder = Path::builder();

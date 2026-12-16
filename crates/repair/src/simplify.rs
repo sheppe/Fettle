@@ -122,4 +122,24 @@ mod tests {
         let m = icosphere(10.0, 2); // 320 tris
         assert!(simplify_to_target(&m, 4).is_err());
     }
+
+    #[test]
+    fn subdivided_grid_cube_simplifies_after_weld() {
+        // 32x32 quads per face = 12,288 triangles; the raw grid_cube has
+        // duplicate seam vertices, so weld first (as import/repair does).
+        let raw = fettle_geom::shapes::grid_cube(32, 10.0);
+        assert_eq!(raw.tris.len(), 12_288);
+        let (m, _) = fettle_geom::weld_exact(&raw);
+        let out = simplify_ratio(&m, 0.5).expect("grid32 simplify 50%");
+        assert!(
+            out.after_triangles <= out.before_triangles / 2,
+            "{} -> {}",
+            out.before_triangles,
+            out.after_triangles
+        );
+        assert!(out.volume_change_pct <= 1.0, "{}", out.volume_change_pct);
+        let d = diagnose(&out.mesh);
+        assert!(strict_watertight(&d), "{d:?}");
+        assert!(fettle_kernel::validate(&out.mesh).is_ok());
+    }
 }

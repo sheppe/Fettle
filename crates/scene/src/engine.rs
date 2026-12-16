@@ -248,7 +248,8 @@ impl Engine {
         self.redo.clear();
         Ok(Outcome::ok(
             format!(
-                "Opened {display_path} — {n} objects, format version {}.",
+                "Opened {display_path} — {}, format version {}.",
+                Self::word_objects(n),
                 project::PROJECT_VERSION
             ),
             Vec::new(),
@@ -262,7 +263,7 @@ impl Engine {
                 let n = self.scene.objects.len();
                 self.outputs.push(display_path.clone());
                 Ok(Outcome::ok(
-                    format!("Saved scene: {n} objects → {display_path}."),
+                    format!("Saved scene: {} → {display_path}.", Self::word_objects(n)),
                     Vec::new(),
                 ))
             }
@@ -406,6 +407,7 @@ impl Engine {
             Command::Emboss {
                 text,
                 font_path,
+                font_display,
                 size_mm,
                 depth_mm,
                 raised,
@@ -414,6 +416,7 @@ impl Engine {
             } => self.exec_emboss(
                 text,
                 font_path,
+                font_display,
                 *size_mm,
                 *depth_mm,
                 *raised,
@@ -500,10 +503,13 @@ impl Engine {
             .and_then(|e| e.to_str())
             .unwrap_or("")
             .to_ascii_lowercase();
-        let d = diagnose(&rm.mesh);
+        // STL readers return a triangle soup; weld exact duplicates so the
+        // stored scene object is an indexed manifold mesh usable by the kernel.
+        let (wmesh, _) = fettle_geom::weld_exact(&rm.mesh);
+        let d = diagnose(&wmesh);
         let strict = strict_watertight(&d);
         let id = self.scene.alloc_id();
-        let tris = rm.mesh.tris.len();
+        let tris = wmesh.tris.len();
         let color = rm.colors.as_ref().and_then(|cols| {
             // Use the first vertex colour if all vertices share it.
             let first = cols.first().copied().unwrap_or([255, 255, 255, 255]);
@@ -518,7 +524,7 @@ impl Engine {
             name: chosen.clone(),
             kind: "import".to_string(),
             parent: None,
-            mesh: rm.mesh,
+            mesh: wmesh,
             transform: Mat4::IDENTITY,
             color,
             visible: true,
@@ -809,7 +815,11 @@ impl Engine {
                 }) {
                     self.last_ref = None;
                 }
-                let line = format!("Deleted \"{}\" ({} objects).", g.name, objs.len());
+                let line = format!(
+                    "Deleted \"{}\" ({}).",
+                    g.name,
+                    Self::word_objects(objs.len())
+                );
                 let mut out = Outcome::ok(line, objs);
                 out.title = Some("Delete".to_string());
                 return Ok(out);
@@ -938,6 +948,14 @@ impl Engine {
             "1 object".to_string()
         } else {
             format!("{n} objects")
+        }
+    }
+
+    fn word_glyphs(n: usize) -> String {
+        if n == 1 {
+            "1 glyph".to_string()
+        } else {
+            format!("{n} glyphs")
         }
     }
 
@@ -1568,8 +1586,23 @@ impl Engine {
         let id = self.single_object(None, target)?;
         let name = self.object_name(id);
         let world = self.scene.object(id).unwrap().world_mesh();
-        let res =
-            hollow::hollow_mesh(&world, thickness_mm).map_err(|e| ExecError::op(e.to_string()))?;
+        let no_cavity = || {
+            ExecError::op(format!(
+                "wall thickness {} mm leaves no cavity in \"{name}\". Use a thinner wall.",
+                fmt_len(thickness_mm)
+            ))
+        };
+        if !hollow::has_cavity_room(&world, thickness_mm) {
+            return Err(no_cavity());
+        }
+        let res = hollow::hollow_mesh(&world, thickness_mm).map_err(|e| {
+            let m = e.to_string();
+            if m.contains("no cavity") {
+                no_cavity()
+            } else {
+                ExecError::op(m)
+            }
+        })?;
         if let Some(o) = self.scene.object_mut(id) {
             o.mesh = res.mesh;
             o.transform = Mat4::IDENTITY;
@@ -1596,7 +1629,15 @@ impl Engine {
             SimplifySpec::Ratio(r) => repair_simplify::simplify_ratio(&world, *r),
             SimplifySpec::Target(t) => repair_simplify::simplify_to_target(&world, *t),
         }
-        .map_err(ExecError::op)?;
+        .map_err(|msg: String| {
+            if msg.contains("not closed and manifold") {
+                ExecError::op("mesh is not watertight — run repair first")
+            } else if msg.starts_with("kernel could not simplify") {
+                ExecError::op("the mesh could not be simplified (kernel rejected it)")
+            } else {
+                ExecError::op(msg)
+            }
+        })?;
         if let Some(o) = self.scene.object_mut(id) {
             o.mesh = res.mesh;
             o.transform = Mat4::IDENTITY;
@@ -1618,6 +1659,7 @@ impl Engine {
         &mut self,
         text: &str,
         font_path: &std::path::Path,
+        font_display: &str,
         size_mm: f64,
         depth_mm: f64,
         raised: bool,
@@ -1634,17 +1676,28 @@ impl Engine {
                 normal: *normal,
             },
         };
-        let (mesh, glyphs, _area) =
-            emboss::emboss_mesh(&world, font_path, text, size_mm, depth_mm, raised, &p)
-                .map_err(|e| ExecError::op(e.to_string()))?;
+        let (mesh, glyphs, _area) = emboss::emboss_mesh(
+            &world, font_path, text, size_mm, depth_mm, raised, &p,
+        )
+        .map_err(|e| {
+            let m = e.to_string();
+            if m.contains("not a valid TrueType/OpenType font") {
+                ExecError::op(format!(
+                    "cannot read font \"{font_display}\": not a valid TrueType/OpenType font"
+                ))
+            } else {
+                ExecError::op(m)
+            }
+        })?;
         if let Some(o) = self.scene.object_mut(id) {
             o.mesh = mesh;
             o.transform = Mat4::IDENTITY;
         }
         let mode = if raised { "raised" } else { "engraved" };
         let line = format!(
-            "Embossed \"{text}\" on \"{name}\" — {mode} {} mm, {glyphs} glyphs.",
-            fmt_len(depth_mm)
+            "Embossed \"{text}\" on \"{name}\" — {mode} {} mm, {}.",
+            fmt_len(depth_mm),
+            Self::word_glyphs(glyphs)
         );
         let mut out = Outcome::ok(line, vec![id]);
         out.title = Some("Emboss".to_string());

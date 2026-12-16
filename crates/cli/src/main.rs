@@ -16,7 +16,49 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn usage_main() -> String {
     format!(
-        "fettle {VERSION} — Repair. Reshape. Print.\n\nUSAGE:\n  fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>]\n  fettle combine <a> <b> --op merge|subtract|intersect -o <out> [--json <path>]\n  fettle convert <in> -o <out> [--json <path>]\n  fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]\n  fettle --help | -h | --version\n  fettle <command> --help | -h | --version\n\nCOMMANDS:\n  repair    Repair a mesh (STL/OBJ/PLY/3MF), report found/fixed issues in plain\n            language, optionally write the repaired mesh (-o), simplify it, and\n            warn about thin walls (default threshold 0.8 mm, --thickness).\n  combine   Repair two meshes and boolean them. --op subtract computes a − b\n            (the second input is cut out of the first); merge and intersect use\n            the same a/b order. -o is required.\n  convert   Convert between STL, OBJ, PLY and 3MF without repairing. Colours are\n            preserved for 3MF/PLY targets when the source has them.\n  run       Execute a Fettle script: import, primitives, transforms, snap,\n            group, n-ary booleans, cut, hollow, simplify, emboss, settle, lithophane,\n            colour, undo/redo, save/open .fettle, export. Prints one result line per\n            command; the script is the command log.\n\nOPTIONS:\n  -o <out>          Output file for repair/combine/convert\n  -o <dir>          Run only: base directory for saved/exported files (default: script folder)\n  --json <path>     Write machine-readable JSON report to this file\n  --thickness <mm>  Thin-wall threshold in mm (repair; default 0.8)\n  --simplify <v>    After repair: decimal in (0,1) = fraction of triangles to\n                    keep; integer >= 1 = target triangle count\n  --op <op>         merge | subtract | intersect (combine)\n  --font-dir <dir>  Run only: extra folder to search for bare font file names\n  --help, -h        Show help (exit 0); also works per subcommand\n  --version         Print one line `fettle {VERSION}` (exit 0)\n\nEXIT CODES:\n  0  all measured gates PASS / all script commands succeeded\n  1  gate FAILS, remaining issues, combine blocked/failed, or a script command failed\n  2  bad arguments, missing/unreadable files, invalid script, or parse error\n\nHuman output goes to stdout; progress ([repair] ..., [run] ...) and warnings\n(warning: ...) go to stderr.\n"
+        r#"fettle {VERSION} — Repair. Reshape. Print.
+
+USAGE:
+fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>]
+fettle combine <a> <b> --op merge|subtract|intersect -o <out> [--json <path>]
+fettle convert <in> -o <out> [--json <path>]
+fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]
+fettle --help | -h | --version
+fettle <command> --help | -h | --version
+
+COMMANDS:
+repair    Repair a mesh (STL/OBJ/PLY/3MF), report found/fixed issues in plain
+language, optionally write the repaired mesh (-o), simplify it, and
+warn about thin walls (default threshold 0.8 mm, --thickness).
+combine   Repair two meshes and boolean them. --op subtract computes a − b
+(the second input is cut out of the first); merge and intersect use
+the same a/b order. -o is required.
+convert   Convert between STL, OBJ, PLY and 3MF without repairing. Colours are
+preserved for 3MF/PLY targets when the source has them.
+run       Execute a Fettle script: import, primitives, transforms, snap,
+group, n-ary booleans, cut, hollow, simplify, emboss, settle, lithophane,
+colour, undo/redo, save/open .fettle, export. Prints one result line per
+command; the script is the command log.
+
+OPTIONS:
+-o <out>          Output file for repair/combine/convert
+-o <dir>          Run only: base directory for saved/exported files (default: script folder)
+--json <path>     Write machine-readable JSON report to this file
+--thickness <mm>  Thin-wall threshold in mm (repair; default 0.8)
+--simplify <v>    After repair: decimal in (0,1) = fraction of triangles to
+keep; integer >= 1 = target triangle count
+--op <op>         merge | subtract | intersect (combine)
+--font-dir <dir>  Run only: extra folder to search for bare font file names
+--help, -h        Show help (exit 0); also works per subcommand
+--version         Print one line `fettle 0.1.0` (exit 0)
+
+EXIT CODES:
+0  all measured gates PASS / all script commands succeeded
+1  gate FAILS, remaining issues, combine blocked/failed, or a script command failed
+2  bad arguments, missing/unreadable files, invalid script, or parse error
+
+Human output goes to stdout; progress ([repair] ..., [run] ...) and warnings
+(warning: ...) go to stderr."#
     )
 }
 
@@ -56,7 +98,7 @@ dropping colours prints a warning on stderr and exit stays 0.\n"
 }
 
 fn usage_run() -> String {
-    "fettle run — execute a Fettle script (headless modeling)\n\nUSAGE: fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]\n\nPaths inside the script are relative to the script folder unless absolute.\n-o <dir> prefixes save/export outputs (default: the script folder).\n--font-dir adds a folder searched for bare emboss font names.\n--json writes fettle.run-report/1 to that path (cwd-relative).\n\nExit: 0 all commands succeeded, 1 a command failed at runtime,\n2 usage/script validation/IO error (nothing executed).\nSee docs/phase2/ux.md for the full script schema.\n".to_string()
+    "fettle run — execute a Fettle script (headless modeling)\n\nUSAGE: fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]\n\nRelative input paths (import, open, image, font) resolve against the script\nfolder first, then the -o folder when given; absolute paths are used as-is.\nRelative save/export outputs resolve under -o (default: the script folder).\nResult lines print paths as given or resolved-relative (not absolute unless the\nscript gave an absolute path).\n--font-dir adds a folder searched for bare emboss font names.\n--json writes fettle.run-report/1 to that path (cwd-relative).\n\nExit: 0 all commands succeeded, 1 a command failed at runtime,\n2 usage/script validation/IO error (nothing executed).\nSee docs/phase2/ux.md for the full script schema.\n".to_string()
 }
 
 fn fail(msg: &str) -> ! {
