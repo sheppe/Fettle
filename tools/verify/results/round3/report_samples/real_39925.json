@@ -1,0 +1,120 @@
+{
+  "schema": "fettle.repair-report/1",
+  "file": "corpus/real/39925.stl",
+  "input": {
+    "triangles": 844,
+    "watertight": false,
+    "volume_mm3": 36999.35119839355
+  },
+  "result": {
+    "status": "repaired",
+    "triangles": 844,
+    "watertight": true,
+    "volume_mm3": 36999.28231103595,
+    "issues_found": 1,
+    "issues_fixed": 1,
+    "issues_remaining": 0
+  },
+  "issues": [
+    {
+      "category": "nonmanifold_vertices",
+      "severity": "blocking",
+      "count": 4,
+      "outcome": "fixed",
+      "found": "Found 4 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+      "fixed": "Fixed: separated 4 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+      "detail": {
+        "remaining": 0,
+        "separated": 4
+      }
+    }
+  ],
+  "issues_found": [
+    {
+      "code": "non_manifold_vertex",
+      "count": 4,
+      "message": "Found 4 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie)."
+    }
+  ],
+  "verdict": "repaired",
+  "actions_taken": [
+    {
+      "code": "split_bowtie_vertices",
+      "count": 4,
+      "message": "Separated 4 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+    }
+  ],
+  "warnings": [],
+  "triangles_before": 844,
+  "triangles_after": 844,
+  "volume_before": 36999.35119839355,
+  "volume_after": 36999.281032890176,
+  "geometry_changed": true,
+  "kernel_valid": true,
+  "kernel_checked": true,
+  "kernel_status": "NoError (volume 36999.281033)",
+  "pre": {
+    "input_vertices": 2532,
+    "vertices": 418,
+    "triangles": 844,
+    "bbox_min": [
+      -25.0,
+      -25.0,
+      0.0
+    ],
+    "bbox_max": [
+      25.0,
+      25.0,
+      50.00129
+    ],
+    "bbox_diag": 86.60328516669618,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 4,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": true,
+    "volume": 36999.35119839355,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  },
+  "post": {
+    "input_vertices": 422,
+    "vertices": 422,
+    "triangles": 844,
+    "bbox_min": [
+      -25.0,
+      -25.0,
+      0.0
+    ],
+    "bbox_max": [
+      25.0,
+      25.0,
+      50.00129
+    ],
+    "bbox_diag": 86.60328516669618,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": true,
+    "volume": 36999.281032890176,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  }
+}

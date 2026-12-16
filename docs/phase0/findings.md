@@ -202,3 +202,104 @@ files (see Defect 1).
    real separate) and CLI `--help`.
 4. Decide whether `wrong_unit_scale` belongs in the C1 denominator (currently
    included in 310; it passes volume/watertight so no gate effect).
+
+---
+
+# Round 3 re-verification (HEAD 414ea73, clean tree)
+
+Re-verified after fix commit `d13a57f` (durable bowtie split, strict
+exported-artifact scoring, report v1, D7 perf protocol). Round 2 findings above
+are preserved unchanged. All Round 3 evidence is under
+`tools/verify/results/round3/`; outputs were re-derived with
+`check_mesh.py` / `audit_corpus.py` / `run_repair_gate.py` / `check_pairs.py` /
+`run_adversarial.py` / `run_perf_check.py` against the rebuilt libraries
+(`repairedump` recompiled at 414ea73).
+
+## Verdicts (all criteria independently confirmed)
+
+| Criterion | Independent result | Threshold | Verdict |
+|---|---|---|---|
+| **G1 Repair** (generated N=310, D5 strict exported artifact + D1 volume) | **310/310 = 100%** strict watertight AND volume ≤1%; max volume rel err 1.0446e-4 (0.0104%, bowtie offset) | ≥90% | **PASS** |
+| **G1 volume** | 310/310 within 1% vs ground truth | ≤1% | **PASS** |
+| **G1 real** (INFO only, D3) | **199/200** strict watertight; only failure `corpus/real/37825.stl` (1 non-manifold edge, report "Could not repair") | informational | matches claim |
+| **G2 Perf** (independent external protocol) | 1M: 1,002,252 tris median **1532.0 ms**; 5M: 4,992,300 tris median **8946.3 ms**; 100k: 99,372 tris median 130.1 ms (1 warm-up + 5 reps, external wall-clock, jobs=1) | ≤5000 ms / ≤30000 ms | **PASS (independently verified)** |
+| **G3 Booleans** | 30/30 pairs both valid; Merge 30/30, Subtract 30/30; 60/60 repaired pair inputs strict watertight; max volume rel err 3.1e-16; 0 claim discrepancies | ≥80% | **PASS** |
+| **G4a Controls unchanged** | 30/30 = 100%; max vol delta 3.44e-8, max area delta 2.17e-8; same tri count/components | 100% | **PASS** |
+| **G4b Detection** | 310/310 injected defects present independently and engineer pre-diagnostics satisfy manifest `expected_signature`; report evidence present | ≥95% | **PASS** |
+| **G4c Wrong-unit-scale** | 5/5 flagged with warning; post volumes tiny and match GT (≤5.7e-8 rel) — not rescaled | 100% | **PASS** |
+| **Corpus integrity** | audit PASS: 600 meshes, 310 defect / 30 controls / 30 pairs / 200 real, 14/14 classes, 30/30 controls watertight, 370/370 defect signatures present, 600/600 manifest entries, 200/200 provenance, digest **c0a2c81a860f8be51c2c22e4d3fb24cc57958148ad2f4e84545da1f93b027e73** unchanged (402 files) | — | **PASS** |
+| **Adversarial** | 14/14 no panics/timeouts; malformed inputs rejected cleanly; huge/tiny/degenerate/OBJ repaired watertight; wrong-unit flagged | 0 crashes | **PASS** |
+| **CLI/UX report data check** | 6 report samples + 39160: schema `fettle.repair-report/1`, allowed categories/severities/outcomes, `issues_found == len(issues)`, no success while remaining>0, clean "Already clean — 0 issues found", 37825 "Could not repair — 1 found, 0 fixed, 1 remaining. Mesh is NOT watertight.", wrong-unit "Flagged — 1 wrong unit scale; nothing changed", `--help` exit 0, zero-triangle exit 2, trailing-bytes warning | — | **PASS** (2 cosmetic/residual notes) |
+
+**No claim remains UNVERIFIED.** All run2 claims were re-derived independently.
+
+## Discrepancies vs run2 claims
+
+- **Gate-affecting mismatches: 0.** Compared all 540 run2 repair records against
+  independent results: strict watertight, boundary/nm edge/nm vertex/inconsistent/
+  degenerate counts, `pass_gate1`, `control_pass`, `detected`, volumes all agree.
+  Run2 summary matches exactly: G1 310/310, volume 310/310, controls 30/30,
+  detection 310/310, wrong-unit 5/5, real 199/200, pairs 30/30.
+- **2 definitional pre-diagnostic field mismatches** (`wrong_winding_011`,
+  `wrong_winding_017`): run2 pre `inverted_shells` = 0 vs independent = 1
+  (same residual as Round 2; does not affect gate).
+- **1 interpretive difference** `real_39160`: run2 `full_valid=false` with
+  `remaining_defects=["self_intersections(1)"]` while `pass_gate1=true`;
+  independent strict watertight = true. This is consistent with run2's gates
+  (G1 uses strict watertight + volume; self-intersection is not a G1 criterion)
+  but surfaces a report consistency issue below.
+- **Bowtie fix confirmed:** all 20 generated `bowtie_vertex_*` now strict
+  watertight on exported STL with `non_manifold_vertices=0` (spot-checked
+  001/010/020; volumes offset by ≤0.0104%). `real_39925` now watertight 0 nm
+  vertices (was 4); `real_40892` watertight 0 nm vertices (was 1). Engineer's
+  own reader no longer re-detects bowties on re-read.
+- **G2 comparison:** external medians vs run2 JSON: 100k 130.1 vs 131.9 ms
+  (-1.4%); 1M 1532.0 vs 1644.0 ms (-6.8%); 5M 8946.3 vs 8989.5 ms (-0.5%).
+  Hardware recorded: Intel i7-8700K (6C/12T), 15.33 GiB RAM, Linux
+  7.3.8-1-cachyos x86_64, rustc 1.100.1, HEAD 414ea73. External wall-clock
+  around read STL + repair + write STL subprocess, 1 warm-up + 5 timed reps,
+  single-threaded; output STLs had matching triangle counts and consistent
+  header/size (100k/1M/5M).
+
+## Residual issues (non-blocking, for honor/UX cleanup)
+
+1. **Minor honesty/consistency — `real_39160` residual self-intersection not in
+   report result.** run2 JSON artifact reports `remaining_defects:
+   ["self_intersections(1)"]` and `full_valid: false`, and re-reading the
+   repaired exported STL with the engineer's own diagnostics reports
+   `self_intersections=1` (checked, 23,740 tris). Yet `fettle-bench report
+   corpus/real/39160.stl` prints `Result: Repaired — 3 found, 3 fixed, 0
+   remaining. Mesh is watertight.` and JSON `post.self_intersections=0`.
+   G1 is unaffected (strict watertight/volume pass; real is INFO), but the
+   report should surface the residual self-intersection (or reconcile `post`
+   against the re-read artifact) so "never a silent success" holds for every
+   defect category. Sample in `report_samples/real_39160.*`.
+2. **Minor UX data/logic — zero-count "Fixed" lines and pluralization**:
+   on real_39160 human output says `Found 1 open holes` then `Fixed: filled 0
+   open holes (0 triangles added)` and `Found 6 non-manifold vertices` /
+   `Fixed: separated 0 bowtie vertices` yet Result says 3 found/3 fixed/0
+   remaining (defects fixed indirectly by welding/removal). Also pluralization
+   `1 non-manifold vertices`, `1 non-manifold edges`. Cosmetic; consider
+   wording "reconciled by weld" / count-aware grammar.
+3. **Minor definitional** pre `inverted_shells` mismatch (wrong_winding_011/017)
+   as noted; align diagnostics definitions with independent checker.
+4. **Unchanged residual from Round 2**: real corpus selection depends on
+   Thingi10K mirror availability (200 retained, 200/200 provenance + SHA-256
+   match manifest); `wrong_unit_scale` remains in the 310 generated denominator
+   (passes both checks; no gate effect).
+
+## Round 3 evidence files
+
+- `tools/verify/results/round3/selftest.txt` — 14/14 fixtures pass
+- `tools/verify/results/round3/tool_hashes.txt` — verification tool SHA-256s
+- `tools/verify/results/round3/corpus_audit.json` — audit PASS, digest unchanged
+- `tools/verify/results/round3/repair_gate.json` — 540 cases; generated 310/310,
+  controls 30/30, real 199/200, detection 310/310, wrong-unit 5/5
+- `tools/verify/results/round3/claim_comparison.json` — run2 JSON vs independent
+- `tools/verify/results/round3/booleans.json` — 30 pairs / 60 boolean outputs
+- `tools/verify/results/round3/adversarial.json` — 14 hostile-input cases
+- `tools/verify/results/round3/perf_timing.json` — external perf protocol +
+  hardware + artifact sanity + run2 deltas
+- `tools/verify/results/round3/report_cli_check.json` + `report_samples/` —
+  `fettle-bench report` vocabulary/data checks (clean, bowtie, wrong-scale,
+  real 37825/39160, trailing-bytes, zero-triangle)

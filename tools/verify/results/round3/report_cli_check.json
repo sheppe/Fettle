@@ -1,0 +1,77 @@
+{
+  "schema": "fettle.verify.report_cli/1",
+  "samples": [
+    {
+      "sample": "bowtie_vertex_001",
+      "result_status": "repaired",
+      "watertight": true,
+      "issues_found": 1,
+      "issues_fixed": 1,
+      "issues_remaining": 0,
+      "issue_outcomes": [
+        "fixed"
+      ],
+      "errors": []
+    },
+    {
+      "sample": "control_clean",
+      "result_status": "clean",
+      "watertight": true,
+      "issues_found": 0,
+      "issues_fixed": 0,
+      "issues_remaining": 0,
+      "issue_outcomes": [],
+      "errors": []
+    },
+    {
+      "sample": "real_37825",
+      "result_status": "could_not_repair",
+      "watertight": false,
+      "issues_found": 1,
+      "issues_fixed": 0,
+      "issues_remaining": 1,
+      "issue_outcomes": [
+        "partial"
+      ],
+      "errors": []
+    },
+    {
+      "sample": "real_39925",
+      "result_status": "repaired",
+      "watertight": true,
+      "issues_found": 1,
+      "issues_fixed": 1,
+      "issues_remaining": 0,
+      "issue_outcomes": [
+        "fixed"
+      ],
+      "errors": []
+    },
+    {
+      "sample": "trailing_bytes",
+      "result_status": "clean",
+      "watertight": true,
+      "issues_found": 0,
+      "issues_fixed": 0,
+      "issues_remaining": 0,
+      "issue_outcomes": [],
+      "errors": []
+    },
+    {
+      "sample": "wrong_unit_scale_001",
+      "result_status": "flagged",
+      "watertight": true,
+      "issues_found": 1,
+      "issues_fixed": 0,
+      "issues_remaining": 0,
+      "issue_outcomes": [
+        "flagged"
+      ],
+      "errors": []
+    }
+  ],
+  "zero_triangles_error_ok": true,
+  "notes": [
+    "human wording uses \"1 non-manifold vertices\"/\"1 non-manifold edges\" (pluralization cosmetic)"
+  ]
+}

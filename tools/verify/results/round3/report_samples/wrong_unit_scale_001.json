@@ -1,0 +1,115 @@
+{
+  "schema": "fettle.repair-report/1",
+  "file": "corpus/generated/cases/wrong_unit_scale_001.stl",
+  "input": {
+    "triangles": 12,
+    "watertight": true,
+    "volume_mm3": 0.0000607500034701079
+  },
+  "result": {
+    "status": "flagged",
+    "triangles": 12,
+    "watertight": true,
+    "volume_mm3": 0.0000607500034701079,
+    "issues_found": 1,
+    "issues_fixed": 0,
+    "issues_remaining": 0
+  },
+  "issues": [
+    {
+      "category": "wrong_scale",
+      "severity": "warning",
+      "count": 1,
+      "outcome": "flagged",
+      "found": "Found 1 wrong unit scale (warning) — the model is ~1000x too small/large for mm; check before slicing.",
+      "fixed": "Flagged: wrong unit scale — nothing was rescaled; verify the file's units (metres vs inches).",
+      "detail": {
+        "unit_warning": "suspicious unit scale: largest bounding-box dimension is 0.0450 mm, outside the plausible 0.5-5000 mm range for a 3D print; check whether the file uses metres or inches"
+      }
+    }
+  ],
+  "issues_found": [
+    {
+      "code": "wrong_scale",
+      "count": 1,
+      "message": "Found 1 wrong unit scale (warning) — the model is ~1000x too small/large for mm; check before slicing."
+    }
+  ],
+  "verdict": "flagged",
+  "actions_taken": [],
+  "warnings": [
+    "suspicious unit scale: largest bounding-box dimension is 0.0450 mm, outside the plausible 0.5-5000 mm range for a 3D print; check whether the file uses metres or inches"
+  ],
+  "triangles_before": 12,
+  "triangles_after": 12,
+  "volume_before": 0.0000607500034701079,
+  "volume_after": 0.0000607500034701079,
+  "geometry_changed": false,
+  "kernel_valid": true,
+  "kernel_checked": true,
+  "kernel_status": "NoError (volume 0.000061)",
+  "pre": {
+    "input_vertices": 36,
+    "vertices": 8,
+    "triangles": 12,
+    "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bbox_max": [
+      0.029999999329447746,
+      0.04500000178813934,
+      0.04500000178813934
+    ],
+    "bbox_diag": 0.07035623839882256,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": true,
+    "volume": 0.0000607500034701079,
+    "scale_warning": true,
+    "unit_warning": "suspicious unit scale: largest bounding-box dimension is 0.0450 mm, outside the plausible 0.5-5000 mm range for a 3D print; check whether the file uses metres or inches",
+    "warnings": []
+  },
+  "post": {
+    "input_vertices": 8,
+    "vertices": 8,
+    "triangles": 12,
+    "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bbox_max": [
+      0.029999999329447746,
+      0.04500000178813934,
+      0.04500000178813934
+    ],
+    "bbox_diag": 0.07035623839882256,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": true,
+    "volume": 0.0000607500034701079,
+    "scale_warning": true,
+    "unit_warning": "suspicious unit scale: largest bounding-box dimension is 0.0450 mm, outside the plausible 0.5-5000 mm range for a 3D print; check whether the file uses metres or inches",
+    "warnings": []
+  }
+}

@@ -1,0 +1,109 @@
+{
+ "cases_run": 540,
+ "defect": {
+  "total": 310,
+  "watertight_after": 310,
+  "volume_gt_cases": 310,
+  "volume_ok": 310,
+  "combined_pass": 310,
+  "combined_rate": 1.0,
+  "watertight_rate": 1.0,
+  "max_volume_rel_error_passing": 0.00010446027173834332
+ },
+ "controls": {
+  "total": 30,
+  "unchanged": 30,
+  "rate": 1.0,
+  "max_volume_delta": 3.443759309049274e-08,
+  "max_area_delta": 2.1708815634571997e-08
+ },
+ "detection": {
+  "claimed_detected": 310,
+  "verified_with_report_evidence": 310
+ },
+ "wrong_unit": {
+  "total": 5,
+  "flagged_with_warning": 5
+ },
+ "real": {
+  "total": 200,
+  "watertight_after": 199
+ },
+ "per_class": {
+  "deleted_faces": {
+   "n": 44,
+   "wt": 44,
+   "pass": 44
+  },
+  "duplicate_shell": {
+   "n": 27,
+   "wt": 27,
+   "pass": 27
+  },
+  "flipped_face": {
+   "n": 27,
+   "wt": 27,
+   "pass": 27
+  },
+  "flipped_shell": {
+   "n": 25,
+   "wt": 25,
+   "pass": 25
+  },
+  "self_intersecting": {
+   "n": 25,
+   "wt": 25,
+   "pass": 25
+  },
+  "zero_area": {
+   "n": 20,
+   "wt": 20,
+   "pass": 20
+  },
+  "non_manifold_edge": {
+   "n": 25,
+   "wt": 25,
+   "pass": 25
+  },
+  "bowtie_vertex": {
+   "n": 20,
+   "wt": 20,
+   "pass": 20
+  },
+  "extreme_scale": {
+   "n": 20,
+   "wt": 20,
+   "pass": 20
+  },
+  "wrong_winding": {
+   "n": 22,
+   "wt": 22,
+   "pass": 22
+  },
+  "disconnected_components": {
+   "n": 20,
+   "wt": 20,
+   "pass": 20
+  },
+  "loose_vertices": {
+   "n": 15,
+   "wt": 15,
+   "pass": 15
+  },
+  "ascii_precision": {
+   "n": 15,
+   "wt": 15,
+   "pass": 15
+  },
+  "wrong_unit_scale": {
+   "n": 5,
+   "wt": 5,
+   "pass": 5
+  }
+ },
+ "discrepancy_count": 2
+}
+DISCREPANCIES (first 20):
+  {"id": "wrong_winding_011", "type": "pre_diagnostic_mismatch", "detail": {"inverted_shells": {"claim": 0, "independent": 1}}}
+  {"id": "wrong_winding_017", "type": "pre_diagnostic_mismatch", "detail": {"inverted_shells": {"claim": 0, "independent": 1}}}
+REPAIR_GATE_EXIT=0

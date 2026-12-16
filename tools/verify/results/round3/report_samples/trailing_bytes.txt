@@ -1,0 +1,2 @@
+Warning: binary STL has 5 trailing byte(s) after 12 triangles; trailing data ignored
+Result: Already clean — 0 issues found. Checked 12 triangles; the model was not changed.

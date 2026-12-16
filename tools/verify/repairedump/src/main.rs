@@ -15,6 +15,7 @@
 //! surfaces as a non-zero exit code with panic text on stderr.
 
 use fettle_repair::{RepairOptions, repair_with_options};
+use fettle_geom::shapes::{grid_cube, to_soup};
 use serde_json::{Value, json};
 use std::env;
 use std::fs;
@@ -179,6 +180,20 @@ fn cmd_pairs(manifest: &Path, out_dir: &Path) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+fn cmd_gen_grid(n: usize, output: &Path) -> ExitCode {
+    let indexed = grid_cube(n, 10.0);
+    let soup = to_soup(&indexed);
+    if let Err(e) = fettle_io::write_mesh(output, &soup) {
+        eprintln!("write {}: {e}", output.display());
+        return ExitCode::from(2);
+    }
+    println!("{}", json!({
+        "output": output, "n": n, "triangles": soup.tris.len(),
+        "volume": soup.signed_volume(),
+    }));
+    ExitCode::SUCCESS
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
     match args.first().map(String::as_str) {
@@ -188,8 +203,17 @@ fn main() -> ExitCode {
         Some("pairs") if args.len() == 3 => {
             cmd_pairs(&PathBuf::from(&args[1]), &PathBuf::from(&args[2]))
         }
+        Some("gen-grid") if args.len() == 3 => {
+            match args[1].parse::<usize>() {
+                Ok(n) => cmd_gen_grid(n, &PathBuf::from(&args[2])),
+                Err(_) => {
+                    eprintln!("gen-grid: N must be an integer");
+                    ExitCode::from(2)
+                }
+            }
+        }
         _ => {
-            eprintln!("usage: fettle-verify-dump repair <in> <out.stl> | pairs <pairs.json> <out_dir>");
+            eprintln!("usage: fettle-verify-dump repair <in> <out.stl> | pairs <pairs.json> <out_dir> | gen-grid <N> <out.stl>");
             ExitCode::from(2)
         }
     }

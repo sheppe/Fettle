@@ -1,0 +1,158 @@
+{
+  "schema": "fettle.repair-report/1",
+  "file": "corpus/real/39160.stl",
+  "input": {
+    "triangles": 24284,
+    "watertight": false,
+    "volume_mm3": 105558.49809111918
+  },
+  "result": {
+    "status": "repaired",
+    "triangles": 23740,
+    "watertight": true,
+    "volume_mm3": 105558.49299141466,
+    "issues_found": 3,
+    "issues_fixed": 3,
+    "issues_remaining": 0
+  },
+  "issues": [
+    {
+      "category": "open_holes",
+      "severity": "blocking",
+      "count": 1,
+      "outcome": "fixed",
+      "found": "Found 1 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+      "fixed": "Fixed: filled 0 open holes (0 triangles added).",
+      "detail": {
+        "boundary_edges": 6,
+        "triangles_added": 0
+      }
+    },
+    {
+      "category": "degenerate_triangles",
+      "severity": "info",
+      "count": 2,
+      "outcome": "fixed",
+      "found": "Found 2 degenerate triangles (info) — zero-area or collapsed faces.",
+      "fixed": "Fixed: removed 544 degenerate triangles.",
+      "detail": {
+        "removed": 544
+      }
+    },
+    {
+      "category": "nonmanifold_vertices",
+      "severity": "blocking",
+      "count": 6,
+      "outcome": "fixed",
+      "found": "Found 6 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+      "fixed": "Fixed: separated 0 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+      "detail": {
+        "remaining": 0,
+        "separated": 0
+      }
+    }
+  ],
+  "issues_found": [
+    {
+      "code": "open_boundary",
+      "count": 1,
+      "message": "Found 1 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid."
+    },
+    {
+      "code": "degenerate_triangles",
+      "count": 2,
+      "message": "Found 2 degenerate triangles (info) — zero-area or collapsed faces."
+    },
+    {
+      "code": "non_manifold_vertex",
+      "count": 6,
+      "message": "Found 6 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie)."
+    }
+  ],
+  "verdict": "repaired",
+  "actions_taken": [
+    {
+      "code": "weld_near_vertices",
+      "count": 272,
+      "message": "Welded 272 near-coincident vertices."
+    },
+    {
+      "code": "remove_degenerate_triangles",
+      "count": 544,
+      "message": "Removed 544 zero-area or collapsed triangles."
+    }
+  ],
+  "warnings": [],
+  "triangles_before": 24284,
+  "triangles_after": 23740,
+  "volume_before": 105558.49809111918,
+  "volume_after": 105558.49812179455,
+  "geometry_changed": true,
+  "kernel_valid": true,
+  "kernel_checked": true,
+  "kernel_status": "NoError (volume 105558.498122)",
+  "pre": {
+    "input_vertices": 72852,
+    "vertices": 12144,
+    "triangles": 24284,
+    "bbox_min": [
+      -49.647,
+      -49.647,
+      0.0
+    ],
+    "bbox_max": [
+      49.647,
+      49.647,
+      99.4764
+    ],
+    "bbox_diag": 172.08762601930448,
+    "boundary_edges": 6,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 6,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 2,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": false,
+    "volume": 105558.49809111918,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  },
+  "post": {
+    "input_vertices": 11872,
+    "vertices": 11872,
+    "triangles": 23740,
+    "bbox_min": [
+      -49.647,
+      -49.647,
+      0.0
+    ],
+    "bbox_max": [
+      49.647,
+      49.647,
+      99.4764
+    ],
+    "bbox_diag": 172.08762601930448,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": true,
+    "volume": 105558.49812179455,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  }
+}

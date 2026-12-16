@@ -1,0 +1,244 @@
+{
+  "schema": "fettle.verify.perf_timing/1",
+  "protocol": "external wall-clock (time.monotonic) around single-file repair subprocess (read STL + repair + write STL), 1 warm-up + 5 timed reps, single-threaded, deterministic grid cube STL inputs (N=91/289/645)",
+  "external_timer": true,
+  "jobs": 1,
+  "reps": 5,
+  "warm_up_runs": 1,
+  "hardware": {
+    "host": "redacted",
+    "os": "Linux 7.3.8-1-cachyos x86_64",
+    "distro": "CachyOS Linux 7.3.8-1-cachyos",
+    "cpu_model": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+    "cpu_threads": "12",
+    "memory_gib": 15.33,
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "git_head": "414ea73",
+    "timestamp_utc": "2026-12-16T19:03:44Z"
+  },
+  "results": [
+    {
+      "label": "100k",
+      "n": 91,
+      "triangles": 99372,
+      "input_file_bytes": 4968684,
+      "input_mb": 4.97,
+      "reps": 5,
+      "warmup": {
+        "tag": "warm-up",
+        "ms": 129.5850269998482,
+        "exit": 0,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "runs": [
+        {
+          "tag": "rep1",
+          "ms": 130.0669519987423,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep2",
+          "ms": 130.58187899878249,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep3",
+          "ms": 128.49408799957018,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep4",
+          "ms": 133.4457190023386,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep5",
+          "ms": 129.61679399813875,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        }
+      ],
+      "times_ms": [
+        130.0669519987423,
+        130.58187899878249,
+        128.49408799957018,
+        133.4457190023386,
+        129.61679399813875
+      ],
+      "median_ms": 130.0669519987423,
+      "min_ms": 128.49408799957018,
+      "max_ms": 133.4457190023386,
+      "threshold_ms": 5000.0,
+      "gate_pass": true,
+      "artifact_sanity": {
+        "exists": true,
+        "bytes": 4968684,
+        "stl_triangles": 99372,
+        "matches_input_triangles": true,
+        "header_count_consistent_by_size": true
+      },
+      "run2_median_ms": 131.901207,
+      "run2_triangles": 99372,
+      "delta_vs_run2_pct": -1.39
+    },
+    {
+      "label": "1M",
+      "n": 289,
+      "triangles": 1002252,
+      "input_file_bytes": 50112684,
+      "input_mb": 50.11,
+      "reps": 5,
+      "warmup": {
+        "tag": "warm-up",
+        "ms": 1533.8974139995116,
+        "exit": 0,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "runs": [
+        {
+          "tag": "rep1",
+          "ms": 1618.7407599973085,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep2",
+          "ms": 1588.6567939996894,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep3",
+          "ms": 1531.986122001399,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep4",
+          "ms": 1526.7405439990398,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep5",
+          "ms": 1521.1655720013368,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        }
+      ],
+      "times_ms": [
+        1618.7407599973085,
+        1588.6567939996894,
+        1531.986122001399,
+        1526.7405439990398,
+        1521.1655720013368
+      ],
+      "median_ms": 1531.986122001399,
+      "min_ms": 1521.1655720013368,
+      "max_ms": 1618.7407599973085,
+      "threshold_ms": 5000.0,
+      "gate_pass": true,
+      "artifact_sanity": {
+        "exists": true,
+        "bytes": 50112684,
+        "stl_triangles": 1002252,
+        "matches_input_triangles": true,
+        "header_count_consistent_by_size": true
+      },
+      "run2_median_ms": 1644.0299409999998,
+      "run2_triangles": 1002252,
+      "delta_vs_run2_pct": -6.82
+    },
+    {
+      "label": "5M",
+      "n": 645,
+      "triangles": 4992300,
+      "input_file_bytes": 249615084,
+      "input_mb": 249.62,
+      "reps": 5,
+      "warmup": {
+        "tag": "warm-up",
+        "ms": 9006.111988997873,
+        "exit": 0,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "runs": [
+        {
+          "tag": "rep1",
+          "ms": 8960.532675999275,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep2",
+          "ms": 8946.29791600164,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep3",
+          "ms": 9110.35273699963,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep4",
+          "ms": 8902.688949001458,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        },
+        {
+          "tag": "rep5",
+          "ms": 8849.585724001372,
+          "exit": 0,
+          "ok": true,
+          "stderr_tail": ""
+        }
+      ],
+      "times_ms": [
+        8960.532675999275,
+        8946.29791600164,
+        9110.35273699963,
+        8902.688949001458,
+        8849.585724001372
+      ],
+      "median_ms": 8946.29791600164,
+      "min_ms": 8849.585724001372,
+      "max_ms": 9110.35273699963,
+      "threshold_ms": 30000.0,
+      "gate_pass": true,
+      "artifact_sanity": {
+        "exists": true,
+        "bytes": 249615084,
+        "stl_triangles": 4992300,
+        "matches_input_triangles": true,
+        "header_count_consistent_by_size": true
+      },
+      "run2_median_ms": 8989.542084,
+      "run2_triangles": 4992300,
+      "delta_vs_run2_pct": -0.48
+    }
+  ],
+  "g2_pass": true
+}

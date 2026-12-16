@@ -194,7 +194,7 @@ def main():
         "failures": failures,
         "cases": results,
     }
-    out = HERE / "results/round2/adversarial.json"
+    out = HERE / "results/round3/adversarial.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n")
     for r in results:

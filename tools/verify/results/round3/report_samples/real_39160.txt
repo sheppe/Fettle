@@ -1,0 +1,7 @@
+Found 1 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.
+Fixed: filled 0 open holes (0 triangles added).
+Found 2 degenerate triangles (info) — zero-area or collapsed faces.
+Fixed: removed 544 degenerate triangles.
+Found 6 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).
+Fixed: separated 0 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).
+Result: Repaired — 3 found, 3 fixed, 0 remaining. Mesh is watertight.

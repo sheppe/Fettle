@@ -1,0 +1,87 @@
+{
+  "schema": "fettle.verify.claim_comparison/1",
+  "records_checked": 540,
+  "differences": [
+    {
+      "id": "real_39160",
+      "type": "real_valid",
+      "claim": false,
+      "indep": true
+    }
+  ],
+  "difference_count": 1,
+  "run2_summary": {
+    "total_files": 540,
+    "generated_defect_files": 310,
+    "control_files": 30,
+    "real_files": 200,
+    "real_models_with_license": 200,
+    "g1_generated_total": 310,
+    "g1_generated_pass": 310,
+    "g1_watertight": 310,
+    "g1_volume_checked": 310,
+    "g1_volume_within_1pct": 310,
+    "real_total": 200,
+    "real_pass": 199,
+    "controls_total": 30,
+    "controls_unchanged": 30,
+    "detection_total": 310,
+    "detection_detected": 310,
+    "wrong_unit_total": 5,
+    "wrong_unit_flagged": 5
+  },
+  "independent_summary": {
+    "total": 310,
+    "watertight_after": 310,
+    "volume_gt_cases": 310,
+    "volume_ok": 310,
+    "combined_pass": 310,
+    "combined_rate": 1.0,
+    "watertight_rate": 1.0,
+    "max_volume_rel_error_passing": 0.00010446027173834332,
+    "controls": {
+      "total": 30,
+      "unchanged": 30,
+      "rate": 1.0,
+      "max_volume_delta": 3.443759309049274e-08,
+      "max_area_delta": 2.1708815634571997e-08
+    },
+    "real": {
+      "total": 200,
+      "watertight_after": 199
+    },
+    "wrong_unit": {
+      "total": 5,
+      "flagged_with_warning": 5
+    },
+    "detection": {
+      "claimed_detected": 310,
+      "verified_with_report_evidence": 310
+    }
+  },
+  "pairs": {
+    "run2": {
+      "pairs_total": 30,
+      "pairs_pass": 30,
+      "merge_pass": 30,
+      "subtract_pass": 30
+    },
+    "indep": {
+      "pairs_total": 30,
+      "pairs_both_valid": 30,
+      "merge_valid": 30,
+      "subtract_valid": 30
+    }
+  },
+  "gates_run2": {
+    "g1_repair": true,
+    "g1_volume": true,
+    "g2_perf_1m": true,
+    "g2_perf_5m": true,
+    "g3_booleans": true,
+    "g4_controls": true,
+    "g4_detection": true,
+    "g4_wrong_unit": true,
+    "overall_pass": true
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "fettle.repair-report/1",
+  "file": "~/.hermes/profiles/application-tester/cache/scratch/r2_adversarial/trailing_bytes_bin.stl",
+  "input": {
+    "triangles": 12,
+    "watertight": true,
+    "volume_mm3": 1.0
+  },
+  "result": {
+    "status": "clean",
+    "triangles": 12,
+    "watertight": true,
+    "volume_mm3": 1.0,
+    "issues_found": 0,
+    "issues_fixed": 0,
+    "issues_remaining": 0
+  },
+  "issues": [],
+  "issues_found": [],
+  "verdict": "clean",
+  "actions_taken": [],
+  "warnings": [
+    "binary STL has 5 trailing byte(s) after 12 triangles; trailing data ignored"
+  ],
+  "triangles_before": 12,
+  "triangles_after": 12,
+  "volume_before": 1.0,
+  "volume_after": 1.0,
+  "geometry_changed": false,
+  "kernel_valid": true,
+  "kernel_checked": true,
+  "kernel_status": "NoError (volume 1.000000)",
+  "pre": {
+    "input_vertices": 36,
+    "vertices": 8,
+    "triangles": 12,
+    "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bbox_max": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "bbox_diag": 1.7320508075688772,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": true,
+    "volume": 1.0,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": [
+      "binary STL has 5 trailing byte(s) after 12 triangles; trailing data ignored"
+    ]
+  },
+  "post": {
+    "input_vertices": 8,
+    "vertices": 8,
+    "triangles": 12,
+    "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bbox_max": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "bbox_diag": 1.7320508075688772,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": true,
+    "volume": 1.0,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  }
+}

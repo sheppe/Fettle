@@ -1,0 +1,125 @@
+{
+  "schema": "fettle.repair-report/1",
+  "file": "corpus/real/37825.stl",
+  "input": {
+    "triangles": 162,
+    "watertight": false,
+    "volume_mm3": 30322.464157595936
+  },
+  "result": {
+    "status": "could_not_repair",
+    "triangles": 162,
+    "watertight": false,
+    "volume_mm3": 30322.464647864635,
+    "issues_found": 1,
+    "issues_fixed": 0,
+    "issues_remaining": 1
+  },
+  "issues": [
+    {
+      "category": "nonmanifold_edges",
+      "severity": "blocking",
+      "count": 1,
+      "outcome": "partial",
+      "found": "Found 1 non-manifold edges (blocking) — an edge is shared by more than two faces.",
+      "fixed": "Could not fix: 1 non-manifold edges (blocking) — removed 2 fin/excess triangle(s) and filled 1 hole(s) but 1 non-manifold edge(s) remain. Still the mesh is not watertight. Try: resolve 3+-face edges before hole fill and re-verify the exported STL.",
+      "detail": {
+        "remaining": 1,
+        "removed_triangles": 2
+      }
+    }
+  ],
+  "issues_found": [
+    {
+      "code": "non_manifold_edge",
+      "count": 1,
+      "message": "Found 1 non-manifold edges (blocking) — an edge is shared by more than two faces."
+    }
+  ],
+  "verdict": "could_not_repair",
+  "actions_taken": [
+    {
+      "code": "remove_nonmanifold_faces",
+      "count": 2,
+      "message": "Removed 2 triangles that made edges non-manifold (fins/excess faces)."
+    },
+    {
+      "code": "fill_holes",
+      "count": 1,
+      "message": "Filled 1 hole(s) with 2 new triangles."
+    }
+  ],
+  "warnings": [],
+  "triangles_before": 162,
+  "triangles_after": 162,
+  "volume_before": 30322.464157595936,
+  "volume_after": 30322.464157595936,
+  "geometry_changed": true,
+  "kernel_valid": true,
+  "kernel_checked": true,
+  "kernel_status": "NoError (volume 30322.464158)",
+  "pre": {
+    "input_vertices": 486,
+    "vertices": 82,
+    "triangles": 162,
+    "bbox_min": [
+      -37.66715,
+      -17.41799,
+      1.577722e-29
+    ],
+    "bbox_max": [
+      37.66715,
+      17.41799,
+      23.04529
+    ],
+    "bbox_diag": 86.13876972789024,
+    "boundary_edges": 0,
+    "non_manifold_edges": 1,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": false,
+    "volume": 30322.464157595936,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  },
+  "post": {
+    "input_vertices": 82,
+    "vertices": 82,
+    "triangles": 162,
+    "bbox_min": [
+      -37.66715,
+      -17.41799,
+      1.577722e-29
+    ],
+    "bbox_max": [
+      37.66715,
+      17.41799,
+      23.04529
+    ],
+    "bbox_diag": 86.13876972789024,
+    "boundary_edges": 0,
+    "non_manifold_edges": 1,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": false,
+    "volume": 30322.464157595936,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  }
+}

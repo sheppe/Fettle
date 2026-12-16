@@ -1,0 +1,3 @@
+Found 1 wrong unit scale (warning) — the model is ~1000x too small/large for mm; check before slicing.
+Flagged: wrong unit scale — nothing was rescaled; verify the file's units (metres vs inches).
+Result: Flagged — 1 wrong unit scale; nothing changed.
