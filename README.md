@@ -86,10 +86,40 @@ cargo xtask layers
   `combine`, `simplify` and `notes` fields) or `fettle.convert-report/1`
   (convert). `combine` refuses inputs with remaining issues (`Combine blocked`)
   and failed booleans (`Combine failed`) without writing output, exit 1.
-- Exit codes: `0` clean/fully repaired or combine/convert succeeded; `1`
-  remaining issues, combine blocked/failed, or simplify rejected; `2` usage/IO/
-  parse error (nothing written). Progress (`[repair] ...`), warnings
-  (`warning: ...`) and notes go to stderr; reports go to stdout.
+- Exit codes: `0` clean/fully repaired/checked or combine/convert succeeded;
+  `1` remaining issues, combine blocked/failed, or simplify rejected; `2`
+  usage/IO/parse error (nothing written).
+- Streams: human reports, `Note: ...` lines (3MF build items merged, colours
+  imported, production metadata ignored, incomplete package tolerated) and
+  `Result:` lines go to **stdout**; progress (`[repair] ...`, `[combine] ...`,
+  `[convert] ...`) and warnings (`warning: ...`, e.g. binary STL trailing bytes
+  or colours dropped) go to **stderr**.
+- `--json` works with or without `-o`, and is still written on failure paths
+  (remaining issues, simplify rejected, combine blocked/failed) so scripts can
+  inspect the report; `fettle.repair-report/1` now includes `result.warnings`
+  (D9: advisory `unchanged` entries such as `thin_walls` and disconnected
+  pieces are counted as warnings, excluded from `issues_found`/`issues_fixed`/
+  `issues_remaining`; `issues_found = fixed + partial + unfixed + flagged`).
+- Outcomes: `clean` (already clean), `repaired`, `checked` (advisory-only
+  warnings, e.g. thin walls or disconnected pieces — `Result: Checked — 1
+  warning, 0 issues to fix. Mesh is watertight.`), `flagged` (wrong unit
+  scale), `partially_repaired`, `could_not_repair`. A file with remaining
+  issues prints `Mesh is watertight but not cleanly printable.` when the
+  exported artifact is strict-watertight (e.g. residual self-intersection) and
+  `Mesh is NOT watertight.` only when it is not.
+- `fettle repair -o` writes geometry only and does **not** carry 3MF/PLY
+  colours through repair (geometry is re-indexed); only `fettle convert`
+  preserves colours (3MF/PLY targets; STL/OBJ drop them with a warning).
+- Human volume-change in `Reduced:` / `Result:` lines is rounded to 1 decimal
+  place; JSON `volume_change_pct` has 2 decimals.
+- Example report (`fettle repair part.stl`, no `-o`):
+
+  ```text
+  Found 1 open hole (blocking) — the mesh is not closed; it cannot be sliced as one solid.
+  Fixed: filled 1 open hole (2 triangles).
+  Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight.
+  Output: not written (pass -o <out> to save the repaired mesh).
+  ```
 
 ## Corpus
 
@@ -110,10 +140,10 @@ gitignored corpus only (provenance in `corpus/3mf-samples/MANIFEST.md`).
 cargo build --release --workspace
 # Phase 1 full bench: repair + pairs + 100k/1M/2M/5M perf + P1-B e2e (~100 s)
 ./target/release/fettle-bench all --corpus corpus --jobs 1 --reps 5 --e2e \
-    --json docs/benchmarks/phase1-run1.json
-# IO round-trip over all corpus files + 10 3MF samples
+    --json docs/benchmarks/phase1-run2.json
+# IO round-trip over 600 files (540 corpus + 60 pair inputs) + 10 3MF samples
 ./target/release/fettle-bench roundtrip --corpus corpus --samples corpus/3mf-samples \
-    --json docs/benchmarks/phase1-roundtrip-run1.json
+    --json docs/benchmarks/phase1-roundtrip-run2.json
 ```
 
 Other subcommands: `repair --corpus corpus [--jobs N]`, `pairs --manifest ...`,
@@ -130,13 +160,23 @@ pipeline), all with `--help`. Human output goes to stdout; JSON only to
 - **Perf (D7):** end-to-end STL read + repair + write, external wall-clock,
   single-threaded (`--jobs 1`), 1 warm-up + N timed reps (median), deterministic
   subdivided grid cubes at ~100k / ~1M (1,002,252) / ~2M (1,997,568) / ~5M
-  (4,992,300) triangles.
+  (4,992,300) triangles. `fettle-bench perf` times the library repair path
+  (no CLI thin-wall/report work); an external `fettle repair` CLI timing is
+  ~50% slower because it also runs the default wall-thickness check and full
+  report (independent 2M 5346.7 ms vs bench 3549.7 ms on run 1) — both pass
+  the gate thresholds.
+- **Round-trip denominator:** `fettle-bench roundtrip` rewrites and re-reads
+  every generated + control + real corpus file plus both inputs of all 30
+  pairs = **600 files** (540 corpus + 60 pair inputs), checking triangle-count
+  equality and volume delta ≤1e-4 relative; it also round-trips all 10 real
+  3MF samples (triangle count, volume, colours preserved).
 - **Reports:** `report <file>` prints the human repair report (`--json` writes
   `fettle.repair-report/1`). A file with remaining issues never prints
   "Repaired"/"watertight" as success; the report is reconciled against the
   exported artifact, including a self-intersection re-check.
 - **Baselines:** `docs/benchmarks/phase0-run2.*` (Phase 0) and
-  `docs/benchmarks/phase1-run1.*` (Phase 1), `phase1-roundtrip-run1.json`,
+  `docs/benchmarks/phase1-run2.*` (Phase 1; supersedes `phase1-run1.*`
+  wording/JSON consistency), `phase1-roundtrip-run2.json`,
   `phase1-fuzz-run1.txt`.
 
 ## Fuzzing
@@ -157,7 +197,8 @@ cargo test -p fettle-io --test mutation_smoke   # fast deterministic mutation te
 fails on any gate failure or regression vs `docs/benchmarks/phase0-run2.json`
 via `scripts/check-bench-regression.py` (quality counts must not drop; perf
 tolerance 2× baseline median or the absolute gate threshold, whichever is more
-permissive).
+permissive), and runs the CLI report scan test
+(`cargo test -p fettle-cli --test corpus_scan`) over the synthetic corpus.
 
 ## License
 

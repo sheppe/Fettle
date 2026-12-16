@@ -256,6 +256,7 @@ pub struct NormalizeStats {
     pub shells: usize,
     pub shells_flipped: usize,
     pub inverted_shells: usize,
+    pub faces_flipped: usize,
 }
 
 /// Flip any closed component with negative signed volume so all outward
@@ -291,15 +292,18 @@ pub fn normalize_shell_orientation(mesh: &mut Mesh) -> NormalizeStats {
             inverted += 1;
         }
     }
+    let mut faces_flipped = 0usize;
     for (fi, t) in mesh.tris.iter_mut().enumerate() {
         let c = comp_of[fi];
         if c != u32::MAX && vols[c as usize] < -eps {
             t.swap(1, 2);
+            faces_flipped += 1;
         }
     }
     NormalizeStats {
         shells: ncomp,
         shells_flipped: inverted,
         inverted_shells: inverted,
+        faces_flipped,
     }
 }

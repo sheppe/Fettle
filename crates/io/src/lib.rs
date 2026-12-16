@@ -126,12 +126,26 @@ pub fn read_mesh_ex(path: &Path) -> Result<ReadMesh, IoError> {
                     ),
                 });
             }
+            if r.package_incomplete {
+                notes.push(IoNote {
+                    code: "3mf_package_incomplete".into(),
+                    level: "warning".into(),
+                    message:
+                        "Note: 3MF package is missing [Content_Types].xml or _rels/.rels — imported tolerantly."
+                            .into(),
+                });
+            }
             if let Some(cols) = &r.colors {
                 let unique: std::collections::BTreeSet<[u8; 4]> = cols.iter().copied().collect();
+                let unit = if unique.len() == 1 {
+                    "colour"
+                } else {
+                    "colours"
+                };
                 notes.push(IoNote {
                     code: "3mf_colours_imported".into(),
                     level: "info".into(),
-                    message: format!("Colours imported: {} colours.", unique.len()),
+                    message: format!("Colours imported: {} {unit}.", unique.len()),
                 });
             }
             if r.production_metadata {

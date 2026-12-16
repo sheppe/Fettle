@@ -498,13 +498,12 @@ fn artifact_issue(a: &ArtifactCheck) -> Option<(&'static str, &'static str, Stri
 
 fn recompute_status(report: &mut RepairReport, strict: bool) {
     report.result.watertight = strict;
-    report.result.issues_found = report.issues.len();
-    report.result.issues_fixed = report
+    let fixed = report
         .issues
         .iter()
         .filter(|i| i.outcome == "fixed")
         .count();
-    report.result.issues_remaining = report
+    let remaining = report
         .issues
         .iter()
         .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
@@ -514,23 +513,33 @@ fn recompute_status(report: &mut RepairReport, strict: bool) {
         .iter()
         .filter(|i| i.outcome == "flagged")
         .count();
-    let status = if report.result.issues_remaining > 0 {
-        if report.result.issues_fixed > 0 {
+    let warnings = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "unchanged")
+        .count();
+    let found = fixed + remaining + flagged;
+    report.result.issues_fixed = fixed;
+    report.result.issues_remaining = remaining;
+    report.result.warnings = warnings;
+    report.result.issues_found = found;
+    let status = if remaining > 0 {
+        if fixed > 0 {
             "partially_repaired"
         } else {
             "could_not_repair"
         }
     } else if strict {
-        if report.result.issues_fixed > 0 {
+        if fixed > 0 {
             "repaired"
         } else if flagged > 0 {
             "flagged"
-        } else if report.issues.is_empty() {
+        } else if found == 0 && warnings == 0 {
             "clean"
         } else {
             "checked"
         }
-    } else if report.result.issues_fixed > 0 {
+    } else if fixed > 0 {
         "partially_repaired"
     } else {
         "could_not_repair"
@@ -608,6 +617,20 @@ fn reconcile_report(
     }
     report.result.triangles = artifact.triangles;
     report.result.volume_mm3 = artifact.volume;
+    report.triangles_after = artifact.triangles;
+    report.volume_after = artifact.volume;
+    report.post.triangles = artifact.triangles;
+    report.post.boundary_edges = artifact.boundary_edges;
+    report.post.non_manifold_edges = artifact.non_manifold_edges;
+    report.post.non_manifold_vertices = artifact.non_manifold_vertices;
+    report.post.inconsistent_edges = artifact.inconsistent_edges;
+    report.post.degenerate_triangles = artifact.degenerate_triangles;
+    report.post.inverted_shells = artifact.inverted_shells;
+    report.post.shells = artifact.shells;
+    report.post.self_intersections = artifact.self_intersections;
+    report.post.self_intersections_checked = artifact.self_intersections_checked;
+    report.post.volume = artifact.volume;
+    report.post.watertight = artifact.boundary_edges == 0 && artifact.non_manifold_edges == 0;
     recompute_status(report, artifact.strict_watertight);
 }
 
@@ -2192,6 +2215,15 @@ fn run_roundtrip(corpus: &Path, samples: Option<&Path>) -> Result<RoundtripSumma
             items.push((m.id.clone(), corpus.join(rel)));
         }
     }
+    // Pair inputs: 30 pairs × 2 = 60 files (testplan P1-A denominator = 600).
+    if let Ok(bytes) = fs::read(generated_dir.join("pairs.json"))
+        && let Ok(pm) = serde_json::from_slice::<PairsManifest>(&bytes)
+    {
+        for p in pm.pairs {
+            items.push((format!("{}_a", p.id), generated_dir.join(p.a.path)));
+            items.push((format!("{}_b", p.id), generated_dir.join(p.b.path)));
+        }
+    }
     for (id, path) in &items {
         sum.cases_total += 1;
         let ext = path
@@ -2802,6 +2834,63 @@ fn print_report_human(report: &RepairReport) {
     let f = report.result.issues_found;
     let x = report.result.issues_fixed;
     let r = report.result.issues_remaining;
+    let w = report.result.warnings;
+    let watertight = report.result.watertight;
+    let not_clean = if watertight {
+        "Mesh is watertight but not cleanly printable."
+    } else {
+        "Mesh is NOT watertight."
+    };
+    let remaining_reason = {
+        let rem: Vec<&ReportIssue> = report
+            .issues
+            .iter()
+            .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
+            .collect();
+        let single = rem.len() == 1;
+        let mut labels: Vec<&'static str> = Vec::new();
+        for i in rem {
+            let lab = if single && i.count <= 1 {
+                match i.category.as_str() {
+                    "open_holes" => "open hole",
+                    "flipped_normals" => "flipped faces",
+                    "duplicate_shells" => "duplicate shell",
+                    "self_intersections" => "self-intersection",
+                    "degenerate_triangles" => "degenerate triangle",
+                    "nonmanifold_edges" => "non-manifold edge",
+                    "nonmanifold_vertices" => "non-manifold vertex",
+                    "disconnected_pieces" => "disconnected piece",
+                    "loose_vertices" => "loose vertex",
+                    "wrong_scale" => "wrong unit scale",
+                    "thin_walls" => "thin wall",
+                    _ => "issue",
+                }
+            } else {
+                match i.category.as_str() {
+                    "open_holes" => "open holes",
+                    "flipped_normals" => "flipped normals",
+                    "duplicate_shells" => "duplicate shells",
+                    "self_intersections" => "self-intersections",
+                    "degenerate_triangles" => "degenerate triangles",
+                    "nonmanifold_edges" => "non-manifold edges",
+                    "nonmanifold_vertices" => "non-manifold vertices",
+                    "disconnected_pieces" => "disconnected pieces",
+                    "loose_vertices" => "loose vertices",
+                    "wrong_scale" => "wrong unit scale",
+                    "thin_walls" => "thin walls",
+                    _ => "issues",
+                }
+            };
+            if !labels.contains(&lab) {
+                labels.push(lab);
+            }
+        }
+        if labels.is_empty() {
+            "issues".to_string()
+        } else {
+            labels.join(", ")
+        }
+    };
     let line = match status {
         "clean" => format!(
             "Result: Already clean — 0 issues found. Checked {} triangles; the model was not changed.",
@@ -2811,14 +2900,15 @@ fn print_report_human(report: &RepairReport) {
             format!("Result: Repaired — {f} found, {x} fixed, {r} remaining. Mesh is watertight.")
         }
         "partially_repaired" => format!(
-            "Result: Partially repaired — {f} found, {x} fixed, {r} remaining. Mesh is NOT watertight."
+            "Result: Partially repaired — {f} found, {x} fixed, {r} remaining ({remaining_reason}). {not_clean}"
         ),
         "flagged" => "Result: Flagged — 1 wrong unit scale; nothing changed.".to_string(),
-        "checked" => {
-            format!("Result: Checked — {f} found, 0 fixed, 0 remaining. Mesh is watertight.")
-        }
+        "checked" => format!(
+            "Result: Checked — {w} {}, 0 issues to fix. Mesh is watertight.",
+            if w == 1 { "warning" } else { "warnings" }
+        ),
         _ => format!(
-            "Result: Could not repair — {f} found, {x} fixed, {r} remaining. Mesh is NOT watertight."
+            "Result: Could not repair — {f} found, {x} fixed, {r} remaining ({remaining_reason}). {not_clean}"
         ),
     };
     println!("{line}");

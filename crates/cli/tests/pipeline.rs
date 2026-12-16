@@ -226,8 +226,16 @@ fn thin_walls_warning_threshold_and_no_false_positive_on_thick() {
     let out = String::from_utf8_lossy(&o.stdout);
     assert!(out.contains("thin-wall area"), "{out}");
     assert!(out.contains("Warning: thin walls"), "{out}");
+    assert!(
+        out.contains("Result: Checked — 1 warning, 0 issues to fix. Mesh is watertight."),
+        "{out}"
+    );
     let d: serde_json::Value = serde_json::from_slice(&fs::read(&json).unwrap()).unwrap();
     assert_eq!(d["result"]["issues_remaining"], 0);
+    assert_eq!(d["result"]["issues_found"], 0);
+    assert_eq!(d["result"]["issues_fixed"], 0);
+    assert_eq!(d["result"]["warnings"], 1);
+    assert_eq!(d["result"]["status"], "checked");
     assert_eq!(d["result"]["watertight"], true);
     let iw = d["issues"]
         .as_array()
@@ -293,7 +301,14 @@ fn simplify_reduces_at_least_half_within_one_percent_and_watertight() {
         dir.join("out2.stl").to_str().unwrap(),
     ]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&o.stdout).contains("Could not simplify:"));
+    let fail_out = String::from_utf8_lossy(&o.stdout);
+    assert!(fail_out.contains("Could not simplify:"), "{fail_out}");
+    let result_pos = fail_out.find("Result:").expect("Result line printed");
+    let fail_pos = fail_out.find("Could not simplify:").unwrap();
+    assert!(
+        result_pos < fail_pos,
+        "Result line must print before the simplify failure: {fail_out}"
+    );
 }
 
 #[test]
@@ -399,4 +414,192 @@ fn error_copy_for_unsupported_zero_triangle_and_missing_output() {
     assert_eq!(o.status.code(), Some(2));
     let e = String::from_utf8_lossy(&o.stderr);
     assert!(e.contains("convert needs -o"), "{e}");
+}
+
+#[test]
+fn flipped_face_uses_one_unit_faces_across_found_fixed_result() {
+    let dir = tmp_dir("flip");
+    let mut m = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+    m.tris[0].swap(1, 2);
+    let stl = dir.join("flip.stl");
+    fs::write(&stl, fettle_io::stl::write_binary(&m)).unwrap();
+    let json = dir.join("flip.json");
+    let o = run(&[
+        "repair",
+        stl.to_str().unwrap(),
+        "--json",
+        json.to_str().unwrap(),
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stdout));
+    let out = String::from_utf8_lossy(&o.stdout);
+    assert!(out.contains("Found 1 flipped face (warning)"), "{out}");
+    assert!(out.contains("Fixed: reoriented 1 face."), "{out}");
+    assert!(
+        out.contains("Result: Repaired — 1 found, 1 fixed, 0 remaining."),
+        "{out}"
+    );
+    let d: serde_json::Value = serde_json::from_slice(&fs::read(&json).unwrap()).unwrap();
+    let i = d["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|i| i["category"] == "flipped_normals")
+        .unwrap();
+    assert_eq!(i["count"], 1);
+    assert_eq!(i["outcome"], "fixed");
+    assert!(i["detail"]["inconsistent_edges"].as_u64().unwrap() > 0);
+    assert_eq!(d["result"]["issues_found"], 1);
+    assert_eq!(d["result"]["issues_fixed"], 1);
+    assert_eq!(d["result"]["issues_remaining"], 0);
+    assert_eq!(d["result"]["warnings"], 0);
+}
+
+#[test]
+fn disconnected_advisory_is_warning_not_issue_and_status_checked() {
+    let dir = tmp_dir("disconnected");
+    let a = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+    let b = box_mesh(Vec3::new(30.0, 0.0, 0.0), Vec3::splat(10.0));
+    let mut m = a.clone();
+    let off = m.positions.len() as u32;
+    m.positions.extend_from_slice(&b.positions);
+    for t in &b.tris {
+        m.tris.push([t[0] + off, t[1] + off, t[2] + off]);
+    }
+    let stl = dir.join("two.stl");
+    fs::write(&stl, fettle_io::stl::write_binary(&m)).unwrap();
+    let json = dir.join("two.json");
+    let o = run(&[
+        "repair",
+        stl.to_str().unwrap(),
+        "--json",
+        json.to_str().unwrap(),
+    ]);
+    assert!(o.status.success());
+    let out = String::from_utf8_lossy(&o.stdout);
+    assert!(out.contains("disconnected pieces (warning)"), "{out}");
+    assert!(
+        out.contains("Result: Checked — 1 warning, 0 issues to fix. Mesh is watertight."),
+        "{out}"
+    );
+    let d: serde_json::Value = serde_json::from_slice(&fs::read(&json).unwrap()).unwrap();
+    assert_eq!(d["result"]["status"], "checked");
+    assert_eq!(d["result"]["issues_found"], 0);
+    assert_eq!(d["result"]["issues_fixed"], 0);
+    assert_eq!(d["result"]["issues_remaining"], 0);
+    assert_eq!(d["result"]["warnings"], 1);
+    let issue = &d["issues"][0];
+    assert_eq!(issue["category"], "disconnected_pieces");
+    assert_eq!(issue["outcome"], "unchanged");
+}
+
+#[test]
+fn io_error_copy_is_plain_with_fix_hints_and_no_os_error() {
+    let dir = tmp_dir("ioerr");
+    // missing input
+    let missing = dir.join("nope.stl");
+    let o = run(&["repair", missing.to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(2));
+    let e = String::from_utf8_lossy(&o.stderr);
+    assert!(
+        e.contains("no such file. Check the path and try again."),
+        "{e}"
+    );
+    assert!(!e.contains("os error") && !e.contains("io error:"), "{e}");
+
+    // unwritable destination folder does not exist
+    let ok = dir.join("ok.stl");
+    write_box_stl(&ok, Vec3::ZERO, Vec3::splat(2.0));
+    let bad_out = dir.join("no_such_folder").join("out.stl");
+    let o = run(&[
+        "repair",
+        ok.to_str().unwrap(),
+        "-o",
+        bad_out.to_str().unwrap(),
+    ]);
+    assert_eq!(o.status.code(), Some(2));
+    let e = String::from_utf8_lossy(&o.stderr);
+    assert!(
+        e.contains("the folder does not exist. Create it or choose another -o <out>."),
+        "{e}"
+    );
+    assert!(!e.contains("os error") && !e.contains("io error:"), "{e}");
+
+    // corrupt STL copy mentions truncated or corrupt
+    let corrupt = dir.join("corrupt.stl");
+    fs::write(&corrupt, b"garbage bytes").unwrap();
+    let o = run(&["repair", corrupt.to_str().unwrap()]);
+    assert_eq!(o.status.code(), Some(2));
+    let e = String::from_utf8_lossy(&o.stderr);
+    assert!(e.contains("truncated or corrupt"), "{e}");
+    assert!(!e.contains("os error") && !e.contains("io error:"), "{e}");
+}
+
+#[test]
+fn incomplete_3mf_is_tolerated_with_note_code_and_singular_colour() {
+    use std::io::{Cursor, Read, Write};
+    let dir = tmp_dir("3mfincomplete");
+    let m = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+    let colors: Vec<[u8; 4]> = vec![[200, 50, 20, 255]; m.positions.len()];
+    let full = fettle_io::threemf::write(&m, Some(&colors)).unwrap();
+    // Extract the model XML and rebuild a zip with only 3D/3dmodel.model.
+    let mut zin = zip::ZipArchive::new(Cursor::new(&full)).unwrap();
+    let mut xml = Vec::new();
+    zin.by_name("3D/3dmodel.model")
+        .unwrap()
+        .read_to_end(&mut xml)
+        .unwrap();
+    let mut out = Cursor::new(Vec::new());
+    {
+        let mut zw = zip::write::SimpleFileOptions::default();
+        zw = zw.compression_method(zip::CompressionMethod::Deflated);
+        let mut w = zip::ZipWriter::new(&mut out);
+        w.start_file("3D/3dmodel.model", zw).unwrap();
+        w.write_all(&xml).unwrap();
+        w.finish().unwrap();
+    }
+    let path = dir.join("incomplete.3mf");
+    fs::write(&path, out.into_inner()).unwrap();
+    let json = dir.join("incomplete.json");
+    let o = run(&[
+        "repair",
+        path.to_str().unwrap(),
+        "--json",
+        json.to_str().unwrap(),
+    ]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let stdout = String::from_utf8_lossy(&o.stdout);
+    assert!(
+        stdout.contains(
+            "Note: 3MF package is missing [Content_Types].xml or _rels/.rels — imported tolerantly."
+        ),
+        "{stdout}"
+    );
+    assert!(stdout.contains("Colours imported: 1 colour."), "{stdout}");
+    let d: serde_json::Value = serde_json::from_slice(&fs::read(&json).unwrap()).unwrap();
+    let notes = d["notes"].as_array().unwrap();
+    assert!(
+        notes.iter().any(|n| n["code"] == "3mf_package_incomplete"
+            && n["message"]
+                .as_str()
+                .unwrap()
+                .contains("imported tolerantly")),
+        "{notes:?}"
+    );
+    assert!(
+        notes.iter().any(|n| n["code"] == "3mf_colours_imported"
+            && n["message"] == "Colours imported: 1 colour."),
+        "{notes:?}"
+    );
+    // convert singular colour copy as well
+    let f3 = dir.join("one.3mf");
+    let o = run(&[
+        "convert",
+        path.to_str().unwrap(),
+        "-o",
+        f3.to_str().unwrap(),
+    ]);
+    assert!(o.status.success());
+    let stdout = String::from_utf8_lossy(&o.stdout);
+    assert!(stdout.contains("colours preserved (1 colour)"), "{stdout}");
+    assert!(stdout.contains("Colours imported: 1 colour."), "{stdout}");
 }

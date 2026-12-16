@@ -65,6 +65,10 @@ pub struct ReportResult {
     pub issues_found: usize,
     pub issues_fixed: usize,
     pub issues_remaining: usize,
+    /// Advisory unchanged entries (thin walls, disconnected pieces): kept in
+    /// `issues[]` but excluded from issues_found/fixed/remaining (D9).
+    #[serde(default)]
+    pub warnings: usize,
     #[serde(default)]
     pub simplify: Option<serde_json::Value>,
 }
@@ -133,6 +137,7 @@ fn empty_report(input: &Mesh) -> RepairOutcome {
             issues_found: 0,
             issues_fixed: 0,
             issues_remaining: 0,
+            warnings: 0,
             simplify: None,
         },
         issues: Vec::new(),
@@ -210,6 +215,36 @@ fn plural(n: usize, one: &str, many: &str) -> String {
     } else {
         format!("{n} {many}")
     }
+}
+
+fn tri_winding_parity(t: [u32; 3]) -> u8 {
+    let inv = ((t[0] > t[1]) as u8) ^ ((t[1] > t[2]) as u8) ^ ((t[0] > t[2]) as u8);
+    inv & 1
+}
+
+fn sorted_tri(t: [u32; 3]) -> [u32; 3] {
+    let mut s = t;
+    s.sort_unstable();
+    s
+}
+
+/// Count faces whose winding (cyclic orientation) differs from `reference`,
+/// matching triangles by their sorted vertex triple. Added triangles and
+/// re-indexed faces are ignored.
+fn count_winding_changes(reference: &[[u32; 3]], current: &[[u32; 3]]) -> usize {
+    let mut map: FxHashMap<[u32; 3], u8> = FxHashMap::default();
+    for t in reference {
+        map.insert(sorted_tri(*t), tri_winding_parity(*t));
+    }
+    let mut changed = 0usize;
+    for t in current {
+        if let Some(&p0) = map.get(&sorted_tri(*t))
+            && p0 != tri_winding_parity(*t)
+        {
+            changed += 1;
+        }
+    }
+    changed
 }
 
 pub fn repair(input: &Mesh) -> RepairOutcome {
@@ -351,6 +386,10 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
             ),
         ));
     }
+
+    // Snapshot winding before orientation repair so the report can count the
+    // faces whose net orientation differs from the input (one unit: faces).
+    let winding_ref = mesh.tris.clone();
 
     // ---- 4. consistent orientation ----
     let topology_removed = removed_degen > 0 || removed_dup > 0 || tolerance_merged > 0;
@@ -580,47 +619,37 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         }
 
         if pre.inconsistent_edges > 0 || pre.inverted_shells > 0 {
-            let count = pre.inconsistent_edges + pre.inverted_shells;
+            let flipped_faces = count_winding_changes(&winding_ref, &mesh.tris);
             let remaining = post.inconsistent_edges > 0 || post.inverted_shells > 0;
+            let count = if flipped_faces > 0 {
+                flipped_faces
+            } else if remaining {
+                pre.inconsistent_edges + pre.inverted_shells
+            } else {
+                1
+            };
+            let face_phrase = plural(count, "flipped face", "flipped faces");
             let (outcome, fixed) = if !remaining {
-                {
-                    let mut acts: Vec<String> = Vec::new();
-                    if orient.faces_flipped > 0 {
-                        acts.push(format!(
-                            "reoriented {}",
-                            plural(orient.faces_flipped, "face", "faces")
-                        ));
-                    }
-                    if norm.shells_flipped > 0 {
-                        acts.push(format!(
-                            "flipped {}",
-                            plural(norm.shells_flipped, "inside-out shell", "inside-out shells")
-                        ));
-                    }
-                    let msg = if acts.is_empty() {
-                        format!(
-                            "Fixed: corrected {}.",
-                            plural(count, "flipped-normal problem", "flipped-normal problems")
-                        )
-                    } else {
-                        format!("Fixed: {}.", acts.join(" and "))
-                    };
-                    ("fixed", Some(msg))
-                }
-            } else if orient.faces_flipped > 0 || norm.shells_flipped > 0 {
+                (
+                    "fixed",
+                    Some(format!(
+                        "Fixed: reoriented {}.",
+                        plural(count, "face", "faces")
+                    )),
+                )
+            } else if orient.faces_flipped > 0 || norm.faces_flipped > 0 {
                 (
                     "partial",
                     Some(format!(
-                        "Could not fix: {} flipped-normal problems (warning) — orientation repair left {} conflicting edge(s) and {} inside-out shell(s). Still inside/outside is wrong. Try: inspect non-orientable connections and re-run repair.",
-                        count, post.inconsistent_edges, post.inverted_shells
+                        "Could not fix: {face_phrase} (warning) — orientation repair left {} conflicting edge(s) and {} inside-out shell(s). Still inside/outside is wrong. Try: inspect non-orientable connections and re-run repair.",
+                        post.inconsistent_edges, post.inverted_shells
                     )),
                 )
             } else {
                 (
                     "unfixed",
                     Some(format!(
-                        "Could not fix: {} flipped-normal problems (warning) — winding repair made no progress. Still inside/outside is wrong. Try: inspect face adjacency for non-orientable connections.",
-                        count
+                        "Could not fix: {face_phrase} (warning) — winding repair made no progress. Still inside/outside is wrong. Try: inspect face adjacency for non-orientable connections."
                     )),
                 )
             };
@@ -630,8 +659,7 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 count,
                 outcome,
                 format!(
-                    "Found {} (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.",
-                    plural(count, "flipped-normal problem", "flipped-normal problems")
+                    "Found {face_phrase} (warning) — faces point inward or have conflicting winding, so inside and outside are wrong."
                 ),
                 fixed,
                 &[
@@ -640,6 +668,7 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                         serde_json::json!(pre.inconsistent_edges),
                     ),
                     ("inverted_shells", serde_json::json!(pre.inverted_shells)),
+                    ("faces_flipped", serde_json::json!(flipped_faces)),
                 ],
             );
         }
@@ -790,29 +819,55 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         if pre.non_manifold_edges > 0 {
             let remaining = post.non_manifold_edges > 0;
             let (outcome, fixed) = if !remaining {
+                let mut parts: Vec<String> = Vec::new();
+                if removed_nm > 0 {
+                    parts.push(format!(
+                        "removed {}",
+                        plural(removed_nm, "fin/excess triangle", "fin/excess triangles")
+                    ));
+                }
+                if filled_loops > 0 {
+                    parts.push(format!("filled {}", plural(filled_loops, "hole", "holes")));
+                }
+                let detail = if parts.is_empty() {
+                    String::new()
+                } else {
+                    format!(" ({})", parts.join(", "))
+                };
                 (
                     "fixed",
                     Some(format!(
-                        "Fixed: resolved {} (removed {}{}).",
+                        "Fixed: resolved {}{detail}.",
+                        plural(
+                            pre.non_manifold_edges,
+                            "non-manifold edge",
+                            "non-manifold edges"
+                        )
+                    )),
+                )
+            } else if removed_nm > 0 {
+                let mut parts: Vec<String> = vec![format!(
+                    "removed {}",
+                    plural(removed_nm, "fin/excess triangle", "fin/excess triangles")
+                )];
+                if filled_loops > 0 {
+                    parts.push(format!("filled {}", plural(filled_loops, "hole", "holes")));
+                }
+                (
+                    "partial",
+                    Some(format!(
+                        "Could not fix: {} (blocking) — {} but {} remain. Still the mesh is not watertight. Try: resolve 3+-face edges before hole fill and re-verify the exported STL.",
                         plural(
                             pre.non_manifold_edges,
                             "non-manifold edge",
                             "non-manifold edges"
                         ),
-                        plural(removed_nm, "fin/excess triangle", "fin/excess triangles"),
-                        if filled_loops > 0 {
-                            format!(", filled {}", plural(filled_loops, "hole", "holes"))
-                        } else {
-                            String::new()
-                        }
-                    )),
-                )
-            } else if removed_nm > 0 {
-                (
-                    "partial",
-                    Some(format!(
-                        "Could not fix: {} non-manifold edges (blocking) — removed {} fin/excess triangle(s) and filled {} hole(s) but {} non-manifold edge(s) remain. Still the mesh is not watertight. Try: resolve 3+-face edges before hole fill and re-verify the exported STL.",
-                        pre.non_manifold_edges, removed_nm, filled_loops, post.non_manifold_edges
+                        parts.join(" and "),
+                        plural(
+                            post.non_manifold_edges,
+                            "non-manifold edge",
+                            "non-manifold edges"
+                        )
                     )),
                 )
             } else {
@@ -1064,6 +1119,10 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
         .count();
     let issues_flagged_count = issues.iter().filter(|i| i.outcome == "flagged").count();
+    let warnings_count = issues.iter().filter(|i| i.outcome == "unchanged").count();
+    // D9: advisory unchanged entries are warnings, not issues. Arithmetic:
+    // issues_found = fixed + partial + unfixed + flagged.
+    let issues_found_count = issues_fixed_count + issues_remaining_count + issues_flagged_count;
     let strict_post = strict_watertight(&post);
     let strict_pre = strict_watertight(&pre);
     let status = if issues_remaining_count > 0 {
@@ -1077,7 +1136,7 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
             "repaired".to_string()
         } else if issues_flagged_count > 0 {
             "flagged".to_string()
-        } else if issues.is_empty() {
+        } else if issues_found_count == 0 && warnings_count == 0 {
             "clean".to_string()
         } else {
             "checked".to_string()
@@ -1104,9 +1163,10 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
             triangles: mesh.tris.len(),
             watertight: strict_post,
             volume_mm3: post.volume,
-            issues_found: issues.len(),
+            issues_found: issues_found_count,
             issues_fixed: issues_fixed_count,
             issues_remaining: issues_remaining_count,
+            warnings: warnings_count,
             simplify: None,
         },
         issues,

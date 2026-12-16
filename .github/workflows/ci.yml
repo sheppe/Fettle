@@ -50,6 +50,8 @@ jobs:
         run: |
           ./target/release/fettle-bench all --corpus corpus --jobs 1 --reps 3 --e2e \
             --json ci-bench.json
+      - name: CLI report scan over generated corpus (no zero-count Fixed clauses, D9/D10 consistency)
+        run: cargo test -p fettle-cli --test corpus_scan -- --nocapture
       - name: Regression gate vs Phase 0 baseline (2x perf tolerance; strict quality gates)
         run: |
           python3 scripts/check-bench-regression.py ci-bench.json docs/benchmarks/phase0-run2.json

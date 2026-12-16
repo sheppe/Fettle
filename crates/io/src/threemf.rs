@@ -55,6 +55,8 @@ pub struct ThreeMfRead {
     pub warnings: Vec<String>,
     pub build_items: usize,
     pub production_metadata: bool,
+    /// Missing `[Content_Types].xml` or `_rels/.rels` (tolerantly imported).
+    pub package_incomplete: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -700,6 +702,8 @@ pub fn read_ex(bytes: &[u8], limits: &ThreeMfLimits) -> Result<ThreeMfRead, IoEr
     }
     let mut total_declared: u64 = 0;
     let mut production_metadata = false;
+    let mut has_content_types = false;
+    let mut has_rels = false;
     let mut model_entries: Vec<(usize, String)> = Vec::new();
     for i in 0..n {
         let (name, size, is_dir) = {
@@ -733,6 +737,12 @@ pub fn read_ex(bytes: &[u8], limits: &ThreeMfLimits) -> Result<ThreeMfRead, IoEr
             )));
         }
         let lname = name.to_ascii_lowercase();
+        if lname == "[content_types].xml" {
+            has_content_types = true;
+        }
+        if lname == "_rels/.rels" {
+            has_rels = true;
+        }
         let known_part = lname == "[content_types].xml"
             || lname == "_rels/.rels"
             || lname.ends_with(".rels")
@@ -894,6 +904,7 @@ pub fn read_ex(bytes: &[u8], limits: &ThreeMfLimits) -> Result<ThreeMfRead, IoEr
         warnings,
         build_items: build_items_count,
         production_metadata,
+        package_incomplete: !has_content_types || !has_rels,
     })
 }
 

@@ -199,6 +199,7 @@ dependencies = [
  "fettle-repair",
  "serde",
  "serde_json",
+ "zip",
 ]
 
 [[package]]

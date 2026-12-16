@@ -1,4 +1,9 @@
-# Phase 1 benchmark — run 1
+# Phase 1 benchmark — run 1 (SUPERSEDED)
+
+> **Superseded by `phase1-run2.md` / `phase1-run2.json`** after the Round 3
+> fix round (D9 advisory counting, D10 Result copy, D11 flipped-face units,
+> D12 IO error copy, D13 3MF tolerance note, round-trip denominator 600,
+> zero-count Fixed clauses removed).
 
 **Date:** 2026-12-16 (UTC)
 **Machine:** CachyOS Linux 7.3.8-1-cachyos, x86_64, Intel Core i7-8700K @ 3.70 GHz

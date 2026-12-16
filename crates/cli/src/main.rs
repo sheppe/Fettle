@@ -150,9 +150,32 @@ fn parse_output_format(path: &str) -> Result<Format, String> {
     }
 }
 
+fn io_kind_sentence(e: &std::io::Error) -> &'static str {
+    match e.kind() {
+        std::io::ErrorKind::NotFound => "no such file or directory",
+        std::io::ErrorKind::PermissionDenied => "permission denied",
+        std::io::ErrorKind::AlreadyExists => "the destination already exists",
+        std::io::ErrorKind::InvalidInput => "the path is not valid",
+        _ => "the file could not be accessed",
+    }
+}
+
 fn map_read_error(path: &str, fmt: Format, e: IoError) -> String {
     match e {
-        IoError::Io(ioe) => format!("cannot read {path}: {ioe}."),
+        IoError::Io(ioe) => match ioe.kind() {
+            std::io::ErrorKind::NotFound => {
+                format!("cannot read {path}: no such file. Check the path and try again.")
+            }
+            std::io::ErrorKind::PermissionDenied => {
+                format!(
+                    "cannot read {path}: permission denied. Check that you can read the file and try again."
+                )
+            }
+            _ => format!(
+                "cannot read {path}: {}. Check the path and try again.",
+                io_kind_sentence(&ioe)
+            ),
+        },
         IoError::Unsupported(s) => {
             format!(
                 "cannot read {path}: unsupported format ({s}). Fettle reads STL, OBJ, PLY, and 3MF."
@@ -183,7 +206,7 @@ fn map_read_error(path: &str, fmt: Format, e: IoError) -> String {
                 )
             } else {
                 format!(
-                    "cannot read {path}: the file is not a valid {}. Try re-downloading it or re-exporting it from your modeling tool.",
+                    "cannot read {path}: the file is not a valid {} (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool.",
                     format_name(fmt)
                 )
             }
@@ -203,12 +226,24 @@ fn write_output(path: &str, mesh: &Mesh, colors: Option<&[[u8; 4]]>) -> Result<(
     parse_output_format(path)?;
     match write_mesh_colored(Path::new(path), mesh, colors) {
         Ok(()) => Ok(()),
-        Err(IoError::Io(ioe)) if ioe.kind() == std::io::ErrorKind::PermissionDenied => {
-            Err(format!(
+        Err(IoError::Io(ioe)) => match ioe.kind() {
+            std::io::ErrorKind::PermissionDenied => Err(format!(
                 "cannot write {path}: permission denied. Choose a writable path with -o <out>."
-            ))
-        }
-        Err(e) => Err(format!("cannot write {path}: {e}.")),
+            )),
+            std::io::ErrorKind::NotFound => Err(format!(
+                "cannot write {path}: the folder does not exist. Create it or choose another -o <out>."
+            )),
+            std::io::ErrorKind::IsADirectory => Err(format!(
+                "cannot write {path}: that path is a folder. Choose a file path with -o <out>."
+            )),
+            _ => Err(format!(
+                "cannot write {path}: {}. Choose another -o <out>.",
+                io_kind_sentence(&ioe)
+            )),
+        },
+        Err(_) => Err(format!(
+            "cannot write {path}: the output could not be written. Choose another -o <out>."
+        )),
     }
 }
 
@@ -398,13 +433,12 @@ fn artifact_issue(a: &Artifact) -> Option<ReportIssue> {
 
 fn recompute_status(report: &mut RepairReport, strict: bool) {
     report.result.watertight = strict;
-    report.result.issues_found = report.issues.len();
-    report.result.issues_fixed = report
+    let fixed = report
         .issues
         .iter()
         .filter(|i| i.outcome == "fixed")
         .count();
-    report.result.issues_remaining = report
+    let remaining = report
         .issues
         .iter()
         .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
@@ -414,23 +448,34 @@ fn recompute_status(report: &mut RepairReport, strict: bool) {
         .iter()
         .filter(|i| i.outcome == "flagged")
         .count();
-    let status = if report.result.issues_remaining > 0 {
-        if report.result.issues_fixed > 0 {
+    // D9: advisory `unchanged` entries are warnings, excluded from issue counts.
+    let warnings = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "unchanged")
+        .count();
+    let found = fixed + remaining + flagged;
+    report.result.issues_fixed = fixed;
+    report.result.issues_remaining = remaining;
+    report.result.warnings = warnings;
+    report.result.issues_found = found;
+    let status = if remaining > 0 {
+        if fixed > 0 {
             "partially_repaired"
         } else {
             "could_not_repair"
         }
     } else if strict {
-        if report.result.issues_fixed > 0 {
+        if fixed > 0 {
             "repaired"
         } else if flagged > 0 {
             "flagged"
-        } else if report.issues.is_empty() {
+        } else if found == 0 && warnings == 0 {
             "clean"
         } else {
             "checked"
         }
-    } else if report.result.issues_fixed > 0 {
+    } else if fixed > 0 {
         "partially_repaired"
     } else {
         "could_not_repair"
@@ -503,6 +548,11 @@ fn reconcile_report(
     }
     report.result.triangles = artifact.diag.triangles;
     report.result.volume_mm3 = artifact.diag.volume;
+    // P1-D honesty: post diagnostics must describe the re-read exported
+    // artifact, not the in-memory mesh (e.g. residual self-intersections).
+    report.post = artifact.diag.clone();
+    report.triangles_after = artifact.diag.triangles;
+    report.volume_after = artifact.diag.volume;
     recompute_status(report, artifact.strict);
 }
 
@@ -574,11 +624,44 @@ fn thin_wall_suffix(report: &RepairReport) -> String {
     String::new()
 }
 
+fn remaining_reason(report: &RepairReport) -> String {
+    let rem: Vec<&ReportIssue> = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
+        .collect();
+    let single = rem.len() == 1;
+    let mut labels: Vec<String> = Vec::new();
+    for i in rem {
+        let one = single && i.count <= 1;
+        let lab = category_label_n(&i.category, one);
+        if !labels.iter().any(|l| l == lab) {
+            labels.push(lab.to_string());
+        }
+    }
+    if labels.is_empty() {
+        "issues".to_string()
+    } else {
+        labels.join(", ")
+    }
+}
+
+fn warnings_phrase(n: usize) -> String {
+    format!("{n} {}", if n == 1 { "warning" } else { "warnings" })
+}
+
 fn status_sentence(report: &RepairReport) -> String {
     let st = report.result.status.as_str();
     let f = report.result.issues_found;
     let x = report.result.issues_fixed;
     let r = report.result.issues_remaining;
+    let w = report.result.warnings;
+    let watertight = report.result.watertight;
+    let not_clean = if watertight {
+        "Mesh is watertight but not cleanly printable."
+    } else {
+        "Mesh is NOT watertight."
+    };
     let base = match st {
         "clean" => format!(
             "Already clean — 0 issues found. Checked {} triangles; the model was not changed.",
@@ -588,21 +671,24 @@ fn status_sentence(report: &RepairReport) -> String {
             format!("Repaired — {f} found, {x} fixed, {r} remaining. Mesh is watertight.")
         }
         "partially_repaired" => format!(
-            "Partially repaired — {f} found, {x} fixed, {r} remaining. Mesh is NOT watertight."
+            "Partially repaired — {f} found, {x} fixed, {r} remaining ({}). {not_clean}",
+            remaining_reason(report)
+        ),
+        "could_not_repair" => format!(
+            "Could not repair — {f} found, {x} fixed, {r} remaining ({}). {not_clean}",
+            remaining_reason(report)
         ),
         "flagged" => "Flagged — 1 wrong unit scale; nothing changed.".to_string(),
-        "checked" => format!("Checked — {f} found, {x} fixed, {r} remaining. Mesh is watertight."),
+        "checked" => format!(
+            "Checked — {}, 0 issues to fix. Mesh is watertight.",
+            warnings_phrase(w)
+        ),
         _ => format!(
-            "Could not repair — {f} found, {x} fixed, {r} remaining. Mesh is NOT watertight."
+            "Could not repair — {f} found, {x} fixed, {r} remaining ({}). {not_clean}",
+            remaining_reason(report)
         ),
     };
     let mut out = format!("Result: {base}");
-    if st != "clean" || report.result.issues_found > 0 {
-        // already includes counts
-    } else {
-        // clean sentence already includes counts
-        let _ = &out;
-    }
     out.push_str(&thin_wall_suffix(report));
     out
 }
@@ -663,6 +749,7 @@ fn short_status(report: &RepairReport) -> String {
     let f = report.result.issues_found;
     let x = report.result.issues_fixed;
     let r = report.result.issues_remaining;
+    let w = report.result.warnings;
     match report.result.status.as_str() {
         "clean" => "Already clean — 0 issues found.".to_string(),
         "repaired" => format!("Repaired — {f} found, {x} fixed, {r} remaining."),
@@ -670,7 +757,7 @@ fn short_status(report: &RepairReport) -> String {
             format!("Partially repaired — {f} found, {x} fixed, {r} remaining.")
         }
         "flagged" => "Flagged — 1 wrong unit scale; nothing changed.".to_string(),
-        "checked" => format!("Checked — {f} found, {x} fixed, {r} remaining."),
+        "checked" => format!("Checked — {}, 0 issues to fix.", warnings_phrase(w)),
         _ => format!("Could not repair — {f} found, {x} fixed, {r} remaining."),
     }
 }
@@ -689,6 +776,25 @@ fn category_label(cat: &str) -> &'static str {
         "wrong_scale" => "wrong unit scale",
         "thin_walls" => "thin walls",
         _ => "issues",
+    }
+}
+fn category_label_n(cat: &str, singular: bool) -> &'static str {
+    if !singular {
+        return category_label(cat);
+    }
+    match cat {
+        "open_holes" => "open hole",
+        "flipped_normals" => "flipped faces",
+        "duplicate_shells" => "duplicate shell",
+        "self_intersections" => "self-intersection",
+        "degenerate_triangles" => "degenerate triangle",
+        "nonmanifold_edges" => "non-manifold edge",
+        "nonmanifold_vertices" => "non-manifold vertex",
+        "disconnected_pieces" => "disconnected piece",
+        "loose_vertices" => "loose vertex",
+        "wrong_scale" => "wrong unit scale",
+        "thin_walls" => "thin wall",
+        _ => "issue",
     }
 }
 
@@ -900,9 +1006,6 @@ fn cmd_repair(args: &[String]) -> i32 {
         println!("{}", note.message);
     }
     print_issue_block(&report);
-    if let Some(line) = &simplify_fail_line {
-        println!("{line}");
-    }
     let mut result_line = status_sentence(&report);
     result_line.push_str(&simplify_suffix(&report));
     if !artifact.strict && report.result.status.as_str() != "clean" {
@@ -913,6 +1016,9 @@ fn cmd_repair(args: &[String]) -> i32 {
         }
     }
     println!("{result_line}");
+    if let Some(line) = &simplify_fail_line {
+        println!("{line}");
+    }
     if output.is_none() {
         println!("Output: not written (pass -o <out> to save the repaired mesh).");
     }
@@ -927,11 +1033,17 @@ fn cmd_repair(args: &[String]) -> i32 {
 fn write_json_file(path: &str, value: &impl serde::Serialize) -> Result<(), String> {
     let s =
         serde_json::to_string_pretty(value).map_err(|e| format!("cannot serialize JSON: {e}"))?;
-    std::fs::write(path, s).map_err(|e| {
-        format!(
-            "cannot write {path}: {}. Choose a writable path with --json <path>.",
-            e
-        )
+    std::fs::write(path, s).map_err(|e| match e.kind() {
+        std::io::ErrorKind::PermissionDenied => format!(
+            "cannot write {path}: permission denied. Choose a writable path with --json <path>."
+        ),
+        std::io::ErrorKind::NotFound => format!(
+            "cannot write {path}: the folder does not exist. Create it or choose another --json <path>."
+        ),
+        _ => format!(
+            "cannot write {path}: {}. Choose another --json <path>.",
+            io_kind_sentence(&e)
+        ),
     })
 }
 
@@ -1186,6 +1298,7 @@ fn write_combine_json(
     let total_found = report_a.result.issues_found + report_b.result.issues_found;
     let total_fixed = report_a.result.issues_fixed + report_b.result.issues_fixed;
     let total_remaining = report_a.result.issues_remaining + report_b.result.issues_remaining;
+    let total_warnings = report_a.result.warnings + report_b.result.warnings;
     let mut issues: Vec<serde_json::Value> = Vec::new();
     for (side, rep) in [("a", report_a), ("b", report_b)] {
         for i in &rep.issues {
@@ -1213,6 +1326,7 @@ fn write_combine_json(
             "issues_found": total_found,
             "issues_fixed": total_fixed,
             "issues_remaining": total_remaining,
+            "warnings": total_warnings,
             "simplify": null,
         },
         "issues": issues,
@@ -1340,7 +1454,10 @@ fn cmd_convert(args: &[String]) -> i32 {
     let colour_text = if !src_has_colors {
         "colours not applicable (source has none)".to_string()
     } else if preserve {
-        format!("colours preserved ({src_color_count} colours)")
+        format!(
+            "colours preserved ({})",
+            plural(src_color_count, "colour", "colours")
+        )
     } else {
         "colours not preserved".to_string()
     };
