@@ -173,7 +173,7 @@ fn run_perf_cli(
                     "name": report.adapter_name,
                     "backend": report.backend,
                     "device_type": report.device_type,
-                    "driver": ""
+                    "driver": report.driver
                 },
                 "target_format": "Rgba8Unorm",
                 "mode": "offscreen-poll",

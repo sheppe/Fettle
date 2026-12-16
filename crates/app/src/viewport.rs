@@ -931,6 +931,7 @@ impl ViewportRenderer {
 pub struct PerfReport {
     pub protocol: String,
     pub adapter_name: String,
+    pub driver: String,
     pub backend: String,
     pub device_type: String,
     pub triangles: usize,
@@ -954,6 +955,8 @@ fn percentile(sorted: &[f64], p: f64) -> f64 {
     let idx = ((sorted.len() as f64 - 1.0) * p).ceil() as usize;
     sorted[idx.min(sorted.len() - 1)]
 }
+
+const WARMUP_FRAMES: usize = 1;
 
 /// Stand-alone offscreen wgpu benchmark (no surface, no vsync): generates a
 /// sphere with at least `target_tris` triangles, uploads it once, and times
@@ -1056,7 +1059,7 @@ pub fn run_perf(
         q.submit(Some(encoder.finish()));
         let _ = dev.poll(wgpu::PollType::wait_indefinitely());
     };
-    for _ in 0..20 {
+    for _ in 0..WARMUP_FRAMES {
         draw_one(&device, &queue);
     }
     let mut samples = Vec::with_capacity(frames);
@@ -1070,18 +1073,20 @@ pub fn run_perf(
     let mean = samples.iter().sum::<f64>() / samples.len().max(1) as f64;
     let backend = format!("{:?}", info.backend);
     let device_type = format!("{:?}", info.device_type);
+    let driver = info.driver.clone();
     let ts = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
     Ok(PerfReport {
-        protocol: "offscreen wgpu, no surface/vsync; sphere >= requested tris; one render pass + submit + device.poll(wait) per frame; warmup 20".into(),
+        protocol: "offscreen wgpu, no surface/vsync; sphere >= requested tris; one render pass + submit + device.poll(wait) per frame; warmup frames recorded".into(),
         adapter_name: info.name,
+        driver,
         backend,
         device_type,
         triangles: tris,
         frames: samples.len(),
-        warmup_frames: 20,
+        warmup_frames: WARMUP_FRAMES,
         viewport: [width, height],
         mean_ms: mean,
         p50_ms: percentile(&sorted, 0.50),
