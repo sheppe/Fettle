@@ -1,0 +1,3910 @@
+//! Fettle desktop application library.
+//!
+//! The UI is thin: every scene mutation goes through `fettle_scene::Engine`
+//! commands. `FettleApp::ui(&mut Ui)` renders the complete real-widget UI and
+//! is driven headlessly by `egui_kittest` harnesses (`build_ui_state`); the
+//! `eframe::App` impl is a thin wrapper around it.
+
+pub mod viewport;
+
+use eframe::egui;
+use egui::{Align2, Color32, Key, Pos2, RichText, Sense, Stroke, Ui, Vec2};
+use fettle_geom::{Mat4, Vec3, diagnose, strict_watertight};
+use fettle_scene::command::*;
+use fettle_scene::engine::{Engine, Outcome, RepairMeta};
+use fettle_scene::model::{ObjId, Object, Rgb, Scene};
+use serde::{Deserialize, Serialize};
+use std::collections::VecDeque;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{Receiver, channel};
+use std::time::Instant;
+use viewport::{Camera, PerfReport, ViewportRenderer};
+
+fn fmt_len(v: f64) -> String {
+    let r = (v * 10.0).round() / 10.0;
+    let r = if r == 0.0 { 0.0 } else { r };
+    if (r - r.round()).abs() < 1e-9 {
+        format!("{:.0}", r)
+    } else {
+        format!("{:.1}", r)
+    }
+}
+
+fn fmt_int(n: usize) -> String {
+    let s = n.to_string();
+    let mut out = String::new();
+    let b = s.as_bytes();
+    for (i, c) in b.iter().enumerate() {
+        if i > 0 && (b.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(*c as char);
+    }
+    out
+}
+
+fn fmt_vol(v: f64) -> String {
+    if v.abs() < 0.05 {
+        "0.0".to_string()
+    } else {
+        let s = format!("{v:.1}");
+        let (sign, rest) = if let Some(r) = s.strip_prefix('-') {
+            ("-", r)
+        } else {
+            ("", s.as_str())
+        };
+        let (ip, fp) = rest.split_once('.').unwrap_or((rest, "0"));
+        let mut g = String::new();
+        for (i, ch) in ip.chars().enumerate() {
+            if i > 0 && (ip.len() - i).is_multiple_of(3) {
+                g.push(',');
+            }
+            g.push(ch);
+        }
+        format!("{sign}{g}.{fp}")
+    }
+}
+
+fn fmt_bbox(b: &fettle_geom::Aabb) -> String {
+    let e = b.extents();
+    format!("{} × {} × {} mm", fmt_len(e.x), fmt_len(e.y), fmt_len(e.z))
+}
+
+fn capitalize(s: &str) -> String {
+    let mut chars = s.chars();
+    match chars.next() {
+        Some(c) => c.to_uppercase().collect::<String>() + chars.as_str(),
+        None => String::new(),
+    }
+}
+
+fn sentence(mut s: String) -> String {
+    if s.is_empty() {
+        return s;
+    }
+    if !s.ends_with('.') && !s.ends_with('!') && !s.ends_with('?') {
+        s.push('.');
+    }
+    s
+}
+
+fn parse_f64(s: &str) -> Option<f64> {
+    let v: f64 = s.trim().parse().ok()?;
+    v.is_finite().then_some(v)
+}
+
+// ---------------------------------------------------------------------------
+// File-dialog seam (native rfd in the real app; queued paths in automation)
+// ---------------------------------------------------------------------------
+
+pub trait FileDialog {
+    /// Multi-select open dialog. Returns display paths (as chosen).
+    fn pick_files(&mut self, title: &str, extensions: &[&str]) -> Vec<String>;
+    /// Single-file open dialog.
+    fn pick_file(&mut self, title: &str, extensions: &[&str]) -> Option<String>;
+    /// Save dialog with default name.
+    fn pick_save(&mut self, title: &str, default_name: &str, extensions: &[&str])
+    -> Option<String>;
+    /// Automation seam: queue raw dialog answers (no-op for native dialogs).
+    fn push_paths(&mut self, _paths: Vec<String>) {}
+}
+
+#[derive(Default)]
+pub struct QueueFileDialog {
+    /// Each queued entry answers one dialog call; `;` separates multi-select paths.
+    pub queue: VecDeque<String>,
+}
+
+impl QueueFileDialog {
+    fn pop(&mut self) -> Option<String> {
+        self.queue.pop_front()
+    }
+}
+
+impl FileDialog for QueueFileDialog {
+    fn pick_files(&mut self, _title: &str, _extensions: &[&str]) -> Vec<String> {
+        match self.pop() {
+            None => Vec::new(),
+            Some(s) => s
+                .split(';')
+                .map(|p| p.trim().to_string())
+                .filter(|p| !p.is_empty())
+                .collect(),
+        }
+    }
+    fn pick_file(&mut self, _title: &str, _extensions: &[&str]) -> Option<String> {
+        self.pop()
+            .map(|s| s.split(';').next().unwrap_or("").trim().to_string())
+    }
+    fn pick_save(&mut self, _title: &str, _default: &str, _extensions: &[&str]) -> Option<String> {
+        self.pop()
+    }
+    fn push_paths(&mut self, paths: Vec<String>) {
+        for p in paths {
+            self.queue.push_back(p);
+        }
+    }
+}
+
+pub struct NativeFileDialog;
+
+impl FileDialog for NativeFileDialog {
+    fn pick_files(&mut self, title: &str, extensions: &[&str]) -> Vec<String> {
+        let d = rfd::FileDialog::new().set_title(title);
+        let d = if extensions.is_empty() {
+            d
+        } else {
+            d.add_filter("3D models", extensions)
+        };
+        d.pick_files()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|p| p.to_string_lossy().into_owned())
+            .collect()
+    }
+    fn pick_file(&mut self, title: &str, extensions: &[&str]) -> Option<String> {
+        let d = rfd::FileDialog::new().set_title(title);
+        let d = if extensions.is_empty() {
+            d
+        } else {
+            d.add_filter("Files", extensions)
+        };
+        d.pick_file().map(|p| p.to_string_lossy().into_owned())
+    }
+    fn pick_save(
+        &mut self,
+        title: &str,
+        default_name: &str,
+        extensions: &[&str],
+    ) -> Option<String> {
+        let d = rfd::FileDialog::new()
+            .set_title(title)
+            .set_file_name(default_name);
+        let d = if extensions.is_empty() {
+            d
+        } else {
+            d.add_filter("Files", extensions)
+        };
+        d.save_file().map(|p| p.to_string_lossy().into_owned())
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Recent files
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct RecentFiles {
+    pub paths: Vec<String>,
+    #[serde(skip)]
+    pub store_path: Option<PathBuf>,
+}
+
+impl RecentFiles {
+    pub fn load(store_path: Option<PathBuf>) -> Self {
+        let mut r = RecentFiles {
+            paths: Vec::new(),
+            store_path: store_path.clone(),
+        };
+        if let Some(p) = store_path
+            && let Ok(bytes) = std::fs::read(&p)
+            && let Ok(mut loaded) = serde_json::from_slice::<RecentFiles>(&bytes)
+        {
+            loaded.store_path = Some(p);
+            loaded.paths.truncate(8);
+            r = loaded;
+        }
+        r
+    }
+    pub fn add(&mut self, path: &str) {
+        self.paths.retain(|p| p != path);
+        self.paths.insert(0, path.to_string());
+        self.paths.truncate(8);
+        self.save();
+    }
+    pub fn clear(&mut self) {
+        self.paths.clear();
+        self.save();
+    }
+    fn save(&self) {
+        if let Some(p) = &self.store_path {
+            if let Some(parent) = p.parent() {
+                let _ = std::fs::create_dir_all(parent);
+            }
+            if let Ok(json) = serde_json::to_string_pretty(self) {
+                let _ = std::fs::write(p, json);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Dialog state
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Dialog {
+    ImportStl(ImportStlDlg),
+    RepairReport(RepairReportDlg),
+    Export(ExportDlg),
+    Cut(CutDlg),
+    Hollow(HollowDlg),
+    Simplify(SimplifyDlg),
+    Emboss(EmbossDlg),
+    Lithophane(LithophaneDlg),
+    About,
+    SaveChanges(SaveChangesDlg),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct SaveChangesDlg {
+    pub action: PendingFileAction,
+    pub error: String,
+}
+#[derive(Clone, Debug, PartialEq)]
+pub enum PendingFileAction {
+    New,
+    Open(String),
+    Quit,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ImportStlDlg {
+    pub paths: Vec<String>,
+    pub units: String, // mm | cm | in
+    pub repair_after: bool,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct RepairReportDlg {
+    pub title: String,
+    pub before: String,
+    pub after: String,
+    pub items: Vec<String>,
+    pub result: String,
+    pub target_name: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ExportDlg {
+    pub file_name: String,
+    pub format: String, // STL | OBJ | 3MF
+    pub units: String,  // mm | cm | in
+    pub scope_all: bool,
+    pub error: String,
+    pub browse_dir: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct CutDlg {
+    pub plane: String, // X | Y | Z | Custom
+    pub position: String,
+    pub nx: String,
+    pub ny: String,
+    pub nz: String,
+    pub px: String,
+    pub py: String,
+    pub pz: String,
+    pub keep: String, // Top | Bottom | Both
+    pub error: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct HollowDlg {
+    pub thickness: String,
+    pub error: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct SimplifyDlg {
+    pub target_mode: bool,
+    pub ratio: f32,
+    pub ratio_text: String,
+    pub target_text: String,
+    pub error: String,
+    pub current_tris: usize,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct EmbossDlg {
+    pub text: String,
+    pub font: String,
+    pub size: String,
+    pub depth: String,
+    pub raised: bool,
+    pub face: String,
+    pub error: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct LithophaneDlg {
+    pub image: String,
+    pub width: String,
+    pub height: String,
+    pub min_t: String,
+    pub max_t: String,
+    pub resolution: String,
+    pub invert: bool,
+    pub error: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum SnapChoice {
+    Grid,
+    Vertex,
+    Centre,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum GizmoMode {
+    Translate,
+    Rotate,
+    Scale,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Axis3 {
+    X,
+    Y,
+    Z,
+}
+
+impl Axis3 {
+    fn vec(self) -> Vec3 {
+        match self {
+            Axis3::X => Vec3::new(1.0, 0.0, 0.0),
+            Axis3::Y => Vec3::new(0.0, 1.0, 0.0),
+            Axis3::Z => Vec3::new(0.0, 0.0, 1.0),
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            Axis3::X => "X",
+            Axis3::Y => "Y",
+            Axis3::Z => "Z",
+        }
+    }
+    fn color(self) -> Color32 {
+        match self {
+            Axis3::X => Color32::from_rgb(220, 80, 70),
+            Axis3::Y => Color32::from_rgb(90, 190, 90),
+            Axis3::Z => Color32::from_rgb(90, 140, 240),
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+struct GizmoDrag {
+    mode: GizmoMode,
+    axis: Axis3,
+    start_mouse: Pos2,
+    axis_screen_dir: Vec2, // pixels per world unit
+    start_names: Vec<String>,
+}
+
+struct Worker {
+    rx: Receiver<WorkerMsg>,
+    started: Instant,
+    label: String,
+    cancel: Arc<AtomicBool>,
+    _thread: std::thread::JoinHandle<()>,
+}
+
+struct WorkerMsg {
+    generation: u64,
+    result: Result<(Engine, Outcome), String>,
+}
+
+// ---------------------------------------------------------------------------
+// App
+// ---------------------------------------------------------------------------
+
+pub struct FettleApp {
+    pub engine: Engine,
+    pub camera: Camera,
+    pub smooth_shading: bool,
+    pub status: String,
+    pub status_error: bool,
+    pub dialog: Option<Dialog>,
+    pub repair_offer: Option<Vec<String>>,
+    pub recent: RecentFiles,
+    pub file_dialog: Box<dyn FileDialog>,
+    pub font_dirs: Vec<PathBuf>,
+    pub project_dir: PathBuf,
+    pub last_save_path: Option<PathBuf>,
+    pub dirty: bool,
+    pub renderer: Option<ViewportRenderer>,
+    pub adapter_name: String,
+    busy: Option<Worker>,
+    gen_counter: u64,
+    last_ui_ms: f64,
+    frame_times: VecDeque<f32>,
+    last_frame: Instant,
+    pub last_digest: String,
+    pub scene_tris_visible: usize,
+    // inline object rename / color edit state
+    rename: Option<(ObjId, String)>,
+    color_hex: String,
+    color_error: String,
+    color_for: Option<(ObjId, String)>,
+    show_color_popup: bool,
+    // transform fields
+    tf_fields: [String; 9],
+    tf_owner: Option<(ObjId, String)>,
+    tf_rotation: [f64; 3],
+    // snapping
+    pub snap_mode: SnapChoice,
+    pub snap_step: String,
+    pub snap_to: String,
+    snap_error: String,
+    // expanded groups
+    expanded: std::collections::BTreeSet<ObjId>,
+    // async boolean timing
+    pub last_boolean_ms: Option<f64>,
+    // smoke / automation
+    pub smoke_frames: Option<usize>,
+    pub screenshot_path: Option<PathBuf>,
+    smoke_frame_no: usize,
+    screenshot_requested: bool,
+    screenshot_done: Arc<AtomicBool>,
+    screenshot_sent: bool,
+    pub should_close: bool,
+    pub exit_code: i32,
+    pub initial_open: Option<PathBuf>,
+    opened_initial: bool,
+    // gizmo
+    gizmo_mode: GizmoMode,
+    gizmo_drag: Option<GizmoDrag>,
+    // object-list double-click tracking
+    // pending file op after save prompt
+    pub render_target: [u32; 2],
+    pub last_render_ok: bool,
+    fonts_installed: bool,
+}
+
+#[derive(Default)]
+pub struct AppOptions {
+    pub dialog_paths: Vec<String>,
+    pub recent_path: Option<PathBuf>,
+    pub font_dirs: Vec<PathBuf>,
+    pub open_path: Option<PathBuf>,
+    pub smoke_frames: Option<usize>,
+    pub screenshot_path: Option<PathBuf>,
+    pub native_dialog: bool,
+}
+
+impl Default for FettleApp {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl FettleApp {
+    /// Headless/test constructor: empty scene, queued dialog seam, in-memory
+    /// recent files.
+    pub fn new() -> Self {
+        Self::with_options(AppOptions::default())
+    }
+
+    pub fn with_options(opts: AppOptions) -> Self {
+        let file_dialog: Box<dyn FileDialog> = if opts.native_dialog {
+            Box::new(NativeFileDialog)
+        } else {
+            Box::new(QueueFileDialog {
+                queue: opts.dialog_paths.into_iter().collect(),
+            })
+        };
+        FettleApp {
+            engine: Engine::new(),
+            camera: Camera::default(),
+            smooth_shading: false,
+            status: "Ready.".to_string(),
+            status_error: false,
+            dialog: None,
+            repair_offer: None,
+            recent: RecentFiles::load(opts.recent_path),
+            file_dialog,
+            font_dirs: opts.font_dirs,
+            project_dir: std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")),
+            last_save_path: None,
+            dirty: false,
+            renderer: None,
+            adapter_name: "no gpu".to_string(),
+            busy: None,
+            gen_counter: 0,
+            last_ui_ms: 0.0,
+            frame_times: VecDeque::with_capacity(60),
+            last_frame: Instant::now(),
+            last_digest: String::new(),
+            scene_tris_visible: 0,
+            rename: None,
+            color_hex: String::new(),
+            color_error: String::new(),
+            color_for: None,
+            show_color_popup: false,
+            tf_fields: std::array::from_fn(|_| "0".to_string()),
+            tf_owner: None,
+            tf_rotation: [0.0; 3],
+            snap_mode: SnapChoice::Grid,
+            snap_step: "1.0".to_string(),
+            snap_to: String::new(),
+            snap_error: String::new(),
+            expanded: std::collections::BTreeSet::new(),
+            last_boolean_ms: None,
+            smoke_frames: opts.smoke_frames,
+            screenshot_path: opts.screenshot_path,
+            smoke_frame_no: 0,
+            screenshot_requested: false,
+            screenshot_done: Arc::new(AtomicBool::new(false)),
+            screenshot_sent: false,
+            should_close: false,
+            exit_code: 0,
+            initial_open: opts.open_path,
+            opened_initial: false,
+            gizmo_mode: GizmoMode::Translate,
+            gizmo_drag: None,
+            render_target: [1280, 800],
+            last_render_ok: false,
+            fonts_installed: false,
+        }
+    }
+
+    /// Attach eframe's wgpu RenderState (real window) to the viewport renderer.
+    pub fn attach_render_state(&mut self, rs: egui_wgpu::RenderState) {
+        self.adapter_name = rs.adapter.get_info().name.clone();
+        self.renderer = Some(ViewportRenderer::new(rs, self.smooth_shading));
+    }
+
+    pub fn queue_dialog_paths(&mut self, paths: impl IntoIterator<Item = String>) {
+        self.file_dialog.push_paths(paths.into_iter().collect());
+    }
+
+    pub fn scene(&self) -> &Scene {
+        &self.engine.scene
+    }
+
+    pub fn digest(&self) -> String {
+        self.engine.scene.digest()
+    }
+
+    pub fn engine(&self) -> &Engine {
+        &self.engine
+    }
+
+    pub fn status_message(&self) -> &str {
+        &self.status
+    }
+
+    pub fn is_busy(&self) -> bool {
+        self.busy.is_some()
+    }
+
+    fn set_status(&mut self, line: impl Into<String>, error: bool) {
+        self.status = line.into();
+        self.status_error = error;
+    }
+
+    fn selected_objects(&self) -> Vec<&Object> {
+        self.engine
+            .scene
+            .selection
+            .iter()
+            .filter_map(|&id| self.engine.scene.object(id))
+            .collect()
+    }
+
+    fn primary_object(&self) -> Option<&Object> {
+        let id = *self.engine.scene.selection.first()?;
+        self.engine.scene.object(id)
+    }
+
+    fn primary_object_name(&self) -> Option<String> {
+        self.primary_object().map(|o| o.name.clone())
+    }
+
+    fn solid_selection_count(&self) -> usize {
+        self.engine
+            .scene
+            .selection
+            .iter()
+            .filter(|id| self.engine.scene.object(**id).is_some())
+            .count()
+    }
+
+    fn selected_solid_names(&self) -> Vec<String> {
+        self.engine
+            .scene
+            .selection
+            .iter()
+            .filter_map(|&id| self.engine.scene.object(id).map(|o| o.name.clone()))
+            .collect()
+    }
+
+    fn world_watertight(&self, o: &Object) -> bool {
+        if o.mesh.tris.is_empty() {
+            return false;
+        }
+        let wm = o.world_mesh();
+        strict_watertight(&diagnose(&wm))
+    }
+
+    fn push_recent(&mut self, path: &str) {
+        self.recent.add(path);
+    }
+
+    /// Run an engine command, updating status/dirty/last outcome. Errors are
+    /// plain sentences (no raw Rust errors).
+    fn run_command(&mut self, cmd: Command) -> Result<Outcome, String> {
+        if self.busy.is_some() && !matches!(cmd, Command::Undo | Command::Redo) {
+            self.set_status(
+                "Busy — wait for the operation to finish or cancel it.",
+                true,
+            );
+            return Err("Busy — wait for the operation to finish or cancel it.".to_string());
+        }
+        let started = Instant::now();
+        match self.engine.execute(&cmd) {
+            Ok(out) => {
+                if cmd.cmd_name() == "boolean" {
+                    self.last_boolean_ms = Some(started.elapsed().as_secs_f64() * 1000.0);
+                }
+                self.set_status(out.result.clone(), false);
+                self.dirty = true;
+                self.sync_after_change();
+                Ok(out)
+            }
+            Err(e) => {
+                let msg = self.map_engine_error(&cmd, &e.message);
+                self.set_status(msg.clone(), true);
+                Err(msg)
+            }
+        }
+    }
+
+    fn map_engine_error(&self, cmd: &Command, raw: &str) -> String {
+        let primary = self
+            .primary_object_name()
+            .unwrap_or_else(|| "object".into());
+        match cmd {
+            Command::Hollow { thickness_mm, .. }
+                if raw.to_ascii_lowercase().contains("no cavity") =>
+            {
+                format!(
+                    "Wall thickness {} mm leaves no cavity in \"{primary}\". Use a thinner wall.",
+                    fmt_len(*thickness_mm)
+                )
+            }
+            Command::Cut { .. }
+                if raw.to_ascii_lowercase().contains("cross")
+                    || raw.to_ascii_lowercase().contains("interior") =>
+            {
+                "Cut: the plane does not cross the mesh interior.".to_string()
+            }
+            Command::Simplify { .. } => {
+                if raw.contains("not closed") || raw.contains("not watertight") {
+                    "Could not simplify: mesh is not watertight — run repair first.".to_string()
+                } else if raw.contains("kernel could not") || raw.contains("kernel rejected") {
+                    "Could not simplify: the mesh could not be simplified (kernel rejected it)."
+                        .to_string()
+                } else {
+                    format!("Could not simplify: {}.", raw.trim_end_matches('.'))
+                }
+            }
+            Command::Emboss { .. } if raw.to_ascii_lowercase().contains("cannot read font") => {
+                capitalize(raw).trim_end_matches('.').to_string() + "."
+            }
+            Command::Emboss { .. } if raw.to_ascii_lowercase().contains("planar") => {
+                let face = match cmd {
+                    Command::Emboss {
+                        placement: EmbossPlacement::Named(f),
+                        ..
+                    } => capitalize(f),
+                    _ => "selected".to_string(),
+                };
+                format!(
+                    "No planar {face} face was found on \"{primary}\" — rotate the part or choose another face."
+                )
+            }
+            Command::Emboss { .. } if raw.starts_with("no ") || raw.starts_with("No ") => {
+                capitalize(raw)
+            }
+            Command::Settle { face, .. }
+                if raw.to_ascii_lowercase().contains("planar")
+                    || raw.to_ascii_lowercase().contains("no face") =>
+            {
+                let face = match face {
+                    Some(SettleFace::Named(f)) => f.clone(),
+                    _ => "planar".to_string(),
+                };
+                format!("No planar {face} face was found to settle on \"{primary}\".")
+            }
+            Command::Boolean { .. }
+                if raw.contains("empty")
+                    || raw.contains("solid")
+                    || raw.contains("boolean")
+                    || raw.contains("closed")
+                    || raw.contains("manifold") =>
+            {
+                "Boolean: the boolean could not produce a valid solid. No output written."
+                    .to_string()
+            }
+            Command::Rename { name, .. } if raw.contains("already used") => {
+                format!("Name \"{name}\" is already used.")
+            }
+            Command::Import { .. } => capitalize(raw).trim_end_matches('.').to_string() + ".",
+            Command::Export { .. } if raw.contains("nothing to export") => {
+                "Nothing to export — the scene is empty.".to_string()
+            }
+            Command::Lithophane { image_display, .. } => {
+                if raw.contains("No such file")
+                    || raw.contains("not found")
+                    || raw.contains("cannot read")
+                {
+                    format!(
+                        "Cannot read image \"{image_display}\": no such file. Check the path and try again."
+                    )
+                } else if raw.contains("png") || raw.contains("image") {
+                    format!("Cannot read image \"{image_display}\": not a valid PNG file.")
+                } else {
+                    capitalize(raw)
+                }
+            }
+            _ => {
+                let mut s = sentence(raw.to_string());
+                if let Some(c) = s.chars().next() {
+                    s.replace_range(0..c.len_utf8(), &c.to_uppercase().to_string());
+                }
+                s
+            }
+        }
+    }
+
+    fn sync_after_change(&mut self) {
+        // Clear stale inline editors when selection/digest changed.
+        let sel = self.engine.scene.selection.clone();
+        let primary_id = sel.first().copied();
+        if self.tf_owner.as_ref().map(|(id, _)| *id) != primary_id {
+            self.tf_owner = None;
+        }
+        if self.color_for.as_ref().map(|(id, _)| *id) != primary_id {
+            self.color_for = None;
+            self.color_error.clear();
+        }
+        self.update_scene_cache();
+    }
+
+    fn update_scene_cache(&mut self) {
+        self.scene_tris_visible = self
+            .engine
+            .scene
+            .objects
+            .iter()
+            .filter(|o| o.visible)
+            .map(|o| o.mesh.tris.len())
+            .sum();
+        let d = self.engine.scene.digest();
+        if d != self.last_digest {
+            self.last_digest = d;
+            // Refresh transform fields for the primary object.
+            self.refresh_tf_fields();
+        }
+    }
+
+    fn refresh_tf_fields(&mut self) {
+        let Some((id, name, c)) = self
+            .primary_object()
+            .map(|o| (o.id, o.name.clone(), o.world_bbox().center()))
+        else {
+            self.tf_owner = None;
+            return;
+        };
+        if self.tf_owner.as_ref().map(|(i, n)| (*i, n.clone())) != Some((id, name.clone())) {
+            self.tf_rotation = [0.0, 0.0, 0.0];
+        }
+        self.tf_fields = [
+            fmt_len(c.x),
+            fmt_len(c.y),
+            fmt_len(c.z),
+            fmt_len(self.tf_rotation[0]),
+            fmt_len(self.tf_rotation[1]),
+            fmt_len(self.tf_rotation[2]),
+            "1".to_string(),
+            "1".to_string(),
+            "1".to_string(),
+        ];
+        self.tf_owner = Some((id, name));
+    }
+
+    // -----------------------------------------------------------------------
+    // Actions (every mutation calls an engine command)
+    // -----------------------------------------------------------------------
+
+    fn act_add(&mut self, spec: PrimSpec) {
+        if self
+            .run_command(Command::Add {
+                spec,
+                name: None,
+                at_mm: None,
+            })
+            .is_ok()
+        {}
+    }
+
+    fn act_undo(&mut self) {
+        let _ = self.run_command(Command::Undo);
+    }
+    fn act_redo(&mut self) {
+        let _ = self.run_command(Command::Redo);
+    }
+    fn act_duplicate(&mut self) {
+        if self.engine.scene.selection.is_empty() {
+            self.set_status("Nothing selected.", true);
+            return;
+        }
+        let _ = self.run_command(Command::Duplicate { targets: None });
+    }
+    fn act_delete(&mut self) {
+        if self.engine.scene.selection.is_empty() {
+            self.set_status("Nothing selected.", true);
+            return;
+        }
+        let _ = self.run_command(Command::Delete { targets: None });
+    }
+    fn act_select_all(&mut self) {
+        if self
+            .run_command(Command::Select {
+                targets: SelectSpec::All,
+            })
+            .is_ok()
+            && self.solid_selection_count() >= 2
+        {
+            self.status
+                .push_str(&format!(" Subtract: {}.", self.subtract_hint()));
+        }
+    }
+    fn act_clear_selection(&mut self) {
+        let _ = self.run_command(Command::Select {
+            targets: SelectSpec::Clear,
+        });
+    }
+    fn act_fit_view(&mut self) {
+        let b = self
+            .engine
+            .scene
+            .visible_object_ids()
+            .into_iter()
+            .filter_map(|id| self.engine.scene.object(id).map(|o| o.world_bbox()))
+            .fold(None, |acc: Option<fettle_geom::Aabb>, b| {
+                Some(match acc {
+                    None => b,
+                    Some(a) => fettle_geom::Aabb {
+                        min: a.min.min(b.min),
+                        max: a.max.max(b.max),
+                    },
+                })
+            });
+        if let Some(b) = b {
+            self.camera.fit(b.min, b.max);
+        } else {
+            self.camera = Camera::default();
+        }
+    }
+
+    fn export_scope_objects(&self, scope_all: bool) -> Vec<&Object> {
+        if scope_all || self.engine.scene.selection.is_empty() {
+            self.engine
+                .scene
+                .objects
+                .iter()
+                .filter(|o| o.visible)
+                .collect()
+        } else {
+            self.selected_objects()
+        }
+    }
+
+    fn export_scope_names(&self, scope_all: bool) -> Option<Vec<String>> {
+        if scope_all || self.engine.scene.selection.is_empty() {
+            None // engine exports all visible
+        } else {
+            Some(
+                self.selected_objects()
+                    .iter()
+                    .map(|o| o.name.clone())
+                    .collect(),
+            )
+        }
+    }
+
+    fn act_repair(&mut self, names: Option<Vec<String>>) {
+        let targets = names.unwrap_or_else(|| {
+            self.selected_objects()
+                .iter()
+                .map(|o| o.name.clone())
+                .collect()
+        });
+        if targets.is_empty() {
+            self.set_status("Nothing selected.", true);
+            return;
+        }
+        let mut last_report: Option<(String, RepairReportDlg)> = None;
+        let mut any = false;
+        for name in &targets {
+            match self.engine.execute(&Command::Repair {
+                targets: Some(vec![name.clone()]),
+                thickness_mm: 0.8,
+            }) {
+                Ok(out) => {
+                    any = true;
+                    self.set_status(out.result.clone(), false);
+                    if let Some(meta) = &out.repair
+                        && (meta.found > 0 || meta.warnings > 0)
+                    {
+                        last_report = Some((name.clone(), self.report_dialog(name, meta)));
+                    } else if let Some(meta) = &out.repair {
+                        self.set_status(format!("Result: {}", meta.result_line), false);
+                    }
+                }
+                Err(e) => {
+                    let msg = capitalize(&sentence(e.message));
+                    self.set_status(msg, true);
+                }
+            }
+        }
+        self.dirty |= any;
+        if let Some((_, dlg)) = last_report {
+            self.dialog = Some(Dialog::RepairReport(dlg));
+        }
+        self.sync_after_change();
+    }
+
+    fn report_dialog(&self, name: &str, meta: &RepairMeta) -> RepairReportDlg {
+        let before = format!(
+            "Before: {} tris, {}, volume {} mm³",
+            fmt_int(meta.before_tris),
+            if meta.before_watertight {
+                "watertight"
+            } else {
+                "not watertight"
+            },
+            fmt_vol(meta.before_volume)
+        );
+        let after = format!(
+            "After: {} tris, {}, volume {} mm³",
+            fmt_int(meta.after_tris),
+            if meta.after_watertight {
+                "watertight"
+            } else {
+                "not watertight"
+            },
+            fmt_vol(meta.after_volume)
+        );
+        RepairReportDlg {
+            title: format!("Repair report — \"{name}\""),
+            before,
+            after,
+            items: meta.item_lines.clone(),
+            result: format!("Result: {}", meta.result_line),
+            target_name: Some(name.to_string()),
+        }
+    }
+
+    fn start_import(&mut self) {
+        let picked = self
+            .file_dialog
+            .pick_files("Import", &["stl", "obj", "ply", "3mf"]);
+        if picked.is_empty() {
+            self.set_status("Cancelled. Scene unchanged.", false);
+            return;
+        }
+        let any_stl = picked.iter().any(|p| {
+            Path::new(p)
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("stl"))
+        });
+        if any_stl {
+            self.dialog = Some(Dialog::ImportStl(ImportStlDlg {
+                paths: picked,
+                units: "mm".to_string(),
+                repair_after: false,
+            }));
+        } else {
+            self.perform_import(picked, "mm", false);
+        }
+    }
+
+    fn perform_import(&mut self, paths: Vec<String>, units: &str, repair_after: bool) {
+        let scale = match units {
+            "cm" => 10.0,
+            "in" => 25.4,
+            _ => 1.0,
+        };
+        let mut non_watertight: Vec<String> = Vec::new();
+        let mut imported_ids: Vec<ObjId> = Vec::new();
+        let mut last_line = String::new();
+        let mut error_line: Option<String> = None;
+        for p in paths {
+            let display = p.clone();
+            let path = PathBuf::from(&p);
+            match self.engine.execute(&Command::Import {
+                path_display: display.clone(),
+                path,
+                name: None,
+            }) {
+                Ok(out) => {
+                    self.dirty = true;
+                    last_line = out.result.clone();
+                    let id = out.object_ids.first().copied();
+                    if let Some(id) = id {
+                        if scale != 1.0 {
+                            let targets =
+                                self.engine.scene.object(id).map(|o| vec![o.name.clone()]);
+                            let _ = self.engine.execute(&Command::Scale {
+                                factors: [scale, scale, scale],
+                                targets,
+                            });
+                        }
+                        imported_ids.push(id);
+                        let bad_name = self
+                            .engine
+                            .scene
+                            .object(id)
+                            .filter(|o| !self.world_watertight(o))
+                            .map(|o| o.name.clone());
+                        if let Some(n) = bad_name {
+                            non_watertight.push(n);
+                        }
+                    }
+                    self.push_recent(&display);
+                    let pd = Path::new(&display)
+                        .parent()
+                        .filter(|x| !x.as_os_str().is_empty())
+                        .map(|x| x.to_path_buf());
+                    if let Some(d) = pd {
+                        self.project_dir = d;
+                    }
+                }
+                Err(e) => {
+                    error_line = Some(self.map_engine_error(
+                        &Command::Import {
+                            path_display: display.clone(),
+                            path: PathBuf::new(),
+                            name: None,
+                        },
+                        &e.message,
+                    ));
+                    break;
+                }
+            }
+        }
+        if let Some(e) = error_line {
+            self.set_status(e, true);
+            self.sync_after_change();
+            return;
+        }
+        self.set_status(last_line, false);
+        if repair_after {
+            // Repair every imported object; open report for the first with issues.
+            let names: Vec<String> = imported_ids
+                .iter()
+                .filter_map(|&id| self.engine.scene.object(id).map(|o| o.name.clone()))
+                .collect();
+            self.repair_offer = None;
+            self.act_repair(Some(names));
+        } else if !non_watertight.is_empty() {
+            let offer = self.repair_offer.get_or_insert_with(Vec::new);
+            for n in non_watertight {
+                if !offer.contains(&n) {
+                    offer.push(n);
+                }
+            }
+        } else if self.repair_offer.as_ref().is_some_and(|v| v.is_empty()) {
+            self.repair_offer = None;
+        }
+        self.sync_after_change();
+    }
+
+    fn import_repair_offer(&mut self) {
+        let Some(names) = self.repair_offer.take() else {
+            return;
+        };
+        if names.is_empty() {
+            return;
+        }
+        let targets = names;
+        let mut report: Option<RepairReportDlg> = None;
+        for name in &targets {
+            match self.engine.execute(&Command::Repair {
+                targets: Some(vec![name.clone()]),
+                thickness_mm: 0.8,
+            }) {
+                Ok(out) => {
+                    self.dirty = true;
+                    self.set_status(out.result.clone(), false);
+                    if let Some(meta) = &out.repair
+                        && (meta.found > 0 || meta.warnings > 0)
+                        && report.is_none()
+                    {
+                        report = Some(self.report_dialog(name, meta));
+                    }
+                }
+                Err(e) => {
+                    self.set_status(capitalize(&sentence(e.message)), true);
+                }
+            }
+        }
+        if let Some(report) = report {
+            self.dialog = Some(Dialog::RepairReport(report));
+        }
+        self.sync_after_change();
+    }
+
+    fn act_file_new(&mut self) {
+        if self.scene_has_unsaved() {
+            self.dialog = Some(Dialog::SaveChanges(SaveChangesDlg {
+                action: PendingFileAction::New,
+                error: String::new(),
+            }));
+        } else {
+            self.do_file_new();
+        }
+    }
+    fn scene_has_unsaved(&self) -> bool {
+        self.dirty && !self.engine.scene.objects.is_empty()
+    }
+    fn do_file_new(&mut self) {
+        self.engine = Engine::new();
+        self.repair_offer = None;
+        self.dialog = None;
+        self.dirty = false;
+        self.last_save_path = None;
+        self.set_status("New scene.", false);
+        self.sync_after_change();
+    }
+
+    fn act_file_open(&mut self) {
+        let Some(p) = self.file_dialog.pick_file("Open", &["fettle"]) else {
+            self.set_status("Cancelled. Scene unchanged.", false);
+            return;
+        };
+        if self.scene_has_unsaved() {
+            self.dialog = Some(Dialog::SaveChanges(SaveChangesDlg {
+                action: PendingFileAction::Open(p),
+                error: String::new(),
+            }));
+        } else {
+            self.open_project(&p);
+        }
+    }
+
+    fn open_project(&mut self, display: &str) {
+        let path = PathBuf::from(display);
+        match self.engine.execute(&Command::Open {
+            path,
+            display_path: display.to_string(),
+        }) {
+            Ok(out) => {
+                self.dirty = false;
+                self.last_save_path = Some(PathBuf::from(display));
+                self.set_status(out.result, false);
+                self.push_recent(display);
+                if let Some(parent) = Path::new(display).parent()
+                    && !parent.as_os_str().is_empty()
+                {
+                    self.project_dir = parent.to_path_buf();
+                }
+                self.repair_offer = None;
+                self.act_fit_view();
+                self.sync_after_change();
+            }
+            Err(e) => {
+                let m = if e.message.contains("newer Fettle") || e.message.contains("corrupt") {
+                    capitalize(&e.message)
+                } else {
+                    capitalize(&self.map_engine_error(
+                        &Command::Open {
+                            path: PathBuf::new(),
+                            display_path: display.to_string(),
+                        },
+                        &e.message,
+                    ))
+                };
+                self.set_status(m, true);
+            }
+        }
+    }
+
+    fn act_file_save(&mut self) {
+        if let Some(p) = self.last_save_path.clone() {
+            self.save_project_to(&p.to_string_lossy());
+        } else {
+            self.act_file_save_as();
+        }
+    }
+
+    fn act_file_save_as(&mut self) {
+        let Some(p) = self
+            .file_dialog
+            .pick_save("Save As", "model.fettle", &["fettle"])
+        else {
+            self.set_status("Cancelled. Scene unchanged.", false);
+            return;
+        };
+        self.save_project_to(&p);
+    }
+
+    fn save_project_to(&mut self, path: &str) {
+        let path_buf = if Path::new(path).is_absolute() {
+            PathBuf::from(path)
+        } else {
+            self.project_dir.join(path)
+        };
+        match self.engine.execute(&Command::Save {
+            path: path_buf,
+            display_path: path.to_string(),
+        }) {
+            Ok(out) => {
+                self.dirty = false;
+                self.last_save_path = Some(PathBuf::from(path));
+                self.set_status(out.result, false);
+                self.push_recent(path);
+                if let Some(parent) = Path::new(path).parent()
+                    && !parent.as_os_str().is_empty()
+                {
+                    self.project_dir = parent.to_path_buf();
+                }
+            }
+            Err(e) => {
+                let msg = capitalize(&sentence(e.message.replace("cannot write", "Cannot write")));
+                self.set_status(msg, true);
+            }
+        }
+    }
+
+    fn open_export_dialog(&mut self) {
+        if self.engine.scene.objects.is_empty() {
+            self.set_status("Nothing to export — the scene is empty.", true);
+            return;
+        }
+        let fmt = match self
+            .last_save_path
+            .as_ref()
+            .and_then(|p| p.extension())
+            .and_then(|e| e.to_str())
+        {
+            Some("3mf") => "3MF",
+            Some("obj") => "OBJ",
+            _ => "STL",
+        };
+        self.dialog = Some(Dialog::Export(ExportDlg {
+            file_name: format!("model.{}", fmt.to_ascii_lowercase()),
+            format: fmt.to_string(),
+            units: "mm".to_string(),
+            scope_all: self.engine.scene.selection.is_empty(),
+            error: String::new(),
+            browse_dir: self.project_dir.to_string_lossy().into_owned(),
+        }));
+    }
+
+    fn act_combine(&mut self, op: BoolOpSpec) {
+        let solids = self.selected_solid_names();
+        if solids.len() < 2 {
+            self.set_status(
+                "Subtract needs at least 2 selected objects.".to_string(),
+                true,
+            );
+            return;
+        }
+        let total_tris: usize = self
+            .selected_objects()
+            .iter()
+            .map(|o| o.mesh.tris.len())
+            .sum();
+        let cmd = Command::Boolean {
+            op: op.clone(),
+            targets: None,
+            name: None,
+        };
+        if total_tris > 20_000 {
+            self.start_async_boolean(cmd, format!("{}…", op.label()));
+        } else {
+            let _ = self.run_command(cmd);
+        }
+    }
+
+    fn start_async_boolean(&mut self, cmd: Command, label: String) {
+        self.gen_counter += 1;
+        let generation = self.gen_counter;
+        let cancel = Arc::new(AtomicBool::new(false));
+        let cancel_thread = cancel.clone();
+        let mut engine = self.engine.clone();
+        let (tx, rx) = channel();
+        let label_thread = label.trim_end_matches('…').to_string();
+        let thread = std::thread::spawn(move || {
+            if cancel_thread.load(Ordering::Relaxed) {
+                return;
+            }
+            let res = engine
+                .execute(&cmd)
+                .map(|o| (engine.clone(), o))
+                .map_err(|e| e.message);
+            let _ = tx.send(WorkerMsg {
+                generation,
+                result: res,
+            });
+        });
+        self.busy = Some(Worker {
+            rx,
+            started: Instant::now(),
+            label: label_thread,
+            cancel,
+            _thread: thread,
+        });
+    }
+
+    fn cancel_async(&mut self) {
+        if let Some(w) = &self.busy {
+            w.cancel.store(true, Ordering::Relaxed);
+        }
+        self.busy = None;
+        self.set_status("Cancelled. Scene unchanged.", false);
+    }
+
+    fn poll_async(&mut self) {
+        let Some(w) = &self.busy else {
+            return;
+        };
+        match w.rx.try_recv() {
+            Ok(msg) => {
+                let cancelled =
+                    w.cancel.load(Ordering::Relaxed) || msg.generation != self.gen_counter;
+                self.busy = None;
+                if cancelled {
+                    return;
+                }
+                match msg.result {
+                    Ok((engine, out)) => {
+                        self.engine = engine;
+                        self.set_status(out.result, false);
+                        self.dirty = true;
+                        self.sync_after_change();
+                    }
+                    Err(raw) => {
+                        let msg = self.map_engine_error(
+                            &Command::Boolean {
+                                op: BoolOpSpec::Merge,
+                                targets: None,
+                                name: None,
+                            },
+                            &raw,
+                        );
+                        self.set_status(msg, true);
+                    }
+                }
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.busy = None;
+            }
+        }
+    }
+
+    fn try_export(&mut self, dlg: &mut ExportDlg, anyway: bool) -> bool {
+        // Decide scope and validate.
+        let scope_all = dlg.scope_all || self.engine.scene.selection.is_empty();
+        let (scope_objs, targets, name_label): (Vec<&Object>, Option<Vec<String>>, String) = {
+            let objs = self.export_scope_objects(scope_all);
+            let names = self.export_scope_names(scope_all);
+            let label = if objs.len() == 1 {
+                format!("\"{}\"", objs[0].name)
+            } else {
+                format!("{} objects", objs.len())
+            };
+            (objs, names, label)
+        };
+        if scope_objs.is_empty() {
+            dlg.error = "Nothing to export — the scene is empty.".to_string();
+            self.set_status(dlg.error.clone(), true);
+            return false;
+        }
+        let ext = dlg
+            .file_name
+            .rsplit_once('.')
+            .map(|(_, e)| e.to_ascii_lowercase())
+            .unwrap_or_default();
+        if !matches!(ext.as_str(), "stl" | "obj" | "ply" | "3mf") {
+            dlg.error = "Choose a file name ending in .stl, .obj, .ply, or .3mf.".to_string();
+            self.set_status(dlg.error.clone(), true);
+            return false;
+        }
+        let watertight = scope_objs.iter().all(|o| self.world_watertight(o));
+        if !watertight && !anyway {
+            dlg.error =
+                "Warning: the model is not watertight — slicers may fail or produce bad prints."
+                    .to_string();
+            return false;
+        }
+        let path = if Path::new(&dlg.file_name).is_absolute() {
+            PathBuf::from(&dlg.file_name)
+        } else {
+            let base = if dlg.browse_dir.trim().is_empty() {
+                self.project_dir.clone()
+            } else {
+                PathBuf::from(dlg.browse_dir.trim())
+            };
+            base.join(&dlg.file_name)
+        };
+        let display = if Path::new(&dlg.file_name).is_absolute() {
+            dlg.file_name.clone()
+        } else if !dlg.browse_dir.trim().is_empty()
+            && Path::new(dlg.browse_dir.trim()).is_absolute()
+        {
+            // Relative display path from cwd when possible, else the file name.
+            match path.strip_prefix(std::env::current_dir().unwrap_or_default()) {
+                Ok(rel) => rel.to_string_lossy().into_owned(),
+                Err(_) => dlg.file_name.clone(),
+            }
+        } else if !dlg.browse_dir.trim().is_empty() {
+            format!(
+                "{}/{}",
+                dlg.browse_dir.trim().trim_end_matches('/'),
+                dlg.file_name
+            )
+        } else {
+            dlg.file_name.clone()
+        };
+        let scale: f64 = match dlg.units.as_str() {
+            "cm" => 10.0,
+            "in" => 25.4,
+            _ => 1.0,
+        };
+        let res = if (scale - 1.0).abs() < 1e-12 {
+            self.engine.execute(&Command::Export {
+                path: path.clone(),
+                display_path: display.clone(),
+                targets,
+            })
+        } else {
+            // Units conversion is an export-time copy scale; the scene is not mutated.
+            let mut mesh = fettle_geom::Mesh {
+                positions: Vec::new(),
+                tris: Vec::new(),
+            };
+            for o in &scope_objs {
+                let wm = o.world_mesh();
+                let off = mesh.positions.len() as u32;
+                mesh.positions
+                    .extend(wm.positions.iter().map(|p| *p * scale));
+                mesh.tris
+                    .extend(wm.tris.iter().map(|t| [t[0] + off, t[1] + off, t[2] + off]));
+            }
+            match fettle_io::write_mesh(&path, &mesh) {
+                Ok(()) => Ok(Outcome {
+                    result: format!(
+                        "Exported {name_label} → {display} ({} tris).",
+                        fmt_int(mesh.tris.len())
+                    ),
+                    object_ids: Vec::new(),
+                    extra_lines: Vec::new(),
+                    inputs: None,
+                    empty: None,
+                    title: None,
+                    undoable: false,
+                    repair: None,
+                }),
+                Err(e) => Err(fettle_scene::engine::ExecError::fatal(format!(
+                    "cannot write {display}: {e}"
+                ))),
+            }
+        };
+        match res {
+            Ok(out) => {
+                let mut line = out.result;
+                if !watertight {
+                    line = line.trim_end_matches('.').to_string() + " — warning: not watertight.";
+                }
+                if let Some(parent) = path.parent() {
+                    self.project_dir = parent.to_path_buf();
+                }
+                self.set_status(line, false);
+                true
+            }
+            Err(e) => {
+                dlg.error = capitalize(&sentence(
+                    e.message.replace("cannot write", "Cannot write").replace(
+                        "Choose a writable path with -o <dir> or fix the script path",
+                        "Choose a writable path",
+                    ),
+                ));
+                self.set_status(dlg.error.clone(), true);
+                false
+            }
+        }
+    }
+
+    fn act_snap_now(&mut self) {
+        let Some((primary_id, primary_name)) =
+            self.primary_object().map(|o| (o.id, o.name.clone()))
+        else {
+            self.set_status("Nothing selected.", true);
+            return;
+        };
+        let step = parse_f64(&self.snap_step).unwrap_or(1.0);
+        if step.is_nan() || step <= 0.0 {
+            self.snap_error = "Snap step must be a positive number.".to_string();
+            self.set_status(self.snap_error.clone(), true);
+            return;
+        }
+        self.snap_error.clear();
+        let mode = match self.snap_mode {
+            SnapChoice::Grid => SnapMode::Grid,
+            SnapChoice::Vertex => SnapMode::Vertex,
+            SnapChoice::Centre => SnapMode::Centre,
+        };
+        let to = if self.snap_mode == SnapChoice::Grid {
+            None
+        } else {
+            let target = if !self.snap_to.trim().is_empty() {
+                Some(self.snap_to.trim().to_string())
+            } else {
+                self.engine
+                    .scene
+                    .objects
+                    .iter()
+                    .find(|o| o.id != primary_id)
+                    .map(|o| o.name.clone())
+            };
+            match target {
+                Some(t) => Some(t),
+                None => {
+                    let e = "Snap needs another object to snap to.".to_string();
+                    self.snap_error = e.clone();
+                    self.set_status(e, true);
+                    return;
+                }
+            }
+        };
+        let cmd = Command::Snap {
+            mode,
+            step_mm: step,
+            to,
+            targets: Some(vec![primary_name]),
+        };
+        let _ = self.run_command(cmd);
+    }
+
+    // -----------------------------------------------------------------------
+    // Frame loop
+    // -----------------------------------------------------------------------
+
+    /// The complete UI. Call from `eframe::App::ui` or a kittest harness.
+    pub fn ui(&mut self, ui: &mut Ui) {
+        let ctx = ui.ctx().clone();
+        if !self.fonts_installed {
+            self.fonts_installed = true;
+            install_fallback_font(&ctx);
+        }
+        let now = Instant::now();
+        let dt = now.duration_since(self.last_frame).as_secs_f32();
+        self.last_frame = now;
+        if self.frame_times.len() >= 30 {
+            self.frame_times.pop_front();
+        }
+        if dt > 0.0 && dt.is_finite() {
+            self.frame_times.push_back(dt);
+        }
+        self.last_ui_ms += 0.1;
+        self.poll_async();
+        if !self.opened_initial {
+            self.opened_initial = true;
+            if let Some(p) = self.initial_open.take() {
+                self.open_project(&p.to_string_lossy());
+            }
+        }
+        self.handle_shortcuts(&ctx);
+        // Modal dialogs disable the background in AccessKit and pointer input.
+        if self.dialog.is_some() {
+            ui.disable();
+        }
+        self.menu_bar(ui);
+        self.toolbar(ui);
+        self.status_bar(ui);
+        self.objects_panel(ui);
+        self.properties_panel(ui);
+        self.central_viewport(ui);
+        if let Some(mut dlg) = self.dialog.take() {
+            let keep = self.show_dialog(&ctx, &mut dlg);
+            if keep {
+                self.dialog = Some(dlg);
+            }
+        }
+        self.smoke_step(&ctx);
+    }
+
+    fn fps(&self) -> u32 {
+        if self.frame_times.is_empty() {
+            return 0;
+        }
+        let mean = self.frame_times.iter().sum::<f32>() / self.frame_times.len() as f32;
+        if mean <= 0.0 {
+            0
+        } else {
+            (1.0 / mean).round() as u32
+        }
+    }
+
+    fn repair_summary(&self) -> String {
+        let objs = self.selected_objects();
+        match objs.len() {
+            0 => "Repair: none selected".to_string(),
+            1 => {
+                let o = objs[0];
+                if self.world_watertight(o) {
+                    format!("Repair: \"{}\" — watertight", o.name)
+                } else {
+                    let d = diagnose(&o.world_mesh());
+                    let cat = if d.self_intersections > 0 {
+                        "self-intersection"
+                    } else if d.non_manifold_vertices > 0 {
+                        "non-manifold vertex"
+                    } else if d.boundary_edges > 0 {
+                        "open hole"
+                    } else if d.non_manifold_edges > 0 {
+                        "non-manifold edge"
+                    } else {
+                        "issue"
+                    };
+                    format!("Repair: \"{}\" — 1 issue remaining ({cat})", o.name)
+                }
+            }
+            n => {
+                let ok = objs.iter().filter(|o| self.world_watertight(o)).count();
+                format!("Repair: {ok} of {n} selected objects watertight")
+            }
+        }
+    }
+
+    fn diagnostics(&self) -> String {
+        format!(
+            "{} fps | {} tris | {} objects",
+            self.fps(),
+            fmt_int(self.scene_tris_visible),
+            self.engine.scene.objects.len()
+        )
+    }
+
+    fn handle_shortcuts(&mut self, ctx: &egui::Context) {
+        let (keys, mods) = ctx.input(|i| {
+            let mut pressed = Vec::new();
+            for k in [
+                Key::Z,
+                Key::Y,
+                Key::S,
+                Key::O,
+                Key::N,
+                Key::I,
+                Key::E,
+                Key::D,
+                Key::A,
+                Key::F,
+                Key::Delete,
+                Key::Backspace,
+                Key::Escape,
+                Key::Enter,
+            ] {
+                if i.key_pressed(k) {
+                    pressed.push(k);
+                }
+            }
+            (pressed, i.modifiers)
+        });
+        let ctrl = mods.ctrl || mods.command;
+        let shift = mods.shift;
+        let dialog_open = self.dialog.is_some() || self.repair_offer.is_some();
+        // Esc always cancels the top dialog / banner first.
+        if keys.contains(&Key::Escape) {
+            if self.dialog.is_some() {
+                self.dialog = None;
+                self.set_status("Cancelled. Scene unchanged.", false);
+                return;
+            }
+            if self.repair_offer.take().is_some() {
+                return;
+            }
+            if !dialog_open {
+                self.act_clear_selection();
+                return;
+            }
+        }
+        if self.dialog.is_some() {
+            return; // modal: shortcuts behind the dialog are disabled
+        }
+        if self.busy.is_some() {
+            return;
+        }
+        if self.repair_offer.is_some() && !keys.contains(&Key::Enter) {
+            // banner is non-modal; shortcuts still work except delete/undo noise
+        }
+        if ctrl && keys.contains(&Key::Z) && !shift {
+            self.act_undo();
+        }
+        if ctrl && (keys.contains(&Key::Y) || (shift && keys.contains(&Key::Z))) {
+            self.act_redo();
+        }
+        if ctrl && keys.contains(&Key::S) {
+            if shift {
+                self.act_file_save_as();
+            } else {
+                self.act_file_save();
+            }
+        }
+        if ctrl && keys.contains(&Key::O) {
+            self.act_file_open();
+        }
+        if ctrl && keys.contains(&Key::N) {
+            self.act_file_new();
+        }
+        if ctrl && keys.contains(&Key::I) {
+            self.start_import();
+        }
+        if ctrl && keys.contains(&Key::E) {
+            if self.engine.scene.objects.is_empty() {
+                self.set_status("Nothing to export — the scene is empty.", true);
+            } else {
+                self.open_export_dialog();
+            }
+        }
+        if ctrl && keys.contains(&Key::D) {
+            self.act_duplicate();
+        }
+        if ctrl && keys.contains(&Key::A) {
+            self.act_select_all();
+        }
+        if (keys.contains(&Key::Delete) || keys.contains(&Key::Backspace)) && !ctrl {
+            self.act_delete();
+        }
+        if keys.contains(&Key::F) && !ctrl {
+            self.act_fit_view();
+        }
+    }
+
+    // ---- menu bar ---------------------------------------------------------
+
+    fn menu_bar(&mut self, ui: &mut Ui) {
+        egui::Panel::top("menu_bar").show(ui, |ui| {
+            egui::MenuBar::new().ui(ui, |ui| {
+                ui.menu_button("File", |ui| {
+                    if ui.button("New").clicked() {
+                        ui.close();
+                        self.act_file_new();
+                    }
+                    if ui.button("Open…").clicked() {
+                        ui.close();
+                        self.act_file_open();
+                    }
+                    let has_recent = !self.recent.paths.is_empty();
+                    ui.add_enabled_ui(has_recent, |ui| {
+                        ui.menu_button("Open Recent", |ui| {
+                            if self.recent.paths.is_empty() {
+                                ui.add_enabled(false, egui::Button::new("No recent files"));
+                            } else {
+                                let items = self.recent.paths.clone();
+                                for p in items {
+                                    if ui.button(&p).clicked() {
+                                        ui.close();
+                                        self.open_project(&p);
+                                    }
+                                }
+                                ui.separator();
+                                if ui.button("Clear Recent").clicked() {
+                                    self.recent.clear();
+                                    ui.close();
+                                }
+                            }
+                        });
+                    });
+                    if ui.button("Save").clicked() {
+                        ui.close();
+                        self.act_file_save();
+                    }
+                    if ui.button("Save As…").clicked() {
+                        ui.close();
+                        self.act_file_save_as();
+                    }
+                    if ui.button("Import…").clicked() {
+                        ui.close();
+                        self.start_import();
+                    }
+                    let can_export = !self.engine.scene.objects.is_empty();
+                    let exp = ui.add_enabled(can_export, egui::Button::new("Export…"));
+                    if !can_export {
+                        exp.on_hover_text("Nothing to export — the scene is empty.");
+                    } else if exp.clicked() {
+                        ui.close();
+                        self.open_export_dialog();
+                    }
+                    ui.separator();
+                    if ui.button("Quit").clicked() {
+                        ui.close();
+                        self.request_quit();
+                    }
+                });
+                ui.menu_button("Edit", |ui| {
+                    let can_undo = self.engine.undo_depth() > 0;
+                    let u = ui.add_enabled(can_undo, egui::Button::new("Undo"));
+                    if !can_undo {
+                        u.on_hover_text("Nothing to undo");
+                    } else if u.clicked() {
+                        ui.close();
+                        self.act_undo();
+                    }
+                    let can_redo = self.engine.redo_depth() > 0;
+                    let r = ui.add_enabled(can_redo, egui::Button::new("Redo"));
+                    if !can_redo {
+                        r.on_hover_text("Nothing to redo");
+                    } else if r.clicked() {
+                        ui.close();
+                        self.act_redo();
+                    }
+                    let has_sel = !self.engine.scene.selection.is_empty();
+                    if ui.add_enabled(has_sel, egui::Button::new("Duplicate")).clicked() {
+                        ui.close();
+                        self.act_duplicate();
+                    }
+                    if ui.add_enabled(has_sel, egui::Button::new("Delete")).clicked() {
+                        ui.close();
+                        self.act_delete();
+                    }
+                });
+                ui.menu_button("Add", |ui| {
+                    if ui.button("Box").clicked() {
+                        ui.close();
+                        self.act_add(PrimSpec::Box { size: [20.0, 20.0, 20.0] });
+                    }
+                    if ui.button("Cylinder").clicked() {
+                        ui.close();
+                        self.act_add(PrimSpec::Cylinder { radius: 5.0, height: 10.0, segments: 32 });
+                    }
+                    if ui.button("Sphere").clicked() {
+                        ui.close();
+                        self.act_add(PrimSpec::Sphere { radius: 5.0, segments: 32, rings: 16 });
+                    }
+                    if ui.button("Cone").clicked() {
+                        ui.close();
+                        self.act_add(PrimSpec::Cone { radius: 5.0, top_radius: 0.0, height: 10.0, segments: 32 });
+                    }
+                    if ui.button("Torus").clicked() {
+                        ui.close();
+                        self.act_add(PrimSpec::Torus { major_radius: 10.0, minor_radius: 3.0, segments: 32, tube_segments: 16 });
+                    }
+                    if ui.button("Wedge").clicked() {
+                        ui.close();
+                        self.act_add(PrimSpec::Wedge { size: [20.0, 20.0, 10.0] });
+                    }
+                });
+                ui.menu_button("Combine", |ui| {
+                    let can = self.solid_selection_count() >= 2;
+                    for (label, op) in [
+                        ("Merge", BoolOpSpec::Merge),
+                        ("Subtract", BoolOpSpec::Subtract),
+                        ("Intersect", BoolOpSpec::Intersect),
+                    ] {
+                        let b = ui.add_enabled(can, egui::Button::new(label));
+                        if !can {
+                            b.on_hover_text(format!("Select at least 2 objects to {label}."));
+                        } else {
+                            let tip = match op {
+                                BoolOpSpec::Merge => "Merge selected objects into one (union).".to_string(),
+                                BoolOpSpec::Subtract => format!(
+                                    "Subtract the other selected objects from the primary object ({} − others).",
+                                    self.primary_object_name().unwrap_or_default()
+                                ),
+                                BoolOpSpec::Intersect => "Keep only the overlapping volume of the selected objects.".to_string(),
+                            };
+                            if b.on_hover_text(tip).clicked() {
+                                ui.close();
+                                self.act_combine(op);
+                            }
+                        }
+                    }
+                });
+                ui.menu_button("Modify", |ui| {
+                    let sel_any = !self.engine.scene.selection.is_empty();
+                    let one = self.selected_objects().len() == 1 && self.engine.scene.selection.len() == 1;
+                    let rep = ui.add_enabled(sel_any, egui::Button::new("Repair"));
+                    if rep.clicked() {
+                        ui.close();
+                        self.act_repair(None);
+                    }
+                    for (label, which) in [
+                        ("Cut…", 0),
+                        ("Hollow…", 1),
+                        ("Simplify…", 2),
+                        ("Emboss…", 3),
+                    ] {
+                        let b = ui.add_enabled(one, egui::Button::new(label));
+                        if !one {
+                            b.on_hover_text("Select one object first.");
+                        } else if b.clicked() {
+                            ui.close();
+                            self.open_modify_dialog(which);
+                        }
+                    }
+                    ui.menu_button("Settle", |ui| {
+                        let faces = [("Auto", None), ("Top", Some("top")), ("Bottom", Some("bottom")), ("Left", Some("left")), ("Right", Some("right")), ("Front", Some("front")), ("Back", Some("back"))];
+                        for (label, face) in faces {
+                            let b = ui.add_enabled(one, egui::Button::new(label));
+                            if !one {
+                                b.on_hover_text("Select one object first.");
+                            } else if b.clicked() {
+                                ui.close();
+                                let sf = face.map(|f| SettleFace::Named(f.to_string()));
+                                let _ = self.run_command(Command::Settle { face: sf, target: None });
+                            }
+                        }
+                    });
+                    if ui.button("Image to Lithophane…").clicked() {
+                        ui.close();
+                        self.dialog = Some(Dialog::Lithophane(LithophaneDlg {
+                            image: String::new(),
+                            width: "50".into(),
+                            height: "50".into(),
+                            min_t: "0.8".into(),
+                            max_t: "3.0".into(),
+                            resolution: "0.5".into(),
+                            invert: false,
+                            error: String::new(),
+                        }));
+                    }
+                });
+                ui.menu_button("Help", |ui| {
+                    if ui.button("About").clicked() {
+                        ui.close();
+                        self.dialog = Some(Dialog::About);
+                    }
+                });
+            });
+        });
+    }
+
+    fn open_modify_dialog(&mut self, which: usize) {
+        let Some(o) = self.primary_object() else {
+            self.set_status("Select one object first.", true);
+            return;
+        };
+        let name = o.name.clone();
+        let bbox = o.world_bbox();
+        let center = bbox.center();
+        let tris = o.mesh.tris.len();
+        match which {
+            0 => {
+                self.dialog = Some(Dialog::Cut(CutDlg {
+                    plane: "Z".into(),
+                    position: fmt_len(center.z),
+                    nx: "0".into(),
+                    ny: "0".into(),
+                    nz: "1".into(),
+                    px: fmt_len(center.x),
+                    py: fmt_len(center.y),
+                    pz: fmt_len(center.z),
+                    keep: "Top".into(),
+                    error: String::new(),
+                }));
+            }
+            1 => {
+                self.dialog = Some(Dialog::Hollow(HollowDlg {
+                    thickness: "2.0".into(),
+                    error: String::new(),
+                }));
+            }
+            2 => {
+                self.dialog = Some(Dialog::Simplify(SimplifyDlg {
+                    target_mode: false,
+                    ratio: 50.0,
+                    ratio_text: "50".into(),
+                    target_text: (tris / 2).to_string(),
+                    error: String::new(),
+                    current_tris: tris,
+                }));
+            }
+            3 => {
+                self.dialog = Some(Dialog::Emboss(EmbossDlg {
+                    text: String::new(),
+                    font: "/usr/share/fonts/TTF/DejaVuSans.ttf".into(),
+                    size: "10".into(),
+                    depth: "1".into(),
+                    raised: true,
+                    face: "Top".into(),
+                    error: String::new(),
+                }));
+            }
+            _ => {}
+        }
+        let _ = name;
+    }
+
+    fn request_quit(&mut self) {
+        if self.scene_has_unsaved() {
+            self.dialog = Some(Dialog::SaveChanges(SaveChangesDlg {
+                action: PendingFileAction::Quit,
+                error: String::new(),
+            }));
+        } else {
+            self.should_close = true;
+        }
+    }
+
+    // ---- toolbar ----------------------------------------------------------
+
+    fn toolbar(&mut self, ui: &mut Ui) {
+        egui::Panel::top("toolbar").show(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if ui
+                    .button("Import")
+                    .on_hover_text("Import a model (STL, OBJ, PLY, 3MF)")
+                    .clicked()
+                {
+                    self.start_import();
+                }
+                let has_sel = !self.engine.scene.selection.is_empty();
+                let rep = ui.add_enabled(has_sel, egui::Button::new("Repair"));
+                if rep.on_hover_text("Repair the selected object").clicked() {
+                    self.act_repair(None);
+                }
+                let can_undo = self.engine.undo_depth() > 0;
+                let u = ui.add_enabled(can_undo, egui::Button::new("Undo"));
+                let u = u.on_hover_text("Undo (Ctrl+Z)");
+                if u.clicked() {
+                    self.act_undo();
+                }
+                let can_redo = self.engine.redo_depth() > 0;
+                if ui
+                    .add_enabled(can_redo, egui::Button::new("Redo"))
+                    .on_hover_text("Redo (Ctrl+Y)")
+                    .clicked()
+                {
+                    self.act_redo();
+                }
+                if ui
+                    .button("Fit view")
+                    .on_hover_text("Fit view (F)")
+                    .clicked()
+                {
+                    self.act_fit_view();
+                }
+                let sh = if self.smooth_shading {
+                    "Shading: Smooth"
+                } else {
+                    "Shading: Flat"
+                };
+                if ui
+                    .button(sh)
+                    .on_hover_text("Toggle flat/smooth shading")
+                    .clicked()
+                {
+                    self.smooth_shading = !self.smooth_shading;
+                    if let Some(r) = &mut self.renderer {
+                        r.smooth = self.smooth_shading;
+                    }
+                }
+                ui.separator();
+                let quick: [(&str, &str, PrimSpec); 6] = [
+                    (
+                        "Add Box",
+                        "Add Box — default 20 × 20 × 20 mm",
+                        PrimSpec::Box {
+                            size: [20.0, 20.0, 20.0],
+                        },
+                    ),
+                    (
+                        "Add Cylinder",
+                        "Add Cylinder — default radius 5 mm, height 10 mm",
+                        PrimSpec::Cylinder {
+                            radius: 5.0,
+                            height: 10.0,
+                            segments: 32,
+                        },
+                    ),
+                    (
+                        "Add Sphere",
+                        "Add Sphere — default radius 5 mm",
+                        PrimSpec::Sphere {
+                            radius: 5.0,
+                            segments: 32,
+                            rings: 16,
+                        },
+                    ),
+                    (
+                        "Add Cone",
+                        "Add Cone — default radius 5 mm, height 10 mm",
+                        PrimSpec::Cone {
+                            radius: 5.0,
+                            top_radius: 0.0,
+                            height: 10.0,
+                            segments: 32,
+                        },
+                    ),
+                    (
+                        "Add Torus",
+                        "Add Torus — default major radius 10 mm, minor radius 3 mm",
+                        PrimSpec::Torus {
+                            major_radius: 10.0,
+                            minor_radius: 3.0,
+                            segments: 32,
+                            tube_segments: 16,
+                        },
+                    ),
+                    (
+                        "Add Wedge",
+                        "Add Wedge — default 20 × 20 × 10 mm",
+                        PrimSpec::Wedge {
+                            size: [20.0, 20.0, 10.0],
+                        },
+                    ),
+                ];
+                for (label, tip, spec) in quick {
+                    if ui.button(label).on_hover_text(tip).clicked() {
+                        self.act_add(spec);
+                    }
+                }
+            });
+        });
+    }
+
+    // ---- objects panel ----------------------------------------------------
+
+    fn objects_panel(&mut self, ui: &mut Ui) {
+        egui::Panel::left("objects_panel")
+            .default_size(240.0)
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.heading("Objects");
+                    ui.label(format!("({})", self.engine.scene.objects.len()));
+                });
+                if self.engine.scene.objects.is_empty() && self.engine.scene.groups.is_empty() {
+                    ui.label(RichText::new("No objects yet.").weak());
+                    return;
+                }
+                ui.separator();
+                let root_ids: Vec<ObjId> = {
+                    let scene = &self.engine.scene;
+                    let mut ids = Vec::new();
+                    for o in &scene.objects {
+                        if o.parent.is_none() {
+                            ids.push(o.id);
+                        }
+                    }
+                    for g in &scene.groups {
+                        if g.parent.is_none() {
+                            ids.push(g.id);
+                        }
+                    }
+                    // Keep scene object order first, then root groups where they appear.
+                    ids
+                };
+                egui::ScrollArea::vertical().show(ui, |ui| {
+                    for id in root_ids {
+                        self.object_row(ui, id, 0);
+                    }
+                });
+            });
+    }
+
+    fn object_row(&mut self, ui: &mut Ui, id: ObjId, depth: usize) {
+        if let Some(g) = self.engine.scene.group(id).cloned() {
+            let expanded = self.expanded.contains(&id);
+            ui.horizontal(|ui| {
+                ui.add_space(depth as f32 * 12.0);
+                let arrow = if expanded { "▾" } else { "▸" };
+                let lab = format!("{} {}", arrow, g.name);
+                let resp = ui.selectable_label(self.engine.scene.selection.contains(&id), lab);
+                let acc_name = format!(
+                    "{} {}",
+                    if expanded { "Collapse" } else { "Expand" },
+                    g.name
+                );
+                resp.widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::Role::Button, true, acc_name.clone())
+                });
+                if resp.clicked() {
+                    if expanded {
+                        self.expanded.remove(&id);
+                    } else {
+                        self.expanded.insert(id);
+                    }
+                }
+                let mut vis = g.visible;
+                let cb = ui.checkbox(&mut vis, "");
+                cb.widget_info(|| {
+                    egui::WidgetInfo::labeled(
+                        egui::Role::CheckBox,
+                        true,
+                        format!("Show {}", g.name),
+                    )
+                });
+                if cb.changed() {
+                    let _ = self.run_command(Command::SetVisible {
+                        visible: vis,
+                        targets: Some(vec![g.name.clone()]),
+                    });
+                }
+                if self.engine.scene.selection.contains(&id) {
+                    ui.label(
+                        RichText::new("primary")
+                            .small()
+                            .color(Color32::from_rgb(240, 160, 60)),
+                    );
+                }
+            });
+            if expanded {
+                let children = g.children.clone();
+                for c in children {
+                    self.object_row(ui, c, depth + 1);
+                }
+            }
+            return;
+        }
+        let Some(obj) = self.engine.scene.object(id).cloned() else {
+            return;
+        };
+        let is_selected = self.engine.scene.selection.contains(&id);
+        let is_primary = self.engine.scene.selection.first() == Some(&id);
+        let renaming = self.rename.as_ref().is_some_and(|(rid, _)| *rid == id);
+        ui.horizontal(|ui| {
+            ui.add_space(depth as f32 * 12.0);
+            // primary accent bar
+            if is_primary {
+                let (rect, _) = ui.allocate_exact_size(Vec2::new(4.0, 18.0), Sense::hover());
+                ui.painter().rect_filled(rect, 1.0, Color32::from_rgb(240, 160, 60));
+            }
+            if renaming {
+                let buf = &mut self.rename.as_mut().unwrap().1;
+                let resp = ui.text_edit_singleline(buf);
+                let acc = format!("Rename {}", obj.name);
+                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, acc.clone()));
+                if resp.lost_focus() || ui.input(|i| i.key_pressed(Key::Enter)) {
+                    let new_name = self.rename.take().unwrap().1;
+                    if ui.input(|i| i.key_pressed(Key::Escape)) {
+                        // handled below by shortcut; restore
+                    } else {
+                        if self
+                            .run_command(Command::Rename {
+                                target: Some(obj.name.clone()),
+                                name: new_name,
+                            })
+                            .is_ok()
+                        {
+                            self.dirty = true;
+                        }
+                    }
+                } else if ui.input(|i| i.key_pressed(Key::Escape)) {
+                    self.rename = None;
+                }
+                return;
+            }
+            let label = if is_primary {
+                RichText::new(&obj.name).strong()
+            } else if obj.visible {
+                RichText::new(&obj.name)
+            } else {
+                RichText::new(&obj.name).weak()
+            };
+            let resp = ui
+                .selectable_label(is_selected, label)
+                .on_hover_text("Click to select. Ctrl+click to add/remove. The first selected object is the primary (Subtract cuts from it).");
+            if resp.clicked() {
+                let mods = ui.input(|i| i.modifiers);
+                self.click_select_object(id, mods.ctrl || mods.command || mods.shift);
+                if resp.double_clicked() {
+                    self.rename = Some((id, obj.name.clone()));
+                }
+            }
+            if resp.double_clicked() {
+                self.rename = Some((id, obj.name.clone()));
+            }
+            if is_primary {
+                ui.label(RichText::new("primary").small().color(Color32::from_rgb(240, 160, 60)));
+            }
+            let mut vis = obj.visible;
+            let cb = ui.checkbox(&mut vis, "");
+            cb.widget_info(|| egui::WidgetInfo::labeled(egui::Role::CheckBox, true, format!("Show {}", obj.name)));
+            if cb.changed() {
+                let _ = self.run_command(Command::SetVisible {
+                    visible: vis,
+                    targets: Some(vec![obj.name.clone()]),
+                });
+            }
+        });
+    }
+
+    fn click_select_object(&mut self, id: ObjId, additive: bool) {
+        if self.engine.scene.object(id).is_none() && self.engine.scene.group(id).is_none() {
+            return;
+        }
+        let mut sel: Vec<ObjId> = self.engine.scene.selection.clone();
+        if additive {
+            if let Some(pos) = sel.iter().position(|&x| x == id) {
+                sel.remove(pos);
+            } else {
+                sel.push(id);
+            }
+        } else {
+            sel = vec![id];
+        }
+        let names: Vec<String> = sel
+            .iter()
+            .filter_map(|&i| {
+                self.engine
+                    .scene
+                    .object(i)
+                    .map(|o| o.name.clone())
+                    .or_else(|| self.engine.scene.group(i).map(|g| g.name.clone()))
+            })
+            .collect();
+        if names.is_empty() {
+            let _ = self.run_command(Command::Select {
+                targets: SelectSpec::Clear,
+            });
+        } else {
+            let _ = self.run_command(Command::Select {
+                targets: SelectSpec::List(names),
+            });
+        }
+        if sel.len() >= 2 {
+            self.status
+                .push_str(&format!(" Subtract: {}.", self.subtract_hint()));
+        }
+        self.color_for = None;
+        self.color_error.clear();
+        self.tf_owner = None;
+    }
+
+    fn subtract_hint(&self) -> String {
+        let names = self.selected_solid_names();
+        if names.len() < 2 {
+            return String::new();
+        }
+        if names.len() == 2 {
+            format!("\"{}\" − \"{}\"", names[0], names[1])
+        } else {
+            let rest: Vec<String> = names[1..].iter().map(|n| format!("\"{n}\"")).collect();
+            format!("\"{}\" − ({})", names[0], rest.join(" + "))
+        }
+    }
+
+    // ---- properties panel -------------------------------------------------
+
+    fn properties_panel(&mut self, ui: &mut Ui) {
+        egui::Panel::right("properties_panel")
+            .default_size(280.0)
+            .show(ui, |ui| {
+                ui.heading("Properties");
+                let objs: Vec<Object> = self.selected_objects().into_iter().cloned().collect();
+                if objs.is_empty() {
+                    ui.label("Nothing selected. Click an object in the viewport or list.");
+                    return;
+                }
+                ui.separator();
+                let primary = &objs[0];
+                let total_tris: usize = objs.iter().map(|o| o.mesh.tris.len()).sum();
+                if objs.len() == 1 {
+                    ui.label("Selected: 1 object");
+                    ui.label(format!("Name: {}", primary.name));
+                    ui.label(format!("Bounding box: {}", fmt_bbox(&primary.world_bbox())));
+                    ui.label(format!(
+                        "Volume: {} mm³",
+                        fmt_vol(primary.world_mesh().signed_volume())
+                    ));
+                    ui.label(format!("Triangles: {}", fmt_int(total_tris)));
+                } else {
+                    ui.label(format!("Selected: {} objects", objs.len()));
+                    ui.label(format!("Primary: {}", primary.name));
+                    ui.label(format!("Bounding box: {}", fmt_bbox(&primary.world_bbox())));
+                    ui.label(format!(
+                        "Volume: {} mm³",
+                        fmt_vol(primary.world_mesh().signed_volume())
+                    ));
+                    ui.label(format!("Triangles: {}", fmt_int(total_tris)));
+                    ui.label(format!("{} objects", objs.len()));
+                }
+                ui.separator();
+                ui.label(RichText::new("Transform").strong());
+                // refresh fields if ownership changed
+                if self.tf_owner.is_none() {
+                    self.refresh_tf_fields();
+                }
+                let labels = [
+                    "Position X (mm)",
+                    "Position Y (mm)",
+                    "Position Z (mm)",
+                    "Rotation X (deg)",
+                    "Rotation Y (deg)",
+                    "Rotation Z (deg)",
+                    "Scale X",
+                    "Scale Y",
+                    "Scale Z",
+                ];
+                let mut apply_tf: Option<usize> = None;
+                for (i, label) in labels.iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        let l = ui.label(*label);
+                        let resp = ui
+                            .add(
+                                egui::TextEdit::singleline(&mut self.tf_fields[i])
+                                    .desired_width(80.0),
+                            )
+                            .labelled_by(l.id);
+                        if resp.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+                            apply_tf = Some(i);
+                        }
+                    });
+                }
+                if let Some(i) = apply_tf {
+                    self.apply_tf_field(i, &primary.name, &primary.world_bbox().center());
+                }
+                // snapping
+                ui.separator();
+                ui.label(RichText::new("Snapping").strong());
+                ui.horizontal(|ui| {
+                    let l = ui.label("Snap mode");
+                    egui::ComboBox::from_id_salt("snap_mode")
+                        .selected_text(match self.snap_mode {
+                            SnapChoice::Grid => "Grid",
+                            SnapChoice::Vertex => "Vertex",
+                            SnapChoice::Centre => "Centre",
+                        })
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(&mut self.snap_mode, SnapChoice::Grid, "Grid");
+                            ui.selectable_value(&mut self.snap_mode, SnapChoice::Vertex, "Vertex");
+                            ui.selectable_value(&mut self.snap_mode, SnapChoice::Centre, "Centre");
+                        })
+                        .response
+                        .labelled_by(l.id);
+                });
+                ui.horizontal(|ui| {
+                    let l = ui.label("Snap step (mm)");
+                    let r =
+                        ui.add(egui::TextEdit::singleline(&mut self.snap_step).desired_width(70.0));
+                    r.labelled_by(l.id);
+                });
+                ui.horizontal(|ui| {
+                    let l = ui.label("Snap to object");
+                    let r =
+                        ui.add(egui::TextEdit::singleline(&mut self.snap_to).desired_width(100.0));
+                    r.labelled_by(l.id);
+                });
+                if ui.button("Snap now").clicked() {
+                    self.act_snap_now();
+                }
+                if !self.snap_error.is_empty() {
+                    ui.label(RichText::new(&self.snap_error).color(Color32::from_rgb(230, 90, 80)));
+                }
+                // colour
+                ui.separator();
+                ui.label(RichText::new("Colour").strong());
+                let current_hex = self
+                    .color_for
+                    .as_ref()
+                    .filter(|(id, _)| *id == primary.id)
+                    .map(|(_, h)| h.clone())
+                    .unwrap_or_else(|| {
+                        primary
+                            .color
+                            .map(|c| c.to_hex())
+                            .unwrap_or_else(|| "#B8C2D4".to_string())
+                    });
+                ui.horizontal(|ui| {
+                    let rgb = Rgb::parse_hex(&current_hex).unwrap_or(Rgb([184, 194, 212]));
+                    let (rect, sw_resp) =
+                        ui.allocate_exact_size(Vec2::new(26.0, 18.0), Sense::click());
+                    ui.painter().rect_filled(
+                        rect,
+                        2.0,
+                        Color32::from_rgb(rgb.0[0], rgb.0[1], rgb.0[2]),
+                    );
+                    ui.painter().rect_stroke(
+                        rect,
+                        2.0,
+                        Stroke::new(1.0, Color32::GRAY),
+                        egui::StrokeKind::Inside,
+                    );
+                    sw_resp.widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::Role::Button, true, "Colour swatch")
+                    });
+                    if sw_resp.clicked() {
+                        self.show_color_popup = !self.show_color_popup;
+                        self.color_for = Some((primary.id, current_hex.clone()));
+                    }
+                    let l = ui.label("Hex colour");
+                    if self.color_for.as_ref().map(|(id, _)| *id) != Some(primary.id) {
+                        self.color_hex = current_hex.clone();
+                        self.color_for = Some((primary.id, primary.name.clone()));
+                    }
+                    let r = ui
+                        .add(egui::TextEdit::singleline(&mut self.color_hex).desired_width(90.0))
+                        .labelled_by(l.id);
+                    if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+                        self.apply_color_hex(&primary.name);
+                    }
+                });
+                if self.show_color_popup {
+                    ui.horizontal(|ui| {
+                        for hex in [
+                            "#C0392B", "#2E86DE", "#27AE60", "#F39C12", "#8E44AD", "#7F8C8D",
+                        ] {
+                            let rgb = Rgb::parse_hex(hex).unwrap();
+                            let (rect, resp) =
+                                ui.allocate_exact_size(Vec2::new(22.0, 18.0), Sense::click());
+                            ui.painter().rect_filled(
+                                rect,
+                                2.0,
+                                Color32::from_rgb(rgb.0[0], rgb.0[1], rgb.0[2]),
+                            );
+                            resp.widget_info(|| {
+                                egui::WidgetInfo::labeled(
+                                    egui::Role::Button,
+                                    true,
+                                    format!("Colour {hex}"),
+                                )
+                            });
+                            if resp.clicked() {
+                                self.color_hex = hex.to_string();
+                                self.apply_color_hex(&primary.name);
+                                self.show_color_popup = false;
+                            }
+                        }
+                    });
+                }
+                if !self.color_error.is_empty() {
+                    ui.label(
+                        RichText::new(&self.color_error).color(Color32::from_rgb(230, 90, 80)),
+                    );
+                }
+            });
+    }
+
+    fn apply_tf_field(&mut self, i: usize, name: &str, current_center: &Vec3) {
+        let Some(val) = parse_f64(&self.tf_fields[i]) else {
+            let label = [
+                "Position X (mm)",
+                "Position Y (mm)",
+                "Position Z (mm)",
+                "Rotation X (deg)",
+                "Rotation Y (deg)",
+                "Rotation Z (deg)",
+                "Scale X",
+                "Scale Y",
+                "Scale Z",
+            ][i];
+            self.set_status(format!("{label} must be a number."), true);
+            self.refresh_tf_fields();
+            return;
+        };
+        match i {
+            0..=2 => {
+                let mut delta = [0.0f64; 3];
+                delta[i] = val - current_center.to_array()[i];
+                if delta[i].abs() > 1e-12 {
+                    let _ = self.run_command(Command::Move {
+                        by_mm: Vec3::new(delta[0], delta[1], delta[2]),
+                        targets: Some(vec![name.to_string()]),
+                    });
+                }
+            }
+            3..=5 => {
+                let axis_idx = i - 3;
+                let delta = val - self.tf_rotation[axis_idx];
+                if delta.abs() > 1e-12 {
+                    let axis = match axis_idx {
+                        0 => Vec3::new(1.0, 0.0, 0.0),
+                        1 => Vec3::new(0.0, 1.0, 0.0),
+                        _ => Vec3::new(0.0, 0.0, 1.0),
+                    };
+                    let label = ["x", "y", "z"][axis_idx].to_string();
+                    if self
+                        .run_command(Command::Rotate {
+                            rotation: RotateSpec::Axis {
+                                axis,
+                                label: Some(label),
+                            },
+                            degrees: delta,
+                            targets: Some(vec![name.to_string()]),
+                        })
+                        .is_ok()
+                    {
+                        self.tf_rotation[axis_idx] = val;
+                    }
+                }
+            }
+            6..=8 => {
+                let factor = val;
+                if factor.abs() > 1e-9 {
+                    let mut f = [1.0; 3];
+                    f[i - 6] = factor;
+                    let _ = self.run_command(Command::Scale {
+                        factors: f,
+                        targets: Some(vec![name.to_string()]),
+                    });
+                }
+            }
+            _ => {}
+        }
+        self.refresh_tf_fields();
+    }
+
+    fn apply_color_hex(&mut self, name: &str) {
+        let txt = self.color_hex.trim().to_string();
+        match Rgb::parse_hex(&txt) {
+            Some(rgb) => {
+                self.color_error.clear();
+                if self
+                    .run_command(Command::SetColor {
+                        color: rgb,
+                        targets: Some(vec![name.to_string()]),
+                    })
+                    .is_ok()
+                    && let Some((_, n)) = &mut self.color_for
+                {
+                    *n = txt.to_uppercase();
+                }
+            }
+            None => {
+                self.color_error = "Colour must be a hex value like #C0392B.".to_string();
+                self.set_status(self.color_error.clone(), true);
+                // revert to the object's current colour
+                let cur = self
+                    .engine
+                    .scene
+                    .objects
+                    .iter()
+                    .find(|o| o.name == name)
+                    .and_then(|o| o.color)
+                    .map(|c| c.to_hex())
+                    .unwrap_or_else(|| "#B8C2D4".into());
+                self.color_hex = cur;
+            }
+        }
+    }
+
+    // ---- status bar -------------------------------------------------------
+
+    fn status_bar(&mut self, ui: &mut Ui) {
+        egui::Panel::bottom("status_bar").show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("Status").small().weak());
+                if let Some(w) = &self.busy {
+                    let elapsed = w.started.elapsed().as_secs_f64();
+                    ui.label(RichText::new(format!("{}… {:.1} s", w.label, elapsed)).strong());
+                    if ui.button("Cancel operation").clicked() {
+                        self.cancel_async();
+                    }
+                } else if self.status_error {
+                    ui.label(RichText::new(&self.status).color(Color32::from_rgb(240, 110, 90)));
+                } else {
+                    ui.label(&self.status);
+                }
+                ui.separator();
+                ui.label(RichText::new("Repair summary").small().weak());
+                ui.label(self.repair_summary());
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let adapter = self.adapter_name.clone();
+                    ui.label(RichText::new(self.diagnostics()).weak())
+                        .on_hover_text(format!("Renderer: {adapter}"));
+                    ui.label(RichText::new("Diagnostics").small().weak());
+                });
+            });
+        });
+    }
+
+    // ---- central viewport -------------------------------------------------
+
+    fn central_viewport(&mut self, ui: &mut Ui) {
+        egui::CentralPanel::default().show(ui, |ui| {
+            // Non-modal repair offer banner at the top of the viewport.
+            if let Some(names) = self.repair_offer.clone() {
+                if names.is_empty() {
+                    self.repair_offer = None;
+                } else {
+                    egui::Frame::new()
+                        .fill(Color32::from_rgb(70, 52, 22))
+                        .stroke(Stroke::new(1.0, Color32::from_rgb(200, 150, 60)))
+                        .inner_margin(8.0)
+                        .show(ui, |ui| {
+                            ui.horizontal_wrapped(|ui| {
+                                let text = if names.len() == 1 {
+                                    "Not watertight — repair it now?".to_string()
+                                } else {
+                                    format!(
+                                        "{} imported models are not watertight — repair them now?",
+                                        names.len()
+                                    )
+                                };
+                                ui.label(text);
+                                let btn = if names.len() == 1 {
+                                    "Repair now"
+                                } else {
+                                    "Repair all"
+                                };
+                                if ui.button(btn).clicked() {
+                                    self.import_repair_offer();
+                                }
+                                if ui.button("Skip").clicked() {
+                                    self.repair_offer = None;
+                                }
+                            });
+                        });
+                }
+            }
+            let avail = ui.available_size();
+            let (rect, response) = ui.allocate_exact_size(avail, Sense::click_and_drag());
+            response
+                .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Canvas, true, "Viewport"));
+            // Render offscreen with wgpu when attached (real window), else paint
+            // headless fallback for kittest.
+            let ppp = ui.ctx().pixels_per_point();
+            let size_px = [
+                (rect.width() * ppp).round().max(1.0) as u32,
+                (rect.height() * ppp).round().max(1.0) as u32,
+            ];
+            self.render_target = size_px;
+            let cam = self.camera.clone();
+            let scene = self.engine.scene.clone();
+            let mut rendered = false;
+            if let Some(r) = &mut self.renderer
+                && let Some(tex) = r.render(&scene, &cam, size_px, self.smooth_shading)
+            {
+                ui.painter().image(
+                    tex,
+                    rect,
+                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                    Color32::WHITE,
+                );
+                rendered = true;
+            }
+            self.last_render_ok = rendered;
+            if !rendered {
+                self.paint_headless_viewport(ui, rect, &cam);
+            }
+            self.viewport_overlays(ui, rect, &cam);
+            self.viewport_interaction(ui, &response, rect, &cam);
+            if !self.smooth_shading {
+                // default flat shading: wgpu path uses smooth_shading=false; label works
+            }
+        });
+    }
+
+    fn paint_headless_viewport(&self, ui: &Ui, rect: egui::Rect, cam: &Camera) {
+        let p = ui.painter_at(rect);
+        p.rect_filled(rect, 0.0, Color32::from_rgb(19, 22, 27));
+        // projected grid lines at z=0
+        let proj = |pt: [f32; 3]| cam.project(rect, pt);
+        let mut v = -100.0;
+        while v <= 100.0 {
+            if let (Some(a), Some(b)) = (proj([v, -100.0, 0.0]), proj([v, 100.0, 0.0])) {
+                p.line_segment([a, b], Stroke::new(1.0, Color32::from_rgb(45, 50, 58)));
+            }
+            if let (Some(a), Some(b)) = (
+                proj([-100.0, v, 0.0]),
+                Some(proj([100.0, v, 0.0])).flatten(),
+            ) {
+                p.line_segment([a, b], Stroke::new(1.0, Color32::from_rgb(45, 50, 58)));
+            }
+            v += 10.0;
+        }
+        // objects: draw edges (wireframe) colored; selected highlighted
+        for obj in &self.engine.scene.objects {
+            if !obj.visible {
+                continue;
+            }
+            let wm = obj.world_mesh();
+            let col = obj
+                .color
+                .map(|c| Color32::from_rgb(c.0[0], c.0[1], c.0[2]))
+                .unwrap_or(Color32::from_rgb(170, 185, 205));
+            let selected = self.engine.scene.selection.contains(&obj.id);
+            let col = if selected {
+                Color32::from_rgb(245, 160, 60)
+            } else {
+                col
+            };
+            let draw_tris = wm.tris.len() <= 6000;
+            if draw_tris {
+                for t in &wm.tris {
+                    let pts: Vec<Pos2> = t
+                        .iter()
+                        .filter_map(|&i| {
+                            let q = wm.positions[i as usize];
+                            proj([q.x as f32, q.y as f32, q.z as f32])
+                        })
+                        .collect();
+                    if pts.len() == 3 {
+                        p.add(egui::Shape::convex_polygon(
+                            pts.clone(),
+                            Color32::from_rgba_unmultiplied(col.r(), col.g(), col.b(), 90),
+                            Stroke::new(if selected { 1.5 } else { 0.6 }, col),
+                        ));
+                    }
+                }
+            } else {
+                // large mesh: bbox outline
+                let bb = wm.bbox();
+                let corners = [
+                    [bb.min.x, bb.min.y, bb.min.z],
+                    [bb.max.x, bb.min.y, bb.min.z],
+                    [bb.max.x, bb.max.y, bb.min.z],
+                    [bb.min.x, bb.max.y, bb.min.z],
+                    [bb.min.x, bb.min.y, bb.max.z],
+                    [bb.max.x, bb.min.y, bb.max.z],
+                    [bb.max.x, bb.max.y, bb.max.z],
+                    [bb.min.x, bb.max.y, bb.max.z],
+                ]
+                .map(|c| c.map(|x| x as f32));
+                let edges = [
+                    (0, 1),
+                    (1, 2),
+                    (2, 3),
+                    (3, 0),
+                    (4, 5),
+                    (5, 6),
+                    (6, 7),
+                    (7, 4),
+                    (0, 4),
+                    (1, 5),
+                    (2, 6),
+                    (3, 7),
+                ];
+                for (a, b) in edges {
+                    if let (Some(pa), Some(pb)) = (proj(corners[a]), proj(corners[b])) {
+                        p.line_segment([pa, pb], Stroke::new(1.5, col));
+                    }
+                }
+            }
+        }
+    }
+
+    fn viewport_overlays(&mut self, ui: &mut Ui, rect: egui::Rect, cam: &Camera) {
+        // Drop overlay
+        let dropped = ui.ctx().input(|i| !i.raw.dropped_files.is_empty());
+        if dropped {
+            let p = ui.painter_at(rect);
+            p.rect_filled(rect, 0.0, Color32::from_rgba_unmultiplied(20, 40, 70, 180));
+            let t = "Drop to import";
+            p.text(
+                rect.center(),
+                Align2::CENTER_CENTER,
+                t,
+                egui::FontId::proportional(24.0),
+                Color32::WHITE,
+            );
+        }
+        // Empty state text + button
+        if self.engine.scene.objects.is_empty() {
+            let mut child =
+                ui.new_child(egui::UiBuilder::new().max_rect(rect.shrink(20.0)).layout(
+                    egui::Layout::centered_and_justified(egui::Direction::TopDown),
+                ));
+            child.vertical_centered(|ui| {
+                ui.add_space(rect.height() * 0.3);
+                ui.label("Drag a model here, or use File ▸ Import…");
+                if ui.button("Import a model…").clicked() {
+                    self.start_import();
+                }
+                ui.label(
+                    RichText::new(
+                        "…or add a primitive: Box, Cylinder, Sphere, Cone, Torus, Wedge.",
+                    )
+                    .weak(),
+                );
+            });
+            return;
+        }
+        // Axis indicator buttons (+X +Y +Z) top-right
+        let mut axis_child = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(egui::Rect::from_min_size(
+                    egui::pos2(rect.right() - 170.0, rect.top() + 8.0),
+                    Vec2::new(160.0, 30.0),
+                ))
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        );
+        axis_child.horizontal(|ui| {
+            for (label, ax) in [("+X", Axis3::X), ("+Y", Axis3::Y), ("+Z", Axis3::Z)] {
+                let b = ui.button(RichText::new(label).color(ax.color()).strong());
+                if b.clicked() {
+                    // View from the chosen axis direction.
+                    match ax {
+                        Axis3::X => {
+                            self.camera.yaw = std::f32::consts::FRAC_PI_2;
+                            self.camera.pitch = 0.0;
+                        }
+                        Axis3::Y => {
+                            self.camera.yaw = 0.0;
+                            self.camera.pitch = std::f32::consts::FRAC_PI_2 * 0.999;
+                        }
+                        Axis3::Z => {
+                            self.camera.yaw = 0.0;
+                            self.camera.pitch = 1.2;
+                        }
+                    }
+                }
+            }
+        });
+        // Dimension overlay bottom-left for primary object
+        if let Some(o) = self.primary_object() {
+            let txt = fmt_bbox(&o.world_bbox());
+            let p = ui.painter_at(rect);
+            let pos = egui::pos2(rect.left() + 12.0, rect.bottom() - 16.0);
+            p.text(
+                pos,
+                Align2::LEFT_BOTTOM,
+                txt,
+                egui::FontId::proportional(14.0),
+                Color32::from_rgb(220, 225, 235),
+            );
+        }
+        // Gizmo + selection outline overlay
+        if !self.engine.scene.selection.is_empty() {
+            self.draw_gizmo(ui, rect, cam);
+        }
+    }
+
+    fn gizmo_origin(&self) -> Option<Vec3> {
+        let o = self.primary_object()?;
+        Some(o.world_bbox().center())
+    }
+
+    fn draw_gizmo(&mut self, ui: &mut Ui, rect: egui::Rect, cam: &Camera) {
+        let Some(origin) = self.gizmo_origin() else {
+            return;
+        };
+        let p = ui.painter_at(rect);
+        let o3 = [origin.x as f32, origin.y as f32, origin.z as f32];
+        let Some(c) = cam.project(rect, o3) else {
+            return;
+        };
+        let len = 48.0f32;
+        for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
+            let v = ax.vec() * 10.0;
+            let tip = [o3[0] + v.x as f32, o3[1] + v.y as f32, o3[2] + v.z as f32];
+            let Some(t) = cam.project(rect, tip) else {
+                continue;
+            };
+            let dir = (t - c).normalized();
+            let end = c + dir * len;
+            p.line_segment([c, end], Stroke::new(3.0, ax.color()));
+            p.circle_filled(end, 4.5, ax.color());
+            p.text(
+                end + Vec2::new(6.0, -6.0),
+                Align2::LEFT_CENTER,
+                ax.label(),
+                egui::FontId::proportional(12.0),
+                ax.color(),
+            );
+        }
+        // mode buttons top-left of viewport
+        let mut ch = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(egui::Rect::from_min_size(
+                    egui::pos2(rect.left() + 8.0, rect.top() + 8.0),
+                    Vec2::new(220.0, 28.0),
+                ))
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        );
+        ch.horizontal(|ui| {
+            ui.label(RichText::new("Gizmo").small().weak());
+            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Translate, "Move");
+            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Rotate, "Rotate");
+            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Scale, "Scale");
+        });
+    }
+
+    fn gizmo_handle_hit(&self, rect: egui::Rect, pos: Pos2) -> Option<Axis3> {
+        let origin = self.gizmo_origin()?;
+        let o3 = [origin.x as f32, origin.y as f32, origin.z as f32];
+        let c = self.camera.project(rect, o3)?;
+        let len = 48.0f32;
+        let mut best: Option<(f32, Axis3)> = None;
+        for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
+            let v = ax.vec() * 10.0;
+            let tip = [o3[0] + v.x as f32, o3[1] + v.y as f32, o3[2] + v.z as f32];
+            let Some(t) = self.camera.project(rect, tip) else {
+                continue;
+            };
+            let dir = (t - c).normalized();
+            let end = c + dir * len;
+            // distance from pos to segment c..end
+            let seg = end - c;
+            let l2 = seg.length_sq().max(1e-6);
+            let u = ((pos - c).dot(seg) / l2).clamp(0.0, 1.0);
+            let closest = c + seg * u;
+            let d = pos.distance(closest);
+            if d <= 12.0 && best.is_none_or(|(bd, _)| d < bd) {
+                best = Some((d, ax));
+            }
+        }
+        best.map(|(_, a)| a)
+    }
+
+    fn viewport_interaction(
+        &mut self,
+        ui: &mut Ui,
+        response: &egui::Response,
+        rect: egui::Rect,
+        cam: &Camera,
+    ) {
+        let pointer = ui.ctx().input(|i| i.pointer.interact_pos());
+        let mods = ui.ctx().input(|i| i.modifiers);
+        let wheel = ui.ctx().input(|i| i.smooth_scroll_delta.y);
+        if response.hovered() && wheel.abs() > 0.0 {
+            self.camera.zoom(wheel);
+        }
+        // Start gizmo drag when pressing near a handle.
+        if response.drag_started_by(egui::PointerButton::Primary)
+            && let Some(pos) = pointer
+            && let Some(ax) = self.gizmo_handle_hit(rect, pos)
+            && let Some(origin) = self.gizmo_origin()
+        {
+            {
+                let o3 = [origin.x as f32, origin.y as f32, origin.z as f32];
+                let c = cam.project(rect, o3);
+                let tip = cam.project(
+                    rect,
+                    [
+                        o3[0] + ax.vec().x as f32 * 10.0,
+                        o3[1] + ax.vec().y as f32 * 10.0,
+                        o3[2] + ax.vec().z as f32 * 10.0,
+                    ],
+                );
+                let dir = match (c, tip) {
+                    (Some(c), Some(t)) => (t - c).normalized(),
+                    _ => Vec2::new(1.0, 0.0),
+                };
+                let names = self.selected_solid_names();
+                self.gizmo_drag = Some(GizmoDrag {
+                    mode: self.gizmo_mode,
+                    axis: ax,
+                    start_mouse: pos,
+                    axis_screen_dir: dir,
+                    start_names: names,
+                });
+            }
+        }
+        // Camera orbit/pan while dragging without a gizmo drag.
+        if response.dragged_by(egui::PointerButton::Primary) && self.gizmo_drag.is_none() {
+            let d = response.drag_delta();
+            if mods.shift || mods.ctrl {
+                self.camera.pan(d.x, d.y, rect.height());
+            } else {
+                self.camera.orbit(d.x, d.y);
+            }
+        }
+        if response.dragged_by(egui::PointerButton::Middle)
+            || response.dragged_by(egui::PointerButton::Secondary)
+        {
+            let d = response.drag_delta();
+            self.camera.pan(d.x, d.y, rect.height());
+        }
+        // Complete gizmo drag on release.
+        if self.gizmo_drag.is_some() && !ui.ctx().input(|i| i.pointer.primary_down()) {
+            let drag = self.gizmo_drag.take().unwrap();
+            let end = pointer.unwrap_or(drag.start_mouse);
+            self.apply_gizmo_drag(drag, end);
+        }
+        // Click selection (only when it was a click, not a drag).
+        if response.clicked()
+            && let Some(pos) = pointer
+        {
+            {
+                let hit = viewport::pick(&self.engine.scene, cam, rect, pos);
+                let additive = mods.ctrl || mods.command || mods.shift;
+                match hit {
+                    Some(id) => self.click_select_object(id, additive),
+                    None => {
+                        if !additive {
+                            self.act_clear_selection();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fn apply_gizmo_drag(&mut self, drag: GizmoDrag, end: Pos2) {
+        if drag.start_names.is_empty() {
+            return;
+        }
+        let dx = (end - drag.start_mouse).dot(drag.axis_screen_dir);
+        let step = parse_f64(&self.snap_step).unwrap_or(1.0).max(1e-9);
+        match drag.mode {
+            GizmoMode::Translate => {
+                // pixels per world unit along the axis
+                let p0 = |px: f32| -> f32 { px };
+                let _ = p0;
+                let px_per_unit = 48.0 / 10.0; // gizmo handle = 10 mm world projected into 48 px
+                let mut world_delta = (dx / px_per_unit) as f64;
+                if self.snap_mode == SnapChoice::Grid {
+                    world_delta = (world_delta / step).round() * step;
+                }
+                if world_delta.abs() < 1e-9 {
+                    return;
+                }
+                let by = drag.axis.vec() * world_delta;
+                let _ = self.run_command(Command::Move {
+                    by_mm: by,
+                    targets: Some(drag.start_names.clone()),
+                });
+                if self.snap_mode != SnapChoice::Grid {
+                    self.act_snap_now();
+                }
+            }
+            GizmoMode::Rotate => {
+                let deg = (dx as f64) * 0.5;
+                let deg = if self.snap_mode == SnapChoice::Grid {
+                    (deg / 15.0).round() * 15.0
+                } else {
+                    deg
+                };
+                if deg.abs() < 1e-9 {
+                    return;
+                }
+                let _ = self.run_command(Command::Rotate {
+                    rotation: RotateSpec::Axis {
+                        axis: drag.axis.vec(),
+                        label: Some(drag.axis.label().to_ascii_lowercase()),
+                    },
+                    degrees: deg,
+                    targets: Some(drag.start_names.clone()),
+                });
+            }
+            GizmoMode::Scale => {
+                let f = (1.0 + dx as f64 * 0.01).clamp(0.05, 20.0);
+                if (f - 1.0).abs() < 1e-6 {
+                    return;
+                }
+                let mut factors = [1.0; 3];
+                match drag.axis {
+                    Axis3::X => factors[0] = f,
+                    Axis3::Y => factors[1] = f,
+                    Axis3::Z => factors[2] = f,
+                }
+                let _ = self.run_command(Command::Scale {
+                    factors,
+                    targets: Some(drag.start_names.clone()),
+                });
+            }
+        }
+    }
+
+    // ---- dialogs ----------------------------------------------------------
+
+    /// Draw the active dialog inside a modal; returns true to keep it open.
+    fn show_dialog(&mut self, ctx: &egui::Context, dlg: &mut Dialog) -> bool {
+        let title: String = match dlg {
+            Dialog::ImportStl(_) => "Import STL — units".to_string(),
+            Dialog::RepairReport(d) => d.title.clone(),
+            Dialog::Export(_) => "Export".to_string(),
+            Dialog::Cut(_) => "Cut".to_string(),
+            Dialog::Hollow(_) => "Hollow".to_string(),
+            Dialog::Simplify(_) => "Simplify".to_string(),
+            Dialog::Emboss(_) => "Emboss".to_string(),
+            Dialog::Lithophane(_) => "Image to Lithophane".to_string(),
+            Dialog::About => "About Fettle".to_string(),
+            Dialog::SaveChanges(_) => "Save changes?".to_string(),
+        };
+        let mut keep = true;
+        let mut close_after = false;
+        egui::Modal::new(egui::Id::unique("fettle_modal")).show(ctx, |ui| {
+            ui.set_max_width(520.0);
+            ui.heading(&title);
+            ui.separator();
+            match dlg {
+                Dialog::ImportStl(d) => {
+                    ui.label("STL files carry no units; millimetres is the default. Change Units if the model imports at the wrong scale.");
+                    ui.horizontal(|ui| {
+                        ui.label("Units");
+                        for u in ["mm", "cm", "in"] {
+                            ui.radio_value(&mut d.units, u.to_string(), u);
+                        }
+                    });
+                    ui.checkbox(&mut d.repair_after, "Repair after import");
+                    ui.separator();
+                    ui.horizontal(|ui| {
+                        if ui.button("Import").clicked() {
+                            let paths = d.paths.clone();
+                            let units = d.units.clone();
+                            let repair = d.repair_after;
+                            self.dialog = None;
+                            close_after = true;
+                            self.perform_import(paths, &units, repair);
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                    if close_after {
+                        keep = false;
+                    }
+                }
+                Dialog::RepairReport(d) => {
+                    ui.label(&d.before);
+                    ui.label(&d.after);
+                    ui.separator();
+                    for line in &d.items {
+                        ui.label(line);
+                    }
+                    ui.separator();
+                    ui.label(RichText::new(&d.result).strong());
+                    if ui.button("Close").clicked() {
+                        if let Some(m) = &d.result.strip_prefix("Result: ") {
+                            self.set_status(format!("Result: {}", m), false);
+                        }
+                        self.dialog = None;
+                        close_after = true;
+                    }
+                    if close_after {
+                        keep = false;
+                    }
+                }
+                Dialog::Export(d) => {
+                    let has_selection = !self.engine.scene.selection.is_empty();
+                    ui.horizontal(|ui| {
+                        let l = ui.label("File name");
+                        let r = ui.add(egui::TextEdit::singleline(&mut d.file_name).desired_width(220.0));
+                        r.labelled_by(l.id);
+                        if ui.button("Browse…").clicked()
+                            && let Some(p) = self.file_dialog.pick_save("Export", &d.file_name, &["stl", "obj", "3mf", "obj", "ply"])
+                        {
+                            if let Some(name) = Path::new(&p).file_name().and_then(|s| s.to_str()) {
+                                d.file_name = name.to_string();
+                            }
+                            if let Some(parent) = Path::new(&p).parent() {
+                                d.browse_dir = parent.to_string_lossy().into_owned();
+                            }
+                        }
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label("Format");
+                        for f in ["STL", "OBJ", "3MF"] {
+                            if ui.radio_value(&mut d.format, f.to_string(), f).changed() {
+                                let base = d.file_name.rsplit_once('.').map(|(b, _)| b).unwrap_or(&d.file_name).to_string();
+                                d.file_name = format!("{}.{}", base, f.to_ascii_lowercase());
+                            }
+                        }
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label("Units");
+                        for u in ["mm", "cm", "in"] {
+                            ui.radio_value(&mut d.units, u.to_string(), u);
+                        }
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label("Scope");
+                        ui.add_enabled_ui(has_selection, |ui| {
+                            ui.radio_value(&mut d.scope_all, false, "Selection");
+                        });
+                        ui.radio_value(&mut d.scope_all, true, "All visible");
+                    });
+                    let scope_flag = d.scope_all || !has_selection;
+                    let scope_names: Vec<String> = self
+                        .export_scope_objects(scope_flag)
+                        .iter()
+                        .map(|o| o.name.clone())
+                        .collect();
+                    let scope_non_wt: Vec<String> = self
+                        .export_scope_objects(scope_flag)
+                        .iter()
+                        .filter(|o| !self.world_watertight(o))
+                        .map(|o| o.name.clone())
+                        .collect();
+                    let empty_scope = scope_names.is_empty();
+                    let wt = !empty_scope && scope_non_wt.is_empty();
+                    ui.separator();
+                    if empty_scope {
+                        ui.label("Nothing to export — the scene is empty.");
+                    }
+                    if !empty_scope && !wt {
+                        ui.label(RichText::new("Warning: the model is not watertight — slicers may fail or produce bad prints.").color(Color32::from_rgb(240, 150, 80)));
+                        ui.horizontal(|ui| {
+                            if ui.button("Repair first").clicked() {
+                                let names: Vec<String> = scope_non_wt.clone();
+                                for name in &names {
+                                    let _ = self.engine.execute(&Command::Repair { targets: Some(vec![name.clone()]), thickness_mm: 0.8 });
+                                }
+                                self.dirty = true;
+                                self.sync_after_change();
+                                let scope_flag2 = d.scope_all || !self.engine.scene.selection.is_empty();
+                                let remaining: usize = self
+                                    .export_scope_objects(scope_flag2)
+                                    .iter()
+                                    .filter(|o| !self.world_watertight(o))
+                                    .count();
+                                if remaining == 0 {
+                                    self.set_status("Repaired — ready to export.", false);
+                                } else {
+                                    self.set_status(format!("Repair left {remaining} issue(s) remaining; the export is still not watertight."), false);
+                                }
+                            }
+                            if ui.button("Export anyway").clicked() && self.try_export(d, true) {
+                                self.dialog = None;
+                                close_after = true;
+                            }
+                            if ui.button("Cancel").clicked() {
+                                self.dialog = None;
+                                close_after = true;
+                                self.set_status("Cancelled. Scene unchanged.", false);
+                            }
+                        });
+                    } else if empty_scope {
+                        ui.horizontal(|ui| {
+                            ui.add_enabled(false, egui::Button::new("Export"));
+                            if ui.button("Cancel").clicked() {
+                                self.dialog = None;
+                                close_after = true;
+                                self.set_status("Cancelled. Scene unchanged.", false);
+                            }
+                        });
+                    } else {
+                        ui.horizontal(|ui| {
+                            if ui.button("Export").clicked() && self.try_export(d, false) {
+                                self.dialog = None;
+                                close_after = true;
+                            }
+                            if ui.button("Cancel").clicked() {
+                                self.dialog = None;
+                                close_after = true;
+                                self.set_status("Cancelled. Scene unchanged.", false);
+                            }
+                        });
+                    }
+                    if !d.error.is_empty() {
+                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
+                    }
+                    if close_after {
+                        keep = false;
+                    }
+                }
+                Dialog::Cut(d) => {
+                    ui.horizontal(|ui| {
+                        ui.label("Plane");
+                        for p in ["X", "Y", "Z", "Custom"] {
+                            ui.radio_value(&mut d.plane, p.to_string(), p);
+                        }
+                    });
+                    if d.plane == "Custom" {
+                        for (lab, field) in [("Normal X", &mut d.nx), ("Normal Y", &mut d.ny), ("Normal Z", &mut d.nz), ("Point X (mm)", &mut d.px), ("Point Y (mm)", &mut d.py), ("Point Z (mm)", &mut d.pz)] {
+                            ui.horizontal(|ui| {
+                                let l = ui.label(lab);
+                                let r = ui.add(egui::TextEdit::singleline(field).desired_width(90.0));
+                                r.labelled_by(l.id);
+                            });
+                        }
+                    } else {
+                        ui.horizontal(|ui| {
+                            let l = ui.label("Position (mm)");
+                            let r = ui.add(egui::TextEdit::singleline(&mut d.position).desired_width(90.0));
+                            r.labelled_by(l.id);
+                        });
+                        if let Some(pos) = parse_f64(&d.position) {
+                            let mut v = pos as f32;
+                            let slider = ui.add(egui::Slider::new(&mut v, (pos as f32 - 100.0)..=(pos as f32 + 100.0)).text("Position slider"));
+                            if slider.changed() {
+                                d.position = fmt_len(v as f64);
+                            }
+                        }
+                    }
+                    ui.horizontal(|ui| {
+                        ui.label("Keep");
+                        for k in ["Top", "Bottom", "Both"] {
+                            ui.radio_value(&mut d.keep, k.to_string(), k);
+                        }
+                    });
+                    ui.label("Top is the side the plane normal points to (+Z for Z cuts).");
+                    ui.label(RichText::new("Preview updates as you drag.").weak());
+                    ui.horizontal(|ui| {
+                        if ui.button("Cut").clicked() {
+                            let plane = if d.plane == "Custom" {
+                                match (parse_f64(&d.nx), parse_f64(&d.ny), parse_f64(&d.nz), parse_f64(&d.px), parse_f64(&d.py), parse_f64(&d.pz)) {
+                                    (Some(nx), Some(ny), Some(nz), Some(px), Some(py), Some(pz)) => {
+                                        let n = Vec3::new(nx, ny, nz);
+                                        if n.length() < 1e-9 {
+                                            d.error = "Normal must be a non-zero vector.".into();
+                                            None
+                                        } else {
+                                            Some(PlaneSpec::PointNormal { point: Vec3::new(px, py, pz), normal: n })
+                                        }
+                                    }
+                                    _ => { d.error = "Position must be a number.".into(); None }
+                                }
+                            } else {
+                                match parse_f64(&d.position) {
+                                    Some(pos) => Some(PlaneSpec::Axis { axis: d.plane.to_ascii_lowercase(), offset_mm: pos }),
+                                    None => { d.error = "Position must be a number.".into(); None }
+                                }
+                            };
+                            if let Some(pl) = plane {
+                                match self.run_command(Command::Cut {
+                                    plane: pl,
+                                    keep: d.keep.to_ascii_lowercase(),
+                                    target: None,
+                                }) {
+                                    Ok(_) => { self.dialog = None; close_after = true; }
+                                    Err(e) => { d.error = e; }
+                                }
+                            }
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                    if !d.error.is_empty() {
+                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
+                    }
+                    if close_after { keep = false; }
+                }
+                Dialog::Hollow(d) => {
+                    let l = ui.label("Wall thickness (mm)");
+                    let r = ui.add(egui::TextEdit::singleline(&mut d.thickness).desired_width(90.0));
+                    r.labelled_by(l.id);
+                    ui.label("Hollowing works inward from the surface. A wall that leaves no cavity is rejected.");
+                    ui.horizontal(|ui| {
+                        if ui.button("Hollow").clicked() {
+                            match parse_f64(&d.thickness) {
+                                Some(t) if t > 0.0 => match self.run_command(Command::Hollow { thickness_mm: t, target: None }) {
+                                    Ok(_) => { self.dialog = None; close_after = true; }
+                                    Err(e) => {
+                                        d.error = e;
+                                    }
+                                },
+                                _ => {
+                                    d.error = "Wall thickness must be a positive number.".into();
+                                    self.set_status(d.error.clone(), true);
+                                }
+                            }
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                    if !d.error.is_empty() {
+                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
+                    }
+                    if close_after { keep = false; }
+                }
+                Dialog::Simplify(d) => {
+                    ui.horizontal(|ui| {
+                        ui.radio_value(&mut d.target_mode, false, "Keep ratio");
+                        ui.radio_value(&mut d.target_mode, true, "Set target");
+                    });
+                    ui.label(format!("Current: {} triangles", fmt_int(d.current_tris)));
+                    ui.add_enabled(!d.target_mode, egui::Slider::new(&mut d.ratio, 1.0..=100.0).text("Ratio (%)"));
+                    ui.horizontal(|ui| {
+                        let l = ui.label("Ratio (%)");
+                        let mut rt = d.ratio_text.clone();
+                        let r = ui.add(egui::TextEdit::singleline(&mut rt).desired_width(70.0));
+                        r.labelled_by(l.id);
+                        if rt != d.ratio_text {
+                            d.ratio_text = rt;
+                            if let Some(v) = parse_f64(&d.ratio_text) {
+                                d.ratio = v.clamp(1.0, 100.0) as f32;
+                            }
+                        }
+                    });
+                    ui.horizontal(|ui| {
+                        let l = ui.label("Target triangles");
+                        let r = ui.add(egui::TextEdit::singleline(&mut d.target_text).desired_width(90.0));
+                        r.labelled_by(l.id);
+                    });
+                    ui.label("Simplification must stay watertight with volume change at or below 1%.");
+                    ui.horizontal(|ui| {
+                        if ui.button("Simplify").clicked() {
+                            if d.target_mode {
+                                match d.target_text.trim().parse::<usize>() {
+                                    Ok(n) if n >= 2 => {
+                                        match self.run_command(Command::Simplify { spec: SimplifySpec::Target(n), target: None }) {
+                                            Ok(_) => { self.dialog = None; close_after = true; }
+                                            Err(e) => { d.error = e; }
+                                        }
+                                    }
+                                    _ => {
+                                        d.error = "Target triangles must be a whole number of at least 2.".into();
+                                        self.set_status(d.error.clone(), true);
+                                    }
+                                }
+                            } else {
+                                let r = parse_f64(&d.ratio_text).map(|v| v / 100.0).or_else(|| Some(d.ratio as f64 / 100.0));
+                                match r {
+                                    Some(v) if v > 0.0 && v < 1.0 => match self.run_command(Command::Simplify { spec: SimplifySpec::Ratio(v), target: None }) {
+                                        Ok(_) => { self.dialog = None; close_after = true; }
+                                        Err(e) => { d.error = e; }
+                                    },
+                                    _ => {
+                                        d.error = "Ratio must be between 1 and 99 percent.".into();
+                                        self.set_status(d.error.clone(), true);
+                                    }
+                                }
+                            }
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                    if !d.error.is_empty() {
+                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
+                    }
+                    if close_after { keep = false; }
+                }
+                Dialog::Emboss(d) => {
+                    ui.horizontal(|ui| {
+                        let l = ui.label("Text");
+                        let r = ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(220.0));
+                        r.labelled_by(l.id);
+                    });
+                    ui.horizontal(|ui| {
+                        let l = ui.label("Font file");
+                        let r = ui.add(egui::TextEdit::singleline(&mut d.font).desired_width(260.0));
+                        r.labelled_by(l.id);
+                        if ui.button("Browse…").clicked()
+                            && let Some(p) = self.file_dialog.pick_file("Font", &["ttf", "otf"])
+                        {
+                            d.font = p;
+                        }
+                    });
+                    for (lab, field) in [("Size (mm)", &mut d.size), ("Depth (mm)", &mut d.depth)] {
+                        ui.horizontal(|ui| {
+                            let l = ui.label(lab);
+                            let r = ui.add(egui::TextEdit::singleline(field).desired_width(90.0));
+                            r.labelled_by(l.id);
+                        });
+                    }
+                    ui.label("Size is the font em size in millimetres; glyphs scale proportionally.");
+                    ui.horizontal(|ui| {
+                        ui.label("Mode");
+                        ui.radio_value(&mut d.raised, true, "Raised");
+                        ui.radio_value(&mut d.raised, false, "Engraved");
+                    });
+                    ui.horizontal(|ui| {
+                        ui.label("Face");
+                        for f in ["Top", "Bottom", "Left", "Right", "Front", "Back"] {
+                            ui.radio_value(&mut d.face, f.to_string(), f);
+                        }
+                    });
+                    ui.label("Top = +Z, Bottom = −Z, Left = −X, Right = +X, Front = +Y, Back = −Y.");
+                    ui.horizontal(|ui| {
+                        if ui.button("Apply").clicked() {
+                            d.error.clear();
+                            if d.text.trim().is_empty() {
+                                d.error = "Enter some text to emboss.".into();
+                            } else if parse_f64(&d.size).is_none_or(|v| v <= 0.0) {
+                                d.error = "Size must be a positive number.".into();
+                            } else if parse_f64(&d.depth).is_none_or(|v| v <= 0.0) {
+                                d.error = "Depth must be a positive number.".into();
+                            } else if !Path::new(&d.font).is_file() {
+                                d.error = format!("Cannot read font \"{}\": no such file. Check the path and try again.", d.font);
+                            } else {
+                                let size = parse_f64(&d.size).unwrap();
+                                let depth = parse_f64(&d.depth).unwrap();
+                                let cmd = Command::Emboss {
+                                    text: d.text.clone(),
+                                    font_path: PathBuf::from(&d.font),
+                                    font_display: d.font.clone(),
+                                    size_mm: size,
+                                    depth_mm: depth,
+                                    raised: d.raised,
+                                    placement: EmbossPlacement::Named(d.face.to_ascii_lowercase()),
+                                    target: None,
+                                };
+                                match self.run_command(cmd) {
+                                    Ok(_) => { self.dialog = None; close_after = true; }
+                                    Err(e) => { d.error = e; }
+                                }
+                            }
+                            if !d.error.is_empty() && !close_after {
+                                self.set_status(d.error.clone(), true);
+                            }
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                    if !d.error.is_empty() {
+                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
+                    }
+                    if close_after { keep = false; }
+                }
+                Dialog::Lithophane(d) => {
+                    ui.horizontal(|ui| {
+                        let l = ui.label("Image file");
+                        let r = ui.add(egui::TextEdit::singleline(&mut d.image).desired_width(250.0));
+                        r.labelled_by(l.id);
+                        if ui.button("Browse…").clicked()
+                            && let Some(p) = self.file_dialog.pick_file("Image", &["png"])
+                        {
+                            d.image = p;
+                        }
+                    });
+                    for (lab, field) in [
+                        ("Width (mm)", &mut d.width),
+                        ("Height (mm)", &mut d.height),
+                        ("Min thickness (mm)", &mut d.min_t),
+                        ("Max thickness (mm)", &mut d.max_t),
+                        ("Resolution (mm)", &mut d.resolution),
+                    ] {
+                        ui.horizontal(|ui| {
+                            let l = ui.label(lab);
+                            let r = ui.add(egui::TextEdit::singleline(field).desired_width(90.0));
+                            r.labelled_by(l.id);
+                        });
+                    }
+                    ui.checkbox(&mut d.invert, "Invert");
+                    ui.label("Lighter pixels print thinner; the model sits on the print bed.");
+                    ui.horizontal(|ui| {
+                        if ui.button("Create").clicked() {
+                            d.error.clear();
+                            let w = parse_f64(&d.width).filter(|v| *v > 0.0);
+                            let h = parse_f64(&d.height).filter(|v| *v > 0.0);
+                            let min_t = parse_f64(&d.min_t);
+                            let max_t = parse_f64(&d.max_t);
+                            let res = parse_f64(&d.resolution).filter(|v| *v > 0.0);
+                            if w.is_none() {
+                                d.error = "Width must be a positive number.".into();
+                            } else if h.is_none() {
+                                d.error = "Height must be a positive number.".into();
+                            } else if min_t.is_none() || max_t.is_none() || max_t <= min_t {
+                                d.error = "Max thickness must be greater than min thickness.".into();
+                            } else if res.is_none() {
+                                d.error = "Resolution must be a positive number.".into();
+                            } else if d.image.trim().is_empty() || !Path::new(d.image.trim()).is_file() {
+                                d.error = format!("Cannot read image \"{}\": no such file. Check the path and try again.", d.image.trim());
+                            } else if let (Some(w), Some(h), Some(min_t), Some(max_t), Some(res)) = (w, h, min_t, max_t, res) {
+                                let font_name = d.image.trim().to_string();
+                                let cmd = Command::Lithophane {
+                                    image_path: PathBuf::from(&font_name),
+                                    image_display: font_name.clone(),
+                                    width_mm: w,
+                                    height_mm: h,
+                                    min_thickness_mm: min_t,
+                                    max_thickness_mm: max_t,
+                                    resolution_mm: res,
+                                    invert: d.invert,
+                                    name: None,
+                                };
+                                match self.run_command(cmd) {
+                                    Ok(_) => { self.dialog = None; close_after = true; }
+                                    Err(e) => { d.error = e; }
+                                }
+                            }
+                            if !d.error.is_empty() && !close_after {
+                                self.set_status(d.error.clone(), true);
+                            }
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                    if !d.error.is_empty() {
+                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
+                    }
+                    if close_after { keep = false; }
+                }
+                Dialog::About => {
+                    ui.label("Fettle");
+                    ui.label("Version 0.1.0");
+                    ui.label("Repair. Reshape. Print.");
+                    ui.label("MIT License");
+                    ui.label("Open-source software for fixing, combining, and editing 3D-printable models.");
+                    if ui.button("Close").clicked() {
+                        self.dialog = None;
+                        close_after = true;
+                    }
+                    if close_after { keep = false; }
+                }
+                Dialog::SaveChanges(d) => {
+                    ui.label("You have unsaved changes. Save them before continuing?");
+                    ui.horizontal(|ui| {
+                        if ui.button("Save").clicked() {
+                            let action = d.action.clone();
+                            self.dialog = None;
+                            close_after = true;
+                            // Save via the normal path then apply the action.
+                            let prev_dirty = self.dirty;
+                            self.dirty = true;
+                            self.act_file_save();
+                            if self.dirty && prev_dirty {
+                                // save failed/cancelled; keep dialog? reopen prompt on failure
+                                if !self.status_error {
+                                    self.finish_pending_action(action);
+                                }
+                            } else {
+                                self.finish_pending_action(action);
+                            }
+                        }
+                        if ui.button("Discard").clicked() {
+                            let action = d.action.clone();
+                            self.dirty = false;
+                            self.dialog = None;
+                            close_after = true;
+                            self.finish_pending_action(action);
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                    if close_after { keep = false; }
+                }
+            }
+        });
+        keep
+    }
+
+    fn finish_pending_action(&mut self, action: PendingFileAction) {
+        match action {
+            PendingFileAction::New => self.do_file_new(),
+            PendingFileAction::Open(p) => self.open_project(&p),
+            PendingFileAction::Quit => {
+                self.should_close = true;
+            }
+        }
+    }
+
+    // ---- smoke / screenshot ----------------------------------------------
+
+    fn smoke_step(&mut self, ctx: &egui::Context) {
+        // Handle drag-and-drop files anywhere in the window.
+        let dropped: Vec<String> = ctx.input(|i| {
+            i.raw
+                .dropped_files
+                .iter()
+                .map(|f| f.path().to_string_lossy().into_owned())
+                .collect()
+        });
+        if !dropped.is_empty() && self.dialog.is_none() {
+            let any_stl = dropped.iter().any(|p| {
+                Path::new(p)
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case("stl"))
+            });
+            if any_stl {
+                self.dialog = Some(Dialog::ImportStl(ImportStlDlg {
+                    paths: dropped,
+                    units: "mm".into(),
+                    repair_after: false,
+                }));
+            } else {
+                self.perform_import(dropped, "mm", false);
+            }
+        }
+        let smoke_active = self.should_close || self.smoke_frames.is_some();
+        if smoke_active {
+            self.smoke_frame_no += 1;
+            let target = self.smoke_frames.unwrap_or(0);
+            let want_shot = self.screenshot_path.is_some();
+            if self.smoke_frame_no >= target && !self.screenshot_sent {
+                if want_shot && !self.screenshot_requested {
+                    self.screenshot_requested = true;
+                    let done = self.screenshot_done.clone();
+                    if let Some(path) = self.screenshot_path.clone() {
+                        ctx.request_screenshot(move |img| {
+                            let _ = viewport::save_color_image_png(&path, &img);
+                            done.store(true, Ordering::SeqCst);
+                        });
+                    }
+                    ctx.request_repaint();
+                } else if !want_shot || self.screenshot_done.load(Ordering::SeqCst) {
+                    self.screenshot_sent = true;
+                    self.should_close = true;
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                } else {
+                    ctx.request_repaint();
+                }
+            } else if self.smoke_frame_no < target {
+                ctx.request_repaint();
+            }
+        }
+    }
+}
+
+/// Install DejaVu Sans as a low-priority fallback so symbols used by the UX
+/// copy (`▸`, `▾`, `×`, `→`, `−`, `mm³`) always render, including headless
+/// kittest harnesses where system font fallback is off.
+fn install_fallback_font(ctx: &egui::Context) {
+    for p in [
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    ] {
+        if let Ok(bytes) = std::fs::read(p) {
+            let data = egui::FontData::from_owned(bytes);
+            let families = vec![
+                egui::epaint::text::InsertFontFamily {
+                    family: egui::FontFamily::Proportional,
+                    priority: egui::epaint::text::FontPriority::Lowest,
+                },
+                egui::epaint::text::InsertFontFamily {
+                    family: egui::FontFamily::Monospace,
+                    priority: egui::epaint::text::FontPriority::Lowest,
+                },
+            ];
+            ctx.add_font(egui::epaint::text::FontInsert::new(
+                "dejavu-sans",
+                data,
+                families,
+            ));
+            break;
+        }
+    }
+}
+
+impl eframe::App for FettleApp {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        FettleApp::ui(self, ui);
+    }
+}
+
+/// Convenience for tests and main: build an app with a queued file dialog.
+pub fn app_with_dialog_paths(paths: &[&str]) -> FettleApp {
+    FettleApp::with_options(AppOptions {
+        dialog_paths: paths.iter().map(|s| s.to_string()).collect(),
+        ..Default::default()
+    })
+}
+
+/// Re-export for kittest harnesses and the binary.
+pub use viewport::save_color_image_png as save_screenshot_png;
+
+/// App version string.
+pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+// Keep imports used by public API and future helpers.
+pub use viewport::PerfReport as ViewportPerfReport;
+
+/// Run a scripted P3-C-style op sequence through the same engine commands and
+/// return the resulting digest (useful for equivalence checks in tests).
+pub fn run_command_sequence(app: &mut FettleApp, cmds: &[Command]) -> String {
+    for c in cmds {
+        let _ = app.engine.execute(c);
+    }
+    app.engine.scene.digest()
+}
+
+#[allow(dead_code)]
+fn _keep_imports_used(_: Option<PerfReport>, _: Option<Mat4>) {}
+
+pub use viewport::pick as pick_object;
+pub use viewport::run_perf;

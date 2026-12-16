@@ -1,0 +1,38 @@
+[package]
+name = "fettle-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Fettle desktop app (egui/eframe 0.37 + wgpu viewport)"
+
+[lints]
+workspace = true
+
+[lib]
+name = "fettle_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "fettle-app"
+path = "src/main.rs"
+
+[dependencies]
+fettle-geom = { path = "../geom" }
+fettle-io = { path = "../io" }
+fettle-kernel = { path = "../kernel" }
+fettle-repair = { path = "../repair" }
+fettle-ops = { path = "../ops" }
+fettle-scene = { path = "../scene" }
+eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "default_fonts", "wayland", "x11", "wgpu"] }
+egui = "0.37.0"
+egui-wgpu = "0.37.0"
+wgpu = "30.0"
+pollster = "1.0"
+rfd = "0.18.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+bytemuck = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+egui_kittest = { version = "0.37.0", features = ["eframe"] }

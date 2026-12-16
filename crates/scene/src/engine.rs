@@ -78,6 +78,24 @@ fn fmt_plain_tuple(v: Vec3) -> String {
     fmt_point(v)
 }
 
+#[derive(Clone, Debug, Default)]
+pub struct RepairMeta {
+    pub before_tris: usize,
+    pub before_watertight: bool,
+    pub before_volume: f64,
+    pub after_tris: usize,
+    pub after_watertight: bool,
+    pub after_volume: f64,
+    pub status: String,
+    pub found: usize,
+    pub fixed: usize,
+    pub remaining: usize,
+    pub warnings: usize,
+    pub remaining_category: Option<String>,
+    pub item_lines: Vec<String>,
+    pub result_line: String,
+}
+
 #[derive(Clone, Debug)]
 pub struct Outcome {
     pub result: String,
@@ -87,6 +105,7 @@ pub struct Outcome {
     pub empty: Option<bool>,
     pub title: Option<String>,
     pub undoable: bool,
+    pub repair: Option<RepairMeta>,
 }
 
 impl Outcome {
@@ -99,6 +118,7 @@ impl Outcome {
             empty: None,
             title: None,
             undoable: false,
+            repair: None,
         }
     }
 }
@@ -131,6 +151,7 @@ struct HistoryEntry {
     last_ref: Option<ObjId>,
 }
 
+#[derive(Clone)]
 pub struct Engine {
     pub scene: Scene,
     undo: Vec<HistoryEntry>,
@@ -446,6 +467,10 @@ impl Engine {
                 name.as_deref(),
             ),
             Command::SetColor { color, targets } => self.exec_set_color(*color, targets.as_ref()),
+            Command::Rename { target, name } => self.exec_rename(target.as_ref(), name),
+            Command::SetVisible { visible, targets } => {
+                self.exec_set_visible(*visible, targets.as_ref())
+            }
             _ => unreachable!(),
         }
     }
@@ -692,6 +717,10 @@ impl Engine {
         let name = self.scene.object(id).unwrap().name.clone();
         let fixed = report.result.issues_fixed;
         let found = report.result.issues_found;
+        let before_tris = world.tris.len();
+        let before_diag = diagnose(&world);
+        let before_watertight = strict_watertight(&before_diag);
+        let before_volume = world.signed_volume();
         let thin_warning = report
             .issues
             .iter()
@@ -723,12 +752,78 @@ impl Engine {
         if let Some(w) = thin_warning {
             line.push_str(&w);
         }
+        let after_mesh = outcome.mesh.clone();
         if let Some(o) = self.scene.object_mut(id) {
             o.mesh = outcome.mesh;
             o.transform = Mat4::IDENTITY;
         }
-        let mut out = Outcome::ok(line, vec![id]);
+        let mut extra = Vec::new();
+        for issue in &report.issues {
+            extra.push(issue.found.clone());
+            if let Some(f) = &issue.fixed {
+                extra.push(f.clone());
+            }
+        }
+        let mut out = Outcome::ok(line.clone(), vec![id]);
+        out.extra_lines = extra.clone();
         out.title = Some("Repair".to_string());
+        let remaining_category = report
+            .issues
+            .iter()
+            .find(|i| matches!(i.outcome.as_str(), "unfixed" | "partial" | "flagged"))
+            .map(|i| i.category.clone());
+        let after_diag = diagnose(&after_mesh);
+        let result_line = if found == 0 {
+            format!(
+                "Already clean — 0 issues found. Checked {} triangles; the model was not changed.",
+                fmt_int(after_mesh.tris.len())
+            )
+        } else if report.result.warnings > 0 && fixed == 0 && report.result.issues_remaining == 0 {
+            let mut s = format!(
+                "Checked — {} warning{}, 0 issues to fix. Mesh is watertight.",
+                report.result.warnings,
+                if report.result.warnings == 1 { "" } else { "s" }
+            );
+            if let Some(i) = report.issues.iter().find(|i| i.category == "thin_walls") {
+                let min = i
+                    .detail
+                    .get("min_thickness_mm")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(0.0);
+                let thr = i
+                    .detail
+                    .get("threshold_mm")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(thickness_mm);
+                s.push_str(&format!(
+                    " Warning: thin walls — thinnest {} mm < {} mm.",
+                    fmt_len(min),
+                    fmt_len(thr)
+                ));
+            }
+            s
+        } else {
+            format!(
+                "Repaired — {found} found, {fixed} fixed, {} remaining. Mesh is watertight.",
+                report.result.issues_remaining
+            )
+        };
+        out.repair = Some(RepairMeta {
+            before_tris,
+            before_watertight,
+            before_volume,
+            after_tris: after_mesh.tris.len(),
+            after_watertight: strict_watertight(&after_diag),
+            after_volume: after_mesh.signed_volume(),
+            status: report.result.status.clone(),
+            found,
+            fixed,
+            remaining: report.result.issues_remaining,
+            warnings: report.result.warnings,
+            remaining_category,
+            item_lines: extra,
+            result_line,
+        });
         Ok(out)
     }
 
@@ -1824,6 +1919,64 @@ impl Engine {
         );
         let mut out = Outcome::ok(line, vec![id]);
         out.title = Some("Lithophane".to_string());
+        Ok(out)
+    }
+
+    fn exec_rename(
+        &mut self,
+        target: Option<&String>,
+        new_name: &str,
+    ) -> Result<Outcome, ExecError> {
+        let id = self.single_object(None, target)?;
+        let old = self.object_name(id);
+        let new_name = new_name.trim();
+        if new_name.is_empty() {
+            return Err(ExecError::op("name cannot be empty"));
+        }
+        if self.scene.name_exists(new_name, Some(id)) {
+            return Err(ExecError::op(format!(
+                "Name \"{new_name}\" is already used."
+            )));
+        }
+        if let Some(o) = self.scene.object_mut(id) {
+            o.name = new_name.to_string();
+        }
+        let mut out = Outcome::ok(format!("Renamed \"{old}\" → \"{new_name}\"."), vec![id]);
+        out.title = Some("Rename".to_string());
+        Ok(out)
+    }
+
+    fn exec_set_visible(
+        &mut self,
+        visible: bool,
+        targets: Option<&Vec<String>>,
+    ) -> Result<Outcome, ExecError> {
+        let ids = self.resolve_targets(targets)?;
+        let mut names = Vec::new();
+        for &id in &ids {
+            if let Some(o) = self.scene.object_mut(id) {
+                o.visible = visible;
+                names.push(o.name.clone());
+            } else if let Some(g) = self.scene.group_mut(id) {
+                g.visible = visible;
+                names.push(g.name.clone());
+            }
+        }
+        let line = if names.len() == 1 {
+            format!(
+                "{} \"{}\".",
+                if visible { "Shown" } else { "Hidden" },
+                names[0]
+            )
+        } else {
+            format!(
+                "{} {} objects.",
+                if visible { "Shown" } else { "Hidden" },
+                names.len()
+            )
+        };
+        let mut out = Outcome::ok(line, ids);
+        out.title = Some("Set visibility".to_string());
         Ok(out)
     }
 

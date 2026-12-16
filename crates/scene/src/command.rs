@@ -218,6 +218,14 @@ pub enum Command {
         color: Rgb,
         targets: Option<Vec<String>>,
     },
+    Rename {
+        target: Option<String>,
+        name: String,
+    },
+    SetVisible {
+        visible: bool,
+        targets: Option<Vec<String>>,
+    },
     Undo,
     Redo,
     Save {
@@ -261,6 +269,8 @@ impl Command {
             Command::Settle { .. } => "settle",
             Command::Lithophane { .. } => "lithophane",
             Command::SetColor { .. } => "set-color",
+            Command::Rename { .. } => "rename",
+            Command::SetVisible { .. } => "set-visible",
             Command::Undo => "undo",
             Command::Redo => "redo",
             Command::Save { .. } => "save",
