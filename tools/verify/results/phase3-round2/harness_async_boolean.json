@@ -1,0 +1,125 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "async_boolean",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "grid288_fixture_tris_995328",
+      "ok": true,
+      "detail": "~/.hermes/profiles/application-tester/cache/scratch/fettle_verify_grid/grid288.stl"
+    },
+    {
+      "name": "import_grid288",
+      "ok": true,
+      "detail": {
+        "import_ms": 2553.546457,
+        "status": "Imported \"grid288\" — 995,328 tris (stl)."
+      }
+    },
+    {
+      "name": "imported_triangle_count_995328",
+      "ok": true,
+      "detail": 995328
+    },
+    {
+      "name": "async_two_selected",
+      "ok": true
+    },
+    {
+      "name": "async_progress_state_visible",
+      "ok": true,
+      "detail": {
+        "busy_steps": 68,
+        "progress": "Subtract…"
+      }
+    },
+    {
+      "name": "async_cancel_button_present",
+      "ok": true,
+      "detail": {
+        "cancel_button": true
+      }
+    },
+    {
+      "name": "async_frame_counter_advances",
+      "ok": true,
+      "detail": {
+        "after": 165,
+        "before": 86,
+        "steps": 68
+      }
+    },
+    {
+      "name": "async_p95_step_ms_le_33",
+      "ok": false,
+      "detail": {
+        "max_step_ms": 611.8894710000001,
+        "p95_step_ms": 599.0229780000001,
+        "samples": 68
+      }
+    },
+    {
+      "name": "async_result_strict_watertight",
+      "ok": true,
+      "detail": {
+        "tris": 995340,
+        "vol": 23879872.0
+      }
+    },
+    {
+      "name": "async_result_volume_correct",
+      "ok": true,
+      "detail": {
+        "expected": 23879872.0,
+        "vol": 23879872.0
+      }
+    },
+    {
+      "name": "async_timing_recorded",
+      "ok": true,
+      "detail": {
+        "app_last_boolean_ms": null,
+        "harness_total_ms": 38837.328072,
+        "note": "app last_boolean_ms is set on sync path only; harness wall clock recorded"
+      }
+    },
+    {
+      "name": "async_busy_finished",
+      "ok": true
+    },
+    {
+      "name": "async_cancel_works_cleanly",
+      "ok": true,
+      "detail": {
+        "box": "Box 2",
+        "busy": true,
+        "clicked": true,
+        "status": "Cancelled. Scene unchanged."
+      }
+    },
+    {
+      "name": "small_boolean_le_50ms",
+      "ok": true,
+      "detail": {
+        "app_ms": 2.3280610000000004,
+        "harness_elapsed_ms": 13.912174
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 67088.872386,
+  "data": {
+    "app_reported_ms": null,
+    "busy_steps": 68,
+    "digest_after": "68819989add1217f",
+    "digest_before": "8264cf181bace3c7",
+    "frame_step_samples": 68,
+    "harness_total_ms": 38837.328072,
+    "p95_step_ms": 599.0229780000001,
+    "result_tris": 995340,
+    "result_vol": 23879872.0
+  }
+}

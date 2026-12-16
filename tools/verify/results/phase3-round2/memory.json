@@ -1,0 +1,18 @@
+{
+  "cycles": 30,
+  "method": "in-process kittest harness driving real FettleApp widgets: Add Box + Delete x30 cycles; /proc/self/status VmRSS",
+  "objects_after": 0,
+  "rss_after_kb": 11940,
+  "rss_before_kb": 10808,
+  "rss_samples_kb": [
+    10808,
+    11784,
+    11860,
+    11892,
+    11908,
+    11924,
+    11932,
+    11940
+  ],
+  "schema": "fettle.verify.phase3_memory/1"
+}

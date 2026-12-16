@@ -1,0 +1,143 @@
+{
+  "schema": "fettle.verify.phase3_perf_check/1",
+  "passed": true,
+  "vulkan_devices": [
+    "NVIDIA GeForce RTX 3060 Ti",
+    "llvmpipe (LLVM 23.1.7, 256 bits)"
+  ],
+  "reports": [
+    {
+      "label": "tools/verify/results/phase3-round2/perf/perf_run2.json",
+      "passed": true,
+      "checks": [
+        {
+          "name": "raw_frames_present",
+          "ok": true,
+          "detail": {
+            "key": "samples_ms",
+            "count": 600
+          }
+        },
+        {
+          "name": "all_finite",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "positive_samples",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "plausible_range_0.05_2000ms",
+          "ok": true,
+          "detail": {
+            "min": 0.508185,
+            "max": 1.979359
+          }
+        },
+        {
+          "name": "min_frames_600",
+          "ok": true,
+          "detail": 600
+        },
+        {
+          "name": "claimed_mean_present",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "claimed_p95_present",
+          "ok": true,
+          "detail": null
+        },
+        {
+          "name": "claimed_mean_matches_raw",
+          "ok": true,
+          "detail": {
+            "claimed": 0.740165348333334,
+            "computed": 0.7402
+          }
+        },
+        {
+          "name": "claimed_p95_matches_raw",
+          "ok": true,
+          "detail": {
+            "claimed": 1.83919,
+            "computed": 1.8255
+          }
+        },
+        {
+          "name": "warm_up_recorded",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "adapter_recorded",
+          "ok": true,
+          "detail": "NVIDIA GeForce RTX 3060 Ti"
+        },
+        {
+          "name": "adapter_matches_vulkaninfo",
+          "ok": true,
+          "detail": {
+            "adapter": "NVIDIA GeForce RTX 3060 Ti",
+            "vulkan_devices": [
+              "NVIDIA GeForce RTX 3060 Ti",
+              "llvmpipe (LLVM 23.1.7, 256 bits)"
+            ]
+          }
+        },
+        {
+          "name": "gated_adapter_not_llvmpipe",
+          "ok": true,
+          "detail": "NVIDIA GeForce RTX 3060 Ti"
+        },
+        {
+          "name": "scene_about_2m_triangles",
+          "ok": true,
+          "detail": 2000000
+        },
+        {
+          "name": "mean_le_16.6ms",
+          "ok": true,
+          "detail": 0.7402
+        },
+        {
+          "name": "p95_le_20ms",
+          "ok": true,
+          "detail": 1.8255
+        },
+        {
+          "name": "external_wall_le_12s",
+          "ok": true,
+          "detail": 1.0491775010013953
+        },
+        {
+          "name": "external_wall_ge_frame_span",
+          "ok": true,
+          "detail": {
+            "external_wall_s": 1.0491775010013953,
+            "frame_span": 0.444
+          }
+        }
+      ],
+      "stats": {
+        "count": 600,
+        "mean_ms": 0.7402,
+        "p50_ms": 0.5608,
+        "p95_ms": 1.8255,
+        "p99_ms": 1.9396,
+        "min_ms": 0.5082,
+        "max_ms": 1.9794,
+        "total_frame_s": 0.4441
+      },
+      "adapter": "NVIDIA GeForce RTX 3060 Ti",
+      "triangles": 2000000
+    }
+  ],
+  "baselines": [],
+  "determinism": null,
+  "gated_runs": 1,
+  "baseline_runs": 0
+}

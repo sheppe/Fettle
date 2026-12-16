@@ -1,0 +1,37 @@
+{
+  "schema": "fettle.verify.phase3_screenshots/1",
+  "images_total": 3,
+  "images_passed": 3,
+  "results": [
+    {
+      "ok": true,
+      "width": 1280,
+      "height": 800,
+      "luma_mean": 27.52,
+      "luma_variance": 235.03,
+      "sampled_colors": 173,
+      "path": "tools/verify/results/phase3-round3/screenshots/smoke_1.png",
+      "bytes": 343431
+    },
+    {
+      "ok": true,
+      "width": 1280,
+      "height": 800,
+      "luma_mean": 27.52,
+      "luma_variance": 235.03,
+      "sampled_colors": 173,
+      "path": "tools/verify/results/phase3-round3/screenshots/smoke_2.png",
+      "bytes": 343431
+    },
+    {
+      "ok": true,
+      "width": 1280,
+      "height": 800,
+      "luma_mean": 27.52,
+      "luma_variance": 235.03,
+      "sampled_colors": 173,
+      "path": "tools/verify/results/phase3-round3/screenshots/smoke_3.png",
+      "bytes": 343431
+    }
+  ]
+}

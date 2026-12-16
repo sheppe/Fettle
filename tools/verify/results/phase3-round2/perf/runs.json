@@ -1,0 +1,30 @@
+[
+  {
+    "run": 1,
+    "exit": 0,
+    "wall_s": 1.617309571003716,
+    "json": "tools/verify/results/phase3-round2/perf/perf_run1.json",
+    "stderr": ""
+  },
+  {
+    "run": 2,
+    "exit": 0,
+    "wall_s": 1.0491775010013953,
+    "json": "tools/verify/results/phase3-round2/perf/perf_run2.json",
+    "stderr": ""
+  },
+  {
+    "run": 3,
+    "exit": 0,
+    "wall_s": 1.060802498999692,
+    "json": "tools/verify/results/phase3-round2/perf/perf_run3.json",
+    "stderr": ""
+  },
+  {
+    "run": "llvmpipe",
+    "exit": 0,
+    "wall_s": 8.385241495998343,
+    "json": "tools/verify/results/phase3-round2/perf/perf_baseline_llvmpipe.json",
+    "stderr": ""
+  }
+]

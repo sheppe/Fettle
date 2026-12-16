@@ -1,0 +1,30 @@
+{
+  "schema": "fettle.verify.p3_workflow_headless_expected/1",
+  "script": "tools/verify/phase3/scripts/workflow_headless.json",
+  "commands": 18,
+  "last_command": "Cut keep top z=30 -> part_a top",
+  "triangles": 1268,
+  "vertices": 640,
+  "watertight": true,
+  "volume_mm3": 34317.108,
+  "bbox_min": [
+    0.0,
+    0.0,
+    10.0
+  ],
+  "bbox_max": [
+    38.582,
+    50.0,
+    46.0
+  ],
+  "euler_characteristic_sum": 6,
+  "self_intersection_pairs": 0,
+  "stl_sha256": "df256c7acd07975dc2703fbb0cb331e2623051464f069961f9f2afc333d23aa7",
+  "expected_lines": {
+    "merge": "Boolean: Merge (2 operands) \u2014 \"duplicate_shell_001\" + \"deleted_faces_001\" \u2192 \"duplicate_shell_001\" (1 object, 28 tris).",
+    "subtract": "Boolean: Subtract (2 operands) \u2014 \"duplicate_shell_001\" \u2212 \"Cylinder 1\" \u2192 \"duplicate_shell_001\" (1 object, 160 tris).",
+    "emboss": "Embossed \"Fettle\" on \"duplicate_shell_001\" \u2014 raised 1 mm, 6 glyphs.",
+    "cut": "Cut: keep top at z = 10 mm \u2014 \"duplicate_shell_001\" \u2192 \"duplicate_shell_001 top\" (1,268 tris, 34,317.1 mm\u00b3)."
+  },
+  "note": "Mirrors exact UI widget command sequence: default stems; add default cylinder r5 h10 seg32; three Scale field edits (.8,.8,6); three Position field edits (10,20,-5 from centre (0,0,30) -> moves 10,0,0 / 0,20,0 / 0,0,-35); emboss Fettle size10 depth1 raised face top; cut z=10 keep top."
+}

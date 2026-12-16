@@ -1,0 +1,54 @@
+{
+  "schema": "fettle.verify.p3_perf_protocol/1",
+  "gate": {
+    "scene_triangles_target": 2000000,
+    "scene_triangles_band": [1800000, 2200000],
+    "min_frames": 600,
+    "warmup_frames_min": 1,
+    "mean_ms_max": 16.6,
+    "p95_ms_max": 20.0,
+    "p95_method": "nearest-rank: sorted[ceil(0.95*n)-1]",
+    "run_repeats": 3,
+    "run_determinism_rel_spread_max": 0.10,
+    "external_wall_clock_s_max": 12.0,
+    "claimed_stat_tolerance_ms": 0.25,
+    "gated_adapter": "NVIDIA GeForce RTX 3060 Ti (Vulkan GPU0)",
+    "must_not_be_llvmpipe": true,
+    "llvmpipe_baseline_required": true,
+    "igpu_clause": "UNVERIFIED — no Intel UHD 630 Vulkan device on this machine (vulkaninfo lists only RTX 3060 Ti + llvmpipe)"
+  },
+  "async_boolean": {
+    "operands_triangles_target": 1000000,
+    "viewport_p95_ms_max_while_running": 33.0,
+    "progress_indicator_required": true,
+    "frame_counter_must_advance": true,
+    "result_correct": true,
+    "small_boolean_triangles_max": 20000,
+    "small_boolean_latency_ms_max": 50.0,
+    "latency_measurement": "app-reported op timing cross-checked with harness elapsed wall time (monotonic clock around command submit -> completion status); if app reports only, note reading and require harness elapsed <= max(50ms, reported*1.25+5ms) sanity"
+  },
+  "report_schema_expected": {
+    "schema": "fettle.viewport-perf/1",
+    "required_any_of_frames": ["frames", "frame_times_ms", "samples_ms", "frame_ms"],
+    "adapter_fields": ["adapter", "adapter_name", "gpu", "device_name"],
+    "triangle_fields": ["triangles", "scene_triangles", "triangle_count"],
+    "warmup_field": "warmup_frames",
+    "stat_fields": ["mean_ms", "p95_ms", "wall_clock_s", "vsync", "resolution"]
+  },
+  "smoke": {
+    "flag_smoke_frames": "--smoke-frames",
+    "flag_screenshot": "--screenshot",
+    "frames_min": 60,
+    "repeats": 3,
+    "timeout_s": 60,
+    "png_min_size": [320, 240],
+    "png_luma_variance_min": 10.0,
+    "png_sampled_colors_min": 16
+  },
+  "memory": {
+    "cycles_min": 30,
+    "measurement": "/proc/<pid>/status VmRSS before/after cycle loop + tail samples",
+    "growth_max_kb": "max(65536, 0.10 * rss_before_kb)",
+    "tail_plateau_spread_kb_max": 32768
+  }
+}

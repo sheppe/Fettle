@@ -1,0 +1,65 @@
+=== fuzz_stl: runs=20000 max_time=60s ===
+"\377\007" # Uses: 94
+"\000\010" # Uses: 116
+"\251\006" # Uses: 90
+"\377\377\377\377\377\377\377\377" # Uses: 82
+"sol\357\277" # Uses: 13
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          95
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              114
+=== fuzz_obj: runs=20000 max_time=60s ===
+"\377\377\376\375" # Uses: 83
+"\000v" # Uses: 74
+"-\000\000\000" # Uses: 40
+"\015\000" # Uses: 31
+"\377\377\377\377\377\377\377\377" # Uses: 11
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          139
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              96
+=== fuzz_ply: runs=20000 max_time=60s ===
+"\001\000\000\016" # Uses: 285
+"\003\000\000\000\000\000\000\000" # Uses: 205
+"\001\000\000\000\000\000\000\004" # Uses: 248
+"\377\377\377\204" # Uses: 188
+"uint16" # Uses: 196
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          108
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              178
+=== fuzz_3mf: runs=20000 max_time=60s ===
+"\377\377\377\377\377\377\377\377" # Uses: 31
+"].xml" # Uses: 32
+"]/xml" # Uses: 47
+"d/3dmo" # Uses: 38
+"\001\356" # Uses: 18
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          97
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              407
+=== fuzz_fettle: runs=20000 max_time=60s ===
+"objects" # Uses: 93
+":\000\000\000\000\000\000\000" # Uses: 75
+"\001\000\000\000\004\000\000\000" # Uses: 30
+"sobjec" # Uses: 33
+"\031\000\000\000\000\000\000\000" # Uses: 18
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          154
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              82

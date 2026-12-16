@@ -1,0 +1,58 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "gizmo_drag",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "gizmo_translate_drag_x",
+      "ok": true,
+      "detail": {
+        "center_after": [
+          9.0,
+          0.0,
+          10.0
+        ],
+        "center_before": [
+          0.0,
+          0.0,
+          10.0
+        ],
+        "delta_x_mm": 9.0,
+        "handle_screen": [
+          555.9921264648438,
+          446.1849365234375
+        ],
+        "method": "synthetic_pointer_events_on_rendered_X_handle",
+        "status": "Moved \"Box 1\" by (9, 0, 0) mm — origin (9, 0, 0) mm."
+      }
+    },
+    {
+      "name": "gizmo_rotate_drag_x",
+      "ok": true,
+      "detail": {
+        "center_before": [
+          9.0,
+          0.0,
+          10.0
+        ],
+        "mode_clicked": true,
+        "status": "Rotated \"Box 1\" 15 deg about x.",
+        "undo_depth": 3
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 28.108003999999998,
+  "data": {
+    "rotate_status": "Rotated \"Box 1\" 15 deg about x.",
+    "translate_center_after": [
+      9.0,
+      0.0,
+      10.0
+    ],
+    "undo_depth": 3
+  }
+}

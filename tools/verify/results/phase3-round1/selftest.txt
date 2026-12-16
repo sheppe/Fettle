@@ -1,0 +1,87 @@
+== phase3_perf_check selftest ==
+PASS valid report passes
+PASS claimed mean mismatch fails
+PASS 400 frames fails
+PASS slow frames fail
+PASS p95 gate catches tail
+PASS adapter mismatch fails
+PASS llvmpipe gated fails
+PASS llvmpipe baseline accepted
+PASS external wall >12s fails
+PASS external wall faster than frames fails
+PASS 5% drift within 10% determinism
+PASS cli valid exit 0
+PASS cli invalid exit 1
+PHASE3 PERF CHECK SELFTEST: OK (13/13)
+== phase3_gate_runner selftest ==
+~/projects/fettle/tools/verify/phase3_gate_runner.py:128: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  px = list(im.getdata())
+PASS memory good passes
+PASS memory unbounded fails
+PASS memory cycles<30 fails
+PASS stress complete passes
+PASS stress missing check fails
+PASS blank png fails
+PASS patterned png passes
+PASS valid report passes
+PASS claimed mean mismatch fails
+PASS 400 frames fails
+PASS slow frames fail
+PASS p95 gate catches tail
+PASS adapter mismatch fails
+PASS llvmpipe gated fails
+PASS llvmpipe baseline accepted
+PASS external wall >12s fails
+PASS external wall faster than frames fails
+PASS 5% drift within 10% determinism
+PASS cli valid exit 0
+PASS cli invalid exit 1
+PHASE3 PERF CHECK SELFTEST: OK (13/13)
+PASS perf checker selftest exit 0
+PASS plan fields present
+PHASE3 GATE RUNNER SELFTEST: OK (9/9)
+== fixtures + harness structural checks ==
+PASS json parses: tools/verify/phase3/workflow_ui.json 
+PASS json parses: tools/verify/phase3/perf_protocol.json 
+PASS json parses: tools/verify/phase3/scripts/workflow_headless.json 
+PASS json parses: tools/verify/phase3/workflow_headless_expected.json 
+PASS workflow_ui has >=16 step groups 19
+PASS workflow step import_a 
+PASS workflow step import_b 
+PASS workflow step merge 
+PASS workflow step add_cylinder 
+PASS workflow step edit_cylinder_fields 
+PASS workflow step subtract 
+PASS workflow step emboss 
+PASS workflow step cut 
+PASS workflow step export_stl 
+PASS workflow step export_3mf 
+PASS workflow step save_fettle 
+PASS workflow step digest_seam 
+PASS workflow step undo_all 
+PASS workflow step redo_all 
+PASS workflow step export_warning 
+PASS workflow step first_exposure 
+PASS headless workflow 14 commands 14
+PASS headless expected values present 1280
+PASS headless expected watertight 
+PASS perf thresholds copied exactly 
+PASS async thresholds 33ms / 50ms 
+PASS harness Cargo.toml path dep crates/app 
+PASS harness Cargo.toml egui_kittest 
+PASS harness capability: FettleApp lib access 
+PASS harness capability: scene digest accessor 
+PASS harness capability: dialog path seam 
+PASS harness capability: check_model handoff 
+PASS harness capability: workflow case 
+PASS harness capability: stress case 
+PASS harness capability: undo/redo case 
+PASS harness capability: picking case 
+PASS harness capability: async boolean case 
+PASS harness capability: stress import 10 3MF 
+PASS app crate present: cargo build of harness deferred to Round 2 run
+HARNESS STRUCTURE: OK (24/24)
+== degrade checks ==
+Nothing to check yet: UI/headless seam export pairs not found.
+Nothing to check yet: stress report missing ~/projects/fettle/tools/verify/results/phase3-round1/no_such_stress.json
+PHASE3 SELFTEST OK

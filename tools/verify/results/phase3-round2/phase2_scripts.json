@@ -1,0 +1,2377 @@
+{
+  "checks_passed": 289,
+  "checks_total": 289,
+  "negatives": [
+    {
+      "exit": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "script": "bad_version.json",
+      "stderr_tail": "error: ~/projects/fettle/tools/verify/phase2/scripts/negative/bad_version.json: unsupported script version 2; this build supports 1.\n"
+    },
+    {
+      "exit": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "script": "unknown_command.json",
+      "stderr_tail": "error: ~/projects/fettle/tools/verify/phase2/scripts/negative/unknown_command.json: command 1: unknown command \"frobnicate\".\n"
+    },
+    {
+      "exit": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "script": "bad_enum.json",
+      "stderr_tail": "error: ~/projects/fettle/tools/verify/phase2/scripts/negative/bad_enum.json: command 3: \"op\" must be merge, subtract, or intersect.\n"
+    },
+    {
+      "exit": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "script": "bad_hex.json",
+      "stderr_tail": "error: ~/projects/fettle/tools/verify/phase2/scripts/negative/bad_hex.json: command 2: \"color\" must be a hex colour like \"#RRGGBB\".\n"
+    },
+    {
+      "exit": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "script": "missing_input.json",
+      "stderr_tail": "error: ~/projects/fettle/tools/verify/phase2/scripts/negative/missing_input.json: command 1: cannot read does_not_exist.stl: no such file. Check the path and try again.\n"
+    },
+    {
+      "exit": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "script": "degenerate_primitive.json",
+      "stderr_tail": "error: ~/projects/fettle/tools/verify/phase2/scripts/negative/degenerate_primitive.json: command 1: \"radius\" must be a positive number.\n"
+    },
+    {
+      "exit": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "script": "bad_output_ext.json",
+      "stderr_tail": "error: ~/projects/fettle/tools/verify/phase2/scripts/negative/bad_output_ext.json: command 2: unsupported output format '.bmp'. Fettle writes STL, OBJ, PLY, and 3MF.\n"
+    },
+    {
+      "exit": 2,
+      "expected_exit": 2,
+      "ok": true,
+      "script": "missing_font.json",
+      "stderr_tail": "error: ~/projects/fettle/tools/verify/phase2/scripts/negative/missing_font.json: command 2: cannot read font NoSuchFont.ttf: no such file. Check the path and try again.\n"
+    },
+    {
+      "exit": 1,
+      "expected_exit": 1,
+      "ok": true,
+      "script": "boolean_one_target.json",
+      "stderr_tail": "error: command 2 (boolean): needs at least 2 solid objects; selection has 1.\n"
+    },
+    {
+      "exit": 1,
+      "expected_exit": 1,
+      "ok": true,
+      "script": "cut_miss.json",
+      "stderr_tail": "error: command 2 (cut): the plane does not cross the mesh interior.\n"
+    }
+  ],
+  "negatives_passed": 10,
+  "negatives_total": 10,
+  "schema": "fettle.verify.phase2_scripts/1",
+  "scripts": [
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/boolean_nary.json (unit mm, 34 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 36,
+            "got": 36
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 34 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Boolean: Merge (2 operands) \u2014 \"A_m\" + \"B_m\" \u2192 \"A_m\" (1 object, 28 tris).",
+            "regex": "^Boolean: Merge \\(2 operands\\) - \"A_m\" \\+ \"B_m\" -> \"A_m\" \\(1 object, [\\d,]+ tris\\)\\.$"
+          },
+          "name": "line[3]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Boolean: Subtract (3 operands) \u2014 \"S1\" \u2212 (\"S2\" + \"S3\") \u2192 \"S1\" (1 object, 12 tris).",
+            "regex": "^Boolean: Subtract \\(3 operands\\) - \"S1\" - \\(\"S2\" \\+ \"S3\"\\) -> \"S1\" \\(1 object, [\\d,]+ tris\\)\\.$"
+          },
+          "name": "line[21]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Boolean: Merge (2 operands) \u2014 \"D1\" + \"D2\" \u2192 \"D1\" (1 object, 24 tris).",
+            "regex": "^Boolean: Merge \\(2 operands\\) - \"D1\" \\+ \"D2\" -> \"D1\" \\(1 object, [\\d,]+ tris\\)\\.$"
+          },
+          "name": "line[30]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Boolean: Intersect (2 operands) \u2014 \"E1\" & \"E2\" \u2192 empty \u2014 nothing remains.",
+            "regex": "^Boolean: Intersect \\(2 operands\\) - \"E1\" & \"E2\" -> empty - nothing remains\\.$"
+          },
+          "name": "line[34]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 34,
+            "got": 34
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 34,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/bool_merge_AB.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/bool_sub_AB.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/bool_int_AB.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/bool_nary_merge.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/bool_nary_sub.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/bool_nary_int.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "components": true,
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/bool_disjoint_merge.stl",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 5.7,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/boolean_nary",
+      "script": "boolean_nary.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/cut_hollow.json (unit mm, 16 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 18,
+            "got": 18
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 16 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Cut: keep top at z = 10 mm \u2014 \"cube_top\" \u2192 \"cube_top top\" (12 tris, 4,000.0 mm\u00b3).",
+            "regex": "^Cut: keep top at z = 10 mm - \"cube_top\" -> \"cube_top top\" \\([\\d,]+ tris, 4,000\\.0 mm\\^?3\\)\\.$"
+          },
+          "name": "line[2]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Cut: keep bottom at z = 10 mm \u2014 \"cube_bottom\" \u2192 \"cube_bottom bottom\" (12 tris, 4,000.0 mm\u00b3).",
+            "regex": "^Cut: keep bottom at z = 10 mm - \"cube_bottom\" -> \"cube_bottom bottom\""
+          },
+          "name": "line[5]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Hollowed \"cube_hollow\" \u2014 2 mm wall (method: offset).",
+            "regex": "^Hollowed \"cube_hollow\" - 2 mm wall \\(method: (offset|sdf_fallback)\\)\\.$"
+          },
+          "name": "line[15]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 16,
+            "got": 16
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 16,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/cut_top.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/cut_bottom.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/cut_both_bottom.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/cut_both_top.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/cut_arbitrary.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/hollow_box20_w2.stl",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 2.9,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/cut_hollow",
+      "script": "cut_hollow.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/emboss_settle_relief.json (unit mm, 12 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 14,
+            "got": 14
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 12 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Embossed \"A8O\" on \"plate_raised\" \u2014 raised 1 mm, 3 glyphs.",
+            "regex": "^Embossed \"A8O\" on \"plate_raised\" - raised 1 mm, 3 glyphs\\.$"
+          },
+          "name": "line[2]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Embossed \"Fettle\" on \"plate_engraved\" \u2014 engraved 1 mm, 6 glyphs.",
+            "regex": "^Embossed \"Fettle\" on \"plate_engraved\" - engraved 1 mm, 6 glyphs\\.$"
+          },
+          "name": "line[5]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Settled \"tilted\" on face 0 \u2014 height 10 mm, grounded at z = 0.",
+            "regex": "^Settled \"tilted\" on face \\d+ - height [\\d.]+ mm, grounded at z = 0\\.$"
+          },
+          "name": "line[9]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Lithophane \"relief1\" from ../relief_quadrants.png \u2014 40 \u00d7 40 mm, thickness 0.4\u20132.4 mm, 64 \u00d7 64 grid.",
+            "regex": "^Lithophane \"relief1\" from .*relief_quadrants\\.png - 40 x 40 mm, thickness 0\\.4-2\\.4 mm, (?:64|65) x (?:64|65) grid\\.$"
+          },
+          "name": "line[11]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 12,
+            "got": 12
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 12,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "emboss_estimate_area_mm2": 93.75359803921569,
+            "emboss_expected_volume": 4093.753598039216,
+            "emboss_volume": true,
+            "exists": true,
+            "watertight": true
+          },
+          "name": "artifact:out/emboss_A8O_raised.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "emboss_estimate_area_mm2": 107.46243137254902,
+            "emboss_expected_volume": 3892.537568627451,
+            "emboss_volume": true,
+            "exists": true,
+            "watertight": true
+          },
+          "name": "artifact:out/emboss_Fettle_engraved.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "bbox_min_z": true,
+            "exists": true,
+            "watertight": true
+          },
+          "name": "artifact:out/settled_box.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "relief_dimensions": true,
+            "relief_max_thickness": true,
+            "relief_quadrant_thickness": true,
+            "relief_samples": {
+              "BL": {
+                "expected": 1.0666666666666669,
+                "thickness": 1.0666667222976685
+              },
+              "BR": {
+                "expected": 0.4,
+                "thickness": 0.4000000059604645
+              },
+              "TL": {
+                "expected": 2.4,
+                "thickness": 2.4000000953674316
+              },
+              "TR": {
+                "expected": 1.7333333333333334,
+                "thickness": 1.7333333492279053
+              }
+            },
+            "watertight": true
+          },
+          "name": "artifact:out/relief_quadrants.stl",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 56.0,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/emboss_settle_relief",
+      "script": "emboss_settle_relief.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/full_workflow.json (unit mm, 12 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 14,
+            "got": 14
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 12 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Imported \"part_a\" \u2014 24 tris (stl). Not watertight (run repair).",
+            "regex": "^Imported \"part_a\" - [\\d,]+ tris \\(stl\\)\\. Not watertight \\(run repair\\)\\.$"
+          },
+          "name": "line[1]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Repaired \"part_a\" \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight.",
+            "regex": "^Repaired \"part_a\" - 2 found, 2 fixed, 0 remaining\\. Mesh is watertight\\.$"
+          },
+          "name": "line[2]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Repaired \"part_b\" \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.",
+            "regex": "^Repaired \"part_b\" - 1 found, 1 fixed, 0 remaining\\. Mesh is watertight\\.$"
+          },
+          "name": "line[4]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Boolean: Merge (2 operands) \u2014 \"part_a\" + \"part_b\" \u2192 \"part_a\" (1 object, 28 tris).",
+            "regex": "^Boolean: Merge \\(2 operands\\) - \"part_a\" \\+ \"part_b\" -> \"part_a\" \\(1 object, [\\d,]+ tris\\)\\.$"
+          },
+          "name": "line[5]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Boolean: Subtract (2 operands) \u2014 \"part_a\" \u2212 \"hole\" \u2192 \"part_a\" (1 object, 160 tris).",
+            "regex": "^Boolean: Subtract \\(2 operands\\) - \"part_a\" - \"hole\" -> \"part_a\" \\(1 object, [\\d,]+ tris\\)\\.$"
+          },
+          "name": "line[7]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Embossed \"Fettle\" on \"part_a\" \u2014 raised 1 mm, 6 glyphs.",
+            "regex": "^Embossed \"Fettle\" on \"part_a\" - raised 1 mm, 6 glyphs\\.$"
+          },
+          "name": "line[8]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Cut: keep bottom at z = 30 mm \u2014 \"part_a\" \u2192 \"part_a bottom\" (1,274 tris, 31,556.7 mm\u00b3).",
+            "regex": "^Cut: keep bottom at z = 30 mm - \"part_a\" -> \"part_a bottom\""
+          },
+          "name": "line[9]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Saved scene: 1 object \u2192 full_workflow/out/full_workflow.fettle.",
+            "regex": "^Saved scene: \\d+ objects? -> .*out/full_workflow\\.fettle\\.$"
+          },
+          "name": "line[12]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 12,
+            "got": 12
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 12,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "volume_range": true,
+            "watertight": true
+          },
+          "name": "artifact:out/full_workflow.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "strict_opc": true,
+            "watertight": true
+          },
+          "name": "artifact:out/full_workflow.3mf",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/full_workflow.fettle",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 61.8,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/full_workflow",
+      "script": "full_workflow.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/golden_claims.json (unit mm, 16 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 18,
+            "got": 18
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 16 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 16,
+            "got": 16
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 16,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "triangles": true,
+            "vertices": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/claim_box20.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "triangles": true,
+            "vertices": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/claim_wedge20.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "triangles": true,
+            "vertices": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/claim_cyl32.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "triangles": true,
+            "vertices": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/claim_cone32.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "triangles": true,
+            "vertices": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/claim_sph32x16.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "triangles": true,
+            "vertices": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/claim_torus32x16.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "bbox_min_z": true,
+            "exists": true,
+            "triangles": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/claim_settle.stl",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 2.5,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/golden_claims",
+      "script": "golden_claims.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/hollow_fallback.json (unit mm, 3 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 5,
+            "got": 5
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 3 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Hollowed \"sdfbox\" \u2014 9.9 mm wall (method: sdf_fallback).",
+            "regex": "^Hollowed \"sdfbox\" - 9\\.9 mm wall \\(method: sdf_fallback\\)\\.$"
+          },
+          "name": "line[2]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 3,
+            "got": 3
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 3,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "triangles_min": true,
+            "volume_range": true,
+            "watertight": true
+          },
+          "name": "artifact:out/hollow_sdf.stl",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 753.8,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/hollow_fallback",
+      "script": "hollow_fallback.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/primitives_matrix.json (unit mm, 28 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 30,
+            "got": 30
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 28 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Added Box \"Box 1\" \u2014 20 \u00d7 30 \u00d7 40 mm.",
+            "regex": "^Added Box \"Box 1\" - 20 x 30 x 40 mm\\.$"
+          },
+          "name": "line[1]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Added Cylinder \"Cylinder 1\" \u2014 radius 10 mm, height 20 mm, 64 segments.",
+            "regex": "^Added Cylinder \"Cylinder 1\" - radius 10 mm, height 20 mm, 64 segments\\.$"
+          },
+          "name": "line[3]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Added Sphere \"Sphere 1\" \u2014 radius 10 mm, 64 \u00d7 32 segments.",
+            "regex": "^Added Sphere \"Sphere 1\" - radius 10 mm, 64 x 32 segments\\.$"
+          },
+          "name": "line[9]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Added Wedge \"Wedge 1\" \u2014 20 \u00d7 30 \u00d7 10 mm.",
+            "regex": "^Added Wedge \"Wedge 1\" - 20 x 30 x 10 mm\\.$"
+          },
+          "name": "line[27]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 28,
+            "got": 28
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 28,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "triangles": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_box.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_wedge.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_cyl64.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_sph64.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_cone64.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "euler_characteristic": true,
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_torus64.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_cyl_default.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_sph_default.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_cone_default.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "euler_characteristic": true,
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_torus_default.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_cyl16.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_sph16.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_cone16.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "euler_characteristic": true,
+            "exists": true,
+            "genus": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/prim_torus16.stl",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 4.5,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/primitives_matrix",
+      "script": "primitives_matrix.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/save_load.json (unit mm, 20 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 22,
+            "got": 22
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 20 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Grouped 2 objects into \"g1\".",
+            "regex": "^Grouped 2 objects into \"g1\"\\.$"
+          },
+          "name": "line[9]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Grouped 2 objects into \"g_top\".",
+            "regex": "^Grouped 2 objects into \"g_top\"\\.$"
+          },
+          "name": "line[11]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Saved scene: 4 objects \u2192 save_load/out/scene_a.fettle.",
+            "regex": "^Saved scene: \\d+ objects? -> .*out/scene_a\\.fettle\\.$"
+          },
+          "name": "line[15]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Opened out/scene_a.fettle \u2014 4 objects, format version 1.",
+            "regex": "^Opened .*out/scene_a\\.fettle [:\u2014-]+ \\d+ objects?, format version 1\\.$"
+          },
+          "name": "line[17]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 20,
+            "got": 20
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 20,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "watertight": true
+          },
+          "name": "artifact:out/pre_o1.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "watertight": true
+          },
+          "name": "artifact:out/post_o1.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "strict_opc": true,
+            "watertight": true
+          },
+          "name": "artifact:out/pre_o4.3mf",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "strict_opc": true,
+            "watertight": true
+          },
+          "name": "artifact:out/post_o4.3mf",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/scene_a.fettle",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/scene_b.fettle",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/scene_roundtrip.fettle",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:pre_o1.stl==post_o1.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:pre_o4.3mf==post_o4.3mf",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:scene_a.fettle==scene_b.fettle",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 9.1,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [
+        {
+          "a": "pre_o1.stl",
+          "b": "post_o1.stl",
+          "kind": "hash_equal_pairs",
+          "ok": true,
+          "type": "save_load_hashes"
+        },
+        {
+          "a": "pre_o4.3mf",
+          "b": "post_o4.3mf",
+          "kind": "hash_equal_pairs",
+          "ok": true,
+          "type": "save_load_hashes"
+        },
+        {
+          "a": "scene_a.fettle",
+          "b": "scene_b.fettle",
+          "kind": "byte_identical_pairs",
+          "ok": true,
+          "type": "save_load_hashes"
+        }
+      ],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/save_load",
+      "script": "save_load.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/simplify_colour.json (unit mm, 6 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 8,
+            "got": 8
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 6 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Simplified \"sp\" \u2014 3,968 \u2192 1,940 tris (\u221251.1%), volume change 0.6%.",
+            "regex": "^Simplified \"sp\" - 3,968 -> [\\d,]+ tris \\(-5[\\d.]+%\\), volume change [\\d.]+%\\.$"
+          },
+          "name": "line[2]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Set colour \"redbox\" \u2192 #C0392B.",
+            "regex": "^Set colour \"redbox\" -> #C0392B\\.$"
+          },
+          "name": "line[5]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 6,
+            "got": 6
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 6,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "triangles_max": true,
+            "triangles_min": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/simplify_sphere.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "colors_include": true,
+            "exists": true,
+            "strict_opc": true,
+            "watertight": true
+          },
+          "name": "artifact:out/colour_red.3mf",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 193.7,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/simplify_colour",
+      "script": "simplify_colour.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/simplify_grid.json (unit mm, 3 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 5,
+            "got": 5
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 3 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Imported \"grid32\" \u2014 12,288 tris (stl).",
+            "regex": "^Imported \"grid32\" - 12,288 tris \\(stl\\)\\.$"
+          },
+          "name": "line[1]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Simplified \"grid32\" \u2014 12,288 \u2192 12 tris (\u221299.9%), volume change 0.0%.",
+            "regex": "^Simplified \"grid32\" - 12,288 -> 12 tris \\(-99\\.9%\\), volume change 0\\.0%\\.$"
+          },
+          "name": "line[2]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 3,
+            "got": 3
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 3,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true,
+            "triangles": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/simplify_grid32.stl",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 530.4,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/simplify_grid",
+      "script": "simplify_grid.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/transforms_snap.json (unit mm, 21 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 23,
+            "got": 23
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 21 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Snapped \"S1\" to grid 1 mm \u2014 origin (0, 0, 0) mm.",
+            "regex": "^Snapped \"S1\" to grid 1 mm - origin \\(0, 0, 0\\) mm\\.$"
+          },
+          "name": "line[11]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Snapped \"S1\" to grid 1 mm \u2014 origin (0, 0, 0) mm. (unchanged)",
+            "regex": "^Snapped \"S1\" to grid 1 mm - origin \\(0, 0, 0\\) mm\\. \\(unchanged\\)$"
+          },
+          "name": "line[12]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Snapped \"VA\" vertex to \"VB\" \u2014 origin (20, 20, 0) mm.",
+            "regex": "^Snapped \"VA\" vertex to \"VB\" - origin \\(20, 20, 0\\) mm\\.$"
+          },
+          "name": "line[16]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Snapped \"CA\" centre to \"CB\" \u2014 bbox centre (30, 0, 5) mm.",
+            "regex": "^Snapped \"CA\" centre to \"CB\" - bbox centre \\(30, 0, 5\\) mm\\.$"
+          },
+          "name": "line[20]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 21,
+            "got": 21
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 21,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "bbox_size": true,
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/tr_scale_uniform.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "bbox_size": true,
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/tr_scale_xyz.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "bbox_size": true,
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/tr_rotate.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "bbox_min": true,
+            "bbox_size": true,
+            "exists": true,
+            "watertight": true
+          },
+          "name": "artifact:out/snap_grid.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "bbox_min": true,
+            "bbox_size": true,
+            "exists": true,
+            "watertight": true
+          },
+          "name": "artifact:out/snap_vertex.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "bbox_min": true,
+            "bbox_size": true,
+            "exists": true,
+            "watertight": true
+          },
+          "name": "artifact:out/snap_centre.stl",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 2.2,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/transforms_snap",
+      "script": "transforms_snap.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/undo_redo.json (unit mm, 42 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 44,
+            "got": 44
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 42 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Nothing to undo.",
+            "regex": "^Nothing to undo\\.$"
+          },
+          "name": "line[1]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Nothing to redo.",
+            "regex": "^Nothing to redo\\.$"
+          },
+          "name": "line[2]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Undo: Set colour.",
+            "regex": "^Undo: Set colour\\.$"
+          },
+          "name": "line[15]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Undo: Boolean \u2014 Subtract.",
+            "regex": "^Undo: Boolean - Subtract\\.$"
+          },
+          "name": "line[17]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Redo: Add Box.",
+            "regex": "^Redo: Add Box\\.$"
+          },
+          "name": "line[26]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Nothing to redo.",
+            "regex": "^Nothing to redo\\.$"
+          },
+          "name": "line[38]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Nothing to redo.",
+            "regex": "^Nothing to redo\\.$"
+          },
+          "name": "line[41]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 42,
+            "got": 42
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 42,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 1.0,
+            "unit": "mm"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/f01_add.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/f02_move.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/f03_rot.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/f04_addcyl.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/f05_sub.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/f06_color.3mf",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/u01_after_undo_color.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/u02_after_undo_bool.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/u03_after_undo_add.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/u04_after_undo_rot.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/u05_after_undo_move.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/r01_redo_add.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/r02_redo_move.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/r03_redo_rot.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/r04_redo_addcyl.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/r05_redo_sub.stl",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/r06_redo_color.3mf",
+          "ok": true
+        },
+        {
+          "detail": {
+            "exists": true
+          },
+          "name": "artifact:out/after_clear.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:u01_after_undo_color.stl==f05_sub.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:u02_after_undo_bool.stl==f04_addcyl.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:u03_after_undo_add.stl==f03_rot.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:u04_after_undo_rot.stl==f02_move.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:u05_after_undo_move.stl==f01_add.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:r01_redo_add.stl==f01_add.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:r02_redo_move.stl==f02_move.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:r03_redo_rot.stl==f03_rot.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:r04_redo_addcyl.stl==f04_addcyl.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:r05_redo_sub.stl==f05_sub.stl",
+          "ok": true
+        },
+        {
+          "detail": null,
+          "name": "hash:r06_redo_color.3mf==f06_color.3mf",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 6.8,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [
+        {
+          "a": "u01_after_undo_color.stl",
+          "b": "f05_sub.stl",
+          "kind": "equal_pairs",
+          "ok": true,
+          "type": "undo_redo_hashes"
+        },
+        {
+          "a": "u02_after_undo_bool.stl",
+          "b": "f04_addcyl.stl",
+          "kind": "equal_pairs",
+          "ok": true,
+          "type": "undo_redo_hashes"
+        },
+        {
+          "a": "u03_after_undo_add.stl",
+          "b": "f03_rot.stl",
+          "kind": "equal_pairs",
+          "ok": true,
+          "type": "undo_redo_hashes"
+        },
+        {
+          "a": "u04_after_undo_rot.stl",
+          "b": "f02_move.stl",
+          "kind": "equal_pairs",
+          "ok": true,
+          "type": "undo_redo_hashes"
+        },
+        {
+          "a": "u05_after_undo_move.stl",
+          "b": "f01_add.stl",
+          "kind": "equal_pairs",
+          "ok": true,
+          "type": "undo_redo_hashes"
+        },
+        {
+          "a": "r01_redo_add.stl",
+          "b": "f01_add.stl",
+          "kind": "equal_pairs",
+          "ok": true,
+          "type": "undo_redo_hashes"
+        },
+        {
+          "a": "r02_redo_move.stl",
+          "b": "f02_move.stl",
+          "kind": "equal_pairs",
+          "ok": true,
+          "type": "undo_redo_hashes"
+        },
+        {
+          "a": "r03_redo_rot.stl",
+          "b": "f03_rot.stl",
+          "kind": "equal_pairs",
+          "ok": true,
+          "type": "undo_redo_hashes"
+        },
+        {
+          "a": "r04_redo_addcyl.stl",
+          "b": "f04_addcyl.stl",
+          "kind": "equal_pairs",
+          "ok": true,
+          "type": "undo_redo_hashes"
+        },
+        {
+          "a": "r05_redo_sub.stl",
+          "b": "f05_sub.stl",
+          "kind": "equal_pairs",
+          "ok": true,
+          "type": "undo_redo_hashes"
+        },
+        {
+          "a": "r06_redo_color.3mf",
+          "b": "f06_color.3mf",
+          "kind": "equal_pairs",
+          "ok": true,
+          "type": "undo_redo_hashes"
+        }
+      ],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/undo_redo",
+      "script": "undo_redo.json",
+      "timed_out": false
+    },
+    {
+      "checks": [
+        {
+          "detail": {
+            "exit": 0,
+            "expected": 0,
+            "stderr_tail": ""
+          },
+          "name": "exit",
+          "ok": true
+        },
+        {
+          "detail": "fettle run \u2014 ~/projects/fettle/tools/verify/phase2/scripts/units_inches.json (unit in, converted to mm, 3 commands).",
+          "name": "header",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 5,
+            "got": 5
+          },
+          "name": "stdout_line_count",
+          "ok": true
+        },
+        {
+          "detail": "Script finished \u2014 3 commands, 0 errors.",
+          "name": "final_line",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Added Box \"U\" \u2014 25.4 \u00d7 50.8 \u00d7 25.4 mm.",
+            "regex": "^Added Box \"U\" - 25\\.4 x 50\\.8 x 25\\.4 mm\\.$"
+          },
+          "name": "line[1]",
+          "ok": true
+        },
+        {
+          "detail": {
+            "got": "Moved \"U\" by (25.4, 0, 0) mm \u2014 origin (25.4, 0, 0) mm.",
+            "regex": "^Moved \"U\" by \\(25\\.4, 0, 0\\) mm - origin \\(25\\.4, 0, 0\\) mm\\.$"
+          },
+          "name": "line[2]",
+          "ok": true
+        },
+        {
+          "detail": "fettle.run-report/1",
+          "name": "run_report_schema",
+          "ok": true
+        },
+        {
+          "detail": "ok",
+          "name": "run_report_status_ok",
+          "ok": true
+        },
+        {
+          "detail": {
+            "expected": 3,
+            "got": 3
+          },
+          "name": "run_report_commands_total",
+          "ok": true
+        },
+        {
+          "detail": 3,
+          "name": "run_report_commands_run",
+          "ok": true
+        },
+        {
+          "detail": 0,
+          "name": "run_report_errors_zero",
+          "ok": true
+        },
+        {
+          "detail": "list",
+          "name": "run_report_scene_objects",
+          "ok": true
+        },
+        {
+          "detail": {
+            "scale": 25.4,
+            "unit": "in"
+          },
+          "name": "run_report_unit_scale",
+          "ok": true
+        },
+        {
+          "detail": {
+            "bbox_min": true,
+            "bbox_size": true,
+            "exists": true,
+            "volume": true,
+            "watertight": true
+          },
+          "name": "artifact:out/units_inches.stl",
+          "ok": true
+        }
+      ],
+      "elapsed_ms": 1.5,
+      "errors": [],
+      "exit": 0,
+      "hash_checks": [],
+      "ok": true,
+      "outdir": "~/.hermes/profiles/application-tester/cache/scratch/p3r2_scripts/units_inches",
+      "script": "units_inches.json",
+      "timed_out": false
+    }
+  ],
+  "scripts_passed": 13,
+  "scripts_total": 13,
+  "status": "ok"
+}

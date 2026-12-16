@@ -1,0 +1,75 @@
+{
+  "schema": "fettle.verify.phase3_plan/1",
+  "app": {
+    "crates_app_present": true,
+    "crates_app_manifest": true,
+    "release_binary_present": false,
+    "binary": "~/projects/fettle/target/release/fettle-app",
+    "help": null,
+    "has_smoke_frames_flag": false,
+    "has_screenshot_flag": false
+  },
+  "docs": {
+    "ux_md": true,
+    "research_md": false
+  },
+  "ux_checks_detected": 34,
+  "harness": {
+    "crate_dir": "~/projects/fettle/tools/verify/ui_harness",
+    "cargo_toml": true,
+    "sources": [
+      "adapter.rs",
+      "lib.rs",
+      "main.rs",
+      "scenarios.rs"
+    ],
+    "ready": true
+  },
+  "fixtures": {
+    "workflow_ui": true,
+    "workflow_headless": true,
+    "perf_protocol": true
+  },
+  "gates": {
+    "P3-A": [
+      "panels_present",
+      "menus_commands",
+      "combine_enablement",
+      "command_seam_equivalence",
+      "shortcuts",
+      "layers_app_only"
+    ],
+    "P3-B": [
+      "viewport_render",
+      "camera",
+      "picking_accuracy",
+      "gizmo_numeric_snap",
+      "perf_2m_60fps",
+      "async_boolean_progress",
+      "small_boolean_le_50ms"
+    ],
+    "P3-C": [
+      "workflow_ui_real_widgets",
+      "strict_exports_3mf_stl",
+      "digest_equals_headless",
+      "repair_report_dialog",
+      "export_warning_dialog",
+      "undo_all_redo_all"
+    ],
+    "P3-D": [
+      "stress_matrix",
+      "smoke_frames_x3_png",
+      "memory_cycles",
+      "malformed_inputs"
+    ],
+    "P3-E": [
+      "ux_checklist_behavioural_repro",
+      "first_exposure_steps_le_12",
+      "workspace_tests",
+      "cli_regression",
+      "bench_regression"
+    ]
+  },
+  "status": "ready",
+  "message": "App present: run harness/perf/stress."
+}

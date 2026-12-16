@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "import",
+      "path": "../../../../corpus/generated/cases/duplicate_shell_001.stl"
+    },
+    {
+      "cmd": "repair",
+      "target": "duplicate_shell_001"
+    },
+    {
+      "cmd": "import",
+      "path": "../../../../corpus/generated/cases/deleted_faces_001.stl"
+    },
+    {
+      "cmd": "repair",
+      "target": "deleted_faces_001"
+    },
+    {
+      "cmd": "boolean",
+      "op": "merge",
+      "targets": [
+        "duplicate_shell_001",
+        "deleted_faces_001"
+      ]
+    },
+    {
+      "cmd": "add",
+      "kind": "cylinder",
+      "radius": 5,
+      "height": 10,
+      "segments": 32
+    },
+    {
+      "cmd": "scale",
+      "target": "Cylinder 1",
+      "scale": [
+        0.8,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "cmd": "scale",
+      "target": "Cylinder 1",
+      "scale": [
+        1.0,
+        0.8,
+        1.0
+      ]
+    },
+    {
+      "cmd": "scale",
+      "target": "Cylinder 1",
+      "scale": [
+        1.0,
+        1.0,
+        6.0
+      ]
+    },
+    {
+      "cmd": "move",
+      "target": "Cylinder 1",
+      "by": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "cmd": "move",
+      "target": "Cylinder 1",
+      "by": [
+        0,
+        20,
+        0
+      ]
+    },
+    {
+      "cmd": "move",
+      "target": "Cylinder 1",
+      "by": [
+        0,
+        0,
+        -35
+      ]
+    },
+    {
+      "cmd": "boolean",
+      "op": "subtract",
+      "targets": [
+        "duplicate_shell_001",
+        "Cylinder 1"
+      ]
+    },
+    {
+      "cmd": "emboss",
+      "target": "duplicate_shell_001",
+      "text": "Fettle",
+      "font": "DejaVuSans.ttf",
+      "size": 10,
+      "depth": 1,
+      "mode": "raised",
+      "placement": {
+        "face": "top"
+      }
+    },
+    {
+      "cmd": "cut",
+      "target": "duplicate_shell_001",
+      "plane": {
+        "axis": "z",
+        "offset": 10
+      },
+      "keep": "top"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "duplicate_shell_001 top"
+      ],
+      "path": "out/ui_equiv.stl"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "duplicate_shell_001 top"
+      ],
+      "path": "out/ui_equiv.3mf"
+    },
+    {
+      "cmd": "save",
+      "path": "out/ui_equiv.fettle"
+    }
+  ]
+}

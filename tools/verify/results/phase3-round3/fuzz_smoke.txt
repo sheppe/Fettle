@@ -1,0 +1,65 @@
+=== fuzz_stl: runs=20000 max_time=60s ===
+#20000	DONE   cov: 361 ft: 1302 corp: 185/32Kb lim: 725 exec/s: 0 rss: 111Mb
+###### Recommended dictionary. ######
+"\357\273\277" # Uses: 746
+"b\000\000\000" # Uses: 415
+" \000\000\000\000\000\000\000" # Uses: 38
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          75
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              111
+=== fuzz_obj: runs=20000 max_time=60s ===
+"\001\016" # Uses: 107
+"\001\000\000\010" # Uses: 93
+"\003\000\000\000\000\000\000\000" # Uses: 25
+"2\000" # Uses: 15
+",\000" # Uses: 2
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          117
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              97
+=== fuzz_ply: runs=20000 max_time=60s ===
+"g\000" # Uses: 162
+"\377\015" # Uses: 44
+"\001\000\000e" # Uses: 40
+"\001\000\000\000\000\000\000%" # Uses: 16
+"\000\000\000\000\000\000\000\000" # Uses: 13
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          129
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              181
+=== fuzz_3mf: runs=20000 max_time=60s ===
+"<\000\000\000\000\000\000\000" # Uses: 42
+"\000\000\000\000\000\000\000?" # Uses: 12
+"\006\005KP" # Uses: 10
+"\001\000\001*" # Uses: 5
+"\375\000\000\000\000\000\000\000" # Uses: 7
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          84
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              409
+=== fuzz_fettle: runs=20000 max_time=60s ===
+"$\000\000\000" # Uses: 124
+".\000\000\000\000\000\000\000" # Uses: 84
+"fopmot" # Uses: 69
+"obmat" # Uses: 66
+"\224\002" # Uses: 49
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          124
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              80

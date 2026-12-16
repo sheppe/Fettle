@@ -1,0 +1,53 @@
+{
+  "schema": "fettle.verify.phase3_stress/1",
+  "passed": true,
+  "required_total": 11,
+  "required_passed": 11,
+  "checks": [
+    {
+      "name": "undo_redo_100",
+      "ok": true
+    },
+    {
+      "name": "import_10_real_3mf",
+      "ok": true
+    },
+    {
+      "name": "hostile_fettle",
+      "ok": true
+    },
+    {
+      "name": "corrupt_stl",
+      "ok": true
+    },
+    {
+      "name": "delete_during_async_boolean",
+      "ok": true
+    },
+    {
+      "name": "delete_after_async_boolean",
+      "ok": true
+    },
+    {
+      "name": "empty_scene_export",
+      "ok": true
+    },
+    {
+      "name": "viewport_resize",
+      "ok": true
+    },
+    {
+      "name": "workflow_repeat_3",
+      "ok": true
+    },
+    {
+      "name": "malformed_dialog_numbers",
+      "ok": true
+    },
+    {
+      "name": "no_panic",
+      "ok": true
+    }
+  ],
+  "extra": []
+}

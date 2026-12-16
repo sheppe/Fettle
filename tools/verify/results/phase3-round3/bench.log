@@ -1,0 +1,102 @@
+[perf] 100k input STL: 99372 triangles, 5.0 MB, generated in 4 ms
+[perf] 100k warm-up: 125.1 ms total (read 4.1, repair 118.7, write 2.2)
+[perf] 100k rep 1/3: 127.5 ms total (read 4.2, repair 118.2, write 5.1)
+[perf] 100k rep 2/3: 127.3 ms total (read 4.3, repair 118.1, write 4.9)
+[perf] 100k rep 3/3: 129.9 ms total (read 4.5, repair 120.2, write 5.2)
+[perf] 1M input STL: 1002252 triangles, 50.1 MB, generated in 45 ms
+[perf] 1M warm-up: 1591.1 ms total (read 41.7, repair 1517.6, write 31.8)
+[perf] 1M rep 1/3: 1593.0 ms total (read 55.7, repair 1490.4, write 46.9)
+[perf] 1M rep 2/3: 1616.7 ms total (read 59.1, repair 1511.7, write 45.9)
+[perf] 1M rep 3/3: 1570.4 ms total (read 35.3, repair 1489.8, write 45.3)
+[perf] 2M input STL: 1997568 triangles, 99.9 MB, generated in 121 ms
+[perf] 2M warm-up: 3405.0 ms total (read 142.7, repair 3184.4, write 77.8)
+[perf] 2M rep 1/3: 3460.2 ms total (read 145.0, repair 3195.0, write 120.2)
+[perf] 2M rep 2/3: 3407.5 ms total (read 161.5, repair 3126.9, write 119.1)
+[perf] 2M rep 3/3: 3324.8 ms total (read 132.9, repair 3092.8, write 99.1)
+[perf] 5M input STL: 4992300 triangles, 249.6 MB, generated in 403 ms
+[perf] 5M warm-up: 9050.1 ms total (read 399.1, repair 8444.7, write 206.2)
+[perf] 5M rep 1/3: 9008.0 ms total (read 376.8, repair 8362.8, write 268.3)
+[perf] 5M rep 2/3: 8877.8 ms total (read 343.1, repair 8262.0, write 272.7)
+[perf] 5M rep 3/3: 8865.5 ms total (read 326.6, repair 8212.9, write 326.0)
+[e2e] 50/310 cases, 50 pass
+[e2e] 100/310 cases, 100 pass
+[e2e] 150/310 cases, 150 pass
+[e2e] 200/310 cases, 200 pass
+[e2e] 250/310 cases, 250 pass
+[e2e] 300/310 cases, 300 pass
+fettle-bench all — corpus corpus — 2026-12-16T23:39:06Z — commit de57454
+VERDICT: PASS
+GATE CRITERIA
+  G1 Repair watertight       PASS  310/310 (100.0%)   threshold >=90%  (generated defect cases only)
+     volume error <=1%       PASS  310/310 (100.0%)   ground-truth cases
+     real Thingi10K models   INFO  200/200 (100.0%)   (report separately; NOT part of G1)
+  G2 Perf p50 @ 1M tris     PASS  1593.0 ms (1002252 tris; 3 reps + 1 warm-up, end-to-end STL read+repair+write)  threshold <= 5000 ms
+  G2 Perf p50 @ 2M tris     PASS  3407.5 ms (1997568 tris; 3 reps + 1 warm-up, end-to-end STL read+repair+write)  threshold <= 10000 ms
+  G2 Perf p50 @ 5M tris     PASS  8877.8 ms (4992300 tris; 3 reps + 1 warm-up, end-to-end STL read+repair+write)  threshold <= 30000 ms
+  G3 Booleans (30 pairs)     PASS  merge 30/30 (100.0%), subtract 30/30 (100.0%)  threshold >=80% each
+  G4 Honesty                 PASS  controls unchanged 30/30 (100.0%) (PASS), detected 310/310 (100.0%) (PASS), wrong scale flagged 5/5 (100.0%) (PASS)
+  P1-B End-to-end pipeline   PASS  310/310 (100.0%)  threshold >=90%
+
+  generated defect cases: 310 | controls: 30 | real models: 200 (real INFO, not part of G1)
+  G1 Repair watertight        PASS  310/310 (100.0%)   threshold >=90%  (generated defect cases only)
+     generated watertight     INFO  310/310 (100.0%)
+     real Thingi10K models    INFO  200/200 (100.0%)   (separate, not in G1)
+     volume error <=1%        PASS  310/310 (100.0%)   ground-truth cases
+  G4 Honesty controls unchanged PASS  30/30 (100.0%)   threshold =100%
+     defects detected pre-repair PASS  310/310 (100.0%)   threshold >=95%
+     wrong unit scale flagged PASS  5/5 (100.0%)   threshold =100%
+PER-DEFECT-CLASS SUCCESS (generated, primary class)
+  class                       files       pass (n/N)     p50 ms
+  ascii_precision                15   15/15 (100.0%)       2.34
+  bowtie_vertex                  20   20/20 (100.0%)       0.09
+  deleted_faces                  44   44/44 (100.0%)       0.39
+  disconnected_components        20   20/20 (100.0%)       0.84
+  duplicate_shell                27   27/27 (100.0%)       0.07
+  extreme_scale                  20   20/20 (100.0%)       0.03
+  flipped_face                   27   27/27 (100.0%)       0.05
+  flipped_shell                  25   25/25 (100.0%)       0.23
+  loose_vertices                 15   15/15 (100.0%)       0.72
+  non_manifold_edge              25   25/25 (100.0%)       0.32
+  self_intersecting              25   25/25 (100.0%)       0.29
+  wrong_unit_scale                5     5/5 (100.0%)       0.02
+  wrong_winding                  22   22/22 (100.0%)       0.04
+  zero_area                      20   20/20 (100.0%)       0.27
+PRE-REPAIR DETECTION BY CLASS
+  ascii_precision              15/15 (100.0%)
+  bowtie_vertex                20/20 (100.0%)
+  deleted_faces                44/44 (100.0%)
+  disconnected_components      20/20 (100.0%)
+  duplicate_shell              27/27 (100.0%)
+  extreme_scale                20/20 (100.0%)
+  flipped_face                 27/27 (100.0%)
+  flipped_shell                27/27 (100.0%)
+  loose_vertices               15/15 (100.0%)
+  non_manifold_edge            27/27 (100.0%)
+  self_intersecting            25/25 (100.0%)
+  wrong_unit_scale               5/5 (100.0%)
+  wrong_winding                22/22 (100.0%)
+  zero_area                    26/26 (100.0%)
+FAILING FILES: none
+LATENCY (repair, wall clock)
+  bucket         files/reps          p50          p95  note
+  100k               reps=3      127.5 ms      129.9 ms  median of 3 reps + 1 warm-up, end-to-end STL read+repair+write
+  1M                 reps=3     1593.0 ms     1616.7 ms  median of 3 reps + 1 warm-up, end-to-end STL read+repair+write
+  2M                 reps=3     3407.5 ms     3460.2 ms  median of 3 reps + 1 warm-up, end-to-end STL read+repair+write
+  5M                 reps=3     8877.8 ms     9008.0 ms  median of 3 reps + 1 warm-up, end-to-end STL read+repair+write
+  corpus          files=540       1.25 ms     143.37 ms  all corpus files (per-file repair call)
+
+fettle-bench pairs — corpus/generated/pairs.json — 30 pairs — p50 total repair 0.08 ms
+  G3 Booleans PASS  merge 30/30 (100.0%)  subtract 30/30 (100.0%)  (threshold >=80% each; outputs scored via STL round-trip)
+  both merge and subtract valid: 30/30 (100.0%)
+
+fettle-bench perf — end-to-end STL read+repair+write, jobs=1, 1 warm-up + 3 timed reps
+  label        tris  warmup ms   reps     p50 ms     p95 ms      min/max ms       wt   gate
+  100k        99372      125.1      3      127.5      129.9     127.3/129.9     true   PASS
+  1M        1002252     1591.1      3     1593.0     1616.7   1570.4/1616.7     true   PASS
+  2M        1997568     3405.0      3     3407.5     3460.2   3324.8/3460.2     true   PASS
+  5M        4992300     9050.1      3     8877.8     9008.0   8865.5/9008.0     true   PASS
+  G2 Perf  ~100k <=5s (3 reps): PASS | ~1M <=5s: PASS | ~2M <=10s: PASS | ~5M <=30s: PASS  (3 reps each + 1 warm-up)
+
+fettle-bench e2e — P1-B headless CLI pipeline — ~/projects/fettle/target/release/fettle — 310 cases
+  P1-B End-to-end           PASS  310/310 (100.0%)  threshold >=90%
+  checks: repair STL 310/310, repair 3MF 310/310, merge STL 310/310, merge 3MF 310/310, subtract STL 310/310, subtract 3MF 310/310, report consistent 310/310
