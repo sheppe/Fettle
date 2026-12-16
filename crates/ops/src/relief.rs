@@ -26,6 +26,7 @@ pub struct LithophaneOutcome {
 
 /// Build the heightfield from luminance samples `(nx, ny)` in row-major order
 /// (row 0 = minimum y). Luminance 0 (black) -> max thickness, 255 -> min.
+#[allow(clippy::too_many_arguments)]
 pub fn heightfield_mesh(
     lum: &[u8],
     nx: usize,
@@ -143,15 +144,19 @@ pub fn heightfield_mesh(
 }
 
 pub fn lithophane(p: &LithophaneParams) -> OpResult<LithophaneOutcome> {
-    if !(p.width_mm > 0.0) || !(p.height_mm > 0.0) {
+    if p.width_mm.is_nan() || p.width_mm <= 0.0 || p.height_mm.is_nan() || p.height_mm <= 0.0 {
         return Err(OpError::new("lithophane width and height must be positive"));
     }
-    if !(p.min_thickness_mm > 0.0) || !(p.max_thickness_mm > p.min_thickness_mm) {
+    if p.min_thickness_mm.is_nan()
+        || p.min_thickness_mm <= 0.0
+        || p.max_thickness_mm.is_nan()
+        || p.max_thickness_mm <= p.min_thickness_mm
+    {
         return Err(OpError::new(
             "lithophane needs 0 < min_thickness < max_thickness",
         ));
     }
-    if !(p.resolution_mm > 0.0) {
+    if p.resolution_mm.is_nan() || p.resolution_mm <= 0.0 {
         return Err(OpError::new("lithophane resolution must be positive"));
     }
     let img = image::open(&p.image_path)

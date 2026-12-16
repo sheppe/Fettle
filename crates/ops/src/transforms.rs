@@ -5,7 +5,7 @@ use fettle_geom::{Aabb, Mesh, Vec3};
 
 /// Snap a scalar to a grid step. Idempotent; snaps within half a step.
 pub fn snap_grid_value(v: f64, step: f64) -> f64 {
-    if !(step > 0.0) || !step.is_finite() || !v.is_finite() {
+    if step.is_nan() || step <= 0.0 || !step.is_finite() || !v.is_finite() {
         return v;
     }
     let r = (v / step).round() * step;

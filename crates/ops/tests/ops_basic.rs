@@ -246,5 +246,3 @@ fn hollow_sdf_fallback_path_is_strict_and_named() {
     assert_eq!(h.method, hollow::HollowMethod::SdfFallback);
     assert!(h.mesh.signed_volume() < 8000.0 && h.mesh.signed_volume() > 100.0);
 }
-
-

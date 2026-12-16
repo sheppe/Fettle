@@ -188,7 +188,7 @@ pub fn sdf_level_set<F: Fn(Vec3) -> f64 + Sync>(
     max: Vec3,
     edge_length: f64,
 ) -> Result<Mesh, KernelError> {
-    if !(edge_length > 0.0) || !min.is_finite() || !max.is_finite() {
+    if edge_length.is_nan() || edge_length <= 0.0 || !min.is_finite() || !max.is_finite() {
         return Err(KernelError::Kernel(
             "invalid SDF bounds or edge length".into(),
         ));

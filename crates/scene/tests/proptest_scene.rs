@@ -98,7 +98,7 @@ proptest! {
         let mut checkpoints = vec![initial.clone(), base_after_add];
         let mut successes = 1usize; // baseline add is a successful undoable command
         for op in &ops {
-            if let Ok(_) = engine.execute(&to_command(op)) {
+            if engine.execute(&to_command(op)).is_ok() {
                 successes += 1;
                 checkpoints.push(engine.scene.digest());
             }

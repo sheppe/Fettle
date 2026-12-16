@@ -114,10 +114,18 @@ fn full_workflow_double_run_and_undo_redo() {
 
     let out1 = dir.join("out1");
     let out2 = dir.join("out2");
-    let (code1, stdout1, stderr1, rep1) = run(&dir.join("forward.json"), &out1, &dir.join("run1.json"));
-    assert_eq!(code1, 0, "run1 failed\nstdout:\n{stdout1}\nstderr:\n{stderr1}");
-    let (code2, stdout2, stderr2, _rep2) = run(&dir.join("forward.json"), &out2, &dir.join("run2.json"));
-    assert_eq!(code2, 0, "run2 failed\nstdout:\n{stdout2}\nstderr:\n{stderr2}");
+    let (code1, stdout1, stderr1, rep1) =
+        run(&dir.join("forward.json"), &out1, &dir.join("run1.json"));
+    assert_eq!(
+        code1, 0,
+        "run1 failed\nstdout:\n{stdout1}\nstderr:\n{stderr1}"
+    );
+    let (code2, stdout2, stderr2, _rep2) =
+        run(&dir.join("forward.json"), &out2, &dir.join("run2.json"));
+    assert_eq!(
+        code2, 0,
+        "run2 failed\nstdout:\n{stdout2}\nstderr:\n{stderr2}"
+    );
     assert_eq!(
         stdout1.replace("out1", "out"),
         stdout2.replace("out2", "out"),
@@ -130,14 +138,35 @@ fn full_workflow_double_run_and_undo_redo() {
     assert_eq!(rep1["undo_depth"], 10);
     assert_eq!(rep1["redo_depth"], 0);
     assert!(stdout1.contains("Imported \"body\" — "), "{stdout1}");
-    assert!(stdout1.contains("Not watertight (run repair)."), "{stdout1}");
+    assert!(
+        stdout1.contains("Not watertight (run repair)."),
+        "{stdout1}"
+    );
     assert!(stdout1.contains("Repaired \"body\" — "), "{stdout1}");
-    assert!(stdout1.contains("Boolean: Merge (2 operands) — \"body\" + \"cap\" → \"body\""), "{stdout1}");
-    assert!(stdout1.contains("Boolean: Subtract (2 operands) — \"body\" − \"Cylinder 1\" → \"body\""), "{stdout1}");
-    assert!(stdout1.contains("Embossed \"A8O\" on \"body\" — raised 1 mm, 3 glyphs."), "{stdout1}");
-    assert!(stdout1.contains("Cut: keep top at z = 10 mm — \"body\" → \"body top\""), "{stdout1}");
-    assert!(stdout1.contains("Set colour \"body top\" → #C0392B."), "{stdout1}");
-    assert!(stdout1.contains("Script finished — 13 commands, 0 errors."), "{stdout1}");
+    assert!(
+        stdout1.contains("Boolean: Merge (2 operands) — \"body\" + \"cap\" → \"body\""),
+        "{stdout1}"
+    );
+    assert!(
+        stdout1.contains("Boolean: Subtract (2 operands) — \"body\" − \"Cylinder 1\" → \"body\""),
+        "{stdout1}"
+    );
+    assert!(
+        stdout1.contains("Embossed \"A8O\" on \"body\" — raised 1 mm, 3 glyphs."),
+        "{stdout1}"
+    );
+    assert!(
+        stdout1.contains("Cut: keep top at z = 10 mm — \"body\" → \"body top\""),
+        "{stdout1}"
+    );
+    assert!(
+        stdout1.contains("Set colour \"body top\" → #C0392B."),
+        "{stdout1}"
+    );
+    assert!(
+        stdout1.contains("Script finished — 13 commands, 0 errors."),
+        "{stdout1}"
+    );
 
     // Double-run byte-identical outputs.
     for name in ["final.stl", "final.3mf", "model.fettle"] {
@@ -156,10 +185,16 @@ fn full_workflow_double_run_and_undo_redo() {
     assert!(strict_watertight(&d3), "final.3mf not strict: {d3:?}");
     assert!((stl.mesh.signed_volume() - f3.mesh.signed_volume()).abs() < 1e-3);
     let vol = stl.mesh.signed_volume();
-    assert!(vol > 2500.0 && vol < 8000.0, "workflow final volume sanity: {vol}");
+    assert!(
+        vol > 2500.0 && vol < 8000.0,
+        "workflow final volume sanity: {vol}"
+    );
     let cols = f3.colors.expect("3MF colours");
     let unique: BTreeSet<[u8; 4]> = cols.iter().copied().collect();
-    assert!(unique.contains(&[192, 57, 43, 255]), "colour #C0392B in 3MF: {unique:?}");
+    assert!(
+        unique.contains(&[192, 57, 43, 255]),
+        "colour #C0392B in 3MF: {unique:?}"
+    );
     let proj_bytes = fs::read(out1.join("model.fettle")).unwrap();
     assert!(proj_bytes.starts_with(b"FETTLEP1"));
     assert!(String::from_utf8_lossy(&proj_bytes[24..]).contains("\"format\":\"fettle-project\""));
@@ -177,8 +212,12 @@ fn full_workflow_double_run_and_undo_redo() {
     rollback.push(json!({"cmd":"export","path":"final_redo.stl"}));
     write_script(&dir, "rollback.json", rollback);
     let out3 = dir.join("out3");
-    let (code3, stdout3, stderr3, rep3) = run(&dir.join("rollback.json"), &out3, &dir.join("run3.json"));
-    assert_eq!(code3, 0, "rollback failed\nstdout:\n{stdout3}\nstderr:\n{stderr3}");
+    let (code3, stdout3, stderr3, rep3) =
+        run(&dir.join("rollback.json"), &out3, &dir.join("run3.json"));
+    assert_eq!(
+        code3, 0,
+        "rollback failed\nstdout:\n{stdout3}\nstderr:\n{stderr3}"
+    );
     assert!(stdout3.contains("Undo: Set colour."), "{stdout3}");
     assert!(stdout3.contains("Undo: Cut."), "{stdout3}");
     assert!(stdout3.contains("Undo: Import."), "{stdout3}");
@@ -188,7 +227,8 @@ fn full_workflow_double_run_and_undo_redo() {
     assert_eq!(rep3["errors"], 0);
     assert_eq!(rep3["undo_depth"], 10);
     assert_eq!(rep3["redo_depth"], 0);
-    let empty = fettle_scene::project::load_scene(&out3.join("empty.fettle"), "empty.fettle").unwrap();
+    let empty =
+        fettle_scene::project::load_scene(&out3.join("empty.fettle"), "empty.fettle").unwrap();
     assert!(empty.objects.is_empty() && empty.groups.is_empty());
     assert_eq!(
         read_hash(&out1.join("final.stl")),

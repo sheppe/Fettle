@@ -13,7 +13,7 @@ pub fn fmt_int(n: usize) -> String {
     let mut out = String::with_capacity(s.len() + s.len() / 3);
     let bytes = s.as_bytes();
     for (i, b) in bytes.iter().enumerate() {
-        if i > 0 && (bytes.len() - i) % 3 == 0 {
+        if i > 0 && (bytes.len() - i).is_multiple_of(3) {
             out.push(',');
         }
         out.push(*b as char);
@@ -671,8 +671,10 @@ impl Engine {
     ) -> Result<Outcome, ExecError> {
         let id = self.single_object(targets, None)?;
         let world = self.scene.object(id).unwrap().world_mesh();
-        let mut opts = fettle_repair::RepairOptions::default();
-        opts.wall_thickness_mm = Some(thickness_mm);
+        let opts = fettle_repair::RepairOptions {
+            wall_thickness_mm: Some(thickness_mm),
+            ..Default::default()
+        };
         let outcome = fettle_repair::repair_with_options(&world, &opts);
         let report = outcome.report;
         if report.result.issues_remaining > 0 || !report.result.watertight {
@@ -1382,7 +1384,7 @@ impl Engine {
                 out.inputs = Some(names);
                 out.empty = Some(true);
                 out.title = Some(title);
-                return Ok(out);
+                Ok(out)
             }
             Some(mesh) => {
                 let orig_name = self.object_name(primary_id);
@@ -1448,11 +1450,10 @@ impl Engine {
         let mut parent_slot = None;
         if let Some(pid) = target.parent
             && let Some(g) = self.scene.group_mut(pid)
+            && let Some(p) = g.children.iter().position(|&c| c == target_id)
         {
-            if let Some(p) = g.children.iter().position(|&c| c == target_id) {
-                g.children.remove(p);
-                parent_slot = Some((pid, p));
-            }
+            g.children.remove(p);
+            parent_slot = Some((pid, p));
         }
         self.scene.objects.remove(pos);
         let mut new_ids = Vec::new();
@@ -1509,19 +1510,15 @@ impl Engine {
         let mut new_parts: Vec<(String, Mesh, Vec3)> = Vec::new();
         let top_name = format!("{name} top");
         let bottom_name = format!("{name} bottom");
-        if parts.bottom.is_some() {
-            if self.scene.name_exists(&bottom_name, Some(id)) {
-                return Err(ExecError::op(format!(
-                    "an object named \"{bottom_name}\" already exists"
-                )));
-            }
+        if parts.bottom.is_some() && self.scene.name_exists(&bottom_name, Some(id)) {
+            return Err(ExecError::op(format!(
+                "an object named \"{bottom_name}\" already exists"
+            )));
         }
-        if parts.top.is_some() {
-            if self.scene.name_exists(&top_name, Some(id)) {
-                return Err(ExecError::op(format!(
-                    "an object named \"{top_name}\" already exists"
-                )));
-            }
+        if parts.top.is_some() && self.scene.name_exists(&top_name, Some(id)) {
+            return Err(ExecError::op(format!(
+                "an object named \"{top_name}\" already exists"
+            )));
         }
         if let Some(m) = &parts.bottom {
             new_parts.push((bottom_name.clone(), m.clone(), Vec3::ZERO));

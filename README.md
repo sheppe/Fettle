@@ -9,9 +9,14 @@ the plan lives in `PLAN.md`.
 ## Status
 
 - **Phase 0** (feasibility) — PASS; see `docs/phase0/PHASE0_REPORT.md`.
-- **Phase 1** (core foundation, in verification) — 4 formats, headless `fettle`
-  CLI, wall-thickness + simplify, fuzz targets, CI bench regression gate; see
-  `docs/benchmarks/phase1-run1.md`.
+- **Phase 1** (core foundation) — PASS; 4 formats, headless `fettle` CLI,
+  wall-thickness + simplify, fuzz targets, CI bench regression gate; see
+  `docs/phase1/PHASE1_REPORT.md` and `docs/benchmarks/phase1-run2.md`.
+- **Phase 2** (modeling core, Round 1) — scene graph, command engine with
+  transactional undo/redo, primitives + transforms/snapping, n-ary booleans,
+  cut, hollow (offset + SDF fallback), emboss, settle, lithophane, simplify,
+  colour, `.fettle` project format and `fettle run` scripts; see
+  `docs/benchmarks/phase2-round1-checks.md`.
 
 ## Workspace crates
 
@@ -27,23 +32,36 @@ the plan lives in `PLAN.md`.
   via bounded reads), XML size, vertex/triangle counts, component depth/cycles,
   path-traversal rejection. Binary STL trailing bytes accepted with a warning.
 - `crates/kernel` — the only crate that depends on `manifold-rust`; mesh ↔
-  `Manifold` conversion, union/difference/intersection, simplify, validity.
+  `Manifold` conversion, union/difference/intersection, simplify, validity,
+  genus, and SDF level-set meshing for the hollow fallback.
 - `crates/repair` — repair pipeline (weld, degenerate/duplicate removal,
   non-manifold fin removal + diagonal-safe hole fill, orientation, spade CDT
   hole fill, durable bowtie split, overlapping-shell merge), plain-language
   `fettle.repair-report/1` report, advisory **wall-thickness** check
   (parry3d-f64 BVH raycasts, default 0.8 mm, never blocking), and **simplify**
   (manifold collapse with ≤1% volume guard).
+- `crates/ops` — modeling operations: primitives (box/cylinder/sphere/cone/
+  torus/wedge), transforms/snapping helpers, n-ary booleans, plane cut, hollow
+  (vertex-plane inward offset, SDF level-set fallback), text emboss (ttf-parser
+  → clipper2 contour normalisation → lyon tessellation → extrusion → kernel
+  boolean), settle on plane, image → lithophane, simplify wrapper.
+- `crates/scene` — scene graph (objects, stable ids, transforms, colours,
+  visibility, non-destructive nested groups, ordered selection, FNV state
+  digest), serialisable command engine with transactional undo/redo, `.fettle`
+  project container, strict script preflight and the `fettle run` executor /
+  `fettle.run-report/1` report.
 - `crates/cli` — the headless **`fettle`** binary (`repair`, `combine`,
-  `convert`); human output per `docs/phase0/ux.md` + `docs/phase1/ux.md`,
-  `--json` reports, `--help`/`-h`/`--version`, exit codes 0/1/2.
+  `convert`, `run`); human output per `docs/phase0/ux.md`,
+  `docs/phase1/ux.md` and `docs/phase2/ux.md`, `--json` reports,
+  `--help`/`-h`/`--version`, exit codes 0/1/2.
 - `crates/bench` — `fettle-bench`: repair benchmark scored on exported STL
   artifacts, pair booleans, end-to-end 100k/1M/2M/5M perf, `report`,
   `roundtrip`, and `e2e` (P1-B CLI pipeline).
 - `crates/corpusgen` — deterministic synthetic defect corpus generator
   (`fettle-corpusgen`, wrapped by `scripts/gen-defects.sh`).
 - `xtask` — `cargo xtask layers` build check.
-- `fuzz/` — cargo-fuzz targets for STL, OBJ, PLY, 3MF parsers.
+- `fuzz/` — cargo-fuzz targets for STL, OBJ, PLY, 3MF parsers and the
+  `.fettle` loader (`fuzz_fettle`).
 
 ## Build and test
 
@@ -121,6 +139,98 @@ cargo xtask layers
   Output: not written (pass -o <out> to save the repaired mesh).
   ```
 
+## Phase 2 — modeling core (`fettle run`)
+
+```sh
+fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]
+```
+
+- `-o <dir>` is the base folder for `save`/`export` outputs (default: the
+  script's folder; created if missing). Inputs and other paths resolve relative
+  to the script file unless absolute; `--json` is cwd-relative.
+- `--font-dir <dir>` adds a folder searched for bare `emboss` font names
+  (script-relative paths win). Tests use `/usr/share/fonts/TTF/DejaVuSans.ttf`.
+- Exit codes: `0` all commands succeeded; `1` a command failed at runtime
+  (transactional: scene unchanged, earlier outputs stay; stdout ends
+  `Script stopped at command k of n — k-1 commands run, 1 error.`);
+  `2` usage/script validation/IO/parse error (preflight runs before any
+  command, stdout empty, one `error: ...` line on stderr).
+- Framing: `fettle run — script.json (unit mm, N commands).` header, one result
+  line per command (3MF notes indented two spaces after the import line), and
+  `Script finished — N commands, 0 errors.` on success. Typography follows
+  Phase 1 (D2): `—`, `×`, `→`, `−`, `mm³`, `—` ranges.
+- Script JSON: `{"version":1,"unit":"mm"|"cm"|"in","commands":[...]}`; every
+  length is converted to mm; commands use `"cmd"` plus params and are strictly
+  validated (unknown keys/commands, bad enums/hex/ranges and missing input
+  files fail preflight with `command k: ...`). See `docs/phase2/ux.md` for the
+  full schema. Supported commands: `import`, `add` (box, cylinder, sphere,
+  cone, torus, wedge), `repair`, `duplicate`, `delete`, `select`, `move`,
+  `rotate` (axis+degrees or Euler), `scale` (uniform or per-axis), `snap`
+  (grid / vertex / centre), `group` / `ungroup` (nested), `boolean`
+  (merge/subtract/intersect; ordered operands, primary = first, subtract =
+  primary − union(rest); empty result removes operands honestly), `cut`
+  (top/bottom/both; axis+offset or point+normal), `hollow` (offset or honest
+  `sdf_fallback`), `simplify`, `emboss` (raised/engraved, face or plane), `settle`,
+  `lithophane` (alias `relief`), `set-color`, `undo`, `redo`, `save`, `open`,
+  `export`. References are names, `#id`, or `last`; selection is ordered with
+  primary = first. Every mutating command is undoable and transactional.
+- `--json <path>` writes `fettle.run-report/1` (`schema`, `script`, `unit`,
+  `unit_scale_to_mm`, `status`, `commands_total/run`, `errors`,
+  `failed_command`, per-command `{index,cmd,status,result,object_ids}` plus
+  `inputs`/`empty` for booleans, final `scene` objects with column-major
+  `transform` and world `bbox_mm`, `undo_depth`, `redo_depth`, `outputs`).
+
+### Primitive construction and golden triangle counts
+
+Default `segments = 32`; sphere `rings = 16`, torus `tube_segments = 16`.
+Curved primitives apply a tiny analytic volume correction (2% residual error)
+so default builds are within 1% of analytic volume while the error still
+shrinks as segments grow; triangle counts follow the standard constructions
+and are pinned by `crates/ops/tests/golden/`:
+
+| Primitive | Triangles | Vertices | Golden (`crates/ops/tests/golden/`) |
+|---|---|---|---|
+| box `[w,d,h]` | 12 | 8 | `box_20`: 12 tris, 8 verts, 8,000.0 mm³ |
+| wedge `[w,d,h]` | 8 | 6 | `wedge_20`: 8 tris, 6 verts, 2,000.0 mm³ |
+| cylinder, `n` segments | 4n − 4 (32 → 124) | 2n | `cylinder_32`: 124 tris, 64 verts |
+| cone (top_radius 0), `n` segments | 2n − 2 (32 → 62) | n + 1 | `cone_32`: 62 tris, 33 verts |
+| cone frustum (top_radius > 0), `n` | 4n − 4 | 2n | — |
+| sphere, `m` segments × `n` rings | 2m(n − 1) (32×16 → 960) | 2 + (n−1)m | `sphere_32x16`: 960 tris, 482 verts |
+| torus, `m` segments × `n` tube | 2mn (32×16 → 1024) | mn | `torus_32x16`: 1024 tris, 512 verts |
+
+Golden files cover every op (22 cases): transforms, booleans, cut top/bottom/
+oblique, hollow offset + SDF fallback, emboss raised/engraved (skipped cleanly
+when the test font is absent), settle, relief, simplify; run
+`UPDATE_GOLDEN=1 cargo test -p fettle-ops --test golden` to regenerate.
+
+### `.fettle` project container (version 1)
+
+`.fettle` is a deterministic binary container holding a JSON scene graph and a
+lossless little-endian mesh payload:
+
+| Offset | Field |
+|---|---|
+| 0 | 8-byte magic `FETTLEP1` |
+| 8 | `u64` LE `json_len` |
+| 16 | `u64` LE `payload_len` |
+| 24 | UTF-8 JSON scene graph (`json_len` bytes) |
+| 24 + `json_len` | binary mesh payload (`payload_len` bytes) |
+
+The JSON object starts `{"format":"fettle-project","version":1,"scene":{...}}`
+and stores, in scene order: objects (`id`, `name`, `kind`, `parent`, `visible`,
+`colour` as `#RRGGBB` or null, row-major 4×4 `transform`, `mesh` vertex/triangle
+counts), groups (`id`, `name`, `parent`, `visible`, ordered `children`),
+`selection`, `next_id` and name `counters`. The payload concatenates, per
+object in the same order: `vertex_count × 3 × f64` LE (x, y, z bits, exact) then
+`triangle_count × 3 × u32` LE indices. Writer emits version 1 only; save twice
+is byte-identical; JSON serialisation uses exact float round-trip so save →
+load → digest is identical. Loading rejects newer versions with the plain
+`format version N ... this build supports up to 1` message, older/unknown
+versions through the migration hook (`version 0` unsupported), corrupt/
+truncated JSON, missing/truncated payload, trailing bytes, and absurd declared
+lengths/counts (limits: 64 MB JSON, 512 MB payload, 100k objects, 50M vertices,
+100M triangles). The `fuzz_fettle` cargo-fuzz target exercises the loader.
+
 ## Corpus
 
 `corpus/` is gitignored and reproducible from scripts:
@@ -184,7 +294,7 @@ pipeline), all with `--help`. Human output goes to stdout; JSON only to
 ```sh
 # Full smoke: 20,000 libFuzzer execs per target (needs nightly + cargo-fuzz;
 # falls back to the deterministic mutation smoke test otherwise)
-scripts/fuzz-smoke.sh
+scripts/fuzz-smoke.sh          # includes fuzz_fettle (loader), 20k execs each
 cargo test -p fettle-io --test mutation_smoke   # fast deterministic mutation test
 ```
 

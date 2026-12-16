@@ -170,7 +170,11 @@ pub fn cone_mesh(
         positions.push(Vec3::new(0.0, 0.0, height)); // apex
         for i in 0..n {
             let a = std::f64::consts::TAU * (i as f64) / (n as f64);
-            positions.push(Vec3::new(bottom_radius * a.cos(), bottom_radius * a.sin(), 0.0));
+            positions.push(Vec3::new(
+                bottom_radius * a.cos(),
+                bottom_radius * a.sin(),
+                0.0,
+            ));
         }
         let b = |i: usize| (1 + i % n) as u32;
         let mut tris = Vec::with_capacity(2 * n - 2);
@@ -189,11 +193,19 @@ pub fn cone_mesh(
         let mut positions = Vec::with_capacity(2 * n);
         for i in 0..n {
             let a = std::f64::consts::TAU * (i as f64) / (n as f64);
-            positions.push(Vec3::new(bottom_radius * a.cos(), bottom_radius * a.sin(), 0.0));
+            positions.push(Vec3::new(
+                bottom_radius * a.cos(),
+                bottom_radius * a.sin(),
+                0.0,
+            ));
         }
         for i in 0..n {
             let a = std::f64::consts::TAU * (i as f64) / (n as f64);
-            positions.push(Vec3::new(top_radius * a.cos(), top_radius * a.sin(), height));
+            positions.push(Vec3::new(
+                top_radius * a.cos(),
+                top_radius * a.sin(),
+                height,
+            ));
         }
         let b = |i: usize| (i % n) as u32;
         let t = |i: usize| (n + i % n) as u32;

@@ -186,23 +186,17 @@ impl Scene {
             .unwrap_or_default()
     }
     pub fn detach_object(&mut self, id: ObjId) {
-        if let Some(o) = self.object(id) {
-            if let Some(pid) = o.parent
-                && let Some(g) = self.group_mut(pid)
-            {
-                g.children.retain(|&c| c != id);
-            }
+        if let Some(o) = self.object(id)
+            && let Some(pid) = o.parent
+            && let Some(g) = self.group_mut(pid)
+        {
+            g.children.retain(|&c| c != id);
         }
         if let Some(o) = self.object_mut(id) {
             o.parent = None;
         }
     }
     pub fn detach_group(&mut self, id: ObjId) {
-        if let Some(g) = self.group(id) {
-            if let Some(pid) = g.parent {
-                let _ = pid;
-            }
-        }
         if let Some(g) = self.group_mut(id) {
             g.parent = None;
         }
@@ -333,6 +327,13 @@ impl Scene {
 }
 
 pub struct Fnv(u64);
+
+impl Default for Fnv {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Fnv {
     pub fn new() -> Self {
         Fnv(0xcbf29ce484222325)

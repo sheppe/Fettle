@@ -75,7 +75,10 @@ fn cases() -> Vec<Golden> {
     let mut push = |id: &str, m: Result<Mesh, fettle_ops::OpError>| {
         let m = m.expect("golden case must succeed");
         let d = diagnose(&m);
-        assert!(strict_watertight(&d), "golden case {id} not strict watertight: {d:?}");
+        assert!(
+            strict_watertight(&d),
+            "golden case {id} not strict watertight: {d:?}"
+        );
         out.push(record(id, &m));
     };
 
@@ -138,7 +141,8 @@ fn cases() -> Vec<Golden> {
     let h = hollow::hollow_mesh(&a, 2.0).unwrap();
     assert_eq!(h.method, hollow::HollowMethod::Offset);
     push("hollow_offset_box20", Ok(h.mesh));
-    let hs = hollow::hollow_sdf_only(&primitives::box_mesh([20.0, 20.0, 20.0]).unwrap(), 2.0).unwrap();
+    let hs =
+        hollow::hollow_sdf_only(&primitives::box_mesh([20.0, 20.0, 20.0]).unwrap(), 2.0).unwrap();
     assert_eq!(hs.method, hollow::HollowMethod::SdfFallback);
     push("hollow_sdf_box20", Ok(hs.mesh));
 
@@ -211,8 +215,12 @@ fn golden_meshes_match() {
             std::fs::write(&path, serde_json::to_string_pretty(rec).unwrap() + "\n").unwrap();
             continue;
         }
-        let text = std::fs::read_to_string(&path)
-            .unwrap_or_else(|e| panic!("missing golden {}: {e}; run UPDATE_GOLDEN=1", path.display()));
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|e| {
+            panic!(
+                "missing golden {}: {e}; run UPDATE_GOLDEN=1",
+                path.display()
+            )
+        });
         let g: Golden = serde_json::from_str(&text).unwrap();
         assert_eq!(g.id, rec.id);
         assert_eq!(g.triangles, rec.triangles, "{} triangles", rec.id);
@@ -225,12 +233,24 @@ fn golden_meshes_match() {
             rec.volume_mm3
         );
         for k in 0..3 {
-            assert!((g.bbox_min[k] - rec.bbox_min[k]).abs() <= 1e-3, "{} bbox_min {k}", rec.id);
-            assert!((g.bbox_max[k] - rec.bbox_max[k]).abs() <= 1e-3, "{} bbox_max {k}", rec.id);
+            assert!(
+                (g.bbox_min[k] - rec.bbox_min[k]).abs() <= 1e-3,
+                "{} bbox_min {k}",
+                rec.id
+            );
+            assert!(
+                (g.bbox_max[k] - rec.bbox_max[k]).abs() <= 1e-3,
+                "{} bbox_max {k}",
+                rec.id
+            );
         }
         assert_eq!(g.digest, rec.digest, "{} mesh digest changed", rec.id);
         checked += 1;
     }
-    assert!(records.len() >= 15, "expected at least 15 golden cases, got {}", records.len());
+    assert!(
+        records.len() >= 15,
+        "expected at least 15 golden cases, got {}",
+        records.len()
+    );
     eprintln!("golden: checked {checked}/{} cases", records.len());
 }

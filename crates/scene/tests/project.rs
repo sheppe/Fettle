@@ -3,7 +3,7 @@
 
 use fettle_geom::{Mat4, Mesh, Vec3};
 use fettle_scene::model::{Group, Object, Rgb, Scene};
-use fettle_scene::project::{decode_scene, encode_scene, load_scene, save_scene, ProjectError};
+use fettle_scene::project::{ProjectError, decode_scene, encode_scene, load_scene, save_scene};
 
 fn box_mesh(s: f64) -> Mesh {
     fettle_geom::shapes::box_mesh(Vec3::new(-s / 2.0, -s / 2.0, 0.0), Vec3::splat(s))
@@ -11,26 +11,31 @@ fn box_mesh(s: f64) -> Mesh {
 
 fn complex_scene() -> Scene {
     let mut s = Scene::default();
-    let mut add = |name: &str, kind: &str, parent: Option<u64>, color: Option<Rgb>, tf: Mat4, mesh: Mesh| {
-        let id = s.alloc_id();
-        s.objects.push(Object {
-            id,
-            name: name.to_string(),
-            kind: kind.to_string(),
-            parent,
-            mesh,
-            transform: tf,
-            color,
-            visible: true,
-        });
-        id
-    };
+    let mut add =
+        |name: &str, kind: &str, parent: Option<u64>, color: Option<Rgb>, tf: Mat4, mesh: Mesh| {
+            let id = s.alloc_id();
+            s.objects.push(Object {
+                id,
+                name: name.to_string(),
+                kind: kind.to_string(),
+                parent,
+                mesh,
+                transform: tf,
+                color,
+                visible: true,
+            });
+            id
+        };
     let m1 = add(
         "Box 1",
         "box",
         None,
         Some(Rgb([192, 57, 43])),
-        Mat4::compose_trs(Vec3::new(1.5, -2.25, 3.0), [10.0, 20.0, 30.0], Vec3::new(1.0, 2.0, 0.5)),
+        Mat4::compose_trs(
+            Vec3::new(1.5, -2.25, 3.0),
+            [10.0, 20.0, 30.0],
+            Vec3::new(1.0, 2.0, 0.5),
+        ),
         box_mesh(10.0),
     );
     let m2 = add(
@@ -154,7 +159,10 @@ fn version_errors_and_migration_hook() {
         "cannot open m.fettle: project format version 0 is not supported by this build (supports 1)."
     );
     assert!(matches!(decode_scene(&newer), Err(ProjectError::Newer(2))));
-    assert!(matches!(decode_scene(&old), Err(ProjectError::Unsupported(0))));
+    assert!(matches!(
+        decode_scene(&old),
+        Err(ProjectError::Unsupported(0))
+    ));
 }
 
 #[test]
@@ -175,7 +183,10 @@ fn hostile_corrupt_inputs_are_clean_errors() {
     for x in &mut bad_json[24..24 + json_len.min(10)] {
         *x = b'{';
     }
-    assert!(matches!(decode_scene(&bad_json), Err(ProjectError::Corrupt)));
+    assert!(matches!(
+        decode_scene(&bad_json),
+        Err(ProjectError::Corrupt)
+    ));
     // missing/truncated payload
     let json_end = 24 + json_len;
     let payload_len = u64::from_le_bytes(b[16..24].try_into().unwrap()) as usize;
@@ -186,7 +197,10 @@ fn hostile_corrupt_inputs_are_clean_errors() {
     // absurd declared payload length
     let mut absurd = b.clone();
     absurd[16..24].copy_from_slice(&(1u64 << 40).to_le_bytes());
-    assert!(matches!(decode_scene(&absurd), Err(ProjectError::Impossible)));
+    assert!(matches!(
+        decode_scene(&absurd),
+        Err(ProjectError::Impossible)
+    ));
     // trailing bytes rejected
     let mut trail = b.clone();
     trail.push(0);
@@ -197,7 +211,11 @@ fn hostile_corrupt_inputs_are_clean_errors() {
     assert!(matches!(decode_scene(&nonutf), Err(ProjectError::Corrupt)));
     // absurd declared vertex count inside JSON
     let s = encode_scene(&complex_scene());
-    let js = String::from_utf8_lossy(&s[24..]).replacen("\"vertex_count\":8", "\"vertex_count\":999999999999", 1);
+    let js = String::from_utf8_lossy(&s[24..]).replacen(
+        "\"vertex_count\":8",
+        "\"vertex_count\":999999999999",
+        1,
+    );
     let mut huge = s[..24].to_vec();
     huge[8..16].copy_from_slice(&((js.len()) as u64).to_le_bytes());
     // payload length stays old; huge count checked before payload length comparison

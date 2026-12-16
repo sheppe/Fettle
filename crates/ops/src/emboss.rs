@@ -64,10 +64,9 @@ impl FillVertexConstructor<P2D> for Positions {
 /// Normalise a triangle fill into clean non-overlapping polygons with clipper2
 /// (union of all triangles, preserving holes), then re-tessellate with lyon.
 /// This stitches glyphs whose contours touch or overlap (e.g. DejaVu 't').
-fn normalize_triangles(
-    tris2: &[[u32; 3]],
-    positions2: &[(f32, f32)],
-) -> Option<(Vec<[u32; 3]>, Vec<(f32, f32)>)> {
+type Tri2D = (Vec<[u32; 3]>, Vec<(f32, f32)>);
+
+fn normalize_triangles(tris2: &[[u32; 3]], positions2: &[(f32, f32)]) -> Option<Tri2D> {
     use clipper2_rust::{FillRule as CFillRule, PathsD, Point, union_subjects_d};
     let mut paths: PathsD = Vec::with_capacity(tris2.len());
     for t in tris2 {
@@ -205,7 +204,7 @@ fn normalize_triangles(
 /// Split 2D pinch vertices (multiple triangle fans touching at one vertex, as
 /// produced by overlapping glyph contours) into separate vertices offset by a
 /// tiny amount toward their own fan so the extrusion is a manifold solid.
-fn resolve_pinches(tris2: &mut Vec<[u32; 3]>, positions2: &mut Vec<(f32, f32)>) {
+fn resolve_pinches(tris2: &mut [[u32; 3]], positions2: &mut Vec<(f32, f32)>) {
     for _pass in 0..64 {
         // interior/boundary edge incidence
         let mut edge_tris: std::collections::BTreeMap<(u32, u32), Vec<usize>> =
@@ -214,10 +213,7 @@ fn resolve_pinches(tris2: &mut Vec<[u32; 3]>, positions2: &mut Vec<(f32, f32)>) 
             for k in 0..3 {
                 let a = t[k];
                 let b = t[(k + 1) % 3];
-                edge_tris
-                    .entry((a.min(b), a.max(b)))
-                    .or_default()
-                    .push(ti);
+                edge_tris.entry((a.min(b), a.max(b))).or_default().push(ti);
             }
         }
         // incident triangles per vertex
@@ -236,7 +232,7 @@ fn resolve_pinches(tris2: &mut Vec<[u32; 3]>, positions2: &mut Vec<(f32, f32)>) 
             // union-find over incident triangles connected through interior
             // edges that contain v
             let mut parent: Vec<usize> = (0..tris.len()).collect();
-            fn find(p: &mut Vec<usize>, mut x: usize) -> usize {
+            fn find(p: &mut [usize], mut x: usize) -> usize {
                 while p[x] != x {
                     p[x] = p[p[x]];
                     x = p[x];
@@ -271,9 +267,9 @@ fn resolve_pinches(tris2: &mut Vec<[u32; 3]>, positions2: &mut Vec<(f32, f32)>) 
             }
             let mut comps: std::collections::BTreeMap<usize, Vec<usize>> =
                 std::collections::BTreeMap::new();
-            for i in 0..tris.len() {
+            for (i, &ti) in tris.iter().enumerate() {
                 let r = find(&mut parent, i);
-                comps.entry(r).or_default().push(tris[i]);
+                comps.entry(r).or_default().push(ti);
             }
             if comps.len() <= 1 {
                 continue;
@@ -340,7 +336,7 @@ pub fn text_solid(
     if !text.is_empty() && text.chars().all(|c| c.is_whitespace()) {
         return Err(OpError::new("emboss text is empty"));
     }
-    if !(size_mm > 0.0) || !(height_mm > 0.0) {
+    if size_mm.is_nan() || size_mm <= 0.0 || height_mm.is_nan() || height_mm <= 0.0 {
         return Err(OpError::new("emboss size and depth must be positive"));
     }
     let data = std::fs::read(font_path)
@@ -357,12 +353,12 @@ pub fn text_solid(
     let mut glyphs = 0usize;
     for ch in text.chars() {
         let gid = face.glyph_index(ch).unwrap_or(ttf_parser::GlyphId(0));
-        if let Some(adv) = face.glyph_hor_advance(gid) {
-            if ch.is_whitespace() {
-                pen_x += adv as f32 * scale;
-                glyphs += 1;
-                continue;
-            }
+        if let Some(adv) = face.glyph_hor_advance(gid)
+            && ch.is_whitespace()
+        {
+            pen_x += adv as f32 * scale;
+            glyphs += 1;
+            continue;
         }
         if ch.is_whitespace() {
             glyphs += 1;
@@ -670,7 +666,7 @@ pub fn emboss_mesh(
     raised: bool,
     placement: &FacePlacement,
 ) -> OpResult<(Mesh, usize, f64)> {
-    if !(depth_mm > 0.0) {
+    if depth_mm.is_nan() || depth_mm <= 0.0 {
         return Err(OpError::new("emboss depth must be positive"));
     }
     let td = diagnose(target);

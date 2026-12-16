@@ -250,27 +250,26 @@ pub fn hollow_mesh(mesh: &Mesh, thickness: f64) -> OpResult<HollowOutcome> {
         return Err(OpError::new("mesh is not a closed solid"));
     }
     // Offset path
-    if let Some(inner) = offset_inner(mesh, thickness) {
-        if inner.signed_volume() < outer_vol * 0.999
-            && let Ok(result) = fettle_kernel::boolean(mesh, &inner, BoolOp::Subtract)
-            && validate_hollow_result(mesh, &result)
-        {
-            let mut out = result;
-            crate::ensure_positive(&mut out);
-            return Ok(HollowOutcome {
-                mesh: out,
-                method: HollowMethod::Offset,
-            });
-        }
+    if let Some(inner) = offset_inner(mesh, thickness)
+        && inner.signed_volume() < outer_vol * 0.999
+        && let Ok(result) = fettle_kernel::boolean(mesh, &inner, BoolOp::Subtract)
+        && validate_hollow_result(mesh, &result)
+    {
+        let mut out = result;
+        crate::ensure_positive(&mut out);
+        return Ok(HollowOutcome {
+            mesh: out,
+            method: HollowMethod::Offset,
+        });
     }
     // SDF fallback
-    if let Some(shell) = sdf_hollow(mesh, thickness) {
-        if validate_hollow_result(mesh, &shell) {
-            return Ok(HollowOutcome {
-                mesh: shell,
-                method: HollowMethod::SdfFallback,
-            });
-        }
+    if let Some(shell) = sdf_hollow(mesh, thickness)
+        && validate_hollow_result(mesh, &shell)
+    {
+        return Ok(HollowOutcome {
+            mesh: shell,
+            method: HollowMethod::SdfFallback,
+        });
     }
     Err(OpError::new(
         "hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset",

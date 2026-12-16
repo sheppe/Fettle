@@ -98,7 +98,7 @@ fn opt_f64(k: usize, map: &Map<String, Value>, key: &str) -> Result<Option<f64>,
 
 fn req_pos(k: usize, map: &Map<String, Value>, key: &str) -> Result<f64, String> {
     let v = req_f64(k, map, key)?;
-    if !(v > 0.0) {
+    if v.is_nan() || v <= 0.0 {
         return Err(cmd_err(k, format!("\"{key}\" must be a positive number")));
     }
     Ok(v)
@@ -394,6 +394,7 @@ fn parse_placement(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn parse_command(
     k: usize,
     val: &Value,
@@ -456,7 +457,7 @@ fn parse_command(
                     check_keys(k, map, &["kind", "size", "name", "at"])?;
                     let size = req_vec3_required_len(k, map, "size", scale)?;
                     for (n, v) in [("x", size.x), ("y", size.y), ("z", size.z)] {
-                        if !(v > 0.0) {
+                        if v.is_nan() || v <= 0.0 {
                             return Err(cmd_err(k, format!("\"size\" {n} must be positive")));
                         }
                     }
@@ -600,7 +601,7 @@ fn parse_command(
             check_keys(k, map, &["target", "targets", "thickness"])?;
             let targets = parse_targets(k, map)?;
             let thickness_mm = opt_f64(k, map, "thickness")?.unwrap_or(0.8) * scale;
-            if !(thickness_mm > 0.0) {
+            if thickness_mm.is_nan() || thickness_mm <= 0.0 {
                 return Err(cmd_err(k, "\"thickness\" must be a positive number"));
             }
             Ok((
@@ -775,7 +776,7 @@ fn parse_command(
                 _ => return Err(cmd_err(k, "\"mode\" must be grid, vertex, or centre")),
             };
             let step_mm = opt_f64(k, map, "step")?.unwrap_or(1.0) * scale;
-            if !(step_mm > 0.0) {
+            if step_mm.is_nan() || step_mm <= 0.0 {
                 return Err(cmd_err(k, "\"step\" must be a positive number"));
             }
             let to = opt_str(k, map, "to")?;
@@ -1033,14 +1034,17 @@ fn parse_command(
             let height_mm = req_pos(k, map, "height")? * scale;
             let min_thickness_mm = req_pos(k, map, "min_thickness")? * scale;
             let max_thickness_mm = req_pos(k, map, "max_thickness")? * scale;
-            if !(max_thickness_mm > min_thickness_mm) {
+            if max_thickness_mm.is_nan()
+                || min_thickness_mm.is_nan()
+                || max_thickness_mm <= min_thickness_mm
+            {
                 return Err(cmd_err(
                     k,
                     "\"max_thickness\" must be greater than \"min_thickness\"",
                 ));
             }
             let resolution_mm = opt_f64(k, map, "resolution")?.unwrap_or(0.5) * scale;
-            if !(resolution_mm > 0.0) {
+            if resolution_mm.is_nan() || resolution_mm <= 0.0 {
                 return Err(cmd_err(k, "\"resolution\" must be a positive number"));
             }
             let nx = ((width_mm / resolution_mm).round() as i64).clamp(2, 2048) as usize;
@@ -1131,7 +1135,7 @@ fn parse_command(
                 return Err(cmd_err(k, "open path must end with .fettle"));
             }
             let resolved = resolve_input(script_dir, &path_s);
-            if !resolved.is_file() && !pending_saves.iter().any(|p| *p == resolved) {
+            if !resolved.is_file() && !pending_saves.contains(&resolved) {
                 return Err(cmd_err(
                     k,
                     format!("cannot open {path_s}: no such file. Check the path and try again."),
@@ -1294,8 +1298,10 @@ fn parse_script(opts: &RunOptions) -> Result<ParsedScript, String> {
 }
 
 fn check_outputs(opts: &RunOptions, outputs: &[(usize, PathBuf, String)]) -> Result<(), String> {
-    if let Some(dir) = &opts.out_dir {
-        if let Err(e) = std::fs::create_dir_all(dir) {
+    if let Some(dir) = &opts.out_dir
+        && let Err(e) = std::fs::create_dir_all(dir)
+    {
+        {
             let dd = opts.out_dir_display.as_deref().unwrap_or("output folder");
             return Err(match e.kind() {
                 std::io::ErrorKind::PermissionDenied => format!(
@@ -1369,6 +1375,7 @@ fn check_outputs(opts: &RunOptions, outputs: &[(usize, PathBuf, String)]) -> Res
     Ok(())
 }
 
+#[allow(clippy::needless_range_loop)]
 fn column_major(m: &fettle_geom::Mat4) -> Vec<f64> {
     let mut out = Vec::with_capacity(16);
     for c in 0..4 {
