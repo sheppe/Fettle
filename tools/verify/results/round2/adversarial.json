@@ -1,0 +1,314 @@
+{
+  "schema": "fettle.verify.adversarial/1",
+  "cases_total": 14,
+  "failures": [],
+  "cases": [
+    {
+      "case": "empty",
+      "input": "~/projects/fettle/tools/verify/fixtures/out/empty.stl",
+      "exit_code": 2,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": "read: parse error: unrecognized STL: not valid ASCII ('solid' + 'facet') and shorter than a binary header",
+      "verdict": null,
+      "warnings": null,
+      "issues": [],
+      "actions": [],
+      "output_written": false,
+      "failures": []
+    },
+    {
+      "case": "truncated_binary",
+      "input": "~/projects/fettle/tools/verify/fixtures/out/truncated_bin.stl",
+      "exit_code": 2,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": "read: parse error: STL binary truncated: header says 12 triangles (684 bytes), file is 659 bytes",
+      "verdict": null,
+      "warnings": null,
+      "issues": [],
+      "actions": [],
+      "output_written": false,
+      "failures": []
+    },
+    {
+      "case": "ascii_nan_inf",
+      "input": "~/projects/fettle/tools/verify/fixtures/out/ascii_nan_inf.stl",
+      "exit_code": 2,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": "read: parse error: ASCII STL line 6: non-finite vertex",
+      "verdict": null,
+      "warnings": null,
+      "issues": [],
+      "actions": [],
+      "output_written": false,
+      "failures": []
+    },
+    {
+      "case": "degenerate_zero_area",
+      "input": "~/projects/fettle/tools/verify/fixtures/out/cube_degenerate.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": null,
+      "verdict": "repaired",
+      "warnings": [],
+      "issues": [
+        "degenerate_triangles"
+      ],
+      "actions": [
+        "remove_degenerate_triangles"
+      ],
+      "output_written": true,
+      "output_check": {
+        "watertight": true,
+        "triangles": 12,
+        "non_finite_triangles": 0,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "diag": 1.7320508075688772,
+        "volume": 0.9999999999999999
+      },
+      "failures": []
+    },
+    {
+      "case": "huge_1e9",
+      "input": "~/projects/fettle/tools/verify/fixtures/out/cube_huge_1e9.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": null,
+      "verdict": "clean",
+      "warnings": [
+        "suspicious unit scale: largest bounding-box dimension is 1000000000.0000 mm, outside the plausible 0.5-5000 mm range for a 3D print; check whether the file uses metres or inches"
+      ],
+      "issues": [],
+      "actions": [],
+      "output_written": true,
+      "output_check": {
+        "watertight": true,
+        "triangles": 12,
+        "non_finite_triangles": 0,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "diag": 1732050807.5688772,
+        "volume": 9.999999999999999e+26
+      },
+      "failures": []
+    },
+    {
+      "case": "tiny_1e-6",
+      "input": "~/projects/fettle/tools/verify/fixtures/out/cube_tiny_1e-6.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": null,
+      "verdict": "clean",
+      "warnings": [
+        "suspicious unit scale: largest bounding-box dimension is 0.0000 mm, outside the plausible 0.5-5000 mm range for a 3D print; check whether the file uses metres or inches"
+      ],
+      "issues": [],
+      "actions": [],
+      "output_written": true,
+      "output_check": {
+        "watertight": true,
+        "triangles": 12,
+        "non_finite_triangles": 0,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "diag": 1.7320508031958694e-06,
+        "volume": 9.999999924257282e-19
+      },
+      "failures": []
+    },
+    {
+      "case": "malformed_ascii",
+      "input": "~/.hermes/profiles/application-tester/cache/scratch/r2_adversarial/malformed_ascii.stl",
+      "exit_code": 2,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": "read: parse error: ASCII STL line 5: invalid coordinate 'zero'",
+      "verdict": null,
+      "warnings": null,
+      "issues": [],
+      "actions": [],
+      "output_written": false,
+      "failures": []
+    },
+    {
+      "case": "trailing_bytes_binary",
+      "input": "~/.hermes/profiles/application-tester/cache/scratch/r2_adversarial/trailing_bytes_bin.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": null,
+      "verdict": "clean",
+      "warnings": [],
+      "issues": [],
+      "actions": [],
+      "output_written": true,
+      "output_check": {
+        "watertight": true,
+        "triangles": 12,
+        "non_finite_triangles": 0,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "diag": 1.7320508075688772,
+        "volume": 0.9999999999999999
+      },
+      "notes": [
+        "accepted with trailing bytes silently; testplan prefers explicit warning"
+      ],
+      "failures": []
+    },
+    {
+      "case": "nonfinite_normals_finite_verts",
+      "input": "~/.hermes/profiles/application-tester/cache/scratch/r2_adversarial/nan_normals_finite_verts.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": null,
+      "verdict": "clean",
+      "warnings": [],
+      "issues": [],
+      "actions": [],
+      "output_written": true,
+      "output_check": {
+        "watertight": true,
+        "triangles": 12,
+        "non_finite_triangles": 0,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "diag": 1.7320508075688772,
+        "volume": 0.9999999999999999
+      },
+      "failures": []
+    },
+    {
+      "case": "zero_triangles_binary",
+      "input": "~/.hermes/profiles/application-tester/cache/scratch/r2_adversarial/zero_triangles.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": null,
+      "verdict": "failed",
+      "warnings": [
+        "Kernel rejected repaired mesh: kernel error: empty mesh"
+      ],
+      "issues": [],
+      "actions": [],
+      "output_written": true,
+      "output_check": {
+        "watertight": false,
+        "triangles": 0,
+        "non_finite_triangles": 0,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "diag": 0.0,
+        "volume": null
+      },
+      "failures": []
+    },
+    {
+      "case": "garbage_bytes",
+      "input": "~/.hermes/profiles/application-tester/cache/scratch/r2_adversarial/garbage.stl",
+      "exit_code": 2,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": "read: parse error: STL binary truncated: header says 1397903696 triangles (69895184884 bytes), file is 768 bytes",
+      "verdict": null,
+      "warnings": null,
+      "issues": [],
+      "actions": [],
+      "output_written": false,
+      "failures": []
+    },
+    {
+      "case": "obj_quads_vtvn",
+      "input": "~/.hermes/profiles/application-tester/cache/scratch/r2_adversarial/obj_quads_negative_vtvn.obj",
+      "exit_code": 0,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": null,
+      "verdict": "clean",
+      "warnings": [],
+      "issues": [],
+      "actions": [],
+      "output_written": true,
+      "output_check": {
+        "watertight": true,
+        "triangles": 12,
+        "non_finite_triangles": 0,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "diag": 1.7320508075688772,
+        "volume": 0.9999999999999999
+      },
+      "failures": []
+    },
+    {
+      "case": "obj_negative_indices",
+      "input": "~/.hermes/profiles/application-tester/cache/scratch/r2_adversarial/obj_negative_indices.obj",
+      "exit_code": 0,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": null,
+      "verdict": "clean",
+      "warnings": [],
+      "issues": [],
+      "actions": [],
+      "output_written": true,
+      "output_check": {
+        "watertight": true,
+        "triangles": 4,
+        "non_finite_triangles": 0,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "diag": 1.7320508075688772,
+        "volume": 0.16666666666666666
+      },
+      "failures": []
+    },
+    {
+      "case": "wrong_unit_scale",
+      "input": "~/projects/fettle/corpus/generated/cases/wrong_unit_scale_001.stl",
+      "exit_code": 0,
+      "timed_out": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "error": null,
+      "verdict": "clean",
+      "warnings": [
+        "suspicious unit scale: largest bounding-box dimension is 0.0450 mm, outside the plausible 0.5-5000 mm range for a 3D print; check whether the file uses metres or inches"
+      ],
+      "issues": [],
+      "actions": [],
+      "output_written": true,
+      "output_check": {
+        "watertight": true,
+        "triangles": 12,
+        "non_finite_triangles": 0,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "diag": 0.07035623839882256,
+        "volume": 6.075000347010791e-05
+      },
+      "volume_not_rescaled": true,
+      "failures": []
+    }
+  ]
+}

@@ -62,6 +62,7 @@ Shared by repair CLI, bench JSON, and the Phase 3 dialog: a list of issues (cate
 | nonmanifold_edges | non-manifold edges | an edge shared by more than two faces | blocking |
 | nonmanifold_vertices | non-manifold vertices | two surface sheets touch at one vertex (bowtie) | blocking |
 | disconnected_pieces | disconnected pieces | separate shells in one file; may be intentional | warning |
+| loose_vertices | loose vertices | isolated vertices / stray points not used by any face | info |
 | wrong_scale | wrong unit scale | model ~1000x too small/large for mm | warning (flag, never silently rescale) |
 
 Severity: **blocking** = cannot print reliably · **warning** = may print wrong, fail in the slicer, or lose detail · **info** = harmless cleanup, reported so nothing is hidden.

@@ -1,0 +1,127 @@
+{
+ "cases_run": 540,
+ "defect": {
+  "total": 310,
+  "watertight_after": 290,
+  "volume_gt_cases": 310,
+  "volume_ok": 290,
+  "combined_pass": 290,
+  "combined_rate": 0.9354838709677419,
+  "watertight_rate": 0.9354838709677419,
+  "max_volume_rel_error_passing": 8.190650182805086e-08
+ },
+ "controls": {
+  "total": 30,
+  "unchanged": 30,
+  "rate": 1.0,
+  "max_volume_delta": 3.443759309049274e-08,
+  "max_area_delta": 2.1708815634571997e-08
+ },
+ "detection": {
+  "claimed_detected": 310,
+  "verified_with_report_evidence": 310
+ },
+ "wrong_unit": {
+  "total": 5,
+  "flagged_with_warning": 5
+ },
+ "real": {
+  "total": 200,
+  "watertight_after": 197
+ },
+ "per_class": {
+  "deleted_faces": {
+   "n": 44,
+   "wt": 44,
+   "pass": 44
+  },
+  "duplicate_shell": {
+   "n": 27,
+   "wt": 27,
+   "pass": 27
+  },
+  "flipped_face": {
+   "n": 27,
+   "wt": 27,
+   "pass": 27
+  },
+  "flipped_shell": {
+   "n": 25,
+   "wt": 25,
+   "pass": 25
+  },
+  "self_intersecting": {
+   "n": 25,
+   "wt": 25,
+   "pass": 25
+  },
+  "zero_area": {
+   "n": 20,
+   "wt": 20,
+   "pass": 20
+  },
+  "non_manifold_edge": {
+   "n": 25,
+   "wt": 25,
+   "pass": 25
+  },
+  "bowtie_vertex": {
+   "n": 20,
+   "wt": 0,
+   "pass": 0
+  },
+  "extreme_scale": {
+   "n": 20,
+   "wt": 20,
+   "pass": 20
+  },
+  "wrong_winding": {
+   "n": 22,
+   "wt": 22,
+   "pass": 22
+  },
+  "disconnected_components": {
+   "n": 20,
+   "wt": 20,
+   "pass": 20
+  },
+  "loose_vertices": {
+   "n": 15,
+   "wt": 15,
+   "pass": 15
+  },
+  "ascii_precision": {
+   "n": 15,
+   "wt": 15,
+   "pass": 15
+  },
+  "wrong_unit_scale": {
+   "n": 5,
+   "wt": 5,
+   "pass": 5
+  }
+ },
+ "discrepancy_count": 66
+}
+DISCREPANCIES (first 20):
+  {"id": "bowtie_vertex_001", "type": "watertight_mismatch", "claim": true, "independent": false, "detail": "boundary=0 nm_edges=0 nm_verts=1 orient_bad=0 degenerate=0 volume=None inverted=False"}
+  {"id": "bowtie_vertex_001", "type": "gate1_pass_mismatch", "claim": true, "independent": false, "detail": "watertight=False vol_ok=False vol_err=None"}
+  {"id": "bowtie_vertex_001", "type": "pre_diagnostic_mismatch", "detail": {"shells": {"claim": 2, "independent": 1}}}
+  {"id": "bowtie_vertex_002", "type": "watertight_mismatch", "claim": true, "independent": false, "detail": "boundary=0 nm_edges=0 nm_verts=1 orient_bad=0 degenerate=0 volume=None inverted=False"}
+  {"id": "bowtie_vertex_002", "type": "gate1_pass_mismatch", "claim": true, "independent": false, "detail": "watertight=False vol_ok=False vol_err=None"}
+  {"id": "bowtie_vertex_002", "type": "pre_diagnostic_mismatch", "detail": {"shells": {"claim": 2, "independent": 1}}}
+  {"id": "bowtie_vertex_003", "type": "watertight_mismatch", "claim": true, "independent": false, "detail": "boundary=0 nm_edges=0 nm_verts=1 orient_bad=0 degenerate=0 volume=None inverted=False"}
+  {"id": "bowtie_vertex_003", "type": "gate1_pass_mismatch", "claim": true, "independent": false, "detail": "watertight=False vol_ok=False vol_err=None"}
+  {"id": "bowtie_vertex_003", "type": "pre_diagnostic_mismatch", "detail": {"shells": {"claim": 2, "independent": 1}}}
+  {"id": "bowtie_vertex_004", "type": "watertight_mismatch", "claim": true, "independent": false, "detail": "boundary=0 nm_edges=0 nm_verts=1 orient_bad=0 degenerate=0 volume=None inverted=False"}
+  {"id": "bowtie_vertex_004", "type": "gate1_pass_mismatch", "claim": true, "independent": false, "detail": "watertight=False vol_ok=False vol_err=None"}
+  {"id": "bowtie_vertex_004", "type": "pre_diagnostic_mismatch", "detail": {"shells": {"claim": 2, "independent": 1}}}
+  {"id": "bowtie_vertex_005", "type": "watertight_mismatch", "claim": true, "independent": false, "detail": "boundary=0 nm_edges=0 nm_verts=1 orient_bad=0 degenerate=0 volume=None inverted=False"}
+  {"id": "bowtie_vertex_005", "type": "gate1_pass_mismatch", "claim": true, "independent": false, "detail": "watertight=False vol_ok=False vol_err=None"}
+  {"id": "bowtie_vertex_005", "type": "pre_diagnostic_mismatch", "detail": {"shells": {"claim": 2, "independent": 1}}}
+  {"id": "bowtie_vertex_006", "type": "watertight_mismatch", "claim": true, "independent": false, "detail": "boundary=0 nm_edges=0 nm_verts=1 orient_bad=0 degenerate=0 volume=None inverted=False"}
+  {"id": "bowtie_vertex_006", "type": "gate1_pass_mismatch", "claim": true, "independent": false, "detail": "watertight=False vol_ok=False vol_err=None"}
+  {"id": "bowtie_vertex_006", "type": "pre_diagnostic_mismatch", "detail": {"shells": {"claim": 2, "independent": 1}}}
+  {"id": "bowtie_vertex_007", "type": "watertight_mismatch", "claim": true, "independent": false, "detail": "boundary=0 nm_edges=0 nm_verts=1 orient_bad=0 degenerate=0 volume=None inverted=False"}
+  {"id": "bowtie_vertex_007", "type": "gate1_pass_mismatch", "claim": true, "independent": false, "detail": "watertight=False vol_ok=False vol_err=None"}
+REPAIR_GATE_EXIT=0

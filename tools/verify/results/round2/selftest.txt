@@ -1,0 +1,16 @@
+wrote 14 fixtures + expected.json to ~/projects/fettle/tools/verify/fixtures/out
+PASS cube_clean_bin.stl
+PASS cube_clean_ascii.stl
+PASS cube_clean.obj
+PASS tetra_clean_ascii.stl
+PASS cube_missing_face.stl
+PASS cube_flipped_face.stl
+PASS cube_nonmanifold_edge.stl
+PASS cube_duplicate_shell.stl
+PASS cube_degenerate.stl
+PASS empty.stl
+PASS truncated_bin.stl
+PASS ascii_nan_inf.stl
+PASS cube_huge_1e9.stl
+PASS cube_tiny_1e-6.stl
+SELFTEST OK: 14/14 fixtures passed

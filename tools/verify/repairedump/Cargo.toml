@@ -1,0 +1,17 @@
+[package]
+name = "fettle-verify-dump"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Standalone workspace: verification helper owned by @application-tester.
+# It links the engineer's public library API only to obtain repaired/boolean
+# output meshes; all geometry validation is done independently in Python.
+[workspace]
+
+[dependencies]
+fettle-geom = { path = "../../../crates/geom" }
+fettle-io = { path = "../../../crates/io" }
+fettle-kernel = { path = "../../../crates/kernel" }
+fettle-repair = { path = "../../../crates/repair" }
+serde_json = "1"

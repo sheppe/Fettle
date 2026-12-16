@@ -110,6 +110,7 @@ def parse_ascii_stl(text: str):
 
 def parse_obj(text: str):
     errors, tris, verts = [], [], []
+    used = set()
     for lineno, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -144,38 +145,118 @@ def parse_obj(text: str):
                     break
                 idxs.append(i)
             if idxs:
+                used.update(idxs)
                 for k in range(1, len(idxs) - 1):
                     tris.append((verts[idxs[0]], verts[idxs[k]], verts[idxs[k + 1]]))
-    return tris, errors, []
+    return tris, errors, [], {"loose_vertices": len(verts) - len(used)}
 
 
 def load_mesh(path: Path):
     data = path.read_bytes()
     size = len(data)
     if size == 0:
-        return "unknown", [], ["empty file"], size
+        return "unknown", [], ["empty file"], size, {}
     if path.suffix.lower() == ".obj":
-        tris, errors, warnings = parse_obj(data.decode("utf-8", errors="replace"))
-        return "obj", tris, errors, size
+        tris, errors, warnings, meta = parse_obj(data.decode("utf-8", errors="replace"))
+        return "obj", tris, errors, size, meta
     if size >= 84:
         count = struct.unpack_from("<I", data, 80)[0]
         if 84 + 50 * count == size:
             tris, errors, warnings = parse_binary_stl(data)
-            return "binary_stl", tris, errors, size
+            return "binary_stl", tris, errors, size, {}
     probe = data[:2048]
     head = probe[:512].decode("utf-8", errors="ignore").lstrip().lower()
     if head.startswith("solid") or b"facet" in probe.lower():
         tris, errors, warnings = parse_ascii_stl(data.decode("utf-8", errors="replace"))
-        return "ascii_stl", tris, errors, size
+        return "ascii_stl", tris, errors, size, {}
     if size >= 84:
         tris, errors, warnings = parse_binary_stl(data)
-        return "binary_stl", tris, errors, size
-    return "unknown", [], ["unrecognised mesh format (not binary STL / ASCII STL / OBJ)"], size
+        return "binary_stl", tris, errors, size, {}
+    return "unknown", [], ["unrecognised mesh format (not binary STL / ASCII STL / OBJ)"], size, {}
 
 
 # ---------------------------------------------------------------- analysis
 
-def analyze_triangles(tris, weld_eps=None):
+def _sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def _seg_tri_intersect(p, q, a, b, c, eps=1e-9):
+    """Strict segment-through-triangle-interior test (Moller-Trumbore)."""
+    d = _sub(q, p)
+    e1 = _sub(b, a)
+    e2 = _sub(c, a)
+    h = (d[1] * e2[2] - d[2] * e2[1],
+         d[2] * e2[0] - d[0] * e2[2],
+         d[0] * e2[1] - d[1] * e2[0])
+    det = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2]
+    if abs(det) < 1e-12:
+        return False
+    inv = 1.0 / det
+    s = _sub(p, a)
+    u = inv * (s[0] * h[0] + s[1] * h[1] + s[2] * h[2])
+    if u < eps or u > 1.0 - eps:
+        return False
+    qv = (s[1] * e1[2] - s[2] * e1[1],
+          s[2] * e1[0] - s[0] * e1[2],
+          s[0] * e1[1] - s[1] * e1[0])
+    v = inv * (d[0] * qv[0] + d[1] * qv[1] + d[2] * qv[2])
+    if v < eps or u + v > 1.0 - eps:
+        return False
+    t = inv * (e2[0] * qv[0] + e2[1] * qv[1] + e2[2] * qv[2])
+    return eps < t < 1.0 - eps
+
+
+def count_self_intersections(kept, max_tris=4000):
+    """Count pairs of non-adjacent triangles whose surfaces cross.
+
+    Conservative: counts only strict edge-through-face crossings; coplanar
+    overlaps are covered by duplicate_faces, not here. Returns None if mesh
+    is too large for the O(n^2) pair scan.
+    """
+    n = len(kept)
+    if n == 0:
+        return 0
+    if n > max_tris:
+        return None
+    boxes = []
+    pts = []
+    for t, ids, _ in kept:
+        a, b, c = t
+        mins = (min(a[0], b[0], c[0]), min(a[1], b[1], c[1]), min(a[2], b[2], c[2]))
+        maxs = (max(a[0], b[0], c[0]), max(a[1], b[1], c[1]), max(a[2], b[2], c[2]))
+        boxes.append((mins, maxs))
+        pts.append(t)
+    pairs = 0
+    for i in range(n):
+        ids_i = kept[i][1]
+        ti = pts[i]
+        bi_min, bi_max = boxes[i]
+        for j in range(i + 1, n):
+            ids_j = kept[j][1]
+            if ids_i[0] in ids_j or ids_i[1] in ids_j or ids_i[2] in ids_j:
+                continue  # adjacent triangles legitimately share vertices
+            bj_min, bj_max = boxes[j]
+            if (bi_max[0] < bj_min[0] or bj_max[0] < bi_min[0] or
+                    bi_max[1] < bj_min[1] or bj_max[1] < bi_min[1] or
+                    bi_max[2] < bj_min[2] or bj_max[2] < bi_min[2]):
+                continue
+            tj = pts[j]
+            hit = False
+            for tri_a, tri_b in ((ti, tj), (tj, ti)):
+                a0, a1, a2 = tri_a
+                for p, q in ((a0, a1), (a1, a2), (a2, a0)):
+                    if _seg_tri_intersect(p, q, tri_b[0], tri_b[1], tri_b[2]):
+                        hit = True
+                        break
+                if hit:
+                    break
+            if hit:
+                pairs += 1
+    return pairs
+
+
+def analyze_triangles(tris, weld_eps=None, loose_vertices=0, self_intersect=True):
     n_tris = len(tris)
     parse_errors = []
     non_finite = 0
@@ -197,6 +278,18 @@ def analyze_triangles(tris, weld_eps=None):
         maxs = [0.0, 0.0, 0.0]
         diag = 0.0
     eps = weld_eps if weld_eps is not None else max(diag * 1e-6, 1e-12)
+    # Anisotropic / extreme-scale guard: never let the relative weld tolerance
+    # exceed 1% of the mesh's shortest non-zero edge, otherwise thin axes of a
+    # 1e6-aspect box would collapse (false non-manifold/degenerate flags).
+    if weld_eps is None and finite_tris:
+        min_edge = None
+        for t in finite_tris:
+            for p, q in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                d = math.dist(p, q)
+                if d > 0.0 and (min_edge is None or d < min_edge):
+                    min_edge = d
+        if min_edge is not None:
+            eps = min(eps, max(0.01 * min_edge, 1e-12))
 
     # --- weld vertices with a spatial hash (27-neighbour search)
     reps = []
@@ -308,7 +401,17 @@ def analyze_triangles(tris, weld_eps=None):
         if len({find(f) for f in faces}) > 1:
             nonmanifold_vertices += 1
 
-    # --- connected components (vertex-connected)
+    # --- duplicate faces (same 3 welded vertices, any winding)
+    seen_faces = set()
+    duplicate_faces = 0
+    for _, ids, _ in kept:
+        key = tuple(sorted(ids))
+        if key in seen_faces:
+            duplicate_faces += 1
+        else:
+            seen_faces.add(key)
+
+    # --- connected components (vertex-connected) + per-shell volume
     vparent = {}
 
     def vfind(x):
@@ -322,21 +425,27 @@ def analyze_triangles(tris, weld_eps=None):
         ra, rb = vfind(a), vfind(b)
         if ra != rb:
             vparent[ra] = rb
-    comp_tris = {}
-    for _, ids, _ in kept:
-        r = vfind(ids[0])
-        comp_tris[r] = comp_tris.get(r, 0) + 1
-    component_triangles = sorted(comp_tris.values(), reverse=True)
 
-    # --- area and signed volume
-    surface_area = sum(area for _, _, area in kept)
-    volume = 0.0
-    for t, _, _ in kept:
+    def tri_vol(t):
         a, b, c = t
         cx = b[1] * c[2] - b[2] * c[1]
         cy = b[2] * c[0] - b[0] * c[2]
         cz = b[0] * c[1] - b[1] * c[0]
-        volume += (a[0] * cx + a[1] * cy + a[2] * cz) / 6.0
+        return (a[0] * cx + a[1] * cy + a[2] * cz) / 6.0
+
+    comp_tris = {}
+    comp_vol = {}
+    for t, ids, _ in kept:
+        r = vfind(ids[0])
+        comp_tris[r] = comp_tris.get(r, 0) + 1
+        comp_vol[r] = comp_vol.get(r, 0.0) + tri_vol(t)
+    component_triangles = sorted(comp_tris.values(), reverse=True)
+    inverted_shells = sum(1 for v in comp_vol.values() if v < 0.0)
+
+    # --- area and signed volume
+    surface_area = sum(area for _, _, area in kept)
+    volume = sum(comp_vol.values())
+    self_intersections = count_self_intersections(kept) if self_intersect else None
 
     closed = (
         len(kept) > 0
@@ -358,6 +467,8 @@ def analyze_triangles(tris, weld_eps=None):
         "non_finite_triangles": non_finite,
         "degenerate_triangles": degenerate,
         "vertices_welded": len(reps),
+        "loose_vertices": loose_vertices,
+        "duplicate_faces": duplicate_faces,
         "edges": len(edges),
         "boundary_edges": boundary,
         "non_manifold_edges": nonmanifold_edges,
@@ -366,6 +477,8 @@ def analyze_triangles(tris, weld_eps=None):
         "orientation_consistent": orientation_consistent,
         "connected_components": len(component_triangles),
         "component_triangles": component_triangles,
+        "inverted_shells": inverted_shells,
+        "self_intersection_pairs": self_intersections,
         "closed_manifold": closed,
         "watertight": watertight,
         "inverted": inverted,
@@ -378,23 +491,28 @@ def analyze_triangles(tris, weld_eps=None):
     }
 
 
-def check_file(path, weld_eps=None):
+def check_file(path, weld_eps=None, self_intersect=True):
     path = Path(path)
     try:
-        fmt, tris, errors, size = load_mesh(path)
+        fmt, tris, errors, size, meta = load_mesh(path)
     except OSError as exc:
         return {
             "path": str(path), "format": "unreadable", "bytes": 0, "triangles": 0,
             "non_finite_triangles": 0, "degenerate_triangles": 0, "vertices_welded": 0,
+            "loose_vertices": 0, "duplicate_faces": 0,
             "edges": 0, "boundary_edges": 0, "non_manifold_edges": 0,
             "non_manifold_vertices": 0, "orientation_inconsistent_edges": 0,
             "orientation_consistent": False, "connected_components": 0,
-            "component_triangles": [], "closed_manifold": False, "watertight": False,
-            "inverted": False, "signed_volume": None, "surface_area": 0.0,
-            "bbox_min": [0.0, 0.0, 0.0], "bbox_max": [0.0, 0.0, 0.0], "bbox_diag": 0.0,
+            "component_triangles": [], "inverted_shells": 0,
+            "self_intersection_pairs": 0, "closed_manifold": False,
+            "watertight": False, "inverted": False, "signed_volume": None,
+            "surface_area": 0.0, "bbox_min": [0.0, 0.0, 0.0],
+            "bbox_max": [0.0, 0.0, 0.0], "bbox_diag": 0.0,
             "weld_eps": None, "parse_errors": [f"cannot read file: {exc}"], "warnings": [],
         }
-    stats = analyze_triangles(tris, weld_eps=weld_eps)
+    stats = analyze_triangles(tris, weld_eps=weld_eps,
+                              loose_vertices=meta.get("loose_vertices", 0),
+                              self_intersect=self_intersect)
     if errors:
         stats["watertight"] = False
     return {
