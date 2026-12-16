@@ -6,8 +6,123 @@
 //! corpus (holes are small); planar CDT keeps existing boundary vertices only,
 //! so a flat hole is restored exactly and a curved hole gets a flat-ish patch.
 
-use fettle_geom::{Mesh, Vec3};
+use fettle_geom::{Mesh, Vec3, build_edges, edge_groups};
 use spade::{ConstrainedDelaunayTriangulation, Point2, Triangulation};
+use std::collections::HashSet;
+
+#[inline]
+fn edge_pair(a: u32, b: u32) -> (u32, u32) {
+    if a < b { (a, b) } else { (b, a) }
+}
+
+/// Existing manifold/mesh edges between non-consecutive loop vertices must not
+/// be used as fill diagonals: adding a triangle on such an edge recreates a
+/// non-manifold edge (e.g. a 4-face edge in a pinched hole).
+fn forbidden_loop_diagonals(
+    mesh: &Mesh,
+    loop_verts: &[u32],
+    consecutive: &HashSet<(u32, u32)>,
+) -> HashSet<(u32, u32)> {
+    let loop_set: HashSet<u32> = loop_verts.iter().copied().collect();
+    let mut forbidden = HashSet::new();
+    for g in edge_groups(&build_edges(mesh)) {
+        if g.len() >= 2 {
+            let a = g[0].a;
+            let b = g[0].b;
+            if loop_set.contains(&a) && loop_set.contains(&b) {
+                let p = edge_pair(a, b);
+                if !consecutive.contains(&p) {
+                    forbidden.insert(p);
+                }
+            }
+        }
+    }
+    forbidden
+}
+
+fn min_area_fill(
+    pts2: &[Point2<f64>],
+    loop_verts: &[u32],
+    forbidden: &HashSet<(u32, u32)>,
+) -> Option<Vec<[u32; 3]>> {
+    let n = loop_verts.len();
+    if !(3..=256).contains(&n) {
+        return None;
+    }
+    let diag_forbidden = |i: usize, j: usize| -> bool {
+        if j == i + 1 || (i == 0 && j == n - 1) {
+            return false;
+        }
+        forbidden.contains(&edge_pair(loop_verts[i], loop_verts[j]))
+    };
+    let area2 = |i: usize, k: usize, j: usize| -> f64 {
+        let a = pts2[i];
+        let b = pts2[k];
+        let c = pts2[j];
+        ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)).abs()
+    };
+    let mut dp = vec![vec![f64::INFINITY; n]; n];
+    let mut split = vec![vec![usize::MAX; n]; n];
+    for i in 0..n.saturating_sub(1) {
+        dp[i][i + 1] = 0.0;
+    }
+    for len in 2..n {
+        for i in 0..n - len {
+            let j = i + len;
+            if diag_forbidden(i, j) {
+                continue;
+            }
+            for k in (i + 1)..j {
+                if !dp[i][k].is_finite() || !dp[k][j].is_finite() {
+                    continue;
+                }
+                if diag_forbidden(i, k) || diag_forbidden(k, j) {
+                    continue;
+                }
+                let cost = dp[i][k] + dp[k][j] + area2(i, k, j);
+                if cost < dp[i][j] {
+                    dp[i][j] = cost;
+                    split[i][j] = k;
+                }
+            }
+        }
+    }
+    if !dp[0][n - 1].is_finite() {
+        return None;
+    }
+    fn reconstruct(
+        i: usize,
+        j: usize,
+        split: &[Vec<usize>],
+        pts2: &[Point2<f64>],
+        loop_verts: &[u32],
+        out: &mut Vec<[u32; 3]>,
+    ) {
+        if j <= i + 1 {
+            return;
+        }
+        let k = split[i][j];
+        if k == usize::MAX {
+            return;
+        }
+        let a = pts2[i];
+        let b = pts2[k];
+        let c = pts2[j];
+        let area2 = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+        if area2.abs() > 1e-24 {
+            if area2 > 0.0 {
+                out.push([loop_verts[i], loop_verts[k], loop_verts[j]]);
+            } else {
+                out.push([loop_verts[i], loop_verts[j], loop_verts[k]]);
+            }
+        }
+        reconstruct(i, k, split, pts2, loop_verts, out);
+        reconstruct(k, j, split, pts2, loop_verts, out);
+    }
+    let mut out = Vec::new();
+    reconstruct(0, n - 1, &split, pts2, loop_verts, &mut out);
+    if out.is_empty() { None } else { Some(out) }
+}
 
 /// Simple fan triangulation fallback for loops where planar CDT fails.
 pub fn fan_fill(loop_verts: &[u32]) -> Vec<[u32; 3]> {
@@ -69,6 +184,10 @@ pub fn fill_loop(mesh: &Mesh, loop_verts: &[u32]) -> Option<Vec<[u32; 3]>> {
             return None;
         }
     }
+    let consecutive: HashSet<(u32, u32)> = (0..n)
+        .map(|i| edge_pair(loop_verts[i], loop_verts[(i + 1) % n]))
+        .collect();
+    let forbidden = forbidden_loop_diagonals(mesh, loop_verts, &consecutive);
     // Spade's coordinate bounds are huge (2^201); our coordinates are mm.
     let edges: Vec<[usize; 2]> = (0..n).map(|i| [i, (i + 1) % n]).collect();
     let cdt =
@@ -107,5 +226,19 @@ pub fn fill_loop(mesh: &Mesh, loop_verts: &[u32]) -> Option<Vec<[u32; 3]>> {
         }
         tris.push(t);
     }
-    if tris.is_empty() { None } else { Some(tris) }
+    if tris.is_empty() {
+        return None;
+    }
+    let uses_forbidden = tris.iter().any(|t| {
+        (0..3).any(|k| {
+            let p = edge_pair(t[k], t[(k + 1) % 3]);
+            !consecutive.contains(&p) && forbidden.contains(&p)
+        })
+    });
+    if uses_forbidden {
+        // CDT picked an already-existing mesh edge as a diagonal; switch to a
+        // minimum-area triangulation that avoids forbidden diagonals.
+        return min_area_fill(&pts2, loop_verts, &forbidden);
+    }
+    Some(tris)
 }

@@ -15,6 +15,8 @@
 //!    in plain language.
 
 pub mod fill;
+pub mod simplify;
+pub mod thickness;
 
 use fettle_geom::{
     Diagnostics, FxHashMap, Mesh, boundary_loops, build_edges, diagnose_welded, edge_groups,
@@ -63,12 +65,27 @@ pub struct ReportResult {
     pub issues_found: usize,
     pub issues_fixed: usize,
     pub issues_remaining: usize,
+    #[serde(default)]
+    pub simplify: Option<serde_json::Value>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Default)]
+pub struct ReportNote {
+    pub code: String,
+    pub level: String,
+    pub message: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RepairReport {
     pub schema: String,
     pub file: Option<String>,
+    #[serde(default)]
+    pub command: Option<String>,
+    #[serde(default)]
+    pub combine: Option<serde_json::Value>,
+    #[serde(default)]
+    pub notes: Vec<ReportNote>,
     pub input: ReportInput,
     pub result: ReportResult,
     pub issues: Vec<ReportIssue>,
@@ -90,19 +107,7 @@ pub struct RepairReport {
     pub post: Diagnostics,
 }
 
-/// Strict watertight definition (coordinator ruling D5 / independent checker):
-/// non-empty, 0 boundary edges, 0 non-manifold edges, 0 non-manifold vertices,
-/// 0 orientation-inconsistent edges, 0 degenerate triangles, positive signed
-/// volume. `Diagnostics.volume` is the total signed volume.
-pub fn strict_watertight(d: &Diagnostics) -> bool {
-    d.triangles > 0
-        && d.degenerate_triangles == 0
-        && d.boundary_edges == 0
-        && d.non_manifold_edges == 0
-        && d.non_manifold_vertices == 0
-        && d.inconsistent_edges == 0
-        && d.volume > 0.0
-}
+pub use fettle_geom::strict_watertight;
 
 fn empty_report(input: &Mesh) -> RepairOutcome {
     let pre = diagnose_welded(&Mesh::default());
@@ -112,6 +117,9 @@ fn empty_report(input: &Mesh) -> RepairOutcome {
     let report = RepairReport {
         schema: "fettle.repair-report/1".to_string(),
         file: None,
+        command: None,
+        combine: None,
+        notes: Vec::new(),
         input: ReportInput {
             triangles: input.tris.len(),
             watertight: false,
@@ -125,6 +133,7 @@ fn empty_report(input: &Mesh) -> RepairOutcome {
             issues_found: 0,
             issues_fixed: 0,
             issues_remaining: 0,
+            simplify: None,
         },
         issues: Vec::new(),
         issues_found: Vec::new(),
@@ -163,6 +172,9 @@ pub struct RepairOptions {
     /// Upper triangle bound for the overlapping-shell merge (BVH intersection
     /// scan), keeping huge clean meshes on the fast path.
     pub overlap_merge_max_tris: usize,
+    /// Optional advisory wall-thickness threshold in millimetres. `None`
+    /// disables the check (default); the CLI enables 0.8 mm by default.
+    pub wall_thickness_mm: Option<f64>,
 }
 
 impl Default for RepairOptions {
@@ -173,6 +185,7 @@ impl Default for RepairOptions {
             validate_with_kernel: true,
             kernel_validate_max_tris: 6_000_000,
             overlap_merge_max_tris: 500_000,
+            wall_thickness_mm: None,
         }
     }
 }
@@ -188,6 +201,14 @@ fn item(code: &str, count: usize, message: impl Into<String>) -> RepairItem {
         code: code.to_string(),
         count,
         message: message.into(),
+    }
+}
+
+fn plural(n: usize, one: &str, many: &str) -> String {
+    if n == 1 {
+        format!("1 {one}")
+    } else {
+        format!("{n} {many}")
     }
 }
 
@@ -511,10 +532,18 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
             let (outcome, fixed) = if !remaining {
                 (
                     "fixed",
-                    Some(format!(
-                        "Fixed: filled {} open holes ({} triangles added).",
-                        filled_loops, filled_tris_added
-                    )),
+                    if filled_loops > 0 {
+                        Some(format!(
+                            "Fixed: filled {} ({}).",
+                            plural(filled_loops, "open hole", "open holes"),
+                            plural(filled_tris_added, "triangle", "triangles")
+                        ))
+                    } else {
+                        Some(format!(
+                            "Fixed: closed {} by welding/cleaning the boundary.",
+                            plural(holes, "open hole", "open holes")
+                        ))
+                    },
                 )
             } else if filled_loops > 0 {
                 (
@@ -539,8 +568,8 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 holes,
                 outcome,
                 format!(
-                    "Found {} open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
-                    holes
+                    "Found {} (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+                    plural(holes, "open hole", "open holes")
                 ),
                 fixed,
                 &[
@@ -554,13 +583,30 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
             let count = pre.inconsistent_edges + pre.inverted_shells;
             let remaining = post.inconsistent_edges > 0 || post.inverted_shells > 0;
             let (outcome, fixed) = if !remaining {
-                (
-                    "fixed",
-                    Some(format!(
-                        "Fixed: reoriented {} face(s) and flipped {} inside-out shell(s).",
-                        orient.faces_flipped, norm.shells_flipped
-                    )),
-                )
+                {
+                    let mut acts: Vec<String> = Vec::new();
+                    if orient.faces_flipped > 0 {
+                        acts.push(format!(
+                            "reoriented {}",
+                            plural(orient.faces_flipped, "face", "faces")
+                        ));
+                    }
+                    if norm.shells_flipped > 0 {
+                        acts.push(format!(
+                            "flipped {}",
+                            plural(norm.shells_flipped, "inside-out shell", "inside-out shells")
+                        ));
+                    }
+                    let msg = if acts.is_empty() {
+                        format!(
+                            "Fixed: corrected {}.",
+                            plural(count, "flipped-normal problem", "flipped-normal problems")
+                        )
+                    } else {
+                        format!("Fixed: {}.", acts.join(" and "))
+                    };
+                    ("fixed", Some(msg))
+                }
             } else if orient.faces_flipped > 0 || norm.shells_flipped > 0 {
                 (
                     "partial",
@@ -584,8 +630,8 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 count,
                 outcome,
                 format!(
-                    "Found {} flipped-normal problems (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.",
-                    count
+                    "Found {} (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.",
+                    plural(count, "flipped-normal problem", "flipped-normal problems")
                 ),
                 fixed,
                 &[
@@ -603,7 +649,10 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
             let (outcome, fixed) = if !remaining {
                 (
                     "fixed",
-                    Some(format!("Fixed: removed {} duplicate faces.", removed_dup)),
+                    Some(format!(
+                        "Fixed: removed {}.",
+                        plural(removed_dup, "duplicate face", "duplicate faces")
+                    )),
                 )
             } else if removed_dup > 0 {
                 (
@@ -628,8 +677,8 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 pre.duplicate_faces,
                 outcome,
                 format!(
-                    "Found {} duplicate faces (warning) — the same surface appears more than once.",
-                    pre.duplicate_faces
+                    "Found {} (warning) — the same surface appears more than once.",
+                    plural(pre.duplicate_faces, "duplicate face", "duplicate faces")
                 ),
                 fixed,
                 &[("duplicate_faces", serde_json::json!(pre.duplicate_faces))],
@@ -642,8 +691,17 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 (
                     "fixed",
                     Some(format!(
-                        "Fixed: merged {} overlapping shell group(s) into single solids with boolean union.",
-                        merge_groups
+                        "Fixed: resolved {} (merged {} into single solids with boolean union).",
+                        plural(
+                            pre.self_intersections,
+                            "self-intersection",
+                            "self-intersections"
+                        ),
+                        plural(
+                            merge_groups,
+                            "overlapping shell group",
+                            "overlapping shell groups"
+                        )
                     )),
                 )
             } else if remaining {
@@ -676,8 +734,12 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 pre.self_intersections,
                 outcome,
                 format!(
-                    "Found {} self-intersections (blocking) — faces pass through each other.",
-                    pre.self_intersections
+                    "Found {} (blocking) — faces pass through each other.",
+                    plural(
+                        pre.self_intersections,
+                        "self-intersection",
+                        "self-intersections"
+                    )
                 ),
                 fixed,
                 &[(
@@ -689,12 +751,17 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
 
         if pre.degenerate_triangles > 0 {
             let remaining = post.degenerate_triangles > 0;
+            let degen_found = if !remaining {
+                pre.degenerate_triangles.max(removed_degen)
+            } else {
+                pre.degenerate_triangles
+            };
             let (outcome, fixed) = if !remaining {
                 (
                     "fixed",
                     Some(format!(
-                        "Fixed: removed {} degenerate triangles.",
-                        removed_degen
+                        "Fixed: removed {}.",
+                        plural(degen_found, "degenerate triangle", "degenerate triangles")
                     )),
                 )
             } else {
@@ -709,11 +776,11 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
             push(
                 "degenerate_triangles",
                 "info",
-                pre.degenerate_triangles,
+                degen_found,
                 outcome,
                 format!(
-                    "Found {} degenerate triangles (info) — zero-area or collapsed faces.",
-                    pre.degenerate_triangles
+                    "Found {} (info) — zero-area or collapsed faces.",
+                    plural(degen_found, "degenerate triangle", "degenerate triangles")
                 ),
                 fixed,
                 &[("removed", serde_json::json!(removed_degen))],
@@ -726,13 +793,17 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 (
                     "fixed",
                     Some(format!(
-                        "Fixed: resolved {} non-manifold edge(s) (removed {} fin/excess triangles{}).",
-                        pre.non_manifold_edges,
-                        removed_nm,
+                        "Fixed: resolved {} (removed {}{}).",
+                        plural(
+                            pre.non_manifold_edges,
+                            "non-manifold edge",
+                            "non-manifold edges"
+                        ),
+                        plural(removed_nm, "fin/excess triangle", "fin/excess triangles"),
                         if filled_loops > 0 {
-                            ", filled holes"
+                            format!(", filled {}", plural(filled_loops, "hole", "holes"))
                         } else {
-                            ""
+                            String::new()
                         }
                     )),
                 )
@@ -759,8 +830,12 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 pre.non_manifold_edges,
                 outcome,
                 format!(
-                    "Found {} non-manifold edges (blocking) — an edge is shared by more than two faces.",
-                    pre.non_manifold_edges
+                    "Found {} (blocking) — more than two faces meet at the same edge.",
+                    plural(
+                        pre.non_manifold_edges,
+                        "non-manifold edge",
+                        "non-manifold edges"
+                    )
                 ),
                 fixed,
                 &[
@@ -773,13 +848,24 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         if pre.non_manifold_vertices > 0 {
             let remaining = post.non_manifold_vertices > 0;
             let (outcome, fixed) = if !remaining {
-                (
-                    "fixed",
-                    Some(format!(
-                        "Fixed: separated {} bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
-                        split
-                    )),
-                )
+                {
+                    let msg = if split > 0 {
+                        format!(
+                            "Fixed: separated {} into independent surface fans (small inward offset so the split survives STL export).",
+                            plural(split, "bowtie vertex", "bowtie vertices")
+                        )
+                    } else {
+                        format!(
+                            "Fixed: resolved {}.",
+                            plural(
+                                pre.non_manifold_vertices,
+                                "non-manifold vertex",
+                                "non-manifold vertices"
+                            )
+                        )
+                    };
+                    ("fixed", Some(msg))
+                }
             } else if split > 0 {
                 (
                     "partial",
@@ -803,8 +889,12 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 pre.non_manifold_vertices,
                 outcome,
                 format!(
-                    "Found {} non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
-                    pre.non_manifold_vertices
+                    "Found {} (blocking) — two surface sheets touch at one vertex (bowtie).",
+                    plural(
+                        pre.non_manifold_vertices,
+                        "non-manifold vertex",
+                        "non-manifold vertices"
+                    )
                 ),
                 fixed,
                 &[
@@ -824,12 +914,16 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                     shells_before - shells_after,
                     "fixed",
                     format!(
-                        "Found {} overlapping/disconnected pieces (warning) — separate shells in one file; may be intentional.",
-                        shells_before
+                        "Found {} (warning) — separate shells in one file; may be intentional.",
+                        plural(
+                            shells_before,
+                            "overlapping/disconnected piece",
+                            "overlapping/disconnected pieces"
+                        )
                     ),
                     Some(format!(
-                        "Fixed: merged overlapping shells via boolean union; {} shell(s) remain.",
-                        shells_after
+                        "Fixed: merged overlapping shells via boolean union; {} remain.",
+                        plural(shells_after, "shell", "shells")
                     )),
                     &[
                         ("shells_before", serde_json::json!(shells_before)),
@@ -843,12 +937,12 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                     shells_before,
                     "unchanged",
                     format!(
-                        "Found {} disconnected pieces (warning) — separate shells in one file; may be intentional.",
-                        shells_before
+                        "Found {} (warning) — separate shells in one file; may be intentional.",
+                        plural(shells_before, "disconnected piece", "disconnected pieces")
                     ),
                     Some(format!(
-                        "Left unchanged: {} disconnected pieces (warning) — removing them could delete intended parts.",
-                        shells_before
+                        "Left unchanged: {} (warning) — removing them could delete intended parts.",
+                        plural(shells_before, "disconnected piece", "disconnected pieces")
                     )),
                     &[("shells", serde_json::json!(shells_before))],
                 );
@@ -861,8 +955,12 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 (
                     "fixed",
                     Some(format!(
-                        "Fixed: removed {} loose vertices.",
-                        wstats.loose_input_vertices
+                        "Fixed: removed {}.",
+                        plural(
+                            wstats.loose_input_vertices,
+                            "loose vertex",
+                            "loose vertices"
+                        )
                     )),
                 )
             } else {
@@ -880,8 +978,8 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 pre.loose_vertices,
                 outcome,
                 format!(
-                    "Found {} loose vertices (info) — vertices not used by any triangle.",
-                    pre.loose_vertices
+                    "Found {} (info) — vertices not used by any triangle.",
+                    plural(pre.loose_vertices, "loose vertex", "loose vertices")
                 ),
                 fixed,
                 &[("removed", serde_json::json!(wstats.loose_input_vertices))],
@@ -901,6 +999,43 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                     serde_json::json!(pre.unit_warning.clone().unwrap_or_default()),
                 )],
             );
+        }
+    }
+
+    // Advisory wall-thickness check (never blocking, never auto-fixed). Runs
+    // only on a strictly watertight repaired mesh and skips wrong-scale files.
+    if let Some(threshold_mm) = opts.wall_thickness_mm
+        && !pre.scale_warning
+        && post.self_intersections == 0
+        && strict_watertight(&post)
+    {
+        let tr = thickness::check_wall_thickness(&mesh, threshold_mm);
+        if tr.flagged {
+            let areas = tr.thin_areas.max(1);
+            let min = tr.min_thickness_mm.unwrap_or(0.0);
+            let label = if areas == 1 {
+                "thin-wall area"
+            } else {
+                "thin-wall areas"
+            };
+            let mut d = BTreeMap::new();
+            d.insert("areas".to_string(), serde_json::json!(areas));
+            d.insert(
+                "min_thickness_mm".to_string(),
+                serde_json::json!((min * 1000.0).round() / 1000.0),
+            );
+            d.insert("threshold_mm".to_string(), serde_json::json!(threshold_mm));
+            issues.push(ReportIssue {
+                category: "thin_walls".to_string(),
+                severity: "warning".to_string(),
+                count: areas,
+                outcome: "unchanged".to_string(),
+                found: format!(
+                    "Found {areas} {label} (warning) — thinnest wall {min:.2} mm, below the {threshold_mm:.2} mm threshold; the print may be fragile or fail."
+                ),
+                fixed: None,
+                detail: d,
+            });
         }
     }
 
@@ -956,6 +1091,9 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
     let report = RepairReport {
         schema: "fettle.repair-report/1".to_string(),
         file: None,
+        command: None,
+        combine: None,
+        notes: Vec::new(),
         input: ReportInput {
             triangles: input.tris.len(),
             watertight: strict_pre,
@@ -969,6 +1107,7 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
             issues_found: issues.len(),
             issues_fixed: issues_fixed_count,
             issues_remaining: issues_remaining_count,
+            simplify: None,
         },
         issues,
         issues_found: legacy_issues,
