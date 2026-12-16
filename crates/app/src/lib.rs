@@ -481,6 +481,8 @@ pub struct FettleApp {
     // pending file op after save prompt
     pub render_target: [u32; 2],
     pub last_render_ok: bool,
+    viewport_rect: Option<egui::Rect>,
+    frame_counter: u64,
     fonts_installed: bool,
 }
 
@@ -506,6 +508,45 @@ impl FettleApp {
     /// recent files.
     pub fn new() -> Self {
         Self::with_options(AppOptions::default())
+    }
+
+    /// Convenience constructor for headless/kittest harnesses (same as Default).
+    pub fn new_for_test() -> Self {
+        Self::new()
+    }
+
+    /// Canonical scene digest (objects/groups/transforms/colours/meshes only;
+    /// excludes selection, counters and next_id) for UI ↔ headless seam checks.
+    pub fn scene_digest(&self) -> String {
+        self.engine.scene.content_digest()
+    }
+
+    /// Queue one automation file-dialog answer (rfd seam bypass).
+    pub fn queue_dialog_path(&mut self, path: impl Into<PathBuf>) {
+        self.file_dialog
+            .push_paths(vec![path.into().to_string_lossy().into_owned()]);
+    }
+
+    /// Monotonic UI pass counter (useful for frame/async progress probes).
+    pub fn frame_counter(&self) -> u64 {
+        self.frame_counter
+    }
+
+    /// Visible progress text while a long operation runs, else None.
+    pub fn async_progress(&self) -> Option<String> {
+        self.busy.as_ref().map(|w| format!("{}…", w.label))
+    }
+
+    /// Picking probe: object under (x, y) in viewport-local egui points,
+    /// using the same camera + ray/triangle path as viewport clicks.
+    pub fn pick_at(&self, x: f32, y: f32) -> Option<u64> {
+        let rect = self.viewport_rect?;
+        viewport::pick(
+            &self.engine.scene,
+            &self.camera,
+            rect,
+            rect.min + Vec2::new(x, y),
+        )
     }
 
     pub fn with_options(opts: AppOptions) -> Self {
@@ -567,6 +608,8 @@ impl FettleApp {
             gizmo_drag: None,
             render_target: [1280, 800],
             last_render_ok: false,
+            viewport_rect: None,
+            frame_counter: 0,
             fonts_installed: false,
         }
     }
@@ -1600,9 +1643,23 @@ impl FettleApp {
     // Frame loop
     // -----------------------------------------------------------------------
 
+    /// Context-entry UI (compatibility for harness adapters that only hold a
+    /// `Context`): builds a root-like Ui covering the viewport and calls `show`.
+    pub fn ui(&mut self, ctx: &egui::Context) {
+        let mut ui = Ui::new(
+            ctx.clone(),
+            egui::Id::unique("fettle-app-root"),
+            egui::UiBuilder::new()
+                .layer_id(egui::LayerId::background())
+                .max_rect(ctx.content_rect()),
+        );
+        self.show(&mut ui);
+    }
+
     /// The complete UI. Call from `eframe::App::ui` or a kittest harness.
-    pub fn ui(&mut self, ui: &mut Ui) {
+    pub fn show(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
+        self.frame_counter += 1;
         if !self.fonts_installed {
             self.fonts_installed = true;
             install_fallback_font(&ctx);
@@ -1741,6 +1798,11 @@ impl FettleApp {
         }
         if self.dialog.is_some() {
             return; // modal: shortcuts behind the dialog are disabled
+        }
+        // Typing in an inline text field (Properties/Objects) owns the keyboard:
+        // Ctrl+A, Delete/Backspace, letters etc. must not trigger app shortcuts.
+        if ctx.egui_wants_keyboard_input() {
+            return;
         }
         if self.busy.is_some() {
             return;
@@ -2410,24 +2472,27 @@ impl FettleApp {
                 ui.separator();
                 let primary = &objs[0];
                 let total_tris: usize = objs.iter().map(|o| o.mesh.tris.len()).sum();
+                let bbox_txt = fmt_bbox(&primary.world_bbox());
+                let vol_txt = format!("{} mm³", fmt_vol(primary.world_mesh().signed_volume()));
+                let tris_txt = fmt_int(total_tris);
                 if objs.len() == 1 {
                     ui.label("Selected: 1 object");
-                    ui.label(format!("Name: {}", primary.name));
-                    ui.label(format!("Bounding box: {}", fmt_bbox(&primary.world_bbox())));
-                    ui.label(format!(
-                        "Volume: {} mm³",
-                        fmt_vol(primary.world_mesh().signed_volume())
-                    ));
-                    ui.label(format!("Triangles: {}", fmt_int(total_tris)));
                 } else {
                     ui.label(format!("Selected: {} objects", objs.len()));
                     ui.label(format!("Primary: {}", primary.name));
-                    ui.label(format!("Bounding box: {}", fmt_bbox(&primary.world_bbox())));
-                    ui.label(format!(
-                        "Volume: {} mm³",
-                        fmt_vol(primary.world_mesh().signed_volume())
-                    ));
-                    ui.label(format!("Triangles: {}", fmt_int(total_tris)));
+                }
+                for (label, value) in [
+                    ("Name", primary.name.clone()),
+                    ("Bounding box", bbox_txt),
+                    ("Volume", vol_txt),
+                    ("Triangles", tris_txt),
+                ] {
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(label).weak());
+                        ui.label(value);
+                    });
+                }
+                if objs.len() > 1 {
                     ui.label(format!("{} objects", objs.len()));
                 }
                 ui.separator();
@@ -2673,7 +2738,6 @@ impl FettleApp {
             }
             None => {
                 self.color_error = "Colour must be a hex value like #C0392B.".to_string();
-                self.set_status(self.color_error.clone(), true);
                 // revert to the object's current colour
                 let cur = self
                     .engine
@@ -2762,6 +2826,7 @@ impl FettleApp {
             let (rect, response) = ui.allocate_exact_size(avail, Sense::click_and_drag());
             response
                 .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Canvas, true, "Viewport"));
+            self.viewport_rect = Some(rect);
             // Render offscreen with wgpu when attached (real window), else paint
             // headless fallback for kittest.
             let ppp = ui.ctx().pixels_per_point();
@@ -3873,7 +3938,7 @@ fn install_fallback_font(ctx: &egui::Context) {
 
 impl eframe::App for FettleApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        FettleApp::ui(self, ui);
+        FettleApp::show(self, ui);
     }
 }
 

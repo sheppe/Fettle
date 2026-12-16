@@ -267,6 +267,57 @@ impl Scene {
     }
 
     /// Deterministic 64-bit FNV-1a digest over all scene state (units mm).
+    /// Canonical content digest: objects, groups, transforms, colours,
+    /// visibility and meshes only (excludes selection, counters and next_id).
+    /// Used for UI ↔ headless seam comparisons.
+    pub fn content_digest(&self) -> String {
+        let mut h = Fnv::new();
+        h.u64(self.objects.len() as u64);
+        for o in &self.objects {
+            h.u64(o.id);
+            h.str(&o.name);
+            h.str(&o.kind);
+            h.opt_id(o.parent);
+            h.bool(o.visible);
+            match o.color {
+                Some(c) => {
+                    h.u8(1);
+                    h.bytes(&c.0);
+                }
+                None => h.u8(0),
+            }
+            for row in &o.transform.m {
+                for v in row {
+                    h.u64(v.to_bits());
+                }
+            }
+            h.u64(o.mesh.positions.len() as u64);
+            for p in &o.mesh.positions {
+                h.u64(p.x.to_bits());
+                h.u64(p.y.to_bits());
+                h.u64(p.z.to_bits());
+            }
+            h.u64(o.mesh.tris.len() as u64);
+            for t in &o.mesh.tris {
+                h.u64(t[0] as u64);
+                h.u64(t[1] as u64);
+                h.u64(t[2] as u64);
+            }
+        }
+        h.u64(self.groups.len() as u64);
+        for g in &self.groups {
+            h.u64(g.id);
+            h.str(&g.name);
+            h.opt_id(g.parent);
+            h.bool(g.visible);
+            h.u64(g.children.len() as u64);
+            for &c in &g.children {
+                h.u64(c);
+            }
+        }
+        format!("{:016x}", h.finish())
+    }
+
     pub fn digest(&self) -> String {
         let mut h = Fnv::new();
         h.u64(self.next_id);

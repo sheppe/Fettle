@@ -123,9 +123,9 @@ fn full_workflow_via_widgets_digest_and_export() {
     }
 
     // 3. Select both rows and Merge
-    h.get_by_label("body").click();
+    enabled_node(&h, "body").click();
     h.run();
-    h.get_by_label("cap").click_modifiers(Modifiers::COMMAND);
+    enabled_node(&h, "cap").click_modifiers(Modifiers::COMMAND);
     h.run();
     assert!(
         h.state()
@@ -145,7 +145,7 @@ fn full_workflow_via_widgets_digest_and_export() {
     // 4. Add Cylinder, select body + Cylinder 1, Subtract
     h.get_by_label("Add Cylinder").click();
     h.run();
-    h.get_by_label("body").click();
+    enabled_node(&h, "body").click();
     h.run();
     h.get_by_label("Cylinder 1")
         .click_modifiers(Modifiers::COMMAND);

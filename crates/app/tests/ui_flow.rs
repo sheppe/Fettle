@@ -68,7 +68,7 @@ fn combine_enablement_and_subtract_primary() {
     h.get_by_label("Add Cylinder").click();
     h.run();
     // select only second object (primary = Cylinder 1)
-    h.get_by_label("Cylinder 1").click();
+    enabled_node(&h, "Cylinder 1").click();
     h.run();
     h.get_by_label("Combine").click();
     h.run();
@@ -88,7 +88,7 @@ fn combine_enablement_and_subtract_primary() {
     assert!(!merge.is_empty() && merge.iter().all(|n| n.accesskit_node().is_disabled()));
     h.get_by_label("Combine").click();
     h.run();
-    h.get_by_label("Box 1").click();
+    enabled_node(&h, "Box 1").click();
     h.run();
     h.get_by_label("Cylinder 1")
         .click_modifiers(Modifiers::COMMAND);
@@ -245,7 +245,7 @@ fn undo_redo_shortcuts_and_stress() {
     h.get_by_label("Add Cylinder").click();
     h.run();
     let two_objs = h.state().digest();
-    h.get_by_label("Box 1").click();
+    enabled_node(&h, "Box 1").click();
     h.run();
     h.get_by_label("Cylinder 1")
         .click_modifiers(Modifiers::COMMAND);

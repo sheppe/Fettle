@@ -76,3 +76,26 @@ fn add_via_menu_and_about() {
     h.run();
     assert_eq!(h.state().dialog, None);
 }
+
+#[test]
+fn context_entry_ui_compat_and_accessors() {
+    let mut app = fettle_app::FettleApp::new_for_test();
+    assert_eq!(app.scene_digest().len(), 16);
+    app.queue_dialog_path("/tmp/nonexistent-dialog-path.stl");
+    assert_eq!(app.async_progress(), None);
+    assert_eq!(app.pick_at(10.0, 10.0), None);
+    let mut h = Harness::builder()
+        .with_size(egui::Vec2::new(1280.0, 800.0))
+        .build_ui_state(
+            |ui, app: &mut fettle_app::FettleApp| {
+                let ctx = ui.ctx().clone();
+                app.ui(&ctx);
+            },
+            app,
+        );
+    h.get_by_label("Add Box").click();
+    h.run();
+    assert_eq!(h.state().scene().objects.len(), 1);
+    assert!(h.state().frame_counter() >= 1);
+    assert_eq!(h.state().scene_digest(), h.state().scene().content_digest());
+}
