@@ -1,0 +1,1412 @@
+//! `fettle` — headless Phase 1 CLI: repair, combine (merge/subtract/intersect),
+//! convert. Human output follows docs/phase0/ux.md + docs/phase1/ux.md;
+//! `--json` writes `fettle.repair-report/1` / `fettle.convert-report/1`.
+
+use fettle_geom::{Diagnostics, Mesh, diagnose, strict_watertight};
+use fettle_io::{Format, IoError, IoNote, ReadMesh, read_mesh_ex, write_mesh_colored};
+use fettle_repair::{
+    RepairOptions, RepairReport, ReportIssue, ReportNote, repair_with_options, simplify,
+};
+use serde_json::json;
+use std::collections::BTreeSet;
+use std::io::Write as _;
+use std::path::Path;
+
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+fn usage_main() -> String {
+    format!(
+        "fettle {VERSION} — Repair. Reshape. Print.\n\
+\n\
+USAGE:\n\
+  fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>]\n\
+  fettle combine <a> <b> --op merge|subtract|intersect -o <out> [--json <path>]\n\
+  fettle convert <in> -o <out> [--json <path>]\n\
+  fettle --help | -h | --version\n\
+  fettle <command> --help | -h | --version\n\
+\n\
+COMMANDS:\n\
+  repair    Repair a mesh (STL/OBJ/PLY/3MF), report found/fixed issues in plain\n\
+            language, optionally write the repaired mesh (-o), simplify it, and\n\
+            warn about thin walls (default threshold 0.8 mm, --thickness).\n\
+  combine   Repair two meshes and boolean them. --op subtract computes a − b\n\
+            (the second input is cut out of the first); merge and intersect use\n\
+            the same a/b order. -o is required.\n\
+  convert   Convert between STL, OBJ, PLY and 3MF without repairing. Colours are\n\
+            preserved for 3MF/PLY targets when the source has them.\n\
+\n\
+OPTIONS:\n\
+  -o <out>          Output file (format from extension: .stl .obj .ply .3mf)\n\
+  --json <path>     Write machine-readable JSON report to this file\n\
+  --thickness <mm>  Thin-wall threshold in mm (repair; default 0.8)\n\
+  --simplify <v>    After repair: decimal in (0,1) = fraction of triangles to\n\
+                    keep; integer >= 1 = target triangle count\n\
+  --op <op>         merge | subtract | intersect (combine)\n\
+  --help, -h        Show help (exit 0); also works per subcommand\n\
+  --version         Print one line `fettle {VERSION}` (exit 0)\n\
+\n\
+EXIT CODES:\n\
+  0  clean, fully repaired, or combine/convert succeeded\n\
+  1  repair finished with remaining issues, combine blocked/failed, or a\n\
+     requested simplify was rejected\n\
+  2  usage, IO or parse error (nothing written)\n\
+\n\
+Human output goes to stdout; progress ([repair] ...) and warnings\n\
+(warning: ...) go to stderr.\n",
+    )
+}
+
+fn usage_repair() -> &'static str {
+    "fettle repair — repair a mesh and print the plain-language report\n\
+\n\
+USAGE: fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>]\n\
+\n\
+Without -o the report is printed and nothing is written. --thickness sets the\n\
+thin-wall warning threshold (default 0.8 mm). --simplify runs after repair:\n\
+a decimal in (0,1) is the fraction of triangles to keep; an integer >= 1 is the\n\
+target triangle count. Exit: 0 clean/repaired, 1 remaining issues/rejected\n\
+simplify/dropped below watertight, 2 usage/IO/parse error.\n"
+}
+
+fn usage_combine() -> String {
+    "fettle combine — boolean two meshes (inputs repaired first)\n\
+\n\
+USAGE: fettle combine <a> <b> --op merge|subtract|intersect -o <out> [--json <path>]\n\
+\n\
+--op subtract computes a − b: the second input <b> is cut out of the first\n\
+input <a>. -o is required. If either input still has issues after repair the\n\
+combine is blocked (no output, exit 1); if the boolean produces no valid solid\n\
+it fails (no output, exit 1).\n"
+        .to_string()
+}
+
+fn usage_convert() -> String {
+    "fettle convert — convert mesh formats without repairing\n\
+\n\
+USAGE: fettle convert <in> -o <out> [--json <path>]\n\
+\n\
+Formats from extension: .stl (binary+ASCII), .obj, .ply (ASCII+binary), .3mf\n\
+(geometry + colours). 3MF/PLY target preserves colours when source has them;\n\
+dropping colours prints a warning on stderr and exit stays 0.\n"
+        .to_string()
+}
+
+fn fail(msg: &str) -> ! {
+    eprintln!("error: {msg}");
+    std::process::exit(2);
+}
+
+fn fail_usage(msg: &str) -> ! {
+    fail(&format!("{msg} Run 'fettle --help' for usage."));
+}
+
+fn ext_of(path: &str) -> String {
+    Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|s| s.to_ascii_lowercase())
+        .unwrap_or_default()
+}
+
+fn format_name(f: Format) -> &'static str {
+    match f {
+        Format::Stl => "STL",
+        Format::Obj => "OBJ",
+        Format::Ply => "PLY",
+        Format::ThreeMf => "3MF",
+    }
+}
+
+fn format_short(f: Format) -> &'static str {
+    match f {
+        Format::Stl => "stl",
+        Format::Obj => "obj",
+        Format::Ply => "ply",
+        Format::ThreeMf => "3mf",
+    }
+}
+
+fn parse_format(path: &str) -> Result<Format, String> {
+    match ext_of(path).as_str() {
+        "stl" => Ok(Format::Stl),
+        "obj" => Ok(Format::Obj),
+        "ply" => Ok(Format::Ply),
+        "3mf" => Ok(Format::ThreeMf),
+        ext => Err(format!(
+            "cannot read {path}: unsupported format '.{ext}'. Fettle reads STL, OBJ, PLY, and 3MF."
+        )),
+    }
+}
+
+fn parse_output_format(path: &str) -> Result<Format, String> {
+    match ext_of(path).as_str() {
+        "stl" => Ok(Format::Stl),
+        "obj" => Ok(Format::Obj),
+        "ply" => Ok(Format::Ply),
+        "3mf" => Ok(Format::ThreeMf),
+        ext => Err(format!(
+            "cannot write {path}: unsupported format '.{ext}'. Fettle writes STL, OBJ, PLY, and 3MF."
+        )),
+    }
+}
+
+fn map_read_error(path: &str, fmt: Format, e: IoError) -> String {
+    match e {
+        IoError::Io(ioe) => format!("cannot read {path}: {ioe}."),
+        IoError::Unsupported(s) => {
+            format!(
+                "cannot read {path}: unsupported format ({s}). Fettle reads STL, OBJ, PLY, and 3MF."
+            )
+        }
+        IoError::Parse(msg) => {
+            if msg.contains("unsafe path") {
+                format!("cannot read {path}: {msg}.")
+            } else if msg.contains("exceeds")
+                || msg.contains("zip has ")
+                || msg.contains("total uncompressed")
+                || msg.contains("size limit")
+            {
+                format!(
+                    "cannot read {path}: the archive expands beyond the safety limit ({msg}) and was rejected. Re-export the 3MF without embedded slicer data."
+                )
+            } else if msg.contains("no .model part") {
+                format!(
+                    "cannot read {path}: no 3D model part (3D/3dmodel.model) was found in the archive. Re-export it as a 3MF with geometry."
+                )
+            } else if msg.contains("3MF XML") || msg.contains("model XML") {
+                format!(
+                    "cannot read {path}: the model XML is malformed or truncated. The archive is corrupt; re-export it."
+                )
+            } else if msg.contains("3MF") || msg.contains("zip") {
+                format!(
+                    "cannot read {path}: the file is not a valid 3MF (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool."
+                )
+            } else {
+                format!(
+                    "cannot read {path}: the file is not a valid {}. Try re-downloading it or re-exporting it from your modeling tool.",
+                    format_name(fmt)
+                )
+            }
+        }
+    }
+}
+
+fn read_input(path: &str) -> Result<ReadMesh, String> {
+    let fmt = parse_format(path)?;
+    match read_mesh_ex(Path::new(path)) {
+        Ok(rm) => Ok(rm),
+        Err(e) => Err(map_read_error(path, fmt, e)),
+    }
+}
+
+fn write_output(path: &str, mesh: &Mesh, colors: Option<&[[u8; 4]]>) -> Result<(), String> {
+    parse_output_format(path)?;
+    match write_mesh_colored(Path::new(path), mesh, colors) {
+        Ok(()) => Ok(()),
+        Err(IoError::Io(ioe)) if ioe.kind() == std::io::ErrorKind::PermissionDenied => {
+            Err(format!(
+                "cannot write {path}: permission denied. Choose a writable path with -o <out>."
+            ))
+        }
+        Err(e) => Err(format!("cannot write {path}: {e}.")),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Artifact checks + report reconciliation
+// ---------------------------------------------------------------------------
+
+struct Artifact {
+    diag: Diagnostics,
+    strict: bool,
+    error: Option<String>,
+}
+
+/// D5-style artifact check: serialize to binary STL and re-read in memory.
+fn artifact_from_mesh(mesh: &Mesh) -> Artifact {
+    let bytes = fettle_io::stl::write_binary(mesh);
+    match fettle_io::stl::read_ex(&bytes) {
+        Ok((m, _)) => {
+            let diag = diagnose(&m);
+            Artifact {
+                strict: strict_watertight(&diag),
+                diag,
+                error: None,
+            }
+        }
+        Err(e) => Artifact {
+            diag: Diagnostics::default(),
+            strict: false,
+            error: Some(format!("exported STL could not be re-read: {e}")),
+        },
+    }
+}
+
+fn artifact_from_file(path: &str) -> Result<Artifact, String> {
+    let rm = read_input(path)?;
+    let diag = diagnose(&rm.mesh);
+    Ok(Artifact {
+        strict: strict_watertight(&diag),
+        diag,
+        error: None,
+    })
+}
+
+fn plural(n: usize, one: &str, many: &str) -> String {
+    if n == 1 {
+        format!("1 {one}")
+    } else {
+        format!("{n} {many}")
+    }
+}
+
+fn artifact_issue(a: &Artifact) -> Option<ReportIssue> {
+    let d = &a.diag;
+    let (category, severity, count, found, fixed): (&str, &str, usize, String, String) = if d
+        .non_manifold_vertices
+        > 0
+    {
+        (
+            "nonmanifold_vertices",
+            "blocking",
+            d.non_manifold_vertices,
+            format!(
+                "Found {} (blocking) — two surface sheets touch at one vertex (bowtie) in the exported mesh.",
+                plural(
+                    d.non_manifold_vertices,
+                    "non-manifold vertex",
+                    "non-manifold vertices"
+                )
+            ),
+            format!(
+                "Could not fix: {} (blocking) — the defect remains in the exported mesh. Still the mesh is not watertight. Try: inspect bowtie vertex fans and re-export.",
+                plural(
+                    d.non_manifold_vertices,
+                    "non-manifold vertex",
+                    "non-manifold vertices"
+                )
+            ),
+        )
+    } else if d.non_manifold_edges > 0 {
+        (
+            "nonmanifold_edges",
+            "blocking",
+            d.non_manifold_edges,
+            format!(
+                "Found {} (blocking) — more than two faces meet at the same edge in the exported mesh.",
+                plural(
+                    d.non_manifold_edges,
+                    "non-manifold edge",
+                    "non-manifold edges"
+                )
+            ),
+            format!(
+                "Could not fix: {} (blocking) — the defect remains in the exported mesh. Still the mesh is not watertight. Try: resolve 3+-face edges before hole fill and re-export.",
+                plural(
+                    d.non_manifold_edges,
+                    "non-manifold edge",
+                    "non-manifold edges"
+                )
+            ),
+        )
+    } else if d.boundary_edges > 0 {
+        (
+            "open_holes",
+            "blocking",
+            d.boundary_edges,
+            format!(
+                "Found {} in the exported mesh (blocking) — the mesh is not closed.",
+                plural(d.boundary_edges, "boundary edge", "boundary edges")
+            ),
+            format!(
+                "Could not fix: open holes (blocking) — {} remain in the exported mesh. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.",
+                plural(d.boundary_edges, "boundary edge", "boundary edges")
+            ),
+        )
+    } else if d.inconsistent_edges > 0 {
+        (
+            "flipped_normals",
+            "warning",
+            d.inconsistent_edges,
+            format!(
+                "Found {} (warning) — faces point in conflicting directions in the exported mesh.",
+                plural(
+                    d.inconsistent_edges,
+                    "inconsistent edge",
+                    "inconsistent edges"
+                )
+            ),
+            format!(
+                "Could not fix: {} flipped-normal problems (warning) — winding is still conflicting in the exported mesh. Try: inspect orientation propagation and re-export.",
+                d.inconsistent_edges
+            ),
+        )
+    } else if d.degenerate_triangles > 0 {
+        (
+            "degenerate_triangles",
+            "info",
+            d.degenerate_triangles,
+            format!(
+                "Found {} (info) — zero-area or collapsed faces in the exported mesh.",
+                plural(
+                    d.degenerate_triangles,
+                    "degenerate triangle",
+                    "degenerate triangles"
+                )
+            ),
+            format!(
+                "Could not fix: {} (info) — still present in the exported mesh. Try: inspect coordinate precision and repeated vertices.",
+                plural(
+                    d.degenerate_triangles,
+                    "degenerate triangle",
+                    "degenerate triangles"
+                )
+            ),
+        )
+    } else if let Some(e) = &a.error {
+        (
+            "open_holes",
+            "blocking",
+            1,
+            "Found 1 exported-mesh read error (blocking) — the exported mesh could not be re-read."
+                .to_string(),
+            format!(
+                "Could not fix: exported-mesh read error (blocking) — {e}. Try: check the output format writer."
+            ),
+        )
+    } else if d.volume <= 0.0 {
+        (
+                "flipped_normals",
+                "warning",
+                1,
+                "Found 1 orientation problem (warning) — the exported mesh has non-positive signed volume.".to_string(),
+                "Could not fix: 1 orientation problem (warning) — the exported mesh is inside-out or empty. Try: check shell orientation.".to_string(),
+            )
+    } else {
+        return None;
+    };
+    Some(ReportIssue {
+        category: category.to_string(),
+        severity: severity.to_string(),
+        count,
+        outcome: "unfixed".to_string(),
+        found,
+        fixed: Some(fixed),
+        detail: Default::default(),
+    })
+}
+
+fn recompute_status(report: &mut RepairReport, strict: bool) {
+    report.result.watertight = strict;
+    report.result.issues_found = report.issues.len();
+    report.result.issues_fixed = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "fixed")
+        .count();
+    report.result.issues_remaining = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
+        .count();
+    let flagged = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "flagged")
+        .count();
+    let status = if report.result.issues_remaining > 0 {
+        if report.result.issues_fixed > 0 {
+            "partially_repaired"
+        } else {
+            "could_not_repair"
+        }
+    } else if strict {
+        if report.result.issues_fixed > 0 {
+            "repaired"
+        } else if flagged > 0 {
+            "flagged"
+        } else if report.issues.is_empty() {
+            "clean"
+        } else {
+            "checked"
+        }
+    } else if report.result.issues_fixed > 0 {
+        "partially_repaired"
+    } else {
+        "could_not_repair"
+    };
+    report.result.status = status.to_string();
+    report.verdict = status.to_string();
+}
+
+fn reconcile_report(
+    report: &mut RepairReport,
+    artifact: &Artifact,
+    read_warnings: &[String],
+    notes: &[IoNote],
+    input_path: &str,
+    command: &str,
+) {
+    report.file = Some(input_path.to_string());
+    report.command = Some(command.to_string());
+    report.notes = notes
+        .iter()
+        .map(|n| ReportNote {
+            code: n.code.clone(),
+            level: n.level.clone(),
+            message: n.message.clone(),
+        })
+        .collect();
+    if !read_warnings.is_empty() {
+        report.pre.warnings = read_warnings.to_vec();
+        for w in read_warnings {
+            if !report.warnings.contains(w) {
+                report.warnings.push(w.clone());
+            }
+        }
+    }
+    // Strict-watertight failure in the exported artifact.
+    if report.result.watertight
+        && !artifact.strict
+        && let Some(issue) = artifact_issue(artifact)
+        && !report.issues.iter().any(|i| {
+            i.category == issue.category && (i.outcome == "unfixed" || i.outcome == "partial")
+        })
+    {
+        report.issues.push(issue);
+    }
+    // Self-intersection re-check after export (D5/Phase 1 carry-over:
+    // real_39160 must surface a residual self-intersection as remaining).
+    if artifact.diag.self_intersections_checked
+        && artifact.diag.self_intersections > 0
+        && !report.issues.iter().any(|i| {
+            i.category == "self_intersections" && (i.outcome == "unfixed" || i.outcome == "partial")
+        })
+    {
+        let n = artifact.diag.self_intersections;
+        let phrase = plural(n, "self-intersection", "self-intersections");
+        report.issues.push(ReportIssue {
+            category: "self_intersections".to_string(),
+            severity: "blocking".to_string(),
+            count: n,
+            outcome: "unfixed".to_string(),
+            found: format!(
+                "Found {} (blocking) — faces pass through each other in the exported mesh.",
+                phrase
+            ),
+            fixed: Some(format!(
+                "Could not fix: {} (blocking) — self-intersection(s) remain in the exported mesh after shell merging. Still the mesh is not a clean printable solid. Try: inspect the mesh for self-intersections within a single shell.",
+                phrase
+            )),
+            detail: Default::default(),
+        });
+    }
+    report.result.triangles = artifact.diag.triangles;
+    report.result.volume_mm3 = artifact.diag.volume;
+    recompute_status(report, artifact.strict);
+}
+
+// ---------------------------------------------------------------------------
+// Human report rendering
+// ---------------------------------------------------------------------------
+
+fn fmt_mm(v: f64) -> String {
+    let mut s = format!("{v:.2}");
+    if s.contains('.') {
+        while s.ends_with('0') {
+            s.pop();
+        }
+        if s.ends_with('.') {
+            s.pop();
+        }
+    }
+    s
+}
+
+fn fmt_int(v: usize) -> String {
+    let s = v.to_string();
+    let mut out = String::new();
+    for (i, ch) in s.chars().rev().enumerate() {
+        if i > 0 && i % 3 == 0 {
+            out.push(',');
+        }
+        out.push(ch);
+    }
+    out.chars().rev().collect()
+}
+
+fn fmt_vol(v: f64) -> String {
+    let s = format!("{v:.1}");
+    let (int_part, frac) = s.split_once('.').unwrap_or((&s, "0"));
+    let neg = int_part.starts_with('-');
+    let digits = int_part.trim_start_matches('-');
+    let mut out = String::new();
+    for (i, ch) in digits.chars().rev().enumerate() {
+        if i > 0 && i % 3 == 0 {
+            out.push(',');
+        }
+        out.push(ch);
+    }
+    let rev: String = out.chars().rev().collect();
+    format!("{}{}.{}", if neg { "-" } else { "" }, rev, frac)
+}
+
+fn thin_wall_suffix(report: &RepairReport) -> String {
+    for i in &report.issues {
+        if i.category == "thin_walls" {
+            let min = i
+                .detail
+                .get("min_thickness_mm")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            let th = i
+                .detail
+                .get("threshold_mm")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            return format!(
+                " Warning: thin walls — thinnest {} mm < {} mm.",
+                fmt_mm(min),
+                fmt_mm(th)
+            );
+        }
+    }
+    String::new()
+}
+
+fn status_sentence(report: &RepairReport) -> String {
+    let st = report.result.status.as_str();
+    let f = report.result.issues_found;
+    let x = report.result.issues_fixed;
+    let r = report.result.issues_remaining;
+    let base = match st {
+        "clean" => format!(
+            "Already clean — 0 issues found. Checked {} triangles; the model was not changed.",
+            fmt_int(report.result.triangles)
+        ),
+        "repaired" => {
+            format!("Repaired — {f} found, {x} fixed, {r} remaining. Mesh is watertight.")
+        }
+        "partially_repaired" => format!(
+            "Partially repaired — {f} found, {x} fixed, {r} remaining. Mesh is NOT watertight."
+        ),
+        "flagged" => "Flagged — 1 wrong unit scale; nothing changed.".to_string(),
+        "checked" => format!("Checked — {f} found, {x} fixed, {r} remaining. Mesh is watertight."),
+        _ => format!(
+            "Could not repair — {f} found, {x} fixed, {r} remaining. Mesh is NOT watertight."
+        ),
+    };
+    let mut out = format!("Result: {base}");
+    if st != "clean" || report.result.issues_found > 0 {
+        // already includes counts
+    } else {
+        // clean sentence already includes counts
+        let _ = &out;
+    }
+    out.push_str(&thin_wall_suffix(report));
+    out
+}
+
+fn simplify_suffix(report: &RepairReport) -> String {
+    let Some(s) = &report.result.simplify else {
+        return String::new();
+    };
+    if s.get("applied").and_then(|v| v.as_bool()) == Some(true) {
+        let before = s
+            .get("before_triangles")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0);
+        let after = s
+            .get("after_triangles")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0);
+        let pct = s
+            .get("reduction_pct")
+            .and_then(|v| v.as_f64())
+            .unwrap_or(0.0);
+        let vol = s
+            .get("volume_change_pct")
+            .and_then(|v| v.as_f64())
+            .unwrap_or(0.0);
+        format!(
+            " Reduced: {} → {} triangles (−{:.1}%) — volume change {:.1}%.",
+            fmt_int(before as usize),
+            fmt_int(after as usize),
+            pct,
+            vol
+        )
+    } else {
+        String::new()
+    }
+}
+
+fn print_issue_block(report: &RepairReport) {
+    for i in &report.issues {
+        println!("{}", i.found);
+        if let Some(f) = &i.fixed {
+            println!("{f}");
+        }
+    }
+    for w in &report.warnings {
+        let covered = report.issues.iter().any(|i| {
+            (i.category == "wrong_scale" && report.pre.unit_warning.as_deref() == Some(w.as_str()))
+                || i.found.contains(w)
+                || i.fixed.as_deref().is_some_and(|f| f.contains(w))
+        });
+        if !covered {
+            println!("Warning: {w}");
+        }
+    }
+}
+
+fn short_status(report: &RepairReport) -> String {
+    let f = report.result.issues_found;
+    let x = report.result.issues_fixed;
+    let r = report.result.issues_remaining;
+    match report.result.status.as_str() {
+        "clean" => "Already clean — 0 issues found.".to_string(),
+        "repaired" => format!("Repaired — {f} found, {x} fixed, {r} remaining."),
+        "partially_repaired" => {
+            format!("Partially repaired — {f} found, {x} fixed, {r} remaining.")
+        }
+        "flagged" => "Flagged — 1 wrong unit scale; nothing changed.".to_string(),
+        "checked" => format!("Checked — {f} found, {x} fixed, {r} remaining."),
+        _ => format!("Could not repair — {f} found, {x} fixed, {r} remaining."),
+    }
+}
+
+fn category_label(cat: &str) -> &'static str {
+    match cat {
+        "open_holes" => "open holes",
+        "flipped_normals" => "flipped normals",
+        "duplicate_shells" => "duplicate shells",
+        "self_intersections" => "self-intersections",
+        "degenerate_triangles" => "degenerate triangles",
+        "nonmanifold_edges" => "non-manifold edges",
+        "nonmanifold_vertices" => "non-manifold vertices",
+        "disconnected_pieces" => "disconnected pieces",
+        "loose_vertices" => "loose vertices",
+        "wrong_scale" => "wrong unit scale",
+        "thin_walls" => "thin walls",
+        _ => "issues",
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Commands
+// ---------------------------------------------------------------------------
+
+fn cmd_repair(args: &[String]) -> i32 {
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("{}", usage_repair());
+        return 0;
+    }
+    if args.iter().any(|a| a == "--version") {
+        println!("fettle {VERSION}");
+        return 0;
+    }
+    let mut input: Option<String> = None;
+    let mut output: Option<String> = None;
+    let mut json_out: Option<String> = None;
+    let mut thickness: f64 = 0.8;
+    let mut simplify_arg: Option<String> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "-o" => {
+                i += 1;
+                match args.get(i) {
+                    Some(v) => output = Some(v.clone()),
+                    None => fail_usage("option '-o' needs a value."),
+                }
+            }
+            "--json" => {
+                i += 1;
+                match args.get(i) {
+                    Some(v) => json_out = Some(v.clone()),
+                    None => fail_usage("option '--json' needs a value."),
+                }
+            }
+            "--thickness" => {
+                i += 1;
+                let Some(v) = args.get(i) else {
+                    fail_usage("option '--thickness' needs a value.");
+                };
+                match v.parse::<f64>() {
+                    Ok(x) if x.is_finite() && x > 0.0 => thickness = x,
+                    _ => fail_usage(&format!(
+                        "invalid --thickness value '{v}'. Use a positive number in mm."
+                    )),
+                }
+            }
+            "--simplify" => {
+                i += 1;
+                match args.get(i) {
+                    Some(v) => simplify_arg = Some(v.clone()),
+                    None => fail_usage("option '--simplify' needs a value."),
+                }
+            }
+            other if other.starts_with('-') => {
+                fail_usage(&format!("unknown option '{other}'."));
+            }
+            other => {
+                if input.is_none() {
+                    input = Some(other.to_string());
+                } else {
+                    fail_usage("repair takes exactly one input file.");
+                }
+            }
+        }
+        i += 1;
+    }
+    let Some(input_path) = input else {
+        eprintln!("error: repair needs an input file.\n\n{}", usage_repair());
+        std::process::exit(2);
+    };
+    // Validate output format early (nothing written on error).
+    if let Some(out) = &output
+        && let Err(e) = parse_output_format(out)
+    {
+        fail(&e);
+    }
+    // Parse --simplify spec: decimal (0,1) = ratio, integer >= 1 = target.
+    enum SimplifySpec {
+        Ratio(f64),
+        Target(usize),
+    }
+    let simplify_spec = match simplify_arg.as_deref() {
+        None => None,
+        Some(v) => {
+            if v.contains('.') {
+                match v.parse::<f64>() {
+                    Ok(r) if r.is_finite() && r > 0.0 && r < 1.0 => Some(SimplifySpec::Ratio(r)),
+                    _ => fail_usage(&format!(
+                        "invalid --simplify value '{v}'. Use a decimal in (0,1) (keep fraction) or an integer >= 1 (target triangles)."
+                    )),
+                }
+            } else {
+                match v.parse::<usize>() {
+                    Ok(t) if t >= 1 => Some(SimplifySpec::Target(t)),
+                    _ => fail_usage(&format!(
+                        "invalid --simplify value '{v}'. Use a decimal in (0,1) (keep fraction) or an integer >= 1 (target triangles)."
+                    )),
+                }
+            }
+        }
+    };
+    let command = std::env::args().collect::<Vec<_>>().join(" ");
+    eprintln!("[repair] reading {input_path}");
+    let rm = match read_input(&input_path) {
+        Ok(r) => r,
+        Err(e) => fail(&e),
+    };
+    if rm.mesh.tris.is_empty() {
+        fail(&format!(
+            "cannot repair {input_path}: the mesh has 0 triangles. Check that you exported the model and not only the build plate."
+        ));
+    }
+    for w in &rm.warnings {
+        eprintln!("warning: {w}");
+    }
+    let n_in = rm.mesh.tris.len();
+    eprintln!("[repair] repairing {n_in} triangles");
+    let opts = RepairOptions {
+        wall_thickness_mm: Some(thickness),
+        ..RepairOptions::default()
+    };
+    let outcome = repair_with_options(&rm.mesh, &opts);
+    let mut report = outcome.report;
+    let mut final_mesh = outcome.mesh;
+    let mut exit = 0i32;
+    let mut simplify_fail_line: Option<String> = None;
+
+    if let Some(spec) = &simplify_spec {
+        if report.result.issues_remaining > 0 || !report.result.watertight {
+            let reason = "the mesh still has remaining issues";
+            simplify_fail_line = Some(format!("Simplification skipped: {reason}."));
+            report.result.simplify = Some(json!({
+                "requested": true,
+                "applied": false,
+                "reason": reason,
+            }));
+            exit = 1;
+        } else {
+            let res = match spec {
+                SimplifySpec::Ratio(r) => simplify::simplify_ratio(&final_mesh, *r),
+                SimplifySpec::Target(t) => simplify::simplify_to_target(&final_mesh, *t),
+            };
+            match res {
+                Ok(s) => {
+                    final_mesh = s.mesh;
+                    report.result.simplify = Some(json!({
+                        "requested": true,
+                        "applied": true,
+                        "before_triangles": s.before_triangles,
+                        "after_triangles": s.after_triangles,
+                        "reduction_pct": (s.reduction_pct * 10.0).round() / 10.0,
+                        "volume_change_pct": (s.volume_change_pct * 100.0).round() / 100.0,
+                    }));
+                }
+                Err(reason) => {
+                    simplify_fail_line = Some(format!(
+                        "Could not simplify: {reason}; kept the repaired mesh ({} triangles).",
+                        final_mesh.tris.len()
+                    ));
+                    report.result.simplify = Some(json!({
+                        "requested": true,
+                        "applied": false,
+                        "reason": reason,
+                    }));
+                    exit = 1;
+                }
+            }
+        }
+    }
+
+    // Write output if requested, then score the written artifact.
+    let artifact = if let Some(out) = &output {
+        eprintln!("[repair] writing {out}");
+        if let Err(e) = write_output(out, &final_mesh, None) {
+            fail(&e);
+        }
+        match artifact_from_file(out) {
+            Ok(a) => a,
+            Err(e) => {
+                let _ = std::fs::remove_file(out);
+                fail(&e);
+            }
+        }
+    } else {
+        artifact_from_mesh(&final_mesh)
+    };
+    reconcile_report(
+        &mut report,
+        &artifact,
+        &rm.warnings,
+        &rm.notes,
+        &input_path,
+        &command,
+    );
+    if !artifact.strict && report.result.issues_remaining == 0 {
+        // Safety net: never print success while the exported artifact fails.
+        exit = 1;
+    }
+    if report.result.issues_remaining > 0 {
+        exit = 1;
+    }
+
+    // Human output.
+    for note in &rm.notes {
+        println!("{}", note.message);
+    }
+    print_issue_block(&report);
+    if let Some(line) = &simplify_fail_line {
+        println!("{line}");
+    }
+    let mut result_line = status_sentence(&report);
+    result_line.push_str(&simplify_suffix(&report));
+    if !artifact.strict && report.result.status.as_str() != "clean" {
+        // status_sentence already says NOT watertight for partial/unfixed; if
+        // status is checked/repaired but artifact failed, mark it explicitly.
+        if !result_line.contains("NOT watertight") && !report.result.watertight {
+            result_line.push_str(" Mesh is NOT watertight.");
+        }
+    }
+    println!("{result_line}");
+    if output.is_none() {
+        println!("Output: not written (pass -o <out> to save the repaired mesh).");
+    }
+    if let Some(path) = &json_out
+        && let Err(e) = write_json_file(path, &report)
+    {
+        fail(&e);
+    }
+    exit
+}
+
+fn write_json_file(path: &str, value: &impl serde::Serialize) -> Result<(), String> {
+    let s =
+        serde_json::to_string_pretty(value).map_err(|e| format!("cannot serialize JSON: {e}"))?;
+    std::fs::write(path, s).map_err(|e| {
+        format!(
+            "cannot write {path}: {}. Choose a writable path with --json <path>.",
+            e
+        )
+    })
+}
+
+fn cmd_combine(args: &[String]) -> i32 {
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("{}", usage_combine());
+        return 0;
+    }
+    if args.iter().any(|a| a == "--version") {
+        println!("fettle {VERSION}");
+        return 0;
+    }
+    let mut files: Vec<String> = Vec::new();
+    let mut output: Option<String> = None;
+    let mut json_out: Option<String> = None;
+    let mut op: Option<String> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "-o" => {
+                i += 1;
+                match args.get(i) {
+                    Some(v) => output = Some(v.clone()),
+                    None => fail_usage("option '-o' needs a value."),
+                }
+            }
+            "--json" => {
+                i += 1;
+                match args.get(i) {
+                    Some(v) => json_out = Some(v.clone()),
+                    None => fail_usage("option '--json' needs a value."),
+                }
+            }
+            "--op" => {
+                i += 1;
+                match args.get(i) {
+                    Some(v) => {
+                        if !matches!(v.as_str(), "merge" | "subtract" | "intersect") {
+                            fail_usage(&format!(
+                                "invalid --op value '{v}'. Use merge, subtract, or intersect."
+                            ));
+                        }
+                        op = Some(v.clone());
+                    }
+                    None => fail_usage("option '--op' needs a value."),
+                }
+            }
+            other if other.starts_with('-') => fail_usage(&format!("unknown option '{other}'.")),
+            other => files.push(other.to_string()),
+        }
+        i += 1;
+    }
+    if files.len() != 2 {
+        eprintln!(
+            "error: combine needs exactly two input files (<a> <b>).\n\n{}",
+            usage_combine()
+        );
+        std::process::exit(2);
+    }
+    let Some(op) = op else {
+        fail_usage("combine needs --op merge|subtract|intersect.");
+    };
+    let Some(out_path) = output else {
+        fail_usage("combine needs -o <out>.");
+    };
+    if let Err(e) = parse_output_format(&out_path) {
+        fail(&e);
+    }
+    let (a_path, b_path) = (files[0].clone(), files[1].clone());
+    let command = std::env::args().collect::<Vec<_>>().join(" ");
+
+    let repair_one = |label: &str, path: &str| -> RepairReport {
+        eprintln!("[combine] {label}: reading {path}");
+        let rm = match read_input(path) {
+            Ok(r) => r,
+            Err(e) => fail(&e),
+        };
+        if rm.mesh.tris.is_empty() {
+            fail(&format!(
+                "cannot repair {path}: the mesh has 0 triangles. Check that you exported the model and not only the build plate."
+            ));
+        }
+        for w in &rm.warnings {
+            eprintln!("warning: {w}");
+        }
+        eprintln!(
+            "[combine] {label}: repairing {} triangles",
+            rm.mesh.tris.len()
+        );
+        let opts = RepairOptions::default();
+        let outcome = repair_with_options(&rm.mesh, &opts);
+        let mut report = outcome.report;
+        let artifact = artifact_from_mesh(&outcome.mesh);
+        reconcile_report(
+            &mut report,
+            &artifact,
+            &rm.warnings,
+            &rm.notes,
+            path,
+            &command,
+        );
+        report
+    };
+    let report_a = repair_one("a", &a_path);
+    let report_b = repair_one("b", &b_path);
+
+    let blocked = |which: &str, path: &str, report: &RepairReport| -> Option<i32> {
+        if report.result.issues_remaining > 0 || !report.result.watertight {
+            let n = report.result.issues_remaining.max(1);
+            let issue_word = if n == 1 { "issue" } else { "issues" };
+            let label = report
+                .issues
+                .iter()
+                .find(|i| i.outcome == "partial" || i.outcome == "unfixed")
+                .map(|i| category_label(&i.category))
+                .unwrap_or("issues");
+            println!(
+                "Combine blocked: input {which} ({path}) still has {n} {issue_word} after repair ({label}). No output written."
+            );
+            return Some(1);
+        }
+        None
+    };
+    if let Some(code) = blocked("a", &a_path, &report_a) {
+        if let Some(path) = &json_out {
+            let _ = write_combine_json(
+                path, &command, &out_path, &op, &a_path, &b_path, &report_a, &report_b, None,
+            );
+        }
+        return code;
+    }
+    if let Some(code) = blocked("b", &b_path, &report_b) {
+        if let Some(path) = &json_out {
+            let _ = write_combine_json(
+                path, &command, &out_path, &op, &a_path, &b_path, &report_a, &report_b, None,
+            );
+        }
+        return code;
+    }
+
+    // Repair outputs (in memory) — only meshes; re-run repair to get meshes.
+    // (Small duplication of work avoids threading meshes through closures.)
+    let mesh_a = repair_with_options(
+        &read_input(&a_path).expect("already read").mesh,
+        &RepairOptions::default(),
+    )
+    .mesh;
+    let mesh_b = repair_with_options(
+        &read_input(&b_path).expect("already read").mesh,
+        &RepairOptions::default(),
+    )
+    .mesh;
+    let bool_op = match op.as_str() {
+        "merge" => fettle_kernel::BoolOp::Union,
+        "subtract" => fettle_kernel::BoolOp::Subtract,
+        _ => fettle_kernel::BoolOp::Intersect,
+    };
+    eprintln!("[combine] boolean {op} ({a_path}, {b_path})");
+    let combined = fettle_kernel::boolean_with_volume(&mesh_a, &mesh_b, bool_op);
+    let combine_failed = |json_out: &Option<String>| -> i32 {
+        println!(
+            "Combine failed: the boolean produced no valid solid (the parts may not overlap, or the result is not watertight). No output written. Try overlapping the parts more or repairing them first."
+        );
+        if let Some(path) = json_out {
+            let _ = write_combine_json(
+                path, &command, &out_path, &op, &a_path, &b_path, &report_a, &report_b, None,
+            );
+        }
+        1
+    };
+    let (out_mesh, _kvol) = match combined {
+        Ok(v) => v,
+        Err(_) => return combine_failed(&json_out),
+    };
+    let artifact = artifact_from_mesh(&out_mesh);
+    if !artifact.strict || artifact.diag.volume <= 0.0 {
+        return combine_failed(&json_out);
+    }
+    eprintln!("[combine] writing {out_path}");
+    if let Err(e) = write_output(&out_path, &out_mesh, None) {
+        fail(&e);
+    }
+    let reread = match artifact_from_file(&out_path) {
+        Ok(a) => a,
+        Err(e) => {
+            let _ = std::fs::remove_file(&out_path);
+            fail(&e);
+        }
+    };
+    if !reread.strict || reread.diag.volume <= 0.0 {
+        let _ = std::fs::remove_file(&out_path);
+        return combine_failed(&json_out);
+    }
+    let vol = reread.diag.volume;
+    let tris = reread.diag.triangles;
+
+    println!("  a: {a_path} — {}", short_status(&report_a));
+    println!("  b: {b_path} — {}", short_status(&report_b));
+    let op_desc = if op == "subtract" {
+        "subtract (a − b)"
+    } else {
+        op.as_str()
+    };
+    let pair_desc = match op.as_str() {
+        "subtract" => format!("{a_path} − {b_path}"),
+        _ => format!("{a_path}, {b_path}"),
+    };
+    if op == "subtract" {
+        println!("Combine: {op_desc}: {pair_desc}");
+    } else {
+        println!("Combine: {op} (a, b): {pair_desc}");
+    }
+    println!(
+        "Result: Combined — {op_desc}; {} triangles; volume {} mm³; watertight.",
+        fmt_int(tris),
+        fmt_vol(vol)
+    );
+    if let Some(path) = &json_out
+        && let Err(e) = write_combine_json(
+            path,
+            &command,
+            &out_path,
+            &op,
+            &a_path,
+            &b_path,
+            &report_a,
+            &report_b,
+            Some((tris, vol)),
+        )
+    {
+        fail(&e);
+    }
+    0
+}
+
+#[allow(clippy::too_many_arguments)]
+fn write_combine_json(
+    path: &str,
+    command: &str,
+    out_path: &str,
+    op: &str,
+    a_path: &str,
+    b_path: &str,
+    report_a: &RepairReport,
+    report_b: &RepairReport,
+    result: Option<(usize, f64)>,
+) -> Result<(), String> {
+    let (triangles, volume, watertight, status) = match result {
+        Some((t, v)) => (t, v, true, "combined"),
+        None => (0, 0.0, false, "failed"),
+    };
+    let total_found = report_a.result.issues_found + report_b.result.issues_found;
+    let total_fixed = report_a.result.issues_fixed + report_b.result.issues_fixed;
+    let total_remaining = report_a.result.issues_remaining + report_b.result.issues_remaining;
+    let mut issues: Vec<serde_json::Value> = Vec::new();
+    for (side, rep) in [("a", report_a), ("b", report_b)] {
+        for i in &rep.issues {
+            let mut v = serde_json::to_value(i).map_err(|e| e.to_string())?;
+            if let Some(obj) = v.as_object_mut() {
+                obj.insert("input".into(), json!(side));
+            }
+            issues.push(v);
+        }
+    }
+    let doc = json!({
+        "schema": "fettle.repair-report/1",
+        "file": out_path,
+        "command": command,
+        "input": {
+            "triangles": report_a.input.triangles + report_b.input.triangles,
+            "watertight": report_a.input.watertight && report_b.input.watertight,
+            "volume_mm3": report_a.input.volume_mm3 + report_b.input.volume_mm3,
+        },
+        "result": {
+            "status": status,
+            "triangles": triangles,
+            "watertight": watertight,
+            "volume_mm3": volume,
+            "issues_found": total_found,
+            "issues_fixed": total_fixed,
+            "issues_remaining": total_remaining,
+            "simplify": null,
+        },
+        "issues": issues,
+        "combine": {
+            "op": op,
+            "minus": if op == "subtract" { Some("a-b") } else { None },
+            "a": a_path,
+            "b": b_path,
+            "inputs": [report_a, report_b],
+            "result": {
+                "triangles": triangles,
+                "volume_mm3": volume,
+                "watertight": watertight,
+            },
+        },
+        "notes": report_a.notes.iter().chain(report_b.notes.iter()).map(|n| json!({"code": n.code, "level": n.level, "message": n.message})).collect::<Vec<_>>(),
+        "simplify": null,
+    });
+    write_json_file(path, &doc)
+}
+
+fn cmd_convert(args: &[String]) -> i32 {
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("{}", usage_convert());
+        return 0;
+    }
+    if args.iter().any(|a| a == "--version") {
+        println!("fettle {VERSION}");
+        return 0;
+    }
+    let mut input: Option<String> = None;
+    let mut output: Option<String> = None;
+    let mut json_out: Option<String> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "-o" => {
+                i += 1;
+                match args.get(i) {
+                    Some(v) => output = Some(v.clone()),
+                    None => fail_usage("option '-o' needs a value."),
+                }
+            }
+            "--json" => {
+                i += 1;
+                match args.get(i) {
+                    Some(v) => json_out = Some(v.clone()),
+                    None => fail_usage("option '--json' needs a value."),
+                }
+            }
+            other if other.starts_with('-') => fail_usage(&format!("unknown option '{other}'.")),
+            other => {
+                if input.is_none() {
+                    input = Some(other.to_string());
+                } else {
+                    fail_usage("convert takes exactly one input file.");
+                }
+            }
+        }
+        i += 1;
+    }
+    let Some(input_path) = input else {
+        fail_usage("convert needs an input file and -o <out>.");
+    };
+    let Some(out_path) = output else {
+        fail_usage("convert needs -o <out>.");
+    };
+    let in_fmt = match parse_format(&input_path) {
+        Ok(f) => f,
+        Err(e) => fail(&e),
+    };
+    let out_fmt = match parse_output_format(&out_path) {
+        Ok(f) => f,
+        Err(e) => fail(&e),
+    };
+    let command = std::env::args().collect::<Vec<_>>().join(" ");
+    eprintln!("[convert] reading {input_path}");
+    let rm = match read_input(&input_path) {
+        Ok(r) => r,
+        Err(e) => fail(&e),
+    };
+    if rm.mesh.tris.is_empty() {
+        fail(&format!(
+            "cannot read {input_path}: the mesh has 0 triangles. Check that you exported the model and not only the build plate."
+        ));
+    }
+    for w in &rm.warnings {
+        eprintln!("warning: {w}");
+    }
+    for n in &rm.notes {
+        println!("{}", n.message);
+    }
+    let src_colors = rm.colors.as_ref();
+    let src_has_colors = src_colors.is_some();
+    let src_color_count = src_colors
+        .map(|c| c.iter().copied().collect::<BTreeSet<_>>().len())
+        .unwrap_or(0);
+    let target_supports = matches!(out_fmt, Format::Ply | Format::ThreeMf);
+    let preserve = src_has_colors && target_supports;
+    if src_has_colors && !target_supports {
+        eprintln!(
+            "warning: colours dropped — {} cannot store colours.",
+            format_short(out_fmt)
+        );
+    }
+    let out_colors: Option<&[[u8; 4]]> = if preserve {
+        src_colors.map(|v| v.as_slice())
+    } else {
+        None
+    };
+    eprintln!("[convert] writing {out_path}");
+    if let Err(e) = write_output(&out_path, &rm.mesh, out_colors) {
+        fail(&e);
+    }
+    let out_tris = rm.mesh.tris.len();
+    // Verify the written file can be read back.
+    match artifact_from_file(&out_path) {
+        Ok(_) => {}
+        Err(e) => {
+            let _ = std::fs::remove_file(&out_path);
+            fail(&e);
+        }
+    }
+    let out_color_count = if preserve { src_color_count } else { 0 };
+    let colour_text = if !src_has_colors {
+        "colours not applicable (source has none)".to_string()
+    } else if preserve {
+        format!("colours preserved ({src_color_count} colours)")
+    } else {
+        "colours not preserved".to_string()
+    };
+    println!(
+        "Result: Converted {} → {} — {} triangles; {}.",
+        format_short(in_fmt),
+        format_short(out_fmt),
+        fmt_int(out_tris),
+        colour_text
+    );
+    if let Some(path) = &json_out {
+        let doc = json!({
+            "schema": "fettle.convert-report/1",
+            "command": command,
+            "input": {
+                "path": input_path,
+                "format": format_short(in_fmt),
+                "triangles": out_tris,
+                "colours": src_color_count,
+            },
+            "output": {
+                "path": out_path,
+                "format": format_short(out_fmt),
+                "triangles": out_tris,
+                "colours": out_color_count,
+                "colours_preserved": preserve,
+            },
+        });
+        if let Err(e) = write_json_file(path, &doc) {
+            fail(&e);
+        }
+    }
+    0
+}
+
+fn main() {
+    let raw: Vec<String> = std::env::args().skip(1).collect();
+    if raw.is_empty() {
+        eprintln!("{}", usage_main());
+        std::process::exit(2);
+    }
+    let cmd = raw[0].as_str();
+    match cmd {
+        "--help" | "-h" | "help" => {
+            println!("{}", usage_main());
+            std::process::exit(0);
+        }
+        "--version" | "-V" => {
+            println!("fettle {VERSION}");
+            std::process::exit(0);
+        }
+        "repair" => {
+            let code = cmd_repair(&raw[1..]);
+            let _ = std::io::stdout().flush();
+            std::process::exit(code);
+        }
+        "combine" => {
+            let code = cmd_combine(&raw[1..]);
+            let _ = std::io::stdout().flush();
+            std::process::exit(code);
+        }
+        "convert" => {
+            let code = cmd_convert(&raw[1..]);
+            let _ = std::io::stdout().flush();
+            std::process::exit(code);
+        }
+        other => fail_usage(&format!("unknown command '{other}'.")),
+    }
+}

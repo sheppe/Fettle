@@ -1,5 +1,6 @@
 [workspace]
 resolver = "3"
+exclude = ["fuzz"]
 members = [
     "crates/geom",
     "crates/io",
@@ -7,6 +8,7 @@ members = [
     "crates/repair",
     "crates/bench",
     "crates/corpusgen",
+    "crates/cli",
     "xtask",
 ]
 
