@@ -765,7 +765,6 @@ impl Engine {
             }
         }
         let mut out = Outcome::ok(line.clone(), vec![id]);
-        out.extra_lines = extra.clone();
         out.title = Some("Repair".to_string());
         let remaining_category = report
             .issues

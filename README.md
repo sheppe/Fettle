@@ -12,6 +12,10 @@ the plan lives in `PLAN.md`.
 - **Phase 1** (core foundation) — PASS; 4 formats, headless `fettle` CLI,
   wall-thickness + simplify, fuzz targets, CI bench regression gate; see
   `docs/phase1/PHASE1_REPORT.md` and `docs/benchmarks/phase1-run2.md`.
+- **Phase 3** (desktop UI, Round 1) — `crates/app` eframe 0.37/wgpu 30 app:
+  shell/panels, viewport, picking, gizmos/numeric transforms, dialogs, async
+  booleans, `.fettle`, tests, perf/smoke evidence; see
+  `docs/benchmarks/phase3-perf-run1.md`.
 - **Phase 2** (modeling core, Round 1) — scene graph, command engine with
   transactional undo/redo, primitives + transforms/snapping, n-ary booleans,
   cut, hollow (offset + SDF fallback), emboss, settle, lithophane, simplify,
@@ -311,6 +315,91 @@ pipeline), all with `--help`. Human output goes to stdout; JSON only to
   `docs/benchmarks/phase1-run2.*` (Phase 1; supersedes `phase1-run1.*`
   wording/JSON consistency), `phase1-roundtrip-run2.json`,
   `phase1-fuzz-run1.txt`.
+
+## Phase 3 — desktop app (`fettle-app`)
+
+`crates/app` is the egui/eframe 0.37 + wgpu 30 desktop UI on top of the Phase 2
+command engine. The UI is thin: **every scene mutation goes through
+`fettle_scene::Engine` commands** (add, repair, move/rotate/scale, snap, group,
+boolean, cut, hollow, simplify, emboss, settle, lithophane, colour, rename,
+visibility, duplicate/delete, undo/redo, save/open/export); no geometry logic
+lives in UI code.
+
+```sh
+cargo run --release -p fettle-app                 # real window (1280×800)
+cargo run --release -p fettle-app -- --open model.fettle
+cargo run --release -p fettle-app -- --smoke-frames 60 --screenshot /tmp/fettle.png
+cargo run --release -p fettle-app -- --perf --tris 2000000 --frames 600 --json perf.json
+cargo run --release -p fettle-app -- --perf --frames 30 --adapter llvmpipe --json llvmpipe.json
+```
+
+- **Layout:** top menu bar (`File` `Edit` `Add` `Combine` `Modify` `Help`),
+  toolbar (`Import`, `Repair`, `Undo`, `Redo`, `Fit view`, `Shading: Flat`/
+  `Smooth`, `Add Box/Cylinder/Sphere/Cone/Torus/Wedge`), left `Objects` panel
+  (rows, group expand/collapse, `Show {name}` checkboxes, `primary` badge),
+  right `Properties` panel (Name/Bounding box/Volume/Triangles, Position/
+  Rotation/Scale fields, snapping controls, `Colour swatch` + `Hex colour`),
+  bottom status bar (`Status`, `Repair summary`, `Diagnostics`: fps | tris |
+  objects), central wgpu viewport.
+- **Viewport:** offscreen wgpu render into an RGBA texture presented in egui
+  (shares eframe's `RenderState`); world-space batched scene geometry with
+  smooth normals, flat shading via screen-space derivatives, per-object colours,
+  selection highlight, grid + 100 mm print-bed plane, origin axes; orbit
+  (drag), pan (middle/right/Shift-drag), wheel zoom, `Fit view`; `+X/+Y/+Z`
+  axis buttons; dimension overlay; CPU ray/triangle picking with correct
+  occlusion (click selects, empty space deselects, Ctrl/Shift-click adds/removes
+  with primary = first selected); translate/rotate/scale gizmo overlay with
+  grid/vertex/centre snapping and numeric transform fields.
+- **Menus/dialogs (exact copy per `docs/phase3/ux.md`):** Import STL units
+  (`mm`/`cm`/`in`, `Repair after import`), inline repair offer banner
+  (`Repair now`/`Repair all`/`Skip`), `Repair report — "{name}"` (Before/After,
+  per-issue lines, Result sentence, `Close`), `Export` (format/units/scope,
+  live watertight warning with `Repair first` / `Export anyway` / `Cancel`),
+  `Cut`, `Hollow`, `Simplify`, `Emboss`, `Image to Lithophane`, `About`,
+  `Save changes?`; all dialogs are modal (background disabled), `Esc` cancels,
+  invalid numbers stay inline and never panic.
+- **Async booleans:** operations over >20,000 selected triangles run on a worker
+  thread (cloned engine + command execution); the status bar shows
+  `{Subtracting…} {elapsed} s` with `Cancel operation` while frames keep
+  rendering, then the result command state is applied (or discarded on cancel).
+  Smaller booleans run synchronously.
+- **Shortcuts:** Ctrl+Z undo · Ctrl+Y / Ctrl+Shift+Z redo · Ctrl+N new ·
+  Ctrl+O open · Ctrl+S save · Ctrl+Shift+S save as · Ctrl+I import · Ctrl+E
+  export · Ctrl+D duplicate · Delete/Backspace delete · Ctrl+A select all ·
+  F fit view · Esc close dialog / clear selection.
+- **File-dialog seam & automation:** `FileDialog` trait (native `rfd` in the
+  real app; `QueueFileDialog` for tests). CLI: `--dialog-paths "p1;p2;..."`
+  (or `FETTLE_DIALOG_PATHS`, repeatable `--dialog-path`), `--open <file>`,
+  `--smoke-frames N --screenshot <png>` (bounded self-closing real window;
+  exits 0 after saving the PNG), `--perf [--tris N] [--frames N] [--adapter
+  substring] [--json path]` (stand-alone offscreen wgpu benchmark). Recent
+  files persist to `~/.config/fettle/recent.json` (max 8).
+- **Public lib surface for headless harnesses (`egui_kittest`):**
+  `FettleApp::new()` / `new_for_test()` / `Default`; `impl eframe::App` (real
+  UI, drive with `Harness::builder().build_eframe(...)`); context entry
+  `FettleApp::ui(&mut self, &egui::Context)` and `show(&mut self, &mut egui::Ui)`;
+  `scene(&self)`, `engine(&self)`, `digest()` (full state digest),
+  `scene_digest()` (canonical content digest: objects/groups/transforms/
+  colours/meshes, excludes selection/counters/next_id), `queue_dialog_path()`,
+  `frame_counter()`, `async_progress()`, `pick_at(x, y)` (viewport-local
+  points, same ray/triangle path as clicks), `is_busy()`.
+- **Perf (2026-12-16, RTX 3060 Ti, Vulkan, 2,000,000 tris, 1280×800, 600
+  frames, offscreen-poll):** mean **0.997 ms**, p50 0.598 ms, p95 **1.898 ms**,
+  max 2.937 ms → >1000 fps (gate ≥60 fps: mean ≤16.6 ms, p95 ≤20 ms). Raw
+  samples: `docs/benchmarks/phase3-perf-run1.json`; notes:
+  `docs/benchmarks/phase3-perf-run1.md`. llvmpipe CPU baseline (30 frames):
+  mean 259.5 ms, p95 278.6 ms — `phase3-perf-llvmpipe-run1.json` (not gated).
+  The "integrated graphics" clause is UNVERIFIED on this machine (no iGPU
+  Vulkan device). Smoke: 3× 60-frame real-window runs exited 0 and wrote
+  1280×800 PNGs (`docs/benchmarks/phase3-smoke-empty.png`,
+  `phase3-smoke-open.png` with box+cylinder rendered on the grid).
+- **Known limits (Round 1):** the human 10-tester study is deferred to Phase 4
+  beta (UX proxy checklist is the Phase 3 gate); gizmo drag uses screen-space
+  axis projection with 15° rotation steps; dialog bodies are not scrollable
+  (a kittest pointer-hit issue with ScrollArea inside Modal); STL units apply a
+  separate Scale command after import; per-object "instancing" is implemented
+  as one batched world-space vertex/index buffer rebuilt when the scene digest
+  or shading changes; `--open` currently opens `.fettle` projects only.
 
 ## Fuzzing
 
