@@ -1,0 +1,407 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "name": "A_m"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        10,
+        0,
+        0
+      ],
+      "name": "B_m"
+    },
+    {
+      "cmd": "boolean",
+      "op": "merge",
+      "targets": [
+        "A_m",
+        "B_m"
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A_m"
+      ],
+      "path": "out/bool_merge_AB.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "name": "A_s"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        10,
+        0,
+        0
+      ],
+      "name": "B_s"
+    },
+    {
+      "cmd": "boolean",
+      "op": "subtract",
+      "targets": [
+        "A_s",
+        "B_s"
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A_s"
+      ],
+      "path": "out/bool_sub_AB.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "name": "A_i"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        10,
+        0,
+        0
+      ],
+      "name": "B_i"
+    },
+    {
+      "cmd": "boolean",
+      "op": "intersect",
+      "targets": [
+        "A_i",
+        "B_i"
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A_i"
+      ],
+      "path": "out/bool_int_AB.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "name": "B1"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        10,
+        0,
+        0
+      ],
+      "name": "B2"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        0,
+        10,
+        0
+      ],
+      "name": "B3"
+    },
+    {
+      "cmd": "boolean",
+      "op": "merge",
+      "targets": [
+        "B1",
+        "B2",
+        "B3"
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "B1"
+      ],
+      "path": "out/bool_nary_merge.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "name": "S1"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        10,
+        0,
+        0
+      ],
+      "name": "S2"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        0,
+        10,
+        0
+      ],
+      "name": "S3"
+    },
+    {
+      "cmd": "boolean",
+      "op": "subtract",
+      "targets": [
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "S1"
+      ],
+      "path": "out/bool_nary_sub.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "name": "I1"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        10,
+        0,
+        0
+      ],
+      "name": "I2"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "at": [
+        0,
+        10,
+        0
+      ],
+      "name": "I3"
+    },
+    {
+      "cmd": "boolean",
+      "op": "intersect",
+      "targets": [
+        "I1",
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "I1"
+      ],
+      "path": "out/bool_nary_int.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "name": "D1"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "at": [
+        100,
+        0,
+        0
+      ],
+      "name": "D2"
+    },
+    {
+      "cmd": "boolean",
+      "op": "merge",
+      "targets": [
+        "D1",
+        "D2"
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "D1"
+      ],
+      "path": "out/bool_disjoint_merge.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "name": "E1"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "at": [
+        100,
+        0,
+        0
+      ],
+      "name": "E2"
+    },
+    {
+      "cmd": "boolean",
+      "op": "intersect",
+      "targets": [
+        "E1",
+        "E2"
+      ]
+    }
+  ]
+}

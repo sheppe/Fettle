@@ -1,0 +1,364 @@
+{
+  "schema": "fettle.verify.phase2_analytic/1",
+  "tolerances": {
+    "primitive_volume_rel": 0.01,
+    "box_wedge_volume_rel": 1e-09,
+    "boolean_cut_rel": 1e-06,
+    "hollow_rel": 0.01,
+    "cut_keep_both_sum_rel": 0.0001,
+    "corpus_cut_sum_rel": 0.001,
+    "emboss_rel": 0.15,
+    "settle_bbox_z_abs_mm": 1e-06,
+    "settle_volume_rel": 1e-09,
+    "relief_thickness_abs_mm": 0.05,
+    "simplify_reduction_min": 0.5,
+    "simplify_volume_rel": 0.01,
+    "transform_volume_rel": 1e-06,
+    "snap_abs_mm": 1e-09
+  },
+  "primitives": [
+    {
+      "name": "box",
+      "params": {
+        "x": 20.0,
+        "y": 30.0,
+        "z": 40.0
+      },
+      "volume": 24000.0,
+      "surface_area": 5200.0,
+      "genus": 0,
+      "euler_characteristic": 2,
+      "exact_tolerance": 1e-09,
+      "expected_triangles": 12
+    },
+    {
+      "name": "box",
+      "params": {
+        "x": 10.0,
+        "y": 10.0,
+        "z": 5.0
+      },
+      "volume": 500.0,
+      "surface_area": 400,
+      "genus": 0,
+      "euler_characteristic": 2,
+      "exact_tolerance": 1e-09,
+      "expected_triangles": 12
+    },
+    {
+      "name": "cylinder",
+      "params": {
+        "radius": 10.0,
+        "height": 20.0,
+        "segments": 64
+      },
+      "volume": 6283.185307179587,
+      "surface_area": 1884.9555921538758,
+      "genus": 0,
+      "euler_characteristic": 2,
+      "volume_rel_tol": 0.01,
+      "triangles_formula": "4*segments - 4"
+    },
+    {
+      "name": "cylinder",
+      "params": {
+        "radius": 10.0,
+        "height": 20.0,
+        "segments": 16
+      },
+      "volume": 6283.185307179587,
+      "surface_area": 1884.9555921538758,
+      "genus": 0,
+      "euler_characteristic": 2,
+      "volume_rel_tol": 0.01,
+      "triangles_formula": "4*segments - 4"
+    },
+    {
+      "name": "sphere",
+      "params": {
+        "radius": 10.0,
+        "segments": 64
+      },
+      "volume": 4188.790204786391,
+      "surface_area": 1256.6370614359173,
+      "genus": 0,
+      "euler_characteristic": 2,
+      "volume_rel_tol": 0.01,
+      "triangles_formula": "roughly 2*lat*(lon-2) (record engine construction)"
+    },
+    {
+      "name": "sphere",
+      "params": {
+        "radius": 10.0,
+        "segments": 16
+      },
+      "volume": 4188.790204786391,
+      "surface_area": 1256.6370614359173,
+      "genus": 0,
+      "euler_characteristic": 2,
+      "volume_rel_tol": 0.01,
+      "triangles_formula": "record engine construction"
+    },
+    {
+      "name": "cone",
+      "params": {
+        "radius": 10.0,
+        "height": 20.0,
+        "segments": 64
+      },
+      "volume": 2094.3951023931954,
+      "surface_area": 1016.640738463052,
+      "genus": 0,
+      "euler_characteristic": 2,
+      "volume_rel_tol": 0.01,
+      "triangles_formula": "sides + base fan (record construction)"
+    },
+    {
+      "name": "cone",
+      "params": {
+        "radius": 10.0,
+        "height": 20.0,
+        "segments": 16
+      },
+      "volume": 2094.3951023931954,
+      "surface_area": 1016.640738463052,
+      "genus": 0,
+      "euler_characteristic": 2,
+      "volume_rel_tol": 0.01
+    },
+    {
+      "name": "torus",
+      "params": {
+        "major_radius": 15.0,
+        "minor_radius": 5.0,
+        "segments": 48
+      },
+      "volume": 7402.203300817018,
+      "surface_area": 2960.8813203268073,
+      "genus": 1,
+      "euler_characteristic": 0,
+      "volume_rel_tol": 0.01,
+      "triangles_formula": "2*major_segments*minor_segments"
+    },
+    {
+      "name": "torus",
+      "params": {
+        "major_radius": 15.0,
+        "minor_radius": 5.0,
+        "segments": 24
+      },
+      "volume": 7402.203300817018,
+      "surface_area": 2960.8813203268073,
+      "genus": 1,
+      "euler_characteristic": 0,
+      "volume_rel_tol": 0.01
+    },
+    {
+      "name": "wedge",
+      "params": {
+        "x": 20.0,
+        "y": 30.0,
+        "z": 10.0
+      },
+      "volume": 3000.0,
+      "genus": 0,
+      "euler_characteristic": 2,
+      "exact_tolerance": 1e-09,
+      "expected_triangles": 8
+    }
+  ],
+  "transforms": {
+    "volume_scale_rule": "V' = V * |det(S)|; uniform s -> s^3",
+    "examples": [
+      {
+        "op": "scale_uniform",
+        "s": 2.0,
+        "volume_factor": 8.0
+      },
+      {
+        "op": "scale_xyz",
+        "s": [
+          2.0,
+          3.0,
+          0.5
+        ],
+        "volume_factor": 3.0
+      },
+      {
+        "op": "rotate",
+        "axis": "z",
+        "degrees": 90,
+        "volume_factor": 1.0
+      },
+      {
+        "op": "move",
+        "delta": [
+          100.0,
+          -50.0,
+          25.0
+        ],
+        "volume_factor": 1.0
+      }
+    ],
+    "snap_idempotent": true,
+    "units": {
+      "mm": 1.0,
+      "cm": 10.0,
+      "in": 25.4
+    }
+  },
+  "booleans": {
+    "boxes": {
+      "A": {
+        "min": [
+          0,
+          0,
+          0
+        ],
+        "max": [
+          20,
+          20,
+          20
+        ],
+        "volume": 8000.0
+      },
+      "B": {
+        "min": [
+          10,
+          0,
+          0
+        ],
+        "max": [
+          30,
+          20,
+          20
+        ],
+        "volume": 8000.0
+      }
+    },
+    "binary": {
+      "merge": 12000.0,
+      "subtract_A_minus_B": 4000.0,
+      "intersect": 4000.0
+    },
+    "three_boxes": {
+      "B1": [
+        0,
+        0,
+        0,
+        20,
+        20,
+        20
+      ],
+      "B2": [
+        10,
+        0,
+        0,
+        30,
+        20,
+        20
+      ],
+      "B3": [
+        0,
+        10,
+        0,
+        20,
+        30,
+        20
+      ],
+      "merge_union": 16000.0,
+      "subtract_B1_minus_B2_B3": 2000.0,
+      "intersect_all": 2000.0
+    },
+    "disjoint": {
+      "A_volume": 1000.0,
+      "B_volume": 1000.0,
+      "merge": 2000.0,
+      "components": 2,
+      "subtract_A_minus_B": 1000.0,
+      "intersect": "empty"
+    }
+  },
+  "cut": {
+    "cube_20": {
+      "volume": 8000.0,
+      "mid_half": 4000.0,
+      "keep_both_sum": 8000.0,
+      "arbitrary_normal_point": [
+        10,
+        10,
+        10
+      ],
+      "normal": [
+        1,
+        1,
+        1
+      ],
+      "half_volume": 4000.0
+    }
+  },
+  "hollow": {
+    "box_20_wall2": {
+      "outer_volume": 8000.0,
+      "inner_edge": 16.0,
+      "inner_volume": 4096.0,
+      "expected_volume": 3904.0,
+      "tol_rel": 0.01
+    }
+  },
+  "emboss": {
+    "tolerance_rel": 0.15,
+    "method": "independent PIL raster ink area * depth",
+    "test_strings": [
+      "A8O",
+      "Fettle"
+    ],
+    "default_font": "/usr/share/fonts/TTF/DejaVuSans.ttf",
+    "sizes_mm": [
+      10.0
+    ],
+    "depths_mm": [
+      1.0
+    ],
+    "counters_required": true
+  },
+  "settle": {
+    "bbox_min_z": 0.0,
+    "tol_abs_mm": 1e-06,
+    "face_normal": [
+      0,
+      0,
+      -1
+    ],
+    "volume_rel_tol": 1e-09,
+    "deterministic": true
+  },
+  "relief": {
+    "synthetic_image": {
+      "width_px": 64,
+      "height_px": 64,
+      "quadrants": "uniform grayscale blocks 0/85/170/255",
+      "physical_width_mm": 40.0,
+      "physical_height_mm": 40.0,
+      "t_min_mm": 0.4,
+      "t_max_mm": 2.4
+    },
+    "lighter_is_thinner": true,
+    "thickness_range_tol_mm": 0.05,
+    "dimensions_tol_rel": 0.001
+  },
+  "simplify": {
+    "input": "deterministic 10 mm grid cube N=91 (99,372 tris, volume 1000 mm3)",
+    "reduction_min": 0.5,
+    "volume_rel_tol": 0.01,
+    "watertight": true
+  },
+  "colours": {
+    "test_hex": [
+      "#FF0000",
+      "#00FF00",
+      "#0000FF"
+    ],
+    "roundtrip_via_3mf": true
+  }
+}

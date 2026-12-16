@@ -1,0 +1,111 @@
+{
+  "schema": "fettle.verify.phase2_determinism/1",
+  "scripts_total": 13,
+  "scripts_deterministic": 13,
+  "scripts": [
+    {
+      "script": "boolean_nary.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 7,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "cut_hollow.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 6,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "emboss_settle_relief.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 4,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "full_workflow.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 3,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "golden_claims.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 7,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "hollow_fallback.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 1,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "primitives_matrix.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 14,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "save_load.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 7,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "simplify_colour.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 2,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "simplify_grid.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 1,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "transforms_snap.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 6,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "undo_redo.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 18,
+      "deterministic": true,
+      "diffs": []
+    },
+    {
+      "script": "units_inches.json",
+      "rc_a": 0,
+      "rc_b": 0,
+      "files": 1,
+      "deterministic": true,
+      "diffs": []
+    }
+  ]
+}

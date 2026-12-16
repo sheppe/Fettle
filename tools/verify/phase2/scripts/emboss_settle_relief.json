@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        40,
+        20,
+        5
+      ],
+      "name": "plate_raised"
+    },
+    {
+      "cmd": "emboss",
+      "target": "plate_raised",
+      "text": "A8O",
+      "font": "DejaVuSans.ttf",
+      "size": 10,
+      "depth": 1,
+      "mode": "raised",
+      "placement": {
+        "face": "top"
+      }
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "plate_raised"
+      ],
+      "path": "out/emboss_A8O_raised.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        40,
+        20,
+        5
+      ],
+      "name": "plate_engraved"
+    },
+    {
+      "cmd": "emboss",
+      "target": "plate_engraved",
+      "text": "Fettle",
+      "font": "DejaVuSans.ttf",
+      "size": 10,
+      "depth": 1,
+      "mode": "engraved",
+      "placement": {
+        "face": "top"
+      }
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "plate_engraved"
+      ],
+      "path": "out/emboss_Fettle_engraved.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        30,
+        10
+      ],
+      "name": "tilted"
+    },
+    {
+      "cmd": "rotate",
+      "target": "tilted",
+      "axis": [
+        1,
+        1,
+        0
+      ],
+      "degrees": 37
+    },
+    {
+      "cmd": "settle",
+      "target": "tilted"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "tilted"
+      ],
+      "path": "out/settled_box.stl"
+    },
+    {
+      "cmd": "lithophane",
+      "image": "../relief_quadrants.png",
+      "width": 40,
+      "height": 40,
+      "min_thickness": 0.4,
+      "max_thickness": 2.4,
+      "resolution": 0.625,
+      "name": "relief1"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "relief1"
+      ],
+      "path": "out/relief_quadrants.stl"
+    }
+  ]
+}

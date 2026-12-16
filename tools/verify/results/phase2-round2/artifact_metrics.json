@@ -1,0 +1,1526 @@
+{
+  "boolean_nary/bool_disjoint_merge.stl": {
+    "triangles": 24,
+    "vertices": 16,
+    "watertight": true,
+    "volume": 2000.0000000000005,
+    "bbox_min": [
+      -5.0,
+      -5.0,
+      0.0
+    ],
+    "bbox_max": [
+      105.0,
+      5.0,
+      10.0
+    ],
+    "euler": 4,
+    "genus": [
+      0.0,
+      0.0
+    ],
+    "selfint": 0
+  },
+  "boolean_nary/bool_int_AB.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 3999.9999999999995,
+    "bbox_min": [
+      0.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "boolean_nary/bool_merge_AB.stl": {
+    "triangles": 28,
+    "vertices": 16,
+    "watertight": true,
+    "volume": 11999.999999999998,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      20.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "boolean_nary/bool_nary_int.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 1999.9999999999998,
+    "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "boolean_nary/bool_nary_merge.stl": {
+    "triangles": 38,
+    "vertices": 21,
+    "watertight": true,
+    "volume": 16000.000000000004,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      20.0,
+      20.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "boolean_nary/bool_nary_sub.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 1999.9999999999998,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      0.0,
+      0.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "boolean_nary/bool_sub_AB.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 4000.0,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      0.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "cut_hollow/cut_arbitrary.stl": {
+    "triangles": 16,
+    "vertices": 10,
+    "watertight": true,
+    "volume": 4000.0000000000014,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "cut_hollow/cut_both_bottom.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 3999.9999999999995,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "cut_hollow/cut_both_top.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 3999.9999999999995,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      10.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "cut_hollow/cut_bottom.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 3999.9999999999995,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "cut_hollow/cut_top.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 3999.9999999999995,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      10.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "cut_hollow/hollow_box20_w2.stl": {
+    "triangles": 24,
+    "vertices": 16,
+    "watertight": true,
+    "volume": 3904.000000000001,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 4,
+    "genus": [
+      0.0,
+      0.0
+    ],
+    "selfint": 0
+  },
+  "emboss_settle_relief/emboss_A8O_raised.stl": {
+    "triangles": 1232,
+    "vertices": 618,
+    "watertight": true,
+    "volume": 4053.2361038193344,
+    "bbox_min": [
+      -20.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      20.0,
+      10.0,
+      6.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "emboss_settle_relief/emboss_Fettle_engraved.stl": {
+    "triangles": 1128,
+    "vertices": 566,
+    "watertight": true,
+    "volume": 3935.506382729388,
+    "bbox_min": [
+      -20.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      20.0,
+      10.0,
+      5.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "emboss_settle_relief/relief_quadrants.stl": {
+    "triangles": 16380,
+    "vertices": 8192,
+    "watertight": true,
+    "volume": 2240.0000691403875,
+    "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bbox_max": [
+      40.0,
+      40.0,
+      2.4000000953674316
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": null
+  },
+  "emboss_settle_relief/settled_box.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 5999.999999999999,
+    "bbox_min": [
+      -10.503411293029785,
+      -14.496588706970215,
+      0.0
+    ],
+    "bbox_max": [
+      9.496588706970215,
+      15.503411293029785,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "full_workflow/full_workflow.3mf": {
+    "triangles": 1274,
+    "vertices": 637,
+    "watertight": true,
+    "volume": 31556.722559751986,
+    "bbox_min": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bbox_max": [
+      50.0,
+      50.0,
+      30.0
+    ],
+    "euler": 0,
+    "genus": [
+      1.0
+    ],
+    "selfint": 0
+  },
+  "full_workflow/full_workflow.stl": {
+    "triangles": 1274,
+    "vertices": 637,
+    "watertight": true,
+    "volume": 31556.7225778821,
+    "bbox_min": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bbox_max": [
+      50.0,
+      50.0,
+      30.0
+    ],
+    "euler": 0,
+    "genus": [
+      1.0
+    ],
+    "selfint": 0
+  },
+  "golden_claims/claim_box20.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 8000.000000000001,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "golden_claims/claim_cone32.stl": {
+    "triangles": 62,
+    "vertices": 33,
+    "watertight": true,
+    "volume": 261.7658069781647,
+    "bbox_min": [
+      -5.015788555145264,
+      -5.015788555145264,
+      0.0
+    ],
+    "bbox_max": [
+      5.015788555145264,
+      5.015788555145264,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "golden_claims/claim_cyl32.stl": {
+    "triangles": 124,
+    "vertices": 64,
+    "watertight": true,
+    "volume": 785.297420934494,
+    "bbox_min": [
+      -5.015788555145264,
+      -5.015788555145264,
+      0.0
+    ],
+    "bbox_max": [
+      5.015788555145264,
+      5.015788555145264,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "golden_claims/claim_settle.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 5999.999999999999,
+    "bbox_min": [
+      -10.503411293029785,
+      -14.496588706970215,
+      0.0
+    ],
+    "bbox_max": [
+      9.496588706970215,
+      15.503411293029785,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "golden_claims/claim_sph32x16.stl": {
+    "triangles": 960,
+    "vertices": 482,
+    "watertight": true,
+    "volume": 523.431637709625,
+    "bbox_min": [
+      -5.026350021362305,
+      -5.026350021362305,
+      -5.026350021362305
+    ],
+    "bbox_max": [
+      5.026350021362305,
+      5.026350021362305,
+      5.026350021362305
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "golden_claims/claim_torus32x16.stl": {
+    "triangles": 1024,
+    "vertices": 512,
+    "watertight": true,
+    "volume": 1775.4005986589546,
+    "bbox_min": [
+      -13.137805938720703,
+      -13.137805938720703,
+      -3.031801462173462
+    ],
+    "bbox_max": [
+      13.137805938720703,
+      13.137805938720703,
+      3.031801462173462
+    ],
+    "euler": 0,
+    "genus": [
+      1.0
+    ],
+    "selfint": 0
+  },
+  "golden_claims/claim_wedge20.stl": {
+    "triangles": 8,
+    "vertices": 6,
+    "watertight": true,
+    "volume": 1999.9999999999998,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "hollow_fallback/hollow_sdf.stl": {
+    "triangles": 15400,
+    "vertices": 7702,
+    "watertight": true,
+    "volume": 7995.3548355486955,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      -4.80715549764049e-15
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": null
+  },
+  "primitives_matrix/prim_box.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 24000.0,
+    "bbox_min": [
+      -10.0,
+      -15.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      15.0,
+      40.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_cone16.stl": {
+    "triangles": 30,
+    "vertices": 17,
+    "watertight": true,
+    "volume": 2093.3267433984656,
+    "bbox_min": [
+      -10.127431869506836,
+      -10.127431869506836,
+      0.0
+    ],
+    "bbox_max": [
+      10.127431869506836,
+      10.127431869506836,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_cone64.stl": {
+    "triangles": 126,
+    "vertices": 65,
+    "watertight": true,
+    "volume": 2094.3278431627036,
+    "bbox_min": [
+      -10.007877349853516,
+      -10.007877349853516,
+      0.0
+    ],
+    "bbox_max": [
+      10.007877349853516,
+      10.007877349853516,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_cone_default.stl": {
+    "triangles": 62,
+    "vertices": 33,
+    "watertight": true,
+    "volume": 2094.1264558253174,
+    "bbox_min": [
+      -10.031577110290527,
+      -10.031577110290527,
+      0.0
+    ],
+    "bbox_max": [
+      10.031577110290527,
+      10.031577110290527,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_cyl16.stl": {
+    "triangles": 60,
+    "vertices": 32,
+    "watertight": true,
+    "volume": 6279.980230195397,
+    "bbox_min": [
+      -10.127431869506836,
+      -10.127431869506836,
+      0.0
+    ],
+    "bbox_max": [
+      10.127431869506836,
+      10.127431869506836,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_cyl64.stl": {
+    "triangles": 252,
+    "vertices": 128,
+    "watertight": true,
+    "volume": 6282.983529488111,
+    "bbox_min": [
+      -10.007877349853516,
+      -10.007877349853516,
+      0.0
+    ],
+    "bbox_max": [
+      10.007877349853516,
+      10.007877349853516,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_cyl_default.stl": {
+    "triangles": 124,
+    "vertices": 64,
+    "watertight": true,
+    "volume": 6282.379367475952,
+    "bbox_min": [
+      -10.031577110290527,
+      -10.031577110290527,
+      0.0
+    ],
+    "bbox_max": [
+      10.031577110290527,
+      10.031577110290527,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_sph16.stl": {
+    "triangles": 224,
+    "vertices": 114,
+    "watertight": true,
+    "volume": 4183.546164472443,
+    "bbox_min": [
+      -10.21353530883789,
+      -10.21353530883789,
+      -10.21353530883789
+    ],
+    "bbox_max": [
+      10.21353530883789,
+      10.21353530883789,
+      10.21353530883789
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_sph64.stl": {
+    "triangles": 3968,
+    "vertices": 1986,
+    "watertight": true,
+    "volume": 4188.4543257102305,
+    "bbox_min": [
+      -10.01313304901123,
+      -10.01313304901123,
+      -10.01313304901123
+    ],
+    "bbox_max": [
+      10.01313304901123,
+      10.01313304901123,
+      10.01313304901123
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_sph_default.stl": {
+    "triangles": 960,
+    "vertices": 482,
+    "watertight": true,
+    "volume": 4187.453101677,
+    "bbox_min": [
+      -10.05270004272461,
+      -10.05270004272461,
+      -10.05270004272461
+    ],
+    "bbox_max": [
+      10.05270004272461,
+      10.05270004272461,
+      10.05270004272461
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_torus16.stl": {
+    "triangles": 256,
+    "vertices": 128,
+    "watertight": true,
+    "volume": 7384.046442500217,
+    "bbox_min": [
+      -20.87450408935547,
+      -20.87450408935547,
+      -5.218626022338867
+    ],
+    "bbox_max": [
+      20.87450408935547,
+      20.87450408935547,
+      5.218626022338867
+    ],
+    "euler": 0,
+    "genus": [
+      1.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_torus64.stl": {
+    "triangles": 4096,
+    "vertices": 2048,
+    "watertight": true,
+    "volume": 7401.017800711956,
+    "bbox_min": [
+      -20.0526065826416,
+      -20.0526065826416,
+      -5.0131516456604
+    ],
+    "bbox_max": [
+      20.0526065826416,
+      20.0526065826416,
+      5.0131516456604
+    ],
+    "euler": 0,
+    "genus": [
+      1.0
+    ],
+    "selfint": null
+  },
+  "primitives_matrix/prim_torus_default.stl": {
+    "triangles": 1024,
+    "vertices": 512,
+    "watertight": true,
+    "volume": 7397.50224820264,
+    "bbox_min": [
+      -20.21200942993164,
+      -20.21200942993164,
+      -5.05300235748291
+    ],
+    "bbox_max": [
+      20.21200942993164,
+      20.21200942993164,
+      5.05300235748291
+    ],
+    "euler": 0,
+    "genus": [
+      1.0
+    ],
+    "selfint": 0
+  },
+  "primitives_matrix/prim_wedge.stl": {
+    "triangles": 8,
+    "vertices": 6,
+    "watertight": true,
+    "volume": 3000.0,
+    "bbox_min": [
+      -10.0,
+      -15.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      15.0,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "save_load/post_o1.stl": {
+    "triangles": 144,
+    "vertices": 72,
+    "watertight": true,
+    "volume": 6429.405133237714,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 0,
+    "genus": [
+      1.0
+    ],
+    "selfint": 0
+  },
+  "save_load/post_o4.3mf": {
+    "triangles": 8,
+    "vertices": 6,
+    "watertight": true,
+    "volume": 249.99999999999983,
+    "bbox_min": [
+      35.0,
+      -5.0,
+      5.0
+    ],
+    "bbox_max": [
+      45.0,
+      5.0,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "save_load/pre_o1.stl": {
+    "triangles": 144,
+    "vertices": 72,
+    "watertight": true,
+    "volume": 6429.405133237714,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 0,
+    "genus": [
+      1.0
+    ],
+    "selfint": 0
+  },
+  "save_load/pre_o4.3mf": {
+    "triangles": 8,
+    "vertices": 6,
+    "watertight": true,
+    "volume": 249.99999999999983,
+    "bbox_min": [
+      35.0,
+      -5.0,
+      5.0
+    ],
+    "bbox_max": [
+      45.0,
+      5.0,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "simplify_colour/colour_red.3mf": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 1000.0000000000001,
+    "bbox_min": [
+      -5.0,
+      -5.0,
+      0.0
+    ],
+    "bbox_max": [
+      5.0,
+      5.0,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "simplify_colour/simplify_sphere.stl": {
+    "triangles": 1940,
+    "vertices": 972,
+    "watertight": true,
+    "volume": 4161.6426661970845,
+    "bbox_min": [
+      -10.01313304901123,
+      -10.01313304901123,
+      -9.964917182922363
+    ],
+    "bbox_max": [
+      10.01313304901123,
+      10.01313304901123,
+      9.964917182922363
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "transforms_snap/snap_centre.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 999.9999999999995,
+    "bbox_min": [
+      25.0,
+      -5.0,
+      0.0
+    ],
+    "bbox_max": [
+      35.0,
+      5.0,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "transforms_snap/snap_grid.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 1000.0000000000001,
+    "bbox_min": [
+      -5.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      5.0,
+      10.0,
+      5.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "transforms_snap/snap_vertex.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 1000.0000000000002,
+    "bbox_min": [
+      15.0,
+      15.0,
+      0.0
+    ],
+    "bbox_max": [
+      25.0,
+      25.0,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "transforms_snap/tr_rotate.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 2000.0000000000002,
+    "bbox_min": [
+      -5.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      5.0,
+      10.0,
+      10.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "transforms_snap/tr_scale_uniform.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 8000.000000000001,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "transforms_snap/tr_scale_xyz.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 3000.0,
+    "bbox_min": [
+      -10.0,
+      -15.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      15.0,
+      5.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/after_clear.stl": {
+    "triangles": 104,
+    "vertices": 58,
+    "watertight": true,
+    "volume": 7012.53690622404,
+    "bbox_min": [
+      -3.6602540016174316,
+      -13.66025447845459,
+      0.0
+    ],
+    "bbox_max": [
+      23.660253524780273,
+      13.66025447845459,
+      20.0
+    ],
+    "euler": 6,
+    "genus": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/f01_add.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 8000.000000000001,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/f02_move.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 8000.0,
+    "bbox_min": [
+      0.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      20.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/f03_rot.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 8000.00011498369,
+    "bbox_min": [
+      -3.6602540016174316,
+      -13.66025447845459,
+      0.0
+    ],
+    "bbox_max": [
+      23.660253524780273,
+      13.66025447845459,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/f04_addcyl.stl": {
+    "triangles": 136,
+    "vertices": 72,
+    "watertight": true,
+    "volume": 10355.892377787171,
+    "bbox_min": [
+      -5.015788555145264,
+      -13.66025447845459,
+      0.0
+    ],
+    "bbox_max": [
+      23.660253524780273,
+      13.66025447845459,
+      30.0
+    ],
+    "euler": 4,
+    "genus": [
+      0.0,
+      0.0
+    ],
+    "selfint": 50
+  },
+  "undo_redo/f05_sub.stl": {
+    "triangles": 96,
+    "vertices": 52,
+    "watertight": true,
+    "volume": 6950.03690622404,
+    "bbox_min": [
+      -3.6602540016174316,
+      -13.66025447845459,
+      0.0
+    ],
+    "bbox_max": [
+      23.660253524780273,
+      13.66025447845459,
+      20.0
+    ],
+    "euler": 4,
+    "genus": [
+      0.0,
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/f06_color.3mf": {
+    "triangles": 96,
+    "vertices": 52,
+    "watertight": true,
+    "volume": 6950.036821321661,
+    "bbox_min": [
+      -3.6602540378,
+      -13.6602540378,
+      0.0
+    ],
+    "bbox_max": [
+      23.6602540378,
+      13.6602540378,
+      20.0
+    ],
+    "euler": 4,
+    "genus": [
+      0.0,
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/r01_redo_add.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 8000.000000000001,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/r02_redo_move.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 8000.0,
+    "bbox_min": [
+      0.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      20.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/r03_redo_rot.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 8000.00011498369,
+    "bbox_min": [
+      -3.6602540016174316,
+      -13.66025447845459,
+      0.0
+    ],
+    "bbox_max": [
+      23.660253524780273,
+      13.66025447845459,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/r04_redo_addcyl.stl": {
+    "triangles": 136,
+    "vertices": 72,
+    "watertight": true,
+    "volume": 10355.892377787171,
+    "bbox_min": [
+      -5.015788555145264,
+      -13.66025447845459,
+      0.0
+    ],
+    "bbox_max": [
+      23.660253524780273,
+      13.66025447845459,
+      30.0
+    ],
+    "euler": 4,
+    "genus": [
+      0.0,
+      0.0
+    ],
+    "selfint": 50
+  },
+  "undo_redo/r05_redo_sub.stl": {
+    "triangles": 96,
+    "vertices": 52,
+    "watertight": true,
+    "volume": 6950.03690622404,
+    "bbox_min": [
+      -3.6602540016174316,
+      -13.66025447845459,
+      0.0
+    ],
+    "bbox_max": [
+      23.660253524780273,
+      13.66025447845459,
+      20.0
+    ],
+    "euler": 4,
+    "genus": [
+      0.0,
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/r06_redo_color.3mf": {
+    "triangles": 96,
+    "vertices": 52,
+    "watertight": true,
+    "volume": 6950.036821321661,
+    "bbox_min": [
+      -3.6602540378,
+      -13.6602540378,
+      0.0
+    ],
+    "bbox_max": [
+      23.6602540378,
+      13.6602540378,
+      20.0
+    ],
+    "euler": 4,
+    "genus": [
+      0.0,
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/u01_after_undo_color.stl": {
+    "triangles": 96,
+    "vertices": 52,
+    "watertight": true,
+    "volume": 6950.03690622404,
+    "bbox_min": [
+      -3.6602540016174316,
+      -13.66025447845459,
+      0.0
+    ],
+    "bbox_max": [
+      23.660253524780273,
+      13.66025447845459,
+      20.0
+    ],
+    "euler": 4,
+    "genus": [
+      0.0,
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/u02_after_undo_bool.stl": {
+    "triangles": 136,
+    "vertices": 72,
+    "watertight": true,
+    "volume": 10355.892377787171,
+    "bbox_min": [
+      -5.015788555145264,
+      -13.66025447845459,
+      0.0
+    ],
+    "bbox_max": [
+      23.660253524780273,
+      13.66025447845459,
+      30.0
+    ],
+    "euler": 4,
+    "genus": [
+      0.0,
+      0.0
+    ],
+    "selfint": 50
+  },
+  "undo_redo/u03_after_undo_add.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 8000.00011498369,
+    "bbox_min": [
+      -3.6602540016174316,
+      -13.66025447845459,
+      0.0
+    ],
+    "bbox_max": [
+      23.660253524780273,
+      13.66025447845459,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/u04_after_undo_rot.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 8000.0,
+    "bbox_min": [
+      0.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      20.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "undo_redo/u05_after_undo_move.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 8000.000000000001,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      20.0
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  },
+  "units_inches/units_inches.stl": {
+    "triangles": 12,
+    "vertices": 8,
+    "watertight": true,
+    "volume": 32774.125292800956,
+    "bbox_min": [
+      12.699999809265137,
+      -25.399999618530273,
+      0.0
+    ],
+    "bbox_max": [
+      38.099998474121094,
+      25.399999618530273,
+      25.399999618530273
+    ],
+    "euler": 2,
+    "genus": [
+      0.0
+    ],
+    "selfint": 0
+  }
+}

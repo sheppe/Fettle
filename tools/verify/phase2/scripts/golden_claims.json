@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "name": "box_20"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "box_20"
+      ],
+      "path": "out/claim_box20.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "wedge",
+      "size": [
+        20,
+        20,
+        10
+      ],
+      "name": "wedge_20"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "wedge_20"
+      ],
+      "path": "out/claim_wedge20.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "cylinder",
+      "radius": 5,
+      "height": 10,
+      "segments": 32,
+      "name": "cylinder_32"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "cylinder_32"
+      ],
+      "path": "out/claim_cyl32.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "cone",
+      "radius": 5,
+      "height": 10,
+      "segments": 32,
+      "name": "cone_32"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "cone_32"
+      ],
+      "path": "out/claim_cone32.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "sphere",
+      "radius": 5,
+      "segments": 32,
+      "rings": 16,
+      "name": "sphere_32x16"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "sphere_32x16"
+      ],
+      "path": "out/claim_sph32x16.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "torus",
+      "major_radius": 10,
+      "minor_radius": 3,
+      "segments": 32,
+      "tube_segments": 16,
+      "name": "torus_32x16"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "torus_32x16"
+      ],
+      "path": "out/claim_torus32x16.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        30,
+        10
+      ],
+      "name": "settle_box"
+    },
+    {
+      "cmd": "rotate",
+      "target": "settle_box",
+      "axis": [
+        1,
+        1,
+        0
+      ],
+      "degrees": 37
+    },
+    {
+      "cmd": "settle",
+      "target": "settle_box"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "settle_box"
+      ],
+      "path": "out/claim_settle.stl"
+    }
+  ]
+}

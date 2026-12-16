@@ -1,0 +1,204 @@
+{
+  "checks": [
+    {
+      "detail": null,
+      "name": "cube20 watertight",
+      "ok": true
+    },
+    {
+      "detail": 7999.999999999999,
+      "name": "cube20 volume 8000",
+      "ok": true
+    },
+    {
+      "detail": 2400.0,
+      "name": "cube20 area 2400",
+      "ok": true
+    },
+    {
+      "detail": [
+        {
+          "closed_manifold": true,
+          "edges": 18,
+          "euler_characteristic": 2,
+          "genus": 0.0,
+          "signed_volume": 7999.999999999999,
+          "triangles": 12,
+          "vertices": 8
+        }
+      ],
+      "name": "cube20 genus0 chi2",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "cube20 no self-intersections",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "torus watertight",
+      "ok": true
+    },
+    {
+      "detail": [
+        {
+          "closed_manifold": true,
+          "edges": 384,
+          "euler_characteristic": 0,
+          "genus": 1.0,
+          "signed_volume": 6494.352966334931,
+          "triangles": 256,
+          "vertices": 128
+        }
+      ],
+      "name": "torus genus1 chi0",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "torus closed 1 component",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "3mf cube10 volume 1000",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "analytic primitives >=6",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "analytic hollow 3904",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "analytic nary merge 16000",
+      "ok": true
+    },
+    {
+      "detail": 93.75359803921569,
+      "name": "emboss A8O area positive",
+      "ok": true
+    },
+    {
+      "detail": 107.46243137254902,
+      "name": "emboss Fettle area positive",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "emboss depth scales linearly",
+      "ok": true
+    },
+    {
+      "detail": [
+        "boolean_nary.json",
+        "cut_hollow.json",
+        "emboss_settle_relief.json",
+        "full_workflow.json",
+        "golden_claims.json",
+        "hollow_fallback.json",
+        "primitives_matrix.json",
+        "save_load.json",
+        "simplify_colour.json",
+        "simplify_grid.json",
+        "transforms_snap.json",
+        "undo_redo.json",
+        "units_inches.json"
+      ],
+      "name": "expectations has 9 positive scripts",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "script fixtures match shipped schema + commands_total",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "negative scripts present",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "undo_redo equality pairs",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "D2 line normalizer",
+      "ok": true
+    },
+    {
+      "detail": {
+        "euler_characteristic": true,
+        "exists": true,
+        "genus": true,
+        "volume": true,
+        "watertight": true
+      },
+      "name": "evaluate_artifact cube spec pass",
+      "ok": true
+    },
+    {
+      "detail": {
+        "exists": true,
+        "volume": false,
+        "watertight": true
+      },
+      "name": "evaluate_artifact wrong volume fails",
+      "ok": true
+    }
+  ],
+  "checks_passed": 22,
+  "checks_total": 22,
+  "emboss_estimates": {
+    "A8O": {
+      "depth_mm": 1.0,
+      "expected_volume_delta_mm3": 93.75359803921569,
+      "font_path": "/usr/share/fonts/TTF/DejaVuSans.ttf",
+      "font_sha256": "6038a160b491e121c1f12c7bccb4a9c8730296e3adc1086a059404ed84b7451c",
+      "ink_area_mm2": 93.75359803921569,
+      "ink_ratio_of_size2": 0.9375359803921569,
+      "note": "antialiased coverage rasterisation (PIL ImageFont); independent of engine glyph tessellation; default calibrates rendered string ink height to size_mm per D4 glyph-height semantics",
+      "px_per_mm": 20.0,
+      "raster_px": [
+        610,
+        253
+      ],
+      "rendered_ink_height_mm": 10.05,
+      "schema": "fettle.verify.emboss_area/1",
+      "size_mm": 10.0,
+      "size_mode": "glyph_height",
+      "text": "A8O",
+      "tolerance_rel": 0.15
+    },
+    "Fettle": {
+      "depth_mm": 1.0,
+      "expected_volume_delta_mm3": 107.46243137254902,
+      "font_path": "/usr/share/fonts/TTF/DejaVuSans.ttf",
+      "font_sha256": "6038a160b491e121c1f12c7bccb4a9c8730296e3adc1086a059404ed84b7451c",
+      "ink_area_mm2": 107.46243137254902,
+      "ink_ratio_of_size2": 1.0746243137254903,
+      "note": "antialiased coverage rasterisation (PIL ImageFont); independent of engine glyph tessellation; default calibrates rendered string ink height to size_mm per D4 glyph-height semantics",
+      "px_per_mm": 20.0,
+      "raster_px": [
+        776,
+        250
+      ],
+      "rendered_ink_height_mm": 10.0,
+      "schema": "fettle.verify.emboss_area/1",
+      "size_mm": 10.0,
+      "size_mode": "glyph_height",
+      "text": "Fettle",
+      "tolerance_rel": 0.15
+    }
+  },
+  "failures": [],
+  "schema": "fettle.verify.phase2_selftest/1"
+}

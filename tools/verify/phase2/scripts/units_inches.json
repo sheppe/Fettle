@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "unit": "in",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "name": "U"
+    },
+    {
+      "cmd": "move",
+      "target": "U",
+      "by": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "U"
+      ],
+      "path": "out/units_inches.stl"
+    }
+  ]
+}

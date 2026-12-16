@@ -1,0 +1,37 @@
+== Phase 2 Round 1 selftest ==
+2026-12-16T22:01:23Z
+wrote Phase 2 fixtures to ~/projects/fettle/tools/verify/phase2: 13 scripts, 10 negative scripts, 4 mesh fixtures, 7 hostile placeholders
+PASS cube20 watertight
+PASS cube20 volume 8000
+PASS cube20 area 2400
+PASS cube20 genus0 chi2
+PASS cube20 no self-intersections
+PASS torus watertight
+PASS torus genus1 chi0
+PASS torus closed 1 component
+PASS 3mf cube10 volume 1000
+PASS analytic primitives >=6
+PASS analytic hollow 3904
+PASS analytic nary merge 16000
+PASS emboss A8O area positive
+PASS emboss Fettle area positive
+PASS emboss depth scales linearly
+PASS expectations has 9 positive scripts
+PASS script fixtures match shipped schema + commands_total
+PASS negative scripts present
+PASS undo_redo equality pairs
+PASS D2 line normalizer
+PASS evaluate_artifact cube spec pass
+PASS evaluate_artifact wrong volume fails
+PHASE2 SELFTEST OK 22/22
+PASS check_model cube20.stl
+PASS check_model torus.stl
+PASS check_model cube10.3mf
+PASS emboss estimator A8O
+PASS emboss estimator Fettle
+PASS analytic tolerances present
+PASS analytic cut hollow emboss settle relief present
+PASS gate runner plan
+PASS gate runner scripts degrade gracefully
+PASS hostile .fettle placeholders >=6
+PHASE2 SELFTEST OK: 10 checks passed

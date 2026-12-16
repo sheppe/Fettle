@@ -1,0 +1,65 @@
+=== fuzz_stl: runs=20000 max_time=60s ===
+"h\000\000\000" # Uses: 68
+"\000\000\000\000\000\000\000\020" # Uses: 52
+"sbbbb" # Uses: 44
+"aol+d" # Uses: 12
+"\374\377" # Uses: 4
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          134
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              111
+=== fuzz_obj: runs=20000 max_time=60s ===
+"!\000\000\000" # Uses: 37
+"\377\377\377\377\377\377\377\335" # Uses: 35
+"\377\377\377\003" # Uses: 31
+"\000\000\000\000\000\000\000\000" # Uses: 19
+"*,-" # Uses: 8
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          182
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              91
+=== fuzz_ply: runs=20000 max_time=60s ===
+"e\000\000\000" # Uses: 74
+"obj_info" # Uses: 79
+"\000\000\000\010" # Uses: 64
+"e\000" # Uses: 43
+"qchar" # Uses: 2
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          162
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              170
+=== fuzz_3mf: runs=20000 max_time=60s ===
+"\000\000\000\005" # Uses: 22
+"\001\000\000\000\000\000\000\024" # Uses: 10
+"\001\000\000\000\000\000\000\275" # Uses: 2
+".model" # Uses: 2
+"\001\000\000\000\000\000\000\000" # Uses: 2
+###### End of recommended dictionary. ######
+Done 20000 runs in 2 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     10000
+stat::new_units_added:          111
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              401
+=== fuzz_fettle: runs=20000 max_time=60s ===
+"\000\015" # Uses: 68
+"\000\012" # Uses: 61
+"\010\000" # Uses: 37
+"scgne" # Uses: 16
+"\000\000\000\273" # Uses: 0
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          162
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              68

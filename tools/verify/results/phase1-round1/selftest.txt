@@ -1,5 +1,5 @@
 == Phase 1 Round 1 selftest ==
-2026-12-16T20:30:54Z
+2026-12-16T21:10:11Z
 wrote Phase 1 fixtures to ~/projects/fettle/tools/verify/fixtures/out/phase1
 wrote 17 hostile fixtures to ~/projects/fettle/tools/verify/hostile/fixtures (zip_bomb=102671 bytes, zip_bomb_extra=103241 bytes)
 PASS check_3mf strict-opc accepts valid cube10.3mf

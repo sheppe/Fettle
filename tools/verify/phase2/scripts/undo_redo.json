@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "undo"
+    },
+    {
+      "cmd": "redo"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "name": "A"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/f01_add.stl"
+    },
+    {
+      "cmd": "move",
+      "target": "A",
+      "by": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/f02_move.stl"
+    },
+    {
+      "cmd": "rotate",
+      "target": "A",
+      "axis": "z",
+      "degrees": 30
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/f03_rot.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "cylinder",
+      "radius": 5,
+      "height": 30,
+      "segments": 32,
+      "name": "B"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A",
+        "B"
+      ],
+      "path": "out/f04_addcyl.stl"
+    },
+    {
+      "cmd": "boolean",
+      "op": "subtract",
+      "targets": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/f05_sub.stl"
+    },
+    {
+      "cmd": "set-color",
+      "target": "A",
+      "color": "#FF5500"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/f06_color.3mf"
+    },
+    {
+      "cmd": "undo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/u01_after_undo_color.stl"
+    },
+    {
+      "cmd": "undo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A",
+        "B"
+      ],
+      "path": "out/u02_after_undo_bool.stl"
+    },
+    {
+      "cmd": "undo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/u03_after_undo_add.stl"
+    },
+    {
+      "cmd": "undo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/u04_after_undo_rot.stl"
+    },
+    {
+      "cmd": "undo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/u05_after_undo_move.stl"
+    },
+    {
+      "cmd": "undo"
+    },
+    {
+      "cmd": "redo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/r01_redo_add.stl"
+    },
+    {
+      "cmd": "redo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/r02_redo_move.stl"
+    },
+    {
+      "cmd": "redo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/r03_redo_rot.stl"
+    },
+    {
+      "cmd": "redo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A",
+        "B"
+      ],
+      "path": "out/r04_redo_addcyl.stl"
+    },
+    {
+      "cmd": "redo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/r05_redo_sub.stl"
+    },
+    {
+      "cmd": "redo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/r06_redo_color.3mf"
+    },
+    {
+      "cmd": "redo"
+    },
+    {
+      "cmd": "undo"
+    },
+    {
+      "cmd": "add",
+      "kind": "wedge",
+      "size": [
+        5,
+        5,
+        5
+      ],
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "name": "C"
+    },
+    {
+      "cmd": "redo"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A",
+        "C"
+      ],
+      "path": "out/after_clear.stl"
+    }
+  ]
+}

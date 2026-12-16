@@ -1,0 +1,65 @@
+=== fuzz_stl: runs=20000 max_time=60s ===
+"`\000" # Uses: 150
+"solid" # Uses: 76
+"\001\000" # Uses: 88
+"\006\000\000\000\000\000\000\000" # Uses: 63
+"\001\000\000\000\000\000\000\333" # Uses: 5
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          102
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              112
+=== fuzz_obj: runs=20000 max_time=60s ===
+",\000\000\000" # Uses: 542
+"\0000!" # Uses: 189
+"\010\000\000\000\000\000\000\000" # Uses: 154
+"z\302\277" # Uses: 99
+"\037\012\013" # Uses: 42
+###### End of recommended dictionary. ######
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          142
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              94
+=== fuzz_ply: runs=20000 max_time=60s ===
+"\001\000\000 " # Uses: 158
+"p.y" # Uses: 107
+"\001\000\000\000\000\000\000\012" # Uses: 46
+"ve`tex" # Uses: 19
+"obj_info" # Uses: 22
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          122
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              181
+=== fuzz_3mf: runs=20000 max_time=60s ===
+"\002\001_\037" # Uses: 48
+"\347\003\000\000" # Uses: 64
+"\000\000\003\254" # Uses: 36
+")\001\000\000" # Uses: 31
+"\000\000\000\353" # Uses: 1
+###### End of recommended dictionary. ######
+Done 20000 runs in 2 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     10000
+stat::new_units_added:          112
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              407
+=== fuzz_fettle: runs=20000 max_time=60s ===
+###### Recommended dictionary. ######
+"\377\377\377\377\377\377\377\014" # Uses: 1301
+"\363\377\377\377" # Uses: 130
+"\377\377\377\377\377\377\377\377" # Uses: 104
+"\005\000\000\000\000\000\000\000" # Uses: 82
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          65
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              73

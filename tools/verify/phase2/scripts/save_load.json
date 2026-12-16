@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "name": "o1"
+    },
+    {
+      "cmd": "add",
+      "kind": "cylinder",
+      "radius": 5,
+      "height": 25,
+      "segments": 32,
+      "at": [
+        3,
+        2,
+        0
+      ],
+      "name": "o2"
+    },
+    {
+      "cmd": "boolean",
+      "op": "subtract",
+      "targets": [
+        "o1",
+        "o2"
+      ]
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "name": "o3"
+    },
+    {
+      "cmd": "hollow",
+      "target": "o3",
+      "thickness": 2
+    },
+    {
+      "cmd": "add",
+      "kind": "wedge",
+      "size": [
+        10,
+        10,
+        5
+      ],
+      "at": [
+        40,
+        0,
+        0
+      ],
+      "name": "o4"
+    },
+    {
+      "cmd": "set-color",
+      "target": "o3",
+      "color": "#FF0000"
+    },
+    {
+      "cmd": "set-color",
+      "target": "o4",
+      "color": "#00AAFF"
+    },
+    {
+      "cmd": "group",
+      "targets": [
+        "o3",
+        "o4"
+      ],
+      "name": "g1"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "at": [
+        60,
+        0,
+        0
+      ],
+      "name": "o5"
+    },
+    {
+      "cmd": "group",
+      "targets": [
+        "g1",
+        "o5"
+      ],
+      "name": "g_top"
+    },
+    {
+      "cmd": "move",
+      "target": "g_top",
+      "by": [
+        0,
+        0,
+        5
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "o1"
+      ],
+      "path": "out/pre_o1.stl"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "o4"
+      ],
+      "path": "out/pre_o4.3mf"
+    },
+    {
+      "cmd": "save",
+      "path": "out/scene_a.fettle"
+    },
+    {
+      "cmd": "save",
+      "path": "out/scene_b.fettle"
+    },
+    {
+      "cmd": "open",
+      "path": "out/scene_a.fettle"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "o1"
+      ],
+      "path": "out/post_o1.stl"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "o4"
+      ],
+      "path": "out/post_o4.3mf"
+    },
+    {
+      "cmd": "save",
+      "path": "out/scene_roundtrip.fettle"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "import",
+      "path": "../fixtures/grid32.stl"
+    },
+    {
+      "cmd": "simplify",
+      "target": "grid32",
+      "ratio": 0.01
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "grid32"
+      ],
+      "path": "out/simplify_grid32.stl"
+    }
+  ]
+}

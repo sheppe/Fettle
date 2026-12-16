@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "name": "Box 1",
+      "size": [
+        20,
+        30,
+        40
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Box 1"
+      ],
+      "path": "out/prim_box.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "cylinder",
+      "name": "Cylinder 1",
+      "radius": 10,
+      "height": 20,
+      "segments": 64
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Cylinder 1"
+      ],
+      "path": "out/prim_cyl64.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "cylinder",
+      "name": "Cylinder 2",
+      "radius": 10,
+      "height": 20
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Cylinder 2"
+      ],
+      "path": "out/prim_cyl_default.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "cylinder",
+      "name": "Cylinder 3",
+      "radius": 10,
+      "height": 20,
+      "segments": 16
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Cylinder 3"
+      ],
+      "path": "out/prim_cyl16.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "sphere",
+      "name": "Sphere 1",
+      "radius": 10,
+      "segments": 64,
+      "rings": 32
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Sphere 1"
+      ],
+      "path": "out/prim_sph64.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "sphere",
+      "name": "Sphere 2",
+      "radius": 10
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Sphere 2"
+      ],
+      "path": "out/prim_sph_default.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "sphere",
+      "name": "Sphere 3",
+      "radius": 10,
+      "segments": 16,
+      "rings": 8
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Sphere 3"
+      ],
+      "path": "out/prim_sph16.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "cone",
+      "name": "Cone 1",
+      "radius": 10,
+      "height": 20,
+      "segments": 64
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Cone 1"
+      ],
+      "path": "out/prim_cone64.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "cone",
+      "name": "Cone 2",
+      "radius": 10,
+      "height": 20
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Cone 2"
+      ],
+      "path": "out/prim_cone_default.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "cone",
+      "name": "Cone 3",
+      "radius": 10,
+      "height": 20,
+      "segments": 16
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Cone 3"
+      ],
+      "path": "out/prim_cone16.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "torus",
+      "name": "Torus 1",
+      "major_radius": 15,
+      "minor_radius": 5,
+      "segments": 64,
+      "tube_segments": 32
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Torus 1"
+      ],
+      "path": "out/prim_torus64.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "torus",
+      "name": "Torus 2",
+      "major_radius": 15,
+      "minor_radius": 5
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Torus 2"
+      ],
+      "path": "out/prim_torus_default.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "torus",
+      "name": "Torus 3",
+      "major_radius": 15,
+      "minor_radius": 5,
+      "segments": 16,
+      "tube_segments": 8
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Torus 3"
+      ],
+      "path": "out/prim_torus16.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "wedge",
+      "name": "Wedge 1",
+      "size": [
+        20,
+        30,
+        10
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "Wedge 1"
+      ],
+      "path": "out/prim_wedge.stl"
+    }
+  ]
+}

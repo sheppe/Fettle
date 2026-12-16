@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "name": "A"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "at": [
+        5,
+        0,
+        0
+      ],
+      "name": "B"
+    },
+    {
+      "cmd": "boolean",
+      "op": "xor",
+      "targets": [
+        "A",
+        "B"
+      ]
+    }
+  ]
+}

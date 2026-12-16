@@ -1,0 +1,845 @@
+{
+  "schema": "fettle.verify.phase2_expectations/2",
+  "note": "Reconciled with docs/phase2/ux.md schema; result-line matcher normalizes D2 typography (\u00d7/x, em dash/-, mm\u00b3/mm^3).",
+  "scripts": {
+    "primitives_matrix.json": {
+      "exit": 0,
+      "commands_total": 28,
+      "line_checks": [
+        {
+          "index": 1,
+          "regex": "^Added Box \"Box 1\" - 20 x 30 x 40 mm\\.$"
+        },
+        {
+          "index": 3,
+          "regex": "^Added Cylinder \"Cylinder 1\" - radius 10 mm, height 20 mm, 64 segments\\.$"
+        },
+        {
+          "index": 9,
+          "regex": "^Added Sphere \"Sphere 1\" - radius 10 mm, 64 x 32 segments\\.$"
+        },
+        {
+          "index": 27,
+          "regex": "^Added Wedge \"Wedge 1\" - 20 x 30 x 10 mm\\.$"
+        }
+      ],
+      "artifacts": {
+        "out/prim_box.stl": {
+          "watertight": true,
+          "volume_expected": 24000.0,
+          "volume_abs_tol": 1e-06,
+          "genus": 0,
+          "triangles": 12
+        },
+        "out/prim_wedge.stl": {
+          "watertight": true,
+          "volume_expected": 3000.0,
+          "volume_abs_tol": 1e-06,
+          "genus": 0
+        },
+        "out/prim_cyl64.stl": {
+          "watertight": true,
+          "volume_expected": 6283.185307179586,
+          "volume_rel_tol": 0.01,
+          "genus": 0
+        },
+        "out/prim_sph64.stl": {
+          "watertight": true,
+          "volume_expected": 4188.790204786391,
+          "volume_rel_tol": 0.01,
+          "genus": 0
+        },
+        "out/prim_cone64.stl": {
+          "watertight": true,
+          "volume_expected": 2094.3951023931954,
+          "volume_rel_tol": 0.01,
+          "genus": 0
+        },
+        "out/prim_torus64.stl": {
+          "watertight": true,
+          "volume_expected": 7402.203300817018,
+          "volume_rel_tol": 0.01,
+          "genus": 1,
+          "euler_characteristic": 0
+        },
+        "out/prim_cyl_default.stl": {
+          "watertight": true,
+          "volume_expected": 6283.185307179586,
+          "volume_rel_tol": 0.01,
+          "genus": 0
+        },
+        "out/prim_sph_default.stl": {
+          "watertight": true,
+          "volume_expected": 4188.790204786391,
+          "volume_rel_tol": 0.01,
+          "genus": 0
+        },
+        "out/prim_cone_default.stl": {
+          "watertight": true,
+          "volume_expected": 2094.3951023931954,
+          "volume_rel_tol": 0.01,
+          "genus": 0
+        },
+        "out/prim_torus_default.stl": {
+          "watertight": true,
+          "volume_expected": 7402.203300817018,
+          "volume_rel_tol": 0.01,
+          "genus": 1,
+          "euler_characteristic": 0
+        },
+        "out/prim_cyl16.stl": {
+          "watertight": true,
+          "volume_expected": 6283.185307179586,
+          "volume_rel_tol": 0.01,
+          "genus": 0
+        },
+        "out/prim_sph16.stl": {
+          "watertight": true,
+          "volume_expected": 4188.790204786391,
+          "volume_rel_tol": 0.01,
+          "genus": 0
+        },
+        "out/prim_cone16.stl": {
+          "watertight": true,
+          "volume_expected": 2094.3951023931954,
+          "volume_rel_tol": 0.01,
+          "genus": 0
+        },
+        "out/prim_torus16.stl": {
+          "watertight": true,
+          "volume_expected": 7402.203300817018,
+          "volume_rel_tol": 0.01,
+          "genus": 1,
+          "euler_characteristic": 0
+        }
+      }
+    },
+    "boolean_nary.json": {
+      "exit": 0,
+      "commands_total": 34,
+      "line_checks": [
+        {
+          "index": 3,
+          "regex": "^Boolean: Merge \\(2 operands\\) - \"A_m\" \\+ \"B_m\" -> \"A_m\" \\(1 object, [\\d,]+ tris\\)\\.$"
+        },
+        {
+          "index": 21,
+          "regex": "^Boolean: Subtract \\(3 operands\\) - \"S1\" - \\(\"S2\" \\+ \"S3\"\\) -> \"S1\" \\(1 object, [\\d,]+ tris\\)\\.$"
+        },
+        {
+          "index": 30,
+          "regex": "^Boolean: Merge \\(2 operands\\) - \"D1\" \\+ \"D2\" -> \"D1\" \\(1 object, [\\d,]+ tris\\)\\.$"
+        },
+        {
+          "index": 34,
+          "regex": "^Boolean: Intersect \\(2 operands\\) - \"E1\" & \"E2\" -> empty - nothing remains\\.$"
+        }
+      ],
+      "artifacts": {
+        "out/bool_merge_AB.stl": {
+          "watertight": true,
+          "volume_expected": 12000.0,
+          "volume_rel_tol": 1e-06
+        },
+        "out/bool_sub_AB.stl": {
+          "watertight": true,
+          "volume_expected": 4000.0,
+          "volume_rel_tol": 1e-06
+        },
+        "out/bool_int_AB.stl": {
+          "watertight": true,
+          "volume_expected": 4000.0,
+          "volume_rel_tol": 1e-06
+        },
+        "out/bool_nary_merge.stl": {
+          "watertight": true,
+          "volume_expected": 16000.0,
+          "volume_rel_tol": 1e-06
+        },
+        "out/bool_nary_sub.stl": {
+          "watertight": true,
+          "volume_expected": 2000.0,
+          "volume_rel_tol": 1e-06
+        },
+        "out/bool_nary_int.stl": {
+          "watertight": true,
+          "volume_expected": 2000.0,
+          "volume_rel_tol": 1e-06
+        },
+        "out/bool_disjoint_merge.stl": {
+          "watertight": true,
+          "volume_expected": 2000.0,
+          "volume_rel_tol": 1e-06,
+          "components": 2
+        }
+      }
+    },
+    "cut_hollow.json": {
+      "exit": 0,
+      "commands_total": 16,
+      "line_checks": [
+        {
+          "index": 2,
+          "regex": "^Cut: keep top at z = 10 mm - \"cube_top\" -> \"cube_top top\" \\([\\d,]+ tris, 4,000\\.0 mm\\^?3\\)\\.$"
+        },
+        {
+          "index": 5,
+          "regex": "^Cut: keep bottom at z = 10 mm - \"cube_bottom\" -> \"cube_bottom bottom\""
+        },
+        {
+          "index": 15,
+          "regex": "^Hollowed \"cube_hollow\" - 2 mm wall \\(method: (offset|sdf_fallback)\\)\\.$"
+        }
+      ],
+      "artifacts": {
+        "out/cut_top.stl": {
+          "watertight": true,
+          "volume_expected": 4000.0,
+          "volume_rel_tol": 1e-06
+        },
+        "out/cut_bottom.stl": {
+          "watertight": true,
+          "volume_expected": 4000.0,
+          "volume_rel_tol": 1e-06
+        },
+        "out/cut_both_bottom.stl": {
+          "watertight": true,
+          "volume_expected": 4000.0,
+          "volume_rel_tol": 1e-06
+        },
+        "out/cut_both_top.stl": {
+          "watertight": true,
+          "volume_expected": 4000.0,
+          "volume_rel_tol": 1e-06
+        },
+        "out/cut_arbitrary.stl": {
+          "watertight": true,
+          "volume_expected": 4000.0,
+          "volume_rel_tol": 0.0001
+        },
+        "out/hollow_box20_w2.stl": {
+          "watertight": true,
+          "volume_expected": 3904.0,
+          "volume_rel_tol": 0.01
+        }
+      }
+    },
+    "emboss_settle_relief.json": {
+      "exit": 0,
+      "commands_total": 12,
+      "line_checks": [
+        {
+          "index": 2,
+          "regex": "^Embossed \"A8O\" on \"plate_raised\" - raised 1 mm, 3 glyphs\\.$"
+        },
+        {
+          "index": 5,
+          "regex": "^Embossed \"Fettle\" on \"plate_engraved\" - engraved 1 mm, 6 glyphs\\.$"
+        },
+        {
+          "index": 9,
+          "regex": "^Settled \"tilted\" on face \\d+ - height [\\d.]+ mm, grounded at z = 0\\.$"
+        },
+        {
+          "index": 11,
+          "regex": "^Lithophane \"relief1\" from .*relief_quadrants\\.png - 40 x 40 mm, thickness 0\\.4-2\\.4 mm, (?:64|65) x (?:64|65) grid\\.$",
+          "optional": true
+        }
+      ],
+      "artifacts": {
+        "out/emboss_A8O_raised.stl": {
+          "watertight": true,
+          "emboss": {
+            "text": "A8O",
+            "size_mm": 10.0,
+            "depth_mm": 1.0,
+            "mode": "raised",
+            "base_volume": 4000.0
+          }
+        },
+        "out/emboss_Fettle_engraved.stl": {
+          "watertight": true,
+          "emboss": {
+            "text": "Fettle",
+            "size_mm": 10.0,
+            "depth_mm": 1.0,
+            "mode": "engraved",
+            "base_volume": 4000.0
+          }
+        },
+        "out/settled_box.stl": {
+          "watertight": true,
+          "bbox_min_z": 0.0,
+          "bbox_min_z_tol": 1e-06
+        },
+        "out/relief_quadrants.stl": {
+          "watertight": true,
+          "relief": {
+            "width_mm": 40.0,
+            "height_mm": 40.0,
+            "t_min_mm": 0.4,
+            "t_max_mm": 2.4,
+            "tol_mm": 0.05
+          }
+        }
+      }
+    },
+    "full_workflow.json": {
+      "exit": 0,
+      "commands_total": 12,
+      "line_checks": [
+        {
+          "index": 1,
+          "regex": "^Imported \"part_a\" - [\\d,]+ tris \\(stl\\)\\. Not watertight \\(run repair\\)\\.$"
+        },
+        {
+          "index": 2,
+          "regex": "^Repaired \"part_a\" - 2 found, 2 fixed, 0 remaining\\. Mesh is watertight\\.$"
+        },
+        {
+          "index": 4,
+          "regex": "^Repaired \"part_b\" - 1 found, 1 fixed, 0 remaining\\. Mesh is watertight\\.$"
+        },
+        {
+          "index": 5,
+          "regex": "^Boolean: Merge \\(2 operands\\) - \"part_a\" \\+ \"part_b\" -> \"part_a\" \\(1 object, [\\d,]+ tris\\)\\.$"
+        },
+        {
+          "index": 7,
+          "regex": "^Boolean: Subtract \\(2 operands\\) - \"part_a\" - \"hole\" -> \"part_a\" \\(1 object, [\\d,]+ tris\\)\\.$"
+        },
+        {
+          "index": 8,
+          "regex": "^Embossed \"Fettle\" on \"part_a\" - raised 1 mm, 6 glyphs\\.$"
+        },
+        {
+          "index": 9,
+          "regex": "^Cut: keep bottom at z = 30 mm - \"part_a\" -> \"part_a bottom\""
+        },
+        {
+          "index": 12,
+          "regex": "^Saved scene: \\d+ objects? -> .*out/full_workflow\\.fettle\\.$"
+        }
+      ],
+      "artifacts": {
+        "out/full_workflow.stl": {
+          "watertight": true,
+          "volume_range": [
+            1000.0,
+            60000.0
+          ]
+        },
+        "out/full_workflow.3mf": {
+          "watertight": true,
+          "strict_opc": true
+        },
+        "out/full_workflow.fettle": {
+          "exists": true
+        }
+      }
+    },
+    "transforms_snap.json": {
+      "exit": 0,
+      "commands_total": 21,
+      "line_checks": [
+        {
+          "index": 11,
+          "regex": "^Snapped \"S1\" to grid 1 mm - origin \\(0, 0, 0\\) mm\\.$"
+        },
+        {
+          "index": 12,
+          "regex": "^Snapped \"S1\" to grid 1 mm - origin \\(0, 0, 0\\) mm\\. \\(unchanged\\)$"
+        },
+        {
+          "index": 16,
+          "regex": "^Snapped \"VA\" vertex to \"VB\" - origin \\(20, 20, 0\\) mm\\.$"
+        },
+        {
+          "index": 20,
+          "regex": "^Snapped \"CA\" centre to \"CB\" - bbox centre \\(30, 0, 5\\) mm\\.$"
+        }
+      ],
+      "artifacts": {
+        "out/tr_scale_uniform.stl": {
+          "watertight": true,
+          "volume_expected": 8000.0,
+          "volume_rel_tol": 1e-06,
+          "bbox_size": [
+            20.0,
+            20.0,
+            20.0
+          ]
+        },
+        "out/tr_scale_xyz.stl": {
+          "watertight": true,
+          "volume_expected": 3000.0,
+          "volume_rel_tol": 1e-06,
+          "bbox_size": [
+            20.0,
+            30.0,
+            5.0
+          ]
+        },
+        "out/tr_rotate.stl": {
+          "watertight": true,
+          "volume_expected": 2000.0,
+          "volume_rel_tol": 1e-06,
+          "bbox_size": [
+            10.0,
+            20.0,
+            10.0
+          ]
+        },
+        "out/snap_grid.stl": {
+          "watertight": true,
+          "bbox_size": [
+            10.0,
+            20.0,
+            5.0
+          ],
+          "bbox_min": [
+            -5.0,
+            -10.0,
+            0.0
+          ]
+        },
+        "out/snap_vertex.stl": {
+          "watertight": true,
+          "bbox_min": [
+            15.0,
+            15.0,
+            0.0
+          ],
+          "bbox_size": [
+            10.0,
+            10.0,
+            10.0
+          ]
+        },
+        "out/snap_centre.stl": {
+          "watertight": true,
+          "bbox_min": [
+            25.0,
+            -5.0,
+            0.0
+          ],
+          "bbox_size": [
+            10.0,
+            10.0,
+            10.0
+          ]
+        }
+      }
+    },
+    "units_inches.json": {
+      "exit": 0,
+      "commands_total": 3,
+      "line_checks": [
+        {
+          "index": 1,
+          "regex": "^Added Box \"U\" - 25\\.4 x 50\\.8 x 25\\.4 mm\\.$"
+        },
+        {
+          "index": 2,
+          "regex": "^Moved \"U\" by \\(25\\.4, 0, 0\\) mm - origin \\(25\\.4, 0, 0\\) mm\\.$"
+        }
+      ],
+      "artifacts": {
+        "out/units_inches.stl": {
+          "watertight": true,
+          "volume_expected": 32774.128,
+          "volume_rel_tol": 1e-06,
+          "bbox_size": [
+            25.4,
+            50.8,
+            25.4
+          ],
+          "bbox_min": [
+            12.7,
+            -25.4,
+            0.0
+          ]
+        }
+      }
+    },
+    "save_load.json": {
+      "exit": 0,
+      "commands_total": 20,
+      "line_checks": [
+        {
+          "index": 9,
+          "regex": "^Grouped 2 objects into \"g1\"\\.$"
+        },
+        {
+          "index": 11,
+          "regex": "^Grouped 2 objects into \"g_top\"\\.$"
+        },
+        {
+          "index": 15,
+          "regex": "^Saved scene: \\d+ objects? -> .*out/scene_a\\.fettle\\.$"
+        },
+        {
+          "index": 17,
+          "regex": "^Opened .*out/scene_a\\.fettle [:\u2014-]+ \\d+ objects?, format version 1\\.$"
+        }
+      ],
+      "artifacts": {
+        "out/pre_o1.stl": {
+          "watertight": true
+        },
+        "out/post_o1.stl": {
+          "watertight": true
+        },
+        "out/pre_o4.3mf": {
+          "watertight": true,
+          "strict_opc": true
+        },
+        "out/post_o4.3mf": {
+          "watertight": true,
+          "strict_opc": true
+        },
+        "out/scene_a.fettle": {
+          "exists": true
+        },
+        "out/scene_b.fettle": {
+          "exists": true
+        },
+        "out/scene_roundtrip.fettle": {
+          "exists": true
+        }
+      }
+    },
+    "undo_redo.json": {
+      "exit": 0,
+      "commands_total": 42,
+      "line_checks": [
+        {
+          "index": 1,
+          "regex": "^Nothing to undo\\.$"
+        },
+        {
+          "index": 2,
+          "regex": "^Nothing to redo\\.$"
+        },
+        {
+          "index": 15,
+          "regex": "^Undo: Set colour\\.$"
+        },
+        {
+          "index": 17,
+          "regex": "^Undo: Boolean - Subtract\\.$"
+        },
+        {
+          "index": 26,
+          "regex": "^Redo: Add Box\\.$"
+        },
+        {
+          "index": 38,
+          "regex": "^Nothing to redo\\.$"
+        },
+        {
+          "index": 41,
+          "regex": "^Nothing to redo\\.$"
+        }
+      ],
+      "artifacts": {
+        "out/f01_add.stl": {
+          "exists": true
+        },
+        "out/f02_move.stl": {
+          "exists": true
+        },
+        "out/f03_rot.stl": {
+          "exists": true
+        },
+        "out/f04_addcyl.stl": {
+          "exists": true
+        },
+        "out/f05_sub.stl": {
+          "exists": true
+        },
+        "out/f06_color.3mf": {
+          "exists": true
+        },
+        "out/u01_after_undo_color.stl": {
+          "exists": true
+        },
+        "out/u02_after_undo_bool.stl": {
+          "exists": true
+        },
+        "out/u03_after_undo_add.stl": {
+          "exists": true
+        },
+        "out/u04_after_undo_rot.stl": {
+          "exists": true
+        },
+        "out/u05_after_undo_move.stl": {
+          "exists": true
+        },
+        "out/r01_redo_add.stl": {
+          "exists": true
+        },
+        "out/r02_redo_move.stl": {
+          "exists": true
+        },
+        "out/r03_redo_rot.stl": {
+          "exists": true
+        },
+        "out/r04_redo_addcyl.stl": {
+          "exists": true
+        },
+        "out/r05_redo_sub.stl": {
+          "exists": true
+        },
+        "out/r06_redo_color.3mf": {
+          "exists": true
+        },
+        "out/after_clear.stl": {
+          "exists": true
+        }
+      }
+    },
+    "simplify_grid.json": {
+      "exit": 0,
+      "commands_total": 3,
+      "line_checks": [
+        {
+          "index": 1,
+          "regex": "^Imported \"grid32\" - 12,288 tris \\(stl\\)\\.$"
+        },
+        {
+          "index": 2,
+          "regex": "^Simplified \"grid32\" - 12,288 -> 12 tris \\(-99\\.9%\\), volume change 0\\.0%\\.$"
+        }
+      ],
+      "artifacts": {
+        "out/simplify_grid32.stl": {
+          "watertight": true,
+          "volume_expected": 1000.0,
+          "volume_rel_tol": 0.01,
+          "triangles": 12
+        }
+      }
+    },
+    "golden_claims.json": {
+      "exit": 0,
+      "commands_total": 16,
+      "artifacts": {
+        "out/claim_box20.stl": {
+          "watertight": true,
+          "volume_expected": 8000.0,
+          "volume_abs_tol": 1e-06,
+          "triangles": 12,
+          "vertices": 8,
+          "genus": 0
+        },
+        "out/claim_wedge20.stl": {
+          "watertight": true,
+          "volume_expected": 2000.0,
+          "volume_abs_tol": 1e-06,
+          "triangles": 8,
+          "vertices": 6,
+          "genus": 0
+        },
+        "out/claim_cyl32.stl": {
+          "watertight": true,
+          "volume_expected": 785.3981633974483,
+          "volume_rel_tol": 0.01,
+          "triangles": 124,
+          "vertices": 64,
+          "genus": 0
+        },
+        "out/claim_cone32.stl": {
+          "watertight": true,
+          "volume_expected": 261.7993877991494,
+          "volume_rel_tol": 0.01,
+          "triangles": 62,
+          "vertices": 33,
+          "genus": 0
+        },
+        "out/claim_sph32x16.stl": {
+          "watertight": true,
+          "volume_expected": 523.5987755982989,
+          "volume_rel_tol": 0.01,
+          "triangles": 960,
+          "vertices": 482,
+          "genus": 0
+        },
+        "out/claim_torus32x16.stl": {
+          "watertight": true,
+          "volume_expected": 1776.528792232393,
+          "volume_rel_tol": 0.01,
+          "triangles": 1024,
+          "vertices": 512,
+          "genus": 1
+        },
+        "out/claim_settle.stl": {
+          "watertight": true,
+          "volume_expected": 6000.0,
+          "volume_rel_tol": 1e-06,
+          "triangles": 12,
+          "bbox_min_z": 0.0,
+          "bbox_min_z_tol": 1e-06
+        }
+      }
+    },
+    "simplify_colour.json": {
+      "exit": 0,
+      "commands_total": 6,
+      "line_checks": [
+        {
+          "index": 2,
+          "regex": "^Simplified \"sp\" - 3,968 -> [\\d,]+ tris \\(-5[\\d.]+%\\), volume change [\\d.]+%\\.$"
+        },
+        {
+          "index": 5,
+          "regex": "^Set colour \"redbox\" -> #C0392B\\.$"
+        }
+      ],
+      "artifacts": {
+        "out/simplify_sphere.stl": {
+          "watertight": true,
+          "volume_expected": 4188.790204786391,
+          "volume_rel_tol": 0.01,
+          "triangles_max": 1984,
+          "triangles_min": 2
+        },
+        "out/colour_red.3mf": {
+          "watertight": true,
+          "strict_opc": true,
+          "colors_include": [
+            "#C0392B"
+          ]
+        }
+      }
+    },
+    "hollow_fallback.json": {
+      "exit": 0,
+      "commands_total": 3,
+      "line_checks": [
+        {
+          "index": 2,
+          "regex": "^Hollowed \"sdfbox\" - 9\\.9 mm wall \\(method: sdf_fallback\\)\\.$"
+        }
+      ],
+      "artifacts": {
+        "out/hollow_sdf.stl": {
+          "watertight": true,
+          "volume_range": [
+            7000.0,
+            8001.0
+          ],
+          "triangles_min": 1000
+        }
+      }
+    }
+  },
+  "undo_redo_hashes": {
+    "equal_pairs": [
+      [
+        "u01_after_undo_color.stl",
+        "f05_sub.stl"
+      ],
+      [
+        "u02_after_undo_bool.stl",
+        "f04_addcyl.stl"
+      ],
+      [
+        "u03_after_undo_add.stl",
+        "f03_rot.stl"
+      ],
+      [
+        "u04_after_undo_rot.stl",
+        "f02_move.stl"
+      ],
+      [
+        "u05_after_undo_move.stl",
+        "f01_add.stl"
+      ],
+      [
+        "r01_redo_add.stl",
+        "f01_add.stl"
+      ],
+      [
+        "r02_redo_move.stl",
+        "f02_move.stl"
+      ],
+      [
+        "r03_redo_rot.stl",
+        "f03_rot.stl"
+      ],
+      [
+        "r04_redo_addcyl.stl",
+        "f04_addcyl.stl"
+      ],
+      [
+        "r05_redo_sub.stl",
+        "f05_sub.stl"
+      ],
+      [
+        "r06_redo_color.3mf",
+        "f06_color.3mf"
+      ]
+    ]
+  },
+  "save_load_hashes": {
+    "byte_identical_pairs": [
+      [
+        "scene_a.fettle",
+        "scene_b.fettle"
+      ]
+    ],
+    "hash_equal_pairs": [
+      [
+        "pre_o1.stl",
+        "post_o1.stl"
+      ],
+      [
+        "pre_o4.3mf",
+        "post_o4.3mf"
+      ]
+    ]
+  },
+  "negative_scripts": {
+    "bad_version.json": {
+      "expected_exit": 2,
+      "stderr_contains": "unsupported script version"
+    },
+    "unknown_command.json": {
+      "expected_exit": 2,
+      "stderr_contains": "unknown command"
+    },
+    "bad_enum.json": {
+      "expected_exit": 2,
+      "stderr_contains": "\"op\""
+    },
+    "bad_hex.json": {
+      "expected_exit": 2,
+      "stderr_contains": "colour"
+    },
+    "missing_input.json": {
+      "expected_exit": 2,
+      "stderr_contains": "does_not_exist"
+    },
+    "degenerate_primitive.json": {
+      "expected_exit": 2,
+      "stderr_contains": "radius"
+    },
+    "bad_output_ext.json": {
+      "expected_exit": 2,
+      "stderr_contains": "unsupported"
+    },
+    "missing_font.json": {
+      "expected_exit": 2,
+      "stderr_contains": "font"
+    },
+    "boolean_one_target.json": {
+      "expected_exit": 1,
+      "stderr_contains": "needs at least 2"
+    },
+    "cut_miss.json": {
+      "expected_exit": 1,
+      "stderr_contains": "Cut"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        40,
+        20,
+        5
+      ],
+      "name": "A"
+    },
+    {
+      "cmd": "emboss",
+      "target": "A",
+      "text": "A",
+      "font": "NoSuchFont.ttf",
+      "size": 5,
+      "depth": 1,
+      "mode": "raised",
+      "placement": {
+        "face": "top"
+      }
+    }
+  ]
+}

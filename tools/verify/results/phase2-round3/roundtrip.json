@@ -1,0 +1,114 @@
+{
+  "corpus": "corpus",
+  "cases_total": 600,
+  "cases_pass": 600,
+  "triangles_equal": 600,
+  "volume_ok": 600,
+  "max_volume_delta_rel": 5.397255293074476e-7,
+  "failures": [],
+  "samples_dir": "corpus/3mf-samples",
+  "samples_total": 10,
+  "samples_pass": 10,
+  "samples": [
+    {
+      "name": "bambu-flowrate-pass1.3mf",
+      "triangles": 6920,
+      "volume_delta_rel": 0.0,
+      "colors_in": 1,
+      "colors_out": 1,
+      "colors_preserved": true,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "name": "bambu-flowrate-pass2.3mf",
+      "triangles": 5596,
+      "volume_delta_rel": 0.0,
+      "colors_in": 1,
+      "colors_out": 1,
+      "colors_preserved": true,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "name": "bambu-pa-line-dual.3mf",
+      "triangles": 192,
+      "volume_delta_rel": 8.503658877198709e-12,
+      "colors_in": 0,
+      "colors_out": 0,
+      "colors_preserved": true,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "name": "bambu-pa-line-single-all.3mf",
+      "triangles": 816,
+      "volume_delta_rel": 1.2266592188566125e-11,
+      "colors_in": 0,
+      "colors_out": 0,
+      "colors_preserved": true,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "name": "orca-badge.3mf",
+      "triangles": 72586,
+      "volume_delta_rel": 9.796567830899265e-15,
+      "colors_in": 0,
+      "colors_out": 0,
+      "colors_preserved": true,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "name": "orca-linearflow-fine.3mf",
+      "triangles": 27976,
+      "volume_delta_rel": 5.362358131000751e-16,
+      "colors_in": 1,
+      "colors_out": 1,
+      "colors_preserved": true,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "name": "orca-sliced.3mf",
+      "triangles": 256568,
+      "volume_delta_rel": 5.703552538366773e-14,
+      "colors_in": 0,
+      "colors_out": 0,
+      "colors_preserved": true,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "name": "prusa-fdm-roundtrip1.3mf",
+      "triangles": 72,
+      "volume_delta_rel": 0.0,
+      "colors_in": 0,
+      "colors_out": 0,
+      "colors_preserved": true,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "name": "prusa-production-ext.3mf",
+      "triangles": 12,
+      "volume_delta_rel": 0.0,
+      "colors_in": 0,
+      "colors_out": 0,
+      "colors_preserved": true,
+      "pass": true,
+      "reason": null
+    },
+    {
+      "name": "prusa-seam-test-object.3mf",
+      "triangles": 225154,
+      "volume_delta_rel": 7.111947222509352e-14,
+      "colors_in": 0,
+      "colors_out": 0,
+      "colors_preserved": true,
+      "pass": true,
+      "reason": null
+    }
+  ]
+}

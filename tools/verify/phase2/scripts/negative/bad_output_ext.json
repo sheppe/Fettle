@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "name": "A"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "A"
+      ],
+      "path": "out/x.bmp"
+    }
+  ]
+}

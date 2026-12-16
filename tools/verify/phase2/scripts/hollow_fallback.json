@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "name": "sdfbox"
+    },
+    {
+      "cmd": "hollow",
+      "target": "sdfbox",
+      "thickness": 9.9
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "sdfbox"
+      ],
+      "path": "out/hollow_sdf.stl"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "analytic_primitives": [
+    "box",
+    "box",
+    "cylinder",
+    "cylinder",
+    "sphere",
+    "sphere",
+    "cone",
+    "cone",
+    "torus",
+    "torus",
+    "wedge"
+  ],
+  "cli": "/nonexistent/fettle",
+  "cli_supports_run": false,
+  "expectation_sets": [
+    "boolean_nary.json",
+    "cut_hollow.json",
+    "emboss_settle_relief.json",
+    "full_workflow.json",
+    "golden_claims.json",
+    "hollow_fallback.json",
+    "primitives_matrix.json",
+    "save_load.json",
+    "simplify_colour.json",
+    "simplify_grid.json",
+    "transforms_snap.json",
+    "undo_redo.json",
+    "units_inches.json"
+  ],
+  "gates": {
+    "P2-A": "primitives analytic volume/genus/triangle construction + transforms/snapping/units",
+    "P2-B": "scene/groups/selection/command transactional + undo/redo artifact hash checkpoints",
+    "P2-C": "n-ary merge/subtract/intersect analytic volumes + fold equivalence",
+    "P2-D": "cut/hollow/emboss(raster area)/settle/relief/simplify/colour",
+    "P2-E": ".fettle save/load digest + byte-identical save + version/hostile errors",
+    "P2-F": "full workflow deterministic hashes + undo/redo + tests + Phase 1 regression"
+  },
+  "negative_scripts": 10,
+  "run_cmd": "{cli} run {script} -o {outdir} --json {json} --font-dir /usr/share/fonts/TTF",
+  "save_load_hash_sets": {
+    "byte_identical_pairs": 1,
+    "hash_equal_pairs": 2
+  },
+  "schema": "fettle.verify.phase2_plan/1",
+  "scripts": [
+    "boolean_nary.json",
+    "cut_hollow.json",
+    "emboss_settle_relief.json",
+    "full_workflow.json",
+    "golden_claims.json",
+    "hollow_fallback.json",
+    "primitives_matrix.json",
+    "save_load.json",
+    "simplify_colour.json",
+    "simplify_grid.json",
+    "transforms_snap.json",
+    "undo_redo.json",
+    "units_inches.json"
+  ],
+  "undo_redo_hash_pairs": 11
+}

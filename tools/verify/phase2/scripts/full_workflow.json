@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "import",
+      "path": "../../../../corpus/generated/cases/duplicate_shell_001.stl",
+      "name": "part_a"
+    },
+    {
+      "cmd": "repair",
+      "target": "part_a"
+    },
+    {
+      "cmd": "import",
+      "path": "../../../../corpus/generated/cases/deleted_faces_001.stl",
+      "name": "part_b"
+    },
+    {
+      "cmd": "repair",
+      "target": "part_b"
+    },
+    {
+      "cmd": "boolean",
+      "op": "merge",
+      "targets": [
+        "part_a",
+        "part_b"
+      ]
+    },
+    {
+      "cmd": "add",
+      "kind": "cylinder",
+      "radius": 4.0,
+      "height": 60.0,
+      "segments": 32,
+      "at": [
+        10.0,
+        20.0,
+        -5.0
+      ],
+      "name": "hole"
+    },
+    {
+      "cmd": "boolean",
+      "op": "subtract",
+      "targets": [
+        "part_a",
+        "hole"
+      ]
+    },
+    {
+      "cmd": "emboss",
+      "target": "part_a",
+      "text": "Fettle",
+      "font": "DejaVuSans.ttf",
+      "size": 10.0,
+      "depth": 1.0,
+      "mode": "raised",
+      "placement": {
+        "plane": {
+          "point": [
+            0.0,
+            25.0,
+            22.5
+          ],
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "cmd": "cut",
+      "target": "part_a",
+      "plane": {
+        "axis": "z",
+        "offset": 30.0
+      },
+      "keep": "bottom"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "part_a bottom"
+      ],
+      "path": "out/full_workflow.stl"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "part_a bottom"
+      ],
+      "path": "out/full_workflow.3mf"
+    },
+    {
+      "cmd": "save",
+      "path": "out/full_workflow.fettle"
+    }
+  ]
+}

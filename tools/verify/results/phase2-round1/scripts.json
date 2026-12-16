@@ -1,0 +1,23 @@
+{
+  "message": "Nothing to check yet: `fettle run` not available at /nonexistent/fettle (help has no run command); script fixtures ready: ['boolean_nary.json', 'cut_hollow.json', 'emboss_settle_relief.json', 'full_workflow.json', 'golden_claims.json', 'hollow_fallback.json', 'primitives_matrix.json', 'save_load.json', 'simplify_colour.json', 'simplify_grid.json', 'transforms_snap.json', 'undo_redo.json', 'units_inches.json'] (expectations: ['boolean_nary.json', 'cut_hollow.json', 'emboss_settle_relief.json', 'full_workflow.json', 'golden_claims.json', 'hollow_fallback.json', 'primitives_matrix.json', 'save_load.json', 'simplify_colour.json', 'simplify_grid.json', 'transforms_snap.json', 'undo_redo.json', 'units_inches.json'])",
+  "negative_scripts": 10,
+  "run_cmd": "{cli} run {script} -o {outdir} --json {json} --font-dir /usr/share/fonts/TTF",
+  "schema": "fettle.verify.phase2_scripts/1",
+  "scripts": [
+    "boolean_nary.json",
+    "cut_hollow.json",
+    "emboss_settle_relief.json",
+    "full_workflow.json",
+    "golden_claims.json",
+    "hollow_fallback.json",
+    "primitives_matrix.json",
+    "save_load.json",
+    "simplify_colour.json",
+    "simplify_grid.json",
+    "transforms_snap.json",
+    "undo_redo.json",
+    "units_inches.json"
+  ],
+  "scripts_total": 13,
+  "status": "nothing_to_check"
+}

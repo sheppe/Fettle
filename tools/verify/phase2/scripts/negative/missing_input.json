@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "import",
+      "path": "does_not_exist.stl"
+    }
+  ]
+}

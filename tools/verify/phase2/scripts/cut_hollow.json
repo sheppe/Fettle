@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "name": "cube_top"
+    },
+    {
+      "cmd": "cut",
+      "target": "cube_top",
+      "plane": {
+        "axis": "z",
+        "offset": 10
+      },
+      "keep": "top"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "cube_top top"
+      ],
+      "path": "out/cut_top.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "name": "cube_bottom"
+    },
+    {
+      "cmd": "cut",
+      "target": "cube_bottom",
+      "plane": {
+        "axis": "z",
+        "offset": 10
+      },
+      "keep": "bottom"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "cube_bottom bottom"
+      ],
+      "path": "out/cut_bottom.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "name": "cube_both"
+    },
+    {
+      "cmd": "cut",
+      "target": "cube_both",
+      "plane": {
+        "axis": "z",
+        "offset": 10
+      },
+      "keep": "both"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "cube_both bottom"
+      ],
+      "path": "out/cut_both_bottom.stl"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "cube_both top"
+      ],
+      "path": "out/cut_both_top.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "name": "cube_arb"
+    },
+    {
+      "cmd": "cut",
+      "target": "cube_arb",
+      "plane": {
+        "point": [
+          0,
+          0,
+          10
+        ],
+        "normal": [
+          1,
+          1,
+          1
+        ]
+      },
+      "keep": "top"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "cube_arb top"
+      ],
+      "path": "out/cut_arbitrary.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "name": "cube_hollow"
+    },
+    {
+      "cmd": "hollow",
+      "target": "cube_hollow",
+      "thickness": 2
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "cube_hollow"
+      ],
+      "path": "out/hollow_box20_w2.stl"
+    }
+  ]
+}

@@ -256,7 +256,8 @@ def count_self_intersections(kept, max_tris=4000):
     return pairs
 
 
-def analyze_triangles(tris, weld_eps=None, loose_vertices=0, self_intersect=True):
+def analyze_triangles(tris, weld_eps=None, loose_vertices=0, self_intersect=True,
+                      component_detail=False):
     n_tris = len(tris)
     parse_errors = []
     non_finite = 0
@@ -447,6 +448,37 @@ def analyze_triangles(tris, weld_eps=None, loose_vertices=0, self_intersect=True
     volume = sum(comp_vol.values())
     self_intersections = count_self_intersections(kept) if self_intersect else None
 
+    components_detail = []
+    if component_detail:
+        comp_faces_map = {}
+        for fi, (t, ids, area) in enumerate(kept):
+            r = vfind(ids[0])
+            comp_faces_map.setdefault(r, []).append(fi)
+        for r, face_idxs in comp_faces_map.items():
+            vset, eset = set(), {}
+            for fi in face_idxs:
+                ids = kept[fi][1]
+                vset.update(ids)
+                a, b, c = ids
+                for p, q in ((a, b), (b, c), (c, a)):
+                    key = (p, q) if p < q else (q, p)
+                    eset[key] = eset.get(key, 0) + 1
+            v = len(vset)
+            e = len(eset)
+            f = len(face_idxs)
+            chi = v - e + f
+            comp_closed = (all(cnt == 2 for cnt in eset.values())
+                           and all(kept[fi][1][0] in vset for fi in face_idxs))
+            # vertex-manifold check per component via bowtie test is global;
+            # genus only meaningful for closed orientable manifold components
+            genus = ((2 - chi) / 2.0) if (comp_closed and chi % 2 == 0) else None
+            components_detail.append({
+                "triangles": f, "vertices": v, "edges": e,
+                "euler_characteristic": chi, "genus": genus,
+                "closed_manifold": comp_closed,
+                "signed_volume": comp_vol.get(r),
+            })
+
     closed = (
         len(kept) > 0
         and non_finite == 0
@@ -477,6 +509,8 @@ def analyze_triangles(tris, weld_eps=None, loose_vertices=0, self_intersect=True
         "orientation_consistent": orientation_consistent,
         "connected_components": len(component_triangles),
         "component_triangles": component_triangles,
+        "components": components_detail,
+        "euler_characteristic_sum": sum(c["euler_characteristic"] for c in components_detail),
         "inverted_shells": inverted_shells,
         "self_intersection_pairs": self_intersections,
         "closed_manifold": closed,

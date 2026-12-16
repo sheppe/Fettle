@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        20
+      ],
+      "name": "A"
+    },
+    {
+      "cmd": "cut",
+      "target": "A",
+      "plane": {
+        "axis": "z",
+        "offset": 100
+      },
+      "keep": "top"
+    }
+  ]
+}

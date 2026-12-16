@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "cylinder",
+      "radius": 0,
+      "height": 10
+    }
+  ]
+}

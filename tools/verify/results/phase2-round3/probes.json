@@ -1,0 +1,265 @@
+{
+  "hollow_sweep": {
+    "2": {
+      "exit": 0,
+      "stdout": [
+        "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/hollow_2/hollow_2.json (unit mm, 3 commands).",
+        "Added Box \"Box 1\" \u2014 20 \u00d7 20 \u00d7 20 mm.",
+        "Exported \"Box 1\" \u2192 out/out/pre.stl (12 tris).",
+        "Hollowed \"Box 1\" \u2014 2 mm wall (method: offset).",
+        "Script finished \u2014 3 commands, 0 errors."
+      ],
+      "stderr": "",
+      "files": [
+        "out/pre.stl"
+      ],
+      "report_status": "ok",
+      "scene_objects": [
+        "box"
+      ]
+    },
+    "9.4": {
+      "exit": 0,
+      "stdout": [
+        "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/hollow_9_4/hollow_9_4.json (unit mm, 3 commands).",
+        "Added Box \"Box 1\" \u2014 20 \u00d7 20 \u00d7 20 mm.",
+        "Exported \"Box 1\" \u2192 out/out/pre.stl (12 tris).",
+        "Hollowed \"Box 1\" \u2014 9.4 mm wall (method: offset).",
+        "Script finished \u2014 3 commands, 0 errors."
+      ],
+      "stderr": "",
+      "files": [
+        "out/pre.stl"
+      ],
+      "report_status": "ok",
+      "scene_objects": [
+        "box"
+      ]
+    },
+    "9.9": {
+      "exit": 0,
+      "stdout": [
+        "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/hollow_9_9/hollow_9_9.json (unit mm, 3 commands).",
+        "Added Box \"Box 1\" \u2014 20 \u00d7 20 \u00d7 20 mm.",
+        "Exported \"Box 1\" \u2192 out/out/pre.stl (12 tris).",
+        "Hollowed \"Box 1\" \u2014 9.9 mm wall (method: sdf_fallback).",
+        "Script finished \u2014 3 commands, 0 errors."
+      ],
+      "stderr": "",
+      "files": [
+        "out/pre.stl"
+      ],
+      "report_status": "ok",
+      "scene_objects": [
+        "box"
+      ]
+    },
+    "10": {
+      "exit": 1,
+      "stdout": [
+        "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/hollow_10/hollow_10.json (unit mm, 3 commands).",
+        "Added Box \"Box 1\" \u2014 20 \u00d7 20 \u00d7 20 mm.",
+        "Exported \"Box 1\" \u2192 out/out/pre.stl (12 tris).",
+        "Script stopped at command 3 of 3 \u2014 2 commands run, 1 error."
+      ],
+      "stderr": "error: command 3 (hollow): wall thickness 10 mm leaves no cavity in \"Box 1\". Use a thinner wall.",
+      "files": [
+        "out/pre.stl"
+      ],
+      "report_status": "operation_failed",
+      "scene_objects": [
+        "box"
+      ]
+    },
+    "12": {
+      "exit": 1,
+      "stdout": [
+        "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/hollow_12/hollow_12.json (unit mm, 3 commands).",
+        "Added Box \"Box 1\" \u2014 20 \u00d7 20 \u00d7 20 mm.",
+        "Exported \"Box 1\" \u2192 out/out/pre.stl (12 tris).",
+        "Script stopped at command 3 of 3 \u2014 2 commands run, 1 error."
+      ],
+      "stderr": "error: command 3 (hollow): wall thickness 12 mm leaves no cavity in \"Box 1\". Use a thinner wall.",
+      "files": [
+        "out/pre.stl"
+      ],
+      "report_status": "operation_failed",
+      "scene_objects": [
+        "box"
+      ]
+    },
+    "15": {
+      "exit": 1,
+      "stdout": [
+        "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/hollow_15/hollow_15.json (unit mm, 3 commands).",
+        "Added Box \"Box 1\" \u2014 20 \u00d7 20 \u00d7 20 mm.",
+        "Exported \"Box 1\" \u2192 out/out/pre.stl (12 tris).",
+        "Script stopped at command 3 of 3 \u2014 2 commands run, 1 error."
+      ],
+      "stderr": "error: command 3 (hollow): wall thickness 15 mm leaves no cavity in \"Box 1\". Use a thinner wall.",
+      "files": [
+        "out/pre.stl"
+      ],
+      "report_status": "operation_failed",
+      "scene_objects": [
+        "box"
+      ]
+    },
+    "25": {
+      "exit": 1,
+      "stdout": [
+        "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/hollow_25/hollow_25.json (unit mm, 3 commands).",
+        "Added Box \"Box 1\" \u2014 20 \u00d7 20 \u00d7 20 mm.",
+        "Exported \"Box 1\" \u2192 out/out/pre.stl (12 tris).",
+        "Script stopped at command 3 of 3 \u2014 2 commands run, 1 error."
+      ],
+      "stderr": "error: command 3 (hollow): wall thickness 25 mm leaves no cavity in \"Box 1\". Use a thinner wall.",
+      "files": [
+        "out/pre.stl"
+      ],
+      "report_status": "operation_failed",
+      "scene_objects": [
+        "box"
+      ]
+    }
+  },
+  "invalid_font": {
+    "exit": 1,
+    "stderr": "error: command 2 (emboss): cannot read font \"bad.ttf\": not a valid TrueType/OpenType font.",
+    "stdout": [
+      "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/badfont/badfont.json (unit mm, 2 commands).",
+      "Added Box \"B\" \u2014 20 \u00d7 20 \u00d7 20 mm.",
+      "Script stopped at command 2 of 2 \u2014 1 command run, 1 error."
+    ]
+  },
+  "one_command": {
+    "exit": 0,
+    "stdout": [
+      "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/onecmd/onecmd.json (unit mm, 1 command).",
+      "Added Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.",
+      "Script finished \u2014 1 command, 0 errors."
+    ],
+    "bbox_mm": [
+      -5.0,
+      -5.0,
+      0.0,
+      5.0,
+      5.0,
+      10.0
+    ]
+  },
+  "save_open_in_run": {
+    "exit": 0,
+    "stdout": [
+      "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/relpaths/relpaths.json (unit mm, 5 commands).",
+      "Added Box \"A\" \u2014 20 \u00d7 20 \u00d7 20 mm.",
+      "Exported \"A\" \u2192 out/out/final.stl (12 tris).",
+      "Saved scene: 1 object \u2192 out/out/scene.fettle.",
+      "Opened out/scene.fettle \u2014 1 object, format version 1.",
+      "Exported \"A\" \u2192 out/out/after.stl (12 tris).",
+      "Script finished \u2014 5 commands, 0 errors."
+    ],
+    "stderr": "",
+    "files": [
+      "out/after.stl",
+      "out/final.stl",
+      "out/scene.fettle"
+    ],
+    "outputs_json": [
+      "out/out/final.stl",
+      "out/out/scene.fettle",
+      "out/out/after.stl"
+    ],
+    "bbox_mm": [
+      -10.0,
+      -10.0,
+      0.0,
+      10.0,
+      10.0,
+      20.0
+    ]
+  },
+  "duplicate_multi": {
+    "exit": 0,
+    "stdout": [
+      "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/dup/dup.json (unit mm, 3 commands).",
+      "Added Box \"A\" \u2014 10 \u00d7 10 \u00d7 10 mm.",
+      "Added Box \"B\" \u2014 10 \u00d7 10 \u00d7 10 mm.",
+      "Duplicated 2 objects: \"A\" \u2192 \"A copy\", \"B\" \u2192 \"B copy\".",
+      "Script finished \u2014 3 commands, 0 errors."
+    ],
+    "stderr": ""
+  },
+  "settle_default_rot": {
+    "exit": 0,
+    "stdout": [
+      "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/settle_default_rot/settle_default_rot.json (unit mm, 4 commands).",
+      "Added Box \"r\" \u2014 20 \u00d7 30 \u00d7 10 mm.",
+      "Rotated \"r\" 37 deg about axis (1, 1, 0).",
+      "Settled \"r\" on face 0 \u2014 height 10 mm, grounded at z = 0.",
+      "Exported \"r\" \u2192 out/out/settled.stl (12 tris).",
+      "Script finished \u2014 4 commands, 0 errors."
+    ],
+    "files": [
+      "out/settled.stl"
+    ]
+  },
+  "settle_named_axis_left": {
+    "exit": 0,
+    "stdout": [
+      "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/settle_named_left_axis/settle_named_left_axis.json (unit mm, 3 commands).",
+      "Added Box \"b\" \u2014 20 \u00d7 30 \u00d7 10 mm.",
+      "Settled \"b\" on face 5 \u2014 height 20 mm, grounded at z = 0.",
+      "Exported \"b\" \u2192 out/out/l.stl (12 tris).",
+      "Script finished \u2014 3 commands, 0 errors."
+    ],
+    "stderr": "",
+    "files": [
+      "out/l.stl"
+    ]
+  },
+  "settle_named_left_rot": {
+    "exit": 1,
+    "stdout": [
+      "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/settle_named_left_rot/settle_named_left_rot.json (unit mm, 3 commands).",
+      "Added Box \"b\" \u2014 20 \u00d7 30 \u00d7 10 mm.",
+      "Rotated \"b\" 23 deg about z.",
+      "Script stopped at command 3 of 3 \u2014 2 commands run, 1 error."
+    ],
+    "stderr": "error: command 3 (settle): no planar left face was found to settle on."
+  },
+  "grid_ratio001": {
+    "exit": 0,
+    "stdout": [
+      "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/grid_ratio001/grid_ratio001.json (unit mm, 3 commands).",
+      "Imported \"grid32\" \u2014 12,288 tris (stl).",
+      "Simplified \"grid32\" \u2014 12,288 \u2192 12 tris (\u221299.9%), volume change 0.0%.",
+      "Exported \"grid32\" \u2192 out/out/g.stl (12 tris).",
+      "Script finished \u2014 3 commands, 0 errors."
+    ],
+    "stderr": "",
+    "files": [
+      "out/g.stl"
+    ]
+  },
+  "grid_ratio05": {
+    "exit": 0,
+    "stdout": [
+      "fettle run \u2014 ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/grid_ratio05/grid_ratio05.json (unit mm, 3 commands).",
+      "Imported \"grid32\" \u2014 12,288 tris (stl).",
+      "Simplified \"grid32\" \u2014 12,288 \u2192 12 tris (\u221299.9%), volume change 0.0%.",
+      "Exported \"grid32\" \u2192 out/out/g.stl (12 tris).",
+      "Script finished \u2014 3 commands, 0 errors."
+    ],
+    "stderr": "",
+    "files": [
+      "out/g.stl"
+    ]
+  },
+  "grid_target12": {
+    "exit": 2,
+    "stdout": [],
+    "stderr": "error: ~/.hermes/profiles/application-tester/cache/scratch/p2_r3_probe/grid_target12/grid_target12.json: command 2: \"target\" must be a string.",
+    "files": []
+  }
+}

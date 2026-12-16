@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "sphere",
+      "radius": 10,
+      "segments": 64,
+      "rings": 32,
+      "name": "sp"
+    },
+    {
+      "cmd": "simplify",
+      "target": "sp",
+      "ratio": 0.5
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "sp"
+      ],
+      "path": "out/simplify_sphere.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "name": "redbox"
+    },
+    {
+      "cmd": "set-color",
+      "target": "redbox",
+      "color": "#C0392B"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "redbox"
+      ],
+      "path": "out/colour_red.3mf"
+    }
+  ]
+}

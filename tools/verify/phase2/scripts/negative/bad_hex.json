@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "name": "A"
+    },
+    {
+      "cmd": "set-color",
+      "target": "A",
+      "color": "#ZZZ"
+    }
+  ]
+}

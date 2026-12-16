@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "name": "T1"
+    },
+    {
+      "cmd": "scale",
+      "target": "T1",
+      "factor": 2
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "T1"
+      ],
+      "path": "out/tr_scale_uniform.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "name": "T2"
+    },
+    {
+      "cmd": "scale",
+      "target": "T2",
+      "scale": [
+        2,
+        3,
+        0.5
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "T2"
+      ],
+      "path": "out/tr_scale_xyz.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        10,
+        10
+      ],
+      "name": "T3"
+    },
+    {
+      "cmd": "rotate",
+      "target": "T3",
+      "axis": "z",
+      "degrees": 90
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "T3"
+      ],
+      "path": "out/tr_rotate.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        20,
+        5
+      ],
+      "at": [
+        0.3,
+        0,
+        0
+      ],
+      "name": "S1"
+    },
+    {
+      "cmd": "snap",
+      "targets": [
+        "S1"
+      ],
+      "mode": "grid",
+      "step": 1
+    },
+    {
+      "cmd": "snap",
+      "targets": [
+        "S1"
+      ],
+      "mode": "grid",
+      "step": 1
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "S1"
+      ],
+      "path": "out/snap_grid.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "name": "VA"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "at": [
+        20,
+        20,
+        0
+      ],
+      "name": "VB"
+    },
+    {
+      "cmd": "snap",
+      "targets": [
+        "VA"
+      ],
+      "mode": "vertex",
+      "to": "VB"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "VA"
+      ],
+      "path": "out/snap_vertex.stl"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        10,
+        10,
+        10
+      ],
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "name": "CA"
+    },
+    {
+      "cmd": "add",
+      "kind": "box",
+      "size": [
+        20,
+        20,
+        10
+      ],
+      "at": [
+        30,
+        0,
+        0
+      ],
+      "name": "CB"
+    },
+    {
+      "cmd": "snap",
+      "targets": [
+        "CA"
+      ],
+      "mode": "centre",
+      "to": "CB"
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "CA"
+      ],
+      "path": "out/snap_centre.stl"
+    }
+  ]
+}
