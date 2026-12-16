@@ -148,8 +148,10 @@ name = "fettle-repair"
 version = "0.1.0"
 dependencies = [
  "fettle-geom",
+ "fettle-io",
  "fettle-kernel",
  "serde",
+ "serde_json",
  "spade",
 ]
 

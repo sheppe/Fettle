@@ -1,4 +1,4 @@
-/target
+**/target/
 /corpus
 /docs/phase0/prompts
 **/*.swp

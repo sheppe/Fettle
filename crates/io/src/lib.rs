@@ -58,12 +58,29 @@ impl Format {
     }
 }
 
-pub fn read_mesh(path: &Path) -> Result<Mesh, IoError> {
+/// Result of reading a mesh file, including non-fatal parser warnings.
+#[derive(Clone, Debug, Default)]
+pub struct ReadMesh {
+    pub mesh: Mesh,
+    pub warnings: Vec<String>,
+}
+
+pub fn read_mesh_ex(path: &Path) -> Result<ReadMesh, IoError> {
     let bytes = std::fs::read(path)?;
     match Format::from_path(path)? {
-        Format::Stl => stl::read(&bytes),
-        Format::Obj => obj::read(&bytes),
+        Format::Stl => {
+            let (mesh, warnings) = stl::read_ex(&bytes)?;
+            Ok(ReadMesh { mesh, warnings })
+        }
+        Format::Obj => Ok(ReadMesh {
+            mesh: obj::read(&bytes)?,
+            warnings: Vec::new(),
+        }),
     }
+}
+
+pub fn read_mesh(path: &Path) -> Result<Mesh, IoError> {
+    read_mesh_ex(path).map(|r| r.mesh)
 }
 
 pub fn write_mesh(path: &Path, mesh: &Mesh) -> Result<(), IoError> {

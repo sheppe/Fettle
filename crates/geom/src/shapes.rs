@@ -142,6 +142,75 @@ pub fn icosphere(radius: f64, subdivisions: u32) -> Mesh {
     m
 }
 
+/// Closed axis-aligned cube surface subdivided into an `n x n` grid per face
+/// with separate vertices per face (so the raw indexed mesh has open seams
+/// until welded; after welding it is a closed watertight solid of
+/// `12 * n * n` triangles). Used for reproducible large perf meshes:
+/// n = 91 -> 99,372 tris (~100k); n = 289 -> 1,002,252 tris (~1M);
+/// n = 645 -> 4,992,300 tris (~5M).
+pub fn grid_cube(n: usize, size: f64) -> Mesh {
+    let n = n.max(1);
+    let s = size;
+    let faces: [(Vec3, Vec3, Vec3); 6] = [
+        (
+            Vec3::new(s, 0.0, 0.0),
+            Vec3::new(0.0, s, 0.0),
+            Vec3::new(0.0, 0.0, s),
+        ), // +x
+        (
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(0.0, 0.0, s),
+            Vec3::new(0.0, s, 0.0),
+        ), // -x
+        (
+            Vec3::new(0.0, s, 0.0),
+            Vec3::new(0.0, 0.0, s),
+            Vec3::new(s, 0.0, 0.0),
+        ), // +y
+        (
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(s, 0.0, 0.0),
+            Vec3::new(0.0, 0.0, s),
+        ), // -y
+        (
+            Vec3::new(0.0, 0.0, s),
+            Vec3::new(s, 0.0, 0.0),
+            Vec3::new(0.0, s, 0.0),
+        ), // +z
+        (
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(0.0, s, 0.0),
+            Vec3::new(s, 0.0, 0.0),
+        ), // -z
+    ];
+    let per_face = (n + 1) * (n + 1);
+    let mut positions = Vec::with_capacity(6 * per_face);
+    let mut tris = Vec::with_capacity(12 * n * n);
+    let inv = 1.0 / n as f64;
+    for &(o, u, v) in &faces {
+        let base = positions.len() as u32;
+        for j in 0..=n {
+            for i in 0..=n {
+                let fu = i as f64 * inv;
+                let fv = j as f64 * inv;
+                positions.push(o + u * fu + v * fv);
+            }
+        }
+        let idx = |i: usize, j: usize| base + (j * (n + 1) + i) as u32;
+        for j in 0..n {
+            for i in 0..n {
+                let p00 = idx(i, j);
+                let p10 = idx(i + 1, j);
+                let p11 = idx(i + 1, j + 1);
+                let p01 = idx(i, j + 1);
+                tris.push([p00, p10, p11]);
+                tris.push([p00, p11, p01]);
+            }
+        }
+    }
+    Mesh { positions, tris }
+}
+
 /// Convert an indexed mesh to an STL-style triangle soup (unshared vertices).
 pub fn to_soup(mesh: &Mesh) -> Mesh {
     let mut positions = Vec::with_capacity(mesh.tris.len() * 3);
@@ -173,6 +242,16 @@ mod tests {
         assert!(crate::is_watertight(&m));
         assert!(m.signed_volume() > 0.0);
         assert_eq!(crate::count_nonmanifold_vertices(&m), 0);
+    }
+
+    #[test]
+    fn grid_cube_is_watertight_after_weld() {
+        let m = grid_cube(4, 10.0);
+        assert_eq!(m.tris.len(), 12 * 16);
+        let (w, _) = crate::weld_exact(&m);
+        assert!(crate::is_watertight(&w));
+        assert_eq!(crate::count_nonmanifold_vertices(&w), 0);
+        assert!((w.signed_volume() - 1000.0).abs() < 1e-6);
     }
 
     #[test]

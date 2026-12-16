@@ -6,7 +6,7 @@ use crate::edge::{EdgeIndex, build_edges_masked, edge_summary};
 use crate::hash::FxHashMap;
 use crate::intersect::count_self_intersections;
 use crate::mesh::Mesh;
-use crate::orient::face_components_masked;
+use crate::orient::vertex_components_masked;
 use crate::weld::weld_exact;
 use serde::{Deserialize, Serialize};
 
@@ -38,6 +38,9 @@ pub struct Diagnostics {
     pub volume: f64,
     pub scale_warning: bool,
     pub unit_warning: Option<String>,
+    /// Non-fatal parser/reader warnings (e.g. trailing bytes after binary STL).
+    #[serde(default)]
+    pub warnings: Vec<String>,
 }
 
 /// Diagnostics on the raw input mesh: welds exact duplicates first (STL is a
@@ -96,8 +99,10 @@ pub fn diagnose_welded(mesh: &Mesh) -> Diagnostics {
     d.non_manifold_edges = summary.non_manifold_edges;
     d.inconsistent_edges = summary.inconsistent_edges;
 
-    // Face components (shells) on active faces.
-    let (ncomp, comp_of) = face_components_masked(mesh, Some(&active));
+    // Connected components on active faces. Diagnostics report
+    // vertex-connected components (independent checker definition); repair
+    // uses edge-connected components internally for orientation/merging.
+    let (ncomp, comp_of) = vertex_components_masked(mesh, Some(&active));
     d.shells = ncomp;
     let mut vols = vec![0.0f64; ncomp];
     for (fi, t) in mesh.tris.iter().enumerate() {

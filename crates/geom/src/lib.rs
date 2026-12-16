@@ -25,7 +25,7 @@ pub use loops::boundary_loops;
 pub use mesh::{Aabb, Mesh, triangle_area};
 pub use orient::{
     NormalizeStats, OrientStats, face_components, face_components_masked,
-    normalize_shell_orientation, orient_consistent,
+    normalize_shell_orientation, orient_consistent, vertex_components, vertex_components_masked,
 };
 pub use vec::{Mat3, Mat4, Vec3};
 pub use weld::{WeldStats, weld_exact, weld_tolerance};

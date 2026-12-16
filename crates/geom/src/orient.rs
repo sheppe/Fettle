@@ -171,6 +171,66 @@ pub fn face_components(mesh: &Mesh) -> (usize, Vec<u32>) {
     face_components_masked(mesh, None)
 }
 
+/// Vertex-connected face components (faces that share at least one vertex are
+/// in the same component). This matches the independent checker's
+/// `connected_components` definition; `face_components_masked` is
+/// edge-connected (used internally for orientation/shell merging). For a
+/// closed manifold mesh both definitions agree; they differ for bowtie
+/// vertices (two shells touching at a point) and non-manifold edges.
+pub fn vertex_components_masked(mesh: &Mesh, active: Option<&[bool]>) -> (usize, Vec<u32>) {
+    let n = mesh.tris.len();
+    let nv = mesh.positions.len();
+    let mut uf = UnionFind::new(n);
+    let mut first_face = vec![u32::MAX; nv];
+    for (f, t) in mesh.tris.iter().enumerate() {
+        if let Some(a) = active
+            && !a.get(f).copied().unwrap_or(false)
+        {
+            continue;
+        }
+        if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
+            continue;
+        }
+        for &v in t {
+            let vi = v as usize;
+            if vi >= nv {
+                continue;
+            }
+            if first_face[vi] == u32::MAX {
+                first_face[vi] = f as u32;
+            } else if first_face[vi] != f as u32 {
+                uf.union(first_face[vi], f as u32);
+            }
+        }
+    }
+    let mut root_to_id: std::collections::HashMap<u32, u32> = std::collections::HashMap::new();
+    let mut comp = vec![u32::MAX; n];
+    let mut next = 0u32;
+    for (f, comp_slot) in comp.iter_mut().enumerate() {
+        if let Some(a) = active
+            && !a.get(f).copied().unwrap_or(false)
+        {
+            continue;
+        }
+        let t = mesh.tris[f];
+        if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
+            continue;
+        }
+        let r = uf.find(f as u32);
+        let id = *root_to_id.entry(r).or_insert_with(|| {
+            let id = next;
+            next += 1;
+            id
+        });
+        *comp_slot = id;
+    }
+    (next as usize, comp)
+}
+
+pub fn vertex_components(mesh: &Mesh) -> (usize, Vec<u32>) {
+    vertex_components_masked(mesh, None)
+}
+
 /// Signed volume of a subset of faces given as face indices (relative to the
 /// origin; only meaningful for closed components or when the origin is inside
 /// a consistent surface, which is enough for a sign test).

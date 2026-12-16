@@ -5,25 +5,136 @@
 //!   pairs  --manifest <pairs.json> [--json <path>]
 //!   perf   [--reps N] [--json <path>]
 //!   all    --corpus <dir> [--jobs N] [--reps N] [--json <path>]
+//!   report <file> [--json <path>]
 //!
-//! Exit codes: 0 all measured gates pass, 1 a measured gate fails,
-//! 2 harness/corpus error.
+//! Scoring (coordinator rulings D3/D5):
+//! * A repaired file is scored on the EXPORTED artifact: write binary STL,
+//!   re-read it, and require the strict watertight definition (0 boundary
+//!   edges, 0 non-manifold edges, 0 non-manifold vertices, 0 orientation-
+//!   inconsistent edges, 0 degenerate triangles, positive signed volume).
+//! * Gate 1 denominator is generated defect cases only; real Thingi10K models
+//!   are reported separately as INFO.
+//!
+//! Exit codes: 0 all measured gates pass, 1 a measured gate fails / report
+//! not watertight, 2 harness/corpus/argument error.
 
-use fettle_geom::shapes::{icosphere, to_soup};
-use fettle_geom::{Diagnostics, Mesh, count_nonmanifold_vertices, is_watertight};
-use fettle_repair::{RepairOptions, RepairReport, repair_with_options};
+use fettle_geom::shapes::{grid_cube, to_soup};
+use fettle_geom::{Diagnostics, Mesh, diagnose};
+use fettle_io::read_mesh_ex;
+use fettle_repair::{
+    RepairOptions, RepairReport, ReportIssue, repair_with_options, strict_watertight,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 const SCHEMA: &str = "fettle.bench-report/1";
+const DEFAULT_REPS: usize = 5;
 
 // ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
+
+fn usage_main() -> &'static str {
+    "fettle-bench — Fettle Phase 0 benchmark harness\n\
+\n\
+USAGE:\n\
+  fettle-bench <command> [options]\n\
+\n\
+COMMANDS:\n\
+  repair --corpus <dir> [--jobs N] [--json <path>]\n\
+      Repair every case in corpus/ (generated defects, controls, real models),\n\
+      score the exported STL artifact, print gate verdict + summary.\n\
+  pairs --manifest <pairs.json> [--json <path>]\n\
+      Repair both meshes of each pair, run Merge + Subtract, check closed output.\n\
+  perf [--reps N] [--json <path>]\n\
+      End-to-end STL read + repair + STL write wall-clock timing on ~100k, ~1M\n\
+      and ~5M triangle grid cubes; 1 warm-up + N timed reps (default N=5).\n\
+  all --corpus <dir> [--jobs N] [--reps N] [--json <path>] [--skip-perf]\n\
+      Run repair + pairs + perf and print the full four-gate verdict.\n\
+  report <file> [--json <path>]\n\
+      Run repair on one mesh and print the human repair report\n\
+      (fettle.repair-report/1 vocabulary: FOUND / FIXED / Could not fix /\n\
+      Already clean / Result). --json writes the report JSON.\n\
+  --help, -h\n\
+      Show this help (exit 0).\n\
+\n\
+OPTIONS:\n\
+  --corpus <dir>    Corpus root (contains generated/manifest.json, real/)\n\
+  --manifest <path> Pairs manifest JSON\n\
+  --jobs N          Parallel corpus workers for `repair`/`all` (default 1;\n\
+                    perf is always single-threaded, jobs=1)\n\
+  --reps N          Timed perf repetitions after 1 warm-up (default 5)\n\
+  --json <path>     Write machine-readable JSON to this path (stdout stays human)\n\
+  --skip-perf       In `all`, skip the perf section\n\
+\n\
+EXIT CODES:\n\
+  0  all measured gates PASS (or report mesh is strictly watertight)\n\
+  1  at least one measured gate FAILS / report has remaining issues\n\
+  2  bad arguments, missing corpus/manifest, or harness error\n\
+\n\
+Progress lines for `perf` go to stderr ([perf] ...); human output goes to stdout.\n"
+}
+
+fn usage_sub(cmd: &str) -> &'static str {
+    match cmd {
+        "repair" => {
+            "fettle-bench repair — repair + honesty benchmark\n\
+\n\
+USAGE: fettle-bench repair --corpus <dir> [--jobs N] [--json <path>]\n\
+\n\
+Scores repaired files on the exported STL artifact (strict watertight:\n\
+0 boundary edges, 0 non-manifold edges, 0 non-manifold vertices, consistent\n\
+orientation, 0 degenerate triangles, positive signed volume) and volume error\n\
+<=1% vs ground truth. Gate 1 denominator = generated defect cases only; real\n\
+Thingi10K models are printed separately as INFO.\n\
+Exit: 0 all measured gates pass, 1 gate fails, 2 harness error.\n"
+        }
+        "pairs" => {
+            "fettle-bench pairs — boolean pair benchmark\n\
+\n\
+USAGE: fettle-bench pairs --manifest <pairs.json> [--json <path>]\n\
+\n\
+Repairs both meshes of every pair, runs Merge (union) and Subtract through the\n\
+kernel, and validates each output via STL round-trip + kernel re-import.\n\
+Exit: 0 merge+subtract >=80% valid, 1 otherwise, 2 harness error.\n"
+        }
+        "perf" => {
+            "fettle-bench perf — end-to-end repair throughput\n\
+\n\
+USAGE: fettle-bench perf [--reps N] [--json <path>]\n\
+\n\
+For ~100k, ~1M and ~5M triangle grid cubes: 1 warm-up + N timed reps (default\n\
+5) of STL read + repair + STL write, wall-clock timed, single-threaded. Median\n\
+<=5000 ms at ~1M and <=30000 ms at ~5M pass gate 2. Progress on stderr.\n\
+Exit: 0 gates pass, 1 fail, 2 error.\n"
+        }
+        "all" => {
+            "fettle-bench all — full Phase 0 benchmark\n\
+\n\
+USAGE: fettle-bench all --corpus <dir> [--jobs N] [--reps N] [--json <path>] [--skip-perf]\n\
+\n\
+Runs repair + pairs + perf, prints VERDICT with G1-G4 and writes JSON.\n\
+Exit: 0 all four gates pass, 1 any gate fails, 2 harness error.\n"
+        }
+        "report" => {
+            "fettle-bench report — human repair report for one mesh\n\
+\n\
+USAGE: fettle-bench report <file.stl|file.obj> [--json <path>]\n\
+\n\
+Repairs one mesh, re-reads the exported STL to score the artifact, and prints\n\
+FOUND / FIXED / Could not fix / Left unchanged / Flagged lines followed by one\n\
+Result line. --json writes the fettle.repair-report/1 JSON.\n\
+Exit: 0 strictly watertight with no remaining issues, 1 remaining issues /\n\
+not watertight, 2 read/argument error (including zero-triangle input).\n"
+        }
+        _ => usage_main(),
+    }
+}
 
 #[derive(Default)]
 struct Args {
@@ -68,12 +179,15 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             }
             "--reps" => {
                 i += 1;
-                a.reps = Some(
-                    raw.get(i)
-                        .ok_or("--reps needs a value")?
-                        .parse()
-                        .map_err(|_| "--reps must be an integer")?,
-                );
+                let v: usize = raw
+                    .get(i)
+                    .ok_or("--reps needs a value")?
+                    .parse()
+                    .map_err(|_| "--reps must be an integer")?;
+                if v == 0 {
+                    return Err("--reps must be >= 1".into());
+                }
+                a.reps = Some(v);
             }
             "--skip-perf" => a.skip_perf = true,
             other => return Err(format!("unknown argument: {other}")),
@@ -120,11 +234,62 @@ fn rustc_version() -> String {
         .unwrap_or_else(|| "unknown".into())
 }
 
+fn cpu_model() -> String {
+    let txt = fs::read_to_string("/proc/cpuinfo").unwrap_or_default();
+    for line in txt.lines() {
+        if let Some(rest) = line.strip_prefix("model name")
+            && let Some(v) = rest.split(':').nth(1)
+        {
+            return v.trim().to_string();
+        }
+    }
+    "unknown".to_string()
+}
+
+fn ram_total_gb() -> f64 {
+    let txt = fs::read_to_string("/proc/meminfo").unwrap_or_default();
+    for line in txt.lines() {
+        if let Some(rest) = line.strip_prefix("MemTotal:")
+            && let Some(kb) = rest.split_whitespace().next()
+            && let Ok(kb) = kb.parse::<f64>()
+        {
+            return kb / 1024.0 / 1024.0;
+        }
+    }
+    0.0
+}
+
+fn os_pretty() -> String {
+    let txt = fs::read_to_string("/etc/os-release").unwrap_or_default();
+    for line in txt.lines() {
+        if let Some(rest) = line.strip_prefix("PRETTY_NAME=") {
+            return rest.trim_matches('"').to_string();
+        }
+    }
+    std::env::consts::OS.to_string()
+}
+
+fn kernel_release() -> String {
+    fs::read_to_string("/proc/sys/kernel/osrelease")
+        .map(|s| s.trim().to_string())
+        .unwrap_or_else(|_| "unknown".into())
+}
+
 fn pct(n: usize, d: usize) -> String {
     if d == 0 {
         return format!("{n}/{d} (n/a)");
     }
     format!("{n}/{d} ({:.1}%)", 100.0 * n as f64 / d as f64)
+}
+
+fn gate_mark(denom: usize, pass: bool) -> &'static str {
+    if denom == 0 {
+        "N/A"
+    } else if pass {
+        "PASS"
+    } else {
+        "FAIL"
+    }
 }
 
 fn percentile(sorted: &[f64], p: f64) -> f64 {
@@ -135,6 +300,242 @@ fn percentile(sorted: &[f64], p: f64) -> f64 {
         .saturating_sub(1)
         .min(sorted.len() - 1);
     sorted[idx]
+}
+
+// ---------------------------------------------------------------------------
+// Strict artifact check (D5)
+// ---------------------------------------------------------------------------
+
+static TMP_COUNTER: AtomicU64 = AtomicU64::new(0);
+
+fn temp_path(tag: &str) -> PathBuf {
+    let n = TMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+    std::env::temp_dir().join(format!(
+        "fettle-bench-{}-{}-{}.stl",
+        std::process::id(),
+        tag,
+        n
+    ))
+}
+
+#[derive(Clone, Debug, Default, Serialize)]
+struct ArtifactCheck {
+    triangles: usize,
+    boundary_edges: usize,
+    non_manifold_edges: usize,
+    non_manifold_vertices: usize,
+    inconsistent_edges: usize,
+    degenerate_triangles: usize,
+    inverted_shells: usize,
+    shells: usize,
+    self_intersections: usize,
+    volume: f64,
+    strict_watertight: bool,
+    warnings: Vec<String>,
+    error: Option<String>,
+}
+
+/// Serialize `mesh` to binary STL, re-read it, and run strict diagnostics.
+fn strict_check_mesh(mesh: &Mesh, tag: &str) -> ArtifactCheck {
+    let path = temp_path(tag);
+    let bytes = fettle_io::stl::write_binary(mesh);
+    if let Err(e) = fs::write(&path, bytes) {
+        return ArtifactCheck {
+            error: Some(format!("could not write exported STL: {e}")),
+            ..Default::default()
+        };
+    }
+    let res = read_mesh_ex(&path);
+    let _ = fs::remove_file(&path);
+    match res {
+        Ok(rm) => {
+            let d = diagnose(&rm.mesh);
+            ArtifactCheck {
+                triangles: d.triangles,
+                boundary_edges: d.boundary_edges,
+                non_manifold_edges: d.non_manifold_edges,
+                non_manifold_vertices: d.non_manifold_vertices,
+                inconsistent_edges: d.inconsistent_edges,
+                degenerate_triangles: d.degenerate_triangles,
+                inverted_shells: d.inverted_shells,
+                shells: d.shells,
+                self_intersections: d.self_intersections,
+                volume: d.volume,
+                strict_watertight: strict_watertight(&d),
+                warnings: rm.warnings,
+                error: None,
+            }
+        }
+        Err(e) => ArtifactCheck {
+            error: Some(format!("re-reading exported STL failed: {e}")),
+            ..Default::default()
+        },
+    }
+}
+
+fn artifact_issue(a: &ArtifactCheck) -> Option<(&'static str, &'static str, String, String)> {
+    let (category, severity, what, next) = if a.non_manifold_vertices > 0 {
+        (
+            "nonmanifold_vertices",
+            "blocking",
+            format!(
+                "{} non-manifold vertex/vertices remain in the exported STL (touching surface fans)",
+                a.non_manifold_vertices
+            ),
+            "offset the extra fan during bowtie splitting so STL welding cannot re-merge it",
+        )
+    } else if a.non_manifold_edges > 0 {
+        (
+            "nonmanifold_edges",
+            "blocking",
+            format!(
+                "{} non-manifold edge(s) remain in the exported STL",
+                a.non_manifold_edges
+            ),
+            "resolve 3+-face edges before hole fill and re-verify the exported STL",
+        )
+    } else if a.boundary_edges > 0 {
+        (
+            "open_holes",
+            "blocking",
+            format!(
+                "{} boundary edge(s) remain in the exported STL",
+                a.boundary_edges
+            ),
+            "inspect remaining boundary loops for self-intersection or pinched rings",
+        )
+    } else if a.inconsistent_edges > 0 {
+        (
+            "flipped_normals",
+            "warning",
+            format!(
+                "{} edge(s) with inconsistent winding remain in the exported STL",
+                a.inconsistent_edges
+            ),
+            "inspect orientation propagation across non-manifold connections",
+        )
+    } else if a.degenerate_triangles > 0 {
+        (
+            "degenerate_triangles",
+            "info",
+            format!(
+                "{} degenerate triangle(s) remain in the exported STL",
+                a.degenerate_triangles
+            ),
+            "inspect coordinate precision and repeated vertices",
+        )
+    } else if a.error.is_some() {
+        (
+            "open_holes",
+            "blocking",
+            "the exported STL could not be re-read".to_string(),
+            "check STL writer/reader round-trip",
+        )
+    } else if a.volume <= 0.0 {
+        (
+            "flipped_normals",
+            "warning",
+            "the exported STL has non-positive signed volume".to_string(),
+            "check shell orientation before export",
+        )
+    } else {
+        return None;
+    };
+    Some((
+        category,
+        severity,
+        format!(
+            "Found 1 {} issue ({severity}) — {what}.",
+            category.replace('_', " ")
+        ),
+        format!(
+            "Could not fix: 1 {category} ({severity}) — the defect remains in the exported STL. Still the exported mesh is not strictly watertight. Try: {next}."
+        ),
+    ))
+}
+
+fn recompute_status(report: &mut RepairReport, strict: bool) {
+    report.result.watertight = strict;
+    report.result.issues_found = report.issues.len();
+    report.result.issues_fixed = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "fixed")
+        .count();
+    report.result.issues_remaining = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
+        .count();
+    let flagged = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "flagged")
+        .count();
+    let status = if report.result.issues_remaining > 0 {
+        if report.result.issues_fixed > 0 {
+            "partially_repaired"
+        } else {
+            "could_not_repair"
+        }
+    } else if strict {
+        if report.result.issues_fixed > 0 {
+            "repaired"
+        } else if flagged > 0 {
+            "flagged"
+        } else if report.issues.is_empty() {
+            "clean"
+        } else {
+            "checked"
+        }
+    } else if report.result.issues_fixed > 0 {
+        "partially_repaired"
+    } else {
+        "could_not_repair"
+    };
+    report.result.status = status.to_string();
+    report.verdict = status.to_string();
+}
+
+/// Make the repair report reflect the exported-artifact strict check (D5/D6):
+/// never let the report claim watertight/repaired while the exported STL still
+/// has a defect.
+fn reconcile_report(
+    report: &mut RepairReport,
+    artifact: &ArtifactCheck,
+    path: &str,
+    read_warnings: &[String],
+) {
+    report.file = Some(path.to_string());
+    if !read_warnings.is_empty() {
+        report.pre.warnings = read_warnings.to_vec();
+        for w in read_warnings {
+            if !report.warnings.contains(w) {
+                report.warnings.push(w.clone());
+            }
+        }
+    }
+    if report.result.watertight
+        && !artifact.strict_watertight
+        && let Some((category, severity, found, fixed)) = artifact_issue(artifact)
+        && !report
+            .issues
+            .iter()
+            .any(|i| i.category == category && (i.outcome == "unfixed" || i.outcome == "partial"))
+    {
+        report.issues.push(ReportIssue {
+            category: category.to_string(),
+            severity: severity.to_string(),
+            count: 1,
+            outcome: "unfixed".to_string(),
+            found,
+            fixed: Some(fixed),
+            detail: BTreeMap::new(),
+        });
+    }
+    report.result.triangles = artifact.triangles;
+    report.result.volume_mm3 = artifact.volume;
+    recompute_status(report, artifact.strict_watertight);
 }
 
 // ---------------------------------------------------------------------------
@@ -195,10 +596,8 @@ struct FileRecord {
     ground_truth_volume: Option<f64>,
     detected: Option<bool>,
     missing_signals: Vec<String>,
-    watertight_after: bool,
-    boundary_edges_after: usize,
-    non_manifold_edges_after: usize,
-    non_manifold_vertices_after: usize,
+    read_warnings: Vec<String>,
+    artifact: ArtifactCheck,
     remaining_defects: Vec<String>,
     volume_after: f64,
     volume_error_pct: Option<f64>,
@@ -208,6 +607,7 @@ struct FileRecord {
     control_pass: Option<bool>,
     read_ms: f64,
     repair_ms: f64,
+    artifact_ms: f64,
     error: Option<String>,
     repair: Option<RepairReport>,
 }
@@ -230,15 +630,15 @@ struct RepairSummary {
     real_files: usize,
     real_models_with_license: usize,
     watertight_after_all: usize,
-    // G1
-    g1_common_total: usize,
-    g1_common_pass: usize,
+    // G1 (D3: generated defect cases only)
     g1_generated_total: usize,
     g1_generated_pass: usize,
-    g1_real_total: usize,
-    g1_real_pass: usize,
-    volume_checked: usize,
-    volume_within_1pct: usize,
+    g1_watertight: usize,
+    g1_volume_checked: usize,
+    g1_volume_within_1pct: usize,
+    // Real corpus: informational only, never in the G1 ratio.
+    real_total: usize,
+    real_pass: usize,
     // G4
     controls_total: usize,
     controls_unchanged: usize,
@@ -250,7 +650,7 @@ struct RepairSummary {
     // latency
     p50_ms: f64,
     p95_ms: f64,
-    // gate outcomes
+    // gates
     gate1_repair: bool,
     gate1_volume: bool,
     gate4_controls: bool,
@@ -299,40 +699,48 @@ fn check_signature(d: &Diagnostics, sig: &BTreeMap<String, u32>) -> (bool, Vec<S
     (ok, missing)
 }
 
-fn remaining_defects(post: &Diagnostics, kernel_valid: bool, kernel_checked: bool) -> Vec<String> {
+fn remaining_defects(
+    a: &ArtifactCheck,
+    kernel_valid: bool,
+    kernel_checked: bool,
+    report: &RepairReport,
+) -> Vec<String> {
     let mut v = Vec::new();
-    if post.boundary_edges > 0 {
-        v.push(format!("open_boundary({})", post.boundary_edges));
+    if a.boundary_edges > 0 {
+        v.push(format!("open_boundary({})", a.boundary_edges));
     }
-    if post.non_manifold_edges > 0 {
-        v.push(format!("non_manifold_edges({})", post.non_manifold_edges));
+    if a.non_manifold_edges > 0 {
+        v.push(format!("non_manifold_edges({})", a.non_manifold_edges));
     }
-    if post.non_manifold_vertices > 0 {
+    if a.non_manifold_vertices > 0 {
         v.push(format!(
             "non_manifold_vertices({})",
-            post.non_manifold_vertices
+            a.non_manifold_vertices
         ));
     }
-    if post.inconsistent_edges > 0 {
-        v.push(format!("inconsistent_edges({})", post.inconsistent_edges));
+    if a.inconsistent_edges > 0 {
+        v.push(format!("inconsistent_edges({})", a.inconsistent_edges));
     }
-    if post.inverted_shells > 0 {
-        v.push(format!("inverted_shells({})", post.inverted_shells));
+    if a.degenerate_triangles > 0 {
+        v.push(format!("degenerate_triangles({})", a.degenerate_triangles));
     }
-    if post.degenerate_triangles > 0 {
-        v.push(format!(
-            "degenerate_triangles({})",
-            post.degenerate_triangles
-        ));
+    if a.inverted_shells > 0 {
+        v.push(format!("inverted_shells({})", a.inverted_shells));
     }
-    if post.duplicate_faces > 0 {
-        v.push(format!("duplicate_faces({})", post.duplicate_faces));
+    if a.self_intersections > 0 {
+        v.push(format!("self_intersections({})", a.self_intersections));
     }
-    if post.self_intersections > 0 {
-        v.push(format!("self_intersections({})", post.self_intersections));
+    if a.volume <= 0.0 {
+        v.push("non_positive_volume".into());
+    }
+    if let Some(e) = &a.error {
+        v.push(format!("artifact_error({e})"));
     }
     if kernel_checked && !kernel_valid {
         v.push("kernel_invalid".to_string());
+    }
+    if report.result.issues_remaining > 0 && v.is_empty() {
+        v.push("unresolved_issue".to_string());
     }
     v
 }
@@ -353,10 +761,10 @@ struct RepairJob {
 
 fn run_repair_job(job: &RepairJob) -> FileRecord {
     let t_read = Instant::now();
-    let read_res = fettle_io::read_mesh(&job.path);
+    let read_res = read_mesh_ex(&job.path);
     let read_ms = t_read.elapsed().as_secs_f64() * 1000.0;
-    let mesh: Mesh = match read_res {
-        Ok(m) => m,
+    let rm = match read_res {
+        Ok(r) => r,
         Err(e) => {
             return FileRecord {
                 id: job.id.clone(),
@@ -371,10 +779,8 @@ fn run_repair_job(job: &RepairJob) -> FileRecord {
                 ground_truth_volume: job.gt,
                 detected: None,
                 missing_signals: Vec::new(),
-                watertight_after: false,
-                boundary_edges_after: 0,
-                non_manifold_edges_after: 0,
-                non_manifold_vertices_after: 0,
+                read_warnings: Vec::new(),
+                artifact: ArtifactCheck::default(),
                 remaining_defects: vec!["read_error".into()],
                 volume_after: 0.0,
                 volume_error_pct: None,
@@ -384,20 +790,59 @@ fn run_repair_job(job: &RepairJob) -> FileRecord {
                 control_pass: Some(false),
                 read_ms,
                 repair_ms: 0.0,
+                artifact_ms: 0.0,
                 error: Some(format!("read error: {e}")),
                 repair: None,
             };
         }
     };
-    let triangles_before = mesh.tris.len();
+    let warnings = rm.warnings.clone();
+    if rm.mesh.tris.is_empty() {
+        return FileRecord {
+            id: job.id.clone(),
+            path: job.display_path.clone(),
+            kind: job.kind.clone(),
+            format: job.format.clone(),
+            source: job.source.clone(),
+            classes: job.classes.clone(),
+            expected_signature: job.expected_signature.clone(),
+            unit_negative_control: job.unit_negative_control,
+            license: job.license.clone(),
+            ground_truth_volume: job.gt,
+            detected: None,
+            missing_signals: Vec::new(),
+            read_warnings: warnings,
+            artifact: ArtifactCheck::default(),
+            remaining_defects: vec!["empty_input(0 triangles)".into()],
+            volume_after: 0.0,
+            volume_error_pct: None,
+            volume_ok: None,
+            pass_gate1: false,
+            full_valid: false,
+            control_pass: Some(false),
+            read_ms,
+            repair_ms: 0.0,
+            artifact_ms: 0.0,
+            error: Some("input mesh contains zero triangles; nothing to repair".into()),
+            repair: None,
+        };
+    }
+    let triangles_before = rm.mesh.tris.len();
     let opts = RepairOptions::default();
     let t = Instant::now();
-    let outcome = repair_with_options(&mesh, &opts);
+    let outcome = repair_with_options(&rm.mesh, &opts);
     let repair_ms = t.elapsed().as_secs_f64() * 1000.0;
-    let report = outcome.report;
-    let post = &report.post;
-    let watertight_after = post.boundary_edges == 0 && post.non_manifold_edges == 0;
-    let volume_after = outcome.mesh.signed_volume();
+
+    // D5: score the exported/reloaded STL artifact, not the in-memory mesh.
+    let t_art = Instant::now();
+    let artifact = strict_check_mesh(&outcome.mesh, "repair");
+    let artifact_ms = t_art.elapsed().as_secs_f64() * 1000.0;
+
+    let mut report = outcome.report;
+    reconcile_report(&mut report, &artifact, &job.display_path, &warnings);
+
+    let watertight = artifact.strict_watertight;
+    let volume_after = artifact.volume;
     let (volume_error_pct, volume_ok) = match job.gt {
         Some(gt) if gt != 0.0 => {
             let err = ((volume_after - gt).abs() / gt.abs()) * 100.0;
@@ -405,12 +850,17 @@ fn run_repair_job(job: &RepairJob) -> FileRecord {
         }
         _ => (None, None),
     };
-    let pass_gate1 = watertight_after && volume_ok.unwrap_or(true);
+    let pass_gate1 = artifact.error.is_none() && watertight && volume_ok.unwrap_or(true);
     let full_valid = pass_gate1
-        && post.non_manifold_vertices == 0
-        && post.self_intersections == 0
+        && artifact.self_intersections == 0
+        && artifact.degenerate_triangles == 0
         && (!report.kernel_checked || report.kernel_valid);
-    let remaining = remaining_defects(post, report.kernel_valid, report.kernel_checked);
+    let remaining = remaining_defects(
+        &artifact,
+        report.kernel_valid,
+        report.kernel_checked,
+        &report,
+    );
     let (detected, missing_signals) = if job.kind == "generated_defect" {
         let (ok, missing) = check_signature(&report.pre, &job.expected_signature);
         (Some(ok), missing)
@@ -425,8 +875,8 @@ fn run_repair_job(job: &RepairJob) -> FileRecord {
         Some(
             !report.geometry_changed
                 && report.actions_taken.is_empty()
-                && watertight_after
-                && outcome.mesh.tris.len() == triangles_before
+                && watertight
+                && artifact.triangles == triangles_before
                 && vol_ok_unchanged
                 && report.kernel_valid,
         )
@@ -446,10 +896,8 @@ fn run_repair_job(job: &RepairJob) -> FileRecord {
         ground_truth_volume: job.gt,
         detected,
         missing_signals,
-        watertight_after,
-        boundary_edges_after: post.boundary_edges,
-        non_manifold_edges_after: post.non_manifold_edges,
-        non_manifold_vertices_after: post.non_manifold_vertices,
+        read_warnings: warnings,
+        artifact,
         remaining_defects: remaining,
         volume_after,
         volume_error_pct,
@@ -459,6 +907,7 @@ fn run_repair_job(job: &RepairJob) -> FileRecord {
         control_pass,
         read_ms,
         repair_ms,
+        artifact_ms,
         error: None,
         repair: Some(report),
     }
@@ -481,13 +930,11 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
         serde_json::from_slice(&manifest_bytes).map_err(|e| format!("bad manifest: {e}"))?;
 
     let mut repair_jobs: Vec<RepairJob> = Vec::new();
-    // Controls first, then defect cases, then real models.
     for c in manifest.cases.iter().filter(|c| c.is_control) {
-        let path = generated_dir.join(&c.path);
         repair_jobs.push(RepairJob {
             id: c.id.clone(),
             display_path: format!("{}/{}", generated_dir.display(), c.path),
-            path,
+            path: generated_dir.join(&c.path),
             kind: "control".into(),
             format: c.format.clone(),
             source: c.source.clone(),
@@ -499,11 +946,10 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
         });
     }
     for c in manifest.cases.iter().filter(|c| !c.is_control) {
-        let path = generated_dir.join(&c.path);
         repair_jobs.push(RepairJob {
             id: c.id.clone(),
             display_path: format!("{}/{}", generated_dir.display(), c.path),
-            path,
+            path: generated_dir.join(&c.path),
             kind: "generated_defect".into(),
             format: c.format.clone(),
             source: c.source.clone(),
@@ -514,8 +960,6 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
             license: None,
         });
     }
-
-    // Real models (optional).
     let real_manifest_path = corpus.join("real/manifest.json");
     if real_manifest_path.exists()
         && let Ok(bytes) = fs::read(&real_manifest_path)
@@ -528,11 +972,7 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
                 .or_else(|| m.file_id.map(|f| format!("real/{f}.stl")))
                 .unwrap_or_else(|| format!("real/{}.stl", m.id));
             let path = corpus.join(&rel);
-            let shown = if path.starts_with(corpus) {
-                format!("{}/{}", corpus.display(), rel)
-            } else {
-                path.display().to_string()
-            };
+            let shown = format!("{}/{}", corpus.display(), rel);
             repair_jobs.push(RepairJob {
                 id: m.id.clone(),
                 path,
@@ -566,7 +1006,7 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
 
     let mut summary = RepairSummary {
         corpus: corpus.display().to_string(),
-        scope: "full corpus (generated defects + controls + real Thingi10K downloads)".into(),
+        scope: "full corpus (generated defects + controls + real Thingi10K downloads); scored on exported STL artifacts".into(),
         ..RepairSummary::default()
     };
     let mut times: Vec<f64> = Vec::new();
@@ -584,7 +1024,7 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
             }
             _ => {}
         }
-        if r.watertight_after {
+        if r.artifact.strict_watertight {
             summary.watertight_after_all += 1;
         }
         times.push(r.repair_ms);
@@ -593,17 +1033,20 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
             if r.pass_gate1 {
                 summary.g1_generated_pass += 1;
             }
-            if r.volume_ok.is_some() {
-                summary.volume_checked += 1;
-                if r.volume_ok == Some(true) {
-                    summary.volume_within_1pct += 1;
-                }
+            if r.artifact.strict_watertight {
+                summary.g1_watertight += 1;
             }
-            if r.detected == Some(true) {
-                summary.detection_detected += 1;
+            if r.volume_ok.is_some() {
+                summary.g1_volume_checked += 1;
+                if r.volume_ok == Some(true) {
+                    summary.g1_volume_within_1pct += 1;
+                }
             }
             if let Some(det) = r.detected {
                 summary.detection_total += 1;
+                if det {
+                    summary.detection_detected += 1;
+                }
                 for c in &r.classes {
                     let e = summary
                         .detection_by_class
@@ -618,7 +1061,13 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
                 let flagged = r
                     .repair
                     .as_ref()
-                    .map(|rep| rep.pre.scale_warning || !rep.warnings.is_empty())
+                    .map(|rep| {
+                        rep.pre.scale_warning
+                            || rep
+                                .issues
+                                .iter()
+                                .any(|i| i.category == "wrong_scale" && i.outcome == "flagged")
+                    })
                     .unwrap_or(false);
                 if flagged {
                     summary.wrong_unit_flagged += 1;
@@ -631,7 +1080,7 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
                 .unwrap_or_else(|| "uncategorized".into());
             let st = summary.per_class.entry(class.clone()).or_default();
             st.files += 1;
-            if r.watertight_after {
+            if r.artifact.strict_watertight {
                 st.watertight_after += 1;
             }
             if r.pass_gate1 {
@@ -649,9 +1098,9 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
                 summary.failures.push(r.clone());
             }
         } else if r.kind == "real" {
-            summary.g1_real_total += 1;
+            summary.real_total += 1;
             if r.pass_gate1 {
-                summary.g1_real_pass += 1;
+                summary.real_pass += 1;
             } else {
                 summary.failures.push(r.clone());
             }
@@ -663,18 +1112,14 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
             st.p50_ms = percentile(&ts, 0.5);
         }
     }
-    summary.g1_common_total = summary.g1_generated_total + summary.g1_real_total;
-    summary.g1_common_pass = summary.g1_generated_pass + summary.g1_real_pass;
     times.sort_by(|a, b| a.total_cmp(b));
     summary.p50_ms = percentile(&times, 0.5);
     summary.p95_ms = percentile(&times, 0.95);
 
-    let common_ok = summary.g1_common_total > 0
-        && (summary.g1_common_pass as f64 / summary.g1_common_total as f64) >= 0.90;
-    let volume_ok = summary.volume_checked > 0
-        && (summary.volume_within_1pct as f64 / summary.volume_checked as f64) >= 0.90;
-    summary.gate1_repair = common_ok;
-    summary.gate1_volume = volume_ok;
+    summary.gate1_repair = summary.g1_generated_total > 0
+        && (summary.g1_generated_pass as f64 / summary.g1_generated_total as f64) >= 0.90;
+    summary.gate1_volume = summary.g1_volume_checked > 0
+        && (summary.g1_volume_within_1pct as f64 / summary.g1_volume_checked as f64) >= 0.90;
     summary.gate4_controls =
         summary.controls_total > 0 && summary.controls_unchanged == summary.controls_total;
     summary.gate4_detection = summary.detection_total > 0
@@ -685,9 +1130,19 @@ fn run_repair(corpus: &Path, jobs: usize) -> Result<RepairSummary, String> {
         summary.gate4_controls && summary.gate4_detection && summary.gate4_wrong_unit;
     summary.all_measured_gates_pass =
         summary.gate1_repair && summary.gate1_volume && summary.gate4_honesty;
-    summary
-        .failures
-        .sort_by(|a, b| b.classes.first().cmp(&a.classes.first()));
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    for f in &summary.failures {
+        *counts.entry(failure_category(f)).or_insert(0) += 1;
+    }
+    summary.failures.sort_by(|a, b| {
+        let ca = failure_category(a);
+        let cb = failure_category(b);
+        counts
+            .get(&cb)
+            .cmp(&counts.get(&ca))
+            .then_with(|| ca.cmp(&cb))
+            .then_with(|| a.path.cmp(&b.path))
+    });
     summary.files = results;
     Ok(summary)
 }
@@ -772,28 +1227,32 @@ fn eval_boolean(a: &Mesh, b: &Mesh, op: fettle_kernel::BoolOp, expected: f64) ->
     let res = fettle_kernel::boolean_with_volume(a, b, op);
     let elapsed_ms = t.elapsed().as_secs_f64() * 1000.0;
     match res {
-        Ok((out, volume)) => {
-            let wt = is_watertight(&out);
-            let nmv = count_nonmanifold_vertices(&out);
+        Ok((out, kernel_volume)) => {
+            let artifact = strict_check_mesh(&out, "boolean");
             let kernel_valid = fettle_kernel::validate(&out).is_ok();
             let vol_err = if expected != 0.0 {
-                ((volume - expected).abs() / expected.abs()) * 100.0
+                ((artifact.volume - expected).abs() / expected.abs()) * 100.0
             } else {
                 0.0
             };
             let volume_ok = vol_err <= 1.0;
+            let ok = artifact.error.is_none()
+                && artifact.strict_watertight
+                && kernel_valid
+                && kernel_volume > 0.0
+                && artifact.volume > 0.0
+                && volume_ok;
             OpResult {
-                ok: wt && kernel_valid && volume > 0.0 && volume_ok,
-                closed_watertight: wt,
-                non_manifold_edges: fettle_geom::edge_summary(&fettle_geom::build_edges(&out))
-                    .non_manifold_edges,
-                non_manifold_vertices: nmv,
+                ok,
+                closed_watertight: artifact.strict_watertight,
+                non_manifold_edges: artifact.non_manifold_edges,
+                non_manifold_vertices: artifact.non_manifold_vertices,
                 kernel_valid,
-                volume,
+                volume: artifact.volume,
                 expected_volume: expected,
                 volume_error_pct: vol_err,
                 volume_ok,
-                error: None,
+                error: artifact.error,
                 elapsed_ms,
             }
         }
@@ -811,6 +1270,10 @@ fn eval_boolean(a: &Mesh, b: &Mesh, op: fettle_kernel::BoolOp, expected: f64) ->
             elapsed_ms,
         },
     }
+}
+
+fn repaired_mesh_watertight(mesh: &Mesh) -> bool {
+    strict_check_mesh(mesh, "pair-input").strict_watertight
 }
 
 fn run_pairs(manifest_path: &Path) -> Result<PairsSummary, String> {
@@ -840,11 +1303,11 @@ fn run_pairs(manifest_path: &Path) -> Result<PairsSummary, String> {
         times.push(a_ms + b_ms);
         let a_ok = a_rep
             .as_ref()
-            .map(|r| r.report.post.boundary_edges == 0 && r.report.post.non_manifold_edges == 0)
+            .map(|r| repaired_mesh_watertight(&r.mesh))
             .unwrap_or(false);
         let b_ok = b_rep
             .as_ref()
-            .map(|r| r.report.post.boundary_edges == 0 && r.report.post.non_manifold_edges == 0)
+            .map(|r| repaired_mesh_watertight(&r.mesh))
             .unwrap_or(false);
         let (merge, subtract) = match (a_rep.as_ref(), b_rep.as_ref()) {
             (Some(ra), Some(rb)) => (
@@ -931,22 +1394,27 @@ fn run_pairs(manifest_path: &Path) -> Result<PairsSummary, String> {
 }
 
 // ---------------------------------------------------------------------------
-// Perf benchmark
+// Perf benchmark (D7)
 // ---------------------------------------------------------------------------
 
 #[derive(Serialize, Clone)]
 struct PerfSizeResult {
     label: String,
-    subdivisions: u32,
     target: String,
     triangles: usize,
     soup_vertices: usize,
+    input_file_bytes: u64,
+    warmup_ms: f64,
     reps: usize,
     times_ms: Vec<f64>,
     median_ms: f64,
+    p95_ms: f64,
     min_ms: f64,
     max_ms: f64,
-    watertight_after: bool,
+    last_read_ms: f64,
+    last_repair_ms: f64,
+    last_write_ms: f64,
+    strict_watertight_after: bool,
     kernel_valid: bool,
     volume_error_pct: f64,
     threshold_ms: f64,
@@ -955,7 +1423,10 @@ struct PerfSizeResult {
 
 #[derive(Serialize, Clone, Default)]
 struct PerfSummary {
+    protocol: String,
+    jobs: usize,
     reps: usize,
+    warm_up_runs: usize,
     results: Vec<PerfSizeResult>,
     gate2_perf_100k: bool,
     gate2_perf_1m: bool,
@@ -963,64 +1434,158 @@ struct PerfSummary {
     gate2_perf_all: bool,
 }
 
+struct OnePerfRun {
+    total_ms: f64,
+    read_ms: f64,
+    repair_ms: f64,
+    write_ms: f64,
+    kernel_valid: bool,
+}
+
 fn run_perf(reps: usize) -> PerfSummary {
-    let specs: [(u32, &str, &str, f64); 3] = [
-        (6, "100k", "~100k triangles (subdiv 6)", 5_000.0),
-        (8, "1M", "~1M triangles (subdiv 8)", 5_000.0),
-        (9, "5M", "~5M triangles (subdiv 9)", 30_000.0),
+    let specs: [(usize, &str, &str, f64); 3] = [
+        (
+            91,
+            "100k",
+            "~100k triangles (subdivided grid cube N=91)",
+            5_000.0,
+        ),
+        (
+            289,
+            "1M",
+            "~1M triangles (subdivided grid cube N=289)",
+            5_000.0,
+        ),
+        (
+            645,
+            "5M",
+            "~5M triangles (subdivided grid cube N=645)",
+            30_000.0,
+        ),
     ];
     let mut summary = PerfSummary {
+        protocol: "end-to-end STL read + repair + STL write, wall-clock timed, single-threaded (jobs=1), 1 warm-up + N timed reps, median reported".to_string(),
+        jobs: 1,
         reps,
+        warm_up_runs: 1,
         ..PerfSummary::default()
     };
-    for (sub, label, target, threshold_ms) in specs {
+    let opts = RepairOptions::default();
+    for (n, label, target, threshold_ms) in specs {
         let t_gen = Instant::now();
-        let indexed = icosphere(10.0, sub);
+        let indexed = grid_cube(n, 10.0);
         let gt_volume = indexed.signed_volume();
         let soup = to_soup(&indexed);
+        let input_path = temp_path("perf-in");
+        let output_path = temp_path("perf-out");
+        let input_bytes = fettle_io::stl::write_binary(&soup);
+        let input_file_bytes = input_bytes.len() as u64;
+        fs::write(&input_path, &input_bytes).expect("write perf input STL");
+        drop(input_bytes);
         let gen_ms = t_gen.elapsed().as_secs_f64() * 1000.0;
         eprintln!(
-            "[perf] {} generated: {} tris in {:.0} ms",
+            "[perf] {} input STL: {} triangles, {:.1} MB, generated in {:.0} ms",
             label,
             indexed.tris.len(),
+            input_file_bytes as f64 / 1e6,
             gen_ms
         );
-        let opts = RepairOptions::default();
-        let mut times = Vec::new();
-        let mut last_ok = true;
-        let mut last_kernel = false;
-        let mut last_vol_err = f64::INFINITY;
-        for rep in 0..reps {
-            let t = Instant::now();
-            let out = repair_with_options(&soup, &opts);
-            let ms = t.elapsed().as_secs_f64() * 1000.0;
-            times.push(ms);
-            if rep == reps - 1 {
-                let post = &out.report.post;
-                last_ok = post.boundary_edges == 0 && post.non_manifold_edges == 0;
-                last_kernel = out.report.kernel_valid;
-                let vol = out.mesh.signed_volume();
-                last_vol_err = if gt_volume != 0.0 {
-                    ((vol - gt_volume).abs() / gt_volume.abs()) * 100.0
-                } else {
-                    0.0
-                };
-            }
+
+        let run_once = |tag: &str| -> Result<OnePerfRun, String> {
+            let t0 = Instant::now();
+            let t_r = Instant::now();
+            let rm = read_mesh_ex(&input_path).map_err(|e| format!("read input: {e}"))?;
+            let read_ms = t_r.elapsed().as_secs_f64() * 1000.0;
+            let t_rep = Instant::now();
+            let out = repair_with_options(&rm.mesh, &opts);
+            let repair_ms = t_rep.elapsed().as_secs_f64() * 1000.0;
+            let t_w = Instant::now();
+            let bytes = fettle_io::stl::write_binary(&out.mesh);
+            fs::write(&output_path, &bytes).map_err(|e| format!("write output: {e}"))?;
+            let write_ms = t_w.elapsed().as_secs_f64() * 1000.0;
+            let total_ms = t0.elapsed().as_secs_f64() * 1000.0;
             eprintln!(
-                "[perf] {} rep {}/{}: {:.1} ms (watertight={})",
-                label,
-                rep + 1,
-                reps,
-                ms,
-                out.report.post.watertight
+                "[perf] {} {}: {:.1} ms total (read {:.1}, repair {:.1}, write {:.1})",
+                label, tag, total_ms, read_ms, repair_ms, write_ms
             );
+            Ok(OnePerfRun {
+                total_ms,
+                read_ms,
+                repair_ms,
+                write_ms,
+                kernel_valid: out.report.kernel_valid,
+            })
+        };
+
+        // 1 warm-up (excluded from the timed median).
+        let warm = match run_once("warm-up") {
+            Ok(w) => w,
+            Err(e) => {
+                eprintln!("[perf] {} failed: {e}", label);
+                let _ = fs::remove_file(&input_path);
+                let _ = fs::remove_file(&output_path);
+                continue;
+            }
+        };
+        let mut times = Vec::with_capacity(reps);
+        let mut last_run: Option<OnePerfRun> = None;
+        for rep in 1..=reps {
+            match run_once(&format!("rep {rep}/{reps}")) {
+                Ok(r) => {
+                    times.push(r.total_ms);
+                    last_run = Some(r);
+                }
+                Err(e) => {
+                    eprintln!("[perf] {} rep {rep} failed: {e}", label);
+                }
+            }
         }
+        // Score the final exported output artifact (outside the timed loop).
+        let artifact = if output_path.exists() {
+            match read_mesh_ex(&output_path) {
+                Ok(rm) => {
+                    let d = diagnose(&rm.mesh);
+                    ArtifactCheck {
+                        triangles: d.triangles,
+                        boundary_edges: d.boundary_edges,
+                        non_manifold_edges: d.non_manifold_edges,
+                        non_manifold_vertices: d.non_manifold_vertices,
+                        inconsistent_edges: d.inconsistent_edges,
+                        degenerate_triangles: d.degenerate_triangles,
+                        inverted_shells: d.inverted_shells,
+                        shells: d.shells,
+                        self_intersections: d.self_intersections,
+                        volume: d.volume,
+                        strict_watertight: strict_watertight(&d),
+                        warnings: rm.warnings,
+                        error: None,
+                    }
+                }
+                Err(e) => ArtifactCheck {
+                    error: Some(format!("read output: {e}")),
+                    ..Default::default()
+                },
+            }
+        } else {
+            ArtifactCheck {
+                error: Some("no output file".into()),
+                ..Default::default()
+            }
+        };
+        let _ = fs::remove_file(&input_path);
+        let _ = fs::remove_file(&output_path);
         let mut sorted = times.clone();
         sorted.sort_by(|a, b| a.total_cmp(b));
         let median_ms = percentile(&sorted, 0.5);
+        let p95_ms = percentile(&sorted, 0.95);
         let min_ms = sorted.first().copied().unwrap_or(0.0);
         let max_ms = sorted.last().copied().unwrap_or(0.0);
-        let gate_pass = median_ms <= threshold_ms;
+        let volume_error_pct = if gt_volume != 0.0 {
+            ((artifact.volume - gt_volume).abs() / gt_volume.abs()) * 100.0
+        } else {
+            0.0
+        };
+        let gate_pass = median_ms <= threshold_ms && !times.is_empty();
         if label == "100k" {
             summary.gate2_perf_100k = gate_pass;
         }
@@ -1032,24 +1597,29 @@ fn run_perf(reps: usize) -> PerfSummary {
         }
         summary.results.push(PerfSizeResult {
             label: label.into(),
-            subdivisions: sub,
             target: target.into(),
             triangles: indexed.tris.len(),
             soup_vertices: soup.positions.len(),
-            reps,
+            input_file_bytes,
+            warmup_ms: warm.total_ms,
+            reps: times.len(),
             times_ms: times,
             median_ms,
+            p95_ms,
             min_ms,
             max_ms,
-            watertight_after: last_ok,
-            kernel_valid: last_kernel,
-            volume_error_pct: last_vol_err,
+            last_read_ms: last_run.as_ref().map(|r| r.read_ms).unwrap_or(0.0),
+            last_repair_ms: last_run.as_ref().map(|r| r.repair_ms).unwrap_or(0.0),
+            last_write_ms: last_run.as_ref().map(|r| r.write_ms).unwrap_or(0.0),
+            strict_watertight_after: artifact.strict_watertight,
+            kernel_valid: last_run.as_ref().map(|r| r.kernel_valid).unwrap_or(false),
+            volume_error_pct,
             threshold_ms,
             gate_pass,
         });
     }
     summary.gate2_perf_all =
-        summary.gate2_perf_1m && summary.gate2_perf_5m && summary.gate2_perf_100k;
+        summary.gate2_perf_100k && summary.gate2_perf_1m && summary.gate2_perf_5m;
     summary
 }
 
@@ -1060,7 +1630,11 @@ fn run_perf(reps: usize) -> PerfSummary {
 #[derive(Serialize, Default)]
 struct Environment {
     os: String,
+    os_pretty: String,
+    kernel: String,
     arch: String,
+    cpu_model: String,
+    ram_total_gb: f64,
     rustc: String,
     cpu_threads: usize,
 }
@@ -1091,7 +1665,7 @@ struct JsonReport {
     perf: Option<PerfSummary>,
 }
 
-fn write_json(path: &str, report: &JsonReport) -> Result<(), String> {
+fn write_json(path: &str, report: &impl Serialize) -> Result<(), String> {
     if let Some(parent) = Path::new(path).parent()
         && !parent.as_os_str().is_empty()
     {
@@ -1101,106 +1675,284 @@ fn write_json(path: &str, report: &JsonReport) -> Result<(), String> {
     fs::write(path, s).map_err(|e| format!("write {path}: {e}"))
 }
 
-fn print_repair_human(r: &RepairSummary) {
+fn failure_category(rec: &FileRecord) -> String {
+    if let Some(e) = &rec.error {
+        if e.contains("zero triangles") || e.contains("empty") {
+            return "open_holes".into();
+        }
+        return "read_error".into();
+    }
+    if rec.artifact.strict_watertight && rec.volume_ok == Some(false) {
+        return "wrong_scale".into();
+    }
+    if let Some(c) = rec.classes.first() {
+        let cat = match c.as_str() {
+            "deleted_faces" => "open_holes",
+            "flipped_face" | "flipped_shell" | "wrong_winding" => "flipped_normals",
+            "duplicate_shell" => "duplicate_shells",
+            "self_intersecting" => "self_intersections",
+            "zero_area" | "ascii_precision" => "degenerate_triangles",
+            "non_manifold_edge" => "nonmanifold_edges",
+            "bowtie_vertex" => "nonmanifold_vertices",
+            "disconnected_components" => "disconnected_pieces",
+            "loose_vertices" => "loose_vertices",
+            "extreme_scale" | "wrong_unit_scale" => "wrong_scale",
+            _ => "open_holes",
+        };
+        if rec.kind == "generated_defect" && (!rec.pass_gate1 || rec.detected == Some(false)) {
+            return cat.into();
+        }
+    }
+    if let Some(d) = rec.remaining_defects.first() {
+        let prefix = d.split('(').next().unwrap_or(d);
+        let cat = match prefix {
+            "open_boundary" => "open_holes",
+            "non_manifold_edges" | "kernel_invalid" => "nonmanifold_edges",
+            "non_manifold_vertices" => "nonmanifold_vertices",
+            "inconsistent_edges" | "inverted_shells" | "non_positive_volume" => "flipped_normals",
+            "degenerate_triangles" => "degenerate_triangles",
+            "duplicate_faces" => "duplicate_shells",
+            "self_intersections" => "self_intersections",
+            _ => "open_holes",
+        };
+        return cat.into();
+    }
+    if rec.kind == "control" {
+        return "control_changed".into();
+    }
+    "open_holes".into()
+}
+
+fn failure_reason(rec: &FileRecord) -> String {
+    if let Some(e) = &rec.error {
+        return e.clone();
+    }
+    let a = &rec.artifact;
+    if !a.strict_watertight {
+        let mut parts: Vec<String> = Vec::new();
+        if a.boundary_edges > 0 {
+            parts.push(format!(
+                "{} boundary edge(s) remain after hole filling",
+                a.boundary_edges
+            ));
+        }
+        if a.non_manifold_edges > 0 {
+            parts.push(format!(
+                "{} non-manifold edge(s) remain after fin removal and hole filling",
+                a.non_manifold_edges
+            ));
+        }
+        if a.non_manifold_vertices > 0 {
+            parts.push(format!(
+                "{} non-manifold vertex/vertices remain — touching fans still share a point in the exported STL",
+                a.non_manifold_vertices
+            ));
+        }
+        if a.inconsistent_edges > 0 {
+            parts.push(format!(
+                "{} edge(s) with inconsistent winding remain",
+                a.inconsistent_edges
+            ));
+        }
+        if a.degenerate_triangles > 0 {
+            parts.push(format!(
+                "{} degenerate triangle(s) remain",
+                a.degenerate_triangles
+            ));
+        }
+        if a.volume <= 0.0 {
+            parts.push("signed volume is not positive".to_string());
+        }
+        if let Some(e) = &a.error {
+            parts.push(e.clone());
+        }
+        if parts.is_empty() {
+            parts.push("exported STL is not strictly watertight".to_string());
+        }
+        return format!("exported STL is not watertight: {}", parts.join("; "));
+    }
+    if rec.volume_ok == Some(false) {
+        return format!(
+            "volume error {:.3}% exceeds 1% vs ground truth ({:.6} vs {:.6})",
+            rec.volume_error_pct.unwrap_or(0.0),
+            rec.volume_after,
+            rec.ground_truth_volume.unwrap_or(0.0)
+        );
+    }
+    if rec.detected == Some(false) {
+        return format!(
+            "injected defect was not detected pre-repair (missing: {})",
+            rec.missing_signals.join("; ")
+        );
+    }
+    if rec.control_pass == Some(false) {
+        return "control was modified or failed strict validation".into();
+    }
+    "failed strict validation".into()
+}
+
+fn failure_next(cat: &str) -> &'static str {
+    match cat {
+        "open_holes" => {
+            "inspect the remaining boundary loops; check hole-fill projection/self-intersection and add a regression case"
+        }
+        "nonmanifold_edges" => {
+            "resolve 3+-face edges before hole fill, then re-verify the exported STL (D6 regression)"
+        }
+        "nonmanifold_vertices" => {
+            "offset the extra bowtie fan so STL welding cannot re-merge it; keep the round-trip test"
+        }
+        "flipped_normals" => {
+            "inspect orientation propagation across shared edges and shell-volume normalization"
+        }
+        "duplicate_shells" => "check duplicate-face removal and overlapping-shell union merge",
+        "self_intersections" => {
+            "check overlapping-shell boolean union; add the shell to the regression corpus"
+        }
+        "degenerate_triangles" => {
+            "inspect zero-area faces / coordinate precision; re-check after STL export"
+        }
+        "wrong_scale" => "check units and volume error against the manifest ground truth",
+        "control_changed" => {
+            "a clean control must pass through with no actions; inspect the repair action log"
+        }
+        "read_error" => "verify the file is a valid STL/OBJ and the parser handles its edge case",
+        _ => "inspect the per-file report in JSON and add a regression case",
+    }
+}
+
+fn print_failures(r: &RepairSummary) {
+    if r.failures.is_empty() {
+        println!("FAILING FILES: none");
+        return;
+    }
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    for f in &r.failures {
+        *counts.entry(failure_category(f)).or_insert(0) += 1;
+    }
+    let mut sorted = r.failures.clone();
+    sorted.sort_by(|a, b| {
+        let ca = failure_category(a);
+        let cb = failure_category(b);
+        counts
+            .get(&cb)
+            .cmp(&counts.get(&ca))
+            .then_with(|| ca.cmp(&cb))
+            .then_with(|| a.path.cmp(&b.path))
+    });
+    let total = sorted.len();
+    let shown = total.min(20);
+    println!("FAILING FILES — {total} need action ({shown} shown of {total})");
+    for f in sorted.iter().take(shown) {
+        let cat = failure_category(f);
+        println!("  [{cat}] {}", f.path);
+        println!("      reason: {}", failure_reason(f));
+        println!("      next:   {}", failure_next(&cat));
+    }
+    if total > shown {
+        println!(
+            "  ... {} more failing files — see JSON report ({shown} shown of {total})",
+            total - shown
+        );
+    } else {
+        println!("  ({shown} shown of {total})");
+    }
+}
+
+fn print_latency(r: &RepairSummary, perf: Option<&PerfSummary>) {
+    println!("LATENCY (repair, wall clock)");
     println!(
-        "fettle-bench repair — corpus {} — {} files",
-        r.corpus, r.total_files
+        "  {:<8} {:>16} {:>12} {:>12}  note",
+        "bucket", "files/reps", "p50", "p95"
     );
+    match perf {
+        Some(p) => {
+            for res in &p.results {
+                println!(
+                    "  {:<8} {:>16} {:>10.1} ms {:>10.1} ms  median of {} reps + 1 warm-up, end-to-end STL read+repair+write",
+                    res.label,
+                    format!("reps={}", res.reps),
+                    res.median_ms,
+                    res.p95_ms,
+                    res.reps
+                );
+            }
+        }
+        None => {
+            for label in ["100k", "1M", "5M"] {
+                println!(
+                    "  {:<8} {:>16} {:>12} {:>12}  not measured in this subcommand (run `fettle-bench perf`)",
+                    label, "-", "-", "-"
+                );
+            }
+        }
+    }
     println!(
-        "  generated defect cases: {} | controls: {} | real models: {}",
+        "  {:<8} {:>16} {:>10.2} ms {:>10.2} ms  all corpus files (per-file repair call)",
+        "corpus",
+        format!("files={}", r.total_files),
+        r.p50_ms,
+        r.p95_ms
+    );
+}
+
+fn print_repair_body(r: &RepairSummary) {
+    println!(
+        "  generated defect cases: {} | controls: {} | real models: {} (real INFO, not part of G1)",
         r.generated_defect_files, r.control_files, r.real_files
     );
     println!(
-        "  G1 Repair watertight        {}  {}   threshold >=90%  (common = defects + real)",
-        if r.gate1_repair { "PASS" } else { "FAIL" },
-        pct(r.g1_common_pass, r.g1_common_total)
-    );
-    println!(
-        "     generated defects only   {}  {}",
-        if r.g1_generated_total > 0 && r.g1_generated_pass == r.g1_generated_total {
-            "PASS"
-        } else {
-            "INFO"
-        },
+        "  G1 Repair watertight        {}  {}   threshold >=90%  (generated defect cases only)",
+        gate_mark(r.g1_generated_total, r.gate1_repair),
         pct(r.g1_generated_pass, r.g1_generated_total)
     );
     println!(
-        "     real Thingi10K models    INFO  {}",
-        pct(r.g1_real_pass, r.g1_real_total)
+        "     generated watertight     INFO  {}",
+        pct(r.g1_watertight, r.g1_generated_total)
+    );
+    println!(
+        "     real Thingi10K models    INFO  {}   (separate, not in G1)",
+        pct(r.real_pass, r.real_total)
     );
     println!(
         "     volume error <=1%        {}  {}   ground-truth cases",
-        if r.gate1_volume { "PASS" } else { "FAIL" },
-        pct(r.volume_within_1pct, r.volume_checked)
+        gate_mark(r.g1_volume_checked, r.gate1_volume),
+        pct(r.g1_volume_within_1pct, r.g1_volume_checked)
     );
     println!(
         "  G4 Honesty controls unchanged {}  {}   threshold =100%",
-        if r.gate4_controls { "PASS" } else { "FAIL" },
+        gate_mark(r.controls_total, r.gate4_controls),
         pct(r.controls_unchanged, r.controls_total)
     );
     println!(
         "     defects detected pre-repair {}  {}   threshold >=95%",
-        if r.gate4_detection { "PASS" } else { "FAIL" },
+        gate_mark(r.detection_total, r.gate4_detection),
         pct(r.detection_detected, r.detection_total)
     );
     println!(
         "     wrong unit scale flagged {}  {}   threshold =100%",
-        if r.gate4_wrong_unit { "PASS" } else { "FAIL" },
+        gate_mark(r.wrong_unit_total, r.gate4_wrong_unit),
         pct(r.wrong_unit_flagged, r.wrong_unit_total)
     );
+    println!("PER-DEFECT-CLASS SUCCESS (generated, primary class)");
     println!(
-        "LATENCY (repair wall clock) p50 {:.2} ms | p95 {:.2} ms",
-        r.p50_ms, r.p95_ms
-    );
-    println!("PER-DEFECT-CLASS SUCCESS (primary class; watertight after repair)");
-    println!(
-        "  {:<26} {:>5} {:>12} {:>10} {:>10}",
-        "class", "files", "after repair", "pass", "p50 ms"
+        "  {:<26} {:>6} {:>16} {:>10}",
+        "class", "files", "pass (n/N)", "p50 ms"
     );
     for (class, st) in &r.per_class {
         println!(
-            "  {:<26} {:>5} {:>12} {:>10} {:>10.2}",
+            "  {:<26} {:>6} {:>16} {:>10.2}",
             class,
             st.files,
-            pct(st.watertight_after, st.files),
             pct(st.pass_gate1, st.files),
             st.p50_ms
         );
     }
     println!("PRE-REPAIR DETECTION BY CLASS");
     for (class, [det, tot]) in &r.detection_by_class {
-        println!("  {:<26} {:>12}", class, pct(*det, *tot));
+        println!("  {:<26} {:>16}", class, pct(*det, *tot));
     }
-    if r.failures.is_empty() {
-        println!("FAILING FILES: none");
-    } else {
-        println!(
-            "FAILING FILES — {} need action (showing up to 20)",
-            r.failures.len()
-        );
-        for f in r.failures.iter().take(20) {
-            let class = f.classes.first().cloned().unwrap_or_else(|| f.kind.clone());
-            println!("  [{}] {}", class, f.path);
-            let reason = if let Some(e) = &f.error {
-                e.clone()
-            } else {
-                format!(
-                    "watertight={} remaining={:?} volume_err={:?} detected={:?}",
-                    f.watertight_after, f.remaining_defects, f.volume_error_pct, f.detected
-                )
-            };
-            println!("      reason: {reason}");
-            println!(
-                "      next:   inspect repair report in JSON; add regression case if confirmed"
-            );
-        }
-        if r.failures.len() > 20 {
-            println!(
-                "  ... {} more failing files — see JSON report",
-                r.failures.len() - 20
-            );
-        }
-    }
+    print_failures(r);
 }
 
 fn print_pairs_human(p: &PairsSummary) {
@@ -1209,8 +1961,8 @@ fn print_pairs_human(p: &PairsSummary) {
         p.manifest, p.pairs_total, p.p50_ms
     );
     println!(
-        "  G3 Booleans {}  merge {}  subtract {}  (threshold >=80% each)",
-        if p.gate3_booleans { "PASS" } else { "FAIL" },
+        "  G3 Booleans {}  merge {}  subtract {}  (threshold >=80% each; outputs scored via STL round-trip)",
+        gate_mark(p.pairs_total, p.gate3_booleans),
         pct(p.merge_pass, p.pairs_total),
         pct(p.subtract_pass, p.pairs_total)
     );
@@ -1227,48 +1979,195 @@ fn print_pairs_human(p: &PairsSummary) {
 }
 
 fn print_perf_human(p: &PerfSummary) {
-    println!("fettle-bench perf — {} reps per size", p.reps);
     println!(
-        "  {:<6} {:>10} {:>12} {:>10} {:>10} {:>8} {:>8}",
-        "label", "tris", "median ms", "min ms", "max ms", "wt", "gate"
+        "fettle-bench perf — end-to-end STL read+repair+write, jobs=1, 1 warm-up + {} timed reps",
+        p.reps
+    );
+    println!(
+        "  {:<6} {:>10} {:>10} {:>6} {:>10} {:>10} {:>15} {:>8} {:>6}",
+        "label", "tris", "warmup ms", "reps", "p50 ms", "p95 ms", "min/max ms", "wt", "gate"
     );
     for r in &p.results {
         println!(
-            "  {:<6} {:>10} {:>12.1} {:>10.1} {:>10.1} {:>8} {:>8}",
+            "  {:<6} {:>10} {:>10.1} {:>6} {:>10.1} {:>10.1} {:>15} {:>8} {:>6}",
             r.label,
             r.triangles,
+            r.warmup_ms,
+            r.reps,
             r.median_ms,
-            r.min_ms,
-            r.max_ms,
-            r.watertight_after,
+            r.p95_ms,
+            format!("{:.1}/{:.1}", r.min_ms, r.max_ms),
+            r.strict_watertight_after,
             if r.gate_pass { "PASS" } else { "FAIL" }
         );
     }
     println!(
-        "  G2 Perf  ~100k <=5s: {} | ~1M <=5s: {} | ~5M <=30s: {}",
+        "  G2 Perf  ~100k <=5s ({} reps): {} | ~1M <=5s ({} reps): {} | ~5M <=30s ({} reps): {}",
+        p.reps,
         if p.gate2_perf_100k { "PASS" } else { "FAIL" },
+        p.reps,
         if p.gate2_perf_1m { "PASS" } else { "FAIL" },
+        p.reps,
         if p.gate2_perf_5m { "PASS" } else { "FAIL" }
     );
 }
 
+// ---------------------------------------------------------------------------
+// Single-file report subcommand
+// ---------------------------------------------------------------------------
+
+fn print_report_human(report: &RepairReport) {
+    for i in &report.issues {
+        println!("{}", i.found);
+        if let Some(f) = &i.fixed {
+            println!("{f}");
+        }
+    }
+    for w in &report.warnings {
+        let covered = report.issues.iter().any(|i| {
+            (i.category == "wrong_scale" && report.pre.unit_warning.as_deref() == Some(w.as_str()))
+                || i.found.contains(w)
+                || i.fixed.as_deref().is_some_and(|f| f.contains(w))
+        });
+        if !covered {
+            println!("Warning: {w}");
+        }
+    }
+    let status = report.result.status.as_str();
+    let f = report.result.issues_found;
+    let x = report.result.issues_fixed;
+    let r = report.result.issues_remaining;
+    let line = match status {
+        "clean" => format!(
+            "Result: Already clean — 0 issues found. Checked {} triangles; the model was not changed.",
+            report.result.triangles
+        ),
+        "repaired" => {
+            format!("Result: Repaired — {f} found, {x} fixed, {r} remaining. Mesh is watertight.")
+        }
+        "partially_repaired" => format!(
+            "Result: Partially repaired — {f} found, {x} fixed, {r} remaining. Mesh is NOT watertight."
+        ),
+        "flagged" => "Result: Flagged — 1 wrong unit scale; nothing changed.".to_string(),
+        "checked" => {
+            format!("Result: Checked — {f} found, 0 fixed, 0 remaining. Mesh is watertight.")
+        }
+        _ => format!(
+            "Result: Could not repair — {f} found, {x} fixed, {r} remaining. Mesh is NOT watertight."
+        ),
+    };
+    println!("{line}");
+}
+
+fn run_report(file: &Path, json_out: Option<&str>) -> i32 {
+    let rm = match read_mesh_ex(file) {
+        Ok(r) => r,
+        Err(e) => {
+            eprintln!("Error: could not read {}: {e}", file.display());
+            return 2;
+        }
+    };
+    if rm.mesh.tris.is_empty() {
+        eprintln!(
+            "Error: input mesh contains zero triangles; nothing to repair: {}",
+            file.display()
+        );
+        return 2;
+    }
+    let opts = RepairOptions::default();
+    let outcome = repair_with_options(&rm.mesh, &opts);
+    let artifact = strict_check_mesh(&outcome.mesh, "report");
+    let mut report = outcome.report;
+    let display = file.display().to_string();
+    reconcile_report(&mut report, &artifact, &display, &rm.warnings);
+    print_report_human(&report);
+    if let Some(path) = json_out
+        && let Err(e) = write_json(path, &report)
+    {
+        eprintln!("error: {e}");
+        return 2;
+    }
+    let ok = report.result.watertight && report.result.issues_remaining == 0;
+    if ok { 0 } else { 1 }
+}
+
+// ---------------------------------------------------------------------------
+// main
+// ---------------------------------------------------------------------------
+
 fn main() {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     if raw.is_empty() {
-        eprintln!("usage: fettle-bench <repair|pairs|perf|all> [options]");
+        eprintln!("error: missing command\n\n{}", usage_main());
         std::process::exit(2);
     }
     let cmd = raw[0].clone();
+    if cmd == "--help" || cmd == "-h" || cmd == "help" {
+        println!("{}", usage_main());
+        std::process::exit(0);
+    }
+    if !matches!(cmd.as_str(), "repair" | "pairs" | "perf" | "all" | "report") {
+        eprintln!("error: unknown subcommand '{cmd}'\n\n{}", usage_main());
+        std::process::exit(2);
+    }
+    if raw[1..].iter().any(|a| a == "--help" || a == "-h") {
+        println!("{}", usage_sub(&cmd));
+        std::process::exit(0);
+    }
+
+    if cmd == "report" {
+        let mut file: Option<String> = None;
+        let mut json_out: Option<String> = None;
+        let mut i = 1;
+        while i < raw.len() {
+            match raw[i].as_str() {
+                "--json" => {
+                    i += 1;
+                    match raw.get(i) {
+                        Some(v) => json_out = Some(v.clone()),
+                        None => {
+                            eprintln!("error: --json needs a value");
+                            std::process::exit(2);
+                        }
+                    }
+                }
+                other if other.starts_with('-') => {
+                    eprintln!("error: unknown argument for report: {other}");
+                    std::process::exit(2);
+                }
+                other => {
+                    if file.is_none() {
+                        file = Some(other.to_string());
+                    } else {
+                        eprintln!("error: report takes exactly one file path");
+                        std::process::exit(2);
+                    }
+                }
+            }
+            i += 1;
+        }
+        let Some(file) = file else {
+            eprintln!("error: report needs a file path\n\n{}", usage_sub("report"));
+            std::process::exit(2);
+        };
+        let code = run_report(Path::new(&file), json_out.as_deref());
+        std::process::exit(code);
+    }
+
     let args = match parse_args(&raw[1..]) {
         Ok(a) => a,
         Err(e) => {
-            eprintln!("error: {e}");
+            eprintln!("error: {e}\n\n{}", usage_sub(&cmd));
             std::process::exit(2);
         }
     };
     let environment = Environment {
         os: std::env::consts::OS.into(),
+        os_pretty: os_pretty(),
+        kernel: kernel_release(),
         arch: std::env::consts::ARCH.into(),
+        cpu_model: cpu_model(),
+        ram_total_gb: ram_total_gb(),
         rustc: rustc_version(),
         cpu_threads: std::thread::available_parallelism()
             .map(|n| n.get())
@@ -1290,7 +2189,10 @@ fn main() {
     match cmd.as_str() {
         "repair" => {
             let Some(corpus) = args.corpus.clone() else {
-                eprintln!("error: repair needs --corpus <dir>");
+                eprintln!(
+                    "error: repair needs --corpus <dir>\n\n{}",
+                    usage_sub("repair")
+                );
                 std::process::exit(2);
             };
             match run_repair(Path::new(&corpus), args.jobs) {
@@ -1302,18 +2204,19 @@ fn main() {
                     report.gates.g4_wrong_unit = Some(s.gate4_wrong_unit);
                     report.gates.overall_pass = Some(s.all_measured_gates_pass);
                     println!(
-                        "fettle-bench repair — corpus {} — {} — commit {}",
-                        s.corpus, report.timestamp_utc, report.commit
+                        "fettle-bench repair — corpus {} — {} — commit {} — {} files",
+                        s.corpus, report.timestamp_utc, report.commit, s.total_files
                     );
                     println!(
-                        "VERDICT: {} — scope: G1 repair + G4 honesty (G2/G3 not run by this subcommand)",
+                        "VERDICT: {} — scope: G1 repair + G4 honesty (G2 perf, G3 booleans not run by this subcommand)",
                         if s.all_measured_gates_pass {
                             "PASS"
                         } else {
                             "FAIL"
                         }
                     );
-                    print_repair_human(&s);
+                    print_repair_body(&s);
+                    print_latency(&s, None);
                     report.repair = Some(s);
                     if let Some(path) = &args.json
                         && let Err(e) = write_json(path, &report)
@@ -1359,7 +2262,7 @@ fn main() {
             }
         }
         "perf" => {
-            let reps = args.reps.unwrap_or(3).max(1);
+            let reps = args.reps.unwrap_or(DEFAULT_REPS).max(1);
             let s = run_perf(reps);
             report.gates.g2_perf_1m = Some(s.gate2_perf_1m);
             report.gates.g2_perf_5m = Some(s.gate2_perf_5m);
@@ -1378,10 +2281,10 @@ fn main() {
         }
         "all" => {
             let Some(corpus) = args.corpus.clone() else {
-                eprintln!("error: all needs --corpus <dir>");
+                eprintln!("error: all needs --corpus <dir>\n\n{}", usage_sub("all"));
                 std::process::exit(2);
             };
-            let reps = args.reps.unwrap_or(3).max(1);
+            let reps = args.reps.unwrap_or(DEFAULT_REPS).max(1);
             let repair = match run_repair(Path::new(&corpus), args.jobs) {
                 Ok(s) => s,
                 Err(e) => {
@@ -1431,24 +2334,29 @@ fn main() {
             println!("VERDICT: {}", if all_pass { "PASS" } else { "FAIL" });
             println!("GATE CRITERIA");
             println!(
-                "  G1 Repair watertight       {}  {}   threshold >=90%",
-                if repair.gate1_repair { "PASS" } else { "FAIL" },
-                pct(repair.g1_common_pass, repair.g1_common_total)
+                "  G1 Repair watertight       {}  {}   threshold >=90%  (generated defect cases only)",
+                gate_mark(repair.g1_generated_total, repair.gate1_repair),
+                pct(repair.g1_generated_pass, repair.g1_generated_total)
             );
             println!(
                 "     volume error <=1%       {}  {}   ground-truth cases",
-                if repair.gate1_volume { "PASS" } else { "FAIL" },
-                pct(repair.volume_within_1pct, repair.volume_checked)
+                gate_mark(repair.g1_volume_checked, repair.gate1_volume),
+                pct(repair.g1_volume_within_1pct, repair.g1_volume_checked)
+            );
+            println!(
+                "     real Thingi10K models   INFO  {}   (report separately; NOT part of G1)",
+                pct(repair.real_pass, repair.real_total)
             );
             if let Some(p) = &perf {
                 for r in &p.results {
                     if r.label == "1M" || r.label == "5M" {
                         println!(
-                            "  G2 Perf p50 @ {} tris     {}  {:.1} ms ({} tris)  threshold <= {:.0} ms",
+                            "  G2 Perf p50 @ {} tris     {}  {:.1} ms ({} tris; {} reps + 1 warm-up, end-to-end STL read+repair+write)  threshold <= {:.0} ms",
                             r.label,
                             if r.gate_pass { "PASS" } else { "FAIL" },
                             r.median_ms,
                             r.triangles,
+                            r.reps,
                             r.threshold_ms
                         );
                     }
@@ -1460,7 +2368,7 @@ fn main() {
                 println!(
                     "  G3 Booleans ({} pairs)     {}  merge {}, subtract {}  threshold >=80% each",
                     p.pairs_total,
-                    if p.gate3_booleans { "PASS" } else { "FAIL" },
+                    gate_mark(p.pairs_total, p.gate3_booleans),
                     pct(p.merge_pass, p.pairs_total),
                     pct(p.subtract_pass, p.pairs_total)
                 );
@@ -1468,14 +2376,18 @@ fn main() {
                 println!("  G3 Booleans                NOT RUN (no pairs manifest)");
             }
             println!(
-                "  G4 Honesty                 {}  controls unchanged {}, detected {}, wrong scale flagged {}",
+                "  G4 Honesty                 {}  controls unchanged {} ({}), detected {} ({}), wrong scale flagged {} ({})",
                 if repair.gate4_honesty { "PASS" } else { "FAIL" },
                 pct(repair.controls_unchanged, repair.controls_total),
+                gate_mark(repair.controls_total, repair.gate4_controls),
                 pct(repair.detection_detected, repair.detection_total),
-                pct(repair.wrong_unit_flagged, repair.wrong_unit_total)
+                gate_mark(repair.detection_total, repair.gate4_detection),
+                pct(repair.wrong_unit_flagged, repair.wrong_unit_total),
+                gate_mark(repair.wrong_unit_total, repair.gate4_wrong_unit)
             );
             println!();
-            print_repair_human(&repair);
+            print_repair_body(&repair);
+            print_latency(&repair, perf.as_ref());
             println!();
             if let Some(p) = &pairs {
                 print_pairs_human(p);
@@ -1497,10 +2409,7 @@ fn main() {
                 exit = 1;
             }
         }
-        other => {
-            eprintln!("error: unknown subcommand '{other}'");
-            std::process::exit(2);
-        }
+        _ => unreachable!(),
     }
     std::process::exit(exit);
 }

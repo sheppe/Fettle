@@ -1,19 +1,22 @@
 //! Vertex-fan (bowtie) analysis and repair: a vertex shared by two otherwise
 //! separate surface fans (e.g. two cubes touching at one corner) is not
-//! vertex-manifold and is rejected by solid kernels. Splitting duplicates the
-//! vertex once per extra fan.
+//! vertex-manifold and is rejected by solid kernels. Splitting separates each
+//! extra fan with a tiny inward geometric offset (1e-4 of the bbox diagonal),
+//! so the split survives STL export/re-import welding (weld tolerance is
+//! ~1e-6 of the diagonal) instead of collapsing back onto the same point.
 
 use crate::edge::{EdgeIndex, build_edges_masked};
 use crate::mesh::Mesh;
+use crate::vec::Vec3;
 
 pub struct FanAnalysis {
     pub nonmanifold_vertices: usize,
     pub new_vertices: usize,
     /// (face, slot in face, old vertex, new vertex)
     pub assignments: Vec<(u32, u8, u32, u32)>,
-    /// For each new vertex id (starting at mesh.positions.len()), the old
-    /// vertex it duplicates.
-    pub sources: Vec<u32>,
+    /// Position of each new vertex (starting at mesh.positions.len()); extra
+    /// fans are moved slightly inward so STL re-welding cannot re-merge them.
+    pub new_positions: Vec<Vec3>,
 }
 
 /// Analyze vertex fans. If `collect_fixes` is true, assignments are generated
@@ -77,11 +80,12 @@ pub fn analyze_vertex_fans_with_edge_index(
     let mut stamp = 0u32;
     let mut queue: Vec<u32> = Vec::new();
     let mut fan_faces: Vec<u32> = Vec::new();
+    let diag = mesh.bbox().diagonal().max(1e-12);
     let mut analysis = FanAnalysis {
         nonmanifold_vertices: 0,
         new_vertices: 0,
         assignments: Vec::new(),
-        sources: Vec::new(),
+        new_positions: Vec::new(),
     };
 
     for v in 0..n_verts {
@@ -137,8 +141,34 @@ pub fn analyze_vertex_fans_with_edge_index(
                 }
                 if collect_fixes {
                     let new_v = (n_verts + analysis.new_vertices) as u32;
+                    // Move the extra fan's copy of the vertex slightly toward
+                    // the interior of that fan so the two fans are geometrically
+                    // separate and cannot re-weld on STL re-import.
+                    let p_v = mesh.positions[v];
+                    let mut sum = Vec3::ZERO;
+                    let mut count = 0u32;
+                    for &f in &fan_faces {
+                        for &vid in &mesh.tris[f as usize] {
+                            if vid != v_u32 {
+                                sum += mesh.positions[vid as usize];
+                                count += 1;
+                            }
+                        }
+                    }
+                    let dir = if count > 0 {
+                        let d = (sum / count as f64) - p_v;
+                        if d.length_sq() > 0.0 {
+                            d.normalized()
+                        } else {
+                            Vec3::new(1.0, 1.0, 1.0).normalized()
+                        }
+                    } else {
+                        Vec3::new(1.0, 1.0, 1.0).normalized()
+                    };
+                    let factor = 1.0 + 0.25 * analysis.new_vertices as f64;
+                    let new_pos = p_v + dir * (diag * 1e-4 * factor);
                     analysis.new_vertices += 1;
-                    analysis.sources.push(v_u32);
+                    analysis.new_positions.push(new_pos);
                     for &f in &fan_faces {
                         let t = mesh.tris[f as usize];
                         if let Some((slot, _)) = t.iter().enumerate().find(|(_, tv)| **tv == v_u32)
@@ -166,9 +196,8 @@ pub fn split_nonmanifold_vertices(mesh: &mut Mesh) -> usize {
         return 0;
     }
     let base = mesh.positions.len();
-    for src in &analysis.sources {
-        let p = mesh.positions[*src as usize];
-        mesh.positions.push(p);
+    for p in &analysis.new_positions {
+        mesh.positions.push(*p);
     }
     debug_assert_eq!(mesh.positions.len(), base + analysis.new_vertices);
     for &(f, slot, _old, new_v) in &analysis.assignments {

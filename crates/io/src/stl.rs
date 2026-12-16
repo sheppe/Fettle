@@ -11,7 +11,7 @@ fn f32_to_f64(v: f32) -> f64 {
     v as f64
 }
 
-fn read_binary(bytes: &[u8]) -> Result<Mesh, IoError> {
+fn read_binary(bytes: &[u8]) -> Result<(Mesh, Vec<String>), IoError> {
     if bytes.len() < 84 {
         return Err(IoError::Parse(format!(
             "STL binary too short: {} bytes (need at least 84)",
@@ -56,7 +56,14 @@ fn read_binary(bytes: &[u8]) -> Result<Mesh, IoError> {
         let base = (fi * 3) as u32;
         tris.push([base, base + 1, base + 2]);
     }
-    Ok(Mesh { positions, tris })
+    let mut warnings = Vec::new();
+    if bytes.len() > expected {
+        warnings.push(format!(
+            "binary STL has {} trailing byte(s) after {count} triangles; trailing data ignored",
+            bytes.len() - expected
+        ));
+    }
+    Ok((Mesh { positions, tris }, warnings))
 }
 
 fn read_ascii(bytes: &[u8]) -> Result<Mesh, IoError> {
@@ -111,8 +118,9 @@ fn read_ascii(bytes: &[u8]) -> Result<Mesh, IoError> {
     Ok(Mesh { positions, tris })
 }
 
-/// Auto-detect binary vs ASCII STL and parse.
-pub fn read(bytes: &[u8]) -> Result<Mesh, IoError> {
+/// Auto-detect binary vs ASCII STL and parse; returns non-fatal warnings too
+/// (e.g. trailing bytes after the declared binary triangle count).
+pub fn read_ex(bytes: &[u8]) -> Result<(Mesh, Vec<String>), IoError> {
     if bytes.len() >= 84 {
         let count = u32::from_le_bytes([bytes[80], bytes[81], bytes[82], bytes[83]]) as usize;
         if let Some(expected) = count.checked_mul(50).and_then(|n| n.checked_add(84))
@@ -124,7 +132,7 @@ pub fn read(bytes: &[u8]) -> Result<Mesh, IoError> {
     let head_len = bytes.len().min(1024);
     let head = String::from_utf8_lossy(&bytes[..head_len]).to_ascii_lowercase();
     if head.trim_start().starts_with("solid") && head.contains("facet") {
-        return read_ascii(bytes);
+        return read_ascii(bytes).map(|m| (m, Vec::new()));
     }
     if bytes.len() >= 84 {
         return read_binary(bytes);
@@ -133,6 +141,11 @@ pub fn read(bytes: &[u8]) -> Result<Mesh, IoError> {
         "unrecognized STL: not valid ASCII ('solid' + 'facet') and shorter than a binary header"
             .into(),
     ))
+}
+
+/// Auto-detect binary vs ASCII STL and parse (drops non-fatal warnings).
+pub fn read(bytes: &[u8]) -> Result<Mesh, IoError> {
+    read_ex(bytes).map(|(m, _)| m)
 }
 
 #[inline]
