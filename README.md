@@ -145,20 +145,36 @@ cargo xtask layers
 fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]
 ```
 
-- `-o <dir>` is the base folder for `save`/`export` outputs (default: the
-  script's folder; created if missing). Inputs and other paths resolve relative
-  to the script file unless absolute; `--json` is cwd-relative.
-- `--font-dir <dir>` adds a folder searched for bare `emboss` font names
-  (script-relative paths win). Tests use `/usr/share/fonts/TTF/DejaVuSans.ttf`.
+- `-o <dir>` is the base folder for relative `save`/`export` outputs (default:
+  the script's folder; created if missing). **Input paths (D10):** absolute
+  paths are used as-is; relative inputs (`import`, `open`, `image`, `font`)
+  resolve against the script file's folder first, then against `-o <dir>` when
+  given, so `save out/scene.fettle` with `-o work` followed by
+  `open out/scene.fettle` in the same run finds `work/out/scene.fettle`.
+  `--json` is cwd-relative.
+- **Path display (D11):** result lines print relative paths as given or
+  resolved-relative (e.g. `Saved scene: 1 object → work/out/scene.fettle.`),
+  never absolute unless the script itself gave an absolute path.
+- `--font-dir <dir>` is searched for bare `emboss` font names after the
+  script-relative and `-o` lookups. Tests use
+  `/usr/share/fonts/TTF/DejaVuSans.ttf`; invalid font content is an exit-1
+  runtime error `cannot read font "<given>": not a valid TrueType/OpenType font.`
 - Exit codes: `0` all commands succeeded; `1` a command failed at runtime
   (transactional: scene unchanged, earlier outputs stay; stdout ends
-  `Script stopped at command k of n — k-1 commands run, 1 error.`);
-  `2` usage/script validation/IO/parse error (preflight runs before any
-  command, stdout empty, one `error: ...` line on stderr).
-- Framing: `fettle run — script.json (unit mm, N commands).` header, one result
-  line per command (3MF notes indented two spaces after the import line), and
-  `Script finished — N commands, 0 errors.` on success. Typography follows
-  Phase 1 (D2): `—`, `×`, `→`, `−`, `mm³`, `—` ranges.
+  `Script stopped at command k of n — k-1 commands run, 1 error.` with singular
+  `1 command run` when k-1 is 1); `2` usage/script validation/IO/parse error
+  (preflight runs before any command, stdout empty, one `error: ...` line on
+  stderr).
+- Framing: `fettle run — script.json (unit mm, N commands).` header (singular
+  `1 command`), one result line per command (3MF notes indented two spaces after
+  the import line), and `Script finished — N commands, 0 errors.` on success.
+  Typography follows Phase 1 (D2): `—`, `×`, `→`, `−`, `mm³`, `—` ranges.
+- Imported STL triangle soups are welded on import into an indexed manifold
+  mesh (so `import` then `simplify` works on dense subdivided meshes such as a
+  32×32-per-face grid cube; no repair pass is implied and broken meshes still
+  report `Not watertight (run repair).`). `simplify` failures are reported as
+  `mesh is not watertight — run repair first.` or `the mesh could not be
+  simplified (kernel rejected it).`
 - Script JSON: `{"version":1,"unit":"mm"|"cm"|"in","commands":[...]}`; every
   length is converted to mm; commands use `"cmd"` plus params and are strictly
   validated (unknown keys/commands, bad enums/hex/ranges and missing input
@@ -170,7 +186,13 @@ fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]
   (merge/subtract/intersect; ordered operands, primary = first, subtract =
   primary − union(rest); empty result removes operands honestly), `cut`
   (top/bottom/both; axis+offset or point+normal), `hollow` (offset or honest
-  `sdf_fallback`), `simplify`, `emboss` (raised/engraved, face or plane), `settle`,
+  `sdf_fallback`; a wall that leaves no cavity — inner empty or `< 1e-4`
+  relative volume reduction — fails at runtime with
+  `wall thickness T mm leaves no cavity in "Name". Use a thinner wall.`;
+  box20 t=2 passes as offset, t=9.9 passes as sdf_fallback, t≥10 fails),
+  `simplify`, `emboss` (raised/engraved, face or plane; `size` is the **font em
+  size in mm** (D9), glyphs scale proportionally; named faces are world-axis
+  per D12: top +z, bottom −z, left −x, right +x, front +y, back −y), `settle`,
   `lithophane` (alias `relief`), `set-color`, `undo`, `redo`, `save`, `open`,
   `export`. References are names, `#id`, or `last`; selection is ordered with
   primary = first. Every mutating command is undoable and transactional.
@@ -178,7 +200,8 @@ fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]
   `unit_scale_to_mm`, `status`, `commands_total/run`, `errors`,
   `failed_command`, per-command `{index,cmd,status,result,object_ids}` plus
   `inputs`/`empty` for booleans, final `scene` objects with column-major
-  `transform` and world `bbox_mm`, `undo_depth`, `redo_depth`, `outputs`).
+  `transform` and world `bbox_mm` rounded to 3 decimals, `undo_depth`,
+  `redo_depth`, `outputs` as relative display paths).
 
 ### Primitive construction and golden triangle counts
 

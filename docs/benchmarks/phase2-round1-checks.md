@@ -144,3 +144,61 @@ samples: triangles equal, volume ≤1e-4, colours preserved).
 - The full workflow test synthesises its two broken STL models (self-contained
   in CI); the tester's corpus-based workflow fixtures run against the same
   `fettle run` schema.
+
+
+## Round 3 fix round (D8–D13, UX check 10 + P2 nits)
+
+Changes:
+
+- **D8 — hollow rejects "no cavity"** (`crates/ops/src/hollow.rs`,
+  `crates/scene/src/engine.rs`): `hollow_mesh` now rejects a wall thickness
+  that cannot leave an inner cavity (an inscribed ball of radius `t` needs
+  `2t < min bbox extent`) and requires positive volume reduction from the
+  offset/SDF inner shell (`>= 1e-4` relative). `exec_hollow` emits the
+  canonical runtime error and leaves the scene unchanged:
+  `error: command 2 (hollow): wall thickness 12 mm leaves no cavity in "Box 1". Use a thinner wall.`
+  Verified on box 20 mm: `t=2` → offset, 3,904.0 mm³; `t=9.9` → `sdf_fallback`
+  (0.2 mm cavity), strict watertight; `t=10/12/15/25` → exit 1, scene unchanged.
+- **D9** — emboss `size` remains font em size (README wording aligned; values
+  unchanged: raised A8O 4,053.236 mm³, engraved Fettle 3,935.506 mm³).
+- **D10 — input path resolution** (`crates/scene/src/script.rs`): relative
+  inputs (`import`, `open`, `image`, `font`) resolve script dir first, then
+  `-o` dir when given; `save out/scene.fettle` + `open out/scene.fettle` with
+  `-o work` now works in one run. Save/export stay under `-o`; `--font-dir` is
+  searched after script/`-o` for bare names.
+- **D11 — relative paths in result lines**: `Saved scene: 1 object →
+  work/out/scene.fettle.`, `Exported "Box 1" → work/out/final.stl (12 tris).`;
+  absolute paths are printed only when the script itself used an absolute
+  path. JSON `outputs` carries the same relative display paths.
+- **Simplify grid32 (residual 2) root cause**: STL readers return triangle
+  soup (one vertex per triangle corner), so a fresh `import` stored an
+  unindexed mesh that manifold-rust rejected. `exec_import` now runs
+  `weld_exact` before storing the scene mesh. The 12,288-triangle 32×32 grid
+  cube imports and simplifies (`Simplified "grid" — 12,288 → 12 tris
+  (−99.9%), volume change 0.0%.`, strict, volume preserved); regression tests
+  in `crates/repair/src/simplify.rs` and `crates/cli/tests/phase2_round3.rs`.
+  Simplify failures are also mapped to honest copy (`mesh is not watertight —
+  run repair first.` / `the mesh could not be simplified (kernel rejected it).`).
+- **Invalid font copy**: `error: command 2 (emboss): cannot read font
+  "bad.ttf": not a valid TrueType/OpenType font.` (no parser enum leak).
+- **Pluralization**: `1 command` in the header/stopping/done lines (e.g.
+  `Script stopped at command 2 of 2 — 1 command run, 1 error.`), `1 object`
+  in Open/Saved lines, `1 glyph` in emboss output.
+- **JSON `bbox_mm`** rounded to 3 decimals (`38.1`, not
+  `38.099999999999994`); transforms stay full precision.
+- **Help** aligned to the unindented required block in `docs/phase2/ux.md`;
+  `fettle run --help` describes the D10/D11 path rules.
+
+Round 3 verification (HEAD with these changes):
+
+| Check | Result |
+|---|---|
+| `cargo fmt --all --check` | PASS |
+| `cargo clippy --workspace --all-targets -- -D warnings` | PASS (0 warnings) |
+| `cargo test --workspace` | PASS — 73 tests, 0 failed (cli 18 incl. round3 5 + workflow 1; geom 4; io 14; kernel 3; ops 11 incl. golden 22 cases + hollow no-cavity; repair 14; scene 6; xtask 3) |
+| Golden tests | `golden: checked 22/22 cases` |
+| Full workflow CLI test | `phase2_workflow` 1 passed; `phase2_round3` 5 passed |
+| `cargo xtask layers` | PASS — 10 core crates, no UI dependencies |
+| Fresh offline bench (`fettle-bench all --corpus corpus --jobs 1 --reps 3 --e2e`) | VERDICT PASS: G1 310/310, G2 p50 1M 1,970.2 ms / 2M 3,895.7 ms / 5M 10,473.1 ms, G3 30/30 + 30/30, G4 30/30 + 310/310 + 5/5, P1-B e2e 310/310 |
+| `check-bench-regression.py` vs `phase0-run2.json` | `RESULT: PASS` |
+| `fettle-bench roundtrip` | 600/600 corpus + 10/10 3MF samples PASS |
