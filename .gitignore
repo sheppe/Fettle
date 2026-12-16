@@ -2,3 +2,5 @@
 /corpus
 /docs/phase0/prompts
 **/*.swp
+fuzz/corpus/
+fuzz/artifacts/

@@ -1,0 +1,40 @@
+[package]
+name = "fettle-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+fettle-io = { path = "../crates/io" }
+
+[[bin]]
+name = "fuzz_stl"
+path = "fuzz_targets/fuzz_stl.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_obj"
+path = "fuzz_targets/fuzz_obj.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ply"
+path = "fuzz_targets/fuzz_ply.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_3mf"
+path = "fuzz_targets/fuzz_3mf.rs"
+test = false
+doc = false
+bench = false

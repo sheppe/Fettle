@@ -28,7 +28,37 @@ jobs:
         run: cargo fmt --all --check
       - name: Clippy (deny warnings)
         run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Tests
+      - name: Tests (incl. IO hostile/mutation, CLI end-to-end, repair, thickness, simplify)
         run: cargo test --workspace
       - name: Layer check (core must stay UI-agnostic)
         run: cargo xtask layers
+
+  bench:
+    name: offline synthetic bench regression gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+      - name: Build release binaries
+        run: cargo build --release --workspace
+      - name: Generate offline synthetic corpus (310 defects + 30 controls + 30 pairs)
+        run: scripts/gen-defects.sh
+      - name: Run repair + pairs + perf + P1-B e2e (3 reps)
+        run: |
+          ./target/release/fettle-bench all --corpus corpus --jobs 1 --reps 3 --e2e \
+            --json ci-bench.json
+      - name: Regression gate vs Phase 0 baseline (2x perf tolerance; strict quality gates)
+        run: |
+          python3 scripts/check-bench-regression.py ci-bench.json docs/benchmarks/phase0-run2.json
+      - name: Parser fuzz smoke (deterministic mutation test; CI stand-in for libFuzzer)
+        run: cargo test -p fettle-io --test mutation_smoke
+      - name: Upload bench JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-bench-json
+          path: ci-bench.json
+          if-no-files-found: ignore
