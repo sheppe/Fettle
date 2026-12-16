@@ -1,0 +1,53 @@
+=== fuzz_stl: runs=20000 max_time=60s ===
+"\004\000\000\000\000\000\000\000" # Uses: 10
+"\015\000" # Uses: 8
+"\377\377\377y" # Uses: 10
+"\224\001\000\000\000\000\000\000" # Uses: 3
+"d\000\000\000" # Uses: 6
+###### End of recommended dictionary. ######
+Done 20000 runs in 2 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     10000
+stat::new_units_added:          425
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              107
+=== fuzz_obj: runs=20000 max_time=60s ===
+"f\000" # Uses: 2
+".\000\000\000\000\000\000\000" # Uses: 3
+"\007\000" # Uses: 5
+"#or" # Uses: 0
+"\011# " # Uses: 1
+###### End of recommended dictionary. ######
+Done 20000 runs in 1 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     20000
+stat::new_units_added:          585
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              124
+=== fuzz_ply: runs=20000 max_time=60s ===
+"\001\000\000\000\000\000\000$" # Uses: 1
+"\016\000\000\000" # Uses: 1
+"end_header" # Uses: 1
+"\021\000\000\000\000\000\000\000" # Uses: 1
+"\007\000\000\000\000\000\000\000" # Uses: 0
+###### End of recommended dictionary. ######
+Done 20000 runs in 2 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     10000
+stat::new_units_added:          742
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              180
+=== fuzz_3mf: runs=20000 max_time=60s ===
+"xmln" # Uses: 7
+"ty" # Uses: 5
+"{\363\017\000" # Uses: 1
+"\000\000\000\001" # Uses: 3
+".." # Uses: 2
+###### End of recommended dictionary. ######
+Done 20000 runs in 2 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     10000
+stat::new_units_added:          436
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              395
+FUZZ_EXIT:0

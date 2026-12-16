@@ -1,0 +1,6 @@
+6fc85d2aea8a4eca02ce3eeee7364cf1f812332cab8ff37e7ea48df51e61bd85  ~/projects/fettle/tools/verify/check_3mf.py
+722be5f76d515aee33682efe54bc607def991a9a94aed8d250d557884a681057  ~/projects/fettle/tools/verify/roundtrip_p1.py
+f3b78281772f931f798610dc1f614f937febebb77b076151a37aeb21841b2023  ~/projects/fettle/tools/verify/hostile_p1.py
+6cf524df47bfdb3a690fe0512b2c19e6f7ff20123e3737b2c35217f4c77f2db5  ~/projects/fettle/tools/verify/hostile/make_hostile_fixtures.py
+5ef979e761bf6f90fae75079392cb880c4d3ead3f776814f2c1bfb9ee24c2c3f  ~/projects/fettle/tools/verify/fixtures/make_phase1_fixtures.py
+44ef9fea5db4a890ad594bc8ae8e693e9dcc17ae16d1b1f1ede72ab14f3c98d2  ~/projects/fettle/tools/verify/phase1_gate_runner.py

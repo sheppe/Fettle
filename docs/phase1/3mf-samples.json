@@ -1,0 +1,72 @@
+[
+  {
+    "name": "bambu-flowrate-pass1.3mf",
+    "url": "https://raw.githubusercontent.com/bambulab/BambuStudio/e80c5de18619d4a242c687fe2684c53fe4501ed9/resources/calib/filament_flow/flowrate-test-pass1.3mf",
+    "license": "AGPL-3.0 (BambuStudio repo license; keep corpus local/gitignored)",
+    "source": "BambuStudio resources/calib/filament_flow/flowrate-test-pass1.3mf @ e80c5de",
+    "notes": "142,970 B (sha256 f71b839130000caa...). 4 entries: [Content_Types].xml, _rels/.rels, 3D/3dmodel.model (518 KB), Metadata/thumbnail.png. Single model part; unit=millimeter; Title=pass1; 9 objects / 9 build items (no transforms) / 6,920 triangles; 9 m:colorgroups (1 colour each, all #F6F6F3FF), object-level pid/pindex, no triangle props; production ns p:UUID on objects/items; no requiredextensions; declares unused beamlattice/slice/securecontent namespaces."
+  },
+  {
+    "name": "bambu-flowrate-pass2.3mf",
+    "url": "https://raw.githubusercontent.com/bambulab/BambuStudio/e80c5de18619d4a242c687fe2684c53fe4501ed9/resources/calib/filament_flow/flowrate-test-pass2.3mf",
+    "license": "AGPL-3.0 (BambuStudio repo license; keep corpus local/gitignored)",
+    "source": "BambuStudio resources/calib/filament_flow/flowrate-test-pass2.3mf @ e80c5de",
+    "notes": "123,202 B (sha256 b67d9c294b357987...). 4 entries; single model part; unit=millimeter; Title=pass2; 10 objects / 10 build items (no transforms) / 5,596 triangles; 10 m:colorgroups (all #F6F6F3FF), object pid/pindex; p:UUID production attrs; no requiredextensions."
+  },
+  {
+    "name": "bambu-pa-line-dual.3mf",
+    "url": "https://raw.githubusercontent.com/bambulab/BambuStudio/e80c5de18619d4a242c687fe2684c53fe4501ed9/resources/calib/pressure_advance/auto_pa_line_dual.3mf",
+    "license": "AGPL-3.0 (BambuStudio repo license; keep corpus local/gitignored)",
+    "source": "BambuStudio resources/calib/pressure_advance/auto_pa_line_dual.3mf @ e80c5de",
+    "notes": "29,649 B (sha256 f06f8914ad2c7b1f...). 21 entries; split production package: root 3D/3dmodel.model (6,054 B, requiredextensions=\"p\", Application=BambuStudio-02.00.02.01, BambuStudio ns http://schemas.bambulab.com/package/2021) with 8 objects (components p:path=/3D/Objects/object_1.model) + 8 build items with transforms (e.g. \"1.22222222 0 0 0 1 0 0 0 1 113.888889 50 0.1\"); 9 model parts total incl. 8 empty external object_*.model shells; 24 unique triangles, 192 instanced triangles resolved over 8 items; 3D/_rels/3dmodel.model.rels; Metadata/project_settings.config, model_settings.config, cut_information.xml, slice_info.config + 5 plate PNGs."
+  },
+  {
+    "name": "bambu-pa-line-single-all.3mf",
+    "url": "https://raw.githubusercontent.com/bambulab/BambuStudio/e80c5de18619d4a242c687fe2684c53fe4501ed9/resources/calib/pressure_advance/auto_pa_line_single_all.3mf",
+    "license": "AGPL-3.0 (BambuStudio repo license; keep corpus local/gitignored)",
+    "source": "BambuStudio resources/calib/pressure_advance/auto_pa_line_single_all.3mf @ e80c5de",
+    "notes": "50,293 B (sha256 a44645d630f20687...). 48 entries; BambuStudio-02.07.01.02; 35 model parts; 34 objects / 34 build items / 24 unique triangles, 816 instanced; requiredextensions=\"p\"; p:path components; Metadata/project_settings.config, model_settings.config, cut_information.xml, slice_info.config, filament_sequence.json + 5 plate PNGs; stress case for many external model parts + build items."
+  },
+  {
+    "name": "orca-linearflow-fine.3mf",
+    "url": "https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/def6299211f5a985ed37828b717ebad889fbdfd9/resources/calib/filament_flow/Orca-LinearFlow_fine.3mf",
+    "license": "AGPL-3.0 (OrcaSlicer repo license; keep corpus local/gitignored)",
+    "source": "OrcaSlicer resources/calib/filament_flow/Orca-LinearFlow_fine.3mf @ def6299",
+    "notes": "357,844 B (sha256 15f3e750122e4663...). 4 entries; single model part; Title=Orca-LinearFlow; 16 objects / 16 build items / 27,976 triangles; 16 m:colorgroups (all #F6F6F3FF), object pid/pindex; production p:UUID; declares material + production + beamlattice/slice/securecontent namespaces (unused ones ignored); no requiredextensions."
+  },
+  {
+    "name": "orca-badge.3mf",
+    "url": "https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/def6299211f5a985ed37828b717ebad889fbdfd9/resources/handy_models/OrcaBadge.3mf",
+    "license": "AGPL-3.0 (OrcaSlicer repo license; keep corpus local/gitignored)",
+    "source": "OrcaSlicer resources/handy_models/OrcaBadge.3mf @ def6299",
+    "notes": "817,091 B (sha256 04573823874f90a8...). 16 entries incl. zip directory entries; 4 model parts; 3 build items / 42 objects / 72,586 triangles (unique == instanced); production p:path external objects with SPACES in part names (\"/3D/Objects/OrcaSlicer Badge Horizontal_45.model\" etc.), 124 production attrs; requiredextensions=\"p\"; 3D/_rels/3dmodel.model.rels; Metadata/model_settings.config, project_settings.config, filament_sequence.json, slice_info.config; item transforms like \"1 0 0 0 1 0 0 0 1 135.5 172.730938 0.800000004\"."
+  },
+  {
+    "name": "orca-sliced.3mf",
+    "url": "https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/def6299211f5a985ed37828b717ebad889fbdfd9/resources/handy_models/OrcaSliced.3mf",
+    "license": "AGPL-3.0 (OrcaSlicer repo license; keep corpus local/gitignored)",
+    "source": "OrcaSlicer resources/handy_models/OrcaSliced.3mf @ def6299",
+    "notes": "3,170,902 B (sha256 b72e8c68d84d3996...). 8 entries; single 3D/3dmodel.model is 20,139,147 B uncompressed (~6.35:1 deflate ratio — good decompression-limit test); 3 build items / 33 objects / 256,568 triangles (unique == instanced); item transforms (e.g. \"1 0 0 0 1 0 0 0 1 135.5 136 27.6396484\"); metadata Application=BambuStudio-02.06.00.51, OrcaSlicer=2.4.0-dev; NO production extension; BambuStudio ns only; model_settings.config + slice_info.config."
+  },
+  {
+    "name": "prusa-fdm-roundtrip1.3mf",
+    "url": "https://raw.githubusercontent.com/prusa3d/PrusaSlicer/e45e1e9d08781ef3aac1bfaed6af4be1e14b23fb/src/slic3r-shared/test/data/fdm_roundtrip1.3mf",
+    "license": "AGPL-3.0 (PrusaSlicer repo license; keep corpus local/gitignored)",
+    "source": "PrusaSlicer src/slic3r-shared/test/data/fdm_roundtrip1.3mf @ e45e1e9",
+    "notes": "42,479 B (sha256 b5d27c590f33c662...). 9 entries; PrusaSlicer-2.9.6; slic3rpe ns http://schemas.slic3r.org/3mf/2017/06 + metadata names slic3rpe:Version3mf etc.; 2 objects / 2 build items / 72 triangles; item transforms translate only (\"1 0 0 0 1 0 0 0 1 109.438736 195.194153 18\", \"... 185.965183 155.275273 18\"); no production ext; no colours; Metadata/Slic3r_PE.config (32,595 B), Slic3r_PE_model.config, 3 Prusa_Slicer_*.xml, thumbnail.png (via thumbnail relationship)."
+  },
+  {
+    "name": "prusa-production-ext.3mf",
+    "url": "https://raw.githubusercontent.com/prusa3d/PrusaSlicer/e45e1e9d08781ef3aac1bfaed6af4be1e14b23fb/src/slic3r-shared/test/data/test_3mf/production_ext.3mf",
+    "license": "AGPL-3.0 (PrusaSlicer repo license; keep corpus local/gitignored)",
+    "source": "PrusaSlicer src/slic3r-shared/test/data/test_3mf/production_ext.3mf @ e45e1e9",
+    "notes": "1,615 B (sha256 a5fd48500587106f...). 4 entries; minimal production-extension fixture: root 3D/3dmodel.model has empty <resources/> and one build item objectid=\"2\" p:path=\"/3D/Objects/sub.model\" transform=\"1 0 0 0 1 0 0 0 1 50 50 0\"; requiredextensions=\"p\"; sub.model contains mesh object 1 (12 triangles) + component object 2; edge case: item p:path references an object defined in another part, transform applied to it."
+  },
+  {
+    "name": "prusa-seam-test-object.3mf",
+    "url": "https://raw.githubusercontent.com/prusa3d/PrusaSlicer/e45e1e9d08781ef3aac1bfaed6af4be1e14b23fb/tests/data/seam_test_object.3mf",
+    "license": "AGPL-3.0 (PrusaSlicer repo license; keep corpus local/gitignored)",
+    "source": "PrusaSlicer tests/data/seam_test_object.3mf @ e45e1e9",
+    "notes": "2,514,963 B (sha256 9fa91ee2f54a33dc...). 6 entries; PrusaSlicer-2.8.0-alpha3; Title=\"3DBenchy_aligned\"; 1 object / 1 build item / 225,154 triangles; transform translate (125, 105, 24); slic3rpe ns; Slic3r_PE.config + Slic3r_PE_model.config + thumbnail; no production ext; large single-mesh perf sample."
+  }
+]

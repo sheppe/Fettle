@@ -6,144 +6,158 @@ Fettle is an open-source, cross-platform tool for fixing, combining, and making
 small edits to 3D-printable models. Scope and decisions live in `BRIEF.md`;
 the plan lives in `PLAN.md`.
 
-## Phase 0 — feasibility
+## Status
 
-Phase 0 is the go/no-go gate: a reproducible repair corpus, a CLI benchmark,
-and a first repair pipeline built on `manifold-rust` and `spade`.
+- **Phase 0** (feasibility) — PASS; see `docs/phase0/PHASE0_REPORT.md`.
+- **Phase 1** (core foundation, in verification) — 4 formats, headless `fettle`
+  CLI, wall-thickness + simplify, fuzz targets, CI bench regression gate; see
+  `docs/benchmarks/phase1-run1.md`.
 
-Workspace crates:
+## Workspace crates
 
 - `crates/geom` — vectors/matrices, indexed mesh, AABB, welding, topology and
   defect diagnostics (boundary/non-manifold edges, vertex-connected shells,
-  bowtie vertices, self-intersections).
-- `crates/io` — STL (binary + ASCII) read/write and OBJ read/write. 3MF is
-  Phase 1 scope. Binary STL trailing bytes are accepted with a recorded
-  warning.
+  bowtie vertices, self-intersections), strict-watertight helper.
+- `crates/io` — STL (binary + ASCII), OBJ, **PLY** (ASCII + binary LE/BE, RGB
+  colours, polygons), and **3MF** (OPC zip + XML; namespace-tolerant geometry
+  and colours via basematerials/colorgroup; multiple build items with 12-value
+  transforms; components; model units; production-extension `p:path` external
+  model parts; ignores metadata/thumbnails; never extracts to disk). Hostile
+  guards: zip entry count, per-entry/total uncompressed size (declared + actual
+  via bounded reads), XML size, vertex/triangle counts, component depth/cycles,
+  path-traversal rejection. Binary STL trailing bytes accepted with a warning.
 - `crates/kernel` — the only crate that depends on `manifold-rust`; mesh ↔
-  `Manifold` conversion, union/difference/intersection, validity checks.
-- `crates/repair` — repair pipeline v1 (weld, degenerate/duplicate removal,
-  non-manifold fin removal, orientation, Liepa-style hole fill with a spade
-  constrained Delaunay triangulation, durable bowtie splitting with a small
-  separating offset so it survives STL export, overlapping-shell merge, and a
-  `fettle.repair-report/1` plain-language report).
-- `crates/bench` — `fettle-bench`: corpus repair benchmark scored on exported
-  STL artifacts, pair booleans, end-to-end throughput, and single-file repair
-  reports.
+  `Manifold` conversion, union/difference/intersection, simplify, validity.
+- `crates/repair` — repair pipeline (weld, degenerate/duplicate removal,
+  non-manifold fin removal + diagonal-safe hole fill, orientation, spade CDT
+  hole fill, durable bowtie split, overlapping-shell merge), plain-language
+  `fettle.repair-report/1` report, advisory **wall-thickness** check
+  (parry3d-f64 BVH raycasts, default 0.8 mm, never blocking), and **simplify**
+  (manifold collapse with ≤1% volume guard).
+- `crates/cli` — the headless **`fettle`** binary (`repair`, `combine`,
+  `convert`); human output per `docs/phase0/ux.md` + `docs/phase1/ux.md`,
+  `--json` reports, `--help`/`-h`/`--version`, exit codes 0/1/2.
+- `crates/bench` — `fettle-bench`: repair benchmark scored on exported STL
+  artifacts, pair booleans, end-to-end 100k/1M/2M/5M perf, `report`,
+  `roundtrip`, and `e2e` (P1-B CLI pipeline).
 - `crates/corpusgen` — deterministic synthetic defect corpus generator
   (`fettle-corpusgen`, wrapped by `scripts/gen-defects.sh`).
 - `xtask` — `cargo xtask layers` build check.
+- `fuzz/` — cargo-fuzz targets for STL, OBJ, PLY, 3MF parsers.
 
 ## Build and test
 
 Requires a Rust toolchain (edition 2024, stable).
 
 ```sh
-cargo build --release
-cargo test
+cargo build --release --workspace
+cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all --check
 cargo xtask layers
 ```
+
+## fettle CLI
+
+```sh
+# Repair and report; without -o prints the report only and writes nothing
+./target/release/fettle repair broken.stl -o fixed.stl --json report.json
+./target/release/fettle repair part.3mf -o out.3mf --thickness 1.2 --simplify 0.4
+# Boolean: --op subtract computes a − b (b cut out of a)
+./target/release/fettle combine body.stl hole.stl --op subtract -o cut.stl
+./target/release/fettle combine a.stl b.stl --op merge -o merged.stl --json combine.json
+./target/release/fettle combine a.stl b.stl --op intersect -o common.stl
+# Format conversion (colours preserved for 3MF/PLY targets)
+./target/release/fettle convert model.stl -o model.3mf
+./target/release/fettle --version        # fettle 0.1.0
+./target/release/fettle repair --help
+```
+
+- Formats come from the extension (case-insensitive): `.stl`, `.obj`, `.ply`,
+  `.3mf`; unknown extension is a clear exit-2 error naming the file and the
+  supported formats.
+- Human report uses `Found` / `Fixed` / `Could not fix` / `Left unchanged` /
+  `Flagged` + one `Result` line; `thin_walls` is advisory (`warning`,
+  `unchanged`, not counted in `issues_remaining`). `--simplify` accepts a
+  decimal in (0,1) (keep fraction) or an integer ≥1 (target triangles); a result
+  that fails strict watertight or ≤1% volume change is discarded and the
+  repaired mesh kept (exit 1).
+- `--json` writes `fettle.repair-report/1` (repair/combine; includes `command`,
+  `combine`, `simplify` and `notes` fields) or `fettle.convert-report/1`
+  (convert). `combine` refuses inputs with remaining issues (`Combine blocked`)
+  and failed booleans (`Combine failed`) without writing output, exit 1.
+- Exit codes: `0` clean/fully repaired or combine/convert succeeded; `1`
+  remaining issues, combine blocked/failed, or simplify rejected; `2` usage/IO/
+  parse error (nothing written). Progress (`[repair] ...`), warnings
+  (`warning: ...`) and notes go to stderr; reports go to stdout.
 
 ## Corpus
 
 `corpus/` is gitignored and reproducible from scripts:
 
 ```sh
-scripts/fetch-corpus.sh   # ~200 Thingi10K models + provenance in corpus/MANIFEST.md
-                          # needs network; takes ~1–2 min; tolerates mirror 404s
-                          # (280 candidates attempted -> 200 kept, 54 failed, ~146 MB)
-scripts/gen-defects.sh    # 340 cases (310 defects + 30 controls) + 30 pairs, ~1 s
+scripts/fetch-corpus.sh        # ~200 Thingi10K models + provenance (network, ~2 min)
+scripts/gen-defects.sh         # 340 cases (310 defects + 30 controls) + 30 pairs, fixed seed
+scripts/fetch-3mf-samples.sh   # 10 real Bambu/Prusa/Orca 3MF samples (URLs from docs/phase1/3mf-samples.json)
 ```
 
-## Benchmark
+Real 3MF samples are AGPL-3.0 from the slicer repositories and stay in the
+gitignored corpus only (provenance in `corpus/3mf-samples/MANIFEST.md`).
 
-Build once, then run the release binary (the `cargo run` wrapper hides the real
-flags):
+## Benchmarks
 
 ```sh
-cargo build --release
-./target/release/fettle-bench all --corpus corpus --jobs 1 --reps 5 \
-    --json docs/benchmarks/phase0-run2.json
+cargo build --release --workspace
+# Phase 1 full bench: repair + pairs + 100k/1M/2M/5M perf + P1-B e2e (~100 s)
+./target/release/fettle-bench all --corpus corpus --jobs 1 --reps 5 --e2e \
+    --json docs/benchmarks/phase1-run1.json
+# IO round-trip over all corpus files + 10 3MF samples
+./target/release/fettle-bench roundtrip --corpus corpus --samples corpus/3mf-samples \
+    --json docs/benchmarks/phase1-roundtrip-run1.json
 ```
 
-Expect roughly 90 seconds, dominated by the ~5M-triangle perf bucket (1
-warm-up + 5 timed reps of end-to-end STL read + repair + write). Human output
-goes to stdout; JSON is written only to `--json`. Progress lines
-(`[perf] ...`) go to stderr — they are not errors.
+Other subcommands: `repair --corpus corpus [--jobs N]`, `pairs --manifest ...`,
+`perf --reps N`, `report <file> --json <path>`, `e2e --corpus corpus` (P1-B
+pipeline), all with `--help`. Human output goes to stdout; JSON only to
+`--json`; `[perf]`/`[e2e]` progress goes to stderr.
 
-Run 2 (the current results for the D3/D5/D6/D7/D8 fixes): see
-`docs/benchmarks/phase0-run2.md` and `phase0-run2.json`. Run 1
-(`phase0-run1.md`/`.json`) is superseded: it scored in-memory meshes, mixed
-real models into the G1 ratio, and its bowtie split did not survive STL export.
+- **Scoring (D3/D5):** repaired files are scored on the exported binary-STL
+  artifact re-read with the strict watertight definition (0 boundary edges,
+  0 non-manifold edges, 0 non-manifold vertices, 0 orientation-inconsistent
+  edges, 0 degenerate triangles, positive signed volume) plus volume error ≤1%
+  vs ground truth. Gate 1 denominator = generated defect cases only (310); real
+  Thingi10K models are a separate INFO line.
+- **Perf (D7):** end-to-end STL read + repair + write, external wall-clock,
+  single-threaded (`--jobs 1`), 1 warm-up + N timed reps (median), deterministic
+  subdivided grid cubes at ~100k / ~1M (1,002,252) / ~2M (1,997,568) / ~5M
+  (4,992,300) triangles.
+- **Reports:** `report <file>` prints the human repair report (`--json` writes
+  `fettle.repair-report/1`). A file with remaining issues never prints
+  "Repaired"/"watertight" as success; the report is reconciled against the
+  exported artifact, including a self-intersection re-check.
+- **Baselines:** `docs/benchmarks/phase0-run2.*` (Phase 0) and
+  `docs/benchmarks/phase1-run1.*` (Phase 1), `phase1-roundtrip-run1.json`,
+  `phase1-fuzz-run1.txt`.
 
-What a PASS verdict looks like (from run 2):
-
-```text
-fettle-bench all — corpus corpus — 2026-12-16T18:56:35Z — commit 1e4af52
-VERDICT: PASS
-GATE CRITERIA
-  G1 Repair watertight       PASS  310/310 (100.0%)   threshold >=90%  (generated defect cases only)
-     volume error <=1%       PASS  310/310 (100.0%)   ground-truth cases
-     real Thingi10K models   INFO  199/200 (99.5%)   (report separately; NOT part of G1)
-  G2 Perf p50 @ 1M tris     PASS  1644.0 ms (1002252 tris; 5 reps + 1 warm-up, end-to-end STL read+repair+write)  threshold <= 5000 ms
-```
-
-### Subcommands and options
+## Fuzzing
 
 ```sh
-./target/release/fettle-bench --help            # top-level help (exit 0)
-./target/release/fettle-bench repair --help
-./target/release/fettle-bench repair --corpus corpus --jobs 4 --json repair.json
-./target/release/fettle-bench pairs --manifest corpus/generated/pairs.json --json pairs.json
-./target/release/fettle-bench perf --reps 5 --json perf.json
-./target/release/fettle-bench all --corpus corpus --jobs 1 --reps 5 --json run.json
-./target/release/fettle-bench report corpus/generated/cases/deleted_faces_001.stl --json report.json
+# Full smoke: 20,000 libFuzzer execs per target (needs nightly + cargo-fuzz;
+# falls back to the deterministic mutation smoke test otherwise)
+scripts/fuzz-smoke.sh
+cargo test -p fettle-io --test mutation_smoke   # fast deterministic mutation test
 ```
 
-- `--corpus <dir>` — corpus root (`generated/manifest.json`, optional `real/`)
-- `--manifest <path>` — pairs manifest JSON
-- `--jobs N` — parallel corpus workers for `repair`/`all` (default 1; perf is
-  always single-threaded, `jobs=1`)
-- `--reps N` — timed perf repetitions after 1 warm-up (default 5)
-- `--json <path>` — write machine-readable JSON; stdout stays human-readable
-- `--skip-perf` — skip the perf section in `all`
-- `--help`, `-h` — usage for the binary or a subcommand, exit 0
+## CI
 
-### Scoring (D3/D5)
-
-- A repaired file is scored on the **exported artifact**: the repaired mesh is
-  written to binary STL, re-read, and checked with the strict watertight
-  definition (0 boundary edges, 0 non-manifold edges, 0 non-manifold vertices,
-  0 orientation-inconsistent edges, 0 degenerate triangles, positive signed
-  volume) plus volume error ≤1% vs ground truth.
-- Gate 1 denominator is generated defect cases only (310). Real Thingi10K
-  models are reported separately as an INFO line and never enter the G1 ratio.
-- Gate 2 measures end-to-end STL read + repair + STL write, wall-clock timed,
-  single-threaded, 1 warm-up + N timed reps, median reported, on ~1M
-  (1,002,252 triangles) and ~5M (4,992,300 triangles) grid cubes.
-- Gate 3 repairs both meshes of each pair, runs Merge (union) and Subtract
-  through the kernel, and validates each output via STL round-trip + kernel
-  re-import against analytic expected volumes.
-- Gate 4 checks controls unchanged, pre-repair defect detection, and
-  wrong-unit-scale flagging (flagged, never silently rescaled).
-
-### Exit codes (for scripts/CI)
-
-- `0` — all measured gates PASS (or `report` mesh is strictly watertight with
-  no remaining issues)
-- `1` — at least one measured gate FAILS / report has remaining issues
-- `2` — bad arguments, missing corpus/manifest, unreadable file, or zero-triangle
-  input (for `report`)
-
-### Repair report
-
-`fettle-bench report <file>` prints the human repair report using the Phase 0
-vocabulary: `Found ...`, `Fixed: ...` / `Could not fix: ...` /
-`Left unchanged: ...` / `Flagged: ...`, and one final `Result:` line. A clean
-file prints `Result: Already clean — 0 issues found. ...`. `--json <path>`
-writes the `fettle.repair-report/1` JSON (`input`, `result`, `issues` with
-`category`, `severity`, `count`, `outcome`, `found`, `fixed`, `detail`). The
-report never claims "Repaired" while issues remain in the exported STL.
+`.github/workflows/ci.yml` runs on Ubuntu + Windows: `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+`cargo xtask layers`. On Ubuntu it also builds the offline synthetic corpus
+(`scripts/gen-defects.sh`), runs `fettle-bench all --jobs 1 --reps 3 --e2e`, and
+fails on any gate failure or regression vs `docs/benchmarks/phase0-run2.json`
+via `scripts/check-bench-regression.py` (quality counts must not drop; perf
+tolerance 2× baseline median or the absolute gate threshold, whichever is more
+permissive).
 
 ## License
 

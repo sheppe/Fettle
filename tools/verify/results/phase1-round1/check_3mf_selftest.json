@@ -1,0 +1,103 @@
+{
+  "schema": "fettle.verify.3mf_selftest/1",
+  "fixtures": [
+    {
+      "name": "foreign_prefix",
+      "expected_valid": true,
+      "valid": true,
+      "exit": 0,
+      "errors": [],
+      "bytes": 1202
+    },
+    {
+      "name": "empty_zip",
+      "expected_valid": false,
+      "valid": false,
+      "exit": 1,
+      "errors": [
+        "empty zip package"
+      ],
+      "bytes": 22
+    },
+    {
+      "name": "missing_content_types",
+      "expected_valid": false,
+      "valid": false,
+      "exit": 1,
+      "errors": [
+        "missing [Content_Types].xml"
+      ],
+      "bytes": 641
+    },
+    {
+      "name": "missing_rels",
+      "expected_valid": false,
+      "valid": false,
+      "exit": 1,
+      "errors": [
+        "missing _rels/.rels"
+      ],
+      "bytes": 701
+    },
+    {
+      "name": "malformed_xml",
+      "expected_valid": false,
+      "valid": false,
+      "exit": 1,
+      "errors": [
+        "malformed XML in 3D/3dmodel.model: no element found: line 1, column 49"
+      ],
+      "bytes": 797
+    },
+    {
+      "name": "path_traversal",
+      "expected_valid": false,
+      "valid": false,
+      "exit": 1,
+      "errors": [
+        "unsafe zip entry '../../evil_p1_hostile.txt': path traversal ('..') entry"
+      ],
+      "bytes": 1113
+    },
+    {
+      "name": "truncated_zip",
+      "expected_valid": false,
+      "valid": false,
+      "exit": 1,
+      "errors": [
+        "not a valid zip/OPC package: File is not a zip file"
+      ],
+      "bytes": 601
+    },
+    {
+      "name": "absurd_counts",
+      "expected_valid": false,
+      "valid": false,
+      "exit": 1,
+      "errors": [
+        "object 1: invalid triangle index (4294967295,1,2) with 3 vertices"
+      ],
+      "bytes": 991
+    },
+    {
+      "name": "zip_bomb",
+      "expected_valid": false,
+      "valid": false,
+      "exit": 1,
+      "errors": [
+        "zip bomb guard: entry '3D/3dmodel.model' expands 104.9 MB at ratio 1029x"
+      ],
+      "bytes": 102671
+    },
+    {
+      "name": "zip_bomb_extra",
+      "expected_valid": false,
+      "valid": false,
+      "exit": 1,
+      "errors": [
+        "zip bomb guard: entry 'Metadata/padding.bin' expands 104.9 MB at ratio 1029x"
+      ],
+      "bytes": 103241
+    }
+  ]
+}

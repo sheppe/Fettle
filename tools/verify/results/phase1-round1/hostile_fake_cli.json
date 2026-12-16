@@ -1,0 +1,451 @@
+{
+  "cli": "~/.hermes/profiles/application-tester/cache/scratch/phase1_selftest/fake_fettle.py",
+  "cli_available": true,
+  "cli_command_template": "{cli} convert {in} {out}",
+  "cli_results": [
+    {
+      "elapsed_ms": 29.5,
+      "exit_code": 0,
+      "expect": "accept",
+      "failures": [],
+      "kind": "3mf",
+      "name": "foreign_prefix",
+      "output_check": {
+        "triangles": 12,
+        "volume": 999.9999999999999,
+        "watertight": true
+      },
+      "output_written": true,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 29.2,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "3mf",
+      "name": "empty_zip",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 34.2,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "3mf",
+      "name": "missing_content_types",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 31.0,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "3mf",
+      "name": "missing_rels",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 33.1,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "3mf",
+      "name": "malformed_xml",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 29.9,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "3mf",
+      "name": "path_traversal",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 27.2,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "3mf",
+      "name": "truncated_zip",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 27.2,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "3mf",
+      "name": "absurd_counts",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 35.6,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "3mf",
+      "name": "zip_bomb",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 29.2,
+      "exit_code": 0,
+      "expect": "error_or_safe_ignore",
+      "failures": [],
+      "kind": "3mf",
+      "name": "zip_bomb_extra",
+      "output_written": true,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 27.2,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "ply",
+      "name": "bad_header_ply",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 28.7,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "ply",
+      "name": "huge_vertex_count_ply",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 26.9,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "ply",
+      "name": "truncated_binary_ply",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 26.0,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "ply",
+      "name": "bad_face_index_ply",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 27.4,
+      "exit_code": 2,
+      "expect": "error_or_empty",
+      "failures": [],
+      "kind": "obj",
+      "name": "garbage_obj",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 28.6,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "obj",
+      "name": "huge_index_obj",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    },
+    {
+      "elapsed_ms": 28.3,
+      "exit_code": 2,
+      "expect": "error",
+      "failures": [],
+      "kind": "obj",
+      "name": "truncated_obj",
+      "output_written": false,
+      "panicked": false,
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "timed_out": false,
+      "traversal_escape": []
+    }
+  ],
+  "failures": [],
+  "fixtures_dir": "~/projects/fettle/tools/verify/hostile/fixtures",
+  "fixtures_total": 17,
+  "memory_limit_mb": 1024,
+  "ok": true,
+  "own_parser_results": [
+    {
+      "bytes": 55,
+      "clean_reject_or_empty": true,
+      "errors": [
+        "ValueError: PLY missing end_header"
+      ],
+      "file": "bad_header.ply",
+      "format": "ply",
+      "name": "bad_header_ply",
+      "triangles": 0
+    },
+    {
+      "bytes": 169,
+      "clean_reject_or_empty": true,
+      "errors": [
+        "ValueError: absurd PLY element count: 4000000000"
+      ],
+      "file": "huge_vertex_count.ply",
+      "format": "ply",
+      "name": "huge_vertex_count_ply",
+      "triangles": 0
+    },
+    {
+      "bytes": 203,
+      "clean_reject_or_empty": true,
+      "errors": [
+        "ValueError: truncated PLY binary data"
+      ],
+      "file": "truncated_binary.ply",
+      "format": "ply",
+      "name": "truncated_binary_ply",
+      "triangles": 0
+    },
+    {
+      "bytes": 185,
+      "clean_reject_or_empty": true,
+      "errors": [
+        "ValueError: PLY face index out of range"
+      ],
+      "file": "bad_face_index.ply",
+      "format": "ply",
+      "name": "bad_face_index_ply",
+      "triangles": 0
+    },
+    {
+      "bytes": 62,
+      "clean_reject_or_empty": true,
+      "errors": [
+        "line 2: cannot parse vertex coordinates",
+        "line 3: bad face index 'a'",
+        "line 4: face index out of range '999'"
+      ],
+      "file": "garbage.obj",
+      "format": "obj",
+      "name": "garbage_obj",
+      "triangles": 0
+    },
+    {
+      "bytes": 41,
+      "clean_reject_or_empty": true,
+      "errors": [
+        "line 4: face index out of range '4294967295'"
+      ],
+      "file": "huge_index.obj",
+      "format": "obj",
+      "name": "huge_index_obj",
+      "triangles": 0
+    },
+    {
+      "bytes": 18,
+      "clean_reject_or_empty": true,
+      "errors": [
+        "line 1: malformed v line",
+        "line 2: malformed v line",
+        "line 3: face index out of range '1'"
+      ],
+      "file": "truncated.obj",
+      "format": "obj",
+      "name": "truncated_obj",
+      "triangles": 0
+    }
+  ],
+  "schema": "fettle.verify.hostile/1",
+  "status": "cli_tested",
+  "timeout_s": 10.0,
+  "validator_results": [
+    {
+      "bytes": 1202,
+      "errors": [],
+      "expected_valid": true,
+      "file": "foreign_prefix.3mf",
+      "got_valid": true,
+      "name": "foreign_prefix",
+      "ok": true
+    },
+    {
+      "bytes": 22,
+      "errors": [
+        "empty zip package"
+      ],
+      "expected_valid": false,
+      "file": "empty_zip.3mf",
+      "got_valid": false,
+      "name": "empty_zip",
+      "ok": true
+    },
+    {
+      "bytes": 641,
+      "errors": [
+        "missing [Content_Types].xml"
+      ],
+      "expected_valid": false,
+      "file": "missing_content_types.3mf",
+      "got_valid": false,
+      "name": "missing_content_types",
+      "ok": true
+    },
+    {
+      "bytes": 701,
+      "errors": [
+        "missing _rels/.rels"
+      ],
+      "expected_valid": false,
+      "file": "missing_rels.3mf",
+      "got_valid": false,
+      "name": "missing_rels",
+      "ok": true
+    },
+    {
+      "bytes": 797,
+      "errors": [
+        "malformed XML in 3D/3dmodel.model: no element found: line 1, column 49"
+      ],
+      "expected_valid": false,
+      "file": "malformed_xml.3mf",
+      "got_valid": false,
+      "name": "malformed_xml",
+      "ok": true
+    },
+    {
+      "bytes": 1113,
+      "errors": [
+        "unsafe zip entry '../../evil_p1_hostile.txt': path traversal ('..') entry"
+      ],
+      "expected_valid": false,
+      "file": "path_traversal.3mf",
+      "got_valid": false,
+      "name": "path_traversal",
+      "ok": true
+    },
+    {
+      "bytes": 601,
+      "errors": [
+        "not a valid zip/OPC package: File is not a zip file"
+      ],
+      "expected_valid": false,
+      "file": "truncated_zip.3mf",
+      "got_valid": false,
+      "name": "truncated_zip",
+      "ok": true
+    },
+    {
+      "bytes": 991,
+      "errors": [
+        "object 1: invalid triangle index (4294967295,1,2) with 3 vertices"
+      ],
+      "expected_valid": false,
+      "file": "absurd_counts.3mf",
+      "got_valid": false,
+      "name": "absurd_counts",
+      "ok": true
+    },
+    {
+      "bytes": 102671,
+      "errors": [
+        "zip bomb guard: entry '3D/3dmodel.model' expands 104.9 MB at ratio 1029x"
+      ],
+      "expected_valid": false,
+      "file": "zip_bomb.3mf",
+      "got_valid": false,
+      "name": "zip_bomb",
+      "ok": true
+    },
+    {
+      "bytes": 103241,
+      "errors": [
+        "zip bomb guard: entry 'Metadata/padding.bin' expands 104.9 MB at ratio 1029x"
+      ],
+      "expected_valid": false,
+      "file": "zip_bomb_extra.3mf",
+      "got_valid": false,
+      "name": "zip_bomb_extra",
+      "ok": true
+    }
+  ]
+}

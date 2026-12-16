@@ -1,0 +1,356 @@
+{
+  "pairs": [
+    {
+      "bbox_max_abs_diff": 0.0,
+      "bbox_tol": 0.00017320508075688776,
+      "checks": {
+        "bbox_within_tol": true,
+        "closedness_equal": true,
+        "triangles_equal": true,
+        "volume_within_tol": true
+      },
+      "errors": [],
+      "exported": "~/projects/fettle/tools/verify/fixtures/out/phase1/cube10.3mf",
+      "exported_format": "3mf",
+      "exported_metrics": {
+        "bbox_diag": 17.320508075688775,
+        "bbox_max": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 1,
+        "signed_volume": 999.9999999999999,
+        "surface_area": 600.0,
+        "triangles": 12,
+        "watertight": true
+      },
+      "label": "stl_to_3mf",
+      "ok": true,
+      "original": "~/projects/fettle/tools/verify/fixtures/out/phase1/cube10.stl",
+      "original_format": "binary_stl",
+      "original_metrics": {
+        "bbox_diag": 17.320508075688775,
+        "bbox_max": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 1,
+        "signed_volume": 999.9999999999999,
+        "surface_area": 600.0,
+        "triangles": 12,
+        "watertight": true
+      },
+      "reasons": [],
+      "volume_rel_delta": 0.0
+    },
+    {
+      "bbox_max_abs_diff": 0.0,
+      "bbox_tol": 0.00017320508075688776,
+      "checks": {
+        "bbox_within_tol": true,
+        "closedness_equal": true,
+        "triangles_equal": true,
+        "volume_within_tol": true
+      },
+      "errors": [],
+      "exported": "~/projects/fettle/tools/verify/fixtures/out/phase1/cube10.ply",
+      "exported_format": "ply",
+      "exported_metrics": {
+        "bbox_diag": 17.320508075688775,
+        "bbox_max": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 1,
+        "signed_volume": 999.9999999999999,
+        "surface_area": 600.0,
+        "triangles": 12,
+        "watertight": true
+      },
+      "label": "stl_to_ply_ascii",
+      "ok": true,
+      "original": "~/projects/fettle/tools/verify/fixtures/out/phase1/cube10.stl",
+      "original_format": "binary_stl",
+      "original_metrics": {
+        "bbox_diag": 17.320508075688775,
+        "bbox_max": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 1,
+        "signed_volume": 999.9999999999999,
+        "surface_area": 600.0,
+        "triangles": 12,
+        "watertight": true
+      },
+      "reasons": [],
+      "volume_rel_delta": 0.0
+    },
+    {
+      "bbox_max_abs_diff": 0.0,
+      "bbox_tol": 0.00017320508075688776,
+      "checks": {
+        "bbox_within_tol": true,
+        "closedness_equal": true,
+        "triangles_equal": true,
+        "volume_within_tol": true
+      },
+      "errors": [],
+      "exported": "~/projects/fettle/tools/verify/fixtures/out/phase1/cube10_bin.ply",
+      "exported_format": "ply",
+      "exported_metrics": {
+        "bbox_diag": 17.320508075688775,
+        "bbox_max": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 1,
+        "signed_volume": 999.9999999999999,
+        "surface_area": 600.0,
+        "triangles": 12,
+        "watertight": true
+      },
+      "label": "stl_to_ply_binary",
+      "ok": true,
+      "original": "~/projects/fettle/tools/verify/fixtures/out/phase1/cube10.stl",
+      "original_format": "binary_stl",
+      "original_metrics": {
+        "bbox_diag": 17.320508075688775,
+        "bbox_max": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 1,
+        "signed_volume": 999.9999999999999,
+        "surface_area": 600.0,
+        "triangles": 12,
+        "watertight": true
+      },
+      "reasons": [],
+      "volume_rel_delta": 0.0
+    },
+    {
+      "bbox_max_abs_diff": 0.0,
+      "bbox_tol": 0.00017320508075688776,
+      "checks": {
+        "bbox_within_tol": true,
+        "closedness_equal": true,
+        "triangles_equal": true,
+        "volume_within_tol": true
+      },
+      "errors": [],
+      "exported": "~/projects/fettle/tools/verify/fixtures/out/phase1/cube10_ascii.stl",
+      "exported_format": "ascii_stl",
+      "exported_metrics": {
+        "bbox_diag": 17.320508075688775,
+        "bbox_max": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 1,
+        "signed_volume": 999.9999999999999,
+        "surface_area": 600.0,
+        "triangles": 12,
+        "watertight": true
+      },
+      "label": "stl_to_ascii_stl",
+      "ok": true,
+      "original": "~/projects/fettle/tools/verify/fixtures/out/phase1/cube10.stl",
+      "original_format": "binary_stl",
+      "original_metrics": {
+        "bbox_diag": 17.320508075688775,
+        "bbox_max": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 1,
+        "signed_volume": 999.9999999999999,
+        "surface_area": 600.0,
+        "triangles": 12,
+        "watertight": true
+      },
+      "reasons": [],
+      "volume_rel_delta": 0.0
+    },
+    {
+      "bbox_max_abs_diff": 0.0,
+      "bbox_tol": 0.00017320508075688776,
+      "checks": {
+        "bbox_within_tol": true,
+        "closedness_equal": true,
+        "triangles_equal": true,
+        "volume_within_tol": true
+      },
+      "errors": [],
+      "exported": "~/projects/fettle/tools/verify/fixtures/out/phase1/cube10.obj",
+      "exported_format": "obj",
+      "exported_metrics": {
+        "bbox_diag": 17.320508075688775,
+        "bbox_max": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 1,
+        "signed_volume": 999.9999999999999,
+        "surface_area": 600.0,
+        "triangles": 12,
+        "watertight": true
+      },
+      "label": "stl_to_obj",
+      "ok": true,
+      "original": "~/projects/fettle/tools/verify/fixtures/out/phase1/cube10.stl",
+      "original_format": "binary_stl",
+      "original_metrics": {
+        "bbox_diag": 17.320508075688775,
+        "bbox_max": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 1,
+        "signed_volume": 999.9999999999999,
+        "surface_area": 600.0,
+        "triangles": 12,
+        "watertight": true
+      },
+      "reasons": [],
+      "volume_rel_delta": 0.0
+    },
+    {
+      "bbox_max_abs_diff": 0.0,
+      "bbox_tol": 0.00033166247903554006,
+      "checks": {
+        "bbox_within_tol": true,
+        "closedness_equal": true,
+        "triangles_equal": true,
+        "volume_within_tol": true
+      },
+      "errors": [],
+      "exported": "~/projects/fettle/tools/verify/fixtures/out/phase1/valid_colors_multi.3mf",
+      "exported_format": "3mf",
+      "exported_metrics": {
+        "bbox_diag": 33.166247903554,
+        "bbox_max": [
+          30.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 2,
+        "signed_volume": 2000.0,
+        "surface_area": 1200.0,
+        "triangles": 24,
+        "watertight": true
+      },
+      "label": "3mf_multi_self",
+      "ok": true,
+      "original": "~/projects/fettle/tools/verify/fixtures/out/phase1/valid_colors_multi.3mf",
+      "original_format": "3mf",
+      "original_metrics": {
+        "bbox_diag": 33.166247903554,
+        "bbox_max": [
+          30.0,
+          10.0,
+          10.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closed_manifold": true,
+        "connected_components": 2,
+        "signed_volume": 2000.0,
+        "surface_area": 1200.0,
+        "triangles": 24,
+        "watertight": true
+      },
+      "reasons": [],
+      "volume_rel_delta": 0.0
+    }
+  ],
+  "pairs_failed": 0,
+  "pairs_passed": 6,
+  "pairs_total": 6,
+  "schema": "fettle.verify.roundtrip/1",
+  "status": "ok",
+  "tolerances": {
+    "bbox_rel": 1e-05,
+    "triangles": "exact",
+    "volume_rel": 0.0001
+  }
+}
