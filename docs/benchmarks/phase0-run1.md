@@ -1,4 +1,17 @@
-# Phase 0 benchmark — run 1
+# Phase 0 benchmark — run 1 (SUPERSEDED)
+
+> **SUPERSEDED by `docs/benchmarks/phase0-run2.md` (Round 3 fixes).**
+> This file is kept as a historical record only. Known defects in run 1:
+> (1) repair results were scored on in-memory indexed meshes, not the exported
+> STL — the 20 generated bowtie cases and 2 real models (39925, 40892) failed
+> strict watertightness after STL re-import; (2) the G1 headline mixed 200 real
+> models into the gate ratio (ruling D3: G1 = generated defects only, real
+> separate INFO); (3) perf was measured in-memory with 3 reps, no warm-up and
+> 1.31M triangles at ~1M (D7 protocol). Read run 2 for the current numbers:
+> generated 310/310 (100.0%), real 199/200 (INFO), 1M median 1644.0 ms /
+> 5M median 8989.5 ms end-to-end, Merge/Subtract 30/30, controls 30/30,
+> detection 310/310, wrong-scale flagged 5/5.
+
 
 **Date:** 2026-12-16 (UTC)
 **Machine:** Linux x86_64, 12 threads, rustc 1.100.1
