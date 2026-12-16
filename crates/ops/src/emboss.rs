@@ -61,6 +61,147 @@ impl FillVertexConstructor<P2D> for Positions {
     }
 }
 
+/// Normalise a triangle fill into clean non-overlapping polygons with clipper2
+/// (union of all triangles, preserving holes), then re-tessellate with lyon.
+/// This stitches glyphs whose contours touch or overlap (e.g. DejaVu 't').
+fn normalize_triangles(
+    tris2: &[[u32; 3]],
+    positions2: &[(f32, f32)],
+) -> Option<(Vec<[u32; 3]>, Vec<(f32, f32)>)> {
+    use clipper2_rust::{FillRule as CFillRule, PathsD, Point, union_subjects_d};
+    let mut paths: PathsD = Vec::with_capacity(tris2.len());
+    for t in tris2 {
+        let poly: Vec<Point<f64>> = t
+            .iter()
+            .map(|&i| {
+                let p = positions2[i as usize];
+                Point::new(p.0 as f64, p.1 as f64)
+            })
+            .collect();
+        paths.push(poly);
+    }
+    let clean = union_subjects_d(&paths, CFillRule::NonZero, 5);
+    if clean.is_empty() {
+        return None;
+    }
+    let mut pb = Path::builder();
+    let mut used = 0usize;
+    for poly in &clean {
+        if poly.len() < 3 {
+            continue;
+        }
+        // Drop collinear points (lyon can choke on long runs of collinear
+        // boundary vertices, producing degenerate triangles).
+        let mut simp: Vec<(f64, f64)> = Vec::with_capacity(poly.len());
+        for p in poly {
+            let cur = (p.x, p.y);
+            if let Some(&prev) = simp.last() {
+                let dx = (cur.0 - prev.0).abs();
+                let dy = (cur.1 - prev.1).abs();
+                if dx < 1e-9 && dy < 1e-9 {
+                    continue;
+                }
+            }
+            simp.push(cur);
+        }
+        let mut changed = true;
+        while changed && simp.len() > 3 {
+            changed = false;
+            let n = simp.len();
+            for i in 0..n {
+                let a = simp[(i + n - 1) % n];
+                let b = simp[i];
+                let c = simp[(i + 1) % n];
+                let cross = (b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0);
+                let scale = ((b.0 - a.0).abs() + (c.1 - a.1).abs()).max(1.0);
+                if cross.abs() <= 1e-9 * scale {
+                    simp.remove(i);
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        if simp.len() < 3 {
+            continue;
+        }
+        // Tiny deterministic jitter breaks collinear boundary runs that can
+        // make the sweep tessellator emit zero-area triangles.
+        let js: Vec<(f64, f64)> = simp
+            .iter()
+            .enumerate()
+            .map(|(i, &(x, y))| {
+                let t = i as f64;
+                (x + 1e-5 * (1.7 * t).sin(), y + 1e-5 * (2.3 * t).cos())
+            })
+            .collect();
+        pb.begin(point(js[0].0 as f32, js[0].1 as f32));
+        for q in &js[1..] {
+            pb.line_to(point(q.0 as f32, q.1 as f32));
+        }
+        pb.end(true);
+        used += 1;
+    }
+    if used == 0 {
+        return None;
+    }
+    let path = pb.build();
+    let mut buffers: VertexBuffers<P2D, u32> = VertexBuffers::new();
+    {
+        let mut builder = BuffersBuilder::new(&mut buffers, Positions);
+        let mut tess = FillTessellator::new();
+        let mut opts = FillOptions::default();
+        opts.tolerance = 0.005;
+        opts.fill_rule = lyon_tessellation::FillRule::NonZero;
+        opts.handle_intersections = false;
+        tess.tessellate_path(&path, &opts, &mut builder).ok()?;
+    }
+    if buffers.indices.is_empty() || buffers.vertices.is_empty() {
+        return None;
+    }
+    // Weld by quantized coordinate.
+    let mut map: std::collections::BTreeMap<(i64, i64), u32> = std::collections::BTreeMap::new();
+    let mut pos: Vec<(f32, f32)> = Vec::new();
+    let mut remap: Vec<u32> = Vec::with_capacity(buffers.vertices.len());
+    for v in &buffers.vertices {
+        let key = (v.0.to_bits() as i64, v.1.to_bits() as i64);
+        let idx = *map.entry(key).or_insert_with(|| {
+            pos.push((v.0, v.1));
+            (pos.len() - 1) as u32
+        });
+        remap.push(idx);
+    }
+    let mut tris: Vec<[u32; 3]> = Vec::new();
+    let mut signed = 0.0f64;
+    for c in buffers.indices.as_chunks::<3>().0 {
+        let a = remap[c[0] as usize];
+        let b = remap[c[1] as usize];
+        let d = remap[c[2] as usize];
+        if a == b || b == d || a == d {
+            continue;
+        }
+        let pa = pos[a as usize];
+        let pb = pos[b as usize];
+        let pd = pos[d as usize];
+        let area = 0.5
+            * ((pb.0 - pa.0) as f64 * (pd.1 - pa.1) as f64
+                - (pb.1 - pa.1) as f64 * (pd.0 - pa.0) as f64);
+        if area.abs() < 1e-10 {
+            continue;
+        }
+        signed += area;
+        tris.push([a, b, d]);
+    }
+    if tris.is_empty() {
+        return None;
+    }
+    if signed < 0.0 {
+        for t in &mut tris {
+            t.swap(1, 2);
+        }
+    }
+    Some((tris, pos))
+}
+
 /// Split 2D pinch vertices (multiple triangle fans touching at one vertex, as
 /// produced by overlapping glyph contours) into separate vertices offset by a
 /// tiny amount toward their own fan so the extrusion is a manifold solid.
@@ -330,6 +471,10 @@ pub fn text_solid(
         for t in &mut tris2 {
             t.swap(1, 2);
         }
+    }
+    if let Some((nt, np)) = normalize_triangles(&tris2, &positions2) {
+        tris2 = nt;
+        positions2 = np;
     }
     resolve_pinches(&mut tris2, &mut positions2);
     // Boundary edges of the welded 2D triangulation (appear exactly once).
