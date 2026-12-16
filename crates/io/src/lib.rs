@@ -1,5 +1,6 @@
-//! File I/O for Fettle: STL (binary + ASCII) and OBJ read/write.
-//! 3MF and PLY are Phase 1 scope and are intentionally not implemented here.
+//! File I/O for Fettle: STL (binary + ASCII), OBJ, PLY (ascii + binary),
+//! and 3MF (OPC zip + XML, geometry + colours, build transforms, units).
+//! Parsers are memoized by extension and guarded against hostile inputs.
 
 use fettle_geom::{Mesh, Vec3};
 use std::fmt;
@@ -7,7 +8,9 @@ use std::io;
 use std::path::Path;
 
 pub mod obj;
+pub mod ply;
 pub mod stl;
+pub mod threemf;
 
 #[derive(Debug)]
 pub enum IoError {
@@ -38,6 +41,8 @@ impl From<io::Error> for IoError {
 pub enum Format {
     Stl,
     Obj,
+    Ply,
+    ThreeMf,
 }
 
 impl Format {
@@ -50,19 +55,35 @@ impl Format {
         {
             Some("stl") => Ok(Format::Stl),
             Some("obj") => Ok(Format::Obj),
+            Some("ply") => Ok(Format::Ply),
+            Some("3mf") => Ok(Format::ThreeMf),
             Some(other) => Err(IoError::Unsupported(format!(
-                "file extension .{other} (supported in Phase 0: .stl, .obj)"
+                "file extension .{other} (supported: .stl, .obj, .ply, .3mf)"
             ))),
             None => Err(IoError::Unsupported("file has no extension".into())),
         }
     }
 }
 
-/// Result of reading a mesh file, including non-fatal parser warnings.
+/// Informational import note (e.g. 3MF build items merged, colours imported,
+/// production metadata ignored). Not an issue; CLI prints these as `Note:` /
+/// `Colours imported:` lines.
+#[derive(Clone, Debug, Default)]
+pub struct IoNote {
+    pub code: String,
+    pub level: String,
+    pub message: String,
+}
+
+/// Result of reading a mesh file, including non-fatal parser warnings and
+/// optional per-vertex RGBA colours (PLY RGB / 3MF colours; indexed by
+/// `mesh.positions`).
 #[derive(Clone, Debug, Default)]
 pub struct ReadMesh {
     pub mesh: Mesh,
     pub warnings: Vec<String>,
+    pub colors: Option<Vec<[u8; 4]>>,
+    pub notes: Vec<IoNote>,
 }
 
 pub fn read_mesh_ex(path: &Path) -> Result<ReadMesh, IoError> {
@@ -70,12 +91,65 @@ pub fn read_mesh_ex(path: &Path) -> Result<ReadMesh, IoError> {
     match Format::from_path(path)? {
         Format::Stl => {
             let (mesh, warnings) = stl::read_ex(&bytes)?;
-            Ok(ReadMesh { mesh, warnings })
+            Ok(ReadMesh {
+                mesh,
+                warnings,
+                colors: None,
+                notes: Vec::new(),
+            })
         }
         Format::Obj => Ok(ReadMesh {
             mesh: obj::read(&bytes)?,
             warnings: Vec::new(),
+            colors: None,
+            notes: Vec::new(),
         }),
+        Format::Ply => {
+            let (mesh, colors, warnings) = ply::read_ex(&bytes)?;
+            Ok(ReadMesh {
+                mesh,
+                warnings,
+                colors,
+                notes: Vec::new(),
+            })
+        }
+        Format::ThreeMf => {
+            let r = threemf::read_ex(&bytes, &threemf::ThreeMfLimits::default())?;
+            let mut notes = Vec::new();
+            if r.build_items > 1 {
+                notes.push(IoNote {
+                    code: "3mf_build_items_merged".into(),
+                    level: "info".into(),
+                    message: format!(
+                        "Note: 3MF contained {} build items; merged into 1 mesh with transforms applied.",
+                        r.build_items
+                    ),
+                });
+            }
+            if let Some(cols) = &r.colors {
+                let unique: std::collections::BTreeSet<[u8; 4]> = cols.iter().copied().collect();
+                notes.push(IoNote {
+                    code: "3mf_colours_imported".into(),
+                    level: "info".into(),
+                    message: format!("Colours imported: {} colours.", unique.len()),
+                });
+            }
+            if r.production_metadata {
+                notes.push(IoNote {
+                    code: "3mf_production_metadata_ignored".into(),
+                    level: "info".into(),
+                    message:
+                        "Note: production metadata ignored (slicer settings, thumbnails, support data)."
+                            .into(),
+                });
+            }
+            Ok(ReadMesh {
+                mesh: r.mesh,
+                warnings: r.warnings,
+                colors: r.colors,
+                notes,
+            })
+        }
     }
 }
 
@@ -83,13 +157,25 @@ pub fn read_mesh(path: &Path) -> Result<Mesh, IoError> {
     read_mesh_ex(path).map(|r| r.mesh)
 }
 
-pub fn write_mesh(path: &Path, mesh: &Mesh) -> Result<(), IoError> {
+/// Write a mesh in the format selected by the output extension. Colours are
+/// preserved for PLY and 3MF; STL and OBJ carry geometry only.
+pub fn write_mesh_colored(
+    path: &Path,
+    mesh: &Mesh,
+    colors: Option<&[[u8; 4]]>,
+) -> Result<(), IoError> {
     let bytes = match Format::from_path(path)? {
         Format::Stl => stl::write_binary(mesh),
         Format::Obj => obj::write(mesh).into_bytes(),
+        Format::Ply => ply::write_ascii(mesh, colors).into_bytes(),
+        Format::ThreeMf => threemf::write(mesh, colors)?,
     };
     std::fs::write(path, bytes)?;
     Ok(())
+}
+
+pub fn write_mesh(path: &Path, mesh: &Mesh) -> Result<(), IoError> {
+    write_mesh_colored(path, mesh, None)
 }
 
 /// Apply a 4x4 affine transform to every vertex.

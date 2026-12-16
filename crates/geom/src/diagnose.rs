@@ -55,6 +55,20 @@ pub fn diagnose(mesh: &Mesh) -> Diagnostics {
     d
 }
 
+/// Strict watertight definition (coordinator ruling D5 / independent checker):
+/// non-empty, 0 boundary edges, 0 non-manifold edges, 0 non-manifold vertices,
+/// 0 orientation-inconsistent edges, 0 degenerate triangles, positive signed
+/// volume.
+pub fn strict_watertight(d: &Diagnostics) -> bool {
+    d.triangles > 0
+        && d.degenerate_triangles == 0
+        && d.boundary_edges == 0
+        && d.non_manifold_edges == 0
+        && d.non_manifold_vertices == 0
+        && d.inconsistent_edges == 0
+        && d.volume > 0.0
+}
+
 /// Diagnostics on an already-welded indexed mesh (no loose input vertices).
 pub fn diagnose_welded(mesh: &Mesh) -> Diagnostics {
     let n_tris = mesh.tris.len();
@@ -116,15 +130,15 @@ pub fn diagnose_welded(mesh: &Mesh) -> Diagnostics {
         let a = mesh.positions[t[0] as usize];
         let b = mesh.positions[t[1] as usize];
         let cp = mesh.positions[t[2] as usize];
-        vols[c as usize] += a.dot(b.cross(cp));
+        // Match the independent checker: per-face /6 accumulation in the same
+        // triangle order (important for tiny mixed-winding cancellation).
+        vols[c as usize] += a.dot(b.cross(cp)) / 6.0;
     }
-    let vol_eps = diag * diag * diag * 1e-12;
     let mut inverted = 0usize;
     let mut total = 0.0;
-    for v in &mut vols {
-        *v /= 6.0;
+    for v in &vols {
         total += *v;
-        if *v < -vol_eps {
+        if *v < 0.0 {
             inverted += 1;
         }
     }

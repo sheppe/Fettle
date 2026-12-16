@@ -15,7 +15,7 @@ pub mod vec;
 pub mod weld;
 
 pub use bowtie::{analyze_vertex_fans, count_nonmanifold_vertices, split_nonmanifold_vertices};
-pub use diagnose::{Diagnostics, diagnose, diagnose_welded};
+pub use diagnose::{Diagnostics, diagnose, diagnose_welded, strict_watertight};
 pub use edge::{
     EdgeRec, EdgeSummary, build_edges, build_edges_masked, edge_groups, edge_summary, is_watertight,
 };

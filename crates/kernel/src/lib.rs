@@ -157,6 +157,18 @@ pub fn union_all(meshes: &[Mesh]) -> Result<(Mesh, f64), KernelError> {
     Ok((export(&acc), vol))
 }
 
+/// Simplify a closed solid (manifold-rust `Manifold::simplify`). The
+/// tolerance controls how aggressively short edges are collapsed.
+pub fn simplify(mesh: &Mesh, tolerance: f64) -> Result<Mesh, KernelError> {
+    let m = import(mesh)?;
+    let s = m.simplify(tolerance);
+    let st = s.status();
+    if st != MError::NoError {
+        return Err(map_status(st));
+    }
+    Ok(export(&s))
+}
+
 /// Kernel validity plus self-intersection flag, for benchmarks that want both.
 pub fn inspect(mesh: &Mesh) -> Result<KernelInspect, KernelError> {
     let m = import(mesh)?;
