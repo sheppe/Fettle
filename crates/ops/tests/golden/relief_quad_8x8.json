@@ -1,0 +1,17 @@
+{
+  "id": "relief_quad_8x8",
+  "triangles": 252,
+  "vertices": 128,
+  "volume_mm3": 978.5034013605446,
+  "bbox_min": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "bbox_max": [
+    20.0,
+    20.0,
+    3.0
+  ],
+  "digest": "cbfbd44c2e6ddd49"
+}

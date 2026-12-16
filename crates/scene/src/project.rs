@@ -249,6 +249,9 @@ pub fn decode_scene(bytes: &[u8]) -> Result<Scene, ProjectError> {
     if payload_end > bytes.len() {
         return Err(ProjectError::Incomplete);
     }
+    if payload_end < bytes.len() {
+        return Err(ProjectError::Corrupt);
+    }
     let payload = &bytes[payload_start..payload_end];
     if doc.scene.objects.len() > MAX_OBJECTS || doc.scene.groups.len() > MAX_OBJECTS * 4 {
         return Err(ProjectError::Impossible);

@@ -1,0 +1,17 @@
+{
+  "id": "emboss_raised_a8o",
+  "triangles": 1232,
+  "vertices": 618,
+  "volume_mm3": 4053.2361038193158,
+  "bbox_min": [
+    -20.0,
+    -10.0,
+    0.0
+  ],
+  "bbox_max": [
+    20.0,
+    10.0,
+    6.0
+  ],
+  "digest": "b46f5d6fef9c1582"
+}

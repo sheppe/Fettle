@@ -363,11 +363,15 @@ dependencies = [
 name = "fettle-ops"
 version = "0.1.0"
 dependencies = [
+ "clipper2-rust",
  "fettle-geom",
  "fettle-kernel",
+ "fettle-repair",
  "image",
  "lyon_tessellation",
  "proptest",
+ "serde",
+ "serde_json",
  "ttf-parser",
 ]
 

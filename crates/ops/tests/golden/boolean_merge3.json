@@ -1,0 +1,17 @@
+{
+  "id": "boolean_merge3",
+  "triangles": 28,
+  "vertices": 16,
+  "volume_mm3": 8036.0,
+  "bbox_min": [
+    -10.0,
+    -10.0,
+    0.0
+  ],
+  "bbox_max": [
+    11.0,
+    10.0,
+    20.0
+  ],
+  "digest": "49df82bec08b79b9"
+}

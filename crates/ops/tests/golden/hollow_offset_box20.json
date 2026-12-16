@@ -1,0 +1,17 @@
+{
+  "id": "hollow_offset_box20",
+  "triangles": 24,
+  "vertices": 16,
+  "volume_mm3": 3904.0,
+  "bbox_min": [
+    -10.0,
+    -10.0,
+    0.0
+  ],
+  "bbox_max": [
+    10.0,
+    10.0,
+    20.0
+  ],
+  "digest": "3f0b695fe774d7ed"
+}

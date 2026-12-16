@@ -1,0 +1,17 @@
+{
+  "id": "wedge_20",
+  "triangles": 8,
+  "vertices": 6,
+  "volume_mm3": 2000.0,
+  "bbox_min": [
+    -10.0,
+    -10.0,
+    0.0
+  ],
+  "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+  ],
+  "digest": "7e0d50c4dcb1c02f"
+}

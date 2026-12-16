@@ -1,0 +1,17 @@
+{
+  "id": "transform_move",
+  "triangles": 12,
+  "vertices": 8,
+  "volume_mm3": 8000.0,
+  "bbox_min": [
+    -5.0,
+    -13.0,
+    2.0
+  ],
+  "bbox_max": [
+    15.0,
+    7.0,
+    22.0
+  ],
+  "digest": "12ad5bbe73edb721"
+}

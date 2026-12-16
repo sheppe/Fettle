@@ -1,0 +1,160 @@
+    Updating crates.io index
+     Locking 63 packages to highest Rust 1.102.0-nightly compatible versions
+      Adding adler2 v2.0.1
+      Adding allocator-api2 v0.2.22
+      Adding approx v0.5.1
+      Adding arrayvec v0.7.9
+      Adding autocfg v1.5.2
+      Adding bytemuck v1.25.2
+      Adding byteorder v1.5.1
+      Adding byteorder-lite v0.1.0
+      Adding clipper2-rust v2.0.2
+      Adding dashu-base v0.5.1
+      Adding dashu-int v0.5.1
+      Adding dashu-ratio v0.5.1
+      Adding downcast-rs v2.0.2
+      Adding either v1.19.0
+      Adding ena v0.14.4
+      Adding euclid v0.22.14
+      Adding fdeflate v0.3.7
+      Adding fettle-kernel v0.1.0 (~/projects/fettle/crates/kernel)
+      Adding fettle-ops v0.1.0 (~/projects/fettle/crates/ops)
+      Adding fettle-repair v0.1.0 (~/projects/fettle/crates/repair)
+      Adding fettle-scene v0.1.0 (~/projects/fettle/crates/scene)
+      Adding float_next_after v1.0.0
+      Adding foldhash v0.2.0
+      Adding glam v0.33.12
+      Adding glamx v0.3.1
+      Adding hash32 v0.3.1
+      Adding hashbrown v0.16.1
+      Adding heapless v0.8.0
+      Adding image v0.25.10
+      Adding itoa v1.0.19
+      Adding libm v0.2.16
+      Adding log v0.4.35
+      Adding lyon_geom v1.0.20
+      Adding lyon_path v1.0.19
+      Adding lyon_tessellation v1.0.23
+      Adding manifold-rust v0.19.8
+      Adding miniz_oxide v0.8.9
+      Adding miniz_oxide v0.9.1
+      Adding moxcms v0.8.2
+      Adding num-complex v0.4.6
+      Adding num-derive v0.5.1
+      Adding num-modular v0.6.5
+      Adding num-traits v0.2.19
+      Adding ordered-float v5.5.1
+      Adding parry3d-f64 v0.31.1
+      Adding png v0.18.1
+      Adding pxfm v0.2.2
+      Adding robust v1.2.0
+      Adding rstar v0.13.1
+      Adding rustc-hash v2.1.5
+      Adding serde_json v1.0.157
+      Adding simba v0.10.2
+      Adding simd-adler32 v0.3.10
+      Adding slab v0.4.12
+      Adding smallvec v1.16.6
+      Adding spade v2.15.1
+      Adding stable_deref_trait v1.2.1
+      Adding static_assertions v1.1.0
+      Adding thiserror v2.0.21
+      Adding thiserror-impl v2.0.21
+      Adding ttf-parser v0.25.1
+      Adding wide v1.8.0
+      Adding zmij v1.0.23
+   Compiling autocfg v1.5.2
+   Compiling libm v0.2.16
+   Compiling simd-adler32 v0.3.10
+   Compiling foldhash v0.2.0
+   Compiling adler2 v2.0.1
+   Compiling dashu-int v0.5.1
+   Compiling bytemuck v1.25.2
+   Compiling syn v3.0.10
+   Compiling num-modular v0.6.5
+   Compiling arrayvec v0.7.9
+   Compiling static_assertions v1.1.0
+   Compiling dashu-base v0.5.1
+   Compiling zlib-rs v0.6.10
+   Compiling miniz_oxide v0.9.1
+   Compiling hashbrown v0.17.2
+   Compiling bitflags v2.13.2
+   Compiling heapless v0.8.0
+   Compiling byteorder v1.5.1
+   Compiling wide v1.8.0
+   Compiling hash32 v0.3.1
+   Compiling num-traits v0.2.19
+   Compiling smallvec v1.16.6
+   Compiling stable_deref_trait v1.2.1
+   Compiling zmij v1.0.23
+   Compiling thiserror v2.0.21
+   Compiling rustc-hash v2.1.5
+   Compiling allocator-api2 v0.2.22
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling log v0.4.35
+   Compiling hashbrown v0.16.1
+   Compiling pxfm v0.2.2
+   Compiling serde_json v1.0.157
+   Compiling robust v1.2.0
+   Compiling ena v0.14.4
+   Compiling indexmap v2.15.0
+   Compiling downcast-rs v2.0.2
+   Compiling approx v0.5.1
+   Compiling clipper2-rust v2.0.2
+   Compiling num-complex v0.4.6
+   Compiling euclid v0.22.14
+   Compiling glam v0.33.12
+   Compiling serde_derive v1.0.230
+   Compiling thiserror-impl v2.0.21
+   Compiling moxcms v0.8.2
+   Compiling flate2 v1.1.11
+   Compiling lyon_geom v1.0.20
+   Compiling num-derive v0.5.1
+   Compiling lyon_path v1.0.19
+   Compiling png v0.18.1
+   Compiling rstar v0.13.1
+   Compiling ordered-float v5.5.1
+   Compiling spade v2.15.1
+   Compiling itoa v1.0.19
+   Compiling slab v0.4.12
+   Compiling either v1.19.0
+   Compiling float_next_after v1.0.0
+   Compiling byteorder-lite v0.1.0
+   Compiling lyon_tessellation v1.0.23
+   Compiling zip v9.9.0
+   Compiling serde v1.0.230
+   Compiling dashu-ratio v0.5.1
+   Compiling fettle-geom v0.1.0 (~/projects/fettle/crates/geom)
+   Compiling manifold-rust v0.19.8
+   Compiling image v0.25.10
+   Compiling simba v0.10.2
+   Compiling ttf-parser v0.25.1
+   Compiling fettle-io v0.1.0 (~/projects/fettle/crates/io)
+   Compiling glamx v0.3.1
+   Compiling fettle-kernel v0.1.0 (~/projects/fettle/crates/kernel)
+   Compiling fettle-ops v0.1.0 (~/projects/fettle/crates/ops)
+   Compiling parry3d-f64 v0.31.1
+   Compiling fettle-repair v0.1.0 (~/projects/fettle/crates/repair)
+   Compiling fettle-scene v0.1.0 (~/projects/fettle/crates/scene)
+   Compiling fettle-fuzz v0.0.0 (~/projects/fettle/fuzz)
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 1m 31s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.11s
+     Running `fuzz/target/x86_64-unknown-linux-gnu/release/fuzz_fettle -artifact_prefix=~/projects/fettle/fuzz/artifacts/fuzz_fettle/ -runs=20000 -max_total_time=60 -print_final_stats=1 ~/projects/fettle/fuzz/corpus/fuzz_fettle`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 719620411
+INFO: Loaded 1 modules   (10068 inline 8-bit counters): 10068 [0x55ed0079ae10, 0x55ed0079d564), 
+INFO: Loaded 1 PC tables (10068 PCs): 10068 [0x55ed0079d568,0x55ed007c4aa8), 
+INFO:        0 files found in ~/projects/fettle/fuzz/corpus/fuzz_fettle
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+#2	INITED cov: 24 ft: 25 corp: 1/1b exec/s: 0 rss: 47Mb
+#2141	NEW    cov: 27 ft: 28 corp: 2/26b lim: 25 exec/s: 0 rss: 49Mb L: 25/25 MS: 4 ChangeBit-InsertRepeatedBytes-InsertRepeatedBytes-CopyPart-
+#2409	REDUCE cov: 27 ft: 28 corp: 2/25b lim: 25 exec/s: 0 rss: 49Mb L: 24/24 MS: 3 CrossOver-CrossOver-InsertRepeatedBytes-
+#20000	DONE   cov: 27 ft: 28 corp: 2/25b lim: 198 exec/s: 0 rss: 51Mb
+Done 20000 runs in 0 second(s)
+stat::number_of_executed_units: 20000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          2
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              51

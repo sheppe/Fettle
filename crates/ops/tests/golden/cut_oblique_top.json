@@ -1,0 +1,17 @@
+{
+  "id": "cut_oblique_top",
+  "triangles": 16,
+  "vertices": 10,
+  "volume_mm3": 4000.0000000000005,
+  "bbox_min": [
+    -10.0,
+    -10.0,
+    0.0
+  ],
+  "bbox_max": [
+    10.0,
+    10.0,
+    20.0
+  ],
+  "digest": "11c4b661788de989"
+}

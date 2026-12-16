@@ -1,0 +1,17 @@
+{
+  "id": "boolean_subtract3",
+  "triangles": 48,
+  "vertices": 26,
+  "volume_mm3": 6895.0,
+  "bbox_min": [
+    -10.0,
+    -10.0,
+    0.0
+  ],
+  "bbox_max": [
+    10.0,
+    10.0,
+    20.0
+  ],
+  "digest": "d62946ea24ea7039"
+}

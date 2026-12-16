@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deterministic parser fuzz smoke: runs the four libFuzzer targets for
+# Deterministic parser/project fuzz smoke: runs the fuzz targets for
 # FUZZ_RUNS executions (default 20000) each, or the mutation smoke test if
 # cargo-fuzz/nightly are unavailable. Seeds come from a valid Fettle-generated
 # box in STL/OBJ/PLY/3MF (created in fuzz/corpus, gitignored).
@@ -13,7 +13,7 @@ if ! command -v cargo-fuzz >/dev/null 2>&1 || ! rustup toolchain list 2>/dev/nul
   cargo test -p fettle-io --test mutation_smoke
   exit $?
 fi
-mkdir -p fuzz/corpus/fuzz_stl fuzz/corpus/fuzz_obj fuzz/corpus/fuzz_ply fuzz/corpus/fuzz_3mf
+mkdir -p fuzz/corpus/fuzz_stl fuzz/corpus/fuzz_obj fuzz/corpus/fuzz_ply fuzz/corpus/fuzz_3mf fuzz/corpus/fuzz_fettle
 SEED=target/release/fettle
 if [ ! -x "$SEED" ]; then cargo build --release -p fettle-cli >/dev/null; fi
 TMP=$(mktemp -d)
@@ -38,9 +38,18 @@ cp "$TMP/seed.stl" fuzz/corpus/fuzz_stl/seed.stl
 cp "$TMP/seed.obj" fuzz/corpus/fuzz_obj/seed.obj
 cp "$TMP/seed.ply" fuzz/corpus/fuzz_ply/seed.ply
 cp "$TMP/seed.3mf" fuzz/corpus/fuzz_3mf/seed.3mf
+# a minimal valid .fettle project seed
+python3 - "$TMP" <<'PY2'
+import json, struct, sys, os
+out=sys.argv[1]
+doc={"format":"fettle-project","version":1,"scene":{"objects":[],"groups":[],"selection":[],"next_id":1,"counters":{}}}
+j=json.dumps(doc,separators=(',',':')).encode()
+open(os.path.join(out,'seed.fettle'),'wb').write(b'FETTLEP1'+struct.pack('<QQ',len(j),0)+j)
+PY2
+cp "$TMP/seed.fettle" fuzz/corpus/fuzz_fettle/seed.fettle
 rm -rf "$TMP"
 rc=0
-for t in fuzz_stl fuzz_obj fuzz_ply fuzz_3mf; do
+for t in fuzz_stl fuzz_obj fuzz_ply fuzz_3mf fuzz_fettle; do
   echo "=== $t: runs=$RUNS max_time=${MAX_TIME}s ==="
   if ! cargo +nightly fuzz run "$t" -- -runs="$RUNS" -max_total_time="$MAX_TIME" -print_final_stats=1 >"fuzz/corpus/$t.log" 2>&1; then
     echo "FAIL: $t crashed; see fuzz/corpus/$t.log"

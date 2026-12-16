@@ -10,6 +10,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 fettle-io = { path = "../crates/io" }
+fettle-scene = { path = "../crates/scene" }
 
 [[bin]]
 name = "fuzz_stl"
@@ -35,6 +36,13 @@ bench = false
 [[bin]]
 name = "fuzz_3mf"
 path = "fuzz_targets/fuzz_3mf.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_fettle"
+path = "fuzz_targets/fuzz_fettle.rs"
 test = false
 doc = false
 bench = false

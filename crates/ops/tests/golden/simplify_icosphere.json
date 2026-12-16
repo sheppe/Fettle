@@ -1,0 +1,17 @@
+{
+  "id": "simplify_icosphere",
+  "triangles": 2240,
+  "vertices": 1122,
+  "volume_mm3": 4161.467431132843,
+  "bbox_min": [
+    -10.0,
+    -10.0,
+    -10.0
+  ],
+  "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+  ],
+  "digest": "b6a94a9867db61aa"
+}
