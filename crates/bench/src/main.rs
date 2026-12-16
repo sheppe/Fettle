@@ -60,6 +60,13 @@ COMMANDS:\n\
       Run repair on one mesh and print the human repair report\n\
       (fettle.repair-report/1 vocabulary: FOUND / FIXED / Could not fix /\n\
       Already clean / Result). --json writes the report JSON.\n\
+  roundtrip --corpus <dir> [--samples <dir>] [--json <path>]\n\
+      Rewrite/re-read every corpus file in its own format and all 3MF samples\n\
+      (triangle count equal, volume delta <=1e-4 relative, colours preserved).\n\
+  e2e --corpus <dir> [--json <path>] [--cli <path>]\n\
+      Run the P1-B headless pipeline over generated defect cases via the\n\
+      `fettle` CLI: repair -> Merge AND Subtract with an anchor -> STL + 3MF,\n\
+      strict-check every exported artifact and the report.\n\
   --help, -h\n\
       Show this help (exit 0).\n\
 \n\
@@ -71,6 +78,8 @@ OPTIONS:\n\
   --reps N          Timed perf repetitions after 1 warm-up (default 5)\n\
   --json <path>     Write machine-readable JSON to this path (stdout stays human)\n\
   --skip-perf       In `all`, skip the perf section\n\
+  --e2e             In `all`, also run the P1-B end-to-end CLI pipeline\n\
+  --cli <path>      Path to the `fettle` binary (default: sibling of fettle-bench)\n\
 \n\
 EXIT CODES:\n\
   0  all measured gates PASS (or report mesh is strictly watertight)\n\
@@ -121,6 +130,25 @@ USAGE: fettle-bench all --corpus <dir> [--jobs N] [--reps N] [--json <path>] [--
 Runs repair + pairs + perf, prints VERDICT with G1-G4 and writes JSON.\n\
 Exit: 0 all four gates pass, 1 any gate fails, 2 harness error.\n"
         }
+        "roundtrip" => {
+            "fettle-bench roundtrip — IO round-trip (P1-A)\n\
+\n\
+USAGE: fettle-bench roundtrip --corpus <dir> [--samples <dir>] [--json <path>]\n\
+\n\
+Reads every corpus file, rewrites it in its own format, re-reads it, and checks\n\
+triangle count equality and volume delta <=1e-4 relative; also round-trips every\n\
+3MF sample (triangle count, volume, colours preserved).\n"
+        }
+        "e2e" => {
+            "fettle-bench e2e — P1-B headless end-to-end CLI pipeline\n\
+\n\
+USAGE: fettle-bench e2e --corpus <dir> [--json <path>] [--cli <path>]\n\
+\n\
+For every generated defect case: fettle repair -> STL + 3MF, combine merge with\n\
+an anchor solid -> STL + 3MF, combine subtract (a − b) -> STL + 3MF. Every\n\
+exported artifact is strict-scored; report JSON is checked against the artifact.\n\
+Exit: 0 pass rate >=90%, 1 otherwise, 2 harness error.\n"
+        }
         "report" => {
             "fettle-bench report — human repair report for one mesh\n\
 \n\
@@ -144,6 +172,9 @@ struct Args {
     jobs: usize,
     reps: Option<usize>,
     skip_perf: bool,
+    e2e: bool,
+    cli: Option<String>,
+    samples: Option<String>,
 }
 
 fn parse_args(raw: &[String]) -> Result<Args, String> {
@@ -190,6 +221,15 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
                 a.reps = Some(v);
             }
             "--skip-perf" => a.skip_perf = true,
+            "--e2e" => a.e2e = true,
+            "--samples" => {
+                i += 1;
+                a.samples = Some(raw.get(i).ok_or("--samples needs a value")?.clone());
+            }
+            "--cli" => {
+                i += 1;
+                a.cli = Some(raw.get(i).ok_or("--cli needs a value")?.clone());
+            }
             other => return Err(format!("unknown argument: {other}")),
         }
         i += 1;
@@ -329,6 +369,7 @@ struct ArtifactCheck {
     inverted_shells: usize,
     shells: usize,
     self_intersections: usize,
+    self_intersections_checked: bool,
     volume: f64,
     strict_watertight: bool,
     warnings: Vec<String>,
@@ -360,6 +401,7 @@ fn strict_check_mesh(mesh: &Mesh, tag: &str) -> ArtifactCheck {
                 inverted_shells: d.inverted_shells,
                 shells: d.shells,
                 self_intersections: d.self_intersections,
+                self_intersections_checked: d.self_intersections_checked,
                 volume: d.volume,
                 strict_watertight: strict_watertight(&d),
                 warnings: rm.warnings,
@@ -530,6 +572,37 @@ fn reconcile_report(
             outcome: "unfixed".to_string(),
             found,
             fixed: Some(fixed),
+            detail: BTreeMap::new(),
+        });
+    }
+    if artifact.self_intersections_checked
+        && artifact.self_intersections > 0
+        && !report.issues.iter().any(|i| {
+            i.category == "self_intersections" && (i.outcome == "unfixed" || i.outcome == "partial")
+        })
+    {
+        let n = artifact.self_intersections;
+        report.issues.push(ReportIssue {
+            category: "self_intersections".to_string(),
+            severity: "blocking".to_string(),
+            count: n,
+            outcome: "unfixed".to_string(),
+            found: format!(
+                "Found {} (blocking) — faces pass through each other in the exported STL.",
+                if n == 1 {
+                    "1 self-intersection".to_string()
+                } else {
+                    format!("{n} self-intersections")
+                }
+            ),
+            fixed: Some(format!(
+                "Could not fix: {} (blocking) — self-intersection(s) remain in the exported STL after shell merging. Still the mesh is not a clean printable solid. Try: inspect the mesh for self-intersections within a single shell.",
+                if n == 1 {
+                    "1 self-intersection".to_string()
+                } else {
+                    format!("{n} self-intersections")
+                }
+            )),
             detail: BTreeMap::new(),
         });
     }
@@ -1430,6 +1503,7 @@ struct PerfSummary {
     results: Vec<PerfSizeResult>,
     gate2_perf_100k: bool,
     gate2_perf_1m: bool,
+    gate2_perf_2m: bool,
     gate2_perf_5m: bool,
     gate2_perf_all: bool,
 }
@@ -1443,7 +1517,7 @@ struct OnePerfRun {
 }
 
 fn run_perf(reps: usize) -> PerfSummary {
-    let specs: [(usize, &str, &str, f64); 3] = [
+    let specs: [(usize, &str, &str, f64); 4] = [
         (
             91,
             "100k",
@@ -1455,6 +1529,12 @@ fn run_perf(reps: usize) -> PerfSummary {
             "1M",
             "~1M triangles (subdivided grid cube N=289)",
             5_000.0,
+        ),
+        (
+            408,
+            "2M",
+            "~2M triangles (subdivided grid cube N=408)",
+            10_000.0,
         ),
         (
             645,
@@ -1555,6 +1635,7 @@ fn run_perf(reps: usize) -> PerfSummary {
                         inverted_shells: d.inverted_shells,
                         shells: d.shells,
                         self_intersections: d.self_intersections,
+                        self_intersections_checked: d.self_intersections_checked,
                         volume: d.volume,
                         strict_watertight: strict_watertight(&d),
                         warnings: rm.warnings,
@@ -1592,6 +1673,9 @@ fn run_perf(reps: usize) -> PerfSummary {
         if label == "1M" {
             summary.gate2_perf_1m = gate_pass;
         }
+        if label == "2M" {
+            summary.gate2_perf_2m = gate_pass;
+        }
         if label == "5M" {
             summary.gate2_perf_5m = gate_pass;
         }
@@ -1618,9 +1702,688 @@ fn run_perf(reps: usize) -> PerfSummary {
             gate_pass,
         });
     }
-    summary.gate2_perf_all =
-        summary.gate2_perf_100k && summary.gate2_perf_1m && summary.gate2_perf_5m;
+    summary.gate2_perf_all = summary.gate2_perf_100k
+        && summary.gate2_perf_1m
+        && summary.gate2_perf_2m
+        && summary.gate2_perf_5m;
     summary
+}
+
+// ---------------------------------------------------------------------------
+// P1-B end-to-end CLI pipeline benchmark
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize, Clone, Default)]
+struct E2eFailure {
+    id: String,
+    path: String,
+    reason: String,
+}
+
+#[derive(Serialize, Clone, Default)]
+struct E2eCase {
+    id: String,
+    pass: bool,
+    repair_tris: usize,
+    repaired_volume_error_pct: f64,
+    merge_volume_error_pct: f64,
+    subtract_volume_error_pct: f64,
+    reason: Option<String>,
+}
+
+#[derive(Serialize, Clone, Default)]
+struct E2eSummary {
+    corpus: String,
+    cli: String,
+    cases_total: usize,
+    cases_pass: usize,
+    pass_rate: f64,
+    repair_stl_pass: usize,
+    repair_3mf_pass: usize,
+    merge_stl_pass: usize,
+    merge_3mf_pass: usize,
+    subtract_stl_pass: usize,
+    subtract_3mf_pass: usize,
+    report_consistent: usize,
+    gate_e2e: bool,
+    failures: Vec<E2eFailure>,
+    cases: Vec<E2eCase>,
+}
+
+fn default_cli_path() -> PathBuf {
+    std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.join("fettle")))
+        .unwrap_or_else(|| PathBuf::from("fettle"))
+}
+
+fn run_cli(cli: &Path, args: &[String]) -> Result<(bool, String), String> {
+    let out = Command::new(cli)
+        .args(args)
+        .output()
+        .map_err(|e| format!("failed to run {}: {e}", cli.display()))?;
+    let ok = out.status.success();
+    let stderr = String::from_utf8_lossy(&out.stderr).to_string();
+    Ok((ok, stderr))
+}
+
+fn strict_file_vol_err(
+    path: &Path,
+    expected: Option<f64>,
+) -> Result<(bool, usize, f64, f64), String> {
+    let rm =
+        fettle_io::read_mesh_ex(path).map_err(|e| format!("re-read {}: {e}", path.display()))?;
+    let d = diagnose(&rm.mesh);
+    let strict = strict_watertight(&d);
+    let err = match expected {
+        Some(gt) if gt != 0.0 => ((d.volume - gt).abs() / gt.abs()) * 100.0,
+        _ => 0.0,
+    };
+    Ok((strict, d.triangles, d.volume, err))
+}
+
+fn run_e2e(corpus: &Path, cli: &Path) -> Result<E2eSummary, String> {
+    let generated_dir = if corpus.join("generated/manifest.json").exists() {
+        corpus.join("generated")
+    } else if corpus.join("manifest.json").exists() {
+        corpus.to_path_buf()
+    } else {
+        return Err(format!("no manifest found under {}", corpus.display()));
+    };
+    if !cli.exists() {
+        return Err(format!(
+            "fettle CLI binary not found at {} (build with `cargo build --release -p fettle-cli` or pass --cli)",
+            cli.display()
+        ));
+    }
+    let manifest_bytes = fs::read(generated_dir.join("manifest.json"))
+        .map_err(|e| format!("cannot read manifest: {e}"))?;
+    let manifest: Manifest =
+        serde_json::from_slice(&manifest_bytes).map_err(|e| format!("bad manifest: {e}"))?;
+    let cases: Vec<&ManifestCase> = manifest.cases.iter().filter(|c| !c.is_control).collect();
+    let root = std::env::temp_dir().join(format!("fettle-e2e-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(&root).map_err(|e| format!("create e2e workspace: {e}"))?;
+    let mut sum = E2eSummary {
+        corpus: corpus.display().to_string(),
+        cli: cli.display().to_string(),
+        cases_total: cases.len(),
+        ..E2eSummary::default()
+    };
+    for (idx, c) in cases.iter().enumerate() {
+        let case_dir = root.join(format!("case_{idx}"));
+        fs::create_dir_all(&case_dir).map_err(|e| format!("mkdir: {e}"))?;
+        let in_path = generated_dir.join(&c.path);
+        let in_s = in_path.to_string_lossy().to_string();
+        let repaired_stl = case_dir.join("repaired.stl");
+        let repaired_3mf = case_dir.join("repaired.3mf");
+        let merge_stl = case_dir.join("merge.stl");
+        let merge_3mf = case_dir.join("merge.3mf");
+        let sub_stl = case_dir.join("subtract.stl");
+        let sub_3mf = case_dir.join("subtract.3mf");
+        let rep_json = case_dir.join("repair.json");
+        let merge_json = case_dir.join("merge.json");
+        let sub_json = case_dir.join("subtract.json");
+        let anchor_stl = case_dir.join("anchor.stl");
+        let gt = c.ground_truth_volume;
+        let mut rec = E2eCase {
+            id: c.id.clone(),
+            ..E2eCase::default()
+        };
+        let mut reason: Option<String> = None;
+        let mut checks = [false; 7]; // repair_stl, repair_3mf, merge_stl, merge_3mf, sub_stl, sub_3mf, report
+
+        let stage = (|| -> Result<(), String> {
+            // 1. repair → STL + JSON report
+            let (ok, err) = run_cli(
+                cli,
+                &[
+                    "repair".into(),
+                    in_s.clone(),
+                    "-o".into(),
+                    repaired_stl.to_string_lossy().to_string(),
+                    "--json".into(),
+                    rep_json.to_string_lossy().to_string(),
+                ],
+            )?;
+            if !ok {
+                return Err(format!("CLI repair failed: {}", err.trim()));
+            }
+            let rep: serde_json::Value =
+                serde_json::from_slice(&fs::read(&rep_json).map_err(|e| e.to_string())?)
+                    .map_err(|e| format!("bad repair report JSON: {e}"))?;
+            if rep["schema"] != "fettle.repair-report/1" {
+                return Err("repair report schema is not fettle.repair-report/1".into());
+            }
+            let (strict_s, tris, vol, verr) = strict_file_vol_err(&repaired_stl, Some(gt))?;
+            rec.repair_tris = tris;
+            rec.repaired_volume_error_pct = verr;
+            let report_ok = rep["result"]["watertight"].as_bool() == Some(strict_s)
+                && rep["result"]["issues_remaining"].as_u64() == Some(0)
+                && rep["result"]["triangles"].as_u64() == Some(tris as u64)
+                && rep["result"]["volume_mm3"]
+                    .as_f64()
+                    .is_some_and(|v| (v - vol).abs() <= 1e-5 * vol.abs().max(1.0))
+                && matches!(
+                    rep["result"]["status"].as_str(),
+                    Some("clean" | "repaired" | "flagged" | "checked")
+                );
+            checks[6] = report_ok;
+            if !strict_s || verr > 1.0 {
+                return Err(format!(
+                    "repaired.stl not strict watertight or volume err {verr:.3}% > 1%"
+                ));
+            }
+            checks[0] = true;
+            let repaired_mesh = fettle_io::read_mesh(&repaired_stl).map_err(|e| e.to_string())?;
+            let bbox = repaired_mesh.bbox();
+
+            // 2. repaired → 3MF
+            let (ok, err) = run_cli(
+                cli,
+                &[
+                    "convert".into(),
+                    repaired_stl.to_string_lossy().to_string(),
+                    "-o".into(),
+                    repaired_3mf.to_string_lossy().to_string(),
+                ],
+            )?;
+            if !ok {
+                return Err(format!("convert repaired→3mf failed: {}", err.trim()));
+            }
+            let (strict, tris3, _, verr3) = strict_file_vol_err(&repaired_3mf, Some(gt))?;
+            if !strict || verr3 > 1.0 || tris3 != tris {
+                return Err(format!(
+                    "repaired.3mf not strict / volume err {verr3:.3}% / tris {tris3} != {tris}"
+                ));
+            }
+            checks[1] = true;
+
+            // 3. anchor solid disjoint to the right of the model bbox
+            let anchor_vol = 1000.0;
+            let anchor = fettle_geom::shapes::box_mesh(
+                fettle_geom::Vec3::new(bbox.max.x + 10.0, bbox.min.y, bbox.min.z),
+                fettle_geom::Vec3::splat(10.0),
+            );
+            fs::write(&anchor_stl, fettle_io::stl::write_binary(&anchor))
+                .map_err(|e| e.to_string())?;
+            let anchor_s = anchor_stl.to_string_lossy().to_string();
+
+            // 4. merge (union) → STL + 3MF
+            let (ok, err) = run_cli(
+                cli,
+                &[
+                    "combine".into(),
+                    repaired_stl.to_string_lossy().to_string(),
+                    anchor_s.clone(),
+                    "--op".into(),
+                    "merge".into(),
+                    "-o".into(),
+                    merge_stl.to_string_lossy().to_string(),
+                    "--json".into(),
+                    merge_json.to_string_lossy().to_string(),
+                ],
+            )?;
+            if !ok {
+                return Err(format!("combine merge failed: {}", err.trim()));
+            }
+            let (strict, _, _, verr) = strict_file_vol_err(&merge_stl, Some(gt + anchor_vol))?;
+            rec.merge_volume_error_pct = verr;
+            if !strict || verr > 1.0 {
+                return Err(format!("merge.stl not strict / volume err {verr:.3}% > 1%"));
+            }
+            let (ok, err) = run_cli(
+                cli,
+                &[
+                    "convert".into(),
+                    merge_stl.to_string_lossy().to_string(),
+                    "-o".into(),
+                    merge_3mf.to_string_lossy().to_string(),
+                ],
+            )?;
+            if !ok {
+                return Err(format!("convert merge→3mf failed: {}", err.trim()));
+            }
+            let (strict, _, _, verr) = strict_file_vol_err(&merge_3mf, Some(gt + anchor_vol))?;
+            if !strict || verr > 1.0 {
+                return Err(format!("merge.3mf not strict / volume err {verr:.3}% > 1%"));
+            }
+            checks[2] = true;
+            checks[3] = true;
+
+            // 5. subtract (a − b) → STL + 3MF
+            let (ok, err) = run_cli(
+                cli,
+                &[
+                    "combine".into(),
+                    repaired_stl.to_string_lossy().to_string(),
+                    anchor_s.clone(),
+                    "--op".into(),
+                    "subtract".into(),
+                    "-o".into(),
+                    sub_stl.to_string_lossy().to_string(),
+                    "--json".into(),
+                    sub_json.to_string_lossy().to_string(),
+                ],
+            )?;
+            if !ok {
+                return Err(format!("combine subtract failed: {}", err.trim()));
+            }
+            let (strict, _, _, verr) = strict_file_vol_err(&sub_stl, Some(gt))?;
+            rec.subtract_volume_error_pct = verr;
+            if !strict || verr > 1.0 {
+                return Err(format!(
+                    "subtract.stl not strict / volume err {verr:.3}% > 1%"
+                ));
+            }
+            let (ok, err) = run_cli(
+                cli,
+                &[
+                    "convert".into(),
+                    sub_stl.to_string_lossy().to_string(),
+                    "-o".into(),
+                    sub_3mf.to_string_lossy().to_string(),
+                ],
+            )?;
+            if !ok {
+                return Err(format!("convert subtract→3mf failed: {}", err.trim()));
+            }
+            let (strict, _, _, verr) = strict_file_vol_err(&sub_3mf, Some(gt))?;
+            if !strict || verr > 1.0 {
+                return Err(format!(
+                    "subtract.3mf not strict / volume err {verr:.3}% > 1%"
+                ));
+            }
+            checks[4] = true;
+            checks[5] = true;
+            Ok(())
+        })();
+
+        if let Err(e) = stage {
+            reason = Some(e);
+        }
+        if !checks[6] && reason.is_none() {
+            reason = Some("report JSON inconsistent with exported artifact".into());
+        }
+        rec.pass = checks.iter().all(|b| *b) && reason.is_none();
+        rec.reason = reason.clone();
+        for (i, c_ok) in checks.iter().enumerate() {
+            if !c_ok {
+                continue;
+            }
+            match i {
+                0 => sum.repair_stl_pass += 1,
+                1 => sum.repair_3mf_pass += 1,
+                2 => sum.merge_stl_pass += 1,
+                3 => sum.merge_3mf_pass += 1,
+                4 => sum.subtract_stl_pass += 1,
+                5 => sum.subtract_3mf_pass += 1,
+                6 => sum.report_consistent += 1,
+                _ => {}
+            }
+        }
+        if rec.pass {
+            sum.cases_pass += 1;
+        } else {
+            sum.failures.push(E2eFailure {
+                id: c.id.clone(),
+                path: in_s.clone(),
+                reason: rec.reason.clone().unwrap_or_else(|| "failed".into()),
+            });
+            if sum.failures.len() <= 20 {
+                eprintln!(
+                    "[e2e] FAIL {}: {}",
+                    c.id,
+                    rec.reason.as_deref().unwrap_or("failed")
+                );
+            }
+        }
+        sum.cases.push(rec);
+        let _ = fs::remove_dir_all(&case_dir);
+        if (idx + 1) % 50 == 0 {
+            eprintln!(
+                "[e2e] {}/{} cases, {} pass",
+                idx + 1,
+                cases.len(),
+                sum.cases_pass
+            );
+        }
+    }
+    let _ = fs::remove_dir_all(&root);
+    sum.pass_rate = if sum.cases_total > 0 {
+        100.0 * sum.cases_pass as f64 / sum.cases_total as f64
+    } else {
+        0.0
+    };
+    sum.gate_e2e = sum.cases_total > 0 && sum.pass_rate >= 90.0;
+    Ok(sum)
+}
+
+fn print_e2e_human(e: &E2eSummary) {
+    println!(
+        "fettle-bench e2e — P1-B headless CLI pipeline — {} — {} cases",
+        e.cli, e.cases_total
+    );
+    println!(
+        "  P1-B End-to-end           {}  {}/{} ({:.1}%)  threshold >=90%",
+        if e.gate_e2e { "PASS" } else { "FAIL" },
+        e.cases_pass,
+        e.cases_total,
+        e.pass_rate
+    );
+    println!(
+        "  checks: repair STL {}/{}, repair 3MF {}/{}, merge STL {}/{}, merge 3MF {}/{}, subtract STL {}/{}, subtract 3MF {}/{}, report consistent {}/{}",
+        e.repair_stl_pass,
+        e.cases_total,
+        e.repair_3mf_pass,
+        e.cases_total,
+        e.merge_stl_pass,
+        e.cases_total,
+        e.merge_3mf_pass,
+        e.cases_total,
+        e.subtract_stl_pass,
+        e.cases_total,
+        e.subtract_3mf_pass,
+        e.cases_total,
+        e.report_consistent,
+        e.cases_total
+    );
+    for f in e.failures.iter().take(10) {
+        println!("  FAIL [{}] {}", f.id, f.reason);
+    }
+    if e.failures.len() > 10 {
+        println!(
+            "  ... {} more failures — see JSON report",
+            e.failures.len() - 10
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// IO round-trip benchmark (P1-A)
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize, Clone, Default)]
+struct RoundtripFailure {
+    id: String,
+    path: String,
+    reason: String,
+}
+
+#[derive(Serialize, Clone, Default)]
+struct SampleRoundtrip {
+    name: String,
+    triangles: usize,
+    volume_delta_rel: f64,
+    colors_in: usize,
+    colors_out: usize,
+    colors_preserved: bool,
+    pass: bool,
+    reason: Option<String>,
+}
+
+#[derive(Serialize, Clone, Default)]
+struct RoundtripSummary {
+    corpus: String,
+    cases_total: usize,
+    cases_pass: usize,
+    triangles_equal: usize,
+    volume_ok: usize,
+    max_volume_delta_rel: f64,
+    failures: Vec<RoundtripFailure>,
+    samples_dir: Option<String>,
+    samples_total: usize,
+    samples_pass: usize,
+    samples: Vec<SampleRoundtrip>,
+}
+
+fn rt_tmp_path(tag: &str, ext: &str) -> PathBuf {
+    let n = TMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+    std::env::temp_dir().join(format!(
+        "fettle-rt-{}-{}-{}.{}",
+        std::process::id(),
+        tag,
+        n,
+        ext
+    ))
+}
+
+fn unique_color_count(colors: &Option<Vec<[u8; 4]>>) -> usize {
+    colors
+        .as_ref()
+        .map(|c| {
+            c.iter()
+                .copied()
+                .collect::<std::collections::BTreeSet<_>>()
+                .len()
+        })
+        .unwrap_or(0)
+}
+
+fn run_roundtrip(corpus: &Path, samples: Option<&Path>) -> Result<RoundtripSummary, String> {
+    let generated_dir = if corpus.join("generated/manifest.json").exists() {
+        corpus.join("generated")
+    } else if corpus.join("manifest.json").exists() {
+        corpus.to_path_buf()
+    } else {
+        return Err(format!("no manifest found under {}", corpus.display()));
+    };
+    let mut sum = RoundtripSummary {
+        corpus: corpus.display().to_string(),
+        ..RoundtripSummary::default()
+    };
+    let mut items: Vec<(String, PathBuf)> = Vec::new();
+    if let Ok(bytes) = fs::read(generated_dir.join("manifest.json"))
+        && let Ok(man) = serde_json::from_slice::<Manifest>(&bytes)
+    {
+        for c in man.cases {
+            items.push((c.id.clone(), generated_dir.join(&c.path)));
+        }
+    }
+    if let Ok(bytes) = fs::read(corpus.join("real/manifest.json"))
+        && let Ok(man) = serde_json::from_slice::<RealManifest>(&bytes)
+    {
+        for m in man.models {
+            let rel = m
+                .local_path
+                .clone()
+                .or_else(|| m.file_id.map(|f| format!("real/{f}.stl")))
+                .unwrap_or_else(|| format!("real/{}.stl", m.id));
+            items.push((m.id.clone(), corpus.join(rel)));
+        }
+    }
+    for (id, path) in &items {
+        sum.cases_total += 1;
+        let ext = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("stl")
+            .to_ascii_lowercase();
+        let fail = |sum: &mut RoundtripSummary, reason: String| {
+            sum.failures.push(RoundtripFailure {
+                id: id.clone(),
+                path: path.display().to_string(),
+                reason,
+            });
+        };
+        let rm = match read_mesh_ex(path) {
+            Ok(r) => r,
+            Err(e) => {
+                fail(&mut sum, format!("read: {e}"));
+                continue;
+            }
+        };
+        let tri_before = rm.mesh.tris.len();
+        let vol_before = rm.mesh.signed_volume();
+        let tmp = rt_tmp_path("case", &ext);
+        if let Err(e) = fettle_io::write_mesh_colored(&tmp, &rm.mesh, rm.colors.as_deref()) {
+            fail(&mut sum, format!("write: {e}"));
+            continue;
+        }
+        let back = read_mesh_ex(&tmp);
+        let _ = fs::remove_file(&tmp);
+        let rm2 = match back {
+            Ok(r) => r,
+            Err(e) => {
+                fail(&mut sum, format!("re-read: {e}"));
+                continue;
+            }
+        };
+        let tri_after = rm2.mesh.tris.len();
+        let vol_after = rm2.mesh.signed_volume();
+        let tri_ok = tri_before == tri_after;
+        let delta = if vol_before.abs() > 0.0 {
+            (vol_after - vol_before).abs() / vol_before.abs()
+        } else {
+            (vol_after - vol_before).abs()
+        };
+        let vol_ok = delta <= 1e-4;
+        if tri_ok {
+            sum.triangles_equal += 1;
+        }
+        if vol_ok {
+            sum.volume_ok += 1;
+        }
+        if delta.is_finite() && delta > sum.max_volume_delta_rel {
+            sum.max_volume_delta_rel = delta;
+        }
+        if tri_ok && vol_ok {
+            sum.cases_pass += 1;
+        } else {
+            fail(
+                &mut sum,
+                format!(
+                    "triangles {tri_before}->{tri_after}, volume delta rel {delta:.3e} (limit 1e-4)"
+                ),
+            );
+        }
+    }
+    if let Some(sdir) = samples {
+        sum.samples_dir = Some(sdir.display().to_string());
+        let mut files: Vec<PathBuf> = fs::read_dir(sdir)
+            .map(|rd| {
+                rd.filter_map(|e| e.ok().map(|e| e.path()))
+                    .filter(|p| {
+                        p.extension()
+                            .and_then(|x| x.to_str())
+                            .is_some_and(|x| x.eq_ignore_ascii_case("3mf"))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        files.sort();
+        for path in files {
+            sum.samples_total += 1;
+            let name = path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("?")
+                .to_string();
+            let res = (|| -> Result<SampleRoundtrip, String> {
+                let rm = read_mesh_ex(&path).map_err(|e| format!("read: {e}"))?;
+                let mut rec = SampleRoundtrip {
+                    name: name.clone(),
+                    triangles: rm.mesh.tris.len(),
+                    colors_in: unique_color_count(&rm.colors),
+                    ..SampleRoundtrip::default()
+                };
+                let v0 = rm.mesh.signed_volume();
+                let tmp = rt_tmp_path("sample", "3mf");
+                fettle_io::write_mesh_colored(&tmp, &rm.mesh, rm.colors.as_deref())
+                    .map_err(|e| format!("write: {e}"))?;
+                let rm2 = read_mesh_ex(&tmp);
+                let _ = fs::remove_file(&tmp);
+                let rm2 = rm2.map_err(|e| format!("re-read: {e}"))?;
+                rec.colors_out = unique_color_count(&rm2.colors);
+                let tri_ok = rm2.mesh.tris.len() == rec.triangles;
+                let v1 = rm2.mesh.signed_volume();
+                let delta = if v0.abs() > 0.0 {
+                    (v1 - v0).abs() / v0.abs()
+                } else {
+                    (v1 - v0).abs()
+                };
+                rec.volume_delta_rel = delta;
+                rec.colors_preserved = rec.colors_in == rec.colors_out;
+                rec.pass = tri_ok && delta <= 1e-4 && rec.colors_preserved;
+                if !rec.pass {
+                    rec.reason = Some(format!(
+                        "triangles {}->{}, volume delta rel {delta:.3e}, colours {}->{}",
+                        rec.triangles,
+                        rm2.mesh.tris.len(),
+                        rec.colors_in,
+                        rec.colors_out
+                    ));
+                }
+                Ok(rec)
+            })();
+            let rec = match res {
+                Ok(r) => r,
+                Err(e) => SampleRoundtrip {
+                    name: name.clone(),
+                    reason: Some(e),
+                    ..SampleRoundtrip::default()
+                },
+            };
+            if rec.pass {
+                sum.samples_pass += 1;
+            }
+            sum.samples.push(rec);
+        }
+    }
+    Ok(sum)
+}
+
+fn print_roundtrip_human(r: &RoundtripSummary) {
+    println!(
+        "fettle-bench roundtrip — {} — {} files written/re-read in their own format",
+        r.corpus, r.cases_total
+    );
+    println!(
+        "  P1-A corpus round-trip    {}  {}/{} ({:.1}%)  triangle-equal {}/{}  volume<=1e-4 {}/{}  max rel delta {:.2e}",
+        if r.cases_total > 0 && r.cases_pass == r.cases_total {
+            "PASS"
+        } else {
+            "FAIL"
+        },
+        r.cases_pass,
+        r.cases_total,
+        if r.cases_total > 0 {
+            100.0 * r.cases_pass as f64 / r.cases_total as f64
+        } else {
+            0.0
+        },
+        r.triangles_equal,
+        r.cases_total,
+        r.volume_ok,
+        r.cases_total,
+        r.max_volume_delta_rel
+    );
+    if let Some(dir) = &r.samples_dir {
+        println!(
+            "  3MF samples ({dir}): {}/{} pass (triangles equal, volume<=1e-4, colours preserved)",
+            r.samples_pass, r.samples_total
+        );
+        for s in &r.samples {
+            println!(
+                "    {}: tris {}, vol delta {:.2e}, colours {}->{}, {}",
+                s.name,
+                s.triangles,
+                s.volume_delta_rel,
+                s.colors_in,
+                s.colors_out,
+                if s.pass { "PASS" } else { "FAIL" }
+            );
+        }
+    }
+    for f in r.failures.iter().take(10) {
+        println!("  FAIL [{}] {}: {}", f.id, f.path, f.reason);
+    }
+    if r.failures.len() > 10 {
+        println!(
+            "  ... {} more failures — see JSON report",
+            r.failures.len() - 10
+        );
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1644,6 +2407,7 @@ struct Gates {
     g1_repair: Option<bool>,
     g1_volume: Option<bool>,
     g2_perf_1m: Option<bool>,
+    g2_perf_2m: Option<bool>,
     g2_perf_5m: Option<bool>,
     g3_booleans: Option<bool>,
     g4_controls: Option<bool>,
@@ -1663,6 +2427,7 @@ struct JsonReport {
     repair: Option<RepairSummary>,
     pairs: Option<PairsSummary>,
     perf: Option<PerfSummary>,
+    e2e: Option<E2eSummary>,
 }
 
 fn write_json(path: &str, report: &impl Serialize) -> Result<(), String> {
@@ -2002,13 +2767,13 @@ fn print_perf_human(p: &PerfSummary) {
         );
     }
     println!(
-        "  G2 Perf  ~100k <=5s ({} reps): {} | ~1M <=5s ({} reps): {} | ~5M <=30s ({} reps): {}",
+        "  G2 Perf  ~100k <=5s ({} reps): {} | ~1M <=5s: {} | ~2M <=10s: {} | ~5M <=30s: {}  ({} reps each + 1 warm-up)",
         p.reps,
         if p.gate2_perf_100k { "PASS" } else { "FAIL" },
-        p.reps,
         if p.gate2_perf_1m { "PASS" } else { "FAIL" },
-        p.reps,
-        if p.gate2_perf_5m { "PASS" } else { "FAIL" }
+        if p.gate2_perf_2m { "PASS" } else { "FAIL" },
+        if p.gate2_perf_5m { "PASS" } else { "FAIL" },
+        p.reps
     );
 }
 
@@ -2106,7 +2871,10 @@ fn main() {
         println!("{}", usage_main());
         std::process::exit(0);
     }
-    if !matches!(cmd.as_str(), "repair" | "pairs" | "perf" | "all" | "report") {
+    if !matches!(
+        cmd.as_str(),
+        "repair" | "pairs" | "perf" | "all" | "report" | "e2e" | "roundtrip"
+    ) {
         eprintln!("error: unknown subcommand '{cmd}'\n\n{}", usage_main());
         std::process::exit(2);
     }
@@ -2183,6 +2951,7 @@ fn main() {
         repair: None,
         pairs: None,
         perf: None,
+        e2e: None,
     };
 
     let mut exit = 0i32;
@@ -2265,6 +3034,7 @@ fn main() {
             let reps = args.reps.unwrap_or(DEFAULT_REPS).max(1);
             let s = run_perf(reps);
             report.gates.g2_perf_1m = Some(s.gate2_perf_1m);
+            report.gates.g2_perf_2m = Some(s.gate2_perf_2m);
             report.gates.g2_perf_5m = Some(s.gate2_perf_5m);
             report.gates.overall_pass = Some(s.gate2_perf_all);
             print_perf_human(&s);
@@ -2277,6 +3047,71 @@ fn main() {
             }
             if exit == 0 && !report.gates.overall_pass.unwrap_or(false) {
                 exit = 1;
+            }
+        }
+        "roundtrip" => {
+            let Some(corpus) = args.corpus.clone() else {
+                eprintln!("error: roundtrip needs --corpus <dir>");
+                std::process::exit(2);
+            };
+            let default_samples = Path::new(&corpus).join("3mf-samples");
+            let samples = args
+                .samples
+                .clone()
+                .map(PathBuf::from)
+                .or_else(|| default_samples.exists().then_some(default_samples));
+            match run_roundtrip(Path::new(&corpus), samples.as_deref()) {
+                Ok(s) => {
+                    print_roundtrip_human(&s);
+                    let ok = s.cases_total > 0
+                        && s.cases_pass == s.cases_total
+                        && s.samples_pass == s.samples_total;
+                    if let Some(path) = &args.json
+                        && let Err(e) = write_json(path, &s)
+                    {
+                        eprintln!("error: {e}");
+                        exit = 2;
+                    }
+                    if exit == 0 && !ok {
+                        exit = 1;
+                    }
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    std::process::exit(2);
+                }
+            }
+        }
+        "e2e" => {
+            let Some(corpus) = args.corpus.clone() else {
+                eprintln!("error: e2e needs --corpus <dir>");
+                std::process::exit(2);
+            };
+            let cli = args
+                .cli
+                .clone()
+                .map(PathBuf::from)
+                .unwrap_or_else(default_cli_path);
+            match run_e2e(Path::new(&corpus), &cli) {
+                Ok(s) => {
+                    report.gates.overall_pass = Some(s.gate_e2e);
+                    print_e2e_human(&s);
+                    let ok = s.gate_e2e;
+                    report.e2e = Some(s);
+                    if let Some(path) = &args.json
+                        && let Err(e) = write_json(path, &report)
+                    {
+                        eprintln!("error: {e}");
+                        exit = 2;
+                    }
+                    if exit == 0 && !ok {
+                        exit = 1;
+                    }
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    std::process::exit(2);
+                }
             }
         }
         "all" => {
@@ -2309,14 +3144,34 @@ fn main() {
             } else {
                 Some(run_perf(reps))
             };
+            let e2e = if args.e2e {
+                let cli = args
+                    .cli
+                    .clone()
+                    .map(PathBuf::from)
+                    .unwrap_or_else(default_cli_path);
+                match run_e2e(Path::new(&corpus), &cli) {
+                    Ok(s) => Some(s),
+                    Err(e) => {
+                        eprintln!("error: e2e: {e}");
+                        std::process::exit(2);
+                    }
+                }
+            } else {
+                None
+            };
             let g1 = repair.gate1_repair && repair.gate1_volume;
-            let g2 = perf.as_ref().map(|p| p.gate2_perf_1m && p.gate2_perf_5m);
+            let g2 = perf
+                .as_ref()
+                .map(|p| p.gate2_perf_1m && p.gate2_perf_2m && p.gate2_perf_5m);
             let g3 = pairs.as_ref().map(|p| p.gate3_booleans);
             let g4 = repair.gate4_honesty;
+            let g_e2e = e2e.as_ref().map(|e| e.gate_e2e);
             report.gates = Gates {
                 g1_repair: Some(repair.gate1_repair),
                 g1_volume: Some(repair.gate1_volume),
                 g2_perf_1m: perf.as_ref().map(|p| p.gate2_perf_1m),
+                g2_perf_2m: perf.as_ref().map(|p| p.gate2_perf_2m),
                 g2_perf_5m: perf.as_ref().map(|p| p.gate2_perf_5m),
                 g3_booleans: g3,
                 g4_controls: Some(repair.gate4_controls),
@@ -2324,7 +3179,8 @@ fn main() {
                 g4_wrong_unit: Some(repair.gate4_wrong_unit),
                 overall_pass: None,
             };
-            let all_pass = g1 && g2.unwrap_or(false) && g3.unwrap_or(false) && g4;
+            let all_pass =
+                g1 && g2.unwrap_or(false) && g3.unwrap_or(false) && g4 && g_e2e.unwrap_or(true);
             report.gates.overall_pass = Some(all_pass);
 
             println!(
@@ -2349,7 +3205,7 @@ fn main() {
             );
             if let Some(p) = &perf {
                 for r in &p.results {
-                    if r.label == "1M" || r.label == "5M" {
+                    if r.label == "1M" || r.label == "2M" || r.label == "5M" {
                         println!(
                             "  G2 Perf p50 @ {} tris     {}  {:.1} ms ({} tris; {} reps + 1 warm-up, end-to-end STL read+repair+write)  threshold <= {:.0} ms",
                             r.label,
@@ -2385,6 +3241,15 @@ fn main() {
                 pct(repair.wrong_unit_flagged, repair.wrong_unit_total),
                 gate_mark(repair.wrong_unit_total, repair.gate4_wrong_unit)
             );
+            if let Some(e) = &e2e {
+                println!(
+                    "  P1-B End-to-end pipeline   {}  {}/{} ({:.1}%)  threshold >=90%",
+                    if e.gate_e2e { "PASS" } else { "FAIL" },
+                    e.cases_pass,
+                    e.cases_total,
+                    e.pass_rate
+                );
+            }
             println!();
             print_repair_body(&repair);
             print_latency(&repair, perf.as_ref());
@@ -2395,10 +3260,15 @@ fn main() {
             }
             if let Some(p) = &perf {
                 print_perf_human(p);
+                println!();
+            }
+            if let Some(e) = &e2e {
+                print_e2e_human(e);
             }
             report.repair = Some(repair);
             report.pairs = pairs;
             report.perf = perf;
+            report.e2e = e2e;
             if let Some(path) = &args.json
                 && let Err(e) = write_json(path, &report)
             {
