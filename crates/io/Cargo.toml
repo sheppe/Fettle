@@ -1,0 +1,11 @@
+[package]
+name = "fettle-io"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fettle-geom = { path = "../geom" }
