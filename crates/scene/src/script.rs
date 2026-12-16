@@ -1443,7 +1443,7 @@ pub fn run_script(opts: RunOptions) -> Result<RunResult, RunFailure> {
     let total = parsed.commands.len();
     let mut stdout = Vec::new();
     stdout.push(format!(
-        "fettle run: {script_display} ({unit_desc}, {total} commands)."
+        "fettle run — {script_display} ({unit_desc}, {total} commands)."
     ));
     let mut stderr = Vec::new();
     let mut engine = Engine::new();
@@ -1484,7 +1484,7 @@ pub fn run_script(opts: RunOptions) -> Result<RunResult, RunFailure> {
                 };
                 stderr.push(format!("error: command {k} ({cmd_name}): {emsg}"));
                 stdout.push(format!(
-                    "Script stopped at command {k} of {total}: {} commands run, 1 error.",
+                    "Script stopped at command {k} of {total} — {} commands run, 1 error.",
                     k - 1
                 ));
                 let mut rec = Map::new();
@@ -1515,7 +1515,7 @@ pub fn run_script(opts: RunOptions) -> Result<RunResult, RunFailure> {
         }
     }
     if exit_code == 0 {
-        stdout.push(format!("Script finished: {total} commands, 0 errors."));
+        stdout.push(format!("Script finished — {total} commands, 0 errors."));
     }
     let commands_run = if failed_command.is_some() {
         executed

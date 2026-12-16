@@ -248,7 +248,7 @@ impl Engine {
         self.redo.clear();
         Ok(Outcome::ok(
             format!(
-                "Opened {display_path}: {n} objects, format version {}.",
+                "Opened {display_path} — {n} objects, format version {}.",
                 project::PROJECT_VERSION
             ),
             Vec::new(),
@@ -262,7 +262,7 @@ impl Engine {
                 let n = self.scene.objects.len();
                 self.outputs.push(display_path.clone());
                 Ok(Outcome::ok(
-                    format!("Saved scene: {n} objects -> {display_path}."),
+                    format!("Saved scene: {n} objects → {display_path}."),
                     Vec::new(),
                 ))
             }
@@ -525,7 +525,7 @@ impl Engine {
         });
         self.scene.selection = vec![id];
         self.last_ref = Some(id);
-        let mut line = format!("Imported \"{chosen}\": {} tris ({ext}).", fmt_int(tris));
+        let mut line = format!("Imported \"{chosen}\" — {} tris ({ext}).", fmt_int(tris));
         if !strict {
             line.push_str(" Not watertight (run repair).");
         }
@@ -604,13 +604,13 @@ impl Engine {
         self.last_ref = Some(id);
         let line = match spec {
             PrimSpec::Box { size } => format!(
-                "Added Box \"{chosen}\": {} x {} x {} mm.",
+                "Added Box \"{chosen}\" — {} × {} × {} mm.",
                 fmt_len(size[0]),
                 fmt_len(size[1]),
                 fmt_len(size[2])
             ),
             PrimSpec::Wedge { size } => format!(
-                "Added Wedge \"{chosen}\": {} x {} x {} mm.",
+                "Added Wedge \"{chosen}\" — {} × {} × {} mm.",
                 fmt_len(size[0]),
                 fmt_len(size[1]),
                 fmt_len(size[2])
@@ -620,7 +620,7 @@ impl Engine {
                 height,
                 segments,
             } => format!(
-                "Added Cylinder \"{chosen}\": radius {} mm, height {} mm, {} segments.",
+                "Added Cylinder \"{chosen}\" — radius {} mm, height {} mm, {} segments.",
                 fmt_len(*radius),
                 fmt_len(*height),
                 segments
@@ -631,7 +631,7 @@ impl Engine {
                 segments,
                 ..
             } => format!(
-                "Added Cone \"{chosen}\": radius {} mm, height {} mm, {} segments.",
+                "Added Cone \"{chosen}\" — radius {} mm, height {} mm, {} segments.",
                 fmt_len(*radius),
                 fmt_len(*height),
                 segments
@@ -641,7 +641,7 @@ impl Engine {
                 segments,
                 rings,
             } => format!(
-                "Added Sphere \"{chosen}\": radius {} mm, {} x {} segments.",
+                "Added Sphere \"{chosen}\" — radius {} mm, {} × {} segments.",
                 fmt_len(*radius),
                 segments,
                 rings
@@ -652,7 +652,7 @@ impl Engine {
                 segments,
                 tube_segments,
             } => format!(
-                "Added Torus \"{chosen}\": major radius {} mm, minor radius {} mm, {} x {} segments.",
+                "Added Torus \"{chosen}\" — major radius {} mm, minor radius {} mm, {} × {} segments.",
                 fmt_len(*major_radius),
                 fmt_len(*minor_radius),
                 segments,
@@ -700,16 +700,16 @@ impl Engine {
                     .and_then(|v| v.as_f64())
                     .unwrap_or(thickness_mm);
                 format!(
-                    " Warning: thin walls: thinnest {} mm < {} mm.",
+                    " Warning: thin walls — thinnest {} mm < {} mm.",
                     fmt_len(min),
                     fmt_len(thr)
                 )
             });
         let mut line = if found == 0 {
-            format!("Already clean \"{name}\": 0 issues found. Mesh is watertight.")
+            format!("Already clean \"{name}\" — 0 issues found. Mesh is watertight.")
         } else {
             format!(
-                "Repaired \"{name}\": {found} found, {fixed} fixed, 0 remaining. Mesh is watertight."
+                "Repaired \"{name}\" — {found} found, {fixed} fixed, 0 remaining. Mesh is watertight."
             )
         };
         if let Some(w) = thin_warning {
@@ -767,11 +767,11 @@ impl Engine {
         self.scene.selection = created.clone();
         self.last_ref = created.first().copied();
         let line = if pairs.len() == 1 {
-            format!("Duplicated \"{}\" -> \"{}\".", pairs[0].0, pairs[0].1)
+            format!("Duplicated \"{}\" → \"{}\".", pairs[0].0, pairs[0].1)
         } else {
             let names: Vec<String> = pairs
                 .iter()
-                .map(|(a, b)| format!("\"{a}\" -> \"{b}\""))
+                .map(|(a, b)| format!("\"{a}\" → \"{b}\""))
                 .collect();
             format!("Duplicated {} objects: {}.", pairs.len(), names.join(", "))
         };
@@ -955,7 +955,7 @@ impl Engine {
             );
             let mut out = Outcome::ok(
                 format!(
-                    "Moved \"{}\" by {} mm: origin {} mm.",
+                    "Moved \"{}\" by {} mm — origin {} mm.",
                     o.name,
                     fmt_point(by),
                     fmt_point(origin)
@@ -1064,7 +1064,7 @@ impl Engine {
             let e = bb.extents();
             let mut out = Outcome::ok(
                 format!(
-                    "Scaled \"{name}\" by {ft}: bbox {} x {} x {} mm.",
+                    "Scaled \"{name}\" by {ft} — bbox {} × {} × {} mm.",
                     fmt_len(e.x),
                     fmt_len(e.y),
                     fmt_len(e.z)
@@ -1121,7 +1121,7 @@ impl Engine {
                         o.transform.m[2][3],
                     );
                     let mut s = format!(
-                        "Snapped \"{}\" to grid {} mm: origin {} mm.",
+                        "Snapped \"{}\" to grid {} mm — origin {} mm.",
                         self.object_name(ids[0]),
                         fmt_len(step_mm),
                         fmt_point(origin)
@@ -1172,7 +1172,7 @@ impl Engine {
                             o.transform.m[2][3],
                         );
                         let mut s = format!(
-                            "Snapped \"{name}\" vertex to \"{to_name}\": origin {} mm.",
+                            "Snapped \"{name}\" vertex to \"{to_name}\" — origin {} mm.",
                             fmt_point(origin)
                         );
                         if unchanged {
@@ -1183,7 +1183,7 @@ impl Engine {
                     SnapMode::Centre => {
                         let c = self.scene.object(id).unwrap().world_bbox().center();
                         let mut s = format!(
-                            "Snapped \"{name}\" centre to \"{to_name}\": bbox centre {} mm.",
+                            "Snapped \"{name}\" centre to \"{to_name}\" — bbox centre {} mm.",
                             fmt_point(c)
                         );
                         if unchanged {
@@ -1352,16 +1352,16 @@ impl Engine {
                 .join(" & "),
             BoolOpSpec::Subtract => {
                 if names.len() == 2 {
-                    format!("\"{}\" - \"{}\"", names[0], names[1])
+                    format!("\"{}\" − \"{}\"", names[0], names[1])
                 } else {
                     let rest: Vec<String> = names[1..].iter().map(|n| format!("\"{n}\"")).collect();
-                    format!("\"{}\" - ({})", names[0], rest.join(" + "))
+                    format!("\"{}\" − ({})", names[0], rest.join(" + "))
                 }
             }
         };
-        let title = format!("Boolean - {}", op.label());
+        let title = format!("Boolean — {}", op.label());
         let prefix = format!(
-            "Boolean: {} ({} operands): {formula} -> ",
+            "Boolean: {} ({} operands) — {formula} → ",
             op.label(),
             names.len()
         );
@@ -1378,7 +1378,7 @@ impl Engine {
                 if self.last_ref.is_some_and(|l| objs.contains(&l)) {
                     self.last_ref = None;
                 }
-                let mut out = Outcome::ok(format!("{prefix}empty; nothing remains."), Vec::new());
+                let mut out = Outcome::ok(format!("{prefix}empty — nothing remains."), Vec::new());
                 out.inputs = Some(names);
                 out.empty = Some(true);
                 out.title = Some(title);
@@ -1534,7 +1534,7 @@ impl Engine {
         self.last_ref = ids.first().copied();
         let desc = |mesh: &Mesh| {
             format!(
-                "({} tris, {} mm^3)",
+                "({} tris, {} mm³)",
                 fmt_int(mesh.tris.len()),
                 fmt_vol(mesh.signed_volume())
             )
@@ -1557,7 +1557,7 @@ impl Engine {
                 fmt_point(*normal)
             ),
         };
-        let line = format!("Cut: keep {keep} {where_str}: \"{name}\" -> {parts_line}.");
+        let line = format!("Cut: keep {keep} {where_str} — \"{name}\" → {parts_line}.");
         let mut out = Outcome::ok(line, ids);
         out.title = Some("Cut".to_string());
         Ok(out)
@@ -1578,7 +1578,7 @@ impl Engine {
             o.transform = Mat4::IDENTITY;
         }
         let line = format!(
-            "Hollowed \"{name}\": {} mm wall (method: {}).",
+            "Hollowed \"{name}\" — {} mm wall (method: {}).",
             fmt_len(thickness_mm),
             res.method.as_str()
         );
@@ -1605,7 +1605,7 @@ impl Engine {
             o.transform = Mat4::IDENTITY;
         }
         let line = format!(
-            "Simplified \"{name}\": {} -> {} tris (-{}%), volume change {}%.",
+            "Simplified \"{name}\" — {} → {} tris (−{}%), volume change {}%.",
             fmt_int(res.before_triangles),
             fmt_int(res.after_triangles),
             fmt_pct(res.reduction_pct),
@@ -1646,7 +1646,7 @@ impl Engine {
         }
         let mode = if raised { "raised" } else { "engraved" };
         let line = format!(
-            "Embossed \"{text}\" on \"{name}\": {mode} {} mm, {glyphs} glyphs.",
+            "Embossed \"{text}\" on \"{name}\" — {mode} {} mm, {glyphs} glyphs.",
             fmt_len(depth_mm)
         );
         let mut out = Outcome::ok(line, vec![id]);
@@ -1704,7 +1704,7 @@ impl Engine {
             o.transform = Mat4::IDENTITY;
         }
         let line = format!(
-            "Settled \"{name}\" on face {}: height {} mm, grounded at z = 0.",
+            "Settled \"{name}\" on face {} — height {} mm, grounded at z = 0.",
             res.face_index,
             fmt_len(res.height_mm)
         );
@@ -1764,7 +1764,7 @@ impl Engine {
         self.scene.selection = vec![id];
         self.last_ref = Some(id);
         let line = format!(
-            "Lithophane \"{chosen}\" from {image_display}: {} x {} mm, thickness {:.1}-{:.1} mm, {} x {} grid.",
+            "Lithophane \"{chosen}\" from {image_display} — {} × {} mm, thickness {:.1}–{:.1} mm, {} × {} grid.",
             fmt_len(width_mm),
             fmt_len(height_mm),
             min_thickness_mm,
@@ -1790,13 +1790,13 @@ impl Engine {
         }
         let line = if ids.len() == 1 {
             format!(
-                "Set colour \"{}\" to {}.",
+                "Set colour \"{}\" → {}.",
                 self.object_name(ids[0]),
                 color.to_hex()
             )
         } else {
             format!(
-                "Set colour {} to {}.",
+                "Set colour {} → {}.",
                 Self::word_objects(ids.len()),
                 color.to_hex()
             )
@@ -1909,13 +1909,13 @@ impl Engine {
         };
         let line = if ids.len() == 1 {
             format!(
-                "Exported \"{}\" -> {display_path} ({} tris{color_part}).",
+                "Exported \"{}\" → {display_path} ({} tris{color_part}).",
                 self.object_name(ids[0]),
                 fmt_int(tris_n)
             )
         } else {
             format!(
-                "Exported {} objects -> {display_path} ({} tris{color_part}).",
+                "Exported {} objects → {display_path} ({} tris{color_part}).",
                 ids.len(),
                 fmt_int(tris_n)
             )
