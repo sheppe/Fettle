@@ -1,0 +1,5 @@
+045a93941ac0045141d8081bc7fa8f18f96a1740386c8e8d0386568b742bfac1  tools/verify/phase3-fix1/boxcyl.fettle
+ed462ac5f6d086bd21707f44b7950a3c04ddd41f5fc66c4077c43da4e4f7cc7d  tools/verify/phase3-fix1/boxcyl.json
+06e9bdbe5b5ab9afb6ec4d9ffebfa11a8f9d5cbe9cdff89e7ef0a235afa064fe  tools/verify/phase3-fix1/check_framestats.py
+2912904b3ca454055c91da75fa7626bef7fa30ba61ba3616e45cd4d7a240ac34  tools/verify/ui_harness/src/scenarios.rs
+a1540dd1caf5d1e4543ed8cdeee2c50421b5342ebb2eb971ed601a4196e9bd19  tools/verify/ui_harness/Cargo.toml

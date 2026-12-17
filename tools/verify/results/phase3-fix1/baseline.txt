@@ -1,0 +1,6 @@
+Phase 3.1 baseline record (before engineer camera/fps commit)
+baseline HEAD commit: db29684 (app code from de57454; HEAD adds Makefile only)
+binary: ./target/release/fettle-app sha256=517fcd75678276f796af135dfe349e957739260e26768cbf2f450e1556a31d98
+smoke --smoke-frames 600 --screenshot: exit=0 wall_s=10.555 stderr_tail=''
+perf --perf --tris 2000000 --frames 600: exit=0 wall_s=0.928 mean_ms=0.638995886666666 p50_ms=0.632838 p95_ms=0.751337 max_ms=1.957136 adapter=NVIDIA GeForce RTX 3060 Ti tri_count=2000000 samples=600
+fps-probe flag present in --help: False

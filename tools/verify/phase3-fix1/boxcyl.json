@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {"cmd": "add", "kind": "box", "size": [30, 30, 30], "name": "box"},
+    {"cmd": "add", "kind": "cylinder", "radius": 8, "height": 40, "segments": 64, "at": [35, 0, 0], "name": "cylinder"},
+    {"cmd": "save", "path": "boxcyl.fettle"}
+  ]
+}

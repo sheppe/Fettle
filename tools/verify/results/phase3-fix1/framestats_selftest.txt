@@ -1,0 +1,9 @@
+PASS valid doc passes
+PASS gate passes
+PASS bad ordering/gate fails
+PASS frames=0 fails
+PASS missing header fails
+PASS nan stat fails
+PASS cli valid+gate exit 0
+PASS cli invalid exit 1
+FRAMESTATS CHECK SELFTEST: OK (6/6)

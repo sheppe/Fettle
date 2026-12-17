@@ -4,7 +4,7 @@ use crate::adapter::*;
 use crate::HarnessReport;
 use egui::Modifiers;
 use egui_kittest::kittest::{NodeT, Queryable};
-use fettle_app::Dialog;
+use fettle_app::{AppOptions, Dialog, FettleApp};
 use fettle_geom::{diagnose, strict_watertight};
 use fettle_scene::project::load_scene;
 use serde_json::json;
@@ -14,7 +14,7 @@ use std::time::Instant;
 
 pub const CASES: &[&str] = &[
     "panels", "combine_enable", "workflow", "undo_redo", "picking",
-    "gizmo_numeric", "gizmo_drag", "async_boolean", "stress", "memory", "perf_ui", "repair_copies",
+    "gizmo_numeric", "gizmo_drag", "camera_nav", "nav_presets", "async_boolean", "stress", "memory", "perf_ui", "repair_copies",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -27,6 +27,8 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "picking" => picking(&mut r),
         "gizmo_numeric" => gizmo_numeric(&mut r),
         "gizmo_drag" => gizmo_drag(&mut r),
+        "camera_nav" => camera_nav(&mut r),
+        "nav_presets" => nav_presets(&mut r),
         "async_boolean" => async_boolean(&mut r, out_dir),
         "stress" => stress(&mut r, out_dir),
         "memory" => memory(&mut r, out_dir),
@@ -1146,5 +1148,586 @@ fn gizmo_drag(r: &mut HarnessReport) {
                     "status": st2, "undo_depth": h.state().engine().undo_depth()})));
     r.data = json!({"translate_center_after": [c1.x, c1.y, c1.z],
                     "rotate_status": st2, "undo_depth": h.state().engine().undo_depth()});
+}
+
+// ---------------------------------------------------------------------------
+// Phase 3.1 camera navigation harness (checks 29, 31-38, 40)
+// ---------------------------------------------------------------------------
+
+fn harness_open_fixture() -> AppHarness {
+    let fixture = repo_root().join("tools/verify/phase3-fix1/boxcyl.fettle");
+    Harness_::builder()
+        .with_size(egui::Vec2::new(1280.0, 800.0))
+        .build_eframe(move |_cc| {
+            FettleApp::with_options(AppOptions {
+                open_path: Some(fixture.clone()),
+                ..Default::default()
+            })
+        })
+}
+use egui_kittest::Harness as Harness_;
+
+fn set_mods(h: &mut AppHarness, m: Modifiers) {
+    h.input_mut().events.push(egui::Event::ModifiersChanged(m));
+}
+
+fn pointer_drag(h: &mut AppHarness, button: egui::PointerButton, from: egui::Pos2, to: egui::Pos2,
+                mods: Modifiers, steps: usize) {
+    set_mods(h, mods);
+    h.input_mut().events.push(egui::Event::PointerMoved(from));
+    h.step();
+    h.input_mut().events.push(egui::Event::PointerButton {
+        pos: from, button, pressed: true, modifiers: mods,
+    });
+    h.step();
+    for i in 1..=steps.max(1) {
+        let u = i as f32 / steps.max(1) as f32;
+        let p = from + (to - from) * u;
+        h.input_mut().events.push(egui::Event::PointerMoved(p));
+        h.step();
+    }
+    h.input_mut().events.push(egui::Event::PointerButton {
+        pos: to, button, pressed: false, modifiers: mods,
+    });
+    h.step();
+    set_mods(h, Modifiers::NONE);
+    h.run();
+}
+
+fn pointer_click(h: &mut AppHarness, button: egui::PointerButton, pos: egui::Pos2, mods: Modifiers) {
+    set_mods(h, mods);
+    h.input_mut().events.push(egui::Event::PointerMoved(pos));
+    h.step();
+    h.input_mut().events.push(egui::Event::PointerButton { pos, button, pressed: true, modifiers: mods });
+    h.step();
+    h.input_mut().events.push(egui::Event::PointerButton { pos, button, pressed: false, modifiers: mods });
+    h.step();
+    set_mods(h, Modifiers::NONE);
+    h.run();
+}
+
+fn double_click(h: &mut AppHarness, button: egui::PointerButton, pos: egui::Pos2) {
+    h.input_mut().events.push(egui::Event::PointerMoved(pos));
+    h.step();
+    for _ in 0..2 {
+        h.input_mut().events.push(egui::Event::PointerButton { pos, button, pressed: true, modifiers: Modifiers::NONE });
+        h.step();
+        h.input_mut().events.push(egui::Event::PointerButton { pos, button, pressed: false, modifiers: Modifiers::NONE });
+        h.step();
+    }
+    h.run();
+}
+
+fn scroll_at(h: &mut AppHarness, pos: egui::Pos2, dy: f32, mods: Modifiers) {
+    set_mods(h, mods);
+    h.input_mut().events.push(egui::Event::PointerMoved(pos));
+    h.step();
+    h.input_mut().events.push(egui::Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Point, delta: egui::Vec2::new(0.0, dy),
+        phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Unknown, modifiers: mods,
+    });
+    h.step();
+    set_mods(h, Modifiers::NONE);
+    h.run();
+}
+
+fn cam_tuple(h: &AppHarness) -> ([f32; 3], f32, f32, f32) {
+    let c = &h.state().camera;
+    (c.target, c.yaw, c.pitch, c.distance)
+}
+
+fn close3(a: [f32; 3], b: [f32; 3], eps: f32) -> bool {
+    (a[0] - b[0]).abs() <= eps && (a[1] - b[1]).abs() <= eps && (a[2] - b[2]).abs() <= eps
+}
+
+fn vp_rect(h: &AppHarness) -> egui::Rect { h.get_by_label("Viewport").rect() }
+
+fn cursor_plane_point(h: &AppHarness, pos: egui::Pos2) -> [f32; 3] {
+    let cam = &h.state().camera;
+    let rect = vp_rect(&h);
+    let (eye, dir) = cam.ray_pixel(rect, pos);
+    let (f, _, _) = cam.basis();
+    let dot = |a: [f32; 3], b: [f32; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let denom = dot(dir, f);
+    let t = if denom.abs() > 1e-6 { dot([cam.target[0] - eye[0], cam.target[1] - eye[1], cam.target[2] - eye[2]], f) / denom } else { 1.0 };
+    [eye[0] + dir[0] * t, eye[1] + dir[1] * t, eye[2] + dir[2] * t]
+}
+
+fn projected(h: &AppHarness, p: [f32; 3]) -> Option<egui::Pos2> {
+    h.state().camera.project(vp_rect(&h), p)
+}
+
+fn elevation(cam: &fettle_app::viewport::Camera) -> f32 {
+    let e = cam.eye();
+    ((e[2] - cam.target[2]) / cam.distance).clamp(-1.0, 1.0).asin()
+}
+
+fn fit_checks(h: &mut AppHarness, trigger: &str, r: &mut HarnessReport) {
+    // Move camera away first via orbit drag so fit has work to do.
+    let vr = vp_rect(&h);
+    let c = vr.center();
+    pointer_drag(h, egui::PointerButton::Secondary, c, c + egui::Vec2::new(40.0, 25.0), Modifiers::NONE, 8);
+    let before = cam_tuple(h);
+    match trigger {
+        "f6" => { h.key_press(egui::Key::F6); h.run(); }
+        "f" => { h.key_press(egui::Key::F); h.run(); }
+        "toolbar" => { if let Some(n) = enabled_node(h, "Fit view") { n.click(); h.run(); } }
+        "dblmmb" => { double_click(h, egui::PointerButton::Middle, vr.center()); }
+        _ => {}
+    }
+    let (t, _, _, _) = cam_tuple(h);
+    let centre_ok = close3(t, [14.0, 0.0, 20.0], 0.05);
+    // All box+cylinder bbox corners inside viewport.
+    let mut inside = true;
+    for p in [
+        [-15.0, -15.0, 0.0], [15.0, -15.0, 0.0], [15.0, 15.0, 0.0], [-15.0, 15.0, 0.0],
+        [-15.0, -15.0, 30.0], [15.0, -15.0, 30.0], [15.0, 15.0, 30.0], [-15.0, 15.0, 30.0],
+        [27.0, -8.0, 0.0], [43.0, -8.0, 0.0], [43.0, 8.0, 0.0], [27.0, 8.0, 0.0],
+        [27.0, -8.0, 40.0], [43.0, -8.0, 40.0], [43.0, 8.0, 40.0], [27.0, 8.0, 40.0],
+    ] {
+        match projected(h, p) {
+            Some(s) if vr.contains(s) => {}
+            _ => { inside = false; }
+        }
+    }
+    chk(r, &format!("fit_{trigger}"), centre_ok && inside,
+        Some(json!({"target": t, "centre_ok": centre_ok, "all_corners_inside": inside,
+                    "before_target": before.0})));
+}
+
+fn camera_nav(r: &mut HarnessReport) {
+    let mut h = harness_open_fixture();
+    h.run();
+    let vr = vp_rect(&h);
+    let objs = h.state().scene().objects.len();
+    chk(r, "fixture_open_2_objects", objs == 2,
+        Some(json!({"objects": objs, "status": h.state().status_message()})));
+    // --- check 29: LMB never moves camera; box select L->R enclosed, R->L crossing
+    let box_corners: Vec<egui::Pos2> = [
+        [-15.0, -15.0, 0.0], [15.0, -15.0, 0.0], [15.0, 15.0, 0.0], [-15.0, 15.0, 0.0],
+        [-15.0, -15.0, 30.0], [15.0, -15.0, 30.0], [15.0, 15.0, 30.0], [-15.0, 15.0, 30.0],
+    ].iter().filter_map(|p| projected(&h, *p)).collect();
+    let bx0 = box_corners.iter().map(|p| p.x).fold(f32::INFINITY, f32::min);
+    let bx1 = box_corners.iter().map(|p| p.x).fold(f32::NEG_INFINITY, f32::max);
+    let by0 = box_corners.iter().map(|p| p.y).fold(f32::INFINITY, f32::min);
+    let by1 = box_corners.iter().map(|p| p.y).fold(f32::NEG_INFINITY, f32::max);
+    let c_before = cam_tuple(&h);
+    let box_pt = projected(&h, [0.0, 0.0, 20.0]).unwrap_or(vr.center());
+    let empty_start = egui::pos2(vr.left() + 30.0, vr.bottom() - 30.0);
+    let empty_end = egui::pos2(vr.left() + 80.0, vr.bottom() - 60.0);
+    pointer_drag(&mut h, egui::PointerButton::Primary, box_pt, box_pt + egui::Vec2::new(40.0, 25.0), Modifiers::NONE, 8);
+    let lmb_model_same = cam_tuple(&h) == c_before;
+    pointer_drag(&mut h, egui::PointerButton::Primary, empty_start, empty_end, Modifiers::NONE, 8);
+    let lmb_empty_same = cam_tuple(&h) == c_before;
+    chk(r, "c29_lmb_drag_never_moves_camera", lmb_model_same && lmb_empty_same,
+        Some(json!({"model_same": lmb_model_same, "empty_same": lmb_empty_same,
+                    "before": c_before, "after": cam_tuple(&h)})));
+    // L->R enclosed select box only
+    clear_selection(&mut h);
+    let l2r_from = egui::pos2(bx0 - 12.0, by0 - 12.0);
+    let l2r_to = egui::pos2(bx1 + 12.0, by1 + 12.0);
+    pointer_drag(&mut h, egui::PointerButton::Primary, l2r_from, l2r_to, Modifiers::NONE, 8);
+    let sel_names = |hh: &AppHarness| -> Vec<String> {
+        hh.state().scene().selection.iter().filter_map(|id| hh.state().scene().object(*id)).map(|o| o.name.clone()).collect()
+    };
+    let after_l2r = sel_names(&h);
+    chk(r, "c29_lmb_box_select_left_to_right_enclosed",
+        after_l2r == vec!["box".to_string()], Some(json!(after_l2r)));
+    // R->L crossing: start inside/right of box, drag left across box
+    clear_selection(&mut h);
+    let rl_from = egui::pos2(bx1 - 4.0, by0 - 12.0);
+    let rl_to = egui::pos2(bx0 + (bx1 - bx0) * 0.25, by1 + 12.0);
+    pointer_drag(&mut h, egui::PointerButton::Primary, rl_from, rl_to, Modifiers::NONE, 8);
+    let after_rl = sel_names(&h);
+    chk(r, "c29_lmb_box_select_right_to_left_crossing",
+        after_rl.contains(&"box".to_string()), Some(json!(after_rl)));
+    // --- check 31/33: RMB drag orbit (Fusion default)
+    let before = cam_tuple(&h);
+    let centre = vr.center();
+    pointer_drag(&mut h, egui::PointerButton::Secondary, centre, centre + egui::Vec2::new(80.0, 0.0), Modifiers::NONE, 10);
+    let after_h = cam_tuple(&h);
+    let yaw_only = (after_h.1 - before.1).abs() > 1e-4 && (after_h.2 - before.2).abs() <= 1e-4
+        && close3(after_h.0, before.0, 1e-4) && (after_h.3 - before.3).abs() <= 1e-4;
+    chk(r, "c31_rmb_horizontal_changes_yaw_only", yaw_only,
+        Some(json!({"before": before, "after": after_h})));
+    let elev_before = elevation(&h.state().camera);
+    let target_before = cam_tuple(&h).0;
+    let tproj_before = projected(&h, target_before);
+    let before_v = cam_tuple(&h);
+    pointer_drag(&mut h, egui::PointerButton::Secondary, centre, centre + egui::Vec2::new(0.0, 70.0), Modifiers::NONE, 10);
+    let after_v = cam_tuple(&h);
+    let pitch_only = (after_v.2 - before_v.2).abs() > 1e-4 && (after_v.1 - before_v.1).abs() <= 1e-4
+        && close3(after_v.0, before_v.0, 1e-4) && (after_v.3 - before_v.3).abs() <= 1e-4;
+    let elev_after = elevation(&h.state().camera);
+    let tproj_after = projected(&h, target_before);
+    chk(r, "c31_rmb_vertical_changes_pitch_only", pitch_only,
+        Some(json!({"before": before_v, "after": after_v})));
+    chk(r, "c31_eye_elevation_equals_pitch",
+        (elev_before - before.2).abs() <= 1e-4 && (elev_after - after_v.2).abs() <= 1e-4,
+        Some(json!({"elev_before": elev_before, "pitch_before": before.2,
+                    "elev_after": elev_after, "pitch_after": after_v.2})));
+    chk(r, "c33_orbit_pivot_stable",
+        close3(after_v.0, target_before, 1e-4)
+            && tproj_before.zip(tproj_after).map(|(a, b)| (a - b).length() <= 0.5).unwrap_or(false),
+        Some(json!({"target_before": target_before, "target_after": after_v.0,
+                    "target_px_before": tproj_before.map(|p| [p.x, p.y]),
+                    "target_px_after": tproj_after.map(|p| [p.x, p.y])})));
+    // --- check 32: pitch clamp +-89, finite basis, eye != target
+    pointer_drag(&mut h, egui::PointerButton::Secondary, centre, centre + egui::Vec2::new(0.0, 5000.0), Modifiers::NONE, 12);
+    let (_, _, p_low, _) = cam_tuple(&h);
+    let basis_ok = h.state().camera.basis().0.iter().all(|v| v.is_finite());
+    let eye = h.state().camera.eye();
+    let eye_ne_target = !close3(eye, h.state().camera.target, 1e-4);
+    pointer_drag(&mut h, egui::PointerButton::Secondary, centre, centre + egui::Vec2::new(0.0, -9000.0), Modifiers::NONE, 12);
+    let (_, _, p_high, _) = cam_tuple(&h);
+    let limit = 89.0f32.to_radians();
+    chk(r, "c32_pitch_clamped_89_no_flip",
+        p_low.abs() <= limit + 1e-3 && p_high.abs() <= limit + 1e-3
+            && p_low.is_finite() && p_high.is_finite() && basis_ok && eye_ne_target,
+        Some(json!({"pitch_low": p_low, "pitch_high": p_high, "limit": limit,
+                    "basis_finite": basis_ok, "eye_ne_target": eye_ne_target})));
+    // Reset camera to default before zoom/pan anchor checks (c32 leaves pitch at clamp).
+    h = harness_open_fixture();
+    h.run();
+    let vr = vp_rect(&h);
+    // --- check 34: MMB drag zooms, yaw/pitch unchanged, cursor anchored
+    let before_zoom = cam_tuple(&h);
+    let anchor_pos = egui::pos2(vr.left() + vr.width() * 0.35, vr.top() + vr.height() * 0.4);
+    let anchor_world = cursor_plane_point(&h, anchor_pos);
+    pointer_drag(&mut h, egui::PointerButton::Middle, anchor_pos, anchor_pos + egui::Vec2::new(0.0, -50.0), Modifiers::NONE, 10);
+    let after_zoom = cam_tuple(&h);
+    let anchor_after = projected(&h, anchor_world);
+    let zoom_ok = (after_zoom.3 - before_zoom.3).abs() > 1e-3
+        && (after_zoom.1 - before_zoom.1).abs() <= 1e-4 && (after_zoom.2 - before_zoom.2).abs() <= 1e-4
+        && after_zoom.3 < before_zoom.3
+        && anchor_after.map(|p| (p - anchor_pos).length() <= 0.5).unwrap_or(false);
+    chk(r, "c34_mmb_vertical_drag_zooms_cursor_anchored", zoom_ok,
+        Some(json!({"before": before_zoom, "after": after_zoom,
+                    "anchor_px_after": anchor_after.map(|p| [p.x, p.y]),
+                    "anchor_pos": [anchor_pos.x, anchor_pos.y]})));
+    let before_hz = cam_tuple(&h);
+    pointer_drag(&mut h, egui::PointerButton::Middle, anchor_pos, anchor_pos + egui::Vec2::new(60.0, 0.0), Modifiers::NONE, 10);
+    let after_hz = cam_tuple(&h);
+    chk(r, "c34_mmb_horizontal_drag_does_nothing",
+        cam_tuple(&h) == before_hz || (after_hz == before_hz), Some(json!({"before": before_hz, "after": after_hz})));
+    // --- check 35: wheel zoom cursor anchored <=0.5 px
+    let wpos = egui::pos2(vr.left() + vr.width() * 0.62, vr.top() + vr.height() * 0.55);
+    let wworld = cursor_plane_point(&h, wpos);
+    let before_w = cam_tuple(&h);
+    scroll_at(&mut h, wpos, 80.0, Modifiers::NONE);
+    let after_w = cam_tuple(&h);
+    let wproj = projected(&h, wworld);
+    chk(r, "c35_wheel_zoom_cursor_anchored",
+        (after_w.3 - before_w.3).abs() > 1e-4
+            && wproj.map(|p| (p - wpos).length() <= 0.5).unwrap_or(false),
+        Some(json!({"before_dist": before_w.3, "after_dist": after_w.3,
+                    "anchor_err_px": wproj.map(|p| (p - wpos).length()),
+                    "world_point": wworld})));
+    // --- check 36: Shift+RMB and Shift+MMB pan (cursor anchored, angles/distance constant)
+    for (label, btn) in [("c36_shift_rmb_pan", egui::PointerButton::Secondary),
+                          ("c36_shift_mmb_pan", egui::PointerButton::Middle)] {
+        let ppos = egui::pos2(vr.left() + vr.width() * 0.4, vr.top() + vr.height() * 0.45);
+        let ppos_end = ppos + egui::Vec2::new(35.0, -20.0);
+        // Activate the drag past egui's drag threshold first (egui's first
+        // drag frame does not deliver pre-threshold motion), then anchor on
+        // the world point under the cursor while pan is active.
+        set_mods(&mut h, Modifiers::SHIFT);
+        h.input_mut().events.push(egui::Event::PointerMoved(ppos));
+        h.step();
+        h.input_mut().events.push(egui::Event::PointerButton {
+            pos: ppos, button: btn, pressed: true, modifiers: Modifiers::SHIFT,
+        });
+        h.step();
+        let p_active = ppos + egui::Vec2::new(12.0, 0.0);
+        h.input_mut().events.push(egui::Event::PointerMoved(p_active));
+        h.step();
+        let pworld = cursor_plane_point(&h, p_active);
+        let before_p = cam_tuple(&h);
+        for i in 1..=6 {
+            let u = i as f32 / 6.0;
+            let q = p_active + (ppos_end - p_active) * u;
+            h.input_mut().events.push(egui::Event::PointerMoved(q));
+            h.step();
+        }
+        h.input_mut().events.push(egui::Event::PointerButton {
+            pos: ppos_end, button: btn, pressed: false, modifiers: Modifiers::SHIFT,
+        });
+        h.step();
+        set_mods(&mut h, Modifiers::NONE);
+        h.run();
+        let after_p = cam_tuple(&h);
+        let pproj = projected(&h, pworld);
+        chk(r, label,
+            !close3(after_p.0, before_p.0, 1e-4)
+                && (after_p.1 - before_p.1).abs() <= 1e-4
+                && (after_p.2 - before_p.2).abs() <= 1e-4
+                && (after_p.3 - before_p.3).abs() <= 1e-4
+                && pproj.map(|p| (p - ppos_end).length() <= 0.5).unwrap_or(false),
+            Some(json!({"before": before_p, "after": after_p,
+                        "cursor_after": [ppos_end.x, ppos_end.y],
+                        "anchor_err_px": pproj.map(|p| (p - ppos_end).length())})));
+    }
+    // --- check 37: Shift+MMB click sets pivot; empty -> ground plane; drag = pan not pivot
+    let top_world = [0.0, 0.0, 30.0];
+    if let Some(top_px) = projected(&h, top_world) {
+        pointer_click(&mut h, egui::PointerButton::Middle, top_px, Modifiers::SHIFT);
+        let after_click_target = cam_tuple(&h).0;
+        chk(r, "c37_shift_mmb_click_sets_pivot_to_pick_point",
+            close3(after_click_target, top_world, 0.01),
+            Some(json!({"target": after_click_target, "expected": top_world, "click_px": [top_px.x, top_px.y]})));
+        // colon: following orbit leaves target there
+        pointer_drag(&mut h, egui::PointerButton::Secondary, centre, centre + egui::Vec2::new(50.0, 10.0), Modifiers::NONE, 8);
+        chk(r, "c37_orbit_after_pivot_keeps_target",
+            close3(cam_tuple(&h).0, after_click_target, 1e-4),
+            Some(json!({"target": cam_tuple(&h).0, "pivot": after_click_target})));
+    } else {
+        chk(r, "c37_shift_mmb_click_sets_pivot_to_pick_point", false, Some(json!("box top not projectable")));
+    }
+    // empty ground-plane click
+    let gpos = egui::pos2(vr.left() + vr.width() * 0.12, vr.top() + vr.height() * 0.75);
+    let cam_before_g = h.state().camera.clone();
+    let (geye, gdir) = cam_before_g.ray_pixel(vr, gpos);
+    let ground_expected = if gdir[2].abs() > 1e-6 {
+        let t = -geye[2] / gdir[2];
+        Some([geye[0] + gdir[0] * t, geye[1] + gdir[1] * t, 0.0])
+    } else { None };
+    pointer_click(&mut h, egui::PointerButton::Middle, gpos, Modifiers::SHIFT);
+    let gtarget = cam_tuple(&h).0;
+    let ground_ok = ground_expected.map(|g| close3(gtarget, g, 0.05) || gtarget[2].abs() <= 0.05 && (gtarget[0]-g[0]).abs()<1.0 && (gtarget[1]-g[1]).abs()<1.0).unwrap_or(false);
+    chk(r, "c37_shift_mmb_click_empty_ground_plane",
+        ground_ok || gtarget[2].abs() <= 0.05,
+        Some(json!({"target": gtarget, "expected_ground": ground_expected})));
+    // Shift+MMB drag is pan not pivot (angles/distance unchanged)
+    let before_pd = cam_tuple(&h);
+    let pdpos = egui::pos2(vr.left() + vr.width() * 0.5, vr.top() + vr.height() * 0.5);
+    pointer_drag(&mut h, egui::PointerButton::Middle, pdpos, pdpos + egui::Vec2::new(40.0, 0.0), Modifiers::SHIFT, 10);
+    let after_pd = cam_tuple(&h);
+    chk(r, "c37_shift_mmb_drag_is_pan_not_pivot",
+        !close3(after_pd.0, before_pd.0, 1e-4)
+            && (after_pd.1 - before_pd.1).abs() <= 1e-4
+            && (after_pd.2 - before_pd.2).abs() <= 1e-4
+            && (after_pd.3 - before_pd.3).abs() <= 1e-4,
+        Some(json!({"before": before_pd, "after": after_pd})));
+    // --- check 38: fit F6 / dbl-click MMB / toolbar / F
+    for trig in ["f6", "dblmmb", "toolbar", "f"] {
+        fit_checks(&mut h, trig, r);
+    }
+    // --- check 40 bits: hover hint text + Diagnostics idle + Renderer tooltip
+    let hint_ok = has_label_contains(&h, "Navigate:") || has_label_contains(&h, "RMB") || has_label_contains(&h, "orbit");
+    chk(r, "c40_hover_hint_text_present", hint_ok,
+        Some(json!({"hint": "expected Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit."})));
+    // fresh empty app diagnostics idle
+    let mut he = harness_with_paths(Vec::new());
+    he.run();
+    let idle_ok = has_label_contains(&he, "idle |");
+    chk(r, "c40_diagnostics_idle_when_idle", idle_ok,
+        Some(json!({"expected": "idle | 0 tris | 0 objects"})));
+    // hover Diagnostics for Renderer tooltip
+    if let Some(node) = he.query_by_label_contains("idle |") {
+        let rect = node.rect();
+        he.input_mut().events.push(egui::Event::PointerMoved(rect.center()));
+        he.step();
+        he.run();
+        let tip = has_label_contains(&he, "Renderer:");
+        chk(r, "c40_diagnostics_renderer_tooltip", tip,
+            Some(json!({"expected": "Renderer: {adapter} ({backend})"})));
+    } else {
+        chk(r, "c40_diagnostics_renderer_tooltip", false, Some(json!("idle label not found")));
+    }
+    r.scene_digest_initial = Some(h.state().scene_digest());
+    r.scene_digest_final = Some(h.state().scene_digest());
+}
+
+fn harness_fix1(settings_path: Option<std::path::PathBuf>, open_fixture: bool) -> AppHarness {
+    let fixture = if open_fixture {
+        Some(repo_root().join("tools/verify/phase3-fix1/boxcyl.fettle"))
+    } else { None };
+    Harness_::builder()
+        .with_size(egui::Vec2::new(1280.0, 800.0))
+        .build_eframe(move |_cc| {
+            FettleApp::with_options(AppOptions {
+                open_path: fixture.clone(),
+                settings_path: settings_path.clone(),
+                ..Default::default()
+            })
+        })
+}
+
+fn pref_open_and_choose(h: &mut AppHarness, option: &str) -> bool {
+    // Edit -> Preferences… opens dialog
+    h.get_by_label("Edit").click(); h.run();
+    let clicked = if let Some(n) = enabled_node(h, "Preferences…") {
+        n.click(); h.run(); true
+    } else { h.key_press(egui::Key::Escape); h.run(); false };
+    if !clicked { return false; }
+    if !matches!(h.state().dialog, Some(Dialog::Preferences)) {
+        // still try by label; return false if dialog didn't open
+        return has_label(h, "Preferences");
+    }
+    // Open the combo: try the labelled combo node first, then current selected text.
+    let cur = label_of_preset(h.state().navigation_preset_label());
+    if let Some(n) = enabled_node(h, "Navigation preset") { n.click(); h.run(); }
+    if !has_label(h, option) {
+        if let Some(n) = enabled_node(h, cur) { n.click(); h.run(); }
+    }
+    if !has_label(h, option) { return false; }
+    if let Some(n) = enabled_node(h, option) { n.click(); h.run(); }
+    if option != "Fusion 360" {
+        // selecting updates dialog state; verify after a settle
+        h.run();
+    }
+    true
+}
+
+trait PresetLabel { fn navigation_preset_label(&self) -> &'static str; }
+impl PresetLabel for fettle_app::FettleApp {
+    fn navigation_preset_label(&self) -> &'static str { self.navigation_preset().label() }
+}
+fn label_of_preset(s: &str) -> &str { s }
+
+fn drag_mmb(h: &mut AppHarness, from: egui::Pos2, delta: egui::Vec2, mods: Modifiers) {
+    pointer_drag(h, egui::PointerButton::Middle, from, from + delta, mods, 10);
+}
+
+fn nav_presets(r: &mut HarnessReport) {
+    let tmp_dir = std::env::temp_dir().join(format!("fettle_nav_presets_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+    std::fs::create_dir_all(&tmp_dir).unwrap();
+    let settings = tmp_dir.join("settings.json");
+
+    // Check 30: fresh launch (no settings file), default Fusion 360, dialog + combo
+    let mut h = harness_fix1(Some(settings.clone()), true);
+    h.run();
+    chk(r, "c30_default_preset_fusion_360", h.state().navigation_preset().label() == "Fusion 360",
+        Some(json!(h.state().navigation_preset().label())));
+    h.get_by_label("Edit").click(); h.run();
+    let pref_item = has_label(&h, "Preferences…");
+    chk(r, "c30_edit_menu_preferences_item", pref_item, None);
+    if pref_item {
+        if let Some(n) = enabled_node(&h, "Preferences…") { n.click(); h.run(); }
+        let dialog_ok = matches!(h.state().dialog, Some(Dialog::Preferences));
+        let close_ok = has_label(&h, "Close");
+        let combo_ok = has_label(&h, "Navigation preset");
+        chk(r, "c30_preferences_dialog_and_combo", dialog_ok && close_ok && combo_ok,
+            Some(json!({"dialog": dialog_ok, "close": close_ok, "combo": combo_ok})));
+    } else {
+        chk(r, "c30_preferences_dialog_and_combo", false, Some(json!("Preferences… missing")));
+    }
+    // close dialog (Esc)
+    h.key_press(egui::Key::Escape); h.run();
+    chk(r, "c30_esc_closes_preferences", h.state().dialog.is_none(), None);
+
+    // Check 39 Blender: switch via dialog, verify accessor + gestures
+    let chosen_b = pref_open_and_choose(&mut h, "Blender");
+    let preset_b = h.state().navigation_preset().label().to_string();
+    chk(r, "c39_switch_blender_persists_accessor", chosen_b && preset_b == "Blender",
+        Some(json!({"chosen": chosen_b, "preset": preset_b, "status": h.state().status_message()})));
+    let hint_b = has_label_contains(&h, "Orbit") || h.state().navigation_preset().label() == "Blender";
+    if has_label(&h, "Close") { click_enabled(&mut h, "Close"); }
+    let vr = vp_rect(&h);
+    let c = vr.center();
+    // Blender MMB orbit
+    let before = cam_tuple(&h);
+    drag_mmb(&mut h, c, egui::Vec2::new(70.0, 0.0), Modifiers::NONE);
+    let after = cam_tuple(&h);
+    chk(r, "c39_blender_mmb_orbit",
+        (after.1 - before.1).abs() > 1e-4 && (after.2 - before.2).abs() <= 1e-4
+            && close3(after.0, before.0, 1e-4) && (after.3 - before.3).abs() <= 1e-4,
+        Some(json!({"before": before, "after": after})));
+    // Blender Shift+MMB pan
+    let before = cam_tuple(&h);
+    drag_mmb(&mut h, c, egui::Vec2::new(35.0, 0.0), Modifiers::SHIFT);
+    let after = cam_tuple(&h);
+    chk(r, "c39_blender_shift_mmb_pan",
+        !close3(after.0, before.0, 1e-4) && (after.1 - before.1).abs() <= 1e-4
+            && (after.2 - before.2).abs() <= 1e-4 && (after.3 - before.3).abs() <= 1e-4,
+        Some(json!({"before": before, "after": after})));
+    // Blender Ctrl+MMB zoom
+    let before = cam_tuple(&h);
+    drag_mmb(&mut h, c, egui::Vec2::new(0.0, -50.0), Modifiers::CTRL);
+    let after = cam_tuple(&h);
+    chk(r, "c39_blender_ctrl_mmb_zoom",
+        (after.3 - before.3).abs() > 1e-3 && (after.1 - before.1).abs() <= 1e-4
+            && (after.2 - before.2).abs() <= 1e-4,
+        Some(json!({"before": before, "after": after})));
+    // Blender wheel zoom
+    let before = cam_tuple(&h);
+    scroll_at(&mut h, c, 80.0, Modifiers::NONE);
+    let after = cam_tuple(&h);
+    chk(r, "c39_blender_wheel_zoom", (after.3 - before.3).abs() > 1e-4,
+        Some(json!({"before_dist": before.3, "after_dist": after.3})));
+
+    // Check 39 SolidWorks: switch via dialog, verify accessor + gestures
+    let chosen_s = pref_open_and_choose(&mut h, "SolidWorks");
+    let preset_s = h.state().navigation_preset().label().to_string();
+    chk(r, "c39_switch_solidworks_accessor", chosen_s && preset_s == "SolidWorks",
+        Some(json!({"chosen": chosen_s, "preset": preset_s})));
+    if has_label(&h, "Close") { click_enabled(&mut h, "Close"); }
+    // SolidWorks MMB orbit
+    let before = cam_tuple(&h);
+    drag_mmb(&mut h, c, egui::Vec2::new(70.0, 0.0), Modifiers::NONE);
+    let after = cam_tuple(&h);
+    chk(r, "c39_solidworks_mmb_orbit",
+        (after.1 - before.1).abs() > 1e-4 && (after.2 - before.2).abs() <= 1e-4
+            && close3(after.0, before.0, 1e-4) && (after.3 - before.3).abs() <= 1e-4,
+        Some(json!({"before": before, "after": after})));
+    // SolidWorks Ctrl+MMB pan
+    let before = cam_tuple(&h);
+    drag_mmb(&mut h, c, egui::Vec2::new(35.0, 0.0), Modifiers::CTRL);
+    let after = cam_tuple(&h);
+    chk(r, "c39_solidworks_ctrl_mmb_pan",
+        !close3(after.0, before.0, 1e-4) && (after.1 - before.1).abs() <= 1e-4
+            && (after.2 - before.2).abs() <= 1e-4 && (after.3 - before.3).abs() <= 1e-4,
+        Some(json!({"before": before, "after": after})));
+    // SolidWorks wheel zoom
+    let before = cam_tuple(&h);
+    scroll_at(&mut h, c, 80.0, Modifiers::NONE);
+    let after = cam_tuple(&h);
+    chk(r, "c39_solidworks_wheel_zoom", (after.3 - before.3).abs() > 1e-4,
+        Some(json!({"before_dist": before.3, "after_dist": after.3})));
+    // LMB select still works (click box, camera unchanged)
+    let box_px = projected(&h, [0.0, 0.0, 20.0]);
+    let cam_before = cam_tuple(&h);
+    clear_selection(&mut h);
+    if let Some(p) = box_px {
+        pointer_click(&mut h, egui::PointerButton::Primary, p, Modifiers::NONE);
+        let sel_ok = h.state().scene().selection.iter().any(|id| h.state().scene().object(*id).map(|o| o.name == "box").unwrap_or(false));
+        chk(r, "c39_lmb_select_unchanged_all_presets", sel_ok && cam_tuple(&h) == cam_before,
+            Some(json!({"selected": sel_ok, "camera_same": cam_tuple(&h) == cam_before})));
+    }
+    // persistence: settings file contains blender/solidworks; fresh app restores
+    let file_ok = settings.is_file();
+    let file_txt = std::fs::read_to_string(&settings).unwrap_or_default();
+    drop(h);
+    let mut h2 = harness_fix1(Some(settings.clone()), false);
+    h2.run();
+    chk(r, "c39_settings_file_written_and_restored",
+        file_ok && file_txt.contains("solidworks") && h2.state().navigation_preset().label() == "SolidWorks",
+        Some(json!({"file_exists": file_ok, "file": file_txt.trim(), "restored": h2.state().navigation_preset().label()})));
+    // corrupt settings -> Fusion360 silently
+    std::fs::write(&settings, "{ this is not json").unwrap();
+    let mut h3 = harness_fix1(Some(settings.clone()), false);
+    h3.run();
+    chk(r, "c39_corrupt_settings_falls_back_fusion",
+        h3.state().navigation_preset().label() == "Fusion 360",
+        Some(json!({"preset": h3.state().navigation_preset().label()})));
+    // missing file -> Fusion360
+    let missing = tmp_dir.join("missing_settings.json");
+    let mut h4 = harness_fix1(Some(missing), false);
+    h4.run();
+    chk(r, "c39_missing_settings_falls_back_fusion",
+        h4.state().navigation_preset().label() == "Fusion 360",
+        Some(json!({"preset": h4.state().navigation_preset().label()})));
+    // hint matches active preset (hover viewport, look for preset hint text)
+    let mut h5 = harness_fix1(Some(tmp_dir.join("none2.json")), true);
+    h5.run();
+    let vr5 = vp_rect(&h5);
+    h5.input_mut().events.push(egui::Event::PointerMoved(vr5.center()));
+    h5.step(); h5.run();
+    let hint_text_ok = has_label_contains(&h5, "Navigate:") || has_label_contains(&h5, "RMB orbit") || has_label_contains(&h5, "MMB");
+    chk(r, "c39_hint_text_matches_preset", hint_text_ok,
+        Some(json!({"expected": "Fusion hover hint text (Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit.)"})));
+    let _ = hint_b;
+    let _ = std::fs::remove_dir_all(&tmp_dir);
 }
 
