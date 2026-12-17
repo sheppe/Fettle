@@ -29,7 +29,7 @@ Fettle is an open-source (MIT) desktop tool for fixing, combining, and making sm
 
 ## Install
 
-Prebuilt packages are attached to GitHub Releases when published (Linux tarball, AppImage, Flatpak; Windows MSI and portable zip; macOS unsigned DMG — see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) for per-platform notes). Windows and macOS artifacts are built by the release CI workflow; macOS builds are unsigned for now.
+Prebuilt packages are attached to GitHub Releases when published: Linux tarball + AppImage (Flatpak is a preview — see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) and `packaging/flatpak/`), Windows MSI and portable zip, and macOS unsigned DMG — see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) for per-platform notes. Windows and macOS artifacts are built by the release CI workflow; macOS builds are unsigned for now.
 
 ### Build from source
 
@@ -145,6 +145,10 @@ Deep technical reference — architecture, benchmarks, fuzz targets, corpus scri
 - **Next (v1.0):** the human beta field trial (crash-free rate, measured repair success, data-loss check), final packaging on GitHub Releases, and the v1.0.0 tag. See [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
 - **Later (post-v1, not committed):** mirror/duplicate/smooth polish, wall-thickness visualization, 3MF production-extension read-through, `.fettle` ↔ CLI scripting, MCP server, web build, translations.
 - **Known limits today:** unsigned macOS build, Windows/macOS binaries produced by CI and not run on the Linux reference machine, integrated-graphics 60 fps unverified on the reference machine, dialog bodies not scrollable, vendor-specific navigation extras not shipped beyond the three presets. Run `fettle-app --fps-probe 600 --stats out.json` to check pacing on your own display.
+
+## Beta & feedback
+
+The 0.1.0 preview is the beta build. The **v1.0 gate** is a human field trial — 50 users from 3D-printing communities, ≥95% crash-free sessions, ≥85% measured repair success, and 0 P0 data-loss bugs. Fettle has **no telemetry** and makes no network calls; beta data comes only from voluntary issue-form reports (crash yes/no + repair outcome) and optional attached models or report JSON. See the [beta plan](docs/phase4/BETA_PLAN.md) for recruitment, metric definitions, and triage, and use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.yml) / [feature request template](.github/ISSUE_TEMPLATE/feature_request.yml). The v1.0 tag is published only after the beta gate passes.
 
 ## Contributing
 

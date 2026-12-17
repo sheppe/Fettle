@@ -8,7 +8,7 @@ Fettle helps you fix, combine, and lightly edit 3D-printable models on your desk
 
 ## Getting started
 
-1. **Install or build.** Download a package from the repository's Releases page when available (Linux tarball/AppImage/Flatpak; Windows MSI/zip; macOS unsigned DMG), or build from source with `make build` (binaries land in `target/release/`). Run `fettle-app` or `make run`.
+1. **Install or build.** Download a package from the repository's Releases page when available (Linux tarball + AppImage; Flatpak preview; Windows MSI/zip; macOS unsigned DMG), or build from source with `make build` (binaries land in `target/release/`). Run `fettle-app` or `make run`.
 2. **First launch.** The window opens at 1280×800 (minimum 960×600) with an empty scene:
    - Viewport centre says `Drag a model here, or use File ▸ Import…`, with an `Import a model…` button and the hint `…or add a primitive: Box, Cylinder, Sphere, Cone, Torus, Wedge.`
    - Objects panel: `No objects yet.` · Properties: `Nothing selected. Click an object in the viewport or list.`
@@ -223,7 +223,7 @@ All three headless commands accept `--json <path>`:
 ## Getting help & reporting issues
 
 - Use the GitHub issue templates for bug reports and feature requests. The bug form asks whether Fettle crashed (yes/no), what the repair outcome was, and lets you attach a `.fettle` project or report JSON if you are comfortable sharing the model.
-- Beta measurement is voluntary and privacy-respecting: there is no telemetry, and nothing is sent anywhere unless you submit an issue or attach a file.
+- Beta measurement is voluntary and privacy-respecting: there is no telemetry, and nothing is sent anywhere unless you submit an issue or attach a file. The trial gates, metric definitions, and timeline are in the [beta plan](phase4/BETA_PLAN.md).
 - When reporting a problem, include the app version (`Help ▸ About` or `fettle --version`), your OS/GPU/driver, and the exact status-bar message or `framestats` output.
 - For build, test, benchmark and architecture questions, see the [development reference](development.md).
 

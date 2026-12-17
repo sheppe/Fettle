@@ -54,9 +54,13 @@ Common `Makefile` targets (run `make help` for the complete annotated list):
 | `ui-cases`, `ui-harness` (`CASE=`), `ui-workflow`, `static-audit`, `verify-selftest` | Independent `egui_kittest` harness cases; 69-check workflow; no-bypass audit |
 | `dist`, `install`, `clean`, `distclean` | Stage/tar binaries; install to `$PREFIX/bin`; clean builds |
 | `build TARGET=<triple>`, `build-linux-x64`, `build-linux-arm64`, `build-windows-x64`, `build-macos-x64`, `build-macos-arm64`, `build-macos-universal`, `target-add`, `platforms` | Cross-target builds and toolchain helpers |
-| Phase 4 additions | Fuzz campaign, license-header check, packaging/release-check targets are added with the Phase 4 hardening work; see `make help` and `docs/phase4/STATUS.md` |
+| `license` | `scripts/check-license-headers.py` — SPDX MIT headers + `Cargo.toml` license + `LICENSE` (wired into `check`/`ci`) |
+| `fuzz-campaign` (`FUZZ_MINUTES=60`, `FUZZ_OUT=`) | `scripts/fuzz-campaign.sh --minutes N` over all six fuzz targets in parallel; per-target logs, summary JSON, non-zero exit on crash artifacts |
+| `package-appimage` | `scripts/build-appimage.sh` → `dist/Fettle-<ver>-x86_64.AppImage` (+ `.sha256`) |
+| `package-flatpak` | Build + install `org.fettle.Fettle` Flatpak (flatpak-builder, user; manifest `packaging/flatpak/org.fettle.Fettle.yml`; preview) |
+| `release-check` | `fmt-check + lint + layers + license + test` — automatable pre-tag checks (see `docs/RELEASE_CHECKLIST.md`) |
 
-Packaging assets live under `packaging/` (Linux desktop entry/AppImage, Flatpak manifest + metainfo, Windows MSI config, macOS Info.plist/DMG script), release workflow under `.github/workflows/`, app id `org.fettle.Fettle`, icons under `assets/` (`icon.svg`, `icon-256/512/1024.png`). Windows/macOS packages are built by CI on GitHub Releases; local Linux artifacts are produced by the packaging targets.
+Packaging assets live under `packaging/` (Linux desktop entry `packaging/linux/org.fettle.Fettle.desktop`, Flatpak manifest + metainfo, Windows MSI config `packaging/windows/fettle.wxs`, macOS `Info.plist`/`dmg.sh`), release workflow under `.github/workflows/`, app id `org.fettle.Fettle`, icons under `assets/` (`icon.svg`, `icon-256/512/1024.png`). Windows/macOS packages are built by CI on GitHub Releases; local Linux artifacts are produced by `make dist` (tarball + SHA-256), `make package-appimage` and `make package-flatpak` (Flatpak is a preview — see `docs/phase4/STATUS.md`). Packaging design notes: [Phase 4 research](phase4/research.md). Beta and release process: [beta plan](phase4/BETA_PLAN.md), [release checklist](RELEASE_CHECKLIST.md), [v1.0.0 release notes draft](releases/v1.0.0.md).
 
 ## `fettle` CLI reference
 
@@ -241,13 +245,19 @@ scripts/fuzz-smoke.sh
 cargo test -p fettle-io --test mutation_smoke   # fast deterministic mutation test
 ```
 
-Existing targets: `fuzz_stl`, `fuzz_obj`, `fuzz_ply`, `fuzz_3mf`, `fuzz_fettle` (loader). Phase 4 adds `fuzz_repair` (arbitrary bytes → STL parse → repair pipeline → export, in memory) and `scripts/fuzz-campaign.sh` (multi-hour runner over all targets: per-target logs, summary file, non-zero exit on crash artifacts). See [Phase 4 charter](phase4/CHARTER.md) for the campaign budget and [phase4/STATUS.md](phase4/STATUS.md) for results. Every parser/repair crash gets a regression test.
+Existing targets: `fuzz_stl`, `fuzz_obj`, `fuzz_ply`, `fuzz_3mf`, `fuzz_fettle` (loader), plus `fuzz_repair` (arbitrary bytes → STL parse → repair pipeline → in-memory STL + 3MF export). `scripts/fuzz-campaign.sh` is the parallel multi-target runner (`--minutes <m>` or `--execs <n>` per target, `--targets`, `--out`): per-target logs, summary file, non-zero exit on crash artifacts; `make fuzz-campaign FUZZ_MINUTES=60` wraps it. `scripts/fuzz-smoke.sh` (libFuzzer smoke, mutation fallback) and `cargo test -p fettle-io --test mutation_smoke` remain the fast checks.
+
+### Campaign record (run 1)
+
+- **Bounded campaign result:** `scripts/fuzz-campaign.sh --execs 60000 --out target/fuzz-campaign-run1` across all six targets (`fuzz_stl`, `fuzz_obj`, `fuzz_ply`, `fuzz_3mf`, `fuzz_fettle`, `fuzz_repair`) → **360,000 total executions, 0 crashes, 0 errors, 0 artifacts**, status OK (~68 s wall, dominated by `fuzz_repair` at 68 s for its 60,000 execs). Record: [docs/benchmarks/phase4-fuzz-campaign-run1.md](benchmarks/phase4-fuzz-campaign-run1.md) + `.json` (`docs/benchmarks/phase4-fuzz-campaign-run1.json`).
+- **Honest note — a real crash was found first:** the *first* campaign run's `fuzz_repair` found a 684-byte STL artifact (`fuzz_repair_crash-0b66593f1bbc332577610153b66df0eabcf9078a`) that panicked in `spade::delaunay_core::bulk_load` via `crates/repair/src/fill.rs::fill_loop` — a projected boundary loop with intersecting constraint edges made `ConstrainedDelaunayTriangulation::bulk_load_cdt` panic (`Conflicting edge encountered`). The campaign script correctly exited non-zero (1) and recorded `CRASH` with the artifact. **Fix:** `fill_loop` now calls `try_bulk_load_cdt` with a conflict flag, rejects conflicting constraints or duplicate-projected-point collapse (`cdt.num_vertices() != n`), and returns `None` so callers fall back to `fan_fill` (no panic; hole left for the normal fallback path). **Regression test:** `crates/repair/tests/fuzz_regression.rs::fuzz_repair_crash_regression_no_panic` embeds the 684-byte STL and asserts `repair_with_options` completes without panicking (`cargo test -p fettle-repair --test fuzz_regression`). The clean 360k run above is the post-fix re-run; `--minutes 1 --targets fuzz_repair` was also verified (46,559 executions in 61 s, exit 0), and crash-artifact detection was self-tested to exit 1 on a seeded artifact. Every parser/repair crash gets a regression test.
+- Campaign budget and gate context: [Phase 4 charter](phase4/CHARTER.md) (≥300,000 total executions across 6 targets, 0 crashes or fixed + regression test); verification results: [phase4/STATUS.md](phase4/STATUS.md).
 
 ## CI & packaging
 
 - `.github/workflows/ci.yml` — CI matrix across Ubuntu, Windows, and macOS: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo xtask layers`, license-header check (Phase 4, `scripts/check-license-headers.py`: `// SPDX-License-Identifier: MIT` on every `.rs` under `crates/`, `xtask/`, `fuzz/`), fuzz-smoke job, and on Ubuntu the offline synthetic corpus + `fettle-bench all --jobs 1 --reps 3 --e2e` with regression gate vs `docs/benchmarks/phase0-run2.json` (`scripts/check-bench-regression.py`: quality counts must not drop; perf tolerance 2× baseline median or the absolute gate threshold, whichever is more permissive) plus the CLI report scan (`cargo test -p fettle-cli --test corpus_scan`).
 - `.github/workflows/release.yml` + `dist-workspace.toml` + `packaging/` — cargo-dist configuration and platform packaging (Linux tarball/AppImage/Flatpak, Windows MSI/zip, macOS DMG). Windows/macOS packages and GitHub Actions runs are verified on CI when released; locally verified Linux artifacts are recorded in the Phase 4 report. See `packaging/` and `docs/phase4/` for the authoritative configs.
-- Local CI equivalent: `make ci` (`check + bench-check + scan + mutation-smoke + static-audit`); Phase 4 adds license-header and release-check targets (see `make help`).
+- Local checks: `make check` (`fmt-check + lint + layers + license + test`), `make ci` (`check + bench-check + scan + mutation-smoke + static-audit`), `make license` (`scripts/check-license-headers.py`), `make fuzz-campaign`, `make release-check` (automatable pre-tag checks — see `docs/RELEASE_CHECKLIST.md`). `make package-appimage` / `make package-flatpak` build the Linux packages (Flatpak preview).
 
 ## Phase reports & documentation index
 
@@ -259,6 +269,8 @@ Existing targets: `fuzz_stl`, `fuzz_obj`, `fuzz_ply`, `fuzz_3mf`, `fuzz_fettle` 
 | [Phase 3 report](phase3/PHASE3_REPORT.md) | Desktop UI: shell/panels, viewport, picking, gizmos, dialogs, async booleans, workflow, perf/stress |
 | [Phase 3.1 report](phase3-fix1/PHASE3_FIX1_REPORT.md) | Navigation presets + Preferences, Z-up orbit fix, box select, windowed fps probe/Diagnostics fix |
 | [Phase 4 charter](phase4/CHARTER.md) / [status](phase4/STATUS.md) / [research](phase4/research.md) | Hardening, packaging, CI, beta/release kit |
+| [Beta plan](phase4/BETA_PLAN.md) / [release checklist](RELEASE_CHECKLIST.md) | Human v1.0 gate: recruitment, no-telemetry metrics, triage, timeline; pre-tag checklist |
+| [Fuzz campaign run 1](benchmarks/phase4-fuzz-campaign-run1.md) | 360,000 executions / 0 crashes across 6 targets; first-run `fill_loop` crash, fix, regression test |
 | [UX specs](phase3/ux.md) | Authoritative UI copy, dialogs, navigation, acceptance checks |
 | [Benchmarks](benchmarks/phase1-run2.md) | Historical run records and JSON artifacts |
 
