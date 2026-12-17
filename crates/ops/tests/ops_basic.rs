@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 use fettle_geom::{Vec3, diagnose, strict_watertight};
 use fettle_ops::{booleans, cut, emboss, hollow, primitives, relief, settle, transforms};
 

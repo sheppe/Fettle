@@ -13,7 +13,7 @@ if ! command -v cargo-fuzz >/dev/null 2>&1 || ! rustup toolchain list 2>/dev/nul
   cargo test -p fettle-io --test mutation_smoke
   exit $?
 fi
-mkdir -p fuzz/corpus/fuzz_stl fuzz/corpus/fuzz_obj fuzz/corpus/fuzz_ply fuzz/corpus/fuzz_3mf fuzz/corpus/fuzz_fettle
+mkdir -p fuzz/corpus/fuzz_stl fuzz/corpus/fuzz_obj fuzz/corpus/fuzz_ply fuzz/corpus/fuzz_3mf fuzz/corpus/fuzz_fettle fuzz/corpus/fuzz_repair
 SEED=target/release/fettle
 if [ ! -x "$SEED" ]; then cargo build --release -p fettle-cli >/dev/null; fi
 TMP=$(mktemp -d)
@@ -35,6 +35,7 @@ $SEED convert "$TMP/seed.stl" -o "$TMP/seed.obj" >/dev/null 2>&1
 $SEED convert "$TMP/seed.stl" -o "$TMP/seed.ply" >/dev/null 2>&1
 $SEED convert "$TMP/seed.stl" -o "$TMP/seed.3mf" >/dev/null 2>&1
 cp "$TMP/seed.stl" fuzz/corpus/fuzz_stl/seed.stl
+cp "$TMP/seed.stl" fuzz/corpus/fuzz_repair/seed.stl
 cp "$TMP/seed.obj" fuzz/corpus/fuzz_obj/seed.obj
 cp "$TMP/seed.ply" fuzz/corpus/fuzz_ply/seed.ply
 cp "$TMP/seed.3mf" fuzz/corpus/fuzz_3mf/seed.3mf
@@ -49,7 +50,7 @@ PY2
 cp "$TMP/seed.fettle" fuzz/corpus/fuzz_fettle/seed.fettle
 rm -rf "$TMP"
 rc=0
-for t in fuzz_stl fuzz_obj fuzz_ply fuzz_3mf fuzz_fettle; do
+for t in fuzz_stl fuzz_obj fuzz_ply fuzz_3mf fuzz_fettle fuzz_repair; do
   echo "=== $t: runs=$RUNS max_time=${MAX_TIME}s ==="
   if ! cargo +nightly fuzz run "$t" -- -runs="$RUNS" -max_total_time="$MAX_TIME" -print_final_stats=1 >"fuzz/corpus/$t.log" 2>&1; then
     echo "FAIL: $t crashed; see fuzz/corpus/$t.log"

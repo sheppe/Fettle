@@ -204,6 +204,7 @@ name = "fettle-fuzz"
 version = "0.0.0"
 dependencies = [
  "fettle-io",
+ "fettle-repair",
  "fettle-scene",
  "libfuzzer-sys",
 ]

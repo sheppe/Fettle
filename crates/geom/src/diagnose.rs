@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Pre/post repair mesh diagnostics: the defect signals the benchmark compares
 //! against the corpus manifest, and the facts the repair report is built from.
 

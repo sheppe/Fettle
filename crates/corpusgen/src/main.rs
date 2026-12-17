@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Deterministic Phase 0 corpus generator.
 //!
 //! Produces corpus/generated/:

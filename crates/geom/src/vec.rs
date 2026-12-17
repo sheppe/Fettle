@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! `Vec3` and small matrix helpers, all in f64, millimetre units.
 
 use std::ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign};

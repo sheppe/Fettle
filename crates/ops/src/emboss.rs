@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Text emboss: TTF glyph outlines (ttf-parser) -> lyon fill tessellation ->
 //! extruded solid -> kernel boolean union (raised) or subtract (engraved) on a
 //! planar face of the target.

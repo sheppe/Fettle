@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Settle on plane: find a supporting planar face, rotate its normal to -Z and
 //! ground the plane at z = 0.
 

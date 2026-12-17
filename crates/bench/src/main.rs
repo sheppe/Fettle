@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! `fettle-bench` — Phase 0 repair / boolean / performance benchmark.
 //!
 //! Subcommands:

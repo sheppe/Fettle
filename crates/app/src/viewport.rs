@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Viewport: camera math, CPU picking, and the wgpu offscreen renderer
 //! (shared with eframe's RenderState in the real app, or a stand-alone
 //! no-surface device for the `--perf` benchmark).

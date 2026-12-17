@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! fettle-app binary: real eframe window + automation flags
 //! (`--smoke-frames/--screenshot`, `--perf`, `--open`, `--dialog-paths`).
 

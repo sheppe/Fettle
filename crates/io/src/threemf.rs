@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! 3MF (OPC zip + XML) reader/writer.
 //!
 //! Namespace-tolerant: elements and attributes are matched by local name, so

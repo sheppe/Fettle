@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Image -> lithophane / relief: a watertight heightfield solid.
 //! Back at z = 0; top surface z = min_thickness (light pixels) to
 //! max_thickness (dark pixels).

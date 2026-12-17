@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Phase 3 real-widget UI tests (egui_kittest drives FettleApp via eframe).
 
 use egui::Modifiers;

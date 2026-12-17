@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Remaining dialog/copy/stress tests: D8 hollow, simplify guard, emboss font,
 //! STL units, Cut cancel, export empty, 3MF import, corrupt import, undo×100.
 

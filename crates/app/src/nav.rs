@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Navigation presets and pure gesture resolution (Workstream A / D1–D2).
 
 use eframe::egui::{Modifiers, PointerButton};

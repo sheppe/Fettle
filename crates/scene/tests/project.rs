@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! `.fettle` project container tests: lossless round-trip, deterministic
 //! bytes, version errors and hostile/corrupt input handling.
 

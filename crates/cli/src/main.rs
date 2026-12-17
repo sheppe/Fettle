@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! `fettle` — headless Phase 1 CLI: repair, combine (merge/subtract/intersect),
 //! convert. Human output follows docs/phase0/ux.md + docs/phase1/ux.md;
 //! `--json` writes `fettle.repair-report/1` / `fettle.convert-report/1`.

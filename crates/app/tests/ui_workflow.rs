@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! P3-C full scripted workflow through real widgets: two broken models ->
 //! repair report -> merge -> add cylinder -> subtract -> emboss -> cut ->
 //! export STL + 3MF -> save .fettle; digest equals the headless command

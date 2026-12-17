@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Fettle geometry operations for the Phase 2 modeling core: watertight
 //! primitives, transforms/snapping, n-ary booleans, plane cut, hollow (offset
 //! with an SDF level-set fallback), text emboss, settle on plane, and

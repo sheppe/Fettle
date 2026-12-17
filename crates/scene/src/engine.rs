@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Command execution engine: every mutation goes through `execute`, failures
 //! are transactional, and undo/redo checkpoints are snapshots of the scene.
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Vertex-fan (bowtie) analysis and repair: a vertex shared by two otherwise
 //! separate surface fans (e.g. two cubes touching at one corner) is not
 //! vertex-manifold and is rejected by solid kernels. Splitting separates each

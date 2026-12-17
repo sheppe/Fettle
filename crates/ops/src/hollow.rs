@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Hollowing: inward vertex-plane offset subtracted from the original, with an
 //! SDF level-set fallback (`method: sdf_fallback`) when the offset cannot be
 //! validated. The method used is returned honestly.

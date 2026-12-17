@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Thin wrapper over `manifold-rust`. This is the only crate that names the
 //! boolean kernel, so kernel API churn has a one-crate blast radius.
 

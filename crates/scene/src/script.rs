@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Script JSON parsing, strict preflight validation, and the `fettle run`
 //! orchestration/report. All lengths are converted to mm at parse time.
 

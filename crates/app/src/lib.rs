@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Fettle desktop application library.
 //!
 //! The UI is thin: every scene mutation goes through `fettle_scene::Engine`

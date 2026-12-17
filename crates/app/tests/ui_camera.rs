@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Phase 3.1 Workstream A: camera navigation, presets, preferences, box select.
 
 use egui::Modifiers;

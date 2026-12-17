@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Golden-mesh tests for every modeling operation. Each case has a small JSON
 //! golden record (triangles, vertices, volume, bbox, deterministic mesh hash)
 //! under `tests/golden/`. Run with UPDATE_GOLDEN=1 to regenerate.

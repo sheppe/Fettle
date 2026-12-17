@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Undirected edge table for an indexed mesh, built by sorting half-edges.
 //!
 //! Edge entries store the undirected key `(a, b)` with `a < b`, the owning

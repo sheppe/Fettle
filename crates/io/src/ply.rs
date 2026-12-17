@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! PLY reader/writer: ascii, binary little-endian and binary big-endian.
 //! Supports vertex x/y/z, optional RGB colours, and polygonal faces
 //! (triangulated as fans). Other properties/elements are parsed and ignored.

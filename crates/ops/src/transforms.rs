@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Transform helpers and snapping (pure functions so property tests can
 //! exercise them directly).
 

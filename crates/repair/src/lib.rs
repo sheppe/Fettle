@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Fettle repair pipeline v1.
 //!
 //! Order of operations:

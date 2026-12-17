@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 use fettle_geom::shapes::{box_mesh, icosphere};
 use fettle_geom::{Vec3, diagnose, strict_watertight};
 use std::fs;

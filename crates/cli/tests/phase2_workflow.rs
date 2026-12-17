@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Phase 2 full workflow integration test (P2-F): two broken models ->
 //! repair -> merge -> subtract hole -> emboss -> cut -> colour -> export
 //! STL+3MF + save .fettle; double-run byte hashes; undo-all/redo-all.

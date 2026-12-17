@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Scene model: ordered objects with stable ids, non-destructive groups,
 //! selection, colours, visibility, deterministic state digest.
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Boundary loop extraction for hole filling.
 
 use crate::edge::{build_edges, edge_groups};

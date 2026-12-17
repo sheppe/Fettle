@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Hole filling: project a boundary loop to its best-fit plane, run a
 //! constrained Delaunay triangulation with the loop edges as constraints
 //! (Liepa-style), and stitch the resulting triangles into the mesh.

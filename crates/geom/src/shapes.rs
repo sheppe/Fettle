@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Deterministic watertight shape generators used by the corpus generator,
 //! benchmark fixtures, and tests.
 

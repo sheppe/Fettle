@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Triangle-triangle intersection queries with a simple median-split BVH.
 //!
 //! Used to detect self-intersecting shells (pre-repair diagnostics) and

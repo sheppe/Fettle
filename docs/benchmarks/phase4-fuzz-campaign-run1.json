@@ -1,0 +1,144 @@
+{
+  "schema": "fettle.fuzz-campaign/1",
+  "generated_utc": "2026-12-17T15:07:07Z",
+  "command": "scripts/fuzz-campaign.sh ",
+  "mode": "execs",
+  "args": "runs=60000",
+  "targets": [
+    {
+      "target": "fuzz_stl",
+      "status": "OK",
+      "executions": 60000,
+      "seconds": 2,
+      "exit_code": 0,
+      "artifacts": [],
+      "log": "~/projects/fettle/target/fuzz-campaign-run1/logs/fuzz_stl.log",
+      "log_sha256": "3b5ad3918fc17bb035798afa3c07918ab40c45f77517c2cdb14edb44a82a98ed",
+      "stats_parsed": true,
+      "log_tail": [
+        "\"\\007\\277\" # Uses: 11",
+        "###### End of recommended dictionary. ######",
+        "Done 60000 runs in 2 second(s)",
+        "stat::number_of_executed_units: 60000",
+        "stat::average_exec_per_sec:     30000",
+        "stat::new_units_added:          176",
+        "stat::slowest_unit_time_sec:    0",
+        "stat::peak_rss_mb:              213"
+      ]
+    },
+    {
+      "target": "fuzz_obj",
+      "status": "OK",
+      "executions": 60000,
+      "seconds": 2,
+      "exit_code": 0,
+      "artifacts": [],
+      "log": "~/projects/fettle/target/fuzz-campaign-run1/logs/fuzz_obj.log",
+      "log_sha256": "52476c2a95245816d7d36ff488460e6ad1ec856eed04aaed64c0c01d4e16b7dd",
+      "stats_parsed": true,
+      "log_tail": [
+        "\"G\\000\" # Uses: 37",
+        "###### End of recommended dictionary. ######",
+        "Done 60000 runs in 2 second(s)",
+        "stat::number_of_executed_units: 60000",
+        "stat::average_exec_per_sec:     30000",
+        "stat::new_units_added:          277",
+        "stat::slowest_unit_time_sec:    0",
+        "stat::peak_rss_mb:              166"
+      ]
+    },
+    {
+      "target": "fuzz_ply",
+      "status": "OK",
+      "executions": 60000,
+      "seconds": 4,
+      "exit_code": 0,
+      "artifacts": [],
+      "log": "~/projects/fettle/target/fuzz-campaign-run1/logs/fuzz_ply.log",
+      "log_sha256": "db94a60c9a02a3caa238c08251232a730a77d88022863827af285879802e2ba1",
+      "stats_parsed": true,
+      "log_tail": [
+        "\"formmct\" # Uses: 0",
+        "###### End of recommended dictionary. ######",
+        "Done 60000 runs in 4 second(s)",
+        "stat::number_of_executed_units: 60000",
+        "stat::average_exec_per_sec:     15000",
+        "stat::new_units_added:          324",
+        "stat::slowest_unit_time_sec:    0",
+        "stat::peak_rss_mb:              378"
+      ]
+    },
+    {
+      "target": "fuzz_3mf",
+      "status": "OK",
+      "executions": 60000,
+      "seconds": 5,
+      "exit_code": 0,
+      "artifacts": [],
+      "log": "~/projects/fettle/target/fuzz-campaign-run1/logs/fuzz_3mf.log",
+      "log_sha256": "eba8bf420cd2cb3c4f5c2a09df31e65ef6574992b30b68bacfc7e3ae06496d8a",
+      "stats_parsed": true,
+      "log_tail": [
+        "\"\\261\\003\\000\\000\" # Uses: 5",
+        "###### End of recommended dictionary. ######",
+        "Done 60000 runs in 5 second(s)",
+        "stat::number_of_executed_units: 60000",
+        "stat::average_exec_per_sec:     12000",
+        "stat::new_units_added:          226",
+        "stat::slowest_unit_time_sec:    0",
+        "stat::peak_rss_mb:              444"
+      ]
+    },
+    {
+      "target": "fuzz_fettle",
+      "status": "OK",
+      "executions": 60000,
+      "seconds": 2,
+      "exit_code": 0,
+      "artifacts": [],
+      "log": "~/projects/fettle/target/fuzz-campaign-run1/logs/fuzz_fettle.log",
+      "log_sha256": "8ee93c722b08403c90eb05aea5885c0852247d7e6a6f23bd9e04d593ad31cd99",
+      "stats_parsed": true,
+      "log_tail": [
+        "\"\\377\\377\\377\\377\\377\\377\\377\\000\" # Uses: 12",
+        "###### End of recommended dictionary. ######",
+        "Done 60000 runs in 2 second(s)",
+        "stat::number_of_executed_units: 60000",
+        "stat::average_exec_per_sec:     30000",
+        "stat::new_units_added:          292",
+        "stat::slowest_unit_time_sec:    0",
+        "stat::peak_rss_mb:              136"
+      ]
+    },
+    {
+      "target": "fuzz_repair",
+      "status": "OK",
+      "executions": 60000,
+      "seconds": 1,
+      "exit_code": 0,
+      "artifacts": [],
+      "log": "~/projects/fettle/target/fuzz-campaign-run1/logs/fuzz_repair.log",
+      "log_sha256": "78e6ac855a59efceeafb805adea25019ec4a0f3afcd71df58abb916848a5ece6",
+      "stats_parsed": true,
+      "log_tail": [
+        "\"\\357\\273\\277\" # Uses: 24",
+        "###### End of recommended dictionary. ######",
+        "Done 60000 runs in 1 second(s)",
+        "stat::number_of_executed_units: 60000",
+        "stat::average_exec_per_sec:     60000",
+        "stat::new_units_added:          308",
+        "stat::slowest_unit_time_sec:    0",
+        "stat::peak_rss_mb:              136"
+      ]
+    }
+  ],
+  "totals": {
+    "targets": 6,
+    "executions": 360000,
+    "seconds": 16,
+    "crashes": 0,
+    "errors": 0,
+    "artifacts": 0,
+    "status": "OK"
+  }
+}

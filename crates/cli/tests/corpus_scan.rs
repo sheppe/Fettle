@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Scans the human `fettle repair` report and JSON across the full local
 //! corpus: no zero-count `Fixed:` clauses, D9 arithmetic holds, Result copy
 //! matches the artifact verdict, and the 39160 / flipped_face_001 spotlights.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! File I/O for Fettle: STL (binary + ASCII), OBJ, PLY (ascii + binary),
 //! and 3MF (OPC zip + XML, geometry + colours, build transforms, units).
 //! Parsers are memoized by extension and guarded against hostile inputs.

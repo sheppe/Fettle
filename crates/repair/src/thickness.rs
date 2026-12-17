@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Advisory wall-thickness check using parry3d BVH raycasts.
 //!
 //! Samples triangle centroids (evenly strided, capped) and casts a ray inward

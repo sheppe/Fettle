@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Indexed triangle mesh and axis-aligned bounding box.
 
 use crate::vec::Vec3;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Plane cut / split via half-space kernel intersections.
 
 use crate::{OpError, OpResult};

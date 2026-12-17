@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Watertight primitives with parameterised dimensions and segment counts.
 //!
 //! Conventions (docs/phase2/ux.md): primitives are centred on x/y and rest on

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Fettle scene model, command system with undo/redo, `.fettle` project
 //! format, and the `fettle run` script runner. Core crate: no UI deps.
 

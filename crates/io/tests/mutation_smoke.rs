@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Deterministic mutation smoke test for all four parsers (STL, OBJ, PLY,
 //! 3MF). Used as the fast CI stand-in for libFuzzer: every parser must return
 //! Ok or Err on arbitrary corrupted bytes — never panic, hang, or allocate

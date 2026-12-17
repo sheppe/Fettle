@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! N-ary booleans with 3D Builder semantics:
 //! merge = union of all; subtract = primary - union(rest);
 //! intersect = fold pairwise in operand order. Empty results are reported as

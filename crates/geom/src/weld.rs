@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Vertex welding: exact (fast path for STL soup) and tolerance-based
 //! (spatial hash, for near-coincident vertices).
 

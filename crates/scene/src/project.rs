@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! `.fettle` project format: `format: "fettle-project"` + `version: 1` JSON
 //! scene graph followed by a lossless little-endian binary mesh payload.
 //!

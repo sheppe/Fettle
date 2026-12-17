@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Small, fast non-cryptographic hasher for integer/coordinate keys.
 //! SipHash is overkill (and slow) for 15M-vertex welding tables.
 

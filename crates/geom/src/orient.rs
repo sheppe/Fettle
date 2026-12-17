@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Orientation and connected-component analysis.
 //!
 //! `orient_consistent` propagates a consistent winding across manifold edge

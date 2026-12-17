@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Round 3 fix tests: D8 hollow no-cavity rejection, D10/D11 paths and
 //! relative result lines, invalid-font copy, pluralization, JSON bbox
 //! rounding and the dense grid simplify regression (import weld).

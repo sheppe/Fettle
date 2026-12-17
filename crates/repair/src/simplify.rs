@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Mesh simplification via manifold-rust's topology collapse, with a target
 //! triangle count and a volume-error guard (<=1%).
 

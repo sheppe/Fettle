@@ -6,6 +6,8 @@
 #   APP_ARGS / ARGS        extra args for `make run` / `make cli` / `make fps-probe`
 #   PROBE_FRAMES=<n>       frames for `make fps-probe` (default 600)
 #   FPS_JSON=<path>        framestats JSON output for `make fps-probe` (default target/fps.json)
+#   FUZZ_MINUTES=<m>       minutes per target for `make fuzz-campaign` (default 60)
+#   FUZZ_OUT=<dir>         campaign output dir (default target/fuzz-campaign-<UTC>)
 #   TEST_ARGS              extra args for `make test` (e.g. TEST_ARGS="-p fettle-ops")
 #   CASE=<name>            ui_harness case for `make ui-harness` (default: workflow)
 
@@ -107,7 +109,8 @@ help:
 	@echo "  fmt / fmt-check       cargo fmt --all / --check"
 	@echo "  lint                  cargo clippy --workspace --all-targets -- -D warnings"
 	@echo "  layers                cargo xtask layers (core stays UI-agnostic)"
-	@echo "  check                 fmt-check + lint + layers + test"
+	@echo "  license               SPDX headers + Cargo.toml license + LICENSE check"
+	@echo "  check                 fmt-check + lint + layers + license + test"
 	@echo "  ci                    check + bench-check + scan + mutation-smoke + static-audit"
 	@echo "  doc                   cargo doc --workspace --no-deps"
 	@echo ""
@@ -122,6 +125,7 @@ help:
 	@echo "  scan                  CLI report scan over the generated corpus (corpus_scan test)"
 	@echo "  mutation-smoke        deterministic parser mutation test (fast)"
 	@echo "  fuzz                  fuzz smoke (libFuzzer via cargo-fuzz, or mutation fallback)"
+	@echo "  fuzz-campaign         parallel 6-target libFuzzer campaign (FUZZ_MINUTES=60, FUZZ_OUT)"
 	@echo ""
 	@echo "UI verification:"
 	@echo "  ui-cases              list fettle-ui-harness cases"
@@ -248,7 +252,7 @@ fps-probe: build-app
 # ---------------------------------------------------------------------------
 TEST_ARGS ?=
 
-.PHONY: test fmt fmt-check lint layers doc check ci
+.PHONY: test fmt fmt-check lint layers license doc check ci
 test:
 	$(CARGO) test --workspace $(TEST_ARGS)
 
@@ -264,10 +268,13 @@ lint:
 layers:
 	$(CARGO) xtask layers
 
+license:
+	$(PYTHON) scripts/check-license-headers.py
+
 doc:
 	$(CARGO) doc --workspace --no-deps
 
-check: fmt-check lint layers test
+check: fmt-check lint layers license test
 ci: check bench-check scan mutation-smoke static-audit
 
 # ---------------------------------------------------------------------------
@@ -322,6 +329,11 @@ FUZZ_MAX_TIME ?= 60
 
 fuzz:
 	FUZZ_RUNS=$(FUZZ_RUNS) FUZZ_MAX_TIME=$(FUZZ_MAX_TIME) scripts/fuzz-smoke.sh
+
+FUZZ_MINUTES ?= 60
+.PHONY: fuzz-campaign
+fuzz-campaign:
+	scripts/fuzz-campaign.sh --minutes $(FUZZ_MINUTES) $(if $(FUZZ_OUT),--out "$(FUZZ_OUT)",)
 
 # ---------------------------------------------------------------------------
 # UI verification (tools/verify/ui_harness — independent egui_kittest harness)

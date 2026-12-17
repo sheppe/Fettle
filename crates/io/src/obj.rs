@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Wavefront OBJ reader/writer (vertices + faces; texture/normal/material
 //! records are ignored). Polygons are triangulated as fans.
 

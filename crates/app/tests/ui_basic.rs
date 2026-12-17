@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use fettle_app::FettleApp;

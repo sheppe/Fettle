@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Build checks for Fettle: `cargo xtask layers`.
 //!
 //! Enforces the layering rule from PLAN.md: the core crates stay UI-agnostic.

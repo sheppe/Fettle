@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Validated script commands (all lengths already converted to millimetres).
 
 use crate::model::Rgb;

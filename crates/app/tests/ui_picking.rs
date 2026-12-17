@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Picking math + viewport probe + numeric transform/snap tests.
 
 use egui_kittest::Harness;

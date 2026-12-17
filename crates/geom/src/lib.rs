@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Fettle geometry core: vectors/matrices, indexed meshes, welding, edge and
 //! vertex topology, orientation, hole-loop extraction, self-intersection
 //! queries, and mesh diagnostics. No UI or file-format dependencies.

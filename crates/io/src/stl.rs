@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! STL binary and ASCII readers/writers. Topology is triangle soup: every
 //! triangle carries its own three vertex positions; repair welds them.
 
