@@ -15,6 +15,8 @@ use std::time::Instant;
 pub const CASES: &[&str] = &[
     "panels", "combine_enable", "workflow", "undo_redo", "picking",
     "gizmo_numeric", "gizmo_drag", "camera_nav", "nav_presets", "async_boolean", "stress", "memory", "perf_ui", "repair_copies",
+    "pan_invert_toggle", "gizmo_shortcuts", "gizmo_live_preview", "scale_axis_locks",
+    "busy_indicator", "deep_repair_offer", "combine_fallback_copy", "fix2_robustness",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -34,6 +36,14 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "memory" => memory(&mut r, out_dir),
         "perf_ui" => perf_ui(&mut r, out_dir, app_bin),
         "repair_copies" => repair_copies(&mut r, out_dir),
+        "pan_invert_toggle" => crate::fix2::pan_invert_toggle(&mut r, out_dir),
+        "gizmo_shortcuts" => crate::fix2::gizmo_shortcuts(&mut r, out_dir),
+        "gizmo_live_preview" => crate::fix2::gizmo_live_preview(&mut r),
+        "scale_axis_locks" => crate::fix2::scale_axis_locks(&mut r, out_dir),
+        "busy_indicator" => crate::fix2::busy_indicator(&mut r, out_dir),
+        "deep_repair_offer" => crate::fix2::deep_repair_offer(&mut r, out_dir),
+        "combine_fallback_copy" => crate::fix2::combine_fallback_copy(&mut r, out_dir, fettle_bin),
+        "fix2_robustness" => crate::fix2::fix2_robustness(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

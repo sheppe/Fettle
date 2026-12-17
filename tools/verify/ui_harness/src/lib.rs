@@ -1,6 +1,7 @@
 //! fettle-ui-harness — independent driver for the real `FettleApp` widgets.
 
 pub mod adapter;
+pub mod fix2;
 pub mod scenarios;
 
 use serde::{Deserialize, Serialize};

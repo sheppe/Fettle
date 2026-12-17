@@ -1,0 +1,98 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "scale_axis_locks",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f46_lock_checkboxes_present_unchecked",
+      "ok": false,
+      "detail": {
+        "present": false,
+        "states": [
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "robust_scale_nan_zero_negative_rejected",
+      "ok": false,
+      "detail": {
+        "before_extents": [
+          20.0,
+          20.0,
+          20.0
+        ],
+        "probes": [
+          {
+            "error_status": true,
+            "extents": [
+              20.0,
+              20.0,
+              20.0
+            ],
+            "input": "NaN",
+            "ok": true,
+            "status": "Scale X must be a number.",
+            "unchanged": true
+          },
+          {
+            "error_status": false,
+            "extents": [
+              20.0,
+              20.0,
+              20.0
+            ],
+            "input": "0",
+            "ok": false,
+            "status": "Scaled \"Box 1\" by (1, 1, 1) — bbox 20 × 20 × 20 mm.",
+            "unchanged": true
+          },
+          {
+            "error_status": false,
+            "extents": [
+              20.0,
+              20.0,
+              20.0
+            ],
+            "input": "-1",
+            "ok": false,
+            "status": "Scaled \"Box 1\" by (-1, 1, 1) — bbox 20 × 20 × 20 mm.",
+            "unchanged": false
+          },
+          {
+            "error_status": false,
+            "extents": [
+              50.0,
+              20.0,
+              20.0
+            ],
+            "input": "-2.5",
+            "ok": false,
+            "status": "Scaled \"Box 1\" by (-2.5, 1, 1) — bbox 50 × 20 × 20 mm.",
+            "unchanged": false
+          },
+          {
+            "error_status": true,
+            "extents": [
+              50.0,
+              20.0,
+              20.0
+            ],
+            "input": "inf",
+            "ok": false,
+            "status": "Scale X must be a number.",
+            "unchanged": false
+          }
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 68.46803899999999,
+  "data": null
+}

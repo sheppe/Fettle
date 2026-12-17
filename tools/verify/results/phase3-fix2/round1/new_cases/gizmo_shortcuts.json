@@ -1,0 +1,110 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "gizmo_shortcuts",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f42_toolbar_labels_present",
+      "ok": true,
+      "detail": {
+        "labels": [
+          "Move",
+          "Rotate",
+          "Scale"
+        ]
+      }
+    },
+    {
+      "name": "f42_toolbar_tooltips_exact",
+      "ok": false,
+      "detail": {
+        "tooltips": [
+          {
+            "label": "Move",
+            "seen": false,
+            "tooltip": "Move — M"
+          },
+          {
+            "label": "Rotate",
+            "seen": false,
+            "tooltip": "Rotate — R"
+          },
+          {
+            "label": "Scale",
+            "seen": false,
+            "tooltip": "Scale — S"
+          }
+        ]
+      }
+    },
+    {
+      "name": "f42_R_sets_rotate_mode_status",
+      "ok": false,
+      "detail": {
+        "rotate_selected": false,
+        "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+      }
+    },
+    {
+      "name": "f42_S_sets_scale_mode_status",
+      "ok": false,
+      "detail": {
+        "scale_selected": false,
+        "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+      }
+    },
+    {
+      "name": "f42_M_sets_move_mode_status",
+      "ok": false,
+      "detail": {
+        "move_selected": true,
+        "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+      }
+    },
+    {
+      "name": "f42_toolbar_rotate_button_still_switches",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "selected": true
+      }
+    },
+    {
+      "name": "f42_typing_s_in_focused_field_does_not_change_mode",
+      "ok": true,
+      "detail": {
+        "focused": true,
+        "move_selected": false,
+        "scale_selected": false,
+        "status_after": "Added Box \"Box 1\" — 20 × 20 × 20 mm.",
+        "status_before": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+      }
+    },
+    {
+      "name": "f42_shortcuts_inert_when_dialog_open",
+      "ok": true,
+      "detail": {
+        "dialog_still": true,
+        "opened": true,
+        "rotate": null,
+        "scale": null,
+        "status_after": "Selection cleared.",
+        "status_before": "Selection cleared."
+      }
+    },
+    {
+      "name": "f42_ctrl_s_still_saves",
+      "ok": true,
+      "detail": {
+        "file_exists": true,
+        "status": "Saved scene: 1 object → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round1/new_cases/out_gizmo_shortcuts/gizmo_shortcuts/shortcut_save.fettle."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 37.437992,
+  "data": null
+}
