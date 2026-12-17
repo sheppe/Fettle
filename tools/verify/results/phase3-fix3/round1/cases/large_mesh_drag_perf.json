@@ -1,0 +1,148 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "large_mesh_drag_perf",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f3_large_mesh_imported_602k_tris",
+      "ok": true,
+      "detail": {
+        "bytes": 30105684,
+        "expected_tris": 602112,
+        "import_ms": 719.7171639999999,
+        "import_steps": 1218,
+        "objects": 1,
+        "saw_busy": true,
+        "tris": 602112
+      }
+    },
+    {
+      "name": "f3_large_mesh_live_transform_before_release",
+      "ok": false,
+      "detail": {
+        "center_before": [
+          112.0,
+          112.0,
+          112.0
+        ],
+        "digest_changed_before_release": false,
+        "live_centers": [
+          [
+            112.0,
+            112.0,
+            112.0
+          ],
+          [
+            112.0,
+            112.0,
+            112.0
+          ],
+          [
+            112.0,
+            112.0,
+            112.0
+          ],
+          [
+            112.0,
+            112.0,
+            112.0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "f3_large_mesh_drag_delta_expected",
+      "ok": false,
+      "detail": {
+        "center_after": [
+          112.0,
+          112.0,
+          112.0
+        ],
+        "center_before": [
+          112.0,
+          112.0,
+          112.0
+        ],
+        "delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "expected_dx": 10.0,
+        "status": "Imported \"grid224\" — 602,112 tris (stl).",
+        "tolerance": 0.5,
+        "undo_after": 1,
+        "undo_before": 1
+      }
+    },
+    {
+      "name": "f3_large_mesh_40_steps_under_5s",
+      "ok": true,
+      "detail": {
+        "budget_s": 5.0,
+        "drag_s": 0.036328397,
+        "frame_counter_delta": 42,
+        "steps": 40,
+        "tris": 602112
+      }
+    },
+    {
+      "name": "f3_large_mesh_zero_full_mesh_rebuilds_transform_only",
+      "ok": false,
+      "detail": {
+        "status": "TODO(engineer): no mesh rebuild-count knob exposed at baseline 76da7f8; wire in Round 2",
+        "transform_only_steps": 40,
+        "tris": 602112
+      }
+    }
+  ],
+  "scene_digest_initial": "c36f616a1c7984d1",
+  "scene_digest_final": "c36f616a1c7984d1",
+  "exports": [],
+  "elapsed_ms": 871.395273,
+  "data": {
+    "bytes": 30105684,
+    "center_after": [
+      112.0,
+      112.0,
+      112.0
+    ],
+    "center_before": [
+      112.0,
+      112.0,
+      112.0
+    ],
+    "drag_s": 0.036328397,
+    "frame_counter_delta": 42,
+    "import_ms": 719.7171639999999,
+    "live_centers": [
+      [
+        112.0,
+        112.0,
+        112.0
+      ],
+      [
+        112.0,
+        112.0,
+        112.0
+      ],
+      [
+        112.0,
+        112.0,
+        112.0
+      ],
+      [
+        112.0,
+        112.0,
+        112.0
+      ]
+    ],
+    "rebuild_counter": "TODO(engineer)",
+    "status": "Imported \"grid224\" — 602,112 tris (stl).",
+    "steps": 40,
+    "tris": 602112,
+    "tris_expected": 602112
+  }
+}

@@ -1,0 +1,17 @@
+   Compiling fettle-scene v0.1.0 (/home/sheppe/projects/fettle/crates/scene)
+   Compiling fettle-app v0.1.0 (/home/sheppe/projects/fettle/crates/app)
+error[E0063]: missing fields `local_bbox` and `mesh_digest` in initializer of `fettle_scene::model::Object`
+    --> /home/sheppe/projects/fettle/crates/app/src/viewport.rs:1118:26
+     |
+1118 |         tmp.objects.push(fettle_scene::model::Object {
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `local_bbox` and `mesh_digest`
+
+error[E0063]: missing fields `local_bbox` and `mesh_digest` in initializer of `fettle_scene::model::Object`
+    --> /home/sheppe/projects/fettle/crates/app/src/viewport.rs:1206:24
+     |
+1206 |     scene.objects.push(fettle_scene::model::Object {
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `local_bbox` and `mesh_digest`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `fettle-app` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...

@@ -1,0 +1,188 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "scale_axis_locks",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f46_lock_checkboxes_present_unchecked",
+      "ok": true,
+      "detail": {
+        "present": true,
+        "states": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "name": "f46_lock_y_disables_scale_y_field",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "lock_y": true,
+        "scale_y_disabled": true,
+        "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+      }
+    },
+    {
+      "name": "f46_disabled_scale_y_ignores_typed_factor",
+      "ok": true,
+      "detail": {
+        "after": [
+          20.0,
+          20.0,
+          20.0
+        ],
+        "before": [
+          20.0,
+          20.0,
+          20.0
+        ],
+        "digest_same": true
+      }
+    },
+    {
+      "name": "f46_drag_x_with_y_locked_scales_x_only_status_copy",
+      "ok": true,
+      "detail": {
+        "after": [
+          29.599996185302743,
+          20.0,
+          20.0
+        ],
+        "before": [
+          20.0,
+          20.0,
+          20.0
+        ],
+        "expected": "Scaled \"Box 1\" (x) — factor 1.48.",
+        "handled": true,
+        "status": "Scaled \"Box 1\" (x) — factor 1.48."
+      }
+    },
+    {
+      "name": "f46_y_handle_hidden_inert_while_locked",
+      "ok": true,
+      "detail": {
+        "after": [
+          29.599996185302743,
+          20.0,
+          20.0
+        ],
+        "before": [
+          29.599996185302743,
+          20.0,
+          20.0
+        ],
+        "status": "Scaled \"Box 1\" (x) — factor 1.48."
+      }
+    },
+    {
+      "name": "f46_unlock_restores_field_and_y_handle",
+      "ok": true,
+      "detail": {
+        "after": [
+          29.599996185302743,
+          24.799993896484374,
+          20.0
+        ],
+        "before": [
+          29.599996185302743,
+          20.0,
+          20.0
+        ],
+        "expected": "Scaled \"Box 1\" (y) — factor 1.24.",
+        "scale_y_enabled": true,
+        "status": "Scaled \"Box 1\" (y) — factor 1.24.",
+        "unlocked": false
+      }
+    },
+    {
+      "name": "f46_locks_session_scoped_not_in_settings",
+      "ok": true,
+      "detail": {
+        "settings": ""
+      }
+    },
+    {
+      "name": "robust_scale_nan_zero_negative_rejected",
+      "ok": true,
+      "detail": {
+        "before_extents": [
+          29.599996185302743,
+          24.799993896484374,
+          20.0
+        ],
+        "probes": [
+          {
+            "error_status": true,
+            "extents": [
+              29.599996185302743,
+              24.799993896484374,
+              20.0
+            ],
+            "input": "NaN",
+            "ok": true,
+            "status": "Scale factors must be positive numbers.",
+            "unchanged": true
+          },
+          {
+            "error_status": true,
+            "extents": [
+              29.599996185302743,
+              24.799993896484374,
+              20.0
+            ],
+            "input": "0",
+            "ok": true,
+            "status": "Scale factors must be positive numbers.",
+            "unchanged": true
+          },
+          {
+            "error_status": true,
+            "extents": [
+              29.599996185302743,
+              24.799993896484374,
+              20.0
+            ],
+            "input": "-1",
+            "ok": true,
+            "status": "Scale factors must be positive numbers.",
+            "unchanged": true
+          },
+          {
+            "error_status": true,
+            "extents": [
+              29.599996185302743,
+              24.799993896484374,
+              20.0
+            ],
+            "input": "-2.5",
+            "ok": true,
+            "status": "Scale factors must be positive numbers.",
+            "unchanged": true
+          },
+          {
+            "error_status": true,
+            "extents": [
+              29.599996185302743,
+              24.799993896484374,
+              20.0
+            ],
+            "input": "inf",
+            "ok": true,
+            "status": "Scale factors must be positive numbers.",
+            "unchanged": true
+          }
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 198.494885,
+  "data": null
+}

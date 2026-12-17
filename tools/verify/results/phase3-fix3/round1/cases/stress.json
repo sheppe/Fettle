@@ -1,0 +1,96 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "stress",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "empty_scene_export",
+      "ok": true,
+      "detail": "Nothing to export — the scene is empty."
+    },
+    {
+      "name": "undo_redo_100",
+      "ok": true,
+      "detail": {
+        "digest_stable": true
+      }
+    },
+    {
+      "name": "import_10_real_3mf",
+      "ok": true,
+      "detail": {
+        "mismatches": [],
+        "objects": 10
+      }
+    },
+    {
+      "name": "hostile_fettle",
+      "ok": true,
+      "detail": "Cannot open /home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round1/cases/out_stress/stress/bad.fettle: the project file is corrupt or truncated (invalid scene data). Re-save the project or restore a backup."
+    },
+    {
+      "name": "corrupt_stl",
+      "ok": true,
+      "detail": "Cannot read /home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round1/cases/out_stress/stress/corrupt.stl: the file is not a valid STL (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool."
+    },
+    {
+      "name": "delete_during_async_boolean",
+      "ok": true,
+      "detail": {
+        "busy_seen": true,
+        "objects": 1,
+        "status": "Boolean: Subtract (2 operands) — \"grid288\" − \"Box 1\" → \"grid288\" (1 object, 995,340 tris).",
+        "steps": 58203
+      }
+    },
+    {
+      "name": "delete_after_async_boolean",
+      "ok": true,
+      "detail": {
+        "after": 0,
+        "before": 1,
+        "status": "Deleted \"grid288\"."
+      }
+    },
+    {
+      "name": "viewport_resize",
+      "ok": true
+    },
+    {
+      "name": "workflow_repeat_3",
+      "ok": true,
+      "detail": {
+        "oks": [
+          true,
+          true,
+          true
+        ],
+        "statuses": [
+          "Saved scene: 1 object → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round1/cases/out_stress/stress/repeat_0/repeat.fettle.",
+          "Saved scene: 1 object → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round1/cases/out_stress/stress/repeat_1/repeat.fettle.",
+          "Saved scene: 1 object → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round1/cases/out_stress/stress/repeat_2/repeat.fettle."
+        ]
+      }
+    },
+    {
+      "name": "malformed_dialog_numbers",
+      "ok": true,
+      "detail": {
+        "dialog_open": true,
+        "digest_unchanged": true,
+        "status": "Wall thickness must be a positive number."
+      }
+    },
+    {
+      "name": "no_panic",
+      "ok": true,
+      "detail": "harness process survived all stress cases"
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 37286.102114,
+  "data": null
+}

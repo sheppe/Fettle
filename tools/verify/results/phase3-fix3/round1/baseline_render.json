@@ -1,0 +1,251 @@
+{
+  "camera": {
+    "basis_f": [
+      -0.5525890588760376,
+      0.7268953919410706,
+      -0.4077604413032532
+    ],
+    "basis_r": [
+      0.7960838079452515,
+      0.605186402797699,
+      -0.0
+    ],
+    "basis_u": [
+      -0.24677106738090515,
+      0.32461148500442505,
+      0.9130890369415283
+    ],
+    "distance": 326.4807434082031,
+    "fov_y": 0.7853981852531433,
+    "pitch": 0.41999998688697815,
+    "target": [
+      5.493921279907227,
+      2.61997389793396,
+      26.99065399169922
+    ],
+    "yaw": 0.6499999761581421
+  },
+  "objects": [
+    {
+      "id": 1,
+      "kind": "box",
+      "local_bbox_center": [
+        0.0,
+        0.0,
+        10.0
+      ],
+      "local_bbox_extents": [
+        20.0,
+        20.0,
+        20.0
+      ],
+      "name": "Box A",
+      "transform_m": [
+        [
+          1.3594616805549748,
+          -0.6339273926110491,
+          0.0,
+          12.0
+        ],
+        [
+          0.42261826174069944,
+          0.9063077870366499,
+          0.0,
+          -8.0
+        ],
+        [
+          0.0,
+          0.0,
+          2.0,
+          10.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "tris": 12,
+      "world_bbox_center": [
+        12.0,
+        -8.0,
+        30.0
+      ],
+      "world_bbox_extents": [
+        39.86778146332048,
+        26.578520975546986,
+        40.0
+      ],
+      "world_mesh_digest": "519d6b17e51f2561"
+    },
+    {
+      "id": 2,
+      "kind": "cylinder",
+      "local_bbox_center": [
+        0.0,
+        0.0,
+        15.0
+      ],
+      "local_bbox_extents": [
+        16.022418512963583,
+        16.022418512963583,
+        30.0
+      ],
+      "name": "Cylinder B",
+      "transform_m": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          35.0
+        ],
+        [
+          0.0,
+          0.8660254037844387,
+          -0.49999999999999994,
+          10.0
+        ],
+        [
+          0.0,
+          0.49999999999999994,
+          0.8660254037844387,
+          15.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "tris": 188,
+      "world_bbox_center": [
+        35.0,
+        2.5,
+        27.99038105676658
+      ],
+      "world_bbox_extents": [
+        16.022418512963583,
+        28.87582146229255,
+        33.99197137001495
+      ],
+      "world_mesh_digest": "a7adebbe3c699e50"
+    },
+    {
+      "id": 3,
+      "kind": "sphere",
+      "local_bbox_center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_bbox_extents": [
+        20.046733055965895,
+        20.046733055965895,
+        20.046733055965895
+      ],
+      "name": "Sphere C",
+      "transform_m": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -22.0
+        ],
+        [
+          0.0,
+          1.25,
+          0.0,
+          14.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.8,
+          12.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "tris": 2208,
+      "world_bbox_center": [
+        -22.0,
+        14.0,
+        12.0
+      ],
+      "world_bbox_extents": [
+        20.04673305596589,
+        25.058416319957367,
+        16.03738644477272
+      ],
+      "world_mesh_digest": "c692f574f9cc34ee"
+    }
+  ],
+  "scene_digest": "601843a8366be4d5",
+  "selection": [],
+  "viewport_rect": {
+    "h": 709.0,
+    "w": 780.03125,
+    "x": 248.0,
+    "y": 58.0
+  },
+  "window_logical": [
+    1280.0,
+    800.0
+  ],
+  "render_png": "baseline_render.png",
+  "render_png_sha256": "384439e6921b63488e5c0f3cdef6e16d2e4dba50a58c5292ad486fd1ba925c50",
+  "render_png_bytes": 243366,
+  "render_png_size": [
+    1280,
+    800
+  ],
+  "viewport_crop_rect": [
+    248,
+    58,
+    1028,
+    767
+  ],
+  "viewport_crop_sha256": "b61614993213637e4e4d89de5fdab3666e062e039c7448be710ce71e62b80907",
+  "viewport_crop_mean": [
+    23.58,
+    26.76,
+    32.16
+  ],
+  "viewport_crop_stddev": [
+    20.21,
+    20.97,
+    22.56
+  ],
+  "framestats_header": {
+    "adapter_name": "NVIDIA GeForce RTX 3060 Ti",
+    "backend": "Vulkan",
+    "desired_maximum_frame_latency": 1,
+    "device_type": "DiscreteGpu",
+    "driver": "NVIDIA",
+    "native_pixels_per_point": 1.0,
+    "objects": 3,
+    "present_mode": "AutoVsync",
+    "scene_tris": 2408,
+    "timestamp": 1797549785,
+    "version": "0.1.0",
+    "window_inner_size": [
+      1280,
+      800
+    ]
+  },
+  "capture": {
+    "app": "target/release/fettle-app --open tools/verify/phase3-fix3/render_scene.fettle --smoke-frames 20 --screenshot baseline_render.png --stats baseline_render_stats.json",
+    "window_logical": [
+      1280,
+      800
+    ],
+    "native_pixels_per_point": 1.0,
+    "note": "selection is empty because CLI --open clears selection; harness state recorded same. Render compares viewport crop only (status bar diagnostics are time-dependent)."
+  }
+}

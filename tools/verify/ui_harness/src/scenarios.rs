@@ -17,6 +17,8 @@ pub const CASES: &[&str] = &[
     "gizmo_numeric", "gizmo_drag", "camera_nav", "nav_presets", "async_boolean", "stress", "memory", "perf_ui", "repair_copies",
     "pan_invert_toggle", "gizmo_shortcuts", "gizmo_live_preview", "scale_axis_locks",
     "busy_indicator", "deep_repair_offer", "combine_fallback_copy", "fix2_robustness",
+    "render_baseline", "render_correctness_regression", "large_mesh_drag_perf",
+    "uniform_scale_link", "scale_gizmo_linked_centre_only",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -44,6 +46,11 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "deep_repair_offer" => crate::fix2::deep_repair_offer(&mut r, out_dir),
         "combine_fallback_copy" => crate::fix2::combine_fallback_copy(&mut r, out_dir, fettle_bin),
         "fix2_robustness" => crate::fix2::fix2_robustness(&mut r, out_dir),
+        "render_baseline" => crate::fix3::capture_render_baseline(&mut r, out_dir),
+        "render_correctness_regression" => crate::fix3::render_correctness_regression(&mut r, out_dir, app_bin),
+        "large_mesh_drag_perf" => crate::fix3::large_mesh_drag_perf(&mut r, out_dir),
+        "uniform_scale_link" => crate::fix3::uniform_scale_link(&mut r, out_dir),
+        "scale_gizmo_linked_centre_only" => crate::fix3::scale_gizmo_linked_centre_only(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

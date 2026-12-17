@@ -1,0 +1,42 @@
+{
+  "header": {
+    "adapter_name": "NVIDIA GeForce RTX 3060 Ti",
+    "backend": "Vulkan",
+    "desired_maximum_frame_latency": 1,
+    "device_type": "DiscreteGpu",
+    "driver": "NVIDIA",
+    "native_pixels_per_point": 1.0,
+    "objects": 3,
+    "present_mode": "AutoVsync",
+    "scene_tris": 2408,
+    "timestamp": 1797549785,
+    "version": "0.1.0",
+    "window_inner_size": [
+      1280,
+      800
+    ]
+  },
+  "schema": "fettle.framestats/1",
+  "summary": {
+    "elapsed_s": 0.36118233600000005,
+    "fps_mean": 60.91106293747432,
+    "frames": 22,
+    "interval_ms": {
+      "max_ms": 25.992901999999997,
+      "p50_ms": 16.738721,
+      "p95_ms": 18.488632000000003,
+      "p99_ms": 25.992901999999997
+    },
+    "over_budget_pct": 4.761904761904762,
+    "submit_ms": {
+      "max_ms": 17.029327000000002,
+      "p50_ms": 0.141923,
+      "p95_ms": 0.58338
+    },
+    "ui_ms": {
+      "max_ms": 17.230107,
+      "p50_ms": 0.43613,
+      "p95_ms": 5.439304
+    }
+  }
+}

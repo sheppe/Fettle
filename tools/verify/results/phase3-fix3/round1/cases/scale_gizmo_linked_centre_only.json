@@ -1,0 +1,18 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "scale_gizmo_linked_centre_only",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f3_gizmo_wb_link_toggle_present",
+      "ok": false,
+      "detail": "requires W-B"
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 11.357364,
+  "data": null
+}

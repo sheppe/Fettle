@@ -1,0 +1,41 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "memory",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "memory_cycles_30_completed",
+      "ok": true,
+      "detail": {
+        "objects_after": 0,
+        "rss_after_kb": 11772,
+        "rss_before_kb": 10548
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [
+    "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round1/cases/out_memory/memory/memory.json"
+  ],
+  "elapsed_ms": 71.377477,
+  "data": {
+    "cycles": 30,
+    "method": "in-process kittest harness driving real FettleApp widgets: Add Box + Delete x30 cycles; /proc/self/status VmRSS",
+    "objects_after": 0,
+    "rss_after_kb": 11772,
+    "rss_before_kb": 10548,
+    "rss_samples_kb": [
+      10548,
+      11608,
+      11692,
+      11728,
+      11748,
+      11772,
+      11772,
+      11772
+    ],
+    "schema": "fettle.verify.phase3_memory/1"
+  }
+}

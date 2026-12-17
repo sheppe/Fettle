@@ -2,6 +2,7 @@
 
 pub mod adapter;
 pub mod fix2;
+pub mod fix3;
 pub mod scenarios;
 
 use serde::{Deserialize, Serialize};

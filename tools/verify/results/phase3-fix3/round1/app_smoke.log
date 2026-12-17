@@ -1,0 +1,2 @@
+framestats: adapter="NVIDIA GeForce RTX 3060 Ti" backend=Vulkan 22 frames 0.4s 60.9 fps | interval p50 16.7 p95 18.5 max 26.0 ms | ui p50 0.44 ms | submit p50 0.14 ms
+SMOKE closing after 20 requested frames

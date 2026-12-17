@@ -607,6 +607,14 @@ pub fn scale_axis_locks(r: &mut HarnessReport, out_dir: &Path) {
     let mut h = f2_harness(Vec::new(), Some(settings.clone()), false);
     h.run();
     h.get_by_label("Add Box").click(); h.run();
+    // Phase 3.3 W-B replaces Lock X/Y/Z with a single `Lock proportions` toggle.
+    // Baseline (Phase 3.2) runs the old per-axis lock assertions below; once W-B lands,
+    // delegate to the new proportional-link case (Round 2 flip).
+    if has_label(&h, "Lock proportions") {
+        drop(h);
+        crate::fix3::uniform_scale_link(r, out_dir);
+        return;
+    }
     let ext = |hh: &AppHarness| -> [f64; 3] {
         let e = hh.state().scene().objects[0].world_bbox().extents();
         [e.x, e.y, e.z]

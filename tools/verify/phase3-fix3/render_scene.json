@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {"cmd": "add", "kind": "box", "size": [20, 20, 20], "name": "Box A"},
+    {"cmd": "scale", "target": "Box A", "scale": [1.5, 1.0, 2.0]},
+    {"cmd": "rotate", "target": "Box A", "axis": "z", "degrees": 25},
+    {"cmd": "move", "target": "Box A", "by": [12, -8, 10]},
+    {"cmd": "add", "kind": "cylinder", "radius": 8, "height": 30, "segments": 48, "name": "Cylinder B"},
+    {"cmd": "rotate", "target": "Cylinder B", "axis": "x", "degrees": 30},
+    {"cmd": "move", "target": "Cylinder B", "by": [35, 10, 15]},
+    {"cmd": "add", "kind": "sphere", "radius": 10, "segments": 48, "rings": 24, "name": "Sphere C"},
+    {"cmd": "scale", "target": "Sphere C", "scale": [1.0, 1.25, 0.8]},
+    {"cmd": "move", "target": "Sphere C", "by": [-22, 14, 12]},
+    {"cmd": "select", "targets": ["Cylinder B"]},
+    {"cmd": "save", "path": "render_scene.fettle"}
+  ]
+}

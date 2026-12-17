@@ -1,0 +1,58 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "uniform_scale_link",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f3_wb_lock_proportions_toggle_present_default_off",
+      "ok": false,
+      "detail": {
+        "default_toggled": null,
+        "link_present": false,
+        "old_lock_labels_absent": false,
+        "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+      }
+    },
+    {
+      "name": "f3_wb_lock_proportions_tooltip_copy",
+      "ok": false,
+      "detail": "requires W-B (Lock proportions not present at baseline)"
+    },
+    {
+      "name": "f3_uniform_scale_2_1_1_to_4_2_2",
+      "ok": false,
+      "detail": "requires W-B (Lock proportions not present at baseline)"
+    },
+    {
+      "name": "f3_uniform_scale_4_to_8_gives_8_4_4",
+      "ok": false,
+      "detail": "requires W-B (Lock proportions not present at baseline)"
+    },
+    {
+      "name": "f3_uniform_scale_status_copy",
+      "ok": false,
+      "detail": "requires W-B (Lock proportions not present at baseline)"
+    },
+    {
+      "name": "f3_link_off_independent_axes",
+      "ok": false,
+      "detail": "requires W-B (Lock proportions not present at baseline)"
+    },
+    {
+      "name": "f3_link_session_scoped_not_in_settings",
+      "ok": false,
+      "detail": "requires W-B (Lock proportions not present at baseline)"
+    },
+    {
+      "name": "f3_link_validation_rejects_invalid",
+      "ok": false,
+      "detail": "requires W-B (Lock proportions not present at baseline)"
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 10.659582,
+  "data": null
+}
