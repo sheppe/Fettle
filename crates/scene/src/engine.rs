@@ -1959,17 +1959,47 @@ impl Engine {
         }
         let names: Vec<String> = raw_ids.iter().map(|&id| self.object_name(id)).collect();
         let mut meshes = Vec::new();
+        let mut deep_notes: Vec<String> = Vec::new();
         for &id in &raw_ids {
             let o = self.scene.object(id).unwrap();
             let world = o.world_mesh();
             let d = diagnose(&world);
+            let mut mesh = world;
             if !strict_watertight(&d) {
+                // D7: combine automatically runs repair, and deep repair when
+                // the normal pass leaves blocking issues (fettle run booleans
+                // and UI Combine actions share this engine path).
+                let opts = fettle_repair::RepairOptions::default();
+                let mut outcome = fettle_repair::repair_with_options(&mesh, &opts);
+                let normal_ok = outcome.report.result.issues_remaining == 0
+                    && strict_watertight(&diagnose(&outcome.mesh));
+                if !normal_ok {
+                    let mut noop = |_p: &str, _r: usize, _d: usize, _t: usize| {};
+                    let dout = deep_repair_with_options(
+                        &mesh,
+                        &opts,
+                        &DeepRepairOptions::default(),
+                        &mut noop,
+                    );
+                    let deep_ok =
+                        dout.deep.watertight && dout.outcome.report.result.issues_remaining == 0;
+                    if deep_ok
+                        || dout.outcome.report.result.issues_remaining
+                            < outcome.report.result.issues_remaining
+                    {
+                        outcome = dout.outcome;
+                        deep_notes.push(format!("Deep repair was used for {}.", o.name));
+                    }
+                }
+                mesh = outcome.mesh;
+            }
+            if !strict_watertight(&diagnose(&mesh)) {
                 return Err(ExecError::op(format!(
                     "\"{}\" is not a closed solid (run repair first)",
                     o.name
                 )));
             }
-            meshes.push(world);
+            meshes.push(mesh);
         }
         let result_mesh = booleans::nary_boolean(op.to_ops(), &meshes)
             .map_err(|e| ExecError::op(e.to_string()))?;
@@ -2016,6 +2046,7 @@ impl Engine {
                 out.inputs = Some(names);
                 out.empty = Some(true);
                 out.title = Some(title);
+                out.extra_lines = deep_notes;
                 Ok(out)
             }
             Some(mesh) => {
@@ -2060,6 +2091,7 @@ impl Engine {
                 out.inputs = Some(names);
                 out.empty = Some(false);
                 out.title = Some(title);
+                out.extra_lines = deep_notes;
                 Ok(out)
             }
         }

@@ -445,6 +445,13 @@ pub enum Axis3 {
     Z,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum GizmoHandle {
+    Axis(Axis3),
+    /// Centre uniform-scale handle (D6: skips locked axes).
+    Uniform,
+}
+
 impl Axis3 {
     fn vec(self) -> Vec3 {
         match self {
@@ -480,6 +487,7 @@ struct BoxSelect {
 struct GizmoDrag {
     mode: GizmoMode,
     axis: Axis3,
+    uniform: bool,
     /// Pointer press position (drag origin), used for cumulative displacement.
     start_mouse: Pos2,
     /// Last pointer position processed by the live-preview loop.
@@ -2485,6 +2493,8 @@ impl FettleApp {
         // Keep progress/spinner ticking during long operations (without an
         // immediate repaint loop, so kittest `run()` still settles promptly).
         if self.busy.is_some() {
+            // Keep progress/spinner ticking during long operations without an
+            // immediate repaint loop (kittest `run()` settles after a frame).
             ctx.request_repaint_after(Duration::from_millis(50));
         }
         self.probe_step(&ctx);
@@ -4104,6 +4114,10 @@ impl FettleApp {
                 ax.color(),
             );
         }
+        if self.gizmo_mode == GizmoMode::Scale {
+            p.circle_filled(c, 6.0, Color32::from_rgb(235, 235, 235));
+            p.circle_stroke(c, 6.0, Stroke::new(1.5, Color32::from_rgb(60, 60, 60)));
+        }
         // mode buttons top-left of viewport
         let buttons_rect = egui::Rect::from_min_size(
             egui::pos2(rect.left() + 8.0, rect.top() + 8.0),
@@ -4129,10 +4143,13 @@ impl FettleApp {
         });
     }
 
-    fn gizmo_handle_hit(&self, rect: egui::Rect, pos: Pos2) -> Option<Axis3> {
+    fn gizmo_handle_hit(&self, rect: egui::Rect, pos: Pos2) -> Option<GizmoHandle> {
         let origin = self.gizmo_origin()?;
         let o3 = [origin.x as f32, origin.y as f32, origin.z as f32];
         let c = self.camera.project(rect, o3)?;
+        if self.gizmo_mode == GizmoMode::Scale && pos.distance(c) <= 9.0 {
+            return Some(GizmoHandle::Uniform);
+        }
         let len = 48.0f32;
         let mut best: Option<(f32, Axis3)> = None;
         for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
@@ -4156,7 +4173,7 @@ impl FettleApp {
                 best = Some((d, ax));
             }
         }
-        best.map(|(_, a)| a)
+        best.map(|(_, a)| GizmoHandle::Axis(a))
     }
 
     /// True when `pos` is within the hit radius of a scale axis handle that is
@@ -4227,11 +4244,15 @@ impl FettleApp {
         // LMB press near a gizmo handle starts a transform drag (always wins).
         if response.drag_started_by(egui::PointerButton::Primary)
             && let Some(pos) = pointer
-            && let Some(ax) = self.gizmo_handle_hit(rect, pos)
+            && let Some(hit) = self.gizmo_handle_hit(rect, pos)
             && let Some(origin) = self.gizmo_origin()
         {
             let o3 = [origin.x as f32, origin.y as f32, origin.z as f32];
             let c = cam.project(rect, o3);
+            let (ax, uniform) = match hit {
+                GizmoHandle::Axis(ax) => (ax, false),
+                GizmoHandle::Uniform => (Axis3::X, true),
+            };
             let tip = cam.project(
                 rect,
                 [
@@ -4240,9 +4261,13 @@ impl FettleApp {
                     o3[2] + ax.vec().z as f32 * 10.0,
                 ],
             );
-            let dir = match (c, tip) {
-                (Some(c), Some(t)) => (t - c).normalized(),
-                _ => Vec2::new(1.0, 0.0),
+            let dir = if uniform {
+                Vec2::new(1.0, 0.0)
+            } else {
+                match (c, tip) {
+                    (Some(c), Some(t)) => (t - c).normalized(),
+                    _ => Vec2::new(1.0, 0.0),
+                }
             };
             let names = self.selected_solid_names();
             let press = ui.ctx().input(|i| i.pointer.press_origin()).unwrap_or(pos);
@@ -4250,6 +4275,7 @@ impl FettleApp {
             self.gizmo_drag = Some(GizmoDrag {
                 mode: self.gizmo_mode,
                 axis: ax,
+                uniform,
                 start_mouse: press,
                 last_mouse: pos,
                 axis_screen_dir: dir,
@@ -4551,7 +4577,10 @@ impl FettleApp {
             }
             GizmoMode::Scale => {
                 let idx = axis_index(drag.axis);
-                if self.scale_lock[idx] {
+                if !drag.uniform && self.scale_lock[idx] {
+                    return;
+                }
+                if self.scale_lock.iter().all(|l| *l) {
                     return;
                 }
                 let desired = (1.0 + dx * 0.01).clamp(0.05, 20.0);
@@ -4560,11 +4589,14 @@ impl FettleApp {
                 }
                 let ratio = (desired / drag.applied_factor).max(1e-6);
                 let mut factors = [1.0; 3];
-                factors[idx] = ratio;
-                for (a, f) in factors.iter_mut().enumerate() {
-                    if self.scale_lock[a] {
-                        *f = 1.0;
+                if drag.uniform {
+                    for (a, f) in factors.iter_mut().enumerate() {
+                        if !self.scale_lock[a] {
+                            *f = ratio;
+                        }
                     }
+                } else {
+                    factors[idx] = if self.scale_lock[idx] { 1.0 } else { ratio };
                 }
                 if factors.iter().all(|f| (*f - 1.0).abs() < 1e-12) {
                     return;
@@ -4667,9 +4699,17 @@ impl FettleApp {
                     return None;
                 }
                 let mut factors = [1.0; 3];
-                let idx = axis_index(drag.axis);
-                if !self.scale_lock[idx] {
-                    factors[idx] = drag.applied_factor;
+                if drag.uniform {
+                    for (a, f) in factors.iter_mut().enumerate() {
+                        if !self.scale_lock[a] {
+                            *f = drag.applied_factor;
+                        }
+                    }
+                } else {
+                    let idx = axis_index(drag.axis);
+                    if !self.scale_lock[idx] {
+                        factors[idx] = drag.applied_factor;
+                    }
                 }
                 if single {
                     subset_scale_status(&name, &factors, drag.applied_factor).or_else(|| {
