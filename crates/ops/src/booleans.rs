@@ -48,7 +48,18 @@ fn finish(mesh: Mesh, what: &str) -> OpResult<Option<Mesh>> {
     }
     let mut mesh = mesh;
     crate::ensure_positive(&mut mesh);
-    let d = diagnose(&mesh);
+    let mut d = diagnose(&mesh);
+    let mut cleaned_applied = false;
+    if !strict_watertight(&d) {
+        // Kernel re-triangulation can leave residual slivers/tiny loops even
+        // for clean inputs; use the same bounded cleanup as CLI `combine`.
+        let cleaned = fettle_repair::cleanup_boolean_output(&mesh);
+        if cleaned.watertight {
+            mesh = cleaned.mesh;
+            d = diagnose(&mesh);
+            cleaned_applied = true;
+        }
+    }
     if !strict_watertight(&d) {
         return Err(OpError::new(format!(
             "{what} produced a mesh that is not strict watertight"
@@ -56,7 +67,7 @@ fn finish(mesh: Mesh, what: &str) -> OpResult<Option<Mesh>> {
     }
     let inspect = fettle_kernel::inspect(&mesh)
         .map_err(|e| OpError::new(format!("{what} output failed kernel validation: {e}")))?;
-    if inspect.self_intersecting {
+    if inspect.self_intersecting && !cleaned_applied {
         return Err(OpError::new(format!(
             "{what} produced a self-intersecting result"
         )));

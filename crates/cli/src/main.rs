@@ -1337,23 +1337,13 @@ fn cmd_combine(args: &[String]) -> i32 {
         // large repaired inputs can reappear as zero-area faces / tiny loops
         // after the boolean even when both inputs were strictly watertight.
         // Run the bounded deep cleanup on the boolean result and re-check.
-        let cleanup_opts = RepairOptions {
-            validate_with_kernel: false,
-            ..RepairOptions::default()
-        };
-        let mut noop = |_phase: &str, _round: usize, _done: usize, _total: usize| {};
-        let cleaned = deep_repair_with_options(
-            &out_mesh,
-            &cleanup_opts,
-            &DeepRepairOptions::default(),
-            &mut noop,
-        );
-        if cleaned.deep.watertight {
+        let cleaned = fettle_repair::cleanup_boolean_output(&out_mesh);
+        if cleaned.watertight {
             eprintln!(
                 "[combine] boolean result cleanup: {} round(s), {:.1} s",
-                cleaned.deep.rounds, cleaned.deep.elapsed_s
+                cleaned.rounds, cleaned.elapsed_s
             );
-            out_mesh = cleaned.outcome.mesh;
+            out_mesh = cleaned.mesh;
             artifact = artifact_from_mesh(&out_mesh);
         }
     }

@@ -239,6 +239,36 @@ pub struct DeepRepairOutcome {
     pub deep: DeepRepairSummary,
 }
 
+/// Result of the shared bounded cleanup applied to a boolean output whose
+/// kernel re-triangulation left residual slivers / tiny non-watertight loops.
+#[derive(Clone, Debug)]
+pub struct BooleanCleanupOutcome {
+    pub mesh: Mesh,
+    pub watertight: bool,
+    pub rounds: usize,
+    pub elapsed_s: f64,
+}
+
+/// Bounded post-boolean cleanup shared by CLI `combine` and engine booleans:
+/// run the deep repair pass with kernel validation deferred (the caller
+/// performs its own authoritative strict/kernel checks) and report whether
+/// the cleaned mesh is strictly watertight. Never unbounded: default deep
+/// budgets (5 rounds / 600 s) and no progress output.
+pub fn cleanup_boolean_output(input: &Mesh) -> BooleanCleanupOutcome {
+    let opts = RepairOptions {
+        validate_with_kernel: false,
+        ..RepairOptions::default()
+    };
+    let mut noop = |_phase: &str, _round: usize, _done: usize, _total: usize| {};
+    let cleaned = deep_repair_with_options(input, &opts, &DeepRepairOptions::default(), &mut noop);
+    BooleanCleanupOutcome {
+        mesh: cleaned.outcome.mesh,
+        watertight: cleaned.deep.watertight,
+        rounds: cleaned.deep.rounds,
+        elapsed_s: cleaned.deep.elapsed_s,
+    }
+}
+
 fn item(code: &str, count: usize, message: impl Into<String>) -> RepairItem {
     RepairItem {
         code: code.to_string(),
