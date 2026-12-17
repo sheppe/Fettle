@@ -1,0 +1,225 @@
+{
+  "schema": "fettle.verify.phase4_ci/1",
+  "passed": false,
+  "yaml_method": "pyyaml",
+  "action_pins": [
+    {
+      "action": "actions/checkout",
+      "pin": "v4"
+    },
+    {
+      "action": "dtolnay/rust-toolchain",
+      "pin": "stable"
+    },
+    {
+      "action": "Swatinem/rust-cache",
+      "pin": "v2"
+    },
+    {
+      "action": "actions/checkout",
+      "pin": "v4"
+    },
+    {
+      "action": "dtolnay/rust-toolchain",
+      "pin": "stable"
+    },
+    {
+      "action": "Swatinem/rust-cache",
+      "pin": "v2"
+    },
+    {
+      "action": "actions/upload-artifact",
+      "pin": "v4"
+    },
+    {
+      "action": "actions/checkout",
+      "pin": "v4"
+    },
+    {
+      "action": "dtolnay/rust-toolchain",
+      "pin": "stable"
+    },
+    {
+      "action": "dtolnay/rust-toolchain",
+      "pin": "nightly"
+    },
+    {
+      "action": "Swatinem/rust-cache",
+      "pin": "v2"
+    },
+    {
+      "action": "actions/cache",
+      "pin": "v4"
+    },
+    {
+      "action": "actions/upload-artifact",
+      "pin": "v4"
+    }
+  ],
+  "checks": [
+    {
+      "name": "ci_yml_exists",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "ci_yaml_parses",
+      "ok": true,
+      "detail": {
+        "method": "pyyaml"
+      }
+    },
+    {
+      "name": "ci_matrix_3_os",
+      "ok": true,
+      "detail": {
+        "found": [
+          "macos-latest",
+          "ubuntu-latest",
+          "windows-latest"
+        ]
+      }
+    },
+    {
+      "name": "step_fmt_check",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "step_clippy",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "step_cargo_test",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "step_xtask_layers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "step_license_check",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "ci_bench_job",
+      "ok": true,
+      "detail": {
+        "fettle_bench_all": true,
+        "regression_script": true
+      }
+    },
+    {
+      "name": "ci_fuzz_smoke_job",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "ci_bench_job_exists",
+      "ok": true,
+      "detail": {
+        "jobs": [
+          "lint-test",
+          "bench",
+          "fuzz-smoke"
+        ],
+        "bench_jobs": [
+          "bench"
+        ]
+      }
+    },
+    {
+      "name": "ci_fuzz_smoke_job_exists",
+      "ok": true,
+      "detail": {
+        "fuzz_jobs": [
+          "fuzz-smoke"
+        ]
+      }
+    },
+    {
+      "name": "release_yml_exists",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "name": "release_yaml_parses",
+      "ok": true,
+      "detail": {
+        "method": "missing"
+      }
+    },
+    {
+      "name": "release_triggers_on_tags_v",
+      "ok": false,
+      "detail": {
+        "expect": "on.push.tags contains v*"
+      }
+    },
+    {
+      "name": "actions_pinned_not_master_unpinned",
+      "ok": true,
+      "detail": {
+        "pins": [
+          {
+            "action": "actions/checkout",
+            "pin": "v4"
+          },
+          {
+            "action": "dtolnay/rust-toolchain",
+            "pin": "stable"
+          },
+          {
+            "action": "Swatinem/rust-cache",
+            "pin": "v2"
+          },
+          {
+            "action": "actions/checkout",
+            "pin": "v4"
+          },
+          {
+            "action": "dtolnay/rust-toolchain",
+            "pin": "stable"
+          },
+          {
+            "action": "Swatinem/rust-cache",
+            "pin": "v2"
+          },
+          {
+            "action": "actions/upload-artifact",
+            "pin": "v4"
+          },
+          {
+            "action": "actions/checkout",
+            "pin": "v4"
+          },
+          {
+            "action": "dtolnay/rust-toolchain",
+            "pin": "stable"
+          },
+          {
+            "action": "dtolnay/rust-toolchain",
+            "pin": "nightly"
+          },
+          {
+            "action": "Swatinem/rust-cache",
+            "pin": "v2"
+          },
+          {
+            "action": "actions/cache",
+            "pin": "v4"
+          },
+          {
+            "action": "actions/upload-artifact",
+            "pin": "v4"
+          }
+        ],
+        "unpinned": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "name": "fmt",
+      "cmd": "cargo fmt --all --check",
+      "exit": 0,
+      "elapsed_s": 0.5,
+      "tail": ""
+    },
+    {
+      "name": "clippy",
+      "cmd": "cargo clippy --workspace --all-targets -- -D warnings",
+      "exit": 0,
+      "elapsed_s": 3.0,
+      "tail": "    Checking fettle-geom v0.1.0 (~/projects/fettle/crates/geom)\n    Checking xtask v0.1.0 (~/projects/fettle/xtask)\n    Checking fettle-kernel v0.1.0 (~/projects/fettle/crates/kernel)\n    Checking fettle-io v0.1.0 (~/projects/fettle/crates/io)\n    Checking fettle-repair v0.1.0 (~/projects/fettle/crates/repair)\n    Checking fettle-ops v0.1.0 (~/projects/fettle/crates/ops)\n    Checking fettle-corpusgen v0.1.0 (~/projects/fettle/crates/corpusgen)\n    Checking fettle-scene v0.1.0 (~/projects/fettle/crates/scene)\n    Checking fettle-bench v0.1.0 (~/projects/fettle/crates/bench)\n    Checking fettle-app v0.1.0 (~/projects/fettle/crates/app)\n    Checking fettle-cli v0.1.0 (~/projects/fettle/crates/cli)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.96s\n"
+    },
+    {
+      "name": "test",
+      "cmd": "cargo test --workspace",
+      "exit": 0,
+      "elapsed_s": 104.0,
+      "tail": "ing unittests src/main.rs (target/debug/build/fettle-bench/aa963c0d6d36274f/out/fettle_bench-aa963c0d6d36274f)\n     Running unittests src/main.rs (target/debug/build/fettle-cli/4c9bf5a634ce839f/out/fettle-4c9bf5a634ce839f)\n     Running tests/corpus_scan.rs (target/debug/build/fettle-cli/d2db69fc3d3f415b/out/corpus_scan-d2db69fc3d3f415b)\n     Running tests/phase2_round3.rs (target/debug/build/fettle-cli/09bf0f5a3b845c69/out/phase2_round3-09bf0f5a3b845c69)\n     Running tests/phase2_workflow.rs (target/debug/build/fettle-cli/87900a3237fbee94/out/phase2_workflow-87900a3237fbee94)\n     Running tests/pipeline.rs (target/debug/build/fettle-cli/7e67927d30155c83/out/pipeline-7e67927d30155c83)\n     Running unittests src/main.rs (target/debug/build/fettle-corpusgen/d8222b5e6857b460/out/fettle_corpusgen-d8222b5e6857b460)\n     Running unittests src/lib.rs (target/debug/build/fettle-geom/ccfe46df2134ae92/out/fettle_geom-ccfe46df2134ae92)\n     Running unittests src/lib.rs (target/debug/build/fettle-io/2ac7e5ff3a26c982/out/fettle_io-2ac7e5ff3a26c982)\n     Running tests/mutation_smoke.rs (target/debug/build/fettle-io/4ac2d3f02e116278/out/mutation_smoke-4ac2d3f02e116278)\n     Running unittests src/lib.rs (target/debug/build/fettle-kernel/517b45f519ac2328/out/fettle_kernel-517b45f519ac2328)\n     Running unittests src/lib.rs (target/debug/build/fettle-ops/6c057855e9833b1e/out/fettle_ops-6c057855e9833b1e)\n     Running tests/golden.rs (target/debug/build/fettle-ops/a534f39cd1f15ba3/out/golden-a534f39cd1f15ba3)\n     Running tests/ops_basic.rs (target/debug/build/fettle-ops/098a7115435d63c0/out/ops_basic-098a7115435d63c0)\n     Running tests/proptest_ops.rs (target/debug/build/fettle-ops/13de1fae1fc2203c/out/proptest_ops-13de1fae1fc2203c)\n     Running unittests src/lib.rs (target/debug/build/fettle-repair/48f46ba4f7e7399e/out/fettle_repair-48f46ba4f7e7399e)\n     Running unittests src/lib.rs (target/debug/build/fettle-scene/4876dd796a320e17/out/fettle_scene-4876dd796a320e17)\n     Running tests/project.rs (target/debug/build/fettle-scene/9b920e6d0a1a90e8/out/project-9b920e6d0a1a90e8)\n     Running tests/proptest_scene.rs (target/debug/build/fettle-scene/e9d28212b0c66324/out/proptest_scene-e9d28212b0c66324)\n     Running unittests src/main.rs (target/debug/build/xtask/fe95c65863d678ff/out/xtask-fe95c65863d678ff)\n   Doc-tests fettle_app\n   Doc-tests fettle_geom\n   Doc-tests fettle_io\n   Doc-tests fettle_kernel\n   Doc-tests fettle_ops\n   Doc-tests fettle_repair\n   Doc-tests fettle_scene\n"
+    },
+    {
+      "name": "layers",
+      "cmd": "cargo xtask layers",
+      "exit": 0,
+      "elapsed_s": 0.7,
+      "tail": "xtask layers: OK \u2014 10 core crate(s) checked, no UI dependencies (fettle-bench, fettle-cli, fettle-corpusgen, fettle-geom, fettle-io, fettle-kernel, fettle-ops, fettle-repair, fettle-scene, xtask).\n  rule: core crates must not depend on egui/eframe/wgpu/winit or UI shell crates\n"
+    },
+    {
+      "name": "license",
+      "cmd": "python3 scripts/check-license-headers.py",
+      "exit": 0,
+      "elapsed_s": 0.1,
+      "tail": "license-headers: scanned 67 Rust files under crates, xtask, fuzz/ (target/ excluded)\nPASS Cargo.toml [workspace.package] license = \"MIT\"\nPASS LICENSE contains 'MIT License'\nRESULT: PASS \u2014 67/67 files with SPDX, 0 missing\n"
+    },
+    {
+      "name": "corpus_scan",
+      "cmd": "cargo test -p fettle-cli --test corpus_scan",
+      "exit": 0,
+      "elapsed_s": 23.4,
+      "tail": "\nrunning 1 test\ntest corpus_reports_have_no_zero_fixed_clauses_and_honest_counts ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.88s\n\n   Compiling fettle-geom v0.1.0 (~/projects/fettle/crates/geom)\n   Compiling fettle-kernel v0.1.0 (~/projects/fettle/crates/kernel)\n   Compiling fettle-io v0.1.0 (~/projects/fettle/crates/io)\n   Compiling fettle-ops v0.1.0 (~/projects/fettle/crates/ops)\n   Compiling fettle-repair v0.1.0 (~/projects/fettle/crates/repair)\n   Compiling fettle-scene v0.1.0 (~/projects/fettle/crates/scene)\n   Compiling fettle-cli v0.1.0 (~/projects/fettle/crates/cli)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.44s\n     Running tests/corpus_scan.rs (target/debug/build/fettle-cli/4b3203ce44cd07d1/out/corpus_scan-4b3203ce44cd07d1)\n"
+    }
+  ]
+}

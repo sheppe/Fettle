@@ -1,0 +1,72 @@
+Fettle — build, test, verify and package helper
+
+Usage: make <target> [TARGET=<rust-triple>] [VAR=value]
+
+Build / run:
+  build                 release-build fettle-app, fettle, fettle-bench, fettle-corpusgen
+  build-app             release-build only the GUI app (fettle-app)
+  build-cli             release-build only the CLI (fettle)
+  build-debug           debug-build the whole workspace (host)
+  run                   launch the app            (APP_ARGS, e.g. APP_ARGS="--open file.fettle")
+  cli                   run the CLI              (ARGS, default --help)
+  smoke                 real-window launch smoke test -> PNG screenshot
+  fps-probe             real-window frame-rate probe -> target/fps.json (APP_ARGS, PROBE_FRAMES)
+  perf                  offscreen 2M-triangle viewport benchmark
+  perf-check            perf benchmark + gate check (phase3_perf_check.py)
+
+Cross / other platforms:
+  build TARGET=<triple> build for another platform (output in target/<triple>/release)
+  build-linux-x64       alias for TARGET=x86_64-unknown-linux-gnu
+  build-linux-arm64     alias for TARGET=aarch64-unknown-linux-gnu  (needs aarch64-linux-gnu-gcc)
+  build-windows-x64     alias for TARGET=x86_64-pc-windows-gnu     (needs mingw-w64)
+  build-macos-x64       alias for TARGET=x86_64-apple-darwin        (on macOS)
+  build-macos-arm64     alias for TARGET=aarch64-apple-darwin       (on macOS)
+  build-macos-universal macOS: lipo x86_64 + arm64 -> target/universal/release
+  target-add            rustup target add <TARGET>
+  platforms             show host/target/binaries dir and which rust targets are installed
+
+Tests and checks (host):
+  test                  cargo test --workspace (unit + widget tests)
+  fmt / fmt-check       cargo fmt --all / --check
+  lint                  cargo clippy --workspace --all-targets -- -D warnings
+  layers                cargo xtask layers (core stays UI-agnostic)
+  license               SPDX headers + Cargo.toml license + LICENSE check
+  check                 fmt-check + lint + layers + license + test
+  ci                    check + bench-check + scan + mutation-smoke + static-audit
+  doc                   cargo doc --workspace --no-deps
+
+Corpus and benchmarks:
+  corpus                generate the synthetic corpus (340 cases + 30 pairs)
+  corpus-real           fetch ~200 real Thingi10K models (network)
+  corpus-3mf            fetch 10 real 3MF samples (network)
+  bench                 fettle-bench all (repair + pairs + perf + e2e) -> target/bench/bench.json
+  bench-check           bench + regression gate vs docs/benchmarks/phase0-run2.json
+  roundtrip             IO round-trip over corpus + 3MF samples
+  report                repair report for one file: make report FILE=mesh.stl [JSON=out.json]
+  scan                  CLI report scan over the generated corpus (corpus_scan test)
+  mutation-smoke        deterministic parser mutation test (fast)
+  fuzz                  fuzz smoke (libFuzzer via cargo-fuzz, or mutation fallback)
+  fuzz-campaign         parallel 6-target libFuzzer campaign (FUZZ_MINUTES=60, FUZZ_OUT)
+
+UI verification:
+  ui-cases              list fettle-ui-harness cases
+  ui-harness            run a case against real widgets: make ui-harness CASE=workflow
+  ui-workflow           shortcut for CASE=workflow (69 checks, full Phase 2 workflow in the UI)
+  static-audit          static no-bypass audit of crates/app (UI mutations only via commands)
+  verify-selftest       selftests of the python verification tooling (rewrites tools/verify/results)
+
+Packaging:
+  dist                  stage binaries + README + LICENSE in dist/ and tar.gz them (+ .sha256)
+  package-appimage      build dist/Fettle-<ver>-x86_64.AppImage (+ .sha256)
+  package-flatpak       build + install org.fettle.Fettle Flatpak (flatpak-builder, user)
+  release-check         fmt-check + lint + layers + license + test (pre-tag automatable checks)
+  install               copy fettle + fettle-app to ~/.local/bin (PREFIX default ~/.local)
+  clean / distclean     cargo clean (+ harness target) / also remove dist/
+
+Examples:
+  make build && make run
+  make cli ARGS="repair corpus/generated/cases/deleted_faces_001.stl -o /tmp/fixed.stl"
+  make ui-harness CASE=panels
+  make TARGET=x86_64-pc-windows-gnu build-windows-x64 dist
+  make smoke && make perf-check
+  make fps-probe APP_ARGS="--open model.fettle"

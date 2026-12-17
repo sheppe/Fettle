@@ -1,0 +1,107 @@
+=== fuzz_stl: runs=2000 max_time=30s ===
+INFO: seed corpus: files: 1051 min: 1b max: 693b total: 223085b rss: 49Mb
+#1052	INITED cov: 363 ft: 1338 corp: 204/34Kb exec/s: 0 rss: 66Mb
+#1503	REDUCE cov: 363 ft: 1338 corp: 204/33Kb lim: 693 exec/s: 0 rss: 68Mb L: 51/684 MS: 1 EraseBytes-
+#1864	REDUCE cov: 363 ft: 1338 corp: 204/33Kb lim: 693 exec/s: 0 rss: 69Mb L: 65/684 MS: 1 EraseBytes-
+#1905	REDUCE cov: 363 ft: 1338 corp: 204/33Kb lim: 693 exec/s: 0 rss: 69Mb L: 21/684 MS: 1 EraseBytes-
+#2000	DONE   cov: 363 ft: 1338 corp: 204/33Kb lim: 693 exec/s: 0 rss: 69Mb
+Done 2000 runs in 0 second(s)
+stat::number_of_executed_units: 2000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          3
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              69
+=== fuzz_obj: runs=2000 max_time=30s ===
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 1497 min: 1b max: 1583b total: 309662b rss: 51Mb
+#1498	INITED cov: 272 ft: 1173 corp: 217/38Kb exec/s: 0 rss: 71Mb
+#1844	REDUCE cov: 272 ft: 1173 corp: 217/38Kb lim: 1593 exec/s: 0 rss: 72Mb L: 14/1583 MS: 1 EraseBytes-
+#1975	REDUCE cov: 272 ft: 1173 corp: 217/38Kb lim: 1593 exec/s: 0 rss: 72Mb L: 552/1583 MS: 1 EraseBytes-
+#2000	DONE   cov: 272 ft: 1173 corp: 217/38Kb lim: 1593 exec/s: 0 rss: 72Mb
+Done 2000 runs in 0 second(s)
+stat::number_of_executed_units: 2000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          2
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              72
+=== fuzz_ply: runs=2000 max_time=30s ===
+INFO:     1682 files found in ~/projects/fettle/fuzz/corpus/fuzz_ply
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 1682 min: 1b max: 1691b total: 806620b rss: 50Mb
+#1683	INITED cov: 503 ft: 2099 corp: 356/163Kb exec/s: 0 rss: 83Mb
+#1739	NEW    cov: 503 ft: 2101 corp: 357/164Kb lim: 1701 exec/s: 0 rss: 83Mb L: 1635/1691 MS: 1 CopyPart-
+#2000	DONE   cov: 503 ft: 2101 corp: 357/164Kb lim: 1701 exec/s: 0 rss: 85Mb
+Done 2000 runs in 0 second(s)
+stat::number_of_executed_units: 2000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          1
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              85
+=== fuzz_3mf: runs=2000 max_time=30s ===
+INFO:     1355 files found in ~/projects/fettle/fuzz/corpus/fuzz_3mf
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 1355 min: 1b max: 1291b total: 1138176b rss: 52Mb
+#1356	INITED cov: 2643 ft: 6585 corp: 433/377Kb exec/s: 0 rss: 132Mb
+#1368	NEW    cov: 2644 ft: 6588 corp: 434/378Kb lim: 1301 exec/s: 0 rss: 133Mb L: 1174/1291 MS: 2 InsertByte-ChangeASCIIInt-
+#2000	DONE   cov: 2644 ft: 6588 corp: 434/378Kb lim: 1301 exec/s: 0 rss: 155Mb
+Done 2000 runs in 0 second(s)
+stat::number_of_executed_units: 2000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          1
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              155
+=== fuzz_fettle: runs=2000 max_time=30s ===
+#1525	REDUCE cov: 1174 ft: 2842 corp: 390/54Kb lim: 289 exec/s: 0 rss: 65Mb L: 129/281 MS: 1 EraseBytes-
+#1557	NEW    cov: 1174 ft: 2843 corp: 391/54Kb lim: 289 exec/s: 0 rss: 65Mb L: 167/281 MS: 2 InsertByte-ChangeBit-
+#1623	REDUCE cov: 1174 ft: 2843 corp: 391/54Kb lim: 289 exec/s: 0 rss: 65Mb L: 157/281 MS: 1 EraseBytes-
+#1874	NEW    cov: 1174 ft: 2849 corp: 392/54Kb lim: 289 exec/s: 0 rss: 66Mb L: 139/281 MS: 1 ChangeBit-
+#1962	REDUCE cov: 1174 ft: 2849 corp: 392/54Kb lim: 289 exec/s: 0 rss: 66Mb L: 191/281 MS: 3 ChangeBinInt-InsertRepeatedBytes-EraseBytes-
+#2000	DONE   cov: 1174 ft: 2849 corp: 392/54Kb lim: 289 exec/s: 0 rss: 66Mb
+Done 2000 runs in 0 second(s)
+stat::number_of_executed_units: 2000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          9
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              66
+=== fuzz_repair: runs=2000 max_time=30s ===
+FAIL: fuzz_repair crashed; see fuzz/corpus/fuzz_repair.log
+    #36 0x5609c047149c in fuzzer::Fuzzer::MutateAndTestOne() ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:765:25
+    #37 0x5609c0475cb7 in fuzzer::Fuzzer::Loop(std::vector<fuzzer::SizedFile, std::allocator<fuzzer::SizedFile>>&) ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:910:21
+    #38 0x5609c04bc222 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerDriver.cpp:923:10
+    #39 0x5609c051203e in main ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerMain.cpp:20:30
+    #40 0x7fa5e7e27d4d in __libc_start_call_main /usr/src/debug/glibc/glibc/csu/../sysdeps/nptl/libc_start_call_main.h:59:16
+    #41 0x7fa5e7e27e8a in __libc_start_main /usr/src/debug/glibc/glibc/csu/../csu/libc-start.c:372:3
+    #42 0x5609bfd44b24 in _start (~/projects/fettle/fuzz/target/x86_64-unknown-linux-gnu/release/fuzz_repair+0x486b24) (BuildId: fcf8beeda0b326357cd48935845855eda4796f5f)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 1 ChangeByte-; base unit: a89428252e405c1c6d2c2231c018f440df548acc
+artifact_prefix='~/projects/fettle/fuzz/artifacts/fuzz_repair/'; Test unit written to ~/projects/fettle/fuzz/artifacts/fuzz_repair/crash-d95152b4eee67f9157fb475bc55b391cbf15cb49
+stat::number_of_executed_units: 1436
+stat::average_exec_per_sec:     359
+stat::new_units_added:          11
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              74
+
+────────────────────────────────────────────────────────────────────────────────
+
+Failing input:
+
+	fuzz/artifacts/fuzz_repair/crash-d95152b4eee67f9157fb475bc55b391cbf15cb49
+
+Output of `std::fmt::Debug`:
+
+	[70, 101, 116, 116, 108, 101, 32, 115, 101, 101, 100, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 86, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0]
+
+Reproduce with:
+
+	cargo fuzz run fuzz_repair fuzz/artifacts/fuzz_repair/crash-d95152b4eee67f9157fb475bc55b391cbf15cb49
+
+Minimize test case with:
+
+	cargo fuzz tmin fuzz_repair fuzz/artifacts/fuzz_repair/crash-d95152b4eee67f9157fb475bc55b391cbf15cb49
+
+────────────────────────────────────────────────────────────────────────────────
+
+Error: Fuzz target exited with exit status: 77

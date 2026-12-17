@@ -1,0 +1,10 @@
+fuzz-campaign: out=~/projects/fettle/tools/verify/results/phase4/fuzz_campaign_tester targets=[fuzz_stl fuzz_obj fuzz_ply fuzz_3mf fuzz_fettle fuzz_repair] mode=execs (runs=30000)
+target         status    executions  seconds  artifacts
+fuzz_stl       OK            30,000        1  -
+fuzz_obj       OK            30,000        1  -
+fuzz_ply       OK            30,000        2  -
+fuzz_3mf       OK            30,000        2  -
+fuzz_fettle    OK            30,000        1  -
+fuzz_repair    OK            30,000        1  -
+TOTAL executions=180,000 artifacts=0 status=OK
+summary: ~/projects/fettle/tools/verify/results/phase4/fuzz_campaign_tester/summary.md

@@ -1,0 +1,103 @@
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.03s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.03s
+     Running `fuzz/target/x86_64-unknown-linux-gnu/release/fuzz_repair -artifact_prefix=~/projects/fettle/fuzz/artifacts/fuzz_repair/ -runs=2000 -max_total_time=30 -print_final_stats=1 ~/projects/fettle/fuzz/corpus/fuzz_repair`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 665489451
+INFO: Loaded 1 modules   (124518 inline 8-bit counters): 124518 [0x5609c06540b0, 0x5609c0672716), 
+INFO: Loaded 1 PC tables (124518 PCs): 124518 [0x5609c0672718,0x5609c0858d78), 
+INFO:      346 files found in ~/projects/fettle/fuzz/corpus/fuzz_repair
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 346 min: 1b max: 684b total: 18636b rss: 53Mb
+#347	INITED cov: 2600 ft: 3239 corp: 196/10325b exec/s: 0 rss: 65Mb
+#436	NEW    cov: 2600 ft: 3268 corp: 197/10582b lim: 684 exec/s: 0 rss: 66Mb L: 257/684 MS: 4 InsertRepeatedBytes-ChangeBinInt-InsertRepeatedBytes-InsertRepeatedBytes-
+#437	REDUCE cov: 2600 ft: 3268 corp: 197/10581b lim: 684 exec/s: 0 rss: 66Mb L: 58/684 MS: 1 EraseBytes-
+#468	REDUCE cov: 2600 ft: 3268 corp: 197/10574b lim: 684 exec/s: 0 rss: 66Mb L: 37/684 MS: 1 EraseBytes-
+#572	NEW    cov: 2600 ft: 3272 corp: 198/10826b lim: 684 exec/s: 0 rss: 66Mb L: 252/684 MS: 4 CMP-ShuffleBytes-ChangeBinInt-CopyPart- DE: "\007\000\000\000\000\000\000\000"-
+#588	REDUCE cov: 2600 ft: 3272 corp: 198/10819b lim: 684 exec/s: 0 rss: 66Mb L: 38/684 MS: 1 EraseBytes-
+#666	REDUCE cov: 2600 ft: 3272 corp: 198/10814b lim: 684 exec/s: 0 rss: 66Mb L: 90/684 MS: 3 ChangeASCIIInt-ShuffleBytes-EraseBytes-
+#733	NEW    cov: 2600 ft: 3284 corp: 199/10978b lim: 684 exec/s: 0 rss: 66Mb L: 164/684 MS: 2 InsertByte-CopyPart-
+#929	REDUCE cov: 2600 ft: 3284 corp: 199/10966b lim: 684 exec/s: 0 rss: 67Mb L: 38/684 MS: 1 EraseBytes-
+#995	NEW    cov: 2603 ft: 3291 corp: 200/11650b lim: 684 exec/s: 0 rss: 69Mb L: 684/684 MS: 1 ChangeByte-
+#1271	NEW    cov: 2603 ft: 3292 corp: 201/11893b lim: 684 exec/s: 0 rss: 70Mb L: 243/684 MS: 1 InsertRepeatedBytes-
+#1355	NEW    cov: 2603 ft: 3293 corp: 202/12188b lim: 684 exec/s: 0 rss: 70Mb L: 295/684 MS: 4 EraseBytes-ChangeByte-InsertByte-CrossOver-
+
+thread '<unnamed>' (179881) panicked at ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spade-2.15.1/src/delaunay_core/bulk_load.rs:201:9:
+Conflicting edge encountered: [0, 0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+==179881== ERROR: libFuzzer: deadly signal
+    #0 0x5609bfde4351 in __sanitizer_print_stack_trace (~/projects/fettle/fuzz/target/x86_64-unknown-linux-gnu/release/fuzz_repair+0x526351) (BuildId: fcf8beeda0b326357cd48935845855eda4796f5f)
+    #1 0x5609c056da87 in fuzzer::PrintStackTrace() ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerUtil.cpp:210:38
+    #2 0x5609c0453c61 in fuzzer::Fuzzer::CrashCallback() ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:231:18
+    #3 0x5609c0453c61 in fuzzer::Fuzzer::CrashCallback() ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:226:6
+    #4 0x7fa5e7e4426f  (/usr/lib/libc.so.6+0x4426f) (BuildId: 230623911a846a089580541f52676769241aba10)
+    #5 0x7fa5e7ead74a in __pthread_kill_implementation /usr/src/debug/glibc/glibc/nptl/pthread_kill.c:43:17
+    #6 0x7fa5e7ead74a in __pthread_kill_internal /usr/src/debug/glibc/glibc/nptl/pthread_kill.c:89:10
+    #7 0x7fa5e7ead74a in pthread_kill /usr/src/debug/glibc/glibc/nptl/pthread_kill.c:100:10
+    #8 0x7fa5e7e44147 in raise /usr/src/debug/glibc/glibc/signal/../sysdeps/posix/raise.c:26:13
+    #9 0x7fa5e7e257f3 in abort /usr/src/debug/glibc/glibc/stdlib/abort.c:77:3
+    #10 0x5609c0598669 in std::sys::pal::unix::abort_internal /rustc/2c3183f9cef74f42992e26affac98c07c2e24ac2/library/std/src/sys/pal/unix/mod.rs:305:14
+    #11 0x5609c0597029 in std::process::abort /rustc/2c3183f9cef74f42992e26affac98c07c2e24ac2/library/std/src/process.rs:2659:5
+    #12 0x5609c043c364 in libfuzzer_sys::initialize::{closure#0} ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/src/lib.rs:94:9
+    #13 0x5609c05972b1 in <alloc::boxed::Box<dyn for<'a, 'b> core::ops::function::Fn<(&'a std::panic::PanicHookInfo<'b>,), Output = ()> + core::marker::Send + core::marker::Sync> as core::ops::function::Fn<(&std::panic::PanicHookInfo,)>>::call /rustc/2c3183f9cef74f42992e26affac98c07c2e24ac2/library/alloc/src/boxed.rs:2470:9
+    #14 0x5609c05972b1 in std::panicking::panic_with_hook /rustc/2c3183f9cef74f42992e26affac98c07c2e24ac2/library/std/src/panicking.rs:829:13
+    #15 0x5609c0585651 in std::panicking::panic_handler::{closure#0} /rustc/2c3183f9cef74f42992e26affac98c07c2e24ac2/library/std/src/panicking.rs:695:13
+    #16 0x5609c057e558 in std::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !> /rustc/2c3183f9cef74f42992e26affac98c07c2e24ac2/library/std/src/sys/backtrace.rs:182:18
+    #17 0x5609c0585d5c in __rustc::rust_begin_unwind /rustc/2c3183f9cef74f42992e26affac98c07c2e24ac2/library/std/src/panicking.rs:686:5
+    #18 0x5609c05ae11b in core::panicking::panic_fmt /rustc/2c3183f9cef74f42992e26affac98c07c2e24ac2/library/core/src/panicking.rs:80:14
+    #19 0x5609bfe5fc79 in {closure#0}<spade::point::Point2<f64>, (), (), (), spade::delaunay_core::hint_generator::LastUsedVertexHintGenerator> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spade-2.15.1/src/delaunay_core/bulk_load.rs:201:9
+    #20 0x5609bfe5fc79 in spade::delaunay_core::bulk_load::try_bulk_load_cdt::<spade::point::Point2<f64>, (), (), (), spade::delaunay_core::hint_generator::LastUsedVertexHintGenerator, spade::delaunay_core::bulk_load::bulk_load_cdt<spade::point::Point2<f64>, (), (), (), spade::delaunay_core::hint_generator::LastUsedVertexHintGenerator>::{closure#0}>::{closure#0} ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spade-2.15.1/src/delaunay_core/bulk_load.rs:273:25
+    #21 0x5609bfe3b78f in spade::delaunay_core::bulk_load::try_bulk_load_cdt::<spade::point::Point2<f64>, (), (), (), spade::delaunay_core::hint_generator::LastUsedVertexHintGenerator, spade::delaunay_core::bulk_load::bulk_load_cdt<spade::point::Point2<f64>, (), (), (), spade::delaunay_core::hint_generator::LastUsedVertexHintGenerator>::{closure#0}> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spade-2.15.1/src/delaunay_core/bulk_load.rs:299:5
+    #22 0x5609bfe9f175 in bulk_load_cdt<spade::point::Point2<f64>, (), (), (), spade::delaunay_core::hint_generator::LastUsedVertexHintGenerator> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spade-2.15.1/src/delaunay_core/bulk_load.rs:200:5
+    #23 0x5609bfe9f175 in bulk_load_cdt<spade::point::Point2<f64>, (), (), (), spade::delaunay_core::hint_generator::LastUsedVertexHintGenerator> ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spade-2.15.1/src/cdt.rs:356:9
+    #24 0x5609bfe9f175 in fettle_repair::fill::fill_loop ~/projects/fettle/crates/repair/src/fill.rs:194:9
+    #25 0x5609bfe6968d in fettle_repair::repair_with_options ~/projects/fettle/crates/repair/src/lib.rs:430:30
+    #26 0x5609bfe126ea in fuzz_repair::_::__libfuzzer_sys_run ~/projects/fettle/fuzz/fuzz_targets/fuzz_repair.rs:23:15
+    #27 0x5609bfe154ec in rust_fuzzer_test_input ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/src/lib.rs:276:60
+    #28 0x5609c043bef4 in {closure#0} ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/src/lib.rs:62:9
+    #29 0x5609c043bef4 in std::panicking::catch_unwind::do_call::<libfuzzer_sys::test_input_wrap::{closure#0}, i32> /rustc/2c3183f9cef74f42992e26affac98c07c2e24ac2/library/std/src/panicking.rs:583:43
+    #30 0x5609c043ccd8 in __rust_try libfuzzer_sys.44e10a6fb9acf0b2-cgu.0
+    #31 0x5609c043b5ed in catch_unwind<i32, libfuzzer_sys::test_input_wrap::{closure_env#0}> /rustc/2c3183f9cef74f42992e26affac98c07c2e24ac2/library/std/src/panicking.rs:551:19
+    #32 0x5609c043b5ed in catch_unwind<libfuzzer_sys::test_input_wrap::{closure_env#0}, i32> /rustc/2c3183f9cef74f42992e26affac98c07c2e24ac2/library/std/src/panic.rs:359:14
+    #33 0x5609c043b5ed in LLVMFuzzerTestOneInput ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/src/lib.rs:60:22
+    #34 0x5609c0454bec in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:619:15
+    #35 0x5609c046af67 in fuzzer::Fuzzer::RunOne(unsigned char const*, unsigned long, bool, fuzzer::InputInfo*, bool, bool*) ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:516:22
+    #36 0x5609c047149c in fuzzer::Fuzzer::MutateAndTestOne() ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:765:25
+    #37 0x5609c0475cb7 in fuzzer::Fuzzer::Loop(std::vector<fuzzer::SizedFile, std::allocator<fuzzer::SizedFile>>&) ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:910:21
+    #38 0x5609c04bc222 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerDriver.cpp:923:10
+    #39 0x5609c051203e in main ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerMain.cpp:20:30
+    #40 0x7fa5e7e27d4d in __libc_start_call_main /usr/src/debug/glibc/glibc/csu/../sysdeps/nptl/libc_start_call_main.h:59:16
+    #41 0x7fa5e7e27e8a in __libc_start_main /usr/src/debug/glibc/glibc/csu/../csu/libc-start.c:372:3
+    #42 0x5609bfd44b24 in _start (~/projects/fettle/fuzz/target/x86_64-unknown-linux-gnu/release/fuzz_repair+0x486b24) (BuildId: fcf8beeda0b326357cd48935845855eda4796f5f)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 1 ChangeByte-; base unit: a89428252e405c1c6d2c2231c018f440df548acc
+artifact_prefix='~/projects/fettle/fuzz/artifacts/fuzz_repair/'; Test unit written to ~/projects/fettle/fuzz/artifacts/fuzz_repair/crash-d95152b4eee67f9157fb475bc55b391cbf15cb49
+stat::number_of_executed_units: 1436
+stat::average_exec_per_sec:     359
+stat::new_units_added:          11
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              74
+
+────────────────────────────────────────────────────────────────────────────────
+
+Failing input:
+
+	fuzz/artifacts/fuzz_repair/crash-d95152b4eee67f9157fb475bc55b391cbf15cb49
+
+Output of `std::fmt::Debug`:
+
+	[70, 101, 116, 116, 108, 101, 32, 115, 101, 101, 100, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 86, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 0, 0, 0, 0, 32, 65, 0, 0, 32, 65, 0, 0]
+
+Reproduce with:
+
+	cargo fuzz run fuzz_repair fuzz/artifacts/fuzz_repair/crash-d95152b4eee67f9157fb475bc55b391cbf15cb49
+
+Minimize test case with:
+
+	cargo fuzz tmin fuzz_repair fuzz/artifacts/fuzz_repair/crash-d95152b4eee67f9157fb475bc55b391cbf15cb49
+
+────────────────────────────────────────────────────────────────────────────────
+
+Error: Fuzz target exited with exit status: 77

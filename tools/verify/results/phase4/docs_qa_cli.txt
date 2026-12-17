@@ -1,0 +1,68 @@
+== fettle --help ==
+fettle 0.1.0 — Repair. Reshape. Print.
+
+USAGE:
+fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>]
+fettle combine <a> <b> --op merge|subtract|intersect -o <out> [--json <path>]
+fettle convert <in> -o <out> [--json <path>]
+fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]
+fettle --help | -h | --version
+fettle <command> --help | -h | --version
+
+COMMANDS:
+repair    Repair a mesh (STL/OBJ/PLY/3MF), report found/fixed issues in plain
+language, optionally write the repaired mesh (-o), simplify it, and
+warn about thin walls (default threshold 0.8 mm, --thickness).
+combine   Repair two meshes and boolean them. --op subtract computes a − b
+(the second input is cut out of the first); merge and intersect use
+the same a/b order. -o is required.
+convert   Convert between STL, OBJ, PLY and 3MF without repairing. Colours are
+preserved for 3MF/PLY targets when the source has them.
+run       Execute a Fettle script: import, primitives, transforms, snap,
+group, n-ary booleans, cut, hollow, simplify, emboss, settle, lithophane,
+colour, undo/redo, save/open .fettle, export. Prints one result line per
+command; the script is the command log.
+
+OPTIONS:
+-o <out>          Output file for repair/combine/convert
+-o <dir>          Run only: base directory for saved/exported files (default: script folder)
+--json <path>     Write machine-readable JSON report to this file
+--thickness <mm>  Thin-wall threshold in mm (repair; default 0.8)
+--simplify <v>    After repair: decimal in (0,1) = fraction of triangles to
+== repair ==
+[repair] reading broken.stl
+[repair] repairing 24 triangles
+[repair] writing fixed.stl
+Found 12 duplicate faces (warning) — the same surface appears more than once.
+Fixed: removed 12 duplicate faces.
+Found 18 non-manifold edges (blocking) — more than two faces meet at the same edge.
+Fixed: resolved 18 non-manifold edges.
+Result: Repaired — 2 found, 2 fixed, 0 remaining. Mesh is watertight.
+repair_exit=0
+-rw-r--r-- 1 user user  684 Dec 17 08:14 fixed.stl
+-rw-r--r-- 1 user user 3365 Dec 17 08:14 report.json
+status None issues_remaining None
+== combine ==
+[combine] a: reading body.stl
+[combine] a: repairing 11 triangles
+[combine] b: reading hole.stl
+[combine] b: repairing 24 triangles
+[combine] boolean subtract (body.stl, hole.stl)
+[combine] writing cut.stl
+  a: body.stl — Repaired — 1 found, 1 fixed, 0 remaining.
+  b: hole.stl — Repaired — 2 found, 2 fixed, 0 remaining.
+Combine: subtract (a − b): body.stl − hole.stl
+Result: Combined — subtract (a − b); 20 triangles; volume 43,000.0 mm³; watertight.
+combine_exit=0
+-rw-r--r-- 1 user user 1084 Dec 17 08:14 cut.stl
+== convert ==
+[convert] reading broken.stl
+[convert] writing model.3mf
+Result: Converted stl → 3mf — 24 triangles; colours not applicable (source has none).
+convert_exit=0
+-rw-r--r-- 1 user user 1314 Dec 17 08:14 model.3mf
+== run workflow ==
+run_exit=0
+Exported "part_a bottom" → out/out/full_workflow.3mf (1,274 tris).
+Saved scene: 1 object → out/out/full_workflow.fettle.
+Script finished — 12 commands, 0 errors.

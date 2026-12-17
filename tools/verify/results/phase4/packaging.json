@@ -1,0 +1,291 @@
+{
+  "schema": "fettle.verify.phase4_packaging/1",
+  "passed": true,
+  "checks": [
+    {
+      "name": "dist_workspace_toml_exists",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "dist_workspace_toml_parses",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "dist_targets_linux_x86_64",
+      "ok": true,
+      "detail": {
+        "targets": [
+          "0.34.0",
+          "aarch64-apple-darwin",
+          "cargo:.",
+          "ci",
+          "github",
+          "powershell",
+          "shell",
+          "x86_64-apple-darwin",
+          "x86_64-pc-windows-msvc",
+          "x86_64-unknown-linux-gnu"
+        ]
+      }
+    },
+    {
+      "name": "dist_targets_windows_x86_64",
+      "ok": true,
+      "detail": {
+        "targets": [
+          "0.34.0",
+          "aarch64-apple-darwin",
+          "cargo:.",
+          "ci",
+          "github",
+          "powershell",
+          "shell",
+          "x86_64-apple-darwin",
+          "x86_64-pc-windows-msvc",
+          "x86_64-unknown-linux-gnu"
+        ]
+      }
+    },
+    {
+      "name": "dist_targets_macos_x86_64_or_aarch64",
+      "ok": true,
+      "detail": {
+        "targets": [
+          "0.34.0",
+          "aarch64-apple-darwin",
+          "cargo:.",
+          "ci",
+          "github",
+          "powershell",
+          "shell",
+          "x86_64-apple-darwin",
+          "x86_64-pc-windows-msvc",
+          "x86_64-unknown-linux-gnu"
+        ]
+      }
+    },
+    {
+      "name": "linux_desktop_file_exists",
+      "ok": true,
+      "detail": {
+        "files": [
+          "packaging/linux/org.fettle.Fettle.desktop"
+        ]
+      }
+    },
+    {
+      "name": "desktop_required_keys",
+      "ok": true,
+      "detail": {
+        "missing": [],
+        "keys": [
+          "Categories",
+          "Comment",
+          "Exec",
+          "Icon",
+          "Keywords",
+          "MimeType",
+          "Name",
+          "StartupWMClass",
+          "Terminal",
+          "Type"
+        ]
+      }
+    },
+    {
+      "name": "desktop_type_application",
+      "ok": true,
+      "detail": "Application"
+    },
+    {
+      "name": "desktop_terminal_false",
+      "ok": true,
+      "detail": "false"
+    },
+    {
+      "name": "desktop_exec_plausible_no_path_field_codes",
+      "ok": true,
+      "detail": {
+        "Exec": "fettle-app",
+        "forbidden_field_codes": []
+      }
+    },
+    {
+      "name": "desktop_icon_org_fettle_Fettle",
+      "ok": true,
+      "detail": "org.fettle.Fettle"
+    },
+    {
+      "name": "flatpak_manifest_exists",
+      "ok": true,
+      "detail": {
+        "files": [
+          "packaging/flatpak/org.fettle.Fettle.yml"
+        ]
+      }
+    },
+    {
+      "name": "flatpak_manifest_yaml_parses",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "flatpak_id_org_fettle_Fettle",
+      "ok": true,
+      "detail": "org.fettle.Fettle"
+    },
+    {
+      "name": "flatpak_runtime_sdk_present",
+      "ok": true,
+      "detail": {
+        "runtime": "org.freedesktop.Platform",
+        "sdk": "org.freedesktop.Sdk"
+      }
+    },
+    {
+      "name": "flatpak_finish_args_wayland_socket",
+      "ok": true,
+      "detail": [
+        "--socket=wayland",
+        "--socket=fallback-x11",
+        "--device=dri",
+        "--share=ipc"
+      ]
+    },
+    {
+      "name": "flatpak_finish_args_dri_device",
+      "ok": true,
+      "detail": [
+        "--socket=wayland",
+        "--socket=fallback-x11",
+        "--device=dri",
+        "--share=ipc"
+      ]
+    },
+    {
+      "name": "flatpak_module_installs_fettle_app",
+      "ok": true,
+      "detail": {
+        "note": "manifest mentions fettle-app install step"
+      }
+    },
+    {
+      "name": "metainfo_xml_well_formed",
+      "ok": true,
+      "detail": "packaging/flatpak/org.fettle.Fettle.metainfo.xml"
+    },
+    {
+      "name": "metainfo_id_org_fettle_Fettle",
+      "ok": true,
+      "detail": [
+        "org.fettle.Fettle"
+      ]
+    },
+    {
+      "name": "metainfo_name_summary_present",
+      "ok": true,
+      "detail": {
+        "name": [
+          "Fettle",
+          "Fettle contributors"
+        ],
+        "summary": [
+          "Repair. Reshape. Print."
+        ]
+      }
+    },
+    {
+      "name": "metainfo_launchable_desktop_id",
+      "ok": true,
+      "detail": [
+        [
+          "desktop-id",
+          "org.fettle.Fettle.desktop"
+        ]
+      ]
+    },
+    {
+      "name": "assets_icon_svg_exists",
+      "ok": true,
+      "detail": {
+        "bytes": 1184
+      }
+    },
+    {
+      "name": "assets_icon_png_256_square_ge_256",
+      "ok": true,
+      "detail": {
+        "path": "assets/icon-256.png",
+        "size": [
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "name": "assets_icon_png_512_square_ge_512",
+      "ok": true,
+      "detail": {
+        "path": "assets/icon-512.png",
+        "size": [
+          512,
+          512
+        ]
+      }
+    },
+    {
+      "name": "assets_icon_png_1024_square_ge_1024",
+      "ok": true,
+      "detail": {
+        "path": "assets/icon-1024.png",
+        "size": [
+          1024,
+          1024
+        ]
+      }
+    },
+    {
+      "name": "windows_packaging_files_exist",
+      "ok": true,
+      "detail": {
+        "files": [
+          "packaging/windows/fettle.wxs"
+        ]
+      }
+    },
+    {
+      "name": "macos_info_plist_exists",
+      "ok": true,
+      "detail": {
+        "files": [
+          "packaging/macos/Info.plist"
+        ]
+      }
+    },
+    {
+      "name": "macos_info_plist_parses",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "macos_bundle_identifier",
+      "ok": true,
+      "detail": "org.fettle.Fettle"
+    },
+    {
+      "name": "macos_bundle_executable_present",
+      "ok": true,
+      "detail": "fettle-app"
+    },
+    {
+      "name": "shell_syntax_bash_n",
+      "ok": true,
+      "detail": {
+        "files_checked": 8,
+        "errors": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "schema": "fettle.verify.phase4_docs/1",
+  "passed": false,
+  "checks": [
+    {
+      "name": "required_docs_exist",
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "name": "relative_markdown_links_resolve",
+      "ok": true,
+      "detail": {
+        "links_checked": 83,
+        "broken": [],
+        "broken_count": 0
+      }
+    },
+    {
+      "name": "make_targets_in_docs_exist",
+      "ok": true,
+      "detail": {
+        "referenced": [
+          "bench-check",
+          "build",
+          "check",
+          "ci",
+          "cli",
+          "fps-probe",
+          "help",
+          "install",
+          "run",
+          "test",
+          "ui-workflow"
+        ],
+        "missing": [],
+        "makefile_targets": 53
+      }
+    },
+    {
+      "name": "referenced_files_exist",
+      "ok": true,
+      "detail": {
+        "refs_checked": 32,
+        "missing": []
+      }
+    },
+    {
+      "name": "no_TODO_TBD_FIXME_in_docs",
+      "ok": true,
+      "detail": {
+        "hits": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "community_file_exists:CONTRIBUTING.md",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "community_file_exists:CODE_OF_CONDUCT.md",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "community_file_exists:SECURITY.md",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "community_file_exists:.github/PULL_REQUEST_TEMPLATE.md",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "code_of_conduct_mentions_Contributor_Covenant",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "issue_template_exists:.github/ISSUE_TEMPLATE/bug_report.yml",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "issue_template_exists:.github/ISSUE_TEMPLATE/feature_request.yml",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "issue_template_exists:.github/ISSUE_TEMPLATE/config.yml",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "bug_report_yaml_parses",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "bug_report_has_crash_yes_no_field",
+      "ok": true,
+      "detail": {
+        "note": "needs crash question with yes/no options"
+      }
+    },
+    {
+      "name": "bug_report_has_repair_outcome_field",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "issue_config_yaml_parses",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "changelog_has_unreleased",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "changelog_has_0_1_0",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "readme_hero_image_exists_nonempty",
+      "ok": true,
+      "detail": {
+        "first_image": "docs/images/hero.png",
+        "hero": {
+          "path": "docs/images/hero.png",
+          "bytes": 263919
+        }
+      }
+    },
+    {
+      "name": "doc_exists:docs/phase4/BETA_PLAN.md",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "name": "doc_exists:docs/RELEASE_CHECKLIST.md",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "name": "doc_exists:docs/releases/v1.0.0.md",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "beta_plan_states_95pct_crash_free",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "name": "beta_plan_states_85pct_repair_success",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "name": "beta_plan_states_P0_data_loss",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "name": "beta_plan_states_no_telemetry",
+      "ok": false,
+      "detail": null
+    }
+  ]
+}
