@@ -12,7 +12,7 @@
     <p>Fettle is an open-source desktop tool for fixing, combining, and editing 3D-printable models. Import STL, OBJ, PLY or 3MF files, repair defects, apply booleans, cuts, hollowing, embossing and other edits through a Fusion 360-style viewport, and export print-ready models.</p>
     <p>The command-line companion <code>fettle</code> runs repair and scripting workflows with the same engine, and reports an audit-friendly repair result.</p>
   </description>
-  <url type="homepage">https://github.com/fettle/Fettle</url>
+  <url type="homepage">https://github.com/sheppe/Fettle</url>
   <launchable type="desktop-id">org.fettle.Fettle.desktop</launchable>
   <provides>
     <binary>fettle-app</binary>

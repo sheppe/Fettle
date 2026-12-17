@@ -90,7 +90,7 @@ pass; only local Linux artifacts are executed here.
 | Item | Result | Evidence |
 |---|---|---|
 | `docs/phase4/BETA_PLAN.md` | PASS — 50 users recruited from 3D-printing communities; session definition (participant × build × OS × calendar week; weekly check-in); metrics match PLAN: crash-free sessions **≥95%** (zero-crash sessions ÷ valid sessions), repair success **≥85%** measured (developer-confirmed with attached file, not vibes), **0 open P0** (data-loss/security/unrecoverable crash) at tag; voluntary issue-form reports only; **no telemetry/accounts/cloud**; triage labels/priorities, 4-week timeline, exit review owner | `docs/phase4/BETA_PLAN.md` |
-| `docs/RELEASE_CHECKLIST.md` | PASS — §0 placeholder repository URL `https://github.com/fettle/Fettle` replacement (Cargo.toml/dist-workspace/metainfo/release/README/CONTRIBUTING/SECURITY), quality gates (release-check, 3-OS CI, bench, fuzz campaign, UI workflow, mutation/corpus, my 4 checkers), version/notes procedure, artifacts/checksums/SHA256SUMS, tag `v1.0.0`, publish + post-publish checks | `docs/RELEASE_CHECKLIST.md` |
+| `docs/RELEASE_CHECKLIST.md` | PASS — §0 repository URL replacement (placeholder `fettle/Fettle` at verification; now `https://github.com/sheppe/Fettle`) (Cargo.toml/dist-workspace/metainfo/release/README/CONTRIBUTING/SECURITY), quality gates (release-check, 3-OS CI, bench, fuzz campaign, UI workflow, mutation/corpus, my 4 checkers), version/notes procedure, artifacts/checksums/SHA256SUMS, tag `v1.0.0`, publish + post-publish checks | `docs/RELEASE_CHECKLIST.md` |
 | `docs/releases/v1.0.0.md` + `CHANGELOG.md` | PASS — draft v1.0.0 notes with status draft, install per platform, fixed list, known limits/residuals; CHANGELOG `[Unreleased]` + `[0.1.0]` (2026-12-17); note Flatpak runtime line stale (see P4-C mismatch 3) | files + `round2/docs.json` |
 | Issue templates | PASS — bug form parses YAML, fields include crash Yes/No dropdown (`id: crashed`) and repair-outcome dropdown (`id: repair-outcome`: Repaired fully / partially / No issues found / Wrong output / Not applicable); config.yml and feature_request.yml parse | `round2/docs.json` |
 | No telemetry | PASS — `grep -rn "analytics\|telemetry" crates/app/src crates/cli/src` → **no matches** (exit 0 empty); D5 sustained | command output in Round-2 log / `release_check` context |
@@ -103,7 +103,7 @@ pass; only local Linux artifacts are executed here.
 - Human beta field trial (50 users, ≥95% crash-free sessions, ≥85% measured repair success, 0 P0) — **OPEN / human-owned**; v1.0 tag and publish are deferred until the beta gate closes (version stays 0.1.0).
 - iGPU 60 fps clause and human usability study (Phase 3 residuals) remain UNVERIFIED.
 - Flatpak build requires `org.freedesktop.Sdk/x86_64/26.08` on a fresh builder (host has it installed; runtime 26.08 glibc 2.44 matches host-built binaries).
-- Placeholder repository URL `https://github.com/fettle/Fettle` remains in configs/docs by design (checklist §0).
+- Placeholder repository URL (`fettle/Fettle`) remained in configs at verification time; resolved before publication — repository URL is now `https://github.com/sheppe/Fettle` (checklist §0 marked done).
 - Minor docs copy nits in P4-C above; three Flatpak “preview/24.08” references should be updated to 26.08 in a follow-up.
 
 ## Discrepancies vs engineer/UX/coordinator claims

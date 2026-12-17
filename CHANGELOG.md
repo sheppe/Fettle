@@ -4,7 +4,7 @@ All notable changes to Fettle are documented in this file. The format follows [K
 
 ## [Unreleased] — v1.0.0 (draft, unreleased)
 
-The v1.0.0 tag is intentionally held until the human beta field trial closes (50 users; ≥95% crash-free sessions; ≥85% measured repair success; 0 P0 data-loss bugs). Until then the workspace version remains `0.1.0`. See `docs/releases/v1.0.0.md` for the release-notes draft and `docs/phase4/STATUS.md` for what is verified vs. human-owned.
+The v1.0.0 tag is intentionally held until the human beta field trial closes (50 users; ≥95% crash-free sessions; ≥85% measured repair success; 0 P0 data-loss bugs). Until then the workspace version remains `0.1.0`. See `docs/releases/v1.0.0.md` for the release-notes draft and `docs/phase4/PHASE4_REPORT.md` for what is verified vs. human-owned.
 
 ### Added
 

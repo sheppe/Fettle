@@ -4,7 +4,7 @@ Run from the repo root on the release commit. Items marked **[auto]** are covere
 
 ## 0. Before anything: repository identity
 
-- [ ] Replace the placeholder repository URL `https://github.com/fettle/Fettle` with the real GitHub repository URL everywhere a repo URL appears: `Cargo.toml` (`workspace.package.repository`), `dist-workspace.toml` (if present), `packaging/flatpak/org.fettle.Fettle.metainfo.xml` (`<url type="homepage">`), release workflow/notes references, `README.md` links, `CONTRIBUTING.md`/`SECURITY.md`.
+- [x] **Done (pre-publication, 2026-12-17):** repository URL is `https://github.com/sheppe/Fettle` — set in `Cargo.toml` (`workspace.package.repository`), `packaging/flatpak/org.fettle.Fettle.metainfo.xml` (`<url type="homepage">`), `.github/ISSUE_TEMPLATE/config.yml` links and the docs. If the repository ever moves, update the same spots.
 - [ ] Push to GitHub with Actions enabled; secrets for signing are **not** required (macOS is unsigned by policy).
 
 ## 1. Code & quality gates

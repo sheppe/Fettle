@@ -4,7 +4,7 @@
 
 Fettle is an open-source (MIT) desktop tool for fixing, combining, and making small edits to 3D-printable models — an honest mesh-repair and light-modeling workbench in the spirit of Microsoft 3D Builder. It is a native Rust app (egui + wgpu) with a headless CLI for scripts and benchmarks.
 
-> **Status: 0.1.0 preview (beta).** The app, CLI, and modeling core are feature-complete for the 0.1.0 series. **v1.0** follows the human beta field trial (see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) and [docs/phase4/STATUS.md](docs/phase4/STATUS.md)). No telemetry: Fettle makes no network calls.
+> **Status: 0.1.0 preview (beta).** The app, CLI, and modeling core are feature-complete for the 0.1.0 series. **v1.0** follows the human beta field trial (see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) and [docs/phase4/PHASE4_REPORT.md](docs/phase4/PHASE4_REPORT.md)). No telemetry: Fettle makes no network calls.
 
 ![Fettle desktop app with a box and cylinder on the print bed](docs/images/hero.png)
 
@@ -135,9 +135,9 @@ Deep technical reference — architecture, benchmarks, fuzz targets, corpus scri
 - [Development reference](docs/development.md) — architecture, build/test/bench, corpus, fuzzing, CI, full `fettle run` schema and `.fettle` format.
 - [CHANGELOG](CHANGELOG.md) — release history and the v1.0.0 draft.
 - [v1.0.0 release notes (draft)](docs/releases/v1.0.0.md).
-- Phase reports: [Phase 0](docs/phase0/PHASE0_REPORT.md) · [Phase 1](docs/phase1/PHASE1_REPORT.md) · [Phase 2](docs/phase2/PHASE2_REPORT.md) · [Phase 3](docs/phase3/PHASE3_REPORT.md) · [Phase 3.1](docs/phase3-fix1/PHASE3_FIX1_REPORT.md) · [Phase 4 status](docs/phase4/STATUS.md).
+- Phase reports: [Phase 0](docs/phase0/PHASE0_REPORT.md) · [Phase 1](docs/phase1/PHASE1_REPORT.md) · [Phase 2](docs/phase2/PHASE2_REPORT.md) · [Phase 3](docs/phase3/PHASE3_REPORT.md) · [Phase 3.1](docs/phase3-fix1/PHASE3_FIX1_REPORT.md) · [Phase 4](docs/phase4/PHASE4_REPORT.md).
 - Benchmarks: [Phase 0 baseline](docs/benchmarks/phase0-run2.md) · [Phase 1](docs/benchmarks/phase1-run2.md) · [Phase 3 perf](docs/benchmarks/phase3-perf-run1.md).
-- [Phase 4 charter](docs/phase4/CHARTER.md) · [Phase 4 research](docs/phase4/research.md).
+- [Phase 4 report](docs/phase4/PHASE4_REPORT.md) · [Phase 4 findings](docs/phase4/findings.md) · [Phase 4 research](docs/phase4/research.md).
 
 ## Status & roadmap
 

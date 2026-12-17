@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Fettle user guide
-    url: https://github.com/fettle/Fettle/blob/main/docs/user-guide.md
+    url: https://github.com/sheppe/Fettle/blob/main/docs/user-guide.md
     about: Installation, navigation presets, dialogs, CLI usage, file formats and troubleshooting.
   - name: Changelog
-    url: https://github.com/fettle/Fettle/blob/main/CHANGELOG.md
+    url: https://github.com/sheppe/Fettle/blob/main/CHANGELOG.md
     about: Release history and the draft v1.0.0 notes.

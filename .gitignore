@@ -6,3 +6,7 @@ fuzz/corpus/
 fuzz/artifacts/
 /dist/
 .hermes/
+
+# never commit extracted release artifacts
+**/tar_extract/
+*.AppImage

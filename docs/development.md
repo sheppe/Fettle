@@ -6,7 +6,7 @@ Deep technical reference for contributors and maintainers: architecture, build/t
 
 - Scope and non-goals: `BRIEF.md`. Plan: `PLAN.md`. Feature truth for users: [user guide](user-guide.md).
 - Completed phases: [Phase 0 (feasibility)](phase0/PHASE0_REPORT.md) · [Phase 1 (core foundation/CLI)](phase1/PHASE1_REPORT.md) · [Phase 2 (modeling core)](phase2/PHASE2_REPORT.md) · [Phase 3 (desktop UI)](phase3/PHASE3_REPORT.md) · [Phase 3.1 (navigation presets & frame rate)](phase3-fix1/PHASE3_FIX1_REPORT.md).
-- Phase 4 (hardening & release) is in progress: see [CHARTER](phase4/CHARTER.md), [STATUS](phase4/STATUS.md), [research](phase4/research.md). Version stays `0.1.0` until the beta gate passes.
+- Phase 4 (hardening & release) is complete and independently verified (agent-verified; the human beta field gate is open): see [report](phase4/PHASE4_REPORT.md), [findings](phase4/findings.md), [research](phase4/research.md), [beta plan](phase4/BETA_PLAN.md). Version stays `0.1.0` until the beta gate passes.
 - Quality bar: honest repair reports (no silent success), strict-watertight export checks, transactional commands/undo-redo, no network code, no telemetry.
 
 ## Architecture & workspace crates
@@ -251,7 +251,7 @@ Existing targets: `fuzz_stl`, `fuzz_obj`, `fuzz_ply`, `fuzz_3mf`, `fuzz_fettle` 
 
 - **Bounded campaign result:** `scripts/fuzz-campaign.sh --execs 60000 --out target/fuzz-campaign-run1` across all six targets (`fuzz_stl`, `fuzz_obj`, `fuzz_ply`, `fuzz_3mf`, `fuzz_fettle`, `fuzz_repair`) → **360,000 total executions, 0 crashes, 0 errors, 0 artifacts**, status OK (~68 s wall, dominated by `fuzz_repair` at 68 s for its 60,000 execs). Record: [docs/benchmarks/phase4-fuzz-campaign-run1.md](benchmarks/phase4-fuzz-campaign-run1.md) + `.json` (`docs/benchmarks/phase4-fuzz-campaign-run1.json`).
 - **Honest note — a real crash was found first:** the *first* campaign run's `fuzz_repair` found a 684-byte STL artifact (`fuzz_repair_crash-0b66593f1bbc332577610153b66df0eabcf9078a`) that panicked in `spade::delaunay_core::bulk_load` via `crates/repair/src/fill.rs::fill_loop` — a projected boundary loop with intersecting constraint edges made `ConstrainedDelaunayTriangulation::bulk_load_cdt` panic (`Conflicting edge encountered`). The campaign script correctly exited non-zero (1) and recorded `CRASH` with the artifact. **Fix:** `fill_loop` now calls `try_bulk_load_cdt` with a conflict flag, rejects conflicting constraints or duplicate-projected-point collapse (`cdt.num_vertices() != n`), and returns `None` so callers fall back to `fan_fill` (no panic; hole left for the normal fallback path). **Regression test:** `crates/repair/tests/fuzz_regression.rs::fuzz_repair_crash_regression_no_panic` embeds the 684-byte STL and asserts `repair_with_options` completes without panicking (`cargo test -p fettle-repair --test fuzz_regression`). The clean 360k run above is the post-fix re-run; `--minutes 1 --targets fuzz_repair` was also verified (46,559 executions in 61 s, exit 0), and crash-artifact detection was self-tested to exit 1 on a seeded artifact. Every parser/repair crash gets a regression test.
-- Campaign budget and gate context: [Phase 4 charter](phase4/CHARTER.md) (≥300,000 total executions across 6 targets, 0 crashes or fixed + regression test); verification results: [phase4/STATUS.md](phase4/STATUS.md).
+- Campaign budget and gate context: [Phase 4 report](phase4/PHASE4_REPORT.md) (≥300,000 total executions across 6 targets, 0 crashes or fixed + regression test); verification results: [phase4/findings.md](phase4/findings.md).
 
 ## CI & packaging
 
@@ -268,7 +268,7 @@ Existing targets: `fuzz_stl`, `fuzz_obj`, `fuzz_ply`, `fuzz_3mf`, `fuzz_fettle` 
 | [Phase 2 report](phase2/PHASE2_REPORT.md) | Modeling core: scene/engine, primitives, booleans, cut/hollow/emboss/settle/lithophane, `.fettle`, `fettle run` |
 | [Phase 3 report](phase3/PHASE3_REPORT.md) | Desktop UI: shell/panels, viewport, picking, gizmos, dialogs, async booleans, workflow, perf/stress |
 | [Phase 3.1 report](phase3-fix1/PHASE3_FIX1_REPORT.md) | Navigation presets + Preferences, Z-up orbit fix, box select, windowed fps probe/Diagnostics fix |
-| [Phase 4 charter](phase4/CHARTER.md) / [status](phase4/STATUS.md) / [research](phase4/research.md) | Hardening, packaging, CI, beta/release kit |
+| [Phase 4 report](phase4/PHASE4_REPORT.md) / [findings](phase4/findings.md) / [research](phase4/research.md) | Hardening, packaging, CI, beta/release kit |
 | [Beta plan](phase4/BETA_PLAN.md) / [release checklist](RELEASE_CHECKLIST.md) | Human v1.0 gate: recruitment, no-telemetry metrics, triage, timeline; pre-tag checklist |
 | [Fuzz campaign run 1](benchmarks/phase4-fuzz-campaign-run1.md) | 360,000 executions / 0 crashes across 6 targets; first-run `fill_loop` crash, fix, regression test |
 | [UX specs](phase3/ux.md) | Authoritative UI copy, dialogs, navigation, acceptance checks |
