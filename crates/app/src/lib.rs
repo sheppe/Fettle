@@ -2583,7 +2583,7 @@ impl FettleApp {
             3 => {
                 self.dialog = Some(Dialog::Emboss(EmbossDlg {
                     text: String::new(),
-                    font: "/usr/share/fonts/TTF/DejaVuSans.ttf".into(),
+                    font: default_emboss_font(),
                     size: "10".into(),
                     depth: "1".into(),
                     raised: true,
@@ -4648,34 +4648,58 @@ impl FettleApp {
     }
 }
 
+/// Bundled DejaVu Sans (`assets/fonts/DejaVuSans.ttf`, DejaVu Fonts license),
+/// embedded so the UI glyph fallback and the Emboss dialog default work on
+/// every OS without depending on system font paths.
+const BUNDLED_DEJAVU_SANS: &[u8] = include_bytes!("../../../assets/fonts/DejaVuSans.ttf");
+
 /// Install DejaVu Sans as a low-priority fallback so symbols used by the UX
-/// copy (`▸`, `▾`, `×`, `→`, `−`, `mm³`) always render, including headless
-/// kittest harnesses where system font fallback is off.
+/// copy (`▸`, `▾`, `×`, `→`, `−`, `mm³`) always render on every OS, including
+/// headless kittest harnesses where system font fallback is off. The font is
+/// embedded in the binary (no dependency on `/usr/share/fonts`).
 fn install_fallback_font(ctx: &egui::Context) {
-    for p in [
+    let data = egui::FontData::from_static(BUNDLED_DEJAVU_SANS);
+    let families = vec![
+        egui::epaint::text::InsertFontFamily {
+            family: egui::FontFamily::Proportional,
+            priority: egui::epaint::text::FontPriority::Lowest,
+        },
+        egui::epaint::text::InsertFontFamily {
+            family: egui::FontFamily::Monospace,
+            priority: egui::epaint::text::FontPriority::Lowest,
+        },
+    ];
+    ctx.add_font(egui::epaint::text::FontInsert::new(
+        "dejavu-sans",
+        data,
+        families,
+    ));
+}
+
+/// Default font path offered by the Emboss dialog: the first existing font
+/// from the platform list, else the bundled DejaVu Sans materialised once in
+/// the temp directory (so the dialog is usable out of the box on any OS).
+fn default_emboss_font() -> String {
+    let candidates = [
         "/usr/share/fonts/TTF/DejaVuSans.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    ] {
-        if let Ok(bytes) = std::fs::read(p) {
-            let data = egui::FontData::from_owned(bytes);
-            let families = vec![
-                egui::epaint::text::InsertFontFamily {
-                    family: egui::FontFamily::Proportional,
-                    priority: egui::epaint::text::FontPriority::Lowest,
-                },
-                egui::epaint::text::InsertFontFamily {
-                    family: egui::FontFamily::Monospace,
-                    priority: egui::epaint::text::FontPriority::Lowest,
-                },
-            ];
-            ctx.add_font(egui::epaint::text::FontInsert::new(
-                "dejavu-sans",
-                data,
-                families,
-            ));
-            break;
+        "/usr/share/fonts/TTF/Vera.ttf",
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+        "/System/Library/Fonts/Supplemental/Verdana.ttf",
+        "C:\\Windows\\Fonts\\arial.ttf",
+        "C:\\Windows\\Fonts\\segoeui.ttf",
+    ];
+    for p in candidates {
+        if Path::new(p).is_file() {
+            return p.to_string();
         }
     }
+    let dir = std::env::temp_dir().join("fettle-fonts");
+    let path = dir.join("DejaVuSans.ttf");
+    if std::fs::create_dir_all(&dir).is_ok() && std::fs::write(&path, BUNDLED_DEJAVU_SANS).is_ok() {
+        return path.to_string_lossy().into_owned();
+    }
+    candidates[0].to_string()
 }
 
 impl Drop for FettleApp {

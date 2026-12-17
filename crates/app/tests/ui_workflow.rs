@@ -185,6 +185,7 @@ fn full_workflow_via_widgets_digest_and_export() {
     open_menu(&mut h, "Modify", "Emboss…");
     assert!(matches!(h.state().dialog, Some(Dialog::Emboss(_))));
     fill_field(&mut h, "Text", "Fettle");
+    fill_field(&mut h, "Font file", &font.display().to_string());
     fill_field(&mut h, "Size (mm)", "5");
     enabled_node(&h, "Apply").click();
     h.run();

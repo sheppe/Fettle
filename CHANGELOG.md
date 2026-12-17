@@ -30,6 +30,7 @@ The v1.0.0 tag is intentionally held until the human beta field trial closes (50
 - Corrupt STL reads report the exact plain-language sentence with no parser-internal detail: `the file is not a valid STL (truncated or corrupt).`
 - Async progress labels read `Subtracting… {elapsed:.1} s` / `Merging…` / `Intersecting…`; the async frame-cost UI cache keeps interaction smooth while large booleans run.
 - Empty-stack undo/redo are clean no-ops; IO errors use plain copy with a fix hint; `.fettle` newer/corrupt projects report actionable messages.
+- **Fonts on every OS:** the UI glyph fallback (DejaVu Sans for `▸ ▾ × → − mm³`) is now embedded in the binary instead of being read from Linux-only `/usr/share/fonts` paths, so macOS and Windows render the same symbols; the Emboss dialog defaults to a font that exists on the platform (system font, else the bundled DejaVu Sans written to a temp folder) instead of a hard-coded Linux path.
 
 ## [0.1.0] - 2026-12-17
 
