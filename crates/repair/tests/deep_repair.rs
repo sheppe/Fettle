@@ -130,7 +130,7 @@ fn deep_repair_respects_round_and_time_budgets_and_reports_progress() {
             phases.push((phase.to_string(), round, done, total));
         },
     );
-    assert!(out.deep.rounds >= 1 && out.deep.rounds <= 1);
+    assert_eq!(out.deep.rounds, 1);
     assert!(out.deep.elapsed_s >= 0.0 && out.deep.elapsed_s.is_finite());
     assert!(
         phases

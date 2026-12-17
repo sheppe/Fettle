@@ -7,7 +7,7 @@ use crate::model::{Group, ObjId, Object, Rgb, Scene};
 use crate::project;
 use fettle_geom::{Mat4, Mesh, Vec3, diagnose, strict_watertight};
 use fettle_ops::{booleans, cut, emboss, hollow, primitives, relief, settle, transforms};
-use fettle_repair::simplify as repair_simplify;
+use fettle_repair::{DeepRepairOptions, deep_repair_with_options, simplify as repair_simplify};
 
 pub fn fmt_int(n: usize) -> String {
     let s = n.to_string();
@@ -153,17 +153,105 @@ struct HistoryEntry {
 }
 
 #[derive(Clone)]
+struct GestureState {
+    before_scene: Scene,
+    before_last: Option<ObjId>,
+    title: String,
+    last_result: String,
+    last_ids: Vec<ObjId>,
+    changed: bool,
+}
+
+#[derive(Clone)]
 pub struct Engine {
     pub scene: Scene,
     undo: Vec<HistoryEntry>,
     redo: Vec<HistoryEntry>,
     pub last_ref: Option<ObjId>,
     pub outputs: Vec<String>,
+    gesture: Option<GestureState>,
 }
 
 impl Default for Engine {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+/// Result-line text for a repair UI report (also used for deep/failed runs).
+#[allow(clippy::too_many_arguments)]
+fn partial_result_line(
+    report: &fettle_repair::RepairReport,
+    after_mesh: &Mesh,
+    thickness_mm: f64,
+    found: usize,
+    fixed: usize,
+    remaining: usize,
+    warnings: usize,
+    after_watertight: bool,
+) -> String {
+    if remaining == 0 && after_watertight {
+        if found == 0 && warnings == 0 {
+            return format!(
+                "Already clean — 0 issues found. Checked {} triangles; the model was not changed.",
+                fmt_int(after_mesh.tris.len())
+            );
+        }
+        if found == 0 || (warnings > 0 && fixed == 0) {
+            let mut s = format!(
+                "Checked — {} warning{}, 0 issues to fix. Mesh is watertight.",
+                warnings,
+                if warnings == 1 { "" } else { "s" }
+            );
+            if let Some(i) = report.issues.iter().find(|i| i.category == "thin_walls") {
+                let min = i
+                    .detail
+                    .get("min_thickness_mm")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(0.0);
+                let thr = i
+                    .detail
+                    .get("threshold_mm")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(thickness_mm);
+                s.push_str(&format!(
+                    " Warning: thin walls — thinnest {} mm < {} mm.",
+                    fmt_len(min),
+                    fmt_len(thr)
+                ));
+            }
+            return s;
+        }
+        return format!(
+            "Repaired — {found} found, {fixed} fixed, 0 remaining. Mesh is watertight."
+        );
+    }
+    let category = report
+        .issues
+        .iter()
+        .find(|i| matches!(i.outcome.as_str(), "unfixed" | "partial" | "flagged"))
+        .map(|i| match i.category.as_str() {
+            "open_holes" => "open holes",
+            "flipped_normals" => "flipped normals",
+            "duplicate_shells" => "duplicate faces",
+            "self_intersections" => "self-intersection",
+            "degenerate_triangles" => "degenerate triangles",
+            "nonmanifold_edges" => "non-manifold edges",
+            "nonmanifold_vertices" => "non-manifold vertices",
+            "disconnected_pieces" => "disconnected pieces",
+            "loose_vertices" => "loose vertices",
+            "wrong_scale" => "wrong scale",
+            other => other,
+        })
+        .unwrap_or("issues");
+    if after_watertight {
+        format!(
+            "Partially repaired — {found} found, {fixed} fixed, {remaining} remaining ({category}). Mesh is watertight but not cleanly printable."
+        )
+    } else {
+        format!(
+            "Could not repair — {found} found, {fixed} fixed, {remaining} remaining. Mesh is NOT watertight."
+        )
     }
 }
 
@@ -175,6 +263,7 @@ impl Engine {
             redo: Vec::new(),
             last_ref: None,
             outputs: Vec::new(),
+            gesture: None,
         }
     }
     pub fn undo_depth(&self) -> usize {
@@ -182,6 +271,104 @@ impl Engine {
     }
     pub fn redo_depth(&self) -> usize {
         self.redo.len()
+    }
+
+    /// True while a gesture transaction (live gizmo drag) is in progress.
+    pub fn gesture_active(&self) -> bool {
+        self.gesture.is_some()
+    }
+
+    /// Begin a gesture transaction: capture the pre-gesture scene once and
+    /// suppress undo checkpoints for all `gesture_delta` calls until
+    /// `end_gesture` (or `cancel_gesture`). Calling this while a gesture is
+    /// active is a no-op so the original starting pose is preserved.
+    pub fn begin_gesture(&mut self) {
+        if self.gesture.is_some() {
+            return;
+        }
+        self.gesture = Some(GestureState {
+            before_scene: self.scene.clone(),
+            before_last: self.last_ref,
+            title: "Command".to_string(),
+            last_result: String::new(),
+            last_ids: Vec::new(),
+            changed: false,
+        });
+    }
+
+    /// Apply a command inside the active gesture without pushing undo history
+    /// or clearing redo. Transform commands are transactional by construction
+    /// (target resolution fails before mutation); other commands take a
+    /// snapshot so a failure still restores the scene. Fails cleanly when no
+    /// gesture is active.
+    pub fn gesture_delta(&mut self, cmd: &Command) -> Result<Outcome, ExecError> {
+        if self.gesture.is_none() {
+            return Err(ExecError::op("no active gesture"));
+        }
+        let transform_only = matches!(
+            cmd,
+            Command::Move { .. } | Command::Rotate { .. } | Command::Scale { .. }
+        );
+        let backup_scene = if transform_only {
+            None
+        } else {
+            Some(self.scene.clone())
+        };
+        let backup_last = self.last_ref;
+        match self.exec_undoable(cmd) {
+            Ok(out) => {
+                if let Some(g) = self.gesture.as_mut() {
+                    g.changed = true;
+                    if let Some(t) = &out.title {
+                        g.title = t.clone();
+                    }
+                    g.last_result = out.result.clone();
+                    g.last_ids = out.object_ids.clone();
+                }
+                Ok(out)
+            }
+            Err(e) => {
+                if let Some(scene) = backup_scene {
+                    self.scene = scene;
+                }
+                self.last_ref = backup_last;
+                Err(e)
+            }
+        }
+    }
+
+    /// Commit the active gesture as exactly one undo checkpoint (if any delta
+    /// changed the scene) and return the last delta's result line. `title`
+    /// overrides the checkpoint label (defaults to the last command title).
+    pub fn end_gesture(&mut self, title: Option<&str>) -> Outcome {
+        let Some(g) = self.gesture.take() else {
+            return Outcome::ok(
+                "Nothing to commit.".to_string(),
+                self.scene.selection.clone(),
+            );
+        };
+        if !g.changed {
+            return Outcome::ok("No change.".to_string(), self.scene.selection.clone());
+        }
+        let title = title.unwrap_or(&g.title).to_string();
+        self.undo.push(HistoryEntry {
+            title: title.clone(),
+            scene: g.before_scene,
+            last_ref: g.before_last,
+        });
+        self.redo.clear();
+        let mut out = Outcome::ok(g.last_result, g.last_ids);
+        out.title = Some(title);
+        out.undoable = true;
+        out
+    }
+
+    /// Abort a gesture: restore the pre-gesture scene and push no history.
+    pub fn cancel_gesture(&mut self) {
+        if let Some(g) = self.gesture.take() {
+            self.scene = g.before_scene;
+            self.last_ref = g.before_last;
+        }
     }
 
     /// Execute a command transactionally (undoable commands push history on
@@ -482,7 +669,50 @@ impl Engine {
         path: &std::path::Path,
         name: Option<&str>,
     ) -> Result<Outcome, ExecError> {
-        let rm = fettle_io::read_mesh_ex(path).map_err(|e| {
+        self.exec_import_inner(path_display, path, name, &mut |_, _| {})
+    }
+
+    /// Execute an Import with a coarse `(done, total)` progress callback
+    /// (STL triangle count when known). Transactional and undoable like
+    /// `execute`, intended for background UI workers.
+    pub fn execute_import_with_progress(
+        &mut self,
+        path_display: &str,
+        path: &std::path::Path,
+        name: Option<&str>,
+        progress: &mut dyn FnMut(usize, usize),
+    ) -> Result<Outcome, ExecError> {
+        let before_scene = self.scene.clone();
+        let before_last = self.last_ref;
+        match self.exec_import_inner(path_display, path, name, progress) {
+            Ok(mut out) => {
+                let title = out.title.clone().unwrap_or_else(|| "Command".to_string());
+                self.undo.push(HistoryEntry {
+                    title: title.clone(),
+                    scene: before_scene,
+                    last_ref: before_last,
+                });
+                self.redo.clear();
+                out.title = Some(title);
+                out.undoable = true;
+                Ok(out)
+            }
+            Err(e) => {
+                self.scene = before_scene;
+                self.last_ref = before_last;
+                Err(e)
+            }
+        }
+    }
+
+    fn exec_import_inner(
+        &mut self,
+        path_display: &str,
+        path: &std::path::Path,
+        name: Option<&str>,
+        progress: &mut dyn FnMut(usize, usize),
+    ) -> Result<Outcome, ExecError> {
+        let rm = fettle_io::read_mesh_ex_progress(path, progress).map_err(|e| {
             let msg = match e {
                 fettle_io::IoError::Io(ioe) => match ioe.kind() {
                     std::io::ErrorKind::NotFound => format!(
@@ -846,6 +1076,195 @@ impl Engine {
             result_line,
         });
         Ok(out)
+    }
+
+    /// Repair (or deep-repair) one object for the UI. Unlike `Command::Repair`
+    /// (which fails transactionally and leaves the scene unchanged when issues
+    /// remain, per the script/CLI contract), this always returns an Outcome
+    /// carrying `RepairMeta` so the Repair report dialog can show the honest
+    /// partial result and offer deep repair. The scene is mutated and exactly
+    /// one undo checkpoint is pushed only when the repair succeeds.
+    #[allow(clippy::too_many_arguments)]
+    pub fn repair_for_ui(
+        &mut self,
+        target: Option<&str>,
+        thickness_mm: f64,
+        deep: bool,
+        max_rounds: usize,
+        max_time_s: f64,
+        progress: &mut dyn FnMut(&str, usize, usize, usize),
+    ) -> Result<Outcome, ExecError> {
+        let refs = target.map(|t| vec![t.to_string()]);
+        let id = self.single_object(refs.as_ref(), None)?;
+        let world = self.scene.object(id).unwrap().world_mesh();
+        let opts = fettle_repair::RepairOptions {
+            wall_thickness_mm: Some(thickness_mm),
+            ..Default::default()
+        };
+        let outcome = if deep {
+            let d = DeepRepairOptions {
+                max_rounds,
+                max_time_s,
+            };
+            deep_repair_with_options(&world, &opts, &d, progress).outcome
+        } else {
+            fettle_repair::repair_with_options(&world, &opts)
+        };
+        let fettle_repair::RepairOutcome {
+            mesh: after_mesh,
+            report,
+        } = outcome;
+        let name = self.scene.object(id).unwrap().name.clone();
+        let before_tris = world.tris.len();
+        let before_diag = diagnose(&world);
+        let before_watertight = strict_watertight(&before_diag);
+        let before_volume = world.signed_volume();
+        let after_diag = diagnose(&after_mesh);
+        let after_watertight = strict_watertight(&after_diag);
+        let after_volume = after_mesh.signed_volume();
+        let found = report.result.issues_found;
+        let fixed = report.result.issues_fixed;
+        let remaining = report.result.issues_remaining;
+        let warnings = report.result.warnings;
+        let ok = remaining == 0 && after_watertight;
+        let thin_warning = report
+            .issues
+            .iter()
+            .find(|i| i.category == "thin_walls")
+            .map(|i| {
+                let min = i
+                    .detail
+                    .get("min_thickness_mm")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(0.0);
+                let thr = i
+                    .detail
+                    .get("threshold_mm")
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(thickness_mm);
+                format!(
+                    " Warning: thin walls — thinnest {} mm < {} mm.",
+                    fmt_len(min),
+                    fmt_len(thr)
+                )
+            });
+        let mut line = if ok {
+            if found == 0 && warnings > 0 {
+                format!(
+                    "Checked \"{name}\" — {} warning{}, 0 issues to fix. Mesh is watertight.",
+                    warnings,
+                    if warnings == 1 { "" } else { "s" }
+                )
+            } else if found == 0 {
+                format!("Already clean \"{name}\" — 0 issues found. Mesh is watertight.")
+            } else {
+                format!(
+                    "Repaired \"{name}\" — {found} found, {fixed} fixed, 0 remaining. Mesh is watertight."
+                )
+            }
+        } else {
+            format!(
+                "Result: {}",
+                partial_result_line(
+                    &report,
+                    &after_mesh,
+                    thickness_mm,
+                    found,
+                    fixed,
+                    remaining,
+                    warnings,
+                    after_watertight
+                )
+            )
+        };
+        if ok && let Some(w) = &thin_warning {
+            line.push_str(w);
+        }
+        let mut extra = Vec::new();
+        for issue in &report.issues {
+            extra.push(issue.found.clone());
+            if let Some(f) = &issue.fixed {
+                extra.push(f.clone());
+            }
+        }
+        let remaining_category = report
+            .issues
+            .iter()
+            .find(|i| matches!(i.outcome.as_str(), "unfixed" | "partial" | "flagged"))
+            .map(|i| i.category.clone());
+        if ok {
+            let before_scene = self.scene.clone();
+            let before_last = self.last_ref;
+            if let Some(o) = self.scene.object_mut(id) {
+                o.mesh = after_mesh.clone();
+                o.transform = Mat4::IDENTITY;
+            }
+            let title = if deep { "Deep repair" } else { "Repair" }.to_string();
+            self.undo.push(HistoryEntry {
+                title: title.clone(),
+                scene: before_scene,
+                last_ref: before_last,
+            });
+            self.redo.clear();
+            let mut out = Outcome::ok(line, vec![id]);
+            out.title = Some(title);
+            out.undoable = true;
+            out.repair = Some(RepairMeta {
+                before_tris,
+                before_watertight,
+                before_volume,
+                after_tris: after_mesh.tris.len(),
+                after_watertight,
+                after_volume,
+                status: report.result.status.clone(),
+                found,
+                fixed,
+                remaining,
+                warnings,
+                remaining_category,
+                item_lines: extra,
+                result_line: partial_result_line(
+                    &report,
+                    &after_mesh,
+                    thickness_mm,
+                    found,
+                    fixed,
+                    remaining,
+                    warnings,
+                    after_watertight,
+                ),
+            });
+            Ok(out)
+        } else {
+            let mut out = Outcome::ok(line, vec![id]);
+            out.title = Some(if deep { "Deep repair" } else { "Repair" }.into());
+            out.repair = Some(RepairMeta {
+                before_tris,
+                before_watertight,
+                before_volume,
+                after_tris: after_mesh.tris.len(),
+                after_watertight,
+                after_volume,
+                status: report.result.status.clone(),
+                found,
+                fixed,
+                remaining,
+                warnings,
+                remaining_category,
+                item_lines: extra,
+                result_line: partial_result_line(
+                    &report,
+                    &after_mesh,
+                    thickness_mm,
+                    found,
+                    fixed,
+                    remaining,
+                    warnings,
+                    after_watertight,
+                ),
+            });
+            Ok(out)
+        }
     }
 
     fn exec_duplicate(&mut self, targets: Option<&Vec<String>>) -> Result<Outcome, ExecError> {

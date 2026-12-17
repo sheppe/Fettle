@@ -12,7 +12,10 @@ fn f32_to_f64(v: f32) -> f64 {
     v as f64
 }
 
-fn read_binary(bytes: &[u8]) -> Result<(Mesh, Vec<String>), IoError> {
+fn read_binary_with_progress(
+    bytes: &[u8],
+    progress: &mut dyn FnMut(usize, usize),
+) -> Result<(Mesh, Vec<String>), IoError> {
     if bytes.len() < 84 {
         return Err(IoError::Parse(format!(
             "STL binary too short: {} bytes (need at least 84)",
@@ -34,6 +37,9 @@ fn read_binary(bytes: &[u8]) -> Result<(Mesh, Vec<String>), IoError> {
     let mut tris = Vec::with_capacity(count);
     let mut off = 84;
     for fi in 0..count {
+        if fi % 4096 == 0 {
+            progress(fi, count);
+        }
         // 12 bytes normal, then 3 vertices * 12 bytes, then 2 bytes attribute
         off += 12;
         for _ in 0..3 {
@@ -57,6 +63,7 @@ fn read_binary(bytes: &[u8]) -> Result<(Mesh, Vec<String>), IoError> {
         let base = (fi * 3) as u32;
         tris.push([base, base + 1, base + 2]);
     }
+    progress(count, count);
     let mut warnings = Vec::new();
     if bytes.len() > expected {
         warnings.push(format!(
@@ -122,21 +129,36 @@ fn read_ascii(bytes: &[u8]) -> Result<Mesh, IoError> {
 /// Auto-detect binary vs ASCII STL and parse; returns non-fatal warnings too
 /// (e.g. trailing bytes after the declared binary triangle count).
 pub fn read_ex(bytes: &[u8]) -> Result<(Mesh, Vec<String>), IoError> {
+    read_ex_with_progress(bytes, &mut |_, _| {})
+}
+
+/// Like `read_ex` but reports coarse progress as `(done, total)` triangles.
+/// Binary STL knows its exact total from the header (callbacks every 4096
+/// triangles plus completion); ASCII STL reports `(0, 0)` before parsing and
+/// `(1, 1)` when finished because its total is not known up front.
+pub fn read_ex_with_progress(
+    bytes: &[u8],
+    progress: &mut dyn FnMut(usize, usize),
+) -> Result<(Mesh, Vec<String>), IoError> {
     if bytes.len() >= 84 {
         let count = u32::from_le_bytes([bytes[80], bytes[81], bytes[82], bytes[83]]) as usize;
         if let Some(expected) = count.checked_mul(50).and_then(|n| n.checked_add(84))
             && expected == bytes.len()
         {
-            return read_binary(bytes);
+            return read_binary_with_progress(bytes, progress);
         }
     }
     let head_len = bytes.len().min(1024);
     let head = String::from_utf8_lossy(&bytes[..head_len]).to_ascii_lowercase();
     if head.trim_start().starts_with("solid") && head.contains("facet") {
-        return read_ascii(bytes).map(|m| (m, Vec::new()));
+        progress(0, 0);
+        return read_ascii(bytes).map(|m| {
+            progress(1, 1);
+            (m, Vec::new())
+        });
     }
     if bytes.len() >= 84 {
-        return read_binary(bytes);
+        return read_binary_with_progress(bytes, progress);
     }
     Err(IoError::Parse(
         "unrecognized STL: not valid ASCII ('solid' + 'facet') and shorter than a binary header"

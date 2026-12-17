@@ -43,7 +43,7 @@ pub(crate) fn collapse_sliver_triangles(mesh: &mut Mesh) -> usize {
             let b = mesh.positions[t[1] as usize];
             let c = mesh.positions[t[2] as usize];
             let area = triangle_area(a, b, c);
-            if !(area > area_eps) {
+            if area.is_nan() || area <= area_eps {
                 found = Some((fi, *t));
                 break;
             }
@@ -212,7 +212,7 @@ fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue
     let mut out = Vec::with_capacity(issues.len());
     for mut issue in issues {
         match residual_for(&issue.category, post) {
-            Some(rem) if rem == 0 => {
+            Some(0) => {
                 if issue.outcome == "partial" || issue.outcome == "unfixed" {
                     issue.fixed = Some(fixed_message(&issue.category, issue.count));
                 }

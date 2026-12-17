@@ -88,10 +88,20 @@ pub struct ReadMesh {
 }
 
 pub fn read_mesh_ex(path: &Path) -> Result<ReadMesh, IoError> {
+    read_mesh_ex_progress(path, &mut |_, _| {})
+}
+
+/// Like `read_mesh_ex` with a coarse `(done, total)` progress callback for
+/// long parses. STL reports triangle progress; other formats report `(0, 0)`
+/// once before parsing (indeterminate) and are otherwise unchanged.
+pub fn read_mesh_ex_progress(
+    path: &Path,
+    progress: &mut dyn FnMut(usize, usize),
+) -> Result<ReadMesh, IoError> {
     let bytes = std::fs::read(path)?;
     match Format::from_path(path)? {
         Format::Stl => {
-            let (mesh, warnings) = stl::read_ex(&bytes)?;
+            let (mesh, warnings) = stl::read_ex_with_progress(&bytes, progress)?;
             Ok(ReadMesh {
                 mesh,
                 warnings,
@@ -99,12 +109,15 @@ pub fn read_mesh_ex(path: &Path) -> Result<ReadMesh, IoError> {
                 notes: Vec::new(),
             })
         }
-        Format::Obj => Ok(ReadMesh {
-            mesh: obj::read(&bytes)?,
-            warnings: Vec::new(),
-            colors: None,
-            notes: Vec::new(),
-        }),
+        Format::Obj => {
+            progress(0, 0);
+            Ok(ReadMesh {
+                mesh: obj::read(&bytes)?,
+                warnings: Vec::new(),
+                colors: None,
+                notes: Vec::new(),
+            })
+        }
         Format::Ply => {
             let (mesh, colors, warnings) = ply::read_ex(&bytes)?;
             Ok(ReadMesh {
