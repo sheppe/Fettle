@@ -30,7 +30,19 @@ jobs:
       - name: Clippy (deny warnings)
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Tests (workspace, incl. golden/IO hostile/CLI/UI widget tests)
-        run: cargo test --workspace
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test --workspace --no-fail-fast 2>&1 | tee test-output.log
+      - name: Annotate failing tests
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f test-output.log ]; then
+            grep -E "^test .* \.\.\. FAILED$|^---- .* stdout ----$|^     Running |^panicked at|error: test failed" test-output.log | head -80 | while IFS= read -r line; do
+              echo "::error title=Failing test::${line//%/%25}"
+            done
+          fi
       - name: Layer check (core must stay UI-agnostic)
         run: cargo xtask layers
       - name: SPDX headers + license metadata

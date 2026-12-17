@@ -24,6 +24,7 @@ The v1.0.0 tag is intentionally held until the human beta field trial closes (50
 
 ### Fixed
 
+- Cross-platform tests: DejaVu Sans is bundled at `assets/fonts/DejaVuSans.ttf` (DejaVu Fonts license) so the emboss, golden and UI/CLI workflow tests run on Linux, macOS and Windows instead of panicking or skipping when `usr/share/fonts` is absent; CI now runs `cargo test --workspace --no-fail-fast` and annotates each failing test on the run summary.
 - Vertical camera orbit no longer swings sideways (pitch now applies in the Z-up turntable frame; eye elevation equals pitch; ±89° clamp).
 - Advisory-only repairs use the D9 wording `Result: Checked — 1 warning, 0 issues to fix.` on the status line and in the repair report (never `Already clean` when a warning exists).
 - Corrupt STL reads report the exact plain-language sentence with no parser-internal detail: `the file is not a valid STL (truncated or corrupt).`

@@ -178,11 +178,16 @@ fn hollow_box_and_settle_and_relief() {
 }
 
 fn font() -> std::path::PathBuf {
-    let p = std::path::PathBuf::from("/usr/share/fonts/TTF/Vera.ttf");
-    if p.exists() {
-        return p;
+    // Bundled DejaVu Sans so the emboss tests run identically on Linux, macOS
+    // and Windows (assets/fonts/DejaVuSans.ttf, DejaVu Fonts license).
+    let bundled =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/fonts/DejaVuSans.ttf");
+    if bundled.exists() {
+        return bundled;
     }
     for c in [
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/Vera.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         "/usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf",
         "/usr/share/fonts/TTF/odokai.ttf",
@@ -191,7 +196,7 @@ fn font() -> std::path::PathBuf {
             return std::path::PathBuf::from(c);
         }
     }
-    panic!("no test font found");
+    panic!("no test font found (assets/fonts/DejaVuSans.ttf missing and no system fallback)");
 }
 
 #[test]

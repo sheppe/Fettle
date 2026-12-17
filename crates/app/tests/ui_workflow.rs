@@ -72,12 +72,32 @@ fn fill_field(h: &mut Harness<'static, FettleApp>, label: &str, text: &str) {
     h.run();
 }
 
+/// Bundled DejaVu Sans first (keeps the test runnable on every OS), then
+/// common Linux locations.
+fn test_font() -> Option<PathBuf> {
+    let bundled =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/fonts/DejaVuSans.ttf");
+    if bundled.exists() {
+        return Some(bundled);
+    }
+    for c in [
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/Vera.ttf",
+    ] {
+        if std::path::Path::new(c).exists() {
+            return Some(PathBuf::from(c));
+        }
+    }
+    None
+}
+
 #[test]
 fn full_workflow_via_widgets_digest_and_export() {
-    if !std::path::Path::new("/usr/share/fonts/TTF/DejaVuSans.ttf").exists() {
-        eprintln!("skipping workflow test: DejaVuSans missing");
+    let Some(font) = test_font() else {
+        eprintln!("skipping workflow test: no test font found");
         return;
-    }
+    };
     let dir = tmpdir("main");
     let body = dir.join("body.stl");
     let cap = dir.join("cap.stl");
@@ -320,8 +340,8 @@ fn full_workflow_via_widgets_digest_and_export() {
     .unwrap();
     eng.execute(&Command::Emboss {
         text: "Fettle".into(),
-        font_path: PathBuf::from("/usr/share/fonts/TTF/DejaVuSans.ttf"),
-        font_display: "/usr/share/fonts/TTF/DejaVuSans.ttf".into(),
+        font_path: font.clone(),
+        font_display: font.display().to_string(),
         size_mm: 5.0,
         depth_mm: 1.0,
         raised: true,

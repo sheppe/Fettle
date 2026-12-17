@@ -112,7 +112,7 @@ fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]
 
 - `-o <dir>` is the base folder for relative `save`/`export` outputs (default: the script's folder; created if missing). **Input paths (D10):** absolute paths are used as-is; relative inputs (`import`, `open`, `image`, `font`) resolve against the script file's folder first, then against `-o <dir>` when given, so `save out/scene.fettle` with `-o work` followed by `open out/scene.fettle` in the same run finds `work/out/scene.fettle`. `--json` is cwd-relative.
 - **Path display (D11):** result lines print relative paths as given or resolved-relative (e.g. `Saved scene: 1 object → work/out/scene.fettle.`), never absolute unless the script itself gave an absolute path.
-- `--font-dir <dir>` is searched for bare `emboss` font names after the script-relative and `-o` lookups. Tests use `/usr/share/fonts/TTF/DejaVuSans.ttf`; invalid font content is an exit-1 runtime error `cannot read font "<given>": not a valid TrueType/OpenType font.`
+- `--font-dir <dir>` is searched for bare `emboss` font names after the script-relative and `-o` lookups. Tests use the bundled `assets/fonts/DejaVuSans.ttf` (DejaVu Fonts license in `assets/fonts/LICENSE-DejaVu.txt`) with Linux system paths only as fallback, so emboss/golden/UI-workflow tests run identically on Linux, macOS and Windows; invalid font content is an exit-1 runtime error `cannot read font "<given>": not a valid TrueType/OpenType font.`
 - Exit codes: `0` all commands succeeded; `1` a command failed at runtime (transactional: scene unchanged, earlier outputs stay; stdout ends `Script stopped at command k of n — k-1 commands run, 1 error.` with singular `1 command run` when k-1 is 1); `2` usage/script validation/IO/parse error (preflight runs before any command, stdout empty, one `error: ...` line on stderr).
 - Framing: `fettle run — script.json (unit mm, N commands).` header (singular `1 command`), one result line per command (3MF notes indented two spaces after the import line), and `Script finished — N commands, 0 errors.` on success. Typography follows Phase 1 (D2): `—`, `×`, `→`, `−`, `mm³`, `—` ranges.
 - Imported STL triangle soups are welded on import into an indexed manifold mesh (so `import` then `simplify` works on dense subdivided meshes such as a 32×32-per-face grid cube; no repair pass is implied and broken meshes still report `Not watertight (run repair).`). `simplify` failures are reported as `mesh is not watertight — run repair first.` or `the mesh could not be simplified (kernel rejected it).`
@@ -160,7 +160,7 @@ Default `segments = 32`; sphere `rings = 16`, torus `tube_segments = 16`. Curved
 | sphere, `m` segments × `n` rings | 2m(n − 1) (32×16 → 960) | 2 + (n−1)m | `sphere_32x16`: 960 tris, 482 verts |
 | torus, `m` segments × `n` tube | 2mn (32×16 → 1024) | mn | `torus_32x16`: 1024 tris, 512 verts |
 
-Golden files cover every op (22 cases): transforms, booleans, cut top/bottom/oblique, hollow offset + SDF fallback, emboss raised/engraved (skipped cleanly when the test font is absent), settle, relief, simplify; run `UPDATE_GOLDEN=1 cargo test -p fettle-ops --test golden` to regenerate.
+Golden files cover every op (22 cases): transforms, booleans, cut top/bottom/oblique, hollow offset + SDF fallback, emboss raised/engraved (using the bundled test font; skipped only if none is found), settle, relief, simplify; run `UPDATE_GOLDEN=1 cargo test -p fettle-ops --test golden` to regenerate.
 
 ## `.fettle` project container (version 1)
 

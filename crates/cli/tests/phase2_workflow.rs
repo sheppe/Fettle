@@ -31,7 +31,7 @@ fn write_broken_stl(path: &Path, origin: Vec3, size: Vec3, drop_tris: usize) {
     fs::write(path, fettle_io::stl::write_binary(&m)).unwrap();
 }
 
-fn repair_cmds() -> Vec<Value> {
+fn repair_cmds(font: &Path) -> Vec<Value> {
     vec![
         json!({"cmd":"import","path":"body.stl","name":"body"}),
         json!({"cmd":"import","path":"cap.stl","name":"cap"}),
@@ -40,13 +40,31 @@ fn repair_cmds() -> Vec<Value> {
         json!({"cmd":"boolean","op":"merge","targets":["body","cap"]}),
         json!({"cmd":"add","kind":"cylinder","radius":2,"height":30,"at":[7,7,0]}),
         json!({"cmd":"boolean","op":"subtract","targets":["body","Cylinder 1"]}),
-        json!({"cmd":"emboss","text":"A8O","font":FONT,"size":5,"depth":1,"mode":"raised"}),
+        json!({"cmd":"emboss","text":"A8O","font":font.display().to_string(),"size":5,"depth":1,"mode":"raised"}),
         json!({"cmd":"cut","plane":{"axis":"z","offset":10},"keep":"top"}),
         json!({"cmd":"set-color","color":"#C0392B"}),
     ]
 }
 
-const FONT: &str = "/usr/share/fonts/TTF/DejaVuSans.ttf";
+/// Bundled DejaVu Sans first, then common Linux locations. Keeping the font in
+/// the repo lets the full workflow test run on Linux, macOS and Windows.
+fn font() -> Option<std::path::PathBuf> {
+    let bundled =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/fonts/DejaVuSans.ttf");
+    if bundled.exists() {
+        return Some(bundled);
+    }
+    for c in [
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/Vera.ttf",
+    ] {
+        if std::path::Path::new(c).exists() {
+            return Some(std::path::PathBuf::from(c));
+        }
+    }
+    None
+}
 
 fn write_script(dir: &Path, name: &str, commands: Vec<Value>) {
     let script = json!({"version":1,"unit":"mm","commands":commands});
@@ -84,10 +102,10 @@ fn read_hash(p: &Path) -> String {
 
 #[test]
 fn full_workflow_double_run_and_undo_redo() {
-    if !Path::new(FONT).exists() {
-        eprintln!("skipping full workflow test: test font {FONT} not installed");
+    let Some(font) = font() else {
+        eprintln!("skipping full workflow test: no test font found");
         return;
-    }
+    };
     let dir = std::env::temp_dir().join(format!("fettle-p2-workflow-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
@@ -107,7 +125,7 @@ fn full_workflow_double_run_and_undo_redo() {
     );
 
     // Forward script: 10 undoable commands + exports + save.
-    let mut forward = repair_cmds();
+    let mut forward = repair_cmds(&font);
     forward.push(json!({"cmd":"export","path":"final.stl"}));
     forward.push(json!({"cmd":"export","path":"final.3mf"}));
     forward.push(json!({"cmd":"save","path":"model.fettle"}));
@@ -202,7 +220,7 @@ fn full_workflow_double_run_and_undo_redo() {
     assert!(String::from_utf8_lossy(&proj_bytes[24..]).contains("\"version\":1"));
 
     // Undo-all -> save empty scene, then redo-all -> export hash matches.
-    let mut rollback = repair_cmds();
+    let mut rollback = repair_cmds(&font);
     for _ in 0..10 {
         rollback.push(json!({"cmd":"undo"}));
     }

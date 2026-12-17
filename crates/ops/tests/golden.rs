@@ -56,11 +56,15 @@ fn record(id: &str, m: &Mesh) -> Golden {
 }
 
 fn font_path() -> Option<PathBuf> {
-    let p = PathBuf::from("/usr/share/fonts/TTF/DejaVuSans.ttf");
-    if p.exists() {
-        return Some(p);
+    // Bundled DejaVu Sans (same bytes the goldens were generated with) so the
+    // emboss golden cases run on Linux, macOS and Windows alike.
+    let bundled =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/fonts/DejaVuSans.ttf");
+    if bundled.exists() {
+        return Some(bundled);
     }
     for c in [
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         "/usr/share/fonts/TTF/Vera.ttf",
     ] {
