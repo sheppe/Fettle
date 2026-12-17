@@ -613,18 +613,10 @@ fn transform_is_identity(m: &Mat4) -> bool {
     m.m == Mat4::IDENTITY.m
 }
 
+/// O(8) world bbox via the object's cached local bbox (never touches
+/// vertices). Kept as a helper for existing call sites.
 fn world_bbox_fast(o: &Object) -> fettle_geom::Aabb {
-    if o.mesh.positions.is_empty() {
-        return fettle_geom::Aabb::empty();
-    }
-    if transform_is_identity(&o.transform) {
-        return o.mesh.bbox();
-    }
-    let mut bb = fettle_geom::Aabb::empty();
-    for &p in &o.mesh.positions {
-        bb.expand_point(o.transform.transform_point(p));
-    }
-    bb
+    o.world_bbox()
 }
 
 // ---------------------------------------------------------------------------
@@ -1191,6 +1183,53 @@ impl FettleApp {
             self.color_error.clear();
         }
         self.update_scene_cache();
+    }
+
+    /// Cheap live-drag refresh: bump the scene version for repaint/harness
+    /// observers and update cached bboxes/centres/small previews in O(objects)
+    /// without rebuilding the heavy UiCache (diagnose/volume/world_mesh for
+    /// large meshes waits until drag release). Properties fields deliberately
+    /// stay at their pre-drag values until `sync_after_change` on release.
+    fn sync_during_gesture(&mut self) {
+        self.scene_version = self.scene_version.wrapping_add(1);
+        let scene = &self.engine.scene;
+        if let Some(cache) = &mut self.ui_cache {
+            for co in &mut cache.objects {
+                if let Some(o) = scene.object(co.id) {
+                    co.visible = o.visible;
+                    co.color = o.color;
+                    co.bbox = o.world_bbox();
+                    if o.visible && !o.mesh.tris.is_empty() && o.mesh.tris.len() <= 6000 {
+                        co.small_mesh = Some(o.world_mesh());
+                    } else {
+                        co.small_mesh = None;
+                    }
+                }
+            }
+            if let Some(sel) = &mut cache.selection
+                && let Some(o) = scene.object(sel.primary_id)
+            {
+                let bb = o.world_bbox();
+                sel.center = bb.center();
+                sel.bbox_txt = fmt_bbox(&bb);
+                sel.primary_color = o.color;
+            }
+        }
+    }
+
+    /// Observable W-A metric: number of GPU mesh vertex/index buffer builds
+    /// (normal recomputes). Transform-only changes keep this constant.
+    pub fn mesh_rebuild_count(&self) -> u64 {
+        self.renderer
+            .as_ref()
+            .map(|r| r.mesh_rebuild_count)
+            .unwrap_or(0)
+    }
+
+    /// Geometry-cache key for the current scene (excludes transforms/colour/
+    /// selection; identical for transform-only changes).
+    pub fn mesh_rebuild_digest(&self) -> u64 {
+        crate::viewport::mesh_rebuild_digest(&self.engine.scene, self.smooth_shading)
     }
 
     fn update_scene_cache(&mut self) {
@@ -4253,9 +4292,16 @@ impl FettleApp {
         }
 
         // LMB press near a gizmo handle starts a transform drag (always wins).
+        // Hit-test the press origin, not the post-threshold pointer position,
+        // so the small centre uniform handle never slips out from under the
+        // drag threshold.
+        let press_origin = ui
+            .ctx()
+            .input(|i| i.pointer.press_origin())
+            .or(pointer)
+            .unwrap_or(rect.center());
         if response.drag_started_by(egui::PointerButton::Primary)
-            && let Some(pos) = pointer
-            && let Some(hit) = self.gizmo_handle_hit(rect, pos)
+            && let Some(hit) = self.gizmo_handle_hit(rect, press_origin)
             && let Some(origin) = self.gizmo_origin()
         {
             let o3 = [origin.x as f32, origin.y as f32, origin.z as f32];
@@ -4281,14 +4327,13 @@ impl FettleApp {
                 }
             };
             let names = self.selected_solid_names();
-            let press = ui.ctx().input(|i| i.pointer.press_origin()).unwrap_or(pos);
             self.engine.begin_gesture();
             self.gizmo_drag = Some(GizmoDrag {
                 mode: self.gizmo_mode,
                 axis: ax,
                 uniform,
-                start_mouse: press,
-                last_mouse: pos,
+                start_mouse: press_origin,
+                last_mouse: pointer.unwrap_or(press_origin),
                 axis_screen_dir: dir,
                 start_names: names,
                 applied_world: 0.0,
@@ -4558,7 +4603,10 @@ impl FettleApp {
                     .is_ok()
                 {
                     drag.applied_world = desired;
-                    self.sync_after_change();
+                    self.sync_during_gesture();
+                    if let Some(line) = self.gizmo_result_line(drag) {
+                        self.set_status(line, false);
+                    }
                 }
             }
             GizmoMode::Rotate => {
@@ -4583,7 +4631,10 @@ impl FettleApp {
                     .is_ok()
                 {
                     drag.applied_deg = desired;
-                    self.sync_after_change();
+                    self.sync_during_gesture();
+                    if let Some(line) = self.gizmo_result_line(drag) {
+                        self.set_status(line, false);
+                    }
                 }
             }
             GizmoMode::Scale => {
@@ -4621,7 +4672,10 @@ impl FettleApp {
                     .is_ok()
                 {
                     drag.applied_factor = desired;
-                    self.sync_after_change();
+                    self.sync_during_gesture();
+                    if let Some(line) = self.gizmo_result_line(drag) {
+                        self.set_status(line, false);
+                    }
                 }
             }
         }

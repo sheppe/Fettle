@@ -330,16 +330,16 @@ pub fn decode_scene(bytes: &[u8]) -> Result<Scene, ProjectError> {
         if !transform.is_finite() {
             return Err(ProjectError::Corrupt);
         }
-        objects.push(Object {
-            id: od.id,
-            name: od.name.clone(),
-            kind: od.kind.clone(),
-            parent: od.parent,
-            mesh: Mesh { positions, tris },
+        objects.push(Object::new(
+            od.id,
+            od.name.clone(),
+            od.kind.clone(),
+            od.parent,
+            Mesh { positions, tris },
             transform,
             color,
-            visible: od.visible,
-        });
+            od.visible,
+        ));
     }
     let groups = doc
         .scene

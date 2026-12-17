@@ -2,7 +2,7 @@
 //! Scene model: ordered objects with stable ids, non-destructive groups,
 //! selection, colours, visibility, deterministic state digest.
 
-use fettle_geom::{Mat4, Mesh, Vec3};
+use fettle_geom::{Aabb, Mat4, Mesh, Vec3};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -41,9 +41,61 @@ pub struct Object {
     pub transform: Mat4,
     pub color: Option<Rgb>,
     pub visible: bool,
+    /// Stable FNV-1a content digest of `mesh` (identity-space geometry only;
+    /// excludes transform/colour/selection/visibility). Kept in sync by
+    /// `Object::new` / `Object::set_mesh` / `refresh_mesh_cache`.
+    pub mesh_digest: String,
+    /// Cached local-space bbox of `mesh`, so `world_bbox()` is O(8) instead of
+    /// O(vertices). Kept in sync by the same cache-refresh methods.
+    pub local_bbox: Aabb,
 }
 
 impl Object {
+    /// Construct an object and populate its derived mesh caches.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        id: ObjId,
+        name: impl Into<String>,
+        kind: impl Into<String>,
+        parent: Option<ObjId>,
+        mesh: Mesh,
+        transform: Mat4,
+        color: Option<Rgb>,
+        visible: bool,
+    ) -> Self {
+        let local_bbox = mesh.bbox();
+        let mesh_digest = mesh_digest(&mesh);
+        Self {
+            id,
+            name: name.into(),
+            kind: kind.into(),
+            parent,
+            mesh,
+            transform,
+            color,
+            visible,
+            mesh_digest,
+            local_bbox,
+        }
+    }
+
+    /// Replace the mesh and refresh its digest + local bbox caches.
+    pub fn set_mesh(&mut self, mesh: Mesh) {
+        self.mesh = mesh;
+        self.refresh_mesh_cache();
+    }
+
+    /// Stable content digest of the identity-space mesh geometry.
+    pub fn mesh_digest(&self) -> &str {
+        &self.mesh_digest
+    }
+
+    /// Refresh derived mesh metadata after an intentional in-place mesh edit.
+    pub fn refresh_mesh_cache(&mut self) {
+        self.mesh_digest = mesh_digest(&self.mesh);
+        self.local_bbox = self.mesh.bbox();
+    }
+
     pub fn world_mesh(&self) -> Mesh {
         let positions = self
             .mesh
@@ -59,8 +111,25 @@ impl Object {
         }
         Mesh { positions, tris }
     }
-    pub fn world_bbox(&self) -> fettle_geom::Aabb {
-        self.world_mesh().bbox()
+
+    /// World-space bbox in O(8): transform the 8 corners of the cached local
+    /// bbox when the transform is non-identity (affine transforms map axis
+    /// aligned box extrema to corners).
+    pub fn world_bbox(&self) -> Aabb {
+        if self.local_bbox.is_empty() || self.transform.m == Mat4::IDENTITY.m {
+            return self.local_bbox;
+        }
+        let lo = self.local_bbox.min;
+        let hi = self.local_bbox.max;
+        let mut bb = Aabb::empty();
+        for x in [lo.x, hi.x] {
+            for y in [lo.y, hi.y] {
+                for z in [lo.z, hi.z] {
+                    bb.expand_point(self.transform.transform_point(Vec3::new(x, y, z)));
+                }
+            }
+        }
+        bb
     }
 }
 

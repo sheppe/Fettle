@@ -15,16 +15,8 @@ fn complex_scene() -> Scene {
     let mut add =
         |name: &str, kind: &str, parent: Option<u64>, color: Option<Rgb>, tf: Mat4, mesh: Mesh| {
             let id = s.alloc_id();
-            s.objects.push(Object {
-                id,
-                name: name.to_string(),
-                kind: kind.to_string(),
-                parent,
-                mesh,
-                transform: tf,
-                color,
-                visible: true,
-            });
+            s.objects
+                .push(Object::new(id, name, kind, parent, mesh, tf, color, true));
             id
         };
     let m1 = add(

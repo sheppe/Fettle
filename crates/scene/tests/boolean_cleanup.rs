@@ -40,6 +40,7 @@ fn engine_boolean_auto_repairs_operands_and_cleans_sliver_result() {
         .find(|o| o.name == "B")
         .expect("B object");
     b.mesh.tris.pop();
+    b.refresh_mesh_cache();
     assert!(
         !strict_watertight(&diagnose(
             &eng.scene

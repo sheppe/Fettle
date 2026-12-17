@@ -21,27 +21,27 @@ fn cam() -> viewport::Camera {
 fn overlapping_scene() -> Scene {
     let mut scene = Scene::default();
     let id1 = scene.alloc_id();
-    scene.objects.push(fettle_scene::model::Object {
-        id: id1,
-        name: "Box 1".into(),
-        kind: "box".into(),
-        parent: None,
-        mesh: fettle_geom::shapes::box_mesh(Vec3::new(-10.0, -10.0, 0.0), Vec3::splat(20.0)),
-        transform: fettle_geom::Mat4::IDENTITY,
-        color: None,
-        visible: true,
-    });
+    scene.objects.push(fettle_scene::model::Object::new(
+        id1,
+        "Box 1",
+        "box",
+        None,
+        fettle_geom::shapes::box_mesh(Vec3::new(-10.0, -10.0, 0.0), Vec3::splat(20.0)),
+        fettle_geom::Mat4::IDENTITY,
+        None,
+        true,
+    ));
     let id2 = scene.alloc_id();
-    scene.objects.push(fettle_scene::model::Object {
-        id: id2,
-        name: "Box 2".into(),
-        kind: "box".into(),
-        parent: None,
-        mesh: fettle_geom::shapes::box_mesh(Vec3::new(-5.0, -5.0, 0.0), Vec3::splat(10.0)),
-        transform: fettle_geom::Mat4::translation(Vec3::new(0.0, 0.0, 15.0)),
-        color: None,
-        visible: true,
-    });
+    scene.objects.push(fettle_scene::model::Object::new(
+        id2,
+        "Box 2",
+        "box",
+        None,
+        fettle_geom::shapes::box_mesh(Vec3::new(-5.0, -5.0, 0.0), Vec3::splat(10.0)),
+        fettle_geom::Mat4::translation(Vec3::new(0.0, 0.0, 15.0)),
+        None,
+        true,
+    ));
     scene
 }
 

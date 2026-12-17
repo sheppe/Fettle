@@ -866,16 +866,16 @@ impl Engine {
                 None
             }
         });
-        self.scene.objects.push(Object {
+        self.scene.objects.push(Object::new(
             id,
-            name: chosen.clone(),
-            kind: "import".to_string(),
-            parent: None,
-            mesh: wmesh,
-            transform: Mat4::IDENTITY,
+            chosen.clone(),
+            "import",
+            None,
+            wmesh,
+            Mat4::IDENTITY,
             color,
-            visible: true,
-        });
+            true,
+        ));
         self.scene.selection = vec![id];
         self.last_ref = Some(id);
         let mut line = format!("Imported \"{chosen}\" — {} tris ({ext}).", fmt_int(tris));
@@ -943,16 +943,16 @@ impl Engine {
         };
         let id = self.scene.alloc_id();
         let transform = at_mm.map(Mat4::translation).unwrap_or(Mat4::IDENTITY);
-        self.scene.objects.push(Object {
+        self.scene.objects.push(Object::new(
             id,
-            name: chosen.clone(),
-            kind: spec.kind_lower().to_string(),
-            parent: None,
+            chosen.clone(),
+            spec.kind_lower(),
+            None,
             mesh,
             transform,
-            color: None,
-            visible: true,
-        });
+            None,
+            true,
+        ));
         self.scene.selection = vec![id];
         self.last_ref = Some(id);
         let line = match spec {
@@ -1083,7 +1083,7 @@ impl Engine {
         }
         let after_mesh = outcome.mesh.clone();
         if let Some(o) = self.scene.object_mut(id) {
-            o.mesh = outcome.mesh;
+            o.set_mesh(outcome.mesh);
             o.transform = Mat4::IDENTITY;
         }
         let mut extra = Vec::new();
@@ -1275,7 +1275,7 @@ impl Engine {
             let before_scene = self.scene.clone();
             let before_last = self.last_ref;
             if let Some(o) = self.scene.object_mut(id) {
-                o.mesh = after_mesh.clone();
+                o.set_mesh(after_mesh.clone());
                 o.transform = Mat4::IDENTITY;
             }
             let title = if deep { "Deep repair" } else { "Repair" }.to_string();
@@ -1368,16 +1368,16 @@ impl Engine {
                 }
             };
             let new_id = self.scene.alloc_id();
-            self.scene.objects.push(Object {
-                id: new_id,
-                name: new_name.clone(),
-                kind: orig.kind.clone(),
-                parent: orig.parent,
-                mesh: orig.mesh.clone(),
-                transform: orig.transform,
-                color: orig.color,
-                visible: orig.visible,
-            });
+            self.scene.objects.push(Object::new(
+                new_id,
+                new_name.clone(),
+                orig.kind.clone(),
+                orig.parent,
+                orig.mesh.clone(),
+                orig.transform,
+                orig.color,
+                orig.visible,
+            ));
             if let Some(pid) = orig.parent
                 && let Some(g) = self.scene.group_mut(pid)
             {
@@ -2072,7 +2072,7 @@ impl Engine {
                 }
                 self.scene.remove_objects(&raw_ids[1..]);
                 if let Some(o) = self.scene.object_mut(primary_id) {
-                    o.mesh = mesh;
+                    o.set_mesh(mesh);
                     o.transform = Mat4::IDENTITY;
                     o.name = result_name.clone();
                     o.kind = "boolean".to_string();
@@ -2123,16 +2123,16 @@ impl Engine {
         let mut new_ids = Vec::new();
         for (i, (name, mesh, _bbox_min)) in parts.drain(..).enumerate() {
             let id = self.scene.alloc_id();
-            let obj = Object {
+            let obj = Object::new(
                 id,
                 name,
-                kind: "cut".to_string(),
-                parent: target.parent,
+                "cut",
+                target.parent,
                 mesh,
-                transform: Mat4::IDENTITY,
-                color: target.color,
-                visible: target.visible,
-            };
+                Mat4::IDENTITY,
+                target.color,
+                target.visible,
+            );
             self.scene.objects.insert(pos + i, obj);
             if let Some((pid, p)) = parent_slot
                 && let Some(g) = self.scene.group_mut(pid)
@@ -2250,7 +2250,7 @@ impl Engine {
             }
         })?;
         if let Some(o) = self.scene.object_mut(id) {
-            o.mesh = res.mesh;
+            o.set_mesh(res.mesh);
             o.transform = Mat4::IDENTITY;
         }
         let line = format!(
@@ -2285,7 +2285,7 @@ impl Engine {
             }
         })?;
         if let Some(o) = self.scene.object_mut(id) {
-            o.mesh = res.mesh;
+            o.set_mesh(res.mesh);
             o.transform = Mat4::IDENTITY;
         }
         let line = format!(
@@ -2336,7 +2336,7 @@ impl Engine {
             }
         })?;
         if let Some(o) = self.scene.object_mut(id) {
-            o.mesh = mesh;
+            o.set_mesh(mesh);
             o.transform = Mat4::IDENTITY;
         }
         let mode = if raised { "raised" } else { "engraved" };
@@ -2396,7 +2396,7 @@ impl Engine {
         let res =
             settle::settle_mesh(&world, selector).map_err(|e| ExecError::op(e.to_string()))?;
         if let Some(o) = self.scene.object_mut(id) {
-            o.mesh = res.mesh;
+            o.set_mesh(res.mesh);
             o.transform = Mat4::IDENTITY;
         }
         let line = format!(
@@ -2447,16 +2447,16 @@ impl Engine {
             }
         };
         let id = self.scene.alloc_id();
-        self.scene.objects.push(Object {
+        self.scene.objects.push(Object::new(
             id,
-            name: chosen.clone(),
-            kind: "lithophane".to_string(),
-            parent: None,
-            mesh: res.mesh,
-            transform: Mat4::IDENTITY,
-            color: None,
-            visible: true,
-        });
+            chosen.clone(),
+            "lithophane",
+            None,
+            res.mesh,
+            Mat4::IDENTITY,
+            None,
+            true,
+        ));
         self.scene.selection = vec![id];
         self.last_ref = Some(id);
         let line = format!(
