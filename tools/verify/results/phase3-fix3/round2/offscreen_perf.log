@@ -1,0 +1,1 @@
+perf: adapter="NVIDIA GeForce RTX 3060 Ti" backend=Vulkan tris=2000000 frames=600 mean=0.954 ms p50=0.593 ms p95=1.843 ms max=2.547 ms

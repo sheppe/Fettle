@@ -18,7 +18,7 @@ pub const CASES: &[&str] = &[
     "pan_invert_toggle", "gizmo_shortcuts", "gizmo_live_preview", "scale_axis_locks",
     "busy_indicator", "deep_repair_offer", "combine_fallback_copy", "fix2_robustness",
     "render_baseline", "render_correctness_regression", "large_mesh_drag_perf",
-    "uniform_scale_link", "scale_gizmo_linked_centre_only",
+    "uniform_scale_link", "scale_gizmo_linked_centre_only", "owlbear_drag_smoke",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -51,6 +51,7 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "large_mesh_drag_perf" => crate::fix3::large_mesh_drag_perf(&mut r, out_dir),
         "uniform_scale_link" => crate::fix3::uniform_scale_link(&mut r, out_dir),
         "scale_gizmo_linked_centre_only" => crate::fix3::scale_gizmo_linked_centre_only(&mut r, out_dir),
+        "owlbear_drag_smoke" => crate::fix3::owlbear_drag_smoke(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

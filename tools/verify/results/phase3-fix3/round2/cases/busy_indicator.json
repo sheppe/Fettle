@@ -1,0 +1,76 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "busy_indicator",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f45_busy_import_phase_text_observed",
+      "ok": true,
+      "detail": {
+        "busy_seen": true,
+        "clicked": true,
+        "dialog_open": true,
+        "elapsed_ms": 397.455639,
+        "samples": [
+          "Importing… 0.0 s",
+          "Importing… 3%",
+          "Importing… 5%",
+          "Importing… 8%",
+          "Importing… 9%",
+          "Importing… 12%",
+          "Importing… 15%",
+          "Importing… 16%"
+        ],
+        "steps": 417
+      }
+    },
+    {
+      "name": "f45_import_completes_and_busy_clears",
+      "ok": true,
+      "detail": {
+        "elapsed_ms": 397.455639,
+        "expected_tris": 307200,
+        "file_bytes": 15360084,
+        "final_status": "Imported \"busy_grid160\" — 307,200 tris (stl).",
+        "objects": 1,
+        "steps": 417,
+        "still_busy": false
+      }
+    },
+    {
+      "name": "f45_busy_repair_phase_text_reachable",
+      "ok": true,
+      "detail": {
+        "attempted": true,
+        "busy_seen": true,
+        "final_status": "Result: Already clean — 0 issues found. Checked 307,200 triangles; the model was not changed.",
+        "objects": 1,
+        "samples": [
+          "status-label:Repairing…",
+          "Repairing… 0.0 s",
+          "Repairing… 0.1 s",
+          "Repairing… 0.2 s",
+          "Repairing… 0.3 s",
+          "Repairing… 0.4 s",
+          "Repairing… 0.5 s",
+          "Repairing… 0.6 s"
+        ]
+      }
+    },
+    {
+      "name": "f45_repair_completes_and_busy_clears",
+      "ok": true,
+      "detail": {
+        "final_status": "Result: Already clean — 0 issues found. Checked 307,200 triangles; the model was not changed.",
+        "objects": 1,
+        "still_busy": false
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 1576.3928310000001,
+  "data": null
+}

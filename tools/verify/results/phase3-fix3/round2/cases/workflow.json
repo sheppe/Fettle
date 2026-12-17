@@ -1,0 +1,386 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "workflow",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "import_stl_dialog",
+      "ok": true
+    },
+    {
+      "name": "repair_after_import_checkbox",
+      "ok": true
+    },
+    {
+      "name": "import_dialog_import_clicked",
+      "ok": true
+    },
+    {
+      "name": "two_objects_imported",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "repair_offer_banner",
+      "ok": true
+    },
+    {
+      "name": "repair_action_clicked",
+      "ok": true
+    },
+    {
+      "name": "repair_report_dialog_open",
+      "ok": true
+    },
+    {
+      "name": "repair_report_vocabulary",
+      "ok": true,
+      "detail": {
+        "fixed": true,
+        "found": true,
+        "result": true
+      }
+    },
+    {
+      "name": "repair_report_no_zero_count_clauses",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "repair_report_closed",
+      "ok": true
+    },
+    {
+      "name": "repaired_objects_strict",
+      "ok": true
+    },
+    {
+      "name": "two_selected_for_merge",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "selection_subtract_hint",
+      "ok": true,
+      "detail": "Selected 2 objects: \"duplicate_shell_001\" (primary), \"deleted_faces_001\". Subtract: \"duplicate_shell_001\" − \"deleted_faces_001\"."
+    },
+    {
+      "name": "merge_menu_clicked",
+      "ok": true
+    },
+    {
+      "name": "merge_status_line",
+      "ok": true,
+      "detail": "Boolean: Merge (2 operands) — \"duplicate_shell_001\" + \"deleted_faces_001\" → \"duplicate_shell_001\" (1 object, 28 tris)."
+    },
+    {
+      "name": "merge_single_object",
+      "ok": true
+    },
+    {
+      "name": "add_cylinder_status",
+      "ok": true,
+      "detail": "Added Cylinder \"Cylinder 1\" — radius 5 mm, height 10 mm, 32 segments."
+    },
+    {
+      "name": "field_Scale X",
+      "ok": true,
+      "detail": "Scaled \"Cylinder 1\" (x) — factor 0.80."
+    },
+    {
+      "name": "field_Scale Y",
+      "ok": true,
+      "detail": "Scaled \"Cylinder 1\" (y) — factor 0.80."
+    },
+    {
+      "name": "field_Scale Z",
+      "ok": true,
+      "detail": "Scaled \"Cylinder 1\" (z) — factor 6.00."
+    },
+    {
+      "name": "field_Position X (mm)",
+      "ok": true,
+      "detail": "Moved \"Cylinder 1\" by (10, 0, 0) mm — origin (10, 0, 0) mm."
+    },
+    {
+      "name": "field_Position Y (mm)",
+      "ok": true,
+      "detail": "Moved \"Cylinder 1\" by (0, 20, 0) mm — origin (10, 20, 0) mm."
+    },
+    {
+      "name": "field_Position Z (mm)",
+      "ok": true,
+      "detail": "Moved \"Cylinder 1\" by (0, 0, -35) mm — origin (10, 20, -35) mm."
+    },
+    {
+      "name": "cylinder_transform_bbox",
+      "ok": true,
+      "detail": {
+        "center": [
+          10.0,
+          20.0,
+          -5.0
+        ],
+        "extents": [
+          8.025261922478833,
+          8.025261922478833,
+          60.0
+        ]
+      }
+    },
+    {
+      "name": "two_selected_for_subtract",
+      "ok": true
+    },
+    {
+      "name": "subtract_menu_clicked",
+      "ok": true
+    },
+    {
+      "name": "subtract_status_line",
+      "ok": true,
+      "detail": "Boolean: Subtract (2 operands) — \"duplicate_shell_001\" − \"Cylinder 1\" → \"duplicate_shell_001\" (1 object, 156 tris)."
+    },
+    {
+      "name": "subtract_single_object",
+      "ok": true
+    },
+    {
+      "name": "emboss_dialog_open",
+      "ok": true
+    },
+    {
+      "name": "emboss_text_filled",
+      "ok": true
+    },
+    {
+      "name": "emboss_applied",
+      "ok": true
+    },
+    {
+      "name": "emboss_status_line",
+      "ok": true,
+      "detail": {
+        "dialog_none": true,
+        "status": "Embossed \"Fettle\" on \"duplicate_shell_001\" — raised 1 mm, 6 glyphs."
+      }
+    },
+    {
+      "name": "cut_dialog_open",
+      "ok": true
+    },
+    {
+      "name": "cut_position_filled",
+      "ok": true
+    },
+    {
+      "name": "cut_applied",
+      "ok": true
+    },
+    {
+      "name": "cut_status_line",
+      "ok": true,
+      "detail": {
+        "dialog_none": true,
+        "status": "Cut: keep top at z = 10 mm — \"duplicate_shell_001\" → \"duplicate_shell_001 top\" (1,268 tris, 34,317.1 mm³)."
+      }
+    },
+    {
+      "name": "cut_result_object_name",
+      "ok": true,
+      "detail": [
+        "duplicate_shell_001 top"
+      ]
+    },
+    {
+      "name": "export_stl_dialog_open",
+      "ok": true
+    },
+    {
+      "name": "export_stl_name_filled",
+      "ok": true
+    },
+    {
+      "name": "export_stl_applied",
+      "ok": true
+    },
+    {
+      "name": "export_stl_dialog_none",
+      "ok": true,
+      "detail": "Exported \"duplicate_shell_001 top\" → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round2/cases/out_workflow/workflow/ui_equiv.stl (1,268 tris)."
+    },
+    {
+      "name": "export_stl_file_exists",
+      "ok": true,
+      "detail": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round2/cases/out_workflow/workflow/ui_equiv.stl"
+    },
+    {
+      "name": "export_stl_strict_watertight",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "export_stl_geometry",
+      "ok": true,
+      "detail": {
+        "triangles": 1268,
+        "volume": 34317.10783620756
+      }
+    },
+    {
+      "name": "export_3mf_dialog_open",
+      "ok": true
+    },
+    {
+      "name": "export_3mf_format_selected",
+      "ok": true
+    },
+    {
+      "name": "export_3mf_name_filled",
+      "ok": true
+    },
+    {
+      "name": "export_3mf_applied",
+      "ok": true
+    },
+    {
+      "name": "export_3mf_dialog_none",
+      "ok": true,
+      "detail": "Exported \"duplicate_shell_001 top\" → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round2/cases/out_workflow/workflow/ui_equiv.3mf (1,268 tris)."
+    },
+    {
+      "name": "export_3mf_file_exists",
+      "ok": true
+    },
+    {
+      "name": "export_3mf_strict_opc_valid",
+      "ok": true,
+      "detail": {
+        "strict_opc": true,
+        "valid": true
+      }
+    },
+    {
+      "name": "export_3mf_strict_watertight",
+      "ok": true
+    },
+    {
+      "name": "save_menu_clicked",
+      "ok": true
+    },
+    {
+      "name": "save_fettle_exists",
+      "ok": true,
+      "detail": "Saved scene: 1 object → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round2/cases/out_workflow/workflow/ui_equiv.fettle."
+    },
+    {
+      "name": "saved_fettle_digest_matches_ui",
+      "ok": true,
+      "detail": {
+        "saved": "e345233e00e73299",
+        "ui": "e345233e00e73299"
+      }
+    },
+    {
+      "name": "headless_equivalent_exit0",
+      "ok": true,
+      "detail": {
+        "stderr": ""
+      }
+    },
+    {
+      "name": "seam_export_geometry_equal",
+      "ok": true,
+      "detail": {
+        "headless_tris": 1268,
+        "headless_vol": 34317.10783620756,
+        "ui_tris": 1268,
+        "ui_vol": 34317.10783620756
+      }
+    },
+    {
+      "name": "seam_export_stl_bytes_equal",
+      "ok": true
+    },
+    {
+      "name": "seam_digest_equal_headless",
+      "ok": true,
+      "detail": {
+        "headless": "e345233e00e73299",
+        "ui": "e345233e00e73299"
+      }
+    },
+    {
+      "name": "headless_3mf_strict_opc",
+      "ok": true
+    },
+    {
+      "name": "undo_all_returns_empty_digest",
+      "ok": true,
+      "detail": {
+        "digest": "88201fb960ff6465",
+        "objects": 0,
+        "steps": 19
+      }
+    },
+    {
+      "name": "undo_on_empty_nothing_to_undo",
+      "ok": true,
+      "detail": "Nothing to undo."
+    },
+    {
+      "name": "redo_all_returns_final_digest",
+      "ok": true,
+      "detail": {
+        "digest": "e345233e00e73299",
+        "final": "e345233e00e73299",
+        "steps": 19
+      }
+    },
+    {
+      "name": "redo_on_empty_nothing_to_redo",
+      "ok": true,
+      "detail": "Nothing to redo."
+    },
+    {
+      "name": "warning_import_skipped",
+      "ok": true
+    },
+    {
+      "name": "export_warning_dialog_copy",
+      "ok": true,
+      "detail": {
+        "buttons": true,
+        "warning": true
+      }
+    },
+    {
+      "name": "export_warning_cancel_closes",
+      "ok": true
+    },
+    {
+      "name": "export_repair_first_returns_to_dialog",
+      "ok": true,
+      "detail": {
+        "status": "Repaired — ready to export."
+      }
+    },
+    {
+      "name": "export_anyway_writes_with_warning",
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "status": "Exported \"duplicate_shell_001\" → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round2/cases/out_workflow/workflow/warn_anyway.stl (24 tris) — warning: not watertight."
+      }
+    }
+  ],
+  "scene_digest_initial": "88201fb960ff6465",
+  "scene_digest_final": "e345233e00e73299",
+  "exports": [
+    "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round2/cases/out_workflow/workflow/ui_equiv.stl",
+    "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix3/round2/cases/out_workflow/workflow/ui_equiv.3mf"
+  ],
+  "elapsed_ms": 2380.027537,
+  "data": null
+}

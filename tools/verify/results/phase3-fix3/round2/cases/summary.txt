@@ -1,0 +1,17 @@
+workflow exit=0 passed=True 69/69 ms 2380
+gizmo_drag exit=0 passed=True 2/2 ms 37
+gizmo_numeric exit=0 passed=True 7/7 ms 42
+undo_redo exit=0 passed=True 8/8 ms 86
+picking exit=0 passed=True 6/6 ms 27
+camera_nav exit=0 passed=True 26/26 ms 145
+nav_presets exit=0 passed=True 19/19 ms 99
+busy_indicator exit=0 passed=True 4/4 ms 1576
+deep_repair_offer exit=0 passed=True 3/3 ms 2464
+pan_invert_toggle exit=0 passed=True 9/9 ms 94
+gizmo_shortcuts exit=0 passed=True 9/9 ms 52
+gizmo_live_preview exit=0 passed=True 8/8 ms 99
+fix2_robustness exit=0 passed=True 4/4 ms 81
+scale_axis_locks exit=0 passed=True 9/9 ms 100
+combine_fallback_copy exit=0 passed=True 1/1 ms 3
+async_boolean exit=0 passed=True 14/14 ms 32844
+stress exit=0 passed=True 11/11 ms 39134

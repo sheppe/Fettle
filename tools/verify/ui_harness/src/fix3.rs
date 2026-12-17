@@ -193,11 +193,11 @@ fn f3_extents(h: &AppHarness) -> [f64; 3] {
 }
 
 fn f3_local_center_world(h: &AppHarness) -> [f64; 3] {
+    // Uses the cached O(1) world_bbox path (does not add O(mesh) work to drag timings).
     match h.state().scene().objects.first() {
         Some(o) => {
-            let lc = o.mesh.bbox().center();
-            let w = o.transform.transform_point(lc);
-            [w.x, w.y, w.z]
+            let c = o.world_bbox().center();
+            [c.x, c.y, c.z]
         }
         None => [0.0; 3],
     }
@@ -516,6 +516,8 @@ pub fn large_mesh_drag_perf(r: &mut HarnessReport, out_dir: &Path) {
     let d0 = h.state().scene_digest();
     let undo0 = h.state().engine().undo_depth();
     let frames0 = h.state().frame_counter();
+    let rebuild0 = h.state().mesh_rebuild_count();
+    let md0 = h.state().mesh_rebuild_digest();
     h.input_mut().events.push(egui::Event::PointerMoved(start));
     h.step();
     h.input_mut().events.push(egui::Event::PointerButton {
@@ -539,6 +541,8 @@ pub fn large_mesh_drag_perf(r: &mut HarnessReport, out_dir: &Path) {
     }
     let drag_s = t_drag.elapsed().as_secs_f64();
     let frames_after = h.state().frame_counter();
+    let rebuild_during = h.state().mesh_rebuild_count();
+    let md_during = h.state().mesh_rebuild_digest();
     let live_changed = live_centers.iter().any(|c| (c[0] - c0[0]).abs() > 1e-3);
     let live_digest_changed = h.state().scene_digest() != d0;
     let end = start + axdir * total_px;
@@ -568,17 +572,145 @@ pub fn large_mesh_drag_perf(r: &mut HarnessReport, out_dir: &Path) {
     chk(r, "f3_large_mesh_40_steps_under_5s", drag_s < 5.0 && n_steps == 40,
         Some(json!({"steps": n_steps, "drag_s": drag_s, "budget_s": 5.0,
                     "frame_counter_delta": frames_after - frames0, "tris": tris})));
-    // G1 rebuild counter: engineer exposes a knob after W-A; baseline has none yet.
-    chk(r, "f3_large_mesh_zero_full_mesh_rebuilds_transform_only", false,
-        Some(json!({"status": "TODO(engineer): no mesh rebuild-count knob exposed at baseline 76da7f8; wire in Round 2",
-                    "tris": tris, "transform_only_steps": n_steps})));
+    // G1 rebuild counter: transform-only drag must not rebuild any mesh buffers.
+    // FettleApp::mesh_rebuild_count() reads the viewport renderer's counter (0 in the
+    // headless kittest harness where no wgpu render state exists; never increases);
+    // mesh_rebuild_digest() is the pure scene cache key and must stay invariant.
+    let rebuild_after = h.state().mesh_rebuild_count();
+    let md_after = h.state().mesh_rebuild_digest();
+    let rebuild_unchanged = rebuild_after == rebuild0 && rebuild_during == rebuild0;
+    let digest_unchanged = md_after == md0 && md_during == md0;
+    // Extra invariant probes on a small scene: transform + selection clear keep the
+    // digest, while a mesh change (Add Cylinder) changes it.
+    let mut hp = f3_harness(None, None);
+    hp.run();
+    hp.get_by_label("Add Box").click();
+    hp.run();
+    let pd0 = hp.state().mesh_rebuild_digest();
+    let pr0 = hp.state().mesh_rebuild_count();
+    let _ = fill_enter(&mut hp, "Position X (mm)", "5");
+    hp.run();
+    let pd1 = hp.state().mesh_rebuild_digest();
+    hp.key_press(egui::Key::Escape);
+    hp.run();
+    let pd2 = hp.state().mesh_rebuild_digest();
+    hp.get_by_label("Add Cylinder").click();
+    hp.run();
+    let pd3 = hp.state().mesh_rebuild_digest();
+    let pr1 = hp.state().mesh_rebuild_count();
+    let digest_probe_ok = pd1 == pd0 && pd2 == pd0 && pd3 != pd0 && pr1 == pr0;
+    chk(
+        r,
+        "f3_large_mesh_zero_full_mesh_rebuilds_transform_only",
+        rebuild_unchanged && digest_unchanged && digest_probe_ok,
+        Some(
+            json!({"rebuild_before": rebuild0, "rebuild_during": rebuild_during, "rebuild_after": rebuild_after,
+                    "mesh_digest_before": md0, "mesh_digest_during": md_during, "mesh_digest_after": md_after,
+                    "harness_note": "kittest has no wgpu render state (counter stays 0); invariant digest + real renderer unit tests cover rebuild cache",
+                    "small_probe": {"digest_transform": pd1, "digest_after_escape": pd2, "digest_after_add_cylinder": pd3,
+                                    "base_digest": pd0, "rebuild_delta": pr1.saturating_sub(pr0), "ok": digest_probe_ok}}),
+        ),
+    );
     r.scene_digest_initial = Some(d0);
     r.scene_digest_final = Some(h.state().scene_digest());
     r.data = json!({"tris": tris, "tris_expected": expected_tris, "bytes": bytes,
                     "import_ms": import_ms, "drag_s": drag_s, "steps": n_steps,
                     "frame_counter_delta": frames_after - frames0,
                     "center_before": c0, "center_after": c1, "live_centers": live_centers,
-                    "status": status, "rebuild_counter": "TODO(engineer)"});
+                    "status": status, "rebuild_before": rebuild0, "rebuild_after": rebuild_after,
+                    "mesh_digest_before": md0, "mesh_digest_after": md_after});
+}
+
+pub fn owlbear_drag_smoke(r: &mut HarnessReport, out_dir: &Path) {
+    let dir = f3_abs(out_dir, "owlbear_drag");
+    let path = PathBuf::from("/home/sheppe/.hermes/cache/scratch/fettle-ui2/Owlbear_01_32mm_round2.stl");
+    if !path.is_file() {
+        chk(r, "f3_owlbear_fixture_present", false, Some(json!({"path": path})));
+        return;
+    }
+    let bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+    let path_s = path.to_string_lossy().into_owned();
+    let mut h = KHarness::builder()
+        .with_size(egui::Vec2::new(1280.0, 800.0))
+        .build_eframe(move |_cc| {
+            FettleApp::with_options(AppOptions {
+                dialog_paths: vec![path_s.clone()],
+                settings_path: Some(dir.join("settings.json")),
+                ..Default::default()
+            })
+        });
+    h.run();
+    h.get_by_label("Import").click();
+    h.run();
+    let clicked = if let Some(nd) = enabled_node(&h, "Import") { nd.click(); true } else { false };
+    let t_imp = Instant::now();
+    while t_imp.elapsed().as_secs_f64() < 90.0 {
+        h.step();
+        if h.state().scene().objects.len() == 1 && !h.state().is_busy()
+            && !has_label_contains(&h, "Importing…")
+        {
+            break;
+        }
+    }
+    h.run();
+    let tris = h.state().scene().objects.first().map(|o| o.mesh.tris.len()).unwrap_or(0);
+    chk(r, "f3_owlbear_imported", clicked && tris == 1_680_604 && h.state().scene().objects.len() == 1,
+        Some(json!({"tris": tris, "expected": 1680604, "bytes": bytes, "import_ms": t_imp.elapsed().as_secs_f64()*1000.0})));
+    if tris != 1_680_604 { return; }
+    if h.state().scene().selection.is_empty() {
+        if let Some(name) = h.state().scene().objects.first().map(|o| o.name.clone()) {
+            if let Some(nd) = enabled_node(&h, &name) { nd.click(); h.run(); }
+        }
+    }
+    h.key_press(egui::Key::F6);
+    h.run();
+    let Some((start, axdir)) = f3_handle_axis_start(&h, [1.0, 0.0, 0.0]) else {
+        chk(r, "f3_owlbear_drag_30_steps", false, Some(json!("X handle not found")));
+        return;
+    };
+    let c0 = f3_local_center_world(&h);
+    let d0 = h.state().scene_digest();
+    let undo0 = h.state().engine().undo_depth();
+    let rb0 = h.state().mesh_rebuild_count();
+    let md0 = h.state().mesh_rebuild_digest();
+    h.input_mut().events.push(egui::Event::PointerMoved(start));
+    h.step();
+    h.input_mut().events.push(egui::Event::PointerButton { pos: start, button: egui::PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
+    h.step();
+    let n_steps = 30usize;
+    let total_px = 38.4f32; // 8 mm at 4.8 px/mm
+    let mut live_changed = false;
+    let mut live_c = c0;
+    let t_drag = Instant::now();
+    for i in 1..=n_steps {
+        let p = start + axdir * (total_px * i as f32 / n_steps as f32);
+        h.input_mut().events.push(egui::Event::PointerMoved(p));
+        h.step();
+        live_c = f3_local_center_world(&h);
+        if (live_c[0] - c0[0]).abs() > 1e-3 { live_changed = true; }
+    }
+    let drag_s = t_drag.elapsed().as_secs_f64();
+    let rb_during = h.state().mesh_rebuild_count();
+    let md_during = h.state().mesh_rebuild_digest();
+    let end = start + axdir * total_px;
+    h.input_mut().events.push(egui::Event::PointerButton { pos: end, button: egui::PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
+    h.run();
+    let c1 = f3_local_center_world(&h);
+    let status = h.state().status_message().to_string();
+    let dx = c1[0] - c0[0];
+    chk(r, "f3_owlbear_drag_30_steps",
+        live_changed && (dx - 8.0).abs() < 0.5 && h.state().engine().undo_depth() == undo0 + 1
+            && h.state().scene_digest() != d0            && status.starts_with("Moved \"Owlbear_01_32mm")
+            && h.state().mesh_rebuild_count() == rb0 && rb_during == rb0
+            && h.state().mesh_rebuild_digest() == md0 && md_during == md0,
+        Some(json!({"steps": n_steps, "drag_s": drag_s, "dx": dx, "expected_dx": 8.0,
+                    "center_before": c0, "center_after": c1, "status": status,
+                    "live_changed": live_changed, "undo_before": undo0, "undo_after": h.state().engine().undo_depth(),
+                    "rebuild_before": rb0, "rebuild_during": rb_during, "rebuild_after": h.state().mesh_rebuild_count(),
+                    "mesh_digest_before": md0, "mesh_digest_after": h.state().mesh_rebuild_digest(),
+                    "tris": tris})));
+    r.scene_digest_initial = Some(d0);
+    r.scene_digest_final = Some(h.state().scene_digest());
 }
 
 // ---------------------------------------------------------------------------
