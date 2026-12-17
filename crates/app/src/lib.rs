@@ -20,17 +20,33 @@ use fettle_scene::model::{ObjId, Object, Rgb, Scene};
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use viewport::{Camera, PerfReport, ViewportRenderer};
 
 /// Persisted app preferences (`<config>/fettle/settings.json`).
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Settings {
     #[serde(default)]
     pub navigation_preset: NavPreset,
+    /// Invert vertical pan (up-down) relative to grab direction (D1 default true).
+    #[serde(default = "default_invert_pan")]
+    pub invert_pan: bool,
+}
+
+fn default_invert_pan() -> bool {
+    true
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            navigation_preset: NavPreset::default(),
+            invert_pan: true,
+        }
+    }
 }
 
 fn load_settings(path: Option<&Path>) -> Settings {
@@ -341,6 +357,8 @@ pub struct RepairReportDlg {
     pub items: Vec<String>,
     pub result: String,
     pub target_name: Option<String>,
+    /// Blocking issues remain -> D4 offers the iterative deep repair pass.
+    pub deep_offer: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -462,9 +480,15 @@ struct BoxSelect {
 struct GizmoDrag {
     mode: GizmoMode,
     axis: Axis3,
+    /// Pointer press position (drag origin), used for cumulative displacement.
     start_mouse: Pos2,
+    /// Last pointer position processed by the live-preview loop.
+    last_mouse: Pos2,
     axis_screen_dir: Vec2, // pixels per world unit
     start_names: Vec<String>,
+    applied_world: f64,
+    applied_deg: f64,
+    applied_factor: f64,
 }
 
 #[derive(Clone, Debug)]
@@ -474,11 +498,35 @@ struct FrameRecord {
     submit_ms: f64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum BusyKind {
+    Boolean,
+    Import,
+    Repair,
+    DeepRepair,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+struct BusyProgress {
+    pct: Option<f32>,
+    round: usize,
+    max_rounds: usize,
+}
+
+struct PendingImport {
+    paths: Vec<String>,
+    before_ids: Vec<ObjId>,
+    repair_after: bool,
+}
+
 struct Worker {
     rx: Receiver<WorkerMsg>,
     started: Instant,
     label: String,
     cancel: Arc<AtomicBool>,
+    kind: BusyKind,
+    progress: Arc<Mutex<BusyProgress>>,
+    err_cmd: Command,
     _thread: std::thread::JoinHandle<()>,
 }
 
@@ -516,6 +564,41 @@ struct UiCache {
     objects: Vec<CachedObject>,
     selection: Option<CachedSelection>,
     repair_summary: String,
+}
+
+fn axis_index(ax: Axis3) -> usize {
+    match ax {
+        Axis3::X => 0,
+        Axis3::Y => 1,
+        Axis3::Z => 2,
+    }
+}
+
+fn fmt_tuple(v: Vec3) -> String {
+    format!("({}, {}, {})", fmt_len(v.x), fmt_len(v.y), fmt_len(v.z))
+}
+
+/// D6 subset-scale wording when 1–2 axes changed; None when all three (keep
+/// the existing full-scale wording) or no axis changed.
+fn subset_scale_status(name: &str, factors: &[f64; 3], factor: f64) -> Option<String> {
+    let axes: Vec<&str> = ["x", "y", "z"]
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| (factors[*i] - 1.0).abs() > 1e-9)
+        .map(|(_, a)| *a)
+        .collect();
+    if axes.is_empty() || axes.len() == 3 {
+        None
+    } else {
+        Some(format!(
+            "Scaled \"{name}\" ({}) — factor {:.2}.",
+            axes.iter()
+                .map(|a| a.to_string())
+                .collect::<Vec<_>>()
+                .join(","),
+            factor
+        ))
+    }
 }
 
 fn transform_is_identity(m: &Mat4) -> bool {
@@ -600,6 +683,7 @@ pub struct FettleApp {
     expanded: std::collections::BTreeSet<ObjId>,
     // async boolean timing
     pub last_boolean_ms: Option<f64>,
+    pending_import: Option<PendingImport>,
     // smoke / automation
     pub smoke_frames: Option<usize>,
     pub screenshot_path: Option<PathBuf>,
@@ -614,6 +698,8 @@ pub struct FettleApp {
     // gizmo
     gizmo_mode: GizmoMode,
     gizmo_drag: Option<GizmoDrag>,
+    /// Per-axis scale locks (X,Y,Z); session-scoped, never persisted.
+    scale_lock: [bool; 3],
     // object-list double-click tracking
     // pending file op after save prompt
     pub render_target: [u32; 2],
@@ -625,10 +711,12 @@ pub struct FettleApp {
     scene_version: u64,
     tf_stale: bool,
     navigation_preset: NavPreset,
+    pub invert_pan: bool,
     settings_path: Option<PathBuf>,
     box_select: Option<BoxSelect>,
     nav_drag_anchor: Option<Pos2>,
     nav_last_pos: Option<Pos2>,
+    gizmo_hover: bool,
 }
 
 #[derive(Clone, Default)]
@@ -686,10 +774,26 @@ impl FettleApp {
     /// `settings.json` when a settings path is configured.
     pub fn set_navigation_preset(&mut self, p: NavPreset) {
         self.navigation_preset = p;
+        self.save_app_settings();
+    }
+
+    /// Current invert-pan preference (D1).
+    pub fn invert_pan(&self) -> bool {
+        self.invert_pan
+    }
+
+    /// Toggle/assign invert-pan immediately and persist it.
+    pub fn set_invert_pan(&mut self, invert: bool) {
+        self.invert_pan = invert;
+        self.save_app_settings();
+    }
+
+    fn save_app_settings(&self) {
         save_settings(
             self.settings_path.as_deref(),
             &Settings {
-                navigation_preset: p,
+                navigation_preset: self.navigation_preset,
+                invert_pan: self.invert_pan,
             },
         );
     }
@@ -701,9 +805,40 @@ impl FettleApp {
 
     /// Visible progress text while a long operation runs, else None.
     pub fn async_progress(&self) -> Option<String> {
-        self.busy
-            .as_ref()
-            .map(|w| format!("{}… {:.1} s", w.label, w.started.elapsed().as_secs_f64()))
+        self.busy_text()
+    }
+
+    /// Status-left busy text for the current long operation (D5).
+    fn busy_text(&self) -> Option<String> {
+        let w = self.busy.as_ref()?;
+        let elapsed = w.started.elapsed().as_secs_f64();
+        match w.kind {
+            BusyKind::Boolean | BusyKind::Repair => Some(format!("{}… {:.1} s", w.label, elapsed)),
+            BusyKind::Import => {
+                let pct = w
+                    .progress
+                    .lock()
+                    .ok()
+                    .and_then(|g| g.pct)
+                    .map(|p| p.clamp(0.0, 100.0));
+                if let Some(p) = pct {
+                    Some(format!("Importing… {p:.0}%"))
+                } else {
+                    Some(format!("Importing… {elapsed:.1} s"))
+                }
+            }
+            BusyKind::DeepRepair => {
+                let (round, max_rounds) = w
+                    .progress
+                    .lock()
+                    .ok()
+                    .map(|g| (g.round.max(1), g.max_rounds.max(1)))
+                    .unwrap_or((1, 5));
+                Some(format!(
+                    "Deep repairing… {round}/{max_rounds} rounds · {elapsed:.1} s"
+                ))
+            }
+        }
     }
 
     /// Picking probe: object under (x, y) in viewport-local egui points,
@@ -790,6 +925,7 @@ impl FettleApp {
             snap_error: String::new(),
             expanded: std::collections::BTreeSet::new(),
             last_boolean_ms: None,
+            pending_import: None,
             smoke_frames: opts.smoke_frames,
             screenshot_path: opts.screenshot_path,
             smoke_frame_no: 0,
@@ -802,6 +938,7 @@ impl FettleApp {
             opened_initial: false,
             gizmo_mode: GizmoMode::Translate,
             gizmo_drag: None,
+            scale_lock: [false; 3],
             render_target: [1280, 800],
             last_render_ok: false,
             viewport_rect: None,
@@ -811,10 +948,12 @@ impl FettleApp {
             scene_version: 0,
             tf_stale: false,
             navigation_preset: settings.navigation_preset,
+            invert_pan: settings.invert_pan,
             settings_path,
             box_select: None,
             nav_drag_anchor: None,
             nav_last_pos: None,
+            gizmo_hover: false,
         }
     }
 
@@ -1320,22 +1459,45 @@ impl FettleApp {
             self.set_status("Nothing selected.", true);
             return;
         }
-        let mut last_report: Option<(String, RepairReportDlg)> = None;
+        // Larger meshes run on a background worker so the status bar can show
+        // the busy/progress state (D5); small repairs complete synchronously
+        // so existing widget flows see the report immediately.
+        let total_tris: usize = targets
+            .iter()
+            .filter_map(|n| {
+                self.engine
+                    .scene
+                    .objects
+                    .iter()
+                    .find(|o| &o.name == n)
+                    .map(|o| o.mesh.tris.len())
+            })
+            .sum();
+        if total_tris > 50_000 && !self.busy.is_some() {
+            if let Some(name) = targets.first().cloned() {
+                self.start_async_repair(name, false, 5, 600.0);
+            }
+            return;
+        }
+        let mut last_report: Option<RepairReportDlg> = None;
         let mut any = false;
+        let mut noop = |_phase: &str, _round: usize, _done: usize, _total: usize| {};
         for name in &targets {
-            match self.engine.execute(&Command::Repair {
-                targets: Some(vec![name.clone()]),
-                thickness_mm: 0.8,
-            }) {
+            match self
+                .engine
+                .repair_for_ui(Some(name), 0.8, false, 5, 600.0, &mut noop)
+            {
                 Ok(out) => {
-                    any = true;
-                    self.set_status(out.result.clone(), false);
+                    any |= out.undoable;
                     if let Some(meta) = &out.repair
                         && (meta.found > 0 || meta.warnings > 0)
                     {
-                        last_report = Some((name.clone(), self.report_dialog(name, meta)));
+                        self.set_status(out.result.clone(), false);
+                        last_report = Some(self.report_dialog(name, meta));
                     } else if let Some(meta) = &out.repair {
                         self.set_status(format!("Result: {}", meta.result_line), false);
+                    } else {
+                        self.set_status(out.result.clone(), false);
                     }
                 }
                 Err(e) => {
@@ -1345,7 +1507,7 @@ impl FettleApp {
             }
         }
         self.dirty |= any;
-        if let Some((_, dlg)) = last_report {
+        if let Some(dlg) = last_report {
             self.dialog = Some(Dialog::RepairReport(dlg));
         }
         self.sync_after_change();
@@ -1379,6 +1541,7 @@ impl FettleApp {
             items: meta.item_lines.clone(),
             result: format!("Result: {}", meta.result_line),
             target_name: Some(name.to_string()),
+            deep_offer: meta.remaining > 0,
         }
     }
 
@@ -1413,6 +1576,18 @@ impl FettleApp {
             "in" => 25.4,
             _ => 1.0,
         };
+        // Large imports run on a background worker with a chunked STL
+        // progress callback so the status bar shows D5 busy text; small files
+        // stay synchronous for existing widget workflows.
+        let total_bytes: u64 = paths
+            .iter()
+            .filter_map(|p| std::fs::metadata(p).ok())
+            .map(|m| m.len())
+            .sum();
+        if total_bytes > 8 * 1024 * 1024 && self.busy.is_none() {
+            self.start_async_import(paths, scale, repair_after);
+            return;
+        }
         let mut non_watertight: Vec<String> = Vec::new();
         let mut imported_ids: Vec<ObjId> = Vec::new();
         let mut last_line = String::new();
@@ -1505,32 +1680,7 @@ impl FettleApp {
         if names.is_empty() {
             return;
         }
-        let targets = names;
-        let mut report: Option<RepairReportDlg> = None;
-        for name in &targets {
-            match self.engine.execute(&Command::Repair {
-                targets: Some(vec![name.clone()]),
-                thickness_mm: 0.8,
-            }) {
-                Ok(out) => {
-                    self.dirty = true;
-                    self.set_status(out.result.clone(), false);
-                    if let Some(meta) = &out.repair
-                        && (meta.found > 0 || meta.warnings > 0)
-                        && report.is_none()
-                    {
-                        report = Some(self.report_dialog(name, meta));
-                    }
-                }
-                Err(e) => {
-                    self.set_status(capitalize(&sentence(e.message)), true);
-                }
-            }
-        }
-        if let Some(report) = report {
-            self.dialog = Some(Dialog::RepairReport(report));
-        }
-        self.sync_after_change();
+        self.act_repair(Some(names));
     }
 
     fn act_file_new(&mut self) {
@@ -1718,7 +1868,8 @@ impl FettleApp {
         let cancel_thread = cancel.clone();
         let mut engine = self.engine.clone();
         let (tx, rx) = channel();
-        let label_thread = label;
+        let label_thread = label.clone();
+        let err_cmd = cmd.clone();
         let thread = std::thread::spawn(move || {
             if cancel_thread.load(Ordering::Relaxed) {
                 return;
@@ -1740,6 +1891,172 @@ impl FettleApp {
             started: Instant::now(),
             label: label_thread,
             cancel,
+            kind: BusyKind::Boolean,
+            progress: Arc::new(Mutex::new(BusyProgress::default())),
+            err_cmd,
+            _thread: thread,
+        });
+    }
+
+    /// Background import for large files (D5): parses with a chunked STL
+    /// progress callback, applies unit scaling and finalizes UI state in
+    /// `poll_async` using `pending_import`.
+    fn start_async_import(&mut self, paths: Vec<String>, scale: f64, repair_after: bool) {
+        let before_ids: Vec<ObjId> = self.engine.scene.objects.iter().map(|o| o.id).collect();
+        let first = paths.first().cloned().unwrap_or_default();
+        let err_cmd = Command::Import {
+            path_display: first.clone(),
+            path: PathBuf::from(&first),
+            name: None,
+        };
+        self.pending_import = Some(PendingImport {
+            paths: paths.clone(),
+            before_ids,
+            repair_after,
+        });
+        self.gen_counter += 1;
+        let generation = self.gen_counter;
+        let cancel = Arc::new(AtomicBool::new(false));
+        let cancel_thread = cancel.clone();
+        let mut engine = self.engine.clone();
+        let (tx, rx) = channel();
+        let progress = Arc::new(Mutex::new(BusyProgress::default()));
+        let progress_thread = progress.clone();
+        let thread = std::thread::spawn(move || {
+            if cancel_thread.load(Ordering::Relaxed) {
+                return;
+            }
+            let started = Instant::now();
+            let mut last_out: Option<Outcome> = None;
+            let mut error: Option<String> = None;
+            for p in paths {
+                if cancel_thread.load(Ordering::Relaxed) {
+                    return;
+                }
+                let display = p.clone();
+                let path = PathBuf::from(&p);
+                let prog = progress_thread.clone();
+                let mut cb = move |done: usize, total: usize| {
+                    if total > 0
+                        && let Ok(mut g) = prog.lock()
+                    {
+                        g.pct = Some(((done as f32 / total as f32) * 100.0).clamp(0.0, 100.0));
+                    }
+                };
+                match engine.execute_import_with_progress(&display, &path, None, &mut cb) {
+                    Ok(out) => {
+                        if (scale - 1.0).abs() > 1e-12
+                            && let Some(id) = out.object_ids.first().copied()
+                            && let Some(name) = engine.scene.object(id).map(|o| o.name.clone())
+                        {
+                            let _ = engine.execute(&Command::Scale {
+                                factors: [scale, scale, scale],
+                                targets: Some(vec![name]),
+                            });
+                        }
+                        last_out = Some(out);
+                    }
+                    Err(e) => {
+                        error = Some(e.message);
+                        break;
+                    }
+                }
+            }
+            let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
+            let res = match (last_out, error) {
+                (_, Some(err)) => Err(err),
+                (Some(out), None) => Ok((engine, out)),
+                (None, None) => Err("No files to import.".to_string()),
+            };
+            let _ = tx.send(WorkerMsg {
+                generation,
+                result: res,
+                elapsed_ms,
+            });
+        });
+        self.busy = Some(Worker {
+            rx,
+            started: Instant::now(),
+            label: "Importing".to_string(),
+            cancel,
+            kind: BusyKind::Import,
+            progress,
+            err_cmd,
+            _thread: thread,
+        });
+    }
+
+    /// Background repair / deep repair for large meshes (D4/D5). Uses the
+    /// engine's `repair_for_ui` so partial results stay honest (scene
+    /// unchanged, report dialog opens, deep repair can be offered/retried).
+    fn start_async_repair(&mut self, name: String, deep: bool, max_rounds: usize, max_time_s: f64) {
+        self.gen_counter += 1;
+        let generation = self.gen_counter;
+        let cancel = Arc::new(AtomicBool::new(false));
+        let cancel_thread = cancel.clone();
+        let mut engine = self.engine.clone();
+        let (tx, rx) = channel();
+        let kind = if deep {
+            BusyKind::DeepRepair
+        } else {
+            BusyKind::Repair
+        };
+        let label = if deep {
+            "Deep repairing".to_string()
+        } else {
+            "Repairing".to_string()
+        };
+        let progress = Arc::new(Mutex::new(BusyProgress {
+            pct: None,
+            round: 1,
+            max_rounds: max_rounds.max(1),
+        }));
+        let progress_thread = progress.clone();
+        let name_thread = name.clone();
+        let thread = std::thread::spawn(move || {
+            if cancel_thread.load(Ordering::Relaxed) {
+                return;
+            }
+            let started = Instant::now();
+            let mut cb = |phase: &str, _round: usize, done: usize, total: usize| {
+                if deep
+                    && phase == "repair"
+                    && let Ok(mut g) = progress_thread.lock()
+                {
+                    g.round = done.max(1);
+                    g.max_rounds = total.max(1);
+                }
+            };
+            let res = engine
+                .repair_for_ui(
+                    Some(&name_thread),
+                    0.8,
+                    deep,
+                    max_rounds,
+                    max_time_s,
+                    &mut cb,
+                )
+                .map(|o| (engine, o))
+                .map_err(|e| e.message);
+            let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
+            let _ = tx.send(WorkerMsg {
+                generation,
+                result: res,
+                elapsed_ms,
+            });
+        });
+        let err_cmd = Command::Repair {
+            targets: Some(vec![name]),
+            thickness_mm: 0.8,
+        };
+        self.busy = Some(Worker {
+            rx,
+            started: Instant::now(),
+            label,
+            cancel,
+            kind,
+            progress,
+            err_cmd,
             _thread: thread,
         });
     }
@@ -1749,6 +2066,7 @@ impl FettleApp {
             w.cancel.store(true, Ordering::Relaxed);
         }
         self.busy = None;
+        self.pending_import = None;
         self.set_status("Cancelled. Scene unchanged.", false);
     }
 
@@ -1760,33 +2078,120 @@ impl FettleApp {
             Ok(msg) => {
                 let cancelled =
                     w.cancel.load(Ordering::Relaxed) || msg.generation != self.gen_counter;
+                let kind = w.kind;
+                let err_cmd = w.err_cmd.clone();
                 self.busy = None;
                 if cancelled {
+                    self.pending_import = None;
                     return;
                 }
                 match msg.result {
                     Ok((engine, out)) => {
                         self.engine = engine;
-                        if out
-                            .title
-                            .as_deref()
-                            .is_some_and(|t| t.starts_with("Boolean"))
+                        let mut open_report: Option<RepairReportDlg> = None;
+                        if let Some(meta) = &out.repair {
+                            let name = out
+                                .object_ids
+                                .first()
+                                .and_then(|id| self.engine.scene.object(*id))
+                                .map(|o| o.name.clone())
+                                .unwrap_or_else(|| "object".to_string());
+                            if kind == BusyKind::DeepRepair || meta.found > 0 || meta.warnings > 0 {
+                                open_report = Some(self.report_dialog(&name, meta));
+                            }
+                        }
+                        if kind == BusyKind::Boolean
+                            && out
+                                .title
+                                .as_deref()
+                                .is_some_and(|t| t.starts_with("Boolean"))
                         {
                             self.last_boolean_ms = Some(msg.elapsed_ms);
                         }
-                        self.set_status(out.result, false);
-                        self.dirty = true;
-                        self.sync_after_change();
+                        if out.undoable {
+                            self.dirty = true;
+                        }
+                        match kind {
+                            BusyKind::Import => {
+                                if let Some(p) = self.pending_import.take() {
+                                    for path in &p.paths {
+                                        self.push_recent(path);
+                                        if let Some(pd) = Path::new(path)
+                                            .parent()
+                                            .filter(|x| !x.as_os_str().is_empty())
+                                        {
+                                            self.project_dir = pd.to_path_buf();
+                                        }
+                                    }
+                                    let added: Vec<(ObjId, String)> = self
+                                        .engine
+                                        .scene
+                                        .objects
+                                        .iter()
+                                        .filter(|o| !p.before_ids.contains(&o.id))
+                                        .map(|o| (o.id, o.name.clone()))
+                                        .collect();
+                                    let non_watertight: Vec<String> = added
+                                        .iter()
+                                        .filter(|(id, _)| {
+                                            self.engine
+                                                .scene
+                                                .object(*id)
+                                                .is_some_and(|o| !self.world_watertight(o))
+                                        })
+                                        .map(|(_, n)| n.clone())
+                                        .collect();
+                                    self.set_status(out.result, false);
+                                    self.sync_after_change();
+                                    if p.repair_after && !added.is_empty() {
+                                        let names: Vec<String> =
+                                            added.iter().map(|(_, n)| n.clone()).collect();
+                                        self.repair_offer = None;
+                                        self.act_repair(Some(names));
+                                    } else if !non_watertight.is_empty() {
+                                        let offer = self.repair_offer.get_or_insert_with(Vec::new);
+                                        for n in non_watertight {
+                                            if !offer.contains(&n) {
+                                                offer.push(n);
+                                            }
+                                        }
+                                    } else if self
+                                        .repair_offer
+                                        .as_ref()
+                                        .is_some_and(|v| v.is_empty())
+                                    {
+                                        self.repair_offer = None;
+                                    }
+                                    self.sync_after_change();
+                                }
+                            }
+                            _ => {
+                                if open_report.is_none()
+                                    && let Some(meta) = &out.repair
+                                    && meta.found == 0
+                                {
+                                    self.set_status(format!("Result: {}", meta.result_line), false);
+                                } else {
+                                    self.set_status(out.result, false);
+                                }
+                                self.sync_after_change();
+                                if let Some(dlg) = open_report {
+                                    self.dialog = Some(Dialog::RepairReport(dlg));
+                                }
+                            }
+                        }
                     }
                     Err(raw) => {
-                        let msg = self.map_engine_error(
-                            &Command::Boolean {
+                        self.pending_import = None;
+                        let cmd = match kind {
+                            BusyKind::Boolean => Command::Boolean {
                                 op: BoolOpSpec::Merge,
                                 targets: None,
                                 name: None,
                             },
-                            &raw,
-                        );
+                            _ => err_cmd,
+                        };
+                        let msg = self.map_engine_error(&cmd, &raw);
                         self.set_status(msg, true);
                     }
                 }
@@ -1794,6 +2199,7 @@ impl FettleApp {
             Err(std::sync::mpsc::TryRecvError::Empty) => {}
             Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                 self.busy = None;
+                self.pending_import = None;
             }
         }
     }
@@ -2031,6 +2437,12 @@ impl FettleApp {
         }
         self.update_viewport_metrics(&ctx);
         self.poll_async();
+        // D5: the busy phase text replaces the last status line until the
+        // operation completes, then the result line replaces it.
+        if let Some(text) = self.busy_text() {
+            self.status = text;
+            self.status_error = false;
+        }
         if !self.opened_initial {
             self.opened_initial = true;
             if let Some(p) = self.initial_open.take() {
@@ -2069,6 +2481,11 @@ impl FettleApp {
         // Wake once after 500 ms when active so Diagnostics can fall back to `idle`.
         if self.fps_stats().is_some() && self.renderer.is_some() {
             ctx.request_repaint_after(Duration::from_millis(500));
+        }
+        // Keep progress/spinner ticking during long operations (without an
+        // immediate repaint loop, so kittest `run()` still settles promptly).
+        if self.busy.is_some() {
+            ctx.request_repaint_after(Duration::from_millis(50));
         }
         self.probe_step(&ctx);
         self.smoke_step(&ctx);
@@ -2254,6 +2671,9 @@ impl FettleApp {
                 Key::Backspace,
                 Key::Escape,
                 Key::Enter,
+                Key::M,
+                Key::R,
+                Key::S,
             ] {
                 if i.key_pressed(k) {
                     pressed.push(k);
@@ -2327,6 +2747,20 @@ impl FettleApp {
         }
         if ctrl && keys.contains(&Key::A) {
             self.act_select_all();
+        }
+        // D2: plain M/R/S switch the active gizmo mode (guards above kept
+        // typing fields, open dialogs and modifier combos inert).
+        if !ctrl && !shift && !mods.alt {
+            if keys.contains(&Key::M) {
+                self.gizmo_mode = GizmoMode::Translate;
+                self.set_status("Move mode.", false);
+            } else if keys.contains(&Key::R) {
+                self.gizmo_mode = GizmoMode::Rotate;
+                self.set_status("Rotate mode.", false);
+            } else if keys.contains(&Key::S) {
+                self.gizmo_mode = GizmoMode::Scale;
+                self.set_status("Scale mode.", false);
+            }
         }
         if (keys.contains(&Key::Delete) || keys.contains(&Key::Backspace)) && !ctrl {
             self.act_delete();
@@ -3007,18 +3441,51 @@ impl FettleApp {
                 ];
                 let mut apply_tf: Option<usize> = None;
                 for (i, label) in labels.iter().enumerate() {
-                    ui.horizontal(|ui| {
-                        let l = ui.label(*label);
-                        let resp = ui
-                            .add(
-                                egui::TextEdit::singleline(&mut self.tf_fields[i])
-                                    .desired_width(80.0),
-                            )
-                            .labelled_by(l.id);
-                        if resp.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                            apply_tf = Some(i);
-                        }
-                    });
+                    if i >= 6 {
+                        let idx = i - 6;
+                        let locked = self.scale_lock[idx];
+                        let field = &mut self.tf_fields[i];
+                        let lock = &mut self.scale_lock[idx];
+                        ui.horizontal(|ui| {
+                            let l = ui.add_enabled(!locked, egui::Label::new(*label));
+                            let resp = ui
+                                .add_enabled(
+                                    !locked,
+                                    egui::TextEdit::singleline(field).desired_width(80.0),
+                                )
+                                .labelled_by(l.id);
+                            if locked {
+                                // Clicking a disabled field must not fall through
+                                // to global shortcuts (Backspace/Delete would
+                                // otherwise delete the selected object): give it
+                                // focus so keyboard input stays inert.
+                                let hit = ui.interact(
+                                    resp.rect,
+                                    ui.scope_id().with(("locked_scale_field", i)),
+                                    Sense::click(),
+                                );
+                                if hit.clicked() {
+                                    ui.memory_mut(|m| m.request_focus(hit.id));
+                                }
+                            } else if resp.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+                                apply_tf = Some(i);
+                            }
+                            ui.checkbox(lock, format!("Lock {}", ["X", "Y", "Z"][idx]));
+                        });
+                    } else {
+                        ui.horizontal(|ui| {
+                            let l = ui.label(*label);
+                            let resp = ui
+                                .add(
+                                    egui::TextEdit::singleline(&mut self.tf_fields[i])
+                                        .desired_width(80.0),
+                                )
+                                .labelled_by(l.id);
+                            if resp.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+                                apply_tf = Some(i);
+                            }
+                        });
+                    }
                 }
                 if let Some(i) = apply_tf {
                     self.apply_tf_field(i, &primary_name, &primary_center);
@@ -3156,7 +3623,11 @@ impl FettleApp {
                 "Scale Y",
                 "Scale Z",
             ][i];
-            self.set_status(format!("{label} must be a number."), true);
+            if i >= 6 {
+                self.set_status("Scale factors must be positive numbers.", true);
+            } else {
+                self.set_status(format!("{label} must be a number."), true);
+            }
             self.refresh_tf_fields();
             return;
         };
@@ -3197,14 +3668,37 @@ impl FettleApp {
                 }
             }
             6..=8 => {
+                let idx = i - 6;
+                if self.scale_lock[idx] {
+                    self.refresh_tf_fields();
+                    return;
+                }
                 let factor = val;
-                if factor.abs() > 1e-9 {
+                if !factor.is_finite() || factor <= 0.0 {
+                    self.set_status("Scale factors must be positive numbers.", true);
+                    self.refresh_tf_fields();
+                    return;
+                }
+                if (factor - 1.0).abs() > 1e-9 {
                     let mut f = [1.0; 3];
-                    f[i - 6] = factor;
-                    let _ = self.run_command(Command::Scale {
-                        factors: f,
-                        targets: Some(vec![name.to_string()]),
-                    });
+                    for (a, slot) in f.iter_mut().enumerate() {
+                        if !self.scale_lock[a] {
+                            *slot = 1.0;
+                        }
+                    }
+                    f[idx] = factor;
+                    let actors = self.selected_solid_names();
+                    if self
+                        .run_command(Command::Scale {
+                            factors: f,
+                            targets: Some(vec![name.to_string()]),
+                        })
+                        .is_ok()
+                        && actors.len() == 1
+                        && let Some(line) = subset_scale_status(&actors[0], &f, factor)
+                    {
+                        self.set_status(line, false);
+                    }
                 }
             }
             _ => {}
@@ -3253,9 +3747,12 @@ impl FettleApp {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Status").small().weak());
                 if let Some(w) = &self.busy {
-                    let elapsed = w.started.elapsed().as_secs_f64();
-                    ui.label(RichText::new(format!("{}… {:.1} s", w.label, elapsed)).strong());
-                    if ui.button("Cancel operation").clicked() {
+                    let spin = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+                        [(ui.input(|i| i.time) * 10.0) as usize % 10];
+                    ui.label(RichText::new(spin).weak());
+                    let text = self.busy_text().unwrap_or_default();
+                    ui.label(RichText::new(text).strong());
+                    if w.kind == BusyKind::Boolean && ui.button("Cancel operation").clicked() {
                         self.cancel_async();
                     }
                 } else if self.status_error {
@@ -3320,7 +3817,6 @@ impl FettleApp {
             let (rect, response) = ui.allocate_exact_size(avail, Sense::click_and_drag());
             response
                 .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Canvas, true, "Viewport"));
-            let response = response.on_hover_text(self.navigation_preset.hint());
             self.viewport_rect = Some(rect);
             // Render offscreen with wgpu when attached (real window), else paint
             // headless fallback for kittest.
@@ -3359,6 +3855,13 @@ impl FettleApp {
                 self.paint_headless_viewport(ui, rect, &cam);
             }
             self.viewport_overlays(ui, rect, &cam);
+            // Suppress the viewport nav-hint tooltip while over the gizmo mode
+            // buttons so their own D2 tooltips can show.
+            let response = if self.gizmo_hover {
+                response
+            } else {
+                response.on_hover_text(self.navigation_preset.hint())
+            };
             self.viewport_interaction(ui, &response, rect, &cam);
             if !self.smooth_shading {
                 // default flat shading: wgpu path uses smooth_shading=false; label works
@@ -3460,6 +3963,7 @@ impl FettleApp {
     }
 
     fn viewport_overlays(&mut self, ui: &mut Ui, rect: egui::Rect, cam: &Camera) {
+        self.gizmo_hover = false;
         // Drop overlay
         let dropped = ui.ctx().input(|i| !i.raw.dropped_files.is_empty());
         if dropped {
@@ -3580,6 +4084,9 @@ impl FettleApp {
         };
         let len = 48.0f32;
         for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
+            if self.gizmo_mode == GizmoMode::Scale && self.scale_lock[axis_index(ax)] {
+                continue;
+            }
             let v = ax.vec() * 10.0;
             let tip = [o3[0] + v.x as f32, o3[1] + v.y as f32, o3[2] + v.z as f32];
             let Some(t) = cam.project(rect, tip) else {
@@ -3598,19 +4105,27 @@ impl FettleApp {
             );
         }
         // mode buttons top-left of viewport
+        let buttons_rect = egui::Rect::from_min_size(
+            egui::pos2(rect.left() + 8.0, rect.top() + 8.0),
+            Vec2::new(220.0, 28.0),
+        );
+        self.gizmo_hover = ui
+            .ctx()
+            .input(|i| i.pointer.hover_pos())
+            .is_some_and(|p| buttons_rect.contains(p));
         let mut ch = ui.new_child(
             egui::UiBuilder::new()
-                .max_rect(egui::Rect::from_min_size(
-                    egui::pos2(rect.left() + 8.0, rect.top() + 8.0),
-                    Vec2::new(220.0, 28.0),
-                ))
+                .max_rect(buttons_rect)
                 .layout(egui::Layout::left_to_right(egui::Align::Center)),
         );
         ch.horizontal(|ui| {
             ui.label(RichText::new("Gizmo").small().weak());
-            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Translate, "Move");
-            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Rotate, "Rotate");
-            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Scale, "Scale");
+            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Translate, "Move")
+                .on_hover_text("Move — M");
+            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Rotate, "Rotate")
+                .on_hover_text("Rotate — R");
+            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Scale, "Scale")
+                .on_hover_text("Scale — S");
         });
     }
 
@@ -3621,6 +4136,9 @@ impl FettleApp {
         let len = 48.0f32;
         let mut best: Option<(f32, Axis3)> = None;
         for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
+            if self.gizmo_mode == GizmoMode::Scale && self.scale_lock[axis_index(ax)] {
+                continue;
+            }
             let v = ax.vec() * 10.0;
             let tip = [o3[0] + v.x as f32, o3[1] + v.y as f32, o3[2] + v.z as f32];
             let Some(t) = self.camera.project(rect, tip) else {
@@ -3639,6 +4157,43 @@ impl FettleApp {
             }
         }
         best.map(|(_, a)| a)
+    }
+
+    /// True when `pos` is within the hit radius of a scale axis handle that is
+    /// currently hidden by an axis lock. Such drags are swallowed (never
+    /// treated as box select / selection-clear).
+    fn gizmo_locked_handle_at(&self, rect: egui::Rect, pos: Pos2) -> bool {
+        if self.gizmo_mode != GizmoMode::Scale || !self.scale_lock.iter().any(|l| *l) {
+            return false;
+        }
+        let Some(origin) = self.gizmo_origin() else {
+            return false;
+        };
+        let o3 = [origin.x as f32, origin.y as f32, origin.z as f32];
+        let Some(c) = self.camera.project(rect, o3) else {
+            return false;
+        };
+        let len = 48.0f32;
+        for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
+            if !self.scale_lock[axis_index(ax)] {
+                continue;
+            }
+            let v = ax.vec() * 10.0;
+            let tip = [o3[0] + v.x as f32, o3[1] + v.y as f32, o3[2] + v.z as f32];
+            let Some(t) = self.camera.project(rect, tip) else {
+                continue;
+            };
+            let dir = (t - c).normalized();
+            let end = c + dir * len;
+            let seg = end - c;
+            let l2 = seg.length_sq().max(1e-6);
+            let u = ((pos - c).dot(seg) / l2).clamp(0.0, 1.0);
+            let closest = c + seg * u;
+            if pos.distance(closest) <= 12.0 {
+                return true;
+            }
+        }
+        false
     }
 
     fn viewport_interaction(
@@ -3690,17 +4245,27 @@ impl FettleApp {
                 _ => Vec2::new(1.0, 0.0),
             };
             let names = self.selected_solid_names();
+            let press = ui.ctx().input(|i| i.pointer.press_origin()).unwrap_or(pos);
+            self.engine.begin_gesture();
             self.gizmo_drag = Some(GizmoDrag {
                 mode: self.gizmo_mode,
                 axis: ax,
-                start_mouse: pos,
+                start_mouse: press,
+                last_mouse: pos,
                 axis_screen_dir: dir,
                 start_names: names,
+                applied_world: 0.0,
+                applied_deg: 0.0,
+                applied_factor: 1.0,
             });
         }
 
         // LMB drag away from a gizmo handle = rubber-band box select (never camera).
-        if response.drag_started_by(egui::PointerButton::Primary) && self.gizmo_drag.is_none() {
+        // Drags starting on a locked (hidden) scale handle are swallowed.
+        if response.drag_started_by(egui::PointerButton::Primary)
+            && self.gizmo_drag.is_none()
+            && !pointer.is_some_and(|p| self.gizmo_locked_handle_at(rect, p))
+        {
             let start = ui
                 .ctx()
                 .input(|i| i.pointer.press_origin())
@@ -3768,7 +4333,9 @@ impl FettleApp {
                         repaint = true;
                     }
                     NavAction::Pan => {
-                        self.camera.pan(delta.x, delta.y, rect.height());
+                        // D1: vertical pan is inverted by default (preference).
+                        let dy = if self.invert_pan { -delta.y } else { delta.y };
+                        self.camera.pan(delta.x, dy, rect.height());
                         repaint = true;
                     }
                     NavAction::ZoomDrag => {
@@ -3803,11 +4370,29 @@ impl FettleApp {
             ui.ctx().request_repaint();
         }
 
-        // Complete gizmo drag on release.
-        if self.gizmo_drag.is_some() && !ui.ctx().input(|i| i.pointer.primary_down()) {
-            let drag = self.gizmo_drag.take().unwrap();
-            let end = pointer.unwrap_or(drag.start_mouse);
-            self.apply_gizmo_drag(drag, end);
+        // D3 live transform preview: every frame while the primary button is
+        // held, turn cumulative pointer displacement into an incremental
+        // gesture command (no undo history) and repaint. Escape cancels and
+        // restores the pre-gesture scene; release commits one undo step.
+        if self.gizmo_drag.is_some() {
+            if ui.ctx().input(|i| i.key_pressed(Key::Escape)) {
+                self.gizmo_drag = None;
+                self.engine.cancel_gesture();
+                self.sync_after_change();
+                ui.ctx().request_repaint();
+            } else if ui.ctx().input(|i| i.pointer.primary_down()) {
+                let mut drag = self.gizmo_drag.take().unwrap();
+                let cur = pointer.or(hover_pos).unwrap_or(drag.last_mouse);
+                self.apply_gizmo_live(&mut drag, cur);
+                drag.last_mouse = cur;
+                self.gizmo_drag = Some(drag);
+                ui.ctx().request_repaint();
+            } else {
+                let mut drag = self.gizmo_drag.take().unwrap();
+                let end = pointer.unwrap_or(drag.last_mouse);
+                self.apply_gizmo_live(&mut drag, end);
+                self.finish_gizmo_drag(drag);
+            }
         }
         // Click selection (only when it was a click, not a drag).
         if response.clicked()
@@ -3906,68 +4491,212 @@ impl FettleApp {
         }
     }
 
-    fn apply_gizmo_drag(&mut self, drag: GizmoDrag, end: Pos2) {
+    /// Apply the cumulative displacement of an active gizmo drag as an
+    /// incremental gesture delta. Uses the pre-press pointer position so grid
+    /// snapping and exact scale factors match a single net command.
+    fn apply_gizmo_live(&mut self, drag: &mut GizmoDrag, current: Pos2) {
         if drag.start_names.is_empty() {
             return;
         }
-        let dx = (end - drag.start_mouse).dot(drag.axis_screen_dir);
-        let step = parse_f64(&self.snap_step).unwrap_or(1.0).max(1e-9);
+        let dx = (current - drag.start_mouse).dot(drag.axis_screen_dir) as f64;
         match drag.mode {
             GizmoMode::Translate => {
-                // pixels per world unit along the axis
-                let p0 = |px: f32| -> f32 { px };
-                let _ = p0;
-                let px_per_unit = 48.0 / 10.0; // gizmo handle = 10 mm world projected into 48 px
-                let mut world_delta = (dx / px_per_unit) as f64;
+                let px_per_unit = 48.0 / 10.0; // 10 mm world handle -> 48 px
+                let mut desired = dx / px_per_unit;
                 if self.snap_mode == SnapChoice::Grid {
-                    world_delta = (world_delta / step).round() * step;
+                    let step = parse_f64(&self.snap_step).unwrap_or(1.0).max(1e-9);
+                    desired = (desired / step).round() * step;
                 }
-                if world_delta.abs() < 1e-9 {
+                let delta = desired - drag.applied_world;
+                if delta.abs() < 1e-9 {
                     return;
                 }
-                let by = drag.axis.vec() * world_delta;
-                let _ = self.run_command(Command::Move {
-                    by_mm: by,
-                    targets: Some(drag.start_names.clone()),
-                });
-                if self.snap_mode != SnapChoice::Grid {
-                    self.act_snap_now();
+                let by = drag.axis.vec() * delta;
+                if self
+                    .engine
+                    .gesture_delta(&Command::Move {
+                        by_mm: by,
+                        targets: Some(drag.start_names.clone()),
+                    })
+                    .is_ok()
+                {
+                    drag.applied_world = desired;
+                    self.sync_after_change();
                 }
             }
             GizmoMode::Rotate => {
-                let deg = (dx as f64) * 0.5;
-                let deg = if self.snap_mode == SnapChoice::Grid {
-                    (deg / 15.0).round() * 15.0
-                } else {
-                    deg
-                };
-                if deg.abs() < 1e-9 {
+                let mut desired = dx * 0.5;
+                if self.snap_mode == SnapChoice::Grid {
+                    desired = (desired / 15.0).round() * 15.0;
+                }
+                let delta = desired - drag.applied_deg;
+                if delta.abs() < 1e-9 {
                     return;
                 }
-                let _ = self.run_command(Command::Rotate {
-                    rotation: RotateSpec::Axis {
-                        axis: drag.axis.vec(),
-                        label: Some(drag.axis.label().to_ascii_lowercase()),
-                    },
-                    degrees: deg,
-                    targets: Some(drag.start_names.clone()),
-                });
+                if self
+                    .engine
+                    .gesture_delta(&Command::Rotate {
+                        rotation: RotateSpec::Axis {
+                            axis: drag.axis.vec(),
+                            label: Some(drag.axis.label().to_ascii_lowercase()),
+                        },
+                        degrees: delta,
+                        targets: Some(drag.start_names.clone()),
+                    })
+                    .is_ok()
+                {
+                    drag.applied_deg = desired;
+                    self.sync_after_change();
+                }
             }
             GizmoMode::Scale => {
-                let f = (1.0 + dx as f64 * 0.01).clamp(0.05, 20.0);
-                if (f - 1.0).abs() < 1e-6 {
+                let idx = axis_index(drag.axis);
+                if self.scale_lock[idx] {
                     return;
                 }
-                let mut factors = [1.0; 3];
-                match drag.axis {
-                    Axis3::X => factors[0] = f,
-                    Axis3::Y => factors[1] = f,
-                    Axis3::Z => factors[2] = f,
+                let desired = (1.0 + dx * 0.01).clamp(0.05, 20.0);
+                if (desired - drag.applied_factor).abs() < 1e-9 {
+                    return;
                 }
-                let _ = self.run_command(Command::Scale {
-                    factors,
-                    targets: Some(drag.start_names.clone()),
-                });
+                let ratio = (desired / drag.applied_factor).max(1e-6);
+                let mut factors = [1.0; 3];
+                factors[idx] = ratio;
+                for (a, f) in factors.iter_mut().enumerate() {
+                    if self.scale_lock[a] {
+                        *f = 1.0;
+                    }
+                }
+                if factors.iter().all(|f| (*f - 1.0).abs() < 1e-12) {
+                    return;
+                }
+                if self
+                    .engine
+                    .gesture_delta(&Command::Scale {
+                        factors,
+                        targets: Some(drag.start_names.clone()),
+                    })
+                    .is_ok()
+                {
+                    drag.applied_factor = desired;
+                    self.sync_after_change();
+                }
+            }
+        }
+    }
+
+    /// Commit a finished gizmo drag as ONE undo checkpoint and print the
+    /// existing net result wording (or the D6 subset-scale wording).
+    fn finish_gizmo_drag(&mut self, drag: GizmoDrag) {
+        if drag.start_names.is_empty() {
+            self.engine.cancel_gesture();
+            return;
+        }
+        let title = match drag.mode {
+            GizmoMode::Translate => "Move",
+            GizmoMode::Rotate => "Rotate",
+            GizmoMode::Scale => "Scale",
+        };
+        let out = self.engine.end_gesture(Some(title));
+        if !out.undoable {
+            self.sync_after_change();
+            return;
+        }
+        self.dirty = true;
+        let line = self.gizmo_result_line(&drag);
+        self.sync_after_change();
+        if let Some(line) = line {
+            self.set_status(line, false);
+        } else {
+            self.set_status(out.result, false);
+        }
+    }
+
+    fn gizmo_result_line(&self, drag: &GizmoDrag) -> Option<String> {
+        let n = drag.start_names.len();
+        let single = n == 1;
+        let name = drag.start_names.first().cloned().unwrap_or_default();
+        let axis_lc = drag.axis.label().to_ascii_lowercase();
+        match drag.mode {
+            GizmoMode::Translate => {
+                if drag.applied_world.abs() < 1e-12 {
+                    return None;
+                }
+                let by = drag.axis.vec() * drag.applied_world;
+                if single {
+                    let origin = self
+                        .engine
+                        .scene
+                        .objects
+                        .iter()
+                        .find(|o| o.name == name)
+                        .map(|o| {
+                            Vec3::new(
+                                o.transform.m[0][3],
+                                o.transform.m[1][3],
+                                o.transform.m[2][3],
+                            )
+                        })
+                        .unwrap_or(Vec3::ZERO);
+                    Some(format!(
+                        "Moved \"{name}\" by {} mm — origin {} mm.",
+                        fmt_tuple(by),
+                        fmt_tuple(origin)
+                    ))
+                } else {
+                    Some(format!("Moved {} objects by {} mm.", n, fmt_tuple(by)))
+                }
+            }
+            GizmoMode::Rotate => {
+                if drag.applied_deg.abs() < 1e-12 {
+                    return None;
+                }
+                if single {
+                    Some(format!(
+                        "Rotated \"{name}\" {} deg about {axis_lc}.",
+                        fmt_len(drag.applied_deg)
+                    ))
+                } else {
+                    Some(format!(
+                        "Rotated {n} objects {} deg about {axis_lc}.",
+                        fmt_len(drag.applied_deg)
+                    ))
+                }
+            }
+            GizmoMode::Scale => {
+                if (drag.applied_factor - 1.0).abs() < 1e-12 {
+                    return None;
+                }
+                let mut factors = [1.0; 3];
+                let idx = axis_index(drag.axis);
+                if !self.scale_lock[idx] {
+                    factors[idx] = drag.applied_factor;
+                }
+                if single {
+                    subset_scale_status(&name, &factors, drag.applied_factor).or_else(|| {
+                        let o = self.engine.scene.objects.iter().find(|o| o.name == name)?;
+                        let e = o.world_bbox().extents();
+                        let ft = format!(
+                            "({}, {}, {})",
+                            fmt_len(factors[0]),
+                            fmt_len(factors[1]),
+                            fmt_len(factors[2])
+                        );
+                        Some(format!(
+                            "Scaled \"{name}\" by {ft} — bbox {} × {} × {} mm.",
+                            fmt_len(e.x),
+                            fmt_len(e.y),
+                            fmt_len(e.z)
+                        ))
+                    })
+                } else {
+                    let ft = format!(
+                        "({}, {}, {})",
+                        fmt_len(factors[0]),
+                        fmt_len(factors[1]),
+                        fmt_len(factors[2])
+                    );
+                    Some(format!("Scaled {n} objects by {ft}."))
+                }
             }
         }
     }
@@ -4034,13 +4763,23 @@ impl FettleApp {
                     }
                     ui.separator();
                     ui.label(RichText::new(&d.result).strong());
-                    if ui.button("Close").clicked() {
-                        if let Some(m) = &d.result.strip_prefix("Result: ") {
-                            self.set_status(format!("Result: {}", m), false);
+                    ui.horizontal(|ui| {
+                        if ui.button("Close").clicked() {
+                            if let Some(m) = &d.result.strip_prefix("Result: ") {
+                                self.set_status(format!("Result: {}", m), false);
+                            }
+                            self.dialog = None;
+                            close_after = true;
                         }
-                        self.dialog = None;
-                        close_after = true;
-                    }
+                        if d.deep_offer
+                            && ui.button("Try deep repair (slower)").clicked()
+                            && let Some(name) = d.target_name.clone()
+                        {
+                            // Dialog stays open and re-renders in place when
+                            // the background deep repair completes.
+                            self.start_async_repair(name, true, 5, 600.0);
+                        }
+                    });
                     if close_after {
                         keep = false;
                     }
@@ -4513,6 +5252,10 @@ impl FettleApp {
                         self.set_navigation_preset(chosen);
                     }
                     ui.label(chosen.describe());
+                    let mut invert = self.invert_pan;
+                    if ui.checkbox(&mut invert, "Invert pan (up-down)").changed() {
+                        self.set_invert_pan(invert);
+                    }
                     ui.label(RichText::new("Applies immediately.").weak());
                     ui.separator();
                     ui.horizontal(|ui| {

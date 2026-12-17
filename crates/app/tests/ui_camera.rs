@@ -383,12 +383,15 @@ fn fusion_rmb_orbits_mmb_zooms_and_shift_drags_pan() {
         assert!(
             (a.1 - b.1).abs() <= 1e-4 && (a.2 - b.2).abs() <= 1e-4 && (a.3 - b.3).abs() <= 1e-4
         );
+        // D1: vertical pan is inverted by default, so the grabbed world point
+        // appears at the mirrored vertical offset (horizontal is unchanged).
         let p = h.state().camera.project(vr, pworld).unwrap();
+        let expected = ppos + egui::Vec2::new(delta.x, -delta.y);
         assert!(
-            (p - (ppos + delta)).length() <= 0.5,
-            "pan grab {:?} vs {:?}",
+            (p - expected).length() <= 0.5,
+            "pan inverted grab {:?} vs {:?}",
             p,
-            ppos + delta
+            expected
         );
     }
 }

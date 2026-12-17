@@ -7,7 +7,9 @@ use crate::model::{Group, ObjId, Object, Rgb, Scene};
 use crate::project;
 use fettle_geom::{Mat4, Mesh, Vec3, diagnose, strict_watertight};
 use fettle_ops::{booleans, cut, emboss, hollow, primitives, relief, settle, transforms};
-use fettle_repair::{DeepRepairOptions, deep_repair_with_options, simplify as repair_simplify};
+use fettle_repair::{
+    DeepRepairOptions, ReportIssue, deep_repair_with_options, simplify as repair_simplify,
+};
 
 pub fn fmt_int(n: usize) -> String {
     let s = n.to_string();
@@ -253,6 +255,82 @@ fn partial_result_line(
             "Could not repair — {found} found, {fixed} fixed, {remaining} remaining. Mesh is NOT watertight."
         )
     }
+}
+
+/// CLI-style exported-artifact re-check: a shell-merged repair can look
+/// clean in memory yet leave a self-intersection in the binary STL that is
+/// written. Surface that as an honest blocking issue in the UI report too
+/// (matches CLI `reconcile_report`, e.g. corpus/real/39160.stl).
+fn add_export_self_intersection_issue(report: &mut fettle_repair::RepairReport, mesh: &Mesh) {
+    if report.issues.iter().any(|i| {
+        i.category == "self_intersections" && (i.outcome == "unfixed" || i.outcome == "partial")
+    }) {
+        return;
+    }
+    let bytes = fettle_io::stl::write_binary(mesh);
+    let Ok((rm, _)) = fettle_io::stl::read_ex(&bytes) else {
+        return;
+    };
+    let d = diagnose(&rm);
+    if !d.self_intersections_checked || d.self_intersections == 0 {
+        return;
+    }
+    let n = d.self_intersections;
+    let phrase = if n == 1 {
+        "1 self-intersection".to_string()
+    } else {
+        format!("{n} self-intersections")
+    };
+    report.issues.push(ReportIssue {
+        category: "self_intersections".to_string(),
+        severity: "blocking".to_string(),
+        count: n,
+        outcome: "unfixed".to_string(),
+        found: format!(
+            "Found {} (blocking) — faces pass through each other in the exported mesh.",
+            phrase
+        ),
+        fixed: Some(format!(
+            "Could not fix: {} (blocking) — self-intersection(s) remain in the exported mesh after shell merging. Still the mesh is not a clean printable solid. Try: inspect the mesh for self-intersections within a single shell.",
+            phrase
+        )),
+        detail: Default::default(),
+    });
+    let fixed = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "fixed")
+        .count();
+    let remaining = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
+        .count();
+    let flagged = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "flagged")
+        .count();
+    let warnings = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "unchanged")
+        .count();
+    report.result.issues_fixed = fixed;
+    report.result.issues_remaining = remaining;
+    report.result.issues_found = fixed + remaining + flagged;
+    report.result.warnings = warnings;
+    let status = if remaining > 0 {
+        if fixed > 0 {
+            "partially_repaired"
+        } else {
+            "could_not_repair"
+        }
+    } else {
+        "repaired"
+    };
+    report.result.status = status.to_string();
+    report.verdict = status.to_string();
 }
 
 impl Engine {
@@ -1112,8 +1190,9 @@ impl Engine {
         };
         let fettle_repair::RepairOutcome {
             mesh: after_mesh,
-            report,
+            mut report,
         } = outcome;
+        add_export_self_intersection_issue(&mut report, &after_mesh);
         let name = self.scene.object(id).unwrap().name.clone();
         let before_tris = world.tris.len();
         let before_diag = diagnose(&world);
