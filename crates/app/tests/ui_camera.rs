@@ -599,3 +599,45 @@ fn preferences_dialog_presets_and_settings_persistence() {
     assert!(std::fs::read_to_string(&p).unwrap().contains("solidworks"));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn diagnostics_idle_active_format_and_renderer_tooltip() {
+    let mut h = harness_with(AppOptions::default());
+    h.run();
+    assert!(
+        h.query_by_label("idle | 0 tris | 0 objects").is_some(),
+        "fresh idle diagnostics missing"
+    );
+    // Continuous frames switch to the active readout with ms and fps.
+    for _ in 0..6 {
+        h.step();
+    }
+    assert!(
+        h.query_by_label_contains(" fps · ").is_some(),
+        "active fps diagnostics missing"
+    );
+    assert!(
+        h.query_by_label_contains(" ms | 0 tris | 0 objects")
+            .is_some(),
+        "active diagnostics ms/tris/objects missing"
+    );
+    // Idle gap (>250 ms) drops the stale average and returns to idle.
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    h.step();
+    assert!(
+        h.query_by_label_contains("idle | ").is_some(),
+        "diagnostics must return to idle after a gap"
+    );
+    // Hover tooltip shows Renderer: adapter (backend).
+    let node = h.query_by_label_contains("idle | ").unwrap();
+    let rect = node.rect();
+    h.input_mut()
+        .events
+        .push(egui::Event::PointerMoved(rect.center()));
+    h.step();
+    h.run();
+    assert!(
+        h.query_by_label_contains("Renderer:").is_some(),
+        "renderer tooltip missing"
+    );
+}

@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
-use std::time::Instant;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use viewport::{Camera, PerfReport, ViewportRenderer};
 
 /// Persisted app preferences (`<config>/fettle/settings.json`).
@@ -52,6 +52,28 @@ fn save_settings(path: Option<&Path>, settings: &Settings) {
     if let Ok(bytes) = serde_json::to_vec_pretty(settings) {
         let _ = std::fs::write(p, bytes);
     }
+}
+
+fn percentile(sorted: &[f64], p: f64) -> f64 {
+    if sorted.is_empty() {
+        return 0.0;
+    }
+    let rank = ((p / 100.0) * sorted.len() as f64).ceil() as usize;
+    sorted[rank.clamp(1, sorted.len()) - 1]
+}
+
+fn stats_summary(values: &[f64]) -> (f64, f64, f64) {
+    // p50, p95, max
+    if values.is_empty() {
+        return (0.0, 0.0, 0.0);
+    }
+    let mut s = values.to_vec();
+    s.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    (
+        percentile(&s, 50.0),
+        percentile(&s, 95.0),
+        *s.last().unwrap(),
+    )
 }
 
 fn fmt_len(v: f64) -> String {
@@ -444,6 +466,13 @@ struct GizmoDrag {
     start_names: Vec<String>,
 }
 
+#[derive(Clone, Debug)]
+struct FrameRecord {
+    dt_ms: Option<f64>,
+    ui_ms: f64,
+    submit_ms: f64,
+}
+
 struct Worker {
     rx: Receiver<WorkerMsg>,
     started: Instant,
@@ -529,8 +558,26 @@ pub struct FettleApp {
     busy: Option<Worker>,
     gen_counter: u64,
     last_ui_ms: f64,
-    frame_times: VecDeque<f32>,
+    frame_times: VecDeque<f64>,
     last_frame: Instant,
+    had_frame: bool,
+    fps_idle: bool,
+    current_dt_ms: Option<f64>,
+    current_submit_ms: f64,
+    // B1 windowed instrumentation
+    probe_frames: Option<usize>,
+    probe_frame_no: usize,
+    stats_path: Option<PathBuf>,
+    stats_records: Vec<FrameRecord>,
+    stats_start: Option<Instant>,
+    stats_written: bool,
+    adapter_backend: String,
+    adapter_device_type: String,
+    adapter_driver: String,
+    present_mode: String,
+    frame_latency: Option<u32>,
+    window_inner_size: [u32; 2],
+    native_ppp: f32,
     pub last_digest: String,
     pub scene_tris_visible: usize,
     // inline object rename / color edit state
@@ -593,6 +640,10 @@ pub struct AppOptions {
     pub screenshot_path: Option<PathBuf>,
     pub native_dialog: bool,
     pub settings_path: Option<PathBuf>,
+    pub probe_frames: Option<usize>,
+    pub stats_path: Option<PathBuf>,
+    pub present_mode: String,
+    pub frame_latency: Option<u32>,
 }
 
 impl Default for FettleApp {
@@ -669,6 +720,14 @@ impl FettleApp {
     pub fn with_options(opts: AppOptions) -> Self {
         let settings = load_settings(opts.settings_path.as_deref());
         let settings_path = opts.settings_path.clone();
+        let present_mode = if opts.present_mode.is_empty() {
+            "AutoVsync".to_string()
+        } else {
+            opts.present_mode.clone()
+        };
+        let frame_latency = opts.frame_latency.or(Some(1));
+        let probe_frames = opts.probe_frames;
+        let stats_path = opts.stats_path.clone();
         let file_dialog: Box<dyn FileDialog> = if opts.native_dialog {
             Box::new(NativeFileDialog)
         } else {
@@ -695,8 +754,25 @@ impl FettleApp {
             busy: None,
             gen_counter: 0,
             last_ui_ms: 0.0,
-            frame_times: VecDeque::with_capacity(60),
+            frame_times: VecDeque::with_capacity(30),
             last_frame: Instant::now(),
+            had_frame: false,
+            fps_idle: true,
+            current_dt_ms: None,
+            current_submit_ms: 0.0,
+            probe_frames,
+            probe_frame_no: 0,
+            stats_path,
+            stats_records: Vec::new(),
+            stats_start: None,
+            stats_written: false,
+            adapter_backend: "none".to_string(),
+            adapter_device_type: "none".to_string(),
+            adapter_driver: String::new(),
+            present_mode,
+            frame_latency,
+            window_inner_size: [1280, 800],
+            native_ppp: 1.0,
             last_digest: String::new(),
             scene_tris_visible: 0,
             rename: None,
@@ -743,7 +819,11 @@ impl FettleApp {
 
     /// Attach eframe's wgpu RenderState (real window) to the viewport renderer.
     pub fn attach_render_state(&mut self, rs: egui_wgpu::RenderState) {
-        self.adapter_name = rs.adapter.get_info().name.clone();
+        let info = rs.adapter.get_info();
+        self.adapter_name = info.name.clone();
+        self.adapter_backend = format!("{:?}", info.backend);
+        self.adapter_device_type = format!("{:?}", info.device_type);
+        self.adapter_driver = info.driver.clone();
         self.renderer = Some(ViewportRenderer::new(rs, self.smooth_shading));
     }
 
@@ -1920,22 +2000,35 @@ impl FettleApp {
 
     /// The complete UI. Call from `eframe::App::ui` or a kittest harness.
     pub fn show(&mut self, ui: &mut Ui) {
+        let t0 = Instant::now();
         let ctx = ui.ctx().clone();
         self.frame_counter += 1;
         if !self.fonts_installed {
             self.fonts_installed = true;
             install_fallback_font(&ctx);
         }
-        let now = Instant::now();
-        let dt = now.duration_since(self.last_frame).as_secs_f32();
-        self.last_frame = now;
-        if self.frame_times.len() >= 30 {
-            self.frame_times.pop_front();
+        let dt_ms = if self.had_frame {
+            Some(t0.duration_since(self.last_frame).as_secs_f64() * 1000.0)
+        } else {
+            None
+        };
+        self.last_frame = t0;
+        self.had_frame = true;
+        self.current_dt_ms = dt_ms;
+        self.current_submit_ms = 0.0;
+        if let Some(dt) = dt_ms {
+            if dt.is_finite() && dt <= 250.0 {
+                if self.frame_times.len() >= 30 {
+                    self.frame_times.pop_front();
+                }
+                self.frame_times.push_back(dt);
+                self.fps_idle = false;
+            } else {
+                self.frame_times.clear();
+                self.fps_idle = true;
+            }
         }
-        if dt > 0.0 && dt.is_finite() {
-            self.frame_times.push_back(dt);
-        }
-        self.last_ui_ms += 0.1;
+        self.update_viewport_metrics(&ctx);
         self.poll_async();
         if !self.opened_initial {
             self.opened_initial = true;
@@ -1960,18 +2053,168 @@ impl FettleApp {
                 self.dialog = Some(dlg);
             }
         }
+        let ui_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        self.last_ui_ms = ui_ms;
+        if self.current_frame_tracked() {
+            if self.stats_start.is_none() {
+                self.stats_start = Some(t0);
+            }
+            self.stats_records.push(FrameRecord {
+                dt_ms,
+                ui_ms,
+                submit_ms: self.current_submit_ms,
+            });
+        }
+        // Wake once after 500 ms when active so Diagnostics can fall back to `idle`.
+        if self.fps_stats().is_some() && self.renderer.is_some() {
+            ctx.request_repaint_after(Duration::from_millis(500));
+        }
+        self.probe_step(&ctx);
         self.smoke_step(&ctx);
     }
 
-    fn fps(&self) -> u32 {
-        if self.frame_times.is_empty() {
-            return 0;
+    fn current_frame_tracked(&self) -> bool {
+        self.stats_path.is_some() || self.probe_frames.is_some()
+    }
+
+    fn update_viewport_metrics(&mut self, ctx: &egui::Context) {
+        let content = ctx.content_rect();
+        let (inner, native_ppp, ppp) = ctx.input(|i| {
+            let vp = i.viewport();
+            let inner = vp
+                .inner_rect
+                .map(|r| (r.width(), r.height()))
+                .unwrap_or((content.width(), content.height()));
+            (inner, vp.native_pixels_per_point, i.pixels_per_point())
+        });
+        let scale = native_ppp.unwrap_or(ppp).max(0.1);
+        self.window_inner_size = [
+            (inner.0 * scale).round().max(1.0) as u32,
+            (inner.1 * scale).round().max(1.0) as u32,
+        ];
+        self.native_ppp = scale;
+    }
+
+    fn fps_stats(&self) -> Option<(u32, f64)> {
+        // Require a short run of continuous frames before showing an fps value;
+        // this keeps the initial/on-demand idle state as `idle`.
+        if self.fps_idle || self.frame_times.len() < 4 {
+            return None;
         }
-        let mean = self.frame_times.iter().sum::<f32>() / self.frame_times.len() as f32;
-        if mean <= 0.0 {
-            0
+        let mean = self.frame_times.iter().sum::<f64>() / self.frame_times.len() as f64;
+        if mean <= 0.0 || !mean.is_finite() {
+            None
         } else {
-            (1.0 / mean).round() as u32
+            Some(((1000.0 / mean).round() as u32, mean))
+        }
+    }
+
+    fn write_stats(&mut self) {
+        let records = &self.stats_records;
+        if records.is_empty() {
+            return;
+        }
+        let frames = records.len();
+        let intervals: Vec<f64> = records
+            .iter()
+            .filter_map(|r| r.dt_ms)
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .collect();
+        let mut isorted = intervals.clone();
+        isorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        let i_p50 = percentile(&isorted, 50.0);
+        let i_p95 = percentile(&isorted, 95.0);
+        let i_p99 = percentile(&isorted, 99.0);
+        let i_max = isorted.last().copied().unwrap_or(0.0);
+        let over_budget_pct = if isorted.is_empty() {
+            0.0
+        } else {
+            let limit = 1.5 * i_p50;
+            isorted.iter().filter(|v| **v > limit).count() as f64 / isorted.len() as f64 * 100.0
+        };
+        let ui_vals: Vec<f64> = records.iter().map(|r| r.ui_ms).collect();
+        let sub_vals: Vec<f64> = records.iter().map(|r| r.submit_ms).collect();
+        let (ui_p50, ui_p95, ui_max) = stats_summary(&ui_vals);
+        let (sub_p50, sub_p95, sub_max) = stats_summary(&sub_vals);
+        let mut elapsed_s = intervals.iter().sum::<f64>() / 1000.0;
+        if elapsed_s <= 0.0 {
+            elapsed_s = self
+                .stats_start
+                .map(|t| t.elapsed().as_secs_f64())
+                .unwrap_or(0.0)
+                .max(1e-6);
+        }
+        let fps_mean = frames as f64 / elapsed_s.max(1e-9);
+        let timestamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let header = serde_json::json!({
+            "adapter_name": self.adapter_name,
+            "backend": self.adapter_backend,
+            "device_type": self.adapter_device_type,
+            "driver": self.adapter_driver,
+            "present_mode": self.present_mode,
+            "desired_maximum_frame_latency": self.frame_latency,
+            "window_inner_size": self.window_inner_size,
+            "native_pixels_per_point": self.native_ppp,
+            "scene_tris": self.scene_tris_visible,
+            "objects": self.engine.scene.objects.len(),
+            "version": env!("CARGO_PKG_VERSION"),
+            "timestamp": timestamp,
+        });
+        let summary = serde_json::json!({
+            "frames": frames,
+            "elapsed_s": elapsed_s,
+            "fps_mean": fps_mean,
+            "over_budget_pct": over_budget_pct,
+            "interval_ms": { "p50_ms": i_p50, "p95_ms": i_p95, "p99_ms": i_p99, "max_ms": i_max },
+            "ui_ms": { "p50_ms": ui_p50, "p95_ms": ui_p95, "max_ms": ui_max },
+            "submit_ms": { "p50_ms": sub_p50, "p95_ms": sub_p95, "max_ms": sub_max },
+        });
+        let doc = serde_json::json!({
+            "schema": "fettle.framestats/1",
+            "header": header,
+            "summary": summary,
+        });
+        if let Some(path) = &self.stats_path {
+            if let Some(parent) = path.parent() {
+                let _ = std::fs::create_dir_all(parent);
+            }
+            if let Ok(bytes) = serde_json::to_vec_pretty(&doc) {
+                let _ = std::fs::write(path, bytes);
+            }
+        }
+        eprintln!(
+            "framestats: adapter=\"{}\" backend={} {} frames {:.1}s {:.1} fps | interval p50 {:.1} p95 {:.1} max {:.1} ms | ui p50 {:.2} ms | submit p50 {:.2} ms",
+            self.adapter_name,
+            self.adapter_backend,
+            frames,
+            elapsed_s,
+            fps_mean,
+            i_p50,
+            i_p95,
+            i_max,
+            ui_p50,
+            sub_p50
+        );
+        self.stats_written = true;
+    }
+
+    fn probe_step(&mut self, ctx: &egui::Context) {
+        let Some(n) = self.probe_frames else {
+            return;
+        };
+        if self.should_close {
+            return;
+        }
+        self.probe_frame_no += 1;
+        if self.probe_frame_no < n {
+            ctx.request_repaint();
+        } else {
+            self.write_stats();
+            self.should_close = true;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
     }
 
@@ -1983,12 +2226,12 @@ impl FettleApp {
     }
 
     fn diagnostics(&self) -> String {
-        format!(
-            "{} fps | {} tris | {} objects",
-            self.fps(),
-            fmt_int(self.scene_tris_visible),
-            self.engine.scene.objects.len()
-        )
+        let tris = fmt_int(self.scene_tris_visible);
+        let n = self.engine.scene.objects.len();
+        match self.fps_stats() {
+            Some((fps, ms)) => format!("{fps} fps · {ms:.1} ms | {tris} tris | {n} objects"),
+            None => format!("idle | {tris} tris | {n} objects"),
+        }
     }
 
     fn handle_shortcuts(&mut self, ctx: &egui::Context) {
@@ -3023,7 +3266,7 @@ impl FettleApp {
                 ui.label(RichText::new("Repair summary").small().weak());
                 ui.label(self.repair_summary());
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let adapter = self.adapter_name.clone();
+                    let adapter = format!("{} ({})", self.adapter_name, self.adapter_backend);
                     ui.label(RichText::new(self.diagnostics()).weak())
                         .on_hover_text(format!("Renderer: {adapter}"));
                     ui.label(RichText::new("Diagnostics").small().weak());
@@ -3088,23 +3331,28 @@ impl FettleApp {
             self.render_target = size_px;
             let cam = self.camera.clone();
             let mut rendered = false;
-            if let Some(r) = &mut self.renderer
-                && let Some(tex) = r.render(
+            let mut submit_ms = 0.0;
+            if let Some(r) = &mut self.renderer {
+                let t_submit = Instant::now();
+                let tex = r.render(
                     &self.engine.scene,
                     &cam,
                     size_px,
                     self.smooth_shading,
                     self.scene_version,
-                )
-            {
-                ui.painter().image(
-                    tex,
-                    rect,
-                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
-                    Color32::WHITE,
                 );
-                rendered = true;
+                submit_ms = t_submit.elapsed().as_secs_f64() * 1000.0;
+                if let Some(tex) = tex {
+                    ui.painter().image(
+                        tex,
+                        rect,
+                        egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                        Color32::WHITE,
+                    );
+                    rendered = true;
+                }
             }
+            self.current_submit_ms = submit_ms;
             self.last_render_ok = rendered;
             if !rendered {
                 self.paint_headless_viewport(ui, rect, &cam);
@@ -4385,6 +4633,9 @@ impl FettleApp {
                 } else if !want_shot || self.screenshot_done.load(Ordering::SeqCst) {
                     self.screenshot_sent = true;
                     self.should_close = true;
+                    if self.stats_path.is_some() && !self.stats_written {
+                        self.write_stats();
+                    }
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 } else {
                     ctx.request_repaint();
@@ -4422,6 +4673,14 @@ fn install_fallback_font(ctx: &egui::Context) {
                 families,
             ));
             break;
+        }
+    }
+}
+
+impl Drop for FettleApp {
+    fn drop(&mut self) {
+        if self.stats_path.is_some() && !self.stats_written && !self.stats_records.is_empty() {
+            self.write_stats();
         }
     }
 }

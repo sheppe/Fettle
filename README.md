@@ -345,25 +345,45 @@ cargo run --release -p fettle-app -- --perf --frames 30 --adapter llvmpipe --jso
   (rows, group expand/collapse, `Show {name}` checkboxes, `primary` badge),
   right `Properties` panel (Name/Bounding box/Volume/Triangles, Position/
   Rotation/Scale fields, snapping controls, `Colour swatch` + `Hex colour`),
-  bottom status bar (`Status`, `Repair summary`, `Diagnostics`: fps | tris |
-  objects), central wgpu viewport.
+  bottom status bar (`Status`, `Repair summary`, `Diagnostics`: `idle | {tris}
+  tris | {objects} objects` when idle, `{fps} fps · {ms:.1} ms | {tris} tris |
+  {objects} objects` while rendering, tooltip `Renderer: {adapter}
+  ({backend})`), central wgpu viewport.
 - **Viewport:** offscreen wgpu render into an RGBA texture presented in egui
   (shares eframe's `RenderState`); world-space batched scene geometry with
   smooth normals, flat shading via screen-space derivatives, per-object colours,
-  selection highlight, grid + 100 mm print-bed plane, origin axes; orbit
-  (drag), pan (middle/right/Shift-drag), wheel zoom, `Fit view`; `+X/+Y/+Z`
+  selection highlight, grid + 100 mm print-bed plane, origin axes; `+X/+Y/+Z`
   axis buttons; dimension overlay; CPU ray/triangle picking with correct
   occlusion (click selects, empty space deselects, Ctrl/Shift-click adds/removes
   with primary = first selected); translate/rotate/scale gizmo overlay with
   grid/vertex/centre snapping and numeric transform fields.
+
+  **Navigation (Phase 3.1, default preset `Fusion 360` — product-owner scheme):**
+  **LMB** never moves the camera: click selects, drag on a gizmo handle
+  transforms, drag elsewhere is a rubber-band box select (L→R enclosed, R→L
+  crossing, Shift/Ctrl adds). **RMB drag** orbits (constrained Z-up turntable
+  about `camera.target`; horizontal = yaw, vertical = pitch, clamped ±89°,
+  elevation == pitch); RMB click does nothing. **MMB drag** zooms (vertical
+  in/out, cursor-anchored at the press point); **wheel** zooms to the cursor.
+  **Shift+RMB** or **Shift+MMB** drag pans (cursor-anchored grab); **Shift+MMB
+  click** sets the orbit pivot to the picked point (or ground-plane hit).
+  **F6**, **double-click MMB**, **F** and `Fit view` fit all visible objects.
+  Presets selectable in `Edit ▸ Preferences…`: `Fusion 360` (default), `Blender`
+  (MMB orbit, Shift+MMB pan, Ctrl+MMB zoom), `SolidWorks` (MMB orbit, Ctrl+MMB
+  pan, Shift+MMB zoom); wheel zoom, pivot click, LMB rules and fit are shared.
+  The choice applies immediately, persists to `~/.config/fettle/settings.json`
+  (`navigation_preset`: `fusion|blender|solidworks`), and the viewport hover
+  hint reflects the active preset. Camera drags request continuous repaint so
+  motion is paced by the display rather than pointer-event arrival.
 - **Menus/dialogs (exact copy per `docs/phase3/ux.md`):** Import STL units
   (`mm`/`cm`/`in`, `Repair after import`), inline repair offer banner
   (`Repair now`/`Repair all`/`Skip`), `Repair report — "{name}"` (Before/After,
   per-issue lines, Result sentence, `Close`), `Export` (format/units/scope,
   live watertight warning with `Repair first` / `Export anyway` / `Cancel`),
-  `Cut`, `Hollow`, `Simplify`, `Emboss`, `Image to Lithophane`, `About`,
-  `Save changes?`; all dialogs are modal (background disabled), `Esc` cancels,
-  invalid numbers stay inline and never panic.
+  `Cut`, `Hollow`, `Simplify`, `Emboss`, `Image to Lithophane`, `Preferences`
+  (`Navigation preset` dropdown + active-preset hint + `Applies immediately.`),
+  `About`, `Save changes?`; all dialogs are modal (background disabled), `Esc`
+  cancels, invalid numbers stay inline and never panic.
 - **Async booleans:** operations over >20,000 selected triangles run on a worker
   thread (cloned engine + command execution); the status bar shows
   `Subtracting… {elapsed:.1} s` (`Merging…` / `Intersecting…` for the other
@@ -379,14 +399,26 @@ cargo run --release -p fettle-app -- --perf --frames 30 --adapter llvmpipe --jso
 - **Shortcuts:** Ctrl+Z undo · Ctrl+Y / Ctrl+Shift+Z redo · Ctrl+N new ·
   Ctrl+O open · Ctrl+S save · Ctrl+Shift+S save as · Ctrl+I import · Ctrl+E
   export · Ctrl+D duplicate · Delete/Backspace delete · Ctrl+A select all ·
-  F fit view · Esc close dialog / clear selection.
+  F6 / F fit view · Esc close dialog / clear selection.
 - **File-dialog seam & automation:** `FileDialog` trait (native `rfd` in the
   real app; `QueueFileDialog` for tests). CLI: `--dialog-paths "p1;p2;..."`
   (or `FETTLE_DIALOG_PATHS`, repeatable `--dialog-path`), `--open <file>`,
   `--smoke-frames N --screenshot <png>` (bounded self-closing real window;
   exits 0 after saving the PNG), `--perf [--tris N] [--frames N] [--adapter
-  substring] [--json path]` (stand-alone offscreen wgpu benchmark). Recent
-  files persist to `~/.config/fettle/recent.json` (max 8).
+  substring] [--json path]` (stand-alone offscreen wgpu benchmark),
+  `--fps-probe N [--stats path.json]` (continuous-repaint real-window probe for
+  N frames, then exit 0) and `make fps-probe` (`APP_ARGS`, `PROBE_FRAMES`,
+  `FPS_JSON`).
+  `--stats <path>` writes `fettle.framestats/1` JSON (header: adapter, backend,
+  device type/driver, present mode, desired latency, window size/scale, scene
+  tris, objects, version, timestamp; summary: frames, elapsed, fps mean,
+  interval p50/p95/p99/max, ui/submit p50/p95/max, over-budget %) and prints a
+  `framestats:` line on stderr (works with `--fps-probe`, `--smoke-frames` and
+  interactive runs, writing on exit). Render knobs: `--present-mode
+  auto|fifo|mailbox|immediate` (default auto = AutoVsync), `--frame-latency 1|2`
+  (default 1), `--gpu <substr>`, `--no-software` (exclude CPU/llvmpipe
+  adapters). Recent files persist to `~/.config/fettle/recent.json` (max 8);
+  preferences to `~/.config/fettle/settings.json`.
 - **Public lib surface for headless harnesses (`egui_kittest`):**
   `FettleApp::new()` / `new_for_test()` / `Default`; `impl eframe::App` (real
   UI, drive with `Harness::builder().build_eframe(...)`); context entry
@@ -395,7 +427,10 @@ cargo run --release -p fettle-app -- --perf --frames 30 --adapter llvmpipe --jso
   `scene_digest()` (canonical content digest: objects/groups/transforms/
   colours/meshes, excludes selection/counters/next_id), `queue_dialog_path()`,
   `frame_counter()`, `async_progress()`, `pick_at(x, y)` (viewport-local
-  points, same ray/triangle path as clicks), `is_busy()`.
+  points, same ray/triangle path as clicks), `is_busy()`,
+  `navigation_preset()`, `set_navigation_preset(NavPreset)`,
+  `NavPreset::{Fusion360,Blender,SolidWorks}`, `resolve_nav(...)`, camera
+  math (`Camera::eye/orbit/zoom_at/pan/fit`, `pick_point`, `ground_plane_hit`).
 - **Perf (2026-12-16, RTX 3060 Ti, Vulkan, 2,000,000 tris, 1280×800, 600
   frames, offscreen-poll):** mean **0.997 ms**, p50 0.598 ms, p95 **1.898 ms**,
   max 2.937 ms → >1000 fps (gate ≥60 fps: mean ≤16.6 ms, p95 ≤20 ms). Raw
@@ -413,13 +448,32 @@ cargo run --release -p fettle-app -- --perf --frames 30 --adapter llvmpipe --jso
   triangles; the model was not changed.`; corrupt STL reads report
   `the file is not a valid STL (truncated or corrupt). Try re-downloading it or
   re-exporting it from your modeling tool.` with no parser-internal detail.
-- **Known limits (Round 1):** the human 10-tester study is deferred to Phase 4
-  beta (UX proxy checklist is the Phase 3 gate); gizmo drag uses screen-space
-  axis projection with 15° rotation steps; dialog bodies are not scrollable
-  (a kittest pointer-hit issue with ScrollArea inside Modal); STL units apply a
-  separate Scale command after import; per-object "instancing" is implemented
-  as one batched world-space vertex/index buffer rebuilt when the scene digest
-  or shading changes; `--open` currently opens `.fettle` projects only.
+- **Windowed frame-rate (Phase 3.1):** the old Diagnostics "fps" was a readout
+  artifact — it averaged raw frame intervals including idle gaps. Diagnostics
+  now uses 1 / mean of the last ≤30 intervals with dt ≤ 250 ms, shows `idle`
+  after a gap (or fresh launch), and schedules a wake-up so it falls back to
+  `idle` after 500 ms without frames. `--fps-probe` measures the real windowed
+  loop with continuous `request_repaint`; two 600-frame probes on this machine
+  (RTX 3060 Ti, Vulkan, box+cylinder fixture) reported:
+  on the 200 Hz output path — **199.4 fps**, interval p50 5.0 ms / p95 5.1 ms,
+  UI p50 0.18 ms, submit p50 0.07 ms; on the 60 Hz output path — **60.1 fps**,
+  interval p50 16.7 ms / p95 16.9 ms (max 30.4 ms), UI p50 0.23 ms, submit p50
+  0.10 ms. Both pass `check_framestats.py --gate` (fps ≥57, interval p95
+  ≤20 ms, over-budget ≤5%, UI p50 ≤1 ms / p95 ≤3 ms). `target/fps.json` is the
+  latest `fettle.framestats/1` artifact.
+- **Known limits (Phase 3.1):** the human 10-tester study is deferred to Phase 4
+  beta (UX proxy checklist is the Phase 3 gate); the integrated-graphics 60 fps
+  clause and the user's own display field probe remain UNVERIFIED here (no iGPU
+  Vulkan device; probe output depends on which monitor the window opens on);
+  gizmo drag uses screen-space axis projection with 15° rotation steps; dialog
+  bodies are not scrollable (a kittest pointer-hit issue with ScrollArea inside
+  Modal); STL units apply a separate Scale command after import; per-object
+  "instancing" is implemented as one batched world-space vertex/index buffer
+  rebuilt when the scene version or shading changes; `--open` currently opens
+  `.fettle` projects only; vendor extras (Blender Home/NumpadPeriod fit/Alt+MMB
+  pivot, SolidWorks Spacebar View Selector, Fusion stock mapping) are not
+  shipped; `Fusion 360` follows the product-owner scheme (RMB orbit, MMB/wheel
+  zoom), not Autodesk's stock-install defaults.
 
 ## Fuzzing
 

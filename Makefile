@@ -3,7 +3,9 @@
 # Run `make help` for the target list. Useful variables:
 #   TARGET=<rust-triple>   build for another platform (default: host triple)
 #   LINKER=<path>          linker override for cross builds (auto-detected)
-#   APP_ARGS / ARGS        extra args for `make run` / `make cli`
+#   APP_ARGS / ARGS        extra args for `make run` / `make cli` / `make fps-probe`
+#   PROBE_FRAMES=<n>       frames for `make fps-probe` (default 600)
+#   FPS_JSON=<path>        framestats JSON output for `make fps-probe` (default target/fps.json)
 #   TEST_ARGS              extra args for `make test` (e.g. TEST_ARGS="-p fettle-ops")
 #   CASE=<name>            ui_harness case for `make ui-harness` (default: workflow)
 
@@ -85,6 +87,7 @@ help:
 	@echo "  run                   launch the app            (APP_ARGS, e.g. APP_ARGS=\"--open file.fettle\")"
 	@echo "  cli                   run the CLI              (ARGS, default --help)"
 	@echo "  smoke                 real-window launch smoke test -> PNG screenshot"
+	@echo "  fps-probe             real-window frame-rate probe -> target/fps.json (APP_ARGS, PROBE_FRAMES)"
 	@echo "  perf                  offscreen 2M-triangle viewport benchmark"
 	@echo "  perf-check            perf benchmark + gate check (phase3_perf_check.py)"
 	@echo ""
@@ -100,7 +103,7 @@ help:
 	@echo "  platforms             show host/target/binaries dir and which rust targets are installed"
 	@echo ""
 	@echo "Tests and checks (host):"
-	@echo "  test                  cargo test --workspace (96 tests, incl. widget tests)"
+	@echo "  test                  cargo test --workspace (unit + widget tests)"
 	@echo "  fmt / fmt-check       cargo fmt --all / --check"
 	@echo "  lint                  cargo clippy --workspace --all-targets -- -D warnings"
 	@echo "  layers                cargo xtask layers (core stays UI-agnostic)"
@@ -138,6 +141,7 @@ help:
 	@echo "  make ui-harness CASE=panels"
 	@echo "  make TARGET=x86_64-pc-windows-gnu build-windows-x64 dist"
 	@echo "  make smoke && make perf-check"
+	@echo "  make fps-probe APP_ARGS=\"--open model.fettle\""
 
 # ---------------------------------------------------------------------------
 # Target guard (runs before any cross build)
@@ -222,6 +226,8 @@ smoke: build-app
 PERF_TRIS   ?= 2000000
 PERF_FRAMES ?= 600
 PERF_JSON   ?= target/perf.json
+PROBE_FRAMES ?= 600
+FPS_JSON     ?= target/fps.json
 ADAPTER     ?=
 
 .PHONY: perf perf-check
@@ -232,6 +238,10 @@ perf: build-app
 
 perf-check: perf
 	$(PYTHON) tools/verify/phase3_perf_check.py --report $(PERF_JSON) --out $(dir $(PERF_JSON))perf-check.json
+
+.PHONY: fps-probe
+fps-probe: build-app
+	$(APP_BIN) --fps-probe $(PROBE_FRAMES) --stats $(FPS_JSON) $(APP_ARGS)
 
 # ---------------------------------------------------------------------------
 # Format, lint, tests, docs
