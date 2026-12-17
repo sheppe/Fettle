@@ -1,0 +1,74 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "combine_enable",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "two_boxes_added",
+      "ok": true
+    },
+    {
+      "name": "one_selected_initial",
+      "ok": true
+    },
+    {
+      "name": "disabled_with_1_selected",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "selection_cleared_for_zero",
+      "ok": true
+    },
+    {
+      "name": "disabled_with_0_selected",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "select_all_2",
+      "ok": true
+    },
+    {
+      "name": "subtract_hint_present",
+      "ok": true,
+      "detail": "Selected 2 objects: \"Box 1\" (primary), \"Box 2\". Subtract: \"Box 1\" − \"Box 2\"."
+    },
+    {
+      "name": "enabled_with_2_selected",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "select_all_3",
+      "ok": true
+    },
+    {
+      "name": "enabled_with_3_selected",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 26.456469,
+  "data": null
+}

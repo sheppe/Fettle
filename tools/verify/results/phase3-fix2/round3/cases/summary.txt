@@ -1,0 +1,12 @@
+gizmo_live_preview exit=0 passed=True 8/8 elapsed_ms 79
+combine_enable exit=0 passed=True 10/10 elapsed_ms 26
+async_boolean exit=0 passed=True 14/14 elapsed_ms 23708
+undo_redo exit=0 passed=True 8/8 elapsed_ms 64
+gizmo_drag exit=0 passed=True 2/2 elapsed_ms 31
+workflow exit=0 passed=True 69/69 elapsed_ms 1831
+scale_axis_locks exit=0 passed=True 8/8 elapsed_ms 103
+pan_invert_toggle exit=0 passed=True 9/9 elapsed_ms 79
+gizmo_shortcuts exit=0 passed=True 9/9 elapsed_ms 37
+busy_indicator exit=0 passed=True 4/4 elapsed_ms 1100
+deep_repair_offer exit=0 passed=True 3/3 elapsed_ms 1802
+fix2_robustness exit=0 passed=True 4/4 elapsed_ms 63

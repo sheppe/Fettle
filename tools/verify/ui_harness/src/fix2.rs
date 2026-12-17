@@ -581,7 +581,7 @@ pub fn gizmo_live_preview(r: &mut HarnessReport) {
             .zip(c_before)
             .map(|(c, b)| c.iter().zip(b.iter()).all(|(x, y)| (x - y).abs() < 1e-6))
             .unwrap_or(false);
-        let undo_ok = same_undo && hc.state().status_message() != "Selection cleared.";
+        let undo_ok = same_undo && hc.state().status_message() == "Drag cancelled.";
         cancel_no_undo_all &= undo_ok;
         let ok = clicked && changed && restored && same_center && hc.state().scene().selection == sel_before;
         cancel_all &= ok;
@@ -1051,4 +1051,14 @@ pub fn fix2_robustness(r: &mut HarnessReport, out_dir: &Path) {
     chk_name(r, "robust_shortcuts_empty_scene_no_panic",
         he.state().scene().objects.is_empty(),
         Some(json!({"status": he.state().status_message()})));
+    // 4. Escape when NOT dragging still clears selection (Round-3 Escape-guard regression).
+    let mut hs = f2_harness(Vec::new(), None, false);
+    hs.run();
+    hs.get_by_label("Add Box").click(); hs.run();
+    let sel_before_esc = hs.state().scene().selection.clone();
+    hs.key_press(egui::Key::Escape); hs.run();
+    chk_name(r, "robust_escape_without_drag_clears_selection",
+        !sel_before_esc.is_empty() && hs.state().scene().selection.is_empty(),
+        Some(json!({"sel_before": sel_before_esc, "sel_after": hs.state().scene().selection,
+                    "status": hs.state().status_message()})));
 }

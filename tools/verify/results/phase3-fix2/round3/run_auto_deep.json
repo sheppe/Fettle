@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    {
+      "cmd": "import",
+      "path": "/home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/Owlbear_01_32mm.stl",
+      "name": "owl"
+    },
+    {
+      "cmd": "import",
+      "path": "/home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/large_creature.stl",
+      "name": "base"
+    },
+    {
+      "cmd": "boolean",
+      "op": "merge",
+      "targets": [
+        "owl",
+        "base"
+      ]
+    },
+    {
+      "cmd": "export",
+      "targets": [
+        "owl"
+      ],
+      "path": "merged_run.stl"
+    },
+    {
+      "cmd": "save",
+      "path": "merged_run.fettle"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running tests/boolean_cleanup.rs (target/debug/build/fettle-scene/8f0fce32a46a2b9e/out/boolean_cleanup-8f0fce32a46a2b9e)
+
+running 1 test
+test engine_boolean_auto_repairs_operands_and_cleans_sliver_result ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

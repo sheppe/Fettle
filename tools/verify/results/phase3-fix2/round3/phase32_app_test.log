@@ -1,0 +1,14 @@
+   Compiling fettle-scene v0.1.0 (/home/sheppe/projects/fettle/crates/scene)
+   Compiling fettle-app v0.1.0 (/home/sheppe/projects/fettle/crates/app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.52s
+     Running tests/phase32.rs (target/debug/build/fettle-app/80ea74abc0813795/out/phase32-80ea74abc0813795)
+
+running 5 tests
+test invert_pan_persists_and_roundtrips ... ok
+test m_r_s_shortcuts_are_inert_while_typing_or_in_a_dialog ... ok
+test escape_cancels_live_gizmo_drag_without_undo_or_selection_change ... ok
+test invalid_scale_factors_are_rejected_without_scene_change ... ok
+test corrupt_or_missing_invert_pan_falls_back_true_silently ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+

@@ -1,0 +1,21 @@
+   Compiling zbus v5.19.0
+   Compiling fettle-geom v0.1.0 (/home/sheppe/projects/fettle/crates/geom)
+   Compiling xtask v0.1.0 (/home/sheppe/projects/fettle/xtask)
+   Compiling fettle-kernel v0.1.0 (/home/sheppe/projects/fettle/crates/kernel)
+   Compiling fettle-io v0.1.0 (/home/sheppe/projects/fettle/crates/io)
+   Compiling fettle-repair v0.1.0 (/home/sheppe/projects/fettle/crates/repair)
+   Compiling fettle-corpusgen v0.1.0 (/home/sheppe/projects/fettle/crates/corpusgen)
+   Compiling fettle-ops v0.1.0 (/home/sheppe/projects/fettle/crates/ops)
+   Compiling fettle-bench v0.1.0 (/home/sheppe/projects/fettle/crates/bench)
+   Compiling fettle-scene v0.1.0 (/home/sheppe/projects/fettle/crates/scene)
+   Compiling fettle-cli v0.1.0 (/home/sheppe/projects/fettle/crates/cli)
+   Compiling atspi-common v0.13.0
+   Compiling atspi-proxies v0.13.0
+   Compiling accesskit_atspi_common v0.21.2
+   Compiling atspi v0.29.0
+   Compiling accesskit_unix v0.24.2
+   Compiling accesskit_winit v0.34.3
+   Compiling egui-winit v0.37.0
+   Compiling eframe v0.37.0
+   Compiling fettle-app v0.1.0 (/home/sheppe/projects/fettle/crates/app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.07s

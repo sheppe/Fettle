@@ -1,0 +1,456 @@
+{
+  "schema": "fettle.phase3_2.robustness/1",
+  "generated_utc": "2026-12-17T21:39:48+00:00",
+  "head": "86b0561",
+  "checks": [
+    {
+      "name": "hostile_flag_max_rounds_0",
+      "ok": true,
+      "detail": {
+        "flags": [
+          "--deep",
+          "--max-rounds",
+          "0"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-rounds value '0'. Use an integer >= 1.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-rounds value '0'. Use an integer >= 1. Run 'fettle --help' for usage."
+      }
+    },
+    {
+      "name": "hostile_flag_max_rounds_negative",
+      "ok": true,
+      "detail": {
+        "flags": [
+          "--deep",
+          "--max-rounds",
+          "-3"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-rounds value '-3'. Use an integer >= 1.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-rounds value '-3'. Use an integer >= 1. Run 'fettle --help' for usage."
+      }
+    },
+    {
+      "name": "hostile_flag_max_rounds_nonnumeric",
+      "ok": true,
+      "detail": {
+        "flags": [
+          "--deep",
+          "--max-rounds",
+          "abc"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-rounds value 'abc'. Use an integer >= 1.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-rounds value 'abc'. Use an integer >= 1. Run 'fettle --help' for usage."
+      }
+    },
+    {
+      "name": "hostile_flag_max_time_0",
+      "ok": true,
+      "detail": {
+        "flags": [
+          "--deep",
+          "--max-time",
+          "0"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-time value '0'. Use a positive number of seconds.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-time value '0'. Use a positive number of seconds. Run 'fettle --help' for usage."
+      }
+    },
+    {
+      "name": "hostile_flag_max_time_negative",
+      "ok": true,
+      "detail": {
+        "flags": [
+          "--deep",
+          "--max-time",
+          "-5"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-time value '-5'. Use a positive number of seconds.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-time value '-5'. Use a positive number of seconds. Run 'fettle --help' for usage."
+      }
+    },
+    {
+      "name": "hostile_flag_max_time_nonnumeric",
+      "ok": true,
+      "detail": {
+        "flags": [
+          "--deep",
+          "--max-time",
+          "abc"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-time value 'abc'. Use a positive number of seconds.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-time value 'abc'. Use a positive number of seconds. Run 'fettle --help' for usage."
+      }
+    },
+    {
+      "name": "hostile_flag_max_time_nan",
+      "ok": true,
+      "detail": {
+        "flags": [
+          "--deep",
+          "--max-time",
+          "nan"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-time value 'nan'. Use a positive number of seconds.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-time value 'nan'. Use a positive number of seconds. Run 'fettle --help' for usage."
+      }
+    },
+    {
+      "name": "hostile_flag_max_rounds_without_deep",
+      "ok": true,
+      "detail": {
+        "flags": [
+          "--max-rounds",
+          "2"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "--max-rounds/--max-time require --deep.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: --max-rounds/--max-time require --deep. Run 'fettle --help' for usage."
+      }
+    },
+    {
+      "name": "clean_deep_fast_noop",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "wall_s": 0.128,
+        "status": "clean",
+        "issues_found": 0,
+        "issues_remaining": 0,
+        "watertight": true,
+        "deep": {
+          "rounds": 1,
+          "watertight": true,
+          "elapsed_s": 0.074
+        }
+      }
+    },
+    {
+      "name": "absurd_input_u32_max_count_handled",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "panic_or_oom": false,
+        "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-robust/absurd_count.stl\nerror: cannot read /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-robust/absurd_count.stl: the file is not a valid STL (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool.",
+        "stdout_tail": ""
+      }
+    },
+    {
+      "name": "absurd_input_truncated_1e9_count_handled",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "panic_or_oom": false,
+        "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-robust/weird_count_truncated.stl\nerror: cannot read /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-robust/weird_count_truncated.stl: the file is not a valid STL (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool.",
+        "stdout_tail": ""
+      }
+    },
+    {
+      "name": "static_no_unsafe_code",
+      "ok": true,
+      "detail": {
+        "unsafe_blocks": [],
+        "unsafe_word_occurrences": [
+          {
+            "file": "crates/cli/src/main.rs",
+            "line": 205,
+            "text": "if msg.contains(\"unsafe path\") {"
+          },
+          {
+            "file": "crates/io/src/threemf.rs",
+            "line": 737,
+            "text": "\"the archive contains an unsafe path ('{name}') and was rejected\""
+          },
+          {
+            "file": "crates/io/src/threemf.rs",
+            "line": 1175,
+            "text": "assert!(err.to_string().contains(\"unsafe path\"), \"{err}\");"
+          }
+        ]
+      }
+    },
+    {
+      "name": "static_deep_rs_no_raw_unwrap_expect_panic",
+      "ok": true,
+      "detail": {
+        "deep_rs_raw_unwrap": 0,
+        "deep_rs_expect": 0,
+        "deep_rs_panic": 0
+      }
+    }
+  ],
+  "metrics": {
+    "hostile_flags": {
+      "max_rounds_0": {
+        "flags": [
+          "--deep",
+          "--max-rounds",
+          "0"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-rounds value '0'. Use an integer >= 1.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-rounds value '0'. Use an integer >= 1. Run 'fettle --help' for usage."
+      },
+      "max_rounds_negative": {
+        "flags": [
+          "--deep",
+          "--max-rounds",
+          "-3"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-rounds value '-3'. Use an integer >= 1.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-rounds value '-3'. Use an integer >= 1. Run 'fettle --help' for usage."
+      },
+      "max_rounds_nonnumeric": {
+        "flags": [
+          "--deep",
+          "--max-rounds",
+          "abc"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-rounds value 'abc'. Use an integer >= 1.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-rounds value 'abc'. Use an integer >= 1. Run 'fettle --help' for usage."
+      },
+      "max_time_0": {
+        "flags": [
+          "--deep",
+          "--max-time",
+          "0"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-time value '0'. Use a positive number of seconds.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-time value '0'. Use a positive number of seconds. Run 'fettle --help' for usage."
+      },
+      "max_time_negative": {
+        "flags": [
+          "--deep",
+          "--max-time",
+          "-5"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-time value '-5'. Use a positive number of seconds.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-time value '-5'. Use a positive number of seconds. Run 'fettle --help' for usage."
+      },
+      "max_time_nonnumeric": {
+        "flags": [
+          "--deep",
+          "--max-time",
+          "abc"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-time value 'abc'. Use a positive number of seconds.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-time value 'abc'. Use a positive number of seconds. Run 'fettle --help' for usage."
+      },
+      "max_time_nan": {
+        "flags": [
+          "--deep",
+          "--max-time",
+          "nan"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "invalid --max-time value 'nan'. Use a positive number of seconds.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: invalid --max-time value 'nan'. Use a positive number of seconds. Run 'fettle --help' for usage."
+      },
+      "max_rounds_without_deep": {
+        "flags": [
+          "--max-rounds",
+          "2"
+        ],
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "expected_message": "--max-rounds/--max-time require --deep.",
+        "message_matched": true,
+        "no_panic": true,
+        "output_created": false,
+        "stderr_tail": "error: --max-rounds/--max-time require --deep. Run 'fettle --help' for usage."
+      }
+    },
+    "clean_deep": {
+      "exit": 0,
+      "wall_s": 0.128,
+      "status": "clean",
+      "issues_found": 0,
+      "issues_remaining": 0,
+      "watertight": true,
+      "deep": {
+        "rounds": 1,
+        "watertight": true,
+        "elapsed_s": 0.074
+      }
+    },
+    "absurd_inputs": {
+      "u32_max_count": {
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "panic_or_oom": false,
+        "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-robust/absurd_count.stl\nerror: cannot read /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-robust/absurd_count.stl: the file is not a valid STL (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool.",
+        "stdout_tail": ""
+      },
+      "truncated_1e9_count": {
+        "exit": 2,
+        "elapsed_s": 0.001,
+        "timeout": false,
+        "panic_or_oom": false,
+        "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-robust/weird_count_truncated.stl\nerror: cannot read /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-robust/weird_count_truncated.stl: the file is not a valid STL (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool.",
+        "stdout_tail": ""
+      }
+    },
+    "static_scan": {
+      "unsafe_blocks": [],
+      "unsafe_word_occurrences": [
+        {
+          "file": "crates/cli/src/main.rs",
+          "line": 205,
+          "text": "if msg.contains(\"unsafe path\") {"
+        },
+        {
+          "file": "crates/io/src/threemf.rs",
+          "line": 737,
+          "text": "\"the archive contains an unsafe path ('{name}') and was rejected\""
+        },
+        {
+          "file": "crates/io/src/threemf.rs",
+          "line": 1175,
+          "text": "assert!(err.to_string().contains(\"unsafe path\"), \"{err}\");"
+        }
+      ],
+      "files": {
+        "deep.rs": {
+          "lines": 504,
+          "raw_unwrap": 0,
+          "unwrap_or_else": 2,
+          "expect": 0,
+          "panic_macro": 0,
+          "unsafe_blocks": 0
+        },
+        "engine.rs": {
+          "lines": 2679,
+          "raw_unwrap": 21,
+          "unwrap_or_else": 3,
+          "expect": 0,
+          "panic_macro": 0,
+          "unsafe_blocks": 0
+        },
+        "cli_main.rs": {
+          "lines": 1762,
+          "raw_unwrap": 0,
+          "unwrap_or_else": 0,
+          "expect": 0,
+          "panic_macro": 0,
+          "unsafe_blocks": 0
+        },
+        "app_lib.rs": {
+          "lines": 5543,
+          "raw_unwrap": 8,
+          "unwrap_or_else": 8,
+          "expect": 0,
+          "panic_macro": 0,
+          "unsafe_blocks": 0
+        }
+      },
+      "deep_rs_raw_unwrap": 0,
+      "deep_rs_expect": 0,
+      "deep_rs_panic": 0,
+      "cli_arg_validation_mentions_max_rounds": 8,
+      "app_scale_positive_copy_present": true,
+      "app_busy_lock_handled_without_unwrap": true
+    }
+  },
+  "harness_coverage": {
+    "corrupt_invert_pan_settings": "tools/verify/results/phase3-fix2/round2/cases/pan_invert_toggle.json (f41_corrupt_invert_pan_falls_back_true_silently)",
+    "scale_invalid_numeric_fields": "tools/verify/results/phase3-fix2/round2/cases/scale_axis_locks.json (robust_scale_nan_zero_negative_rejected)",
+    "huge_import": "tools/verify/results/phase3-fix2/round2/cases/busy_indicator.json (307,200-tri import)"
+  },
+  "summary": {
+    "passed": 13,
+    "total": 13,
+    "all_ok": true
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "deep_repair_offer",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f44_repair_report_offer_button_visible",
+      "ok": true,
+      "detail": {
+        "button": true,
+        "close": true,
+        "dialog_open": true,
+        "honest_result": true,
+        "imported": true,
+        "status": "Result: Partially repaired — 4 found, 3 fixed, 1 remaining (self-intersection). Mesh is watertight but not cleanly printable."
+      }
+    },
+    {
+      "name": "f44_clean_or_fully_repaired_has_no_deep_button",
+      "ok": true,
+      "detail": {
+        "dialog": "None",
+        "status": "Result: Already clean — 0 issues found. Checked 12 triangles; the model was not changed."
+      }
+    },
+    {
+      "name": "f44_click_deep_runs_busy_and_updates_in_place",
+      "ok": true,
+      "detail": {
+        "busy_seen": true,
+        "clicked": true,
+        "dialog_still_open": true,
+        "honest_after": true,
+        "samples": [
+          "Deep repairing… 1/5 rounds · 0.0 s",
+          "Deep repairing… 1/5 rounds · 0.1 s",
+          "Deep repairing… 1/5 rounds · 0.2 s",
+          "Deep repairing… 1/5 rounds · 0.3 s",
+          "Deep repairing… 1/5 rounds · 0.4 s",
+          "Deep repairing… 1/5 rounds · 0.5 s",
+          "Deep repairing… 1/5 rounds · 0.6 s",
+          "Deep repairing… 1/5 rounds · 0.7 s"
+        ],
+        "status": "Deep repairing… 1/5 rounds · 0.7 s",
+        "steps": 1500
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 1802.063795,
+  "data": null
+}
