@@ -4,3 +4,4 @@
 **/*.swp
 fuzz/corpus/
 fuzz/artifacts/
+/dist/

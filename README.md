@@ -79,6 +79,12 @@ cargo fmt --all --check
 cargo xtask layers
 ```
 
+Or through the `Makefile`, which wraps these and the rest (`make help` lists
+everything): `make build`, `make run`, `make test`, `make check`, `make bench`,
+`make perf-check`, `make ui-workflow`, `make dist`, `make install`, and cross
+builds such as `make build TARGET=x86_64-pc-windows-gnu` (`make platforms` shows
+what is installed; see the `make help` output for the platform aliases).
+
 ## fettle CLI
 
 ```sh
