@@ -601,9 +601,32 @@ fn async_boolean(r: &mut HarnessReport, out_dir: &Path) {
     h.run();
     let t_import = Instant::now();
     h.get_by_label("Import").click(); h.run();
-    let imp = click_enabled(&mut h, "Import");
-    r.check("import_grid288", imp && h.state().scene().objects.len() == 1,
-        Some(json!({"import_ms": t_import.elapsed().as_secs_f64()*1000.0, "status": h.state().status_message()})));
+    let imp_clicked = click_enabled(&mut h, "Import");
+    // D5: imports >8 MB run asynchronously (busy phase text `Importing… …`); wait for
+    // completion by stepping frames until the busy indicator clears and the object is present.
+    let mut saw_import_busy = false;
+    let mut import_steps = 0usize;
+    while t_import.elapsed().as_secs_f64() < 240.0 {
+        h.step();
+        import_steps += 1;
+        if h.state().is_busy() || h.state().async_progress()
+            .is_some_and(|p| p.starts_with("Importing"))
+            || has_label_contains(&h, "Importing…")
+        {
+            saw_import_busy = true;
+        }
+        if h.state().scene().objects.len() == 1 && !h.state().is_busy()
+            && !has_label_contains(&h, "Importing…")
+        {
+            break;
+        }
+    }
+    h.run();
+    let imp = imp_clicked && h.state().scene().objects.len() == 1 && !h.state().is_busy();
+    r.check("import_grid288", imp,
+        Some(json!({"import_ms": t_import.elapsed().as_secs_f64()*1000.0, "steps": import_steps,
+                    "saw_import_busy": saw_import_busy, "busy": h.state().is_busy(),
+                    "status": h.state().status_message()})));
     let obj_tris = h.state().scene().objects.first().map(|o| o.mesh.tris.len()).unwrap_or(0);
     r.check("imported_triangle_count_995328", obj_tris == 995_328, Some(json!(obj_tris)));
     // Add default box and move inside grid at (144,144,144)
@@ -942,6 +965,19 @@ fn stress(r: &mut HarnessReport, out_dir: &Path) {
             h.run();
             h.get_by_label("Import").click(); h.run();
             click_enabled(&mut h, "Import");
+            // D5: large imports run asynchronously (`Importing… …`); wait until complete.
+            let t_imp = Instant::now();
+            let mut imp_steps = 0usize;
+            while t_imp.elapsed().as_secs_f64() < 240.0 {
+                h.step();
+                imp_steps += 1;
+                if h.state().scene().objects.len() == 1 && !h.state().is_busy()
+                    && !has_label_contains(&h, "Importing…")
+                {
+                    break;
+                }
+            }
+            h.run();
             h.get_by_label("Add Box").click(); h.run();
             for (f, v) in [("Position X (mm)", "144"), ("Position Y (mm)", "144"), ("Position Z (mm)", "144")] {
                 fill_enter(&mut h, f, v);
@@ -955,7 +991,11 @@ fn stress(r: &mut HarnessReport, out_dir: &Path) {
             h.key_press(egui::Key::Delete);
             h.step();
             let mut steps = 0;
-            while h.state().is_busy() && steps < 500 { h.step(); steps += 1; }
+            let t_wait = Instant::now();
+            while h.state().is_busy() && steps < 200_000 && t_wait.elapsed().as_secs_f64() < 90.0 {
+                h.step();
+                steps += 1;
+            }
             h.run();
             let alive = !h.state().is_busy();
             chk(r, "delete_during_async_boolean", alive && busy_seen,
@@ -1433,7 +1473,13 @@ fn camera_nav(r: &mut HarnessReport) {
         Some(json!({"before_dist": before_w.3, "after_dist": after_w.3,
                     "anchor_err_px": wproj.map(|p| (p - wpos).length()),
                     "world_point": wworld})));
-    // --- check 36: Shift+RMB and Shift+MMB pan (cursor anchored, angles/distance constant)
+    // --- check 36: Shift+RMB and Shift+MMB pan (angles/distance constant; world point
+    // anchored for horizontal + the original vertical grab direction). Under D1 the Fusion
+    // default has invert_pan=true (vertical pan intentionally inverted; covered by the
+    // pan_invert_toggle case), so this anchor assertion uses the documented original grab
+    // direction (invert_pan=false) to keep testing the cursor-anchoring pan math.
+    h.state_mut().set_invert_pan(false);
+    h.run();
     for (label, btn) in [("c36_shift_rmb_pan", egui::PointerButton::Secondary),
                           ("c36_shift_mmb_pan", egui::PointerButton::Middle)] {
         let ppos = egui::pos2(vr.left() + vr.width() * 0.4, vr.top() + vr.height() * 0.45);

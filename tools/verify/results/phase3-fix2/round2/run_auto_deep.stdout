@@ -1,0 +1,4 @@
+fettle run — /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/run_auto_deep.json (unit mm, 5 commands).
+Imported "owl" — 1,680,604 tris (stl). Not watertight (run repair).
+Imported "base" — 5,424 tris (stl).
+Script stopped at command 3 of 5 — 2 commands run, 1 error.

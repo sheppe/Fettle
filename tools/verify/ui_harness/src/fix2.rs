@@ -523,6 +523,76 @@ pub fn gizmo_live_preview(r: &mut HarnessReport) {
     } else {
         chk_name(r, "f43_live_preview_scale_single_undo", false, Some(json!("X handle missing (scale)")));
     }
+
+    // Escape during an active live drag cancels: restores pre-gesture pose, adds no undo step.
+    // Fresh harness per mode (and drop the main harness first so only one kittest harness is live).
+    drop(h);
+    let mut cancel_results = Vec::new();
+    let mut cancel_all = true;
+    let mut cancel_no_undo_all = true;
+    for mode in ["Move", "Rotate", "Scale"] {
+        let mut hc = f2_harness(Vec::new(), None, false);
+        hc.run();
+        hc.get_by_label("Add Box").click();
+        hc.run();
+        let mode_key = match mode {
+            "Move" => egui::Key::M,
+            "Rotate" => egui::Key::R,
+            _ => egui::Key::S,
+        };
+        hc.key_press(mode_key);
+        hc.run();
+        let clicked = f2_node_state(&hc, mode) == Some(true);
+        let d_before = hc.state().scene_digest();
+        let u_before = hc.state().engine().undo_depth();
+        let c_before = f2_center(&hc);
+        let sel_before = hc.state().scene().selection.clone();
+        let Some((s, dir)) = f2_handle_axis_start(&hc, [1.0, 0.0, 0.0]) else {
+            cancel_all = false;
+            cancel_results.push(json!({"mode": mode, "handle": false}));
+            continue;
+        };
+        hc.input_mut().events.push(egui::Event::PointerMoved(s));
+        hc.step();
+        hc.input_mut().events.push(egui::Event::PointerButton {
+            pos: s, button: egui::PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE,
+        });
+        hc.step();
+        let mut changed = false;
+        let mut end = s;
+        for i in 1..=6 {
+            end = s + dir * (48.0 * i as f32 / 6.0);
+            hc.input_mut().events.push(egui::Event::PointerMoved(end));
+            hc.step();
+            if hc.state().scene_digest() != d_before {
+                changed = true;
+            }
+        }
+        hc.key_press(egui::Key::Escape);
+        hc.step();
+        hc.input_mut().events.push(egui::Event::PointerButton {
+            pos: end, button: egui::PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE,
+        });
+        hc.step();
+        hc.run();
+        let restored = hc.state().scene_digest() == d_before;
+        let same_undo = hc.state().engine().undo_depth() == u_before;
+        let same_center = f2_center(&hc)
+            .zip(c_before)
+            .map(|(c, b)| c.iter().zip(b.iter()).all(|(x, y)| (x - y).abs() < 1e-6))
+            .unwrap_or(false);
+        let undo_ok = same_undo && hc.state().status_message() != "Selection cleared.";
+        cancel_no_undo_all &= undo_ok;
+        let ok = clicked && changed && restored && same_center && hc.state().scene().selection == sel_before;
+        cancel_all &= ok;
+        cancel_results.push(json!({"mode": mode, "clicked": clicked, "changed_before_escape": changed,
+            "restored": restored, "undo_depth_unchanged": same_undo, "center_restored": same_center,
+            "undo_before": u_before, "undo_after": hc.state().engine().undo_depth(),
+            "sel_before": sel_before, "sel_after": hc.state().scene().selection.clone(),
+            "status": hc.state().status_message()}));
+    }
+    chk_name(r, "f43_escape_cancels_restores_pose_all_modes", cancel_all, Some(json!(cancel_results)));
+    chk_name(r, "f43_escape_cancel_no_spurious_undo_step", cancel_no_undo_all, Some(json!(cancel_results)));
 }
 
 // ---------------------------------------------------------------------------

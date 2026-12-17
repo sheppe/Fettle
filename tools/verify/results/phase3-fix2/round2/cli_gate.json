@@ -1,0 +1,311 @@
+{
+  "schema": "fettle.phase3_2.cli_gate/1",
+  "generated_utc": "2026-12-17T21:20:02+00:00",
+  "head": "2778b46",
+  "scratch_dir": "/home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate",
+  "inputs": {
+    "owlbear": {
+      "src": "/run/media/sheppe/Sheppe Storage/3D Objects/D&D/Minis/Monsters/Owlbear_01_32mm.stl",
+      "copy": "/home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/Owlbear_01_32mm.stl",
+      "bytes": 84030284,
+      "sha256": "c5bc0dd6a3c46bd08931121efcd4e8239db6007b524011969ecddfed3327b4b7",
+      "copied": true
+    },
+    "base": {
+      "src": "/run/media/sheppe/Sheppe Storage/3D Objects/D&D/Minis/Bases/mz4250 bases/large_creature.stl",
+      "copy": "/home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/large_creature.stl",
+      "bytes": 271284,
+      "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80",
+      "copied": true
+    }
+  },
+  "checks": [
+    {
+      "name": "fresh_copy_owlbear",
+      "ok": true,
+      "detail": {
+        "bytes": 84030284,
+        "sha256": "c5bc0dd6a3c46bd08931121efcd4e8239db6007b524011969ecddfed3327b4b7",
+        "src": "/run/media/sheppe/Sheppe Storage/3D Objects/D&D/Minis/Monsters/Owlbear_01_32mm.stl"
+      }
+    },
+    {
+      "name": "fresh_copy_base",
+      "ok": true,
+      "detail": {
+        "bytes": 271284,
+        "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80",
+        "src": "/run/media/sheppe/Sheppe Storage/3D Objects/D&D/Minis/Bases/mz4250 bases/large_creature.stl"
+      }
+    },
+    {
+      "name": "release_binary_available",
+      "ok": true,
+      "detail": {
+        "binary": "/home/sheppe/projects/fettle/target/release/fettle"
+      }
+    },
+    {
+      "name": "owlbear_deep_exit_0",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "wall_s": 42.412
+      }
+    },
+    {
+      "name": "owlbear_deep_status_repaired",
+      "ok": true,
+      "detail": {
+        "status": "repaired"
+      }
+    },
+    {
+      "name": "owlbear_deep_watertight_true",
+      "ok": true,
+      "detail": {
+        "watertight": true
+      }
+    },
+    {
+      "name": "owlbear_deep_issues_remaining_0",
+      "ok": true,
+      "detail": {
+        "issues_remaining": 0
+      }
+    },
+    {
+      "name": "owlbear_deep_fields_present_and_typed",
+      "ok": true,
+      "detail": {
+        "rounds": 2,
+        "watertight": true,
+        "elapsed_s": 32.181
+      }
+    },
+    {
+      "name": "owlbear_deep_wall_within_600s",
+      "ok": true,
+      "detail": {
+        "wall_s": 42.412,
+        "limit_s": 600
+      }
+    },
+    {
+      "name": "owlbear_deep_output_written",
+      "ok": true,
+      "detail": {
+        "out": "/home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/owlbear_deep_fixed.stl",
+        "bytes": 84030284
+      }
+    },
+    {
+      "name": "clean_deep_exit_0",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "wall_s": 0.175
+      }
+    },
+    {
+      "name": "clean_deep_fast_noop",
+      "ok": true,
+      "detail": {
+        "wall_s": 0.175,
+        "status": "clean",
+        "issues_found": 0,
+        "issues_remaining": 0,
+        "watertight": true
+      }
+    },
+    {
+      "name": "clean_deep_key_present",
+      "ok": true,
+      "detail": {
+        "rounds": 1,
+        "watertight": true,
+        "elapsed_s": 0.097
+      }
+    },
+    {
+      "name": "merge_exit_0",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "wall_s": 71.113
+      }
+    },
+    {
+      "name": "merge_status_combined",
+      "ok": true,
+      "detail": {
+        "status": "combined"
+      }
+    },
+    {
+      "name": "merge_watertight_true",
+      "ok": true,
+      "detail": {
+        "watertight": true
+      }
+    },
+    {
+      "name": "merge_issues_remaining_0",
+      "ok": true,
+      "detail": {
+        "issues_remaining": 0
+      }
+    },
+    {
+      "name": "merge_volume_within_2pct_of_parts_sum",
+      "ok": true,
+      "detail": {
+        "volume_mm3": 44634.760706634435,
+        "parts_sum_mm3": 44634.76070666937,
+        "relative_diff": 7.826158794769807e-13,
+        "limit": 0.02
+      }
+    },
+    {
+      "name": "merge_note_in_report_notes",
+      "ok": true,
+      "detail": {
+        "expected": "Deep repair was used for Owlbear_01_32mm.stl.",
+        "notes": [
+          "Deep repair was used for Owlbear_01_32mm.stl."
+        ]
+      }
+    },
+    {
+      "name": "merge_note_on_stdout",
+      "ok": true,
+      "detail": {
+        "expected": "Deep repair was used for Owlbear_01_32mm.stl."
+      }
+    },
+    {
+      "name": "merge_no_voxel_fallback_sentence",
+      "ok": true,
+      "detail": {
+        "sentence_present": false
+      }
+    },
+    {
+      "name": "merge_output_written",
+      "ok": true,
+      "detail": {
+        "out": "/home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/owlbear_base_merged.stl",
+        "bytes": 84300684
+      }
+    },
+    {
+      "name": "nonconverging_exit_1_honest",
+      "ok": true,
+      "detail": {
+        "exit": 1,
+        "status": "could_not_repair",
+        "wall_s": 0.007
+      }
+    },
+    {
+      "name": "nonconverging_not_watertight_and_remaining_positive",
+      "ok": true,
+      "detail": {
+        "watertight": false,
+        "issues_remaining": 3
+      }
+    },
+    {
+      "name": "nonconverging_deep_fields_honest",
+      "ok": true,
+      "detail": {
+        "rounds": 2,
+        "watertight": false,
+        "elapsed_s": 0.0
+      }
+    },
+    {
+      "name": "nonconverging_never_claims_already_clean_or_panics",
+      "ok": true,
+      "detail": {
+        "already_clean": false,
+        "panic": false
+      }
+    }
+  ],
+  "metrics": {
+    "deep_repair": {
+      "exit": 0,
+      "wall_s": 42.412,
+      "status": "repaired",
+      "watertight": true,
+      "triangles": 1680604,
+      "volume_mm3": 40210.77669566973,
+      "issues_found": 4,
+      "issues_fixed": 4,
+      "issues_remaining": 0,
+      "deep": {
+        "rounds": 2,
+        "watertight": true,
+        "elapsed_s": 32.181
+      },
+      "out_bytes": 84030284,
+      "stdout_last": "Result: Repaired \u2014 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm."
+    },
+    "base_clean_deep": {
+      "exit": 0,
+      "wall_s": 0.175,
+      "status": "clean",
+      "watertight": true,
+      "issues_found": 0,
+      "issues_remaining": 0,
+      "volume_mm3": 4423.984010999635,
+      "deep": {
+        "rounds": 1,
+        "watertight": true,
+        "elapsed_s": 0.097
+      },
+      "stdout_last": "Result: Already clean \u2014 0 issues found. Checked 5,424 triangles; the model was not changed."
+    },
+    "merge": {
+      "exit": 0,
+      "wall_s": 71.113,
+      "status": "combined",
+      "watertight": true,
+      "triangles": 1686012,
+      "volume_mm3": 44634.760706634435,
+      "expected_parts_sum_mm3": 44634.76070666937,
+      "volume_rel_diff": 7.826158794769807e-13,
+      "issues_remaining": 0,
+      "notes": [
+        "Deep repair was used for Owlbear_01_32mm.stl."
+      ],
+      "merged_bytes": 84300684,
+      "stdout_has_note": true,
+      "voxel_fallback_sentence_present": false,
+      "stdout_tail": "a: /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/Owlbear_01_32mm.stl \u2014 Repaired \u2014 4 found, 4 fixed, 0 remaining.\n  b: /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/large_creature.stl \u2014 Already clean \u2014 0 issues found.\nCombine: merge (a, b): /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/Owlbear_01_32mm.stl, /home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/large_creature.stl\nResult: Combined \u2014 merge; 1,686,012 triangles; volume 44,634.8 mm\u00b3; watertight.\nDeep repair was used for Owlbear_01_32mm.stl."
+    },
+    "nonconverging": {
+      "exit": 1,
+      "wall_s": 0.007,
+      "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/long_sliver.stl",
+      "tris_in": 14,
+      "status": "could_not_repair",
+      "watertight": false,
+      "issues_remaining": 3,
+      "deep": {
+        "rounds": 2,
+        "watertight": false,
+        "elapsed_s": 0.0
+      },
+      "stdout_has_already_clean": false,
+      "panic": false,
+      "stdout_tail": "ream tools.\nFound 3 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nCould not fix: 3 non-manifold vertices (blocking) \u2014 3 vertex/vertices still have touching fans after deep repair. Still the exported mesh is not watertight.\nResult: Could not repair \u2014 3 found, 0 fixed, 3 remaining (open holes, degenerate triangles, non-manifold vertices). Mesh is NOT watertight."
+    }
+  },
+  "summary": {
+    "passed": 26,
+    "total": 26,
+    "all_ok": true
+  }
+}

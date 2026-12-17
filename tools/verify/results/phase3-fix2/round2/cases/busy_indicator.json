@@ -1,0 +1,67 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "busy_indicator",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f45_busy_import_phase_text_observed",
+      "ok": true,
+      "detail": {
+        "busy_seen": true,
+        "clicked": true,
+        "dialog_open": true,
+        "elapsed_ms": 306.585551,
+        "samples": [
+          "Importing… 0.0 s",
+          "Importing… 0%",
+          "Importing… 1%",
+          "Importing… 3%",
+          "Importing… 4%",
+          "Importing… 7%",
+          "Importing… 8%",
+          "Importing… 11%"
+        ],
+        "steps": 594
+      }
+    },
+    {
+      "name": "f45_import_completes_and_busy_clears",
+      "ok": true,
+      "detail": {
+        "elapsed_ms": 306.585551,
+        "expected_tris": 307200,
+        "file_bytes": 15360084,
+        "final_status": "Imported \"busy_grid160\" — 307,200 tris (stl).",
+        "objects": 1,
+        "steps": 594,
+        "still_busy": false
+      }
+    },
+    {
+      "name": "f45_busy_repair_phase_text_reachable",
+      "ok": true,
+      "detail": {
+        "attempted": true,
+        "busy_seen": true,
+        "final_status": "Repairing… 0.8 s",
+        "objects": 1,
+        "samples": [
+          "status-label:Repairing…",
+          "Repairing… 0.0 s",
+          "Repairing… 0.1 s",
+          "Repairing… 0.2 s",
+          "Repairing… 0.3 s",
+          "Repairing… 0.4 s",
+          "Repairing… 0.5 s",
+          "Repairing… 0.6 s"
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 1118.644754,
+  "data": null
+}

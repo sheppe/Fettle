@@ -1,0 +1,2 @@
+panels exit=0 passed=True 5/5 elapsed_ms 19
+combine_enable exit=0 passed=True 10/10 elapsed_ms 35

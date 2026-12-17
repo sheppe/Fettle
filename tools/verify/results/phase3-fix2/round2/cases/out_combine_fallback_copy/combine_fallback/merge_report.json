@@ -1,0 +1,237 @@
+{
+  "combine": {
+    "a": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/a.stl",
+    "b": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/b.stl",
+    "inputs": [
+      {
+        "actions_taken": [],
+        "combine": null,
+        "command": "/home/sheppe/projects/fettle/target/release/fettle combine /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/a.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/b.stl --op merge -o /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/merged.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/merge_report.json",
+        "file": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/a.stl",
+        "geometry_changed": false,
+        "input": {
+          "triangles": 12,
+          "volume_mm3": 7999.999999999999,
+          "watertight": true
+        },
+        "issues": [],
+        "issues_found": [],
+        "kernel_checked": true,
+        "kernel_status": "NoError (volume 8000.000000)",
+        "kernel_valid": true,
+        "notes": [],
+        "post": {
+          "bbox_diag": 34.64101615137755,
+          "bbox_max": [
+            20.0,
+            20.0,
+            20.0
+          ],
+          "bbox_min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 36,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 12,
+          "unit_warning": null,
+          "vertices": 8,
+          "volume": 7999.999999999999,
+          "warnings": [],
+          "watertight": true
+        },
+        "pre": {
+          "bbox_diag": 34.64101615137755,
+          "bbox_max": [
+            20.0,
+            20.0,
+            20.0
+          ],
+          "bbox_min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 36,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 12,
+          "unit_warning": null,
+          "vertices": 8,
+          "volume": 7999.999999999999,
+          "warnings": [],
+          "watertight": true
+        },
+        "result": {
+          "issues_fixed": 0,
+          "issues_found": 0,
+          "issues_remaining": 0,
+          "simplify": null,
+          "status": "clean",
+          "triangles": 12,
+          "volume_mm3": 7999.999999999999,
+          "warnings": 0,
+          "watertight": true
+        },
+        "schema": "fettle.repair-report/1",
+        "triangles_after": 12,
+        "triangles_before": 12,
+        "verdict": "clean",
+        "volume_after": 7999.999999999999,
+        "volume_before": 7999.999999999999,
+        "warnings": []
+      },
+      {
+        "actions_taken": [],
+        "combine": null,
+        "command": "/home/sheppe/projects/fettle/target/release/fettle combine /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/a.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/b.stl --op merge -o /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/merged.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/merge_report.json",
+        "file": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/b.stl",
+        "geometry_changed": false,
+        "input": {
+          "triangles": 12,
+          "volume_mm3": 7999.999999999999,
+          "watertight": true
+        },
+        "issues": [],
+        "issues_found": [],
+        "kernel_checked": true,
+        "kernel_status": "NoError (volume 8000.000000)",
+        "kernel_valid": true,
+        "notes": [],
+        "post": {
+          "bbox_diag": 34.64101615137755,
+          "bbox_max": [
+            30.0,
+            20.0,
+            20.0
+          ],
+          "bbox_min": [
+            10.0,
+            0.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 36,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 12,
+          "unit_warning": null,
+          "vertices": 8,
+          "volume": 7999.999999999999,
+          "warnings": [],
+          "watertight": true
+        },
+        "pre": {
+          "bbox_diag": 34.64101615137755,
+          "bbox_max": [
+            30.0,
+            20.0,
+            20.0
+          ],
+          "bbox_min": [
+            10.0,
+            0.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 36,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 12,
+          "unit_warning": null,
+          "vertices": 8,
+          "volume": 7999.999999999999,
+          "warnings": [],
+          "watertight": true
+        },
+        "result": {
+          "issues_fixed": 0,
+          "issues_found": 0,
+          "issues_remaining": 0,
+          "simplify": null,
+          "status": "clean",
+          "triangles": 12,
+          "volume_mm3": 7999.999999999999,
+          "warnings": 0,
+          "watertight": true
+        },
+        "schema": "fettle.repair-report/1",
+        "triangles_after": 12,
+        "triangles_before": 12,
+        "verdict": "clean",
+        "volume_after": 7999.999999999999,
+        "volume_before": 7999.999999999999,
+        "warnings": []
+      }
+    ],
+    "minus": null,
+    "op": "merge",
+    "result": {
+      "triangles": 28,
+      "volume_mm3": 11999.999999999998,
+      "watertight": true
+    }
+  },
+  "command": "/home/sheppe/projects/fettle/target/release/fettle combine /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/a.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/b.stl --op merge -o /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/merged.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/merge_report.json",
+  "file": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/merged.stl",
+  "input": {
+    "triangles": 24,
+    "volume_mm3": 15999.999999999998,
+    "watertight": true
+  },
+  "issues": [],
+  "notes": [],
+  "result": {
+    "issues_fixed": 0,
+    "issues_found": 0,
+    "issues_remaining": 0,
+    "simplify": null,
+    "status": "combined",
+    "triangles": 28,
+    "volume_mm3": 11999.999999999998,
+    "warnings": 0,
+    "watertight": true
+  },
+  "schema": "fettle.repair-report/1",
+  "simplify": null
+}
