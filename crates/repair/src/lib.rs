@@ -15,9 +15,12 @@
 //! 9. validate the result with manifold-rust and report every finding/action
 //!    in plain language.
 
+pub mod deep;
 pub mod fill;
 pub mod simplify;
 pub mod thickness;
+
+pub use deep::{deep_repair, deep_repair_with_options};
 
 use fettle_geom::{
     Diagnostics, FxHashMap, Mesh, boundary_loops, build_edges, diagnose_welded, edge_groups,
@@ -110,6 +113,9 @@ pub struct RepairReport {
     pub kernel_status: String,
     pub pre: Diagnostics,
     pub post: Diagnostics,
+    /// Present only when the report came from a deep (iterative) repair.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deep: Option<DeepRepairSummary>,
 }
 
 pub use fettle_geom::strict_watertight;
@@ -156,6 +162,7 @@ fn empty_report(input: &Mesh) -> RepairOutcome {
         kernel_status: "skipped (empty input)".to_string(),
         pre,
         post,
+        deep: None,
     };
     RepairOutcome {
         mesh: Mesh::default(),
@@ -200,6 +207,36 @@ impl Default for RepairOptions {
 pub struct RepairOutcome {
     pub mesh: Mesh,
     pub report: RepairReport,
+}
+
+/// Options for iterative deep repair (D4 defaults: 5 rounds / 600 s).
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct DeepRepairOptions {
+    pub max_rounds: usize,
+    pub max_time_s: f64,
+}
+
+impl Default for DeepRepairOptions {
+    fn default() -> Self {
+        Self {
+            max_rounds: 5,
+            max_time_s: 600.0,
+        }
+    }
+}
+
+/// Summary attached to a deep repair report (`deep` object in JSON).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct DeepRepairSummary {
+    pub rounds: usize,
+    pub watertight: bool,
+    pub elapsed_s: f64,
+}
+
+#[derive(Clone, Debug)]
+pub struct DeepRepairOutcome {
+    pub outcome: RepairOutcome,
+    pub deep: DeepRepairSummary,
 }
 
 fn item(code: &str, count: usize, message: impl Into<String>) -> RepairItem {
@@ -1185,6 +1222,7 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         kernel_status,
         pre,
         post,
+        deep: None,
     };
     RepairOutcome { mesh, report }
 }

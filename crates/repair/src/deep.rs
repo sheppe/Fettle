@@ -1,0 +1,504 @@
+// SPDX-License-Identifier: MIT
+//! Deep (iterative) repair: repeat the single-pass repair pipeline until the
+//! mesh is strictly watertight, no progress is made, the round budget is
+//! exhausted or the wall-clock budget is reached. A targeted sliver-collapse
+//! pass removes tiny degenerate triangles left by bowtie-split offsets and
+//! nearly-collinear boundary loops so the residuals can actually clear.
+
+use crate::{
+    DeepRepairOptions, DeepRepairOutcome, DeepRepairSummary, RepairItem, RepairOptions,
+    RepairReport, ReportIssue, item, plural,
+};
+use fettle_geom::{
+    Diagnostics, Mesh, diagnose_welded, strict_watertight, triangle_area, weld_exact,
+};
+use std::collections::BTreeMap;
+use std::time::Instant;
+
+/// Collapse near-degenerate (sliver) triangles by merging the endpoints of
+/// their shortest edge to the midpoint. Only edges at most `3e-4 * bbox_diag`
+/// are collapsed; returns the number of collapses performed. Bounded (64
+/// iterations per call), deterministic, and safe on hostile/degenerate input.
+pub(crate) fn collapse_sliver_triangles(mesh: &mut Mesh) -> usize {
+    let mut total = 0usize;
+    for _ in 0..64 {
+        let diag = mesh.bbox().diagonal();
+        if !diag.is_finite() || diag <= 0.0 {
+            break;
+        }
+        let area_eps = diag * diag * 1e-12;
+        let max_edge = diag * 3e-4;
+        let mut found: Option<(usize, [u32; 3])> = None;
+        for (fi, t) in mesh.tris.iter().enumerate() {
+            let n = mesh.positions.len();
+            let in_range = (t[0] as usize) < n && (t[1] as usize) < n && (t[2] as usize) < n;
+            if !in_range {
+                continue;
+            }
+            if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
+                found = Some((fi, *t));
+                break;
+            }
+            let a = mesh.positions[t[0] as usize];
+            let b = mesh.positions[t[1] as usize];
+            let c = mesh.positions[t[2] as usize];
+            let area = triangle_area(a, b, c);
+            if !(area > area_eps) {
+                found = Some((fi, *t));
+                break;
+            }
+        }
+        let Some((fi, t)) = found else {
+            break;
+        };
+        // Repeated-index triangle: drop it directly.
+        if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
+            mesh.tris.remove(fi);
+            total += 1;
+            continue;
+        }
+        let pts = [
+            mesh.positions[t[0] as usize],
+            mesh.positions[t[1] as usize],
+            mesh.positions[t[2] as usize],
+        ];
+        let mut best = (0usize, 1usize);
+        let mut best_len = f64::INFINITY;
+        for (i, j) in [(0usize, 1usize), (1, 2), (2, 0)] {
+            let l = (pts[i] - pts[j]).length();
+            if l < best_len {
+                best_len = l;
+                best = (i, j);
+            }
+        }
+        if !(best_len.is_finite() && best_len <= max_edge) {
+            // Cannot safely collapse a long edge; leave it for the regular
+            // hole-fill path and let the outer round/no-progress guard decide.
+            break;
+        }
+        let a = t[best.0];
+        let b = t[best.1];
+        let mid = (pts[best.0] + pts[best.1]) * 0.5;
+        mesh.positions[a as usize] = mid;
+        for tri in mesh.tris.iter_mut() {
+            for v in tri.iter_mut() {
+                if *v == b {
+                    *v = a;
+                }
+            }
+        }
+        mesh.tris
+            .retain(|tri| tri[0] != tri[1] && tri[1] != tri[2] && tri[0] != tri[2]);
+        total += 1;
+    }
+    if total > 0 {
+        // Compact unused vertices and merge any exact duplicates created by
+        // moving collapsed vertices onto the midpoint.
+        let (m, _) = weld_exact(mesh);
+        *mesh = m;
+    }
+    total
+}
+
+fn residual_for(category: &str, post: &Diagnostics) -> Option<usize> {
+    match category {
+        "open_holes" => Some(post.boundary_edges),
+        "flipped_normals" => Some(post.inconsistent_edges + post.inverted_shells),
+        "duplicate_shells" => Some(post.duplicate_faces),
+        "self_intersections" => {
+            if post.self_intersections_checked {
+                Some(post.self_intersections)
+            } else {
+                None
+            }
+        }
+        "degenerate_triangles" => Some(post.degenerate_triangles),
+        "nonmanifold_edges" => Some(post.non_manifold_edges),
+        "nonmanifold_vertices" => Some(post.non_manifold_vertices),
+        "loose_vertices" => Some(post.loose_vertices),
+        _ => None,
+    }
+}
+
+fn fixed_message(category: &str, count: usize) -> String {
+    match category {
+        "open_holes" => format!(
+            "Fixed: closed {} during deep repair.",
+            plural(count, "open hole", "open holes")
+        ),
+        "flipped_normals" => format!(
+            "Fixed: reoriented {} during deep repair.",
+            plural(count, "face", "faces")
+        ),
+        "duplicate_shells" => format!(
+            "Fixed: removed {} during deep repair.",
+            plural(count, "duplicate face", "duplicate faces")
+        ),
+        "self_intersections" => format!(
+            "Fixed: resolved {} during deep repair.",
+            plural(count, "self-intersection", "self-intersections")
+        ),
+        "degenerate_triangles" => format!(
+            "Fixed: removed {} during deep repair.",
+            plural(count, "degenerate triangle", "degenerate triangles")
+        ),
+        "nonmanifold_edges" => format!(
+            "Fixed: resolved {} during deep repair.",
+            plural(count, "non-manifold edge", "non-manifold edges")
+        ),
+        "nonmanifold_vertices" => format!(
+            "Fixed: separated {} into independent surface fans during deep repair.",
+            plural(count, "bowtie vertex", "bowtie vertices")
+        ),
+        "loose_vertices" => format!(
+            "Fixed: removed {} during deep repair.",
+            plural(count, "loose vertex", "loose vertices")
+        ),
+        _ => "Fixed: resolved during deep repair.".to_string(),
+    }
+}
+
+fn partial_message(category: &str, count: usize, remaining: usize, post: &Diagnostics) -> String {
+    match category {
+        "open_holes" => format!(
+            "Could not fix: {} (blocking) — {} boundary edges remain after deep repair. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.",
+            plural(count, "open hole", "open holes"),
+            post.boundary_edges
+        ),
+        "flipped_normals" => format!(
+            "Could not fix: {} (warning) — orientation repair left {} conflicting edge(s) and {} inside-out shell(s) after deep repair. Still inside/outside is wrong. Try: inspect non-orientable connections and re-run repair.",
+            plural(count, "flipped face", "flipped faces"),
+            post.inconsistent_edges,
+            post.inverted_shells
+        ),
+        "duplicate_shells" => format!(
+            "Could not fix: {} (warning) — {} remain after deep repair. Still duplicate surfaces may break slicing.",
+            plural(count, "duplicate face", "duplicate faces"),
+            remaining
+        ),
+        "self_intersections" => format!(
+            "Could not fix: {} (blocking) — {} intersecting pair(s) remain after deep repair. Still the mesh is not a clean solid.",
+            plural(count, "self-intersection", "self-intersections"),
+            remaining
+        ),
+        "degenerate_triangles" => format!(
+            "Could not fix: {} (info) — {} zero-area triangles remain after deep repair. Still they can confuse downstream tools.",
+            plural(count, "degenerate triangle", "degenerate triangles"),
+            remaining
+        ),
+        "nonmanifold_edges" => format!(
+            "Could not fix: {} (blocking) — {} remain after deep repair. Still the mesh is not watertight.",
+            plural(count, "non-manifold edge", "non-manifold edges"),
+            remaining
+        ),
+        "nonmanifold_vertices" => format!(
+            "Could not fix: {} (blocking) — {} vertex/vertices still have touching fans after deep repair. Still the exported mesh is not watertight.",
+            plural(count, "non-manifold vertex", "non-manifold vertices"),
+            remaining
+        ),
+        "loose_vertices" => format!(
+            "Could not fix: {} (info) — {} remain after deep repair.",
+            plural(count, "loose vertex", "loose vertices"),
+            remaining
+        ),
+        _ => format!(
+            "Could not fix: {} issue(s) remain after deep repair.",
+            remaining
+        ),
+    }
+}
+
+fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue> {
+    let mut out = Vec::with_capacity(issues.len());
+    for mut issue in issues {
+        match residual_for(&issue.category, post) {
+            Some(rem) if rem == 0 => {
+                if issue.outcome == "partial" || issue.outcome == "unfixed" {
+                    issue.fixed = Some(fixed_message(&issue.category, issue.count));
+                }
+                issue.outcome = "fixed".to_string();
+                for k in ["remaining", "boundary_edges", "intersecting_pairs"] {
+                    if issue.detail.contains_key(k) {
+                        issue.detail.insert(k.to_string(), serde_json::json!(0));
+                    }
+                }
+                out.push(issue);
+            }
+            Some(rem) => {
+                if issue.outcome == "fixed" {
+                    issue.outcome = "partial".to_string();
+                }
+                if issue.outcome == "partial" || issue.outcome == "unfixed" {
+                    issue.fixed = Some(partial_message(&issue.category, issue.count, rem, post));
+                }
+                for k in ["remaining", "boundary_edges", "intersecting_pairs"] {
+                    if issue.detail.contains_key(k) {
+                        issue.detail.insert(k.to_string(), serde_json::json!(rem));
+                    }
+                }
+                out.push(issue);
+            }
+            None => {
+                // Advisory/unchanged/flagged entries stay as they were.
+                out.push(issue);
+            }
+        }
+    }
+    out
+}
+
+fn legacy_code(category: &str) -> &'static str {
+    match category {
+        "open_holes" => "open_boundary",
+        "flipped_normals" => "orientation",
+        "duplicate_shells" => "duplicate_faces",
+        "self_intersections" => "self_intersection",
+        "degenerate_triangles" => "degenerate_triangles",
+        "nonmanifold_edges" => "non_manifold_edge",
+        "nonmanifold_vertices" => "non_manifold_vertex",
+        "disconnected_pieces" => "multiple_shells",
+        "loose_vertices" => "loose_vertices",
+        "wrong_scale" => "wrong_scale",
+        _ => "issue",
+    }
+}
+
+/// Run the iterative deep-repair loop with default options and no progress
+/// callback.
+pub fn deep_repair(input: &Mesh, opts: &RepairOptions) -> DeepRepairOutcome {
+    let deep = DeepRepairOptions::default();
+    let mut noop = |_phase: &str, _round: usize, _done: usize, _total: usize| {};
+    deep_repair_with_options(input, opts, &deep, &mut noop)
+}
+
+/// Run the iterative deep-repair loop.
+///
+/// `progress(phase, round, done, total)` is called with phase `"repair"`,
+/// `"clean"` or `"diagnose"` and the 1-based round index; `done`/`total` are
+/// the current round and the round budget. Iterates up to `max_rounds`,
+/// stopping early on strict watertightness, a round with no progress, or when
+/// the wall-clock budget is reached. The returned report describes the
+/// original input and the final state; `report.deep` records the summary.
+pub fn deep_repair_with_options(
+    input: &Mesh,
+    opts: &RepairOptions,
+    deep: &DeepRepairOptions,
+    progress: &mut dyn FnMut(&str, usize, usize, usize),
+) -> DeepRepairOutcome {
+    let start = Instant::now();
+    let max_rounds = deep.max_rounds.max(1);
+    let max_time = if deep.max_time_s.is_finite() && deep.max_time_s > 0.0 {
+        deep.max_time_s
+    } else {
+        DeepRepairOptions::default().max_time_s
+    };
+    let mut first_report: Option<RepairReport> = None;
+    let mut last_warnings: Vec<String> = Vec::new();
+    let mut actions_all: Vec<RepairItem> = Vec::new();
+    let mut current: Option<Mesh> = None;
+    let mut rounds = 0usize;
+    let mut prev_sig: Option<(usize, usize, usize, usize, usize, usize, usize)> = None;
+
+    for round in 1..=max_rounds {
+        if round > 1 && start.elapsed().as_secs_f64() >= max_time {
+            break;
+        }
+        progress("repair", round, round, max_rounds);
+        let out = match &current {
+            Some(m) => crate::repair_with_options(m, opts),
+            None => crate::repair_with_options(input, opts),
+        };
+        let mut mesh = out.mesh;
+        let report = out.report;
+        actions_all.extend(report.actions_taken.iter().cloned());
+        last_warnings = report.warnings.clone();
+        if first_report.is_none() {
+            first_report = Some(report);
+        }
+        rounds = round;
+
+        progress("clean", round, round, max_rounds);
+        let collapsed = collapse_sliver_triangles(&mut mesh);
+        if collapsed > 0 {
+            actions_all.push(item(
+                "collapse_sliver_triangles",
+                collapsed,
+                format!(
+                    "Collapsed {} tiny degenerate sliver triangle(s) by merging near-coincident edge endpoints.",
+                    collapsed
+                ),
+            ));
+        }
+        progress("diagnose", round, round, max_rounds);
+        let diag = diagnose_welded(&mesh);
+        let sig = (
+            diag.boundary_edges,
+            diag.non_manifold_edges,
+            diag.non_manifold_vertices,
+            diag.inconsistent_edges,
+            diag.degenerate_triangles,
+            diag.duplicate_faces,
+            diag.triangles,
+        );
+        current = Some(mesh);
+        if strict_watertight(&diag) {
+            break;
+        }
+        if prev_sig == Some(sig) && collapsed == 0 {
+            break;
+        }
+        prev_sig = Some(sig);
+    }
+
+    let elapsed_s = start.elapsed().as_secs_f64();
+    let final_mesh = current.unwrap_or_else(|| input.clone());
+    let final_diag = diagnose_welded(&final_mesh);
+    let strict_post = strict_watertight(&final_diag);
+    let mut report = first_report.unwrap_or_else(|| crate::repair_with_options(input, opts).report);
+
+    // Update the report to describe original input -> final deep result.
+    report.actions_taken = actions_all;
+    report.issues = patch_issues(std::mem::take(&mut report.issues), &final_diag);
+
+    // Advisory wall-thickness check on the final strictly-watertight mesh.
+    if let Some(threshold_mm) = opts.wall_thickness_mm
+        && !final_diag.scale_warning
+        && final_diag.self_intersections == 0
+        && strict_post
+    {
+        report.issues.retain(|i| i.category != "thin_walls");
+        let tr = crate::thickness::check_wall_thickness(&final_mesh, threshold_mm);
+        if tr.flagged {
+            let areas = tr.thin_areas.max(1);
+            let min = tr.min_thickness_mm.unwrap_or(0.0);
+            let label = if areas == 1 {
+                "thin-wall area"
+            } else {
+                "thin-wall areas"
+            };
+            let mut d = BTreeMap::new();
+            d.insert("areas".to_string(), serde_json::json!(areas));
+            d.insert(
+                "min_thickness_mm".to_string(),
+                serde_json::json!((min * 1000.0).round() / 1000.0),
+            );
+            d.insert("threshold_mm".to_string(), serde_json::json!(threshold_mm));
+            report.issues.push(ReportIssue {
+                category: "thin_walls".to_string(),
+                severity: "warning".to_string(),
+                count: areas,
+                outcome: "unchanged".to_string(),
+                found: format!(
+                    "Found {areas} {label} (warning) — thinnest wall {min:.2} mm, below the {threshold_mm:.2} mm threshold; the print may be fragile or fail."
+                ),
+                fixed: None,
+                detail: d,
+            });
+        }
+    }
+
+    // Kernel validation reflects the final mesh, not an intermediate round.
+    let mut warnings = if strict_post {
+        Vec::new()
+    } else {
+        last_warnings
+    };
+    let mut kernel_valid = false;
+    let mut kernel_checked = false;
+    let kernel_status;
+    if opts.validate_with_kernel && final_mesh.tris.len() <= opts.kernel_validate_max_tris {
+        kernel_checked = true;
+        match fettle_kernel::validate_with_volume(&final_mesh) {
+            Ok(v) => {
+                kernel_valid = true;
+                kernel_status = format!("NoError (volume {v:.6})");
+            }
+            Err(e) => {
+                kernel_valid = false;
+                kernel_status = e.to_string();
+                warnings.push(format!("Kernel rejected repaired mesh: {e}"));
+            }
+        }
+    } else {
+        kernel_status = "skipped (mesh above validation limit)".to_string();
+    }
+
+    report.issues_found = report
+        .issues
+        .iter()
+        .map(|i| item(legacy_code(&i.category), i.count, i.found.clone()))
+        .collect();
+    let fixed_count = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "fixed")
+        .count();
+    let remaining_count = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
+        .count();
+    let flagged_count = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "flagged")
+        .count();
+    let warnings_count = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "unchanged")
+        .count();
+    let found_count = fixed_count + remaining_count + flagged_count;
+    let status = if remaining_count > 0 {
+        if fixed_count > 0 {
+            "partially_repaired".to_string()
+        } else {
+            "could_not_repair".to_string()
+        }
+    } else if strict_post {
+        if fixed_count > 0 {
+            "repaired".to_string()
+        } else if flagged_count > 0 {
+            "flagged".to_string()
+        } else if found_count == 0 && warnings_count == 0 {
+            "clean".to_string()
+        } else {
+            "checked".to_string()
+        }
+    } else if fixed_count > 0 {
+        "partially_repaired".to_string()
+    } else {
+        "could_not_repair".to_string()
+    };
+    report.result.status = status.clone();
+    report.verdict = status;
+    report.result.triangles = final_diag.triangles;
+    report.result.watertight = strict_post;
+    report.result.volume_mm3 = final_diag.volume;
+    report.result.issues_found = found_count;
+    report.result.issues_fixed = fixed_count;
+    report.result.issues_remaining = remaining_count;
+    report.result.warnings = warnings_count;
+    report.triangles_after = final_diag.triangles;
+    report.volume_after = final_diag.volume;
+    report.geometry_changed =
+        !report.actions_taken.is_empty() || final_diag.triangles != report.triangles_before;
+    report.kernel_valid = kernel_valid;
+    report.kernel_checked = kernel_checked;
+    report.kernel_status = kernel_status;
+    report.warnings = warnings;
+    report.post = final_diag;
+    let summary = DeepRepairSummary {
+        rounds,
+        watertight: strict_post,
+        elapsed_s: (elapsed_s * 1000.0).round() / 1000.0,
+    };
+    report.deep = Some(summary.clone());
+    DeepRepairOutcome {
+        outcome: crate::RepairOutcome {
+            mesh: final_mesh,
+            report,
+        },
+        deep: summary,
+    }
+}

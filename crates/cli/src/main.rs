@@ -3,10 +3,11 @@
 //! convert. Human output follows docs/phase0/ux.md + docs/phase1/ux.md;
 //! `--json` writes `fettle.repair-report/1` / `fettle.convert-report/1`.
 
-use fettle_geom::{Diagnostics, Mesh, diagnose, strict_watertight};
+use fettle_geom::{Diagnostics, Mesh, diagnose, diagnose_welded, strict_watertight};
 use fettle_io::{Format, IoError, IoNote, ReadMesh, read_mesh_ex, write_mesh_colored};
 use fettle_repair::{
-    RepairOptions, RepairReport, ReportIssue, ReportNote, repair_with_options, simplify,
+    DeepRepairOptions, RepairOptions, RepairReport, ReportIssue, ReportNote,
+    deep_repair_with_options, repair_with_options, simplify,
 };
 use serde_json::json;
 use std::collections::BTreeSet;
@@ -20,7 +21,7 @@ fn usage_main() -> String {
         r#"fettle {VERSION} — Repair. Reshape. Print.
 
 USAGE:
-fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>]
+fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>] [--deep [--max-rounds N] [--max-time S]]
 fettle combine <a> <b> --op merge|subtract|intersect -o <out> [--json <path>]
 fettle convert <in> -o <out> [--json <path>]
 fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]
@@ -48,6 +49,10 @@ OPTIONS:
 --thickness <mm>  Thin-wall threshold in mm (repair; default 0.8)
 --simplify <v>    After repair: decimal in (0,1) = fraction of triangles to
 keep; integer >= 1 = target triangle count
+--deep            Iterative deep repair for blocking issues (repair; also
+auto-run by combine when the normal pass leaves blocking issues)
+--max-rounds <n>  Deep repair round budget (default 5)
+--max-time <s>    Deep repair wall-clock budget in seconds (default 600)
 --op <op>         merge | subtract | intersect (combine)
 --font-dir <dir>  Run only: extra folder to search for bare font file names
 --help, -h        Show help (exit 0); also works per subcommand
@@ -67,12 +72,16 @@ fn usage_repair() -> &'static str {
     "fettle repair — repair a mesh and print the plain-language report\n\
 \n\
 USAGE: fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>]\n\
+              [--deep [--max-rounds N] [--max-time S]]\n\
 \n\
 Without -o the report is printed and nothing is written. --thickness sets the\n\
 thin-wall warning threshold (default 0.8 mm). --simplify runs after repair:\n\
 a decimal in (0,1) is the fraction of triangles to keep; an integer >= 1 is the\n\
-target triangle count. Exit: 0 clean/repaired, 1 remaining issues/rejected\n\
-simplify/dropped below watertight, 2 usage/IO/parse error.\n"
+target triangle count. --deep runs the iterative repair loop (defaults: 5\n\
+rounds / 600 s; --max-rounds / --max-time override) and adds a top-level\n\
+`deep: {rounds, watertight, elapsed_s}` object to the JSON report. Exit: 0\n\
+clean/repaired, 1 remaining issues/rejected simplify/dropped below watertight,\n\
+2 usage/IO/parse error.\n"
 }
 
 fn usage_combine() -> String {
@@ -827,6 +836,11 @@ fn cmd_repair(args: &[String]) -> i32 {
     let mut json_out: Option<String> = None;
     let mut thickness: f64 = 0.8;
     let mut simplify_arg: Option<String> = None;
+    let mut deep = false;
+    let mut max_rounds: usize = 5;
+    let mut max_time_s: f64 = 600.0;
+    let mut max_rounds_set = false;
+    let mut max_time_set = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -863,6 +877,37 @@ fn cmd_repair(args: &[String]) -> i32 {
                     None => fail_usage("option '--simplify' needs a value."),
                 }
             }
+            "--deep" => deep = true,
+            "--max-rounds" => {
+                i += 1;
+                match args.get(i) {
+                    Some(v) => match v.parse::<usize>() {
+                        Ok(n) if n >= 1 => {
+                            max_rounds = n;
+                            max_rounds_set = true;
+                        }
+                        _ => fail_usage(&format!(
+                            "invalid --max-rounds value '{v}'. Use an integer >= 1."
+                        )),
+                    },
+                    None => fail_usage("option '--max-rounds' needs a value."),
+                }
+            }
+            "--max-time" => {
+                i += 1;
+                match args.get(i) {
+                    Some(v) => match v.parse::<f64>() {
+                        Ok(x) if x.is_finite() && x > 0.0 => {
+                            max_time_s = x;
+                            max_time_set = true;
+                        }
+                        _ => fail_usage(&format!(
+                            "invalid --max-time value '{v}'. Use a positive number of seconds."
+                        )),
+                    },
+                    None => fail_usage("option '--max-time' needs a value."),
+                }
+            }
             other if other.starts_with('-') => {
                 fail_usage(&format!("unknown option '{other}'."));
             }
@@ -880,6 +925,9 @@ fn cmd_repair(args: &[String]) -> i32 {
         eprintln!("error: repair needs an input file.\n\n{}", usage_repair());
         std::process::exit(2);
     };
+    if (max_rounds_set || max_time_set) && !deep {
+        fail_usage("--max-rounds/--max-time require --deep.");
+    }
     // Validate output format early (nothing written on error).
     if let Some(out) = &output
         && let Err(e) = parse_output_format(out)
@@ -931,9 +979,27 @@ fn cmd_repair(args: &[String]) -> i32 {
         wall_thickness_mm: Some(thickness),
         ..RepairOptions::default()
     };
-    let outcome = repair_with_options(&rm.mesh, &opts);
-    let mut report = outcome.report;
-    let mut final_mesh = outcome.mesh;
+    let (mut report, mut final_mesh) = if deep {
+        let deep_opts = DeepRepairOptions {
+            max_rounds,
+            max_time_s,
+        };
+        eprintln!("[repair] deep repair (max {max_rounds} rounds, {max_time_s:.0} s)");
+        let mut progress = |phase: &str, _round: usize, done: usize, total: usize| {
+            if phase == "repair" {
+                eprintln!("[repair] deep round {done}/{total}");
+            }
+        };
+        let out = deep_repair_with_options(&rm.mesh, &opts, &deep_opts, &mut progress);
+        eprintln!(
+            "[repair] deep repair finished: {} round(s), {:.1} s, watertight={}",
+            out.deep.rounds, out.deep.elapsed_s, out.deep.watertight
+        );
+        (out.outcome.report, out.outcome.mesh)
+    } else {
+        let outcome = repair_with_options(&rm.mesh, &opts);
+        (outcome.report, outcome.mesh)
+    };
     let mut exit = 0i32;
     let mut simplify_fail_line: Option<String> = None;
 
@@ -1004,6 +1070,9 @@ fn cmd_repair(args: &[String]) -> i32 {
         &input_path,
         &command,
     );
+    if let Some(d) = &mut report.deep {
+        d.watertight = artifact.strict;
+    }
     if !artifact.strict && report.result.issues_remaining == 0 {
         // Safety net: never print success while the exported artifact fails.
         exit = 1;
@@ -1126,7 +1195,7 @@ fn cmd_combine(args: &[String]) -> i32 {
     let (a_path, b_path) = (files[0].clone(), files[1].clone());
     let command = std::env::args().collect::<Vec<_>>().join(" ");
 
-    let repair_one = |label: &str, path: &str| -> RepairReport {
+    let repair_one = |label: &str, path: &str| -> (Mesh, RepairReport) {
         eprintln!("[combine] {label}: reading {path}");
         let rm = match read_input(path) {
             Ok(r) => r,
@@ -1145,7 +1214,30 @@ fn cmd_combine(args: &[String]) -> i32 {
             rm.mesh.tris.len()
         );
         let opts = RepairOptions::default();
-        let outcome = repair_with_options(&rm.mesh, &opts);
+        let mut outcome = repair_with_options(&rm.mesh, &opts);
+        let mut used_deep = false;
+        let normal_blocking = outcome.report.result.issues_remaining > 0
+            || !strict_watertight(&diagnose_welded(&outcome.mesh));
+        if normal_blocking && !rm.mesh.tris.is_empty() {
+            eprintln!("[combine] {label}: normal repair left blocking issues; running deep repair");
+            let mut progress = |phase: &str, _round: usize, done: usize, total: usize| {
+                if phase == "repair" {
+                    eprintln!("[combine] {label}: deep round {done}/{total}");
+                }
+            };
+            let dout = deep_repair_with_options(
+                &rm.mesh,
+                &opts,
+                &DeepRepairOptions::default(),
+                &mut progress,
+            );
+            eprintln!(
+                "[combine] {label}: deep repair finished: {} round(s), {:.1} s, watertight={}",
+                dout.deep.rounds, dout.deep.elapsed_s, dout.deep.watertight
+            );
+            outcome = dout.outcome;
+            used_deep = true;
+        }
         let mut report = outcome.report;
         let artifact = artifact_from_mesh(&outcome.mesh);
         reconcile_report(
@@ -1156,10 +1248,24 @@ fn cmd_combine(args: &[String]) -> i32 {
             path,
             &command,
         );
-        report
+        if used_deep {
+            if let Some(d) = &mut report.deep {
+                d.watertight = artifact.strict;
+            }
+            let name = Path::new(path)
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or(path);
+            report.notes.push(ReportNote {
+                code: "deep_repair".to_string(),
+                level: "info".to_string(),
+                message: format!("Deep repair was used for {name}."),
+            });
+        }
+        (outcome.mesh, report)
     };
-    let report_a = repair_one("a", &a_path);
-    let report_b = repair_one("b", &b_path);
+    let (mesh_a, report_a) = repair_one("a", &a_path);
+    let (mesh_b, report_b) = repair_one("b", &b_path);
 
     let blocked = |which: &str, path: &str, report: &RepairReport| -> Option<i32> {
         if report.result.issues_remaining > 0 || !report.result.watertight {
@@ -1174,6 +1280,14 @@ fn cmd_combine(args: &[String]) -> i32 {
             println!(
                 "Combine blocked: input {which} ({path}) still has {n} {issue_word} after repair ({label}). No output written."
             );
+            for note in report_a
+                .notes
+                .iter()
+                .chain(report_b.notes.iter())
+                .filter(|n| n.code == "deep_repair")
+            {
+                println!("{}", note.message);
+            }
             return Some(1);
         }
         None
@@ -1195,18 +1309,6 @@ fn cmd_combine(args: &[String]) -> i32 {
         return code;
     }
 
-    // Repair outputs (in memory) — only meshes; re-run repair to get meshes.
-    // (Small duplication of work avoids threading meshes through closures.)
-    let mesh_a = repair_with_options(
-        &read_input(&a_path).expect("already read").mesh,
-        &RepairOptions::default(),
-    )
-    .mesh;
-    let mesh_b = repair_with_options(
-        &read_input(&b_path).expect("already read").mesh,
-        &RepairOptions::default(),
-    )
-    .mesh;
     let bool_op = match op.as_str() {
         "merge" => fettle_kernel::BoolOp::Union,
         "subtract" => fettle_kernel::BoolOp::Subtract,
@@ -1225,11 +1327,36 @@ fn cmd_combine(args: &[String]) -> i32 {
         }
         1
     };
-    let (out_mesh, _kvol) = match combined {
+    let (mut out_mesh, _kvol) = match combined {
         Ok(v) => v,
         Err(_) => return combine_failed(&json_out),
     };
-    let artifact = artifact_from_mesh(&out_mesh);
+    let mut artifact = artifact_from_mesh(&out_mesh);
+    if !artifact.strict || artifact.diag.volume <= 0.0 {
+        // The kernel re-triangulates its output; near-coincident slivers from
+        // large repaired inputs can reappear as zero-area faces / tiny loops
+        // after the boolean even when both inputs were strictly watertight.
+        // Run the bounded deep cleanup on the boolean result and re-check.
+        let cleanup_opts = RepairOptions {
+            validate_with_kernel: false,
+            ..RepairOptions::default()
+        };
+        let mut noop = |_phase: &str, _round: usize, _done: usize, _total: usize| {};
+        let cleaned = deep_repair_with_options(
+            &out_mesh,
+            &cleanup_opts,
+            &DeepRepairOptions::default(),
+            &mut noop,
+        );
+        if cleaned.deep.watertight {
+            eprintln!(
+                "[combine] boolean result cleanup: {} round(s), {:.1} s",
+                cleaned.deep.rounds, cleaned.deep.elapsed_s
+            );
+            out_mesh = cleaned.outcome.mesh;
+            artifact = artifact_from_mesh(&out_mesh);
+        }
+    }
     if !artifact.strict || artifact.diag.volume <= 0.0 {
         return combine_failed(&json_out);
     }
@@ -1272,6 +1399,14 @@ fn cmd_combine(args: &[String]) -> i32 {
         fmt_int(tris),
         fmt_vol(vol)
     );
+    for note in report_a
+        .notes
+        .iter()
+        .chain(report_b.notes.iter())
+        .filter(|n| n.code == "deep_repair")
+    {
+        println!("{}", note.message);
+    }
     if let Some(path) = &json_out
         && let Err(e) = write_combine_json(
             path,
