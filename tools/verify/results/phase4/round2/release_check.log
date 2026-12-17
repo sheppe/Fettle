@@ -1,0 +1,340 @@
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+cargo xtask layers
+xtask layers: OK — 10 core crate(s) checked, no UI dependencies (fettle-bench, fettle-cli, fettle-corpusgen, fettle-geom, fettle-io, fettle-kernel, fettle-ops, fettle-repair, fettle-scene, xtask).
+  rule: core crates must not depend on egui/eframe/wgpu/winit or UI shell crates
+python3 scripts/check-license-headers.py
+license-headers: scanned 68 Rust files under crates, xtask, fuzz/ (target/ excluded)
+PASS Cargo.toml [workspace.package] license = "MIT"
+PASS LICENSE contains 'MIT License'
+RESULT: PASS — 68/68 files with SPDX, 0 missing
+cargo test --workspace 
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (target/debug/build/fettle-app/95ff04b34d79a9b9/out/fettle_app-95ff04b34d79a9b9)
+
+running 8 tests
+test nav::tests::nav_resolve_matrix ... ok
+test viewport::tests::eye_elevation_matches_pitch_for_all_yaw ... ok
+test nav::tests::nav_preset_serde_round_trip_and_defaults ... ok
+test viewport::tests::orbit_axes_are_isolated_and_clamped ... ok
+test viewport::tests::pan_keeps_cursor_point ... ok
+test viewport::tests::fit_frames_bbox ... ok
+test viewport::tests::pick_point_hits_box_top_and_ground_fallback ... ok
+test viewport::tests::zoom_at_keeps_cursor_point ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/fettle-app/0704f853c3d88919/out/fettle_app-0704f853c3d88919)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ui_basic.rs (target/debug/build/fettle-app/fe08dfeda006c569/out/ui_basic-fe08dfeda006c569)
+
+running 4 tests
+test shell_renders_widgets ... ok
+test context_entry_ui_compat_and_accessors ... ok
+test add_box_and_cylinder_toolbar ... ok
+test add_via_menu_and_about ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/ui_camera.rs (target/debug/build/fettle-app/f5591edea20a6f51/out/ui_camera-f5591edea20a6f51)
+
+running 6 tests
+test lens_is_published_and_fields_constructible ... ok
+test lmb_drag_never_moves_camera_and_box_selects ... ok
+test diagnostics_idle_active_format_and_renderer_tooltip ... ok
+test preferences_dialog_presets_and_settings_persistence ... ok
+test wheel_zoom_anchor_fit_shortcuts_and_shift_mmb_pivot ... ok
+test fusion_rmb_orbits_mmb_zooms_and_shift_drags_pan ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+     Running tests/ui_dialogs.rs (target/debug/build/fettle-app/8413e19aa2f56424/out/ui_dialogs-8413e19aa2f56424)
+
+running 9 tests
+test stl_units_change_physical_scale_and_clean_import ... ok
+test emboss_inline_errors_and_invalid_font ... ok
+test repair_advisory_checked_line_and_clean_line ... ok
+test cut_cancel_and_export_empty_shortcut ... ok
+test simplify_guard_keeps_dialog_unchanged ... ok
+test hollow_d8_rejection_then_success_and_cancel ... ok
+test corrupt_stl_and_real_3mf_import_via_seam ... ok
+test undo_redo_100_pairs_stable ... ok
+test async_boolean_progress_label_timing_and_completion ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.18s
+
+     Running tests/ui_flow.rs (target/debug/build/fettle-app/9a3c6484ecda13b2/out/ui_flow-9a3c6484ecda13b2)
+
+running 5 tests
+test about_dialog_and_esc_cancel ... ok
+test import_repair_offer_report_and_skip ... ok
+test combine_enablement_and_subtract_primary ... ok
+test import_skip_then_export_warning_anyway ... ok
+test undo_redo_shortcuts_and_stress ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.68s
+
+     Running tests/ui_picking.rs (target/debug/build/fettle-app/c31f7c672ce06748/out/ui_picking-c31f7c672ce06748)
+
+running 4 tests
+test pick_overlapping_boxes_returns_nearest_and_empty_returns_none ... ok
+test app_pick_at_uses_same_pick_path ... ok
+test colour_field_and_rename_errors ... ok
+test numeric_transform_fields_and_grid_snap ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/ui_workflow.rs (target/debug/build/fettle-app/287af9b465343cf1/out/ui_workflow-287af9b465343cf1)
+
+running 1 test
+test full_workflow_via_widgets_digest_and_export ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.31s
+
+     Running unittests src/main.rs (target/debug/build/fettle-bench/aa963c0d6d36274f/out/fettle_bench-aa963c0d6d36274f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/fettle-cli/4c9bf5a634ce839f/out/fettle-4c9bf5a634ce839f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/corpus_scan.rs (target/debug/build/fettle-cli/d2db69fc3d3f415b/out/corpus_scan-d2db69fc3d3f415b)
+
+running 1 test
+test corpus_reports_have_no_zero_fixed_clauses_and_honest_counts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.47s
+
+     Running tests/phase2_round3.rs (target/debug/build/fettle-cli/09bf0f5a3b845c69/out/phase2_round3-09bf0f5a3b845c69)
+
+running 5 tests
+test single_command_pluralization ... ok
+test invalid_font_copy_is_plain ... ok
+test save_then_open_finds_out_dir_and_prints_relative_paths ... ok
+test hollow_no_cavity_exact_error_and_transactional ... ok
+test imported_grid32_is_welded_and_simplifies ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.83s
+
+     Running tests/phase2_workflow.rs (target/debug/build/fettle-cli/87900a3237fbee94/out/phase2_workflow-87900a3237fbee94)
+
+running 1 test
+test full_workflow_double_run_and_undo_redo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s
+
+     Running tests/pipeline.rs (target/debug/build/fettle-cli/7e67927d30155c83/out/pipeline-7e67927d30155c83)
+
+running 11 tests
+test flipped_face_uses_one_unit_faces_across_found_fixed_result ... ok
+test repair_clean_control_and_json_contract ... ok
+test disconnected_advisory_is_warning_not_issue_and_status_checked ... ok
+test error_copy_for_unsupported_zero_triangle_and_missing_output ... ok
+test io_error_copy_is_plain_with_fix_hints_and_no_os_error ... ok
+test thin_walls_warning_threshold_and_no_false_positive_on_thick ... ok
+test incomplete_3mf_is_tolerated_with_note_code_and_singular_colour ... ok
+test convert_preserves_colors_for_3mf_and_warns_when_dropping ... ok
+test help_version_and_errors_contract ... ok
+test repair_then_merge_and_subtract_export_stl_and_3mf_strict ... ok
+test simplify_reduces_at_least_half_within_one_percent_and_watertight ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.61s
+
+     Running unittests src/main.rs (target/debug/build/fettle-corpusgen/d8222b5e6857b460/out/fettle_corpusgen-d8222b5e6857b460)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/fettle-geom/ccfe46df2134ae92/out/fettle_geom-ccfe46df2134ae92)
+
+running 4 tests
+test shapes::tests::box_is_closed_and_positive ... ok
+test shapes::tests::cylinder_is_closed_and_positive ... ok
+test shapes::tests::grid_cube_is_watertight_after_weld ... ok
+test shapes::tests::icosphere_is_closed_and_positive ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/fettle-io/2ac7e5ff3a26c982/out/fettle_io-2ac7e5ff3a26c982)
+
+running 13 tests
+test ply::tests::quad_faces_are_triangulated_and_extra_props_ignored ... ok
+test ply::tests::ascii_roundtrip_with_colors ... ok
+test ply::tests::rejects_absurd_counts_and_truncation ... ok
+test ply::tests::binary_le_and_be_roundtrip ... ok
+test tests::objs_with_slashes_and_quads ... ok
+test tests::obj_roundtrip_preserves_loose_vertices ... ok
+test tests::stl_binary_roundtrip ... ok
+test tests::stl_ascii_roundtrip ... ok
+test threemf::tests::multiple_build_items_and_transforms ... ok
+test threemf::tests::components_and_colorgroup ... ok
+test threemf::tests::namespace_tolerance_and_production_metadata_ignored ... ok
+test threemf::tests::roundtrip_with_colors_and_volume ... ok
+test threemf::tests::hostile_inputs_fail_cleanly ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutation_smoke.rs (target/debug/build/fettle-io/4ac2d3f02e116278/out/mutation_smoke-4ac2d3f02e116278)
+
+running 1 test
+test parsers_survive_deterministic_mutations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running unittests src/lib.rs (target/debug/build/fettle-kernel/517b45f519ac2328/out/fettle_kernel-517b45f519ac2328)
+
+running 3 tests
+test tests::rejects_open_mesh ... ok
+test tests::imports_and_volumes_a_box ... ok
+test tests::union_and_subtract_overlapping_boxes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/fettle-ops/6c057855e9833b1e/out/fettle_ops-6c057855e9833b1e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/golden.rs (target/debug/build/fettle-ops/a534f39cd1f15ba3/out/golden-a534f39cd1f15ba3)
+
+running 1 test
+test golden_meshes_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.35s
+
+     Running tests/ops_basic.rs (target/debug/build/fettle-ops/098a7115435d63c0/out/ops_basic-098a7115435d63c0)
+
+running 6 tests
+test hollow_box_and_settle_and_relief ... ok
+test booleans_nary_and_cut ... ok
+test emboss_raised_and_engraved ... ok
+test primitives_analytic_and_genus ... ok
+test hollow_rejects_no_cavity_and_accepts_thin_cavity ... ok
+test hollow_sdf_fallback_path_is_strict_and_named ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.74s
+
+     Running tests/proptest_ops.rs (target/debug/build/fettle-ops/13de1fae1fc2203c/out/proptest_ops-13de1fae1fc2203c)
+
+running 4 tests
+test grid_snap_is_idempotent_and_lands_exactly ... ok
+test scale_volume_factor_is_det ... ok
+test vertex_and_centre_snaps_land_exactly_and_are_idempotent ... ok
+test transform_compose_inverse_round_trip ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/fettle-repair/48f46ba4f7e7399e/out/fettle_repair-48f46ba4f7e7399e)
+
+running 14 tests
+test tests::clean_box_is_untouched ... ok
+test tests::removes_duplicate_shell ... ok
+test tests::removes_nonmanifold_fin ... ok
+test tests::fills_square_hole ... ok
+test tests::fills_deleted_face ... ok
+test tests::fixes_flipped_faces_and_shells ... ok
+test thickness::tests::thin_plate_is_flagged_and_thick_solid_is_not ... ok
+test tests::strict_watertight_rejects_nonmanifold_vertices_and_negative_volume ... ok
+test tests::splits_bowtie_vertex ... ok
+test tests::merges_overlapping_boxes ... ok
+test thickness::tests::threshold_is_configurable_and_controls_pass ... ok
+test simplify::tests::impossible_target_is_rejected ... ok
+test simplify::tests::icosphere_reduced_by_at_least_half_within_one_percent_volume ... ok
+test simplify::tests::subdivided_grid_cube_simplifies_after_weld ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.06s
+
+     Running tests/fuzz_regression.rs (target/debug/build/fettle-repair/e59a8f1522b8c16d/out/fuzz_regression-e59a8f1522b8c16d)
+
+running 1 test
+test fuzz_repair_crash_regression_no_panic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/fettle-scene/4876dd796a320e17/out/fettle_scene-4876dd796a320e17)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/project.rs (target/debug/build/fettle-scene/9b920e6d0a1a90e8/out/project-9b920e6d0a1a90e8)
+
+running 4 tests
+test version_errors_and_migration_hook ... ok
+test roundtrip_digest_and_bits_identical_and_deterministic ... ok
+test save_load_file_roundtrip ... ok
+test hostile_corrupt_inputs_are_clean_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/proptest_scene.rs (target/debug/build/fettle-scene/e9d28212b0c66324/out/proptest_scene-e9d28212b0c66324)
+
+running 2 tests
+test failing_commands_are_transactional ... ok
+test random_command_sequences_undo_redo_invariants ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/main.rs (target/debug/build/xtask/fe95c65863d678ff/out/xtask-fe95c65863d678ff)
+
+running 3 tests
+test tests::clean_workspace_passes ... ok
+test tests::allows_ui_shell_dependency_but_blocks_core_depending_on_shell ... ok
+test tests::detects_egui_dependency_in_core_crate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fettle_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fettle_geom
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fettle_io
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fettle_kernel
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fettle_ops
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fettle_repair
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests fettle_scene
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

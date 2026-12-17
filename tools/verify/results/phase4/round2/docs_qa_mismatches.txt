@@ -1,0 +1,4 @@
+P4-C docs QA mismatches (Round 2):
+1. .github/ISSUE_TEMPLATE/bug_report.yml:76 references 'fettle report --json' — CLI has no 'report' subcommand (fettle --help lists repair/combine/convert/run; 'fettle report' -> error: unknown command 'report').
+2. docs/user-guide.md:216 describes repair-report JSON with top-level 'status'/counts and 'result.issues'; actual report has result.status, result.issues_found/fixed/remaining/warnings and top-level issues list (key check confirmed).
+3. docs/releases/v1.0.0.md:22 says Flatpak manifest uses freedesktop runtime 24.08 and is a preview; actual manifest/runtime is org.freedesktop.Platform/x86_64/26.08 and Flatpak run --version + GUI smoke pass. README.md:32 and docs/user-guide.md:11 still label Flatpak 'preview' (status wording, not runtime claim).

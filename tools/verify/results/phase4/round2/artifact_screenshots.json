@@ -1,0 +1,27 @@
+{
+  "schema": "fettle.verify.phase3_screenshots/1",
+  "images_total": 2,
+  "images_passed": 2,
+  "results": [
+    {
+      "ok": true,
+      "width": 1280,
+      "height": 800,
+      "luma_mean": 26.74,
+      "luma_variance": 198.33,
+      "sampled_colors": 164,
+      "path": "tools/verify/results/phase4/round2/appimage.png",
+      "bytes": 286839
+    },
+    {
+      "ok": true,
+      "width": 1280,
+      "height": 800,
+      "luma_mean": 29.59,
+      "luma_variance": 467.64,
+      "sampled_colors": 186,
+      "path": "tools/verify/results/phase4/round2/flatpak.png",
+      "bytes": 267661
+    }
+  ]
+}

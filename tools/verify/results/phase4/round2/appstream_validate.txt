@@ -1,0 +1,3 @@
+I: org.fettle.Fettle:7: summary-has-dot-suffix Repair. Reshape. Print.
+
+✔ Validation was successful: infos: 1, pedantic: 1

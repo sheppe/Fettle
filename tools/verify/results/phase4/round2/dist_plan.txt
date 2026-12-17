@@ -1,0 +1,46 @@
+announcing v0.1.0
+  fettle-app 0.1.0
+    source.tar.gz
+      [checksum] source.tar.gz.sha256
+    fettle-app-installer.sh
+    fettle-app-installer.ps1
+    sha256.sum
+    fettle-app-aarch64-apple-darwin.tar.xz
+      [bin] fettle-app
+      [misc] CHANGELOG.md, LICENSE, README.md
+      [checksum] fettle-app-aarch64-apple-darwin.tar.xz.sha256
+    fettle-app-x86_64-apple-darwin.tar.xz
+      [bin] fettle-app
+      [misc] CHANGELOG.md, LICENSE, README.md
+      [checksum] fettle-app-x86_64-apple-darwin.tar.xz.sha256
+    fettle-app-x86_64-pc-windows-msvc.zip
+      [bin] fettle-app.exe
+      [misc] CHANGELOG.md, LICENSE, README.md
+      [checksum] fettle-app-x86_64-pc-windows-msvc.zip.sha256
+    fettle-app-x86_64-unknown-linux-gnu.tar.xz
+      [bin] fettle-app
+      [misc] CHANGELOG.md, LICENSE, README.md
+      [checksum] fettle-app-x86_64-unknown-linux-gnu.tar.xz.sha256
+  fettle-cli 0.1.0
+    source.tar.gz
+      [checksum] source.tar.gz.sha256
+    fettle-cli-installer.sh
+    fettle-cli-installer.ps1
+    sha256.sum
+    fettle-cli-aarch64-apple-darwin.tar.xz
+      [bin] fettle
+      [misc] CHANGELOG.md, LICENSE, README.md
+      [checksum] fettle-cli-aarch64-apple-darwin.tar.xz.sha256
+    fettle-cli-x86_64-apple-darwin.tar.xz
+      [bin] fettle
+      [misc] CHANGELOG.md, LICENSE, README.md
+      [checksum] fettle-cli-x86_64-apple-darwin.tar.xz.sha256
+    fettle-cli-x86_64-pc-windows-msvc.zip
+      [bin] fettle.exe
+      [misc] CHANGELOG.md, LICENSE, README.md
+      [checksum] fettle-cli-x86_64-pc-windows-msvc.zip.sha256
+    fettle-cli-x86_64-unknown-linux-gnu.tar.xz
+      [bin] fettle
+      [misc] CHANGELOG.md, LICENSE, README.md
+      [checksum] fettle-cli-x86_64-unknown-linux-gnu.tar.xz.sha256
+

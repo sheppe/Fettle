@@ -1,0 +1,11 @@
+   Compiling fettle-repair v0.1.0 (~/projects/fettle/crates/repair)
+   Compiling fettle-scene v0.1.0 (~/projects/fettle/crates/scene)
+   Compiling fettle-cli v0.1.0 (~/projects/fettle/crates/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.61s
+     Running tests/corpus_scan.rs (target/debug/build/fettle-cli/4b3203ce44cd07d1/out/corpus_scan-4b3203ce44cd07d1)
+
+running 1 test
+test corpus_reports_have_no_zero_fixed_clauses_and_honest_counts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.00s
+

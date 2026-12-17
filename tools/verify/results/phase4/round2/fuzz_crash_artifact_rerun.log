@@ -1,0 +1,14 @@
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.08s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.03s
+     Running `fuzz/target/x86_64-unknown-linux-gnu/release/fuzz_repair -artifact_prefix=~/projects/fettle/fuzz/artifacts/fuzz_repair/ -runs=1 ~/projects/fettle/tools/verify/results/phase4/fuzz_repair_crash.input`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 858117849
+INFO: Loaded 1 modules   (124523 inline 8-bit counters): 124523 [0x5627f3b3deb0, 0x5627f3b5c51b), 
+INFO: Loaded 1 PC tables (124523 PCs): 124523 [0x5627f3b5c520,0x5627f3d42bd0), 
+fuzz/target/x86_64-unknown-linux-gnu/release/fuzz_repair: Running 1 inputs 1 time(s) each.
+Running: ~/projects/fettle/tools/verify/results/phase4/fuzz_repair_crash.input
+Executed ~/projects/fettle/tools/verify/results/phase4/fuzz_repair_crash.input in 6 ms
+***
+*** NOTE: fuzzing was not performed, you have only
+***       executed the target code on a fixed set of inputs.
+***

@@ -1,0 +1,4 @@
+license-headers: scanned 68 Rust files under crates, xtask, fuzz/ (target/ excluded)
+PASS Cargo.toml [workspace.package] license = "MIT"
+PASS LICENSE contains 'MIT License'
+RESULT: PASS — 68/68 files with SPDX, 0 missing

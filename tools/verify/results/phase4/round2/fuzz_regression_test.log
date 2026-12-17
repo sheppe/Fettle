@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/fuzz_regression.rs (target/debug/build/fettle-repair/71ed69a5a2fb3185/out/fuzz_regression-71ed69a5a2fb3185)
+
+running 1 test
+test fuzz_repair_crash_regression_no_panic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

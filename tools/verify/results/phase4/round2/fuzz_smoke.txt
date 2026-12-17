@@ -1,0 +1,78 @@
+=== fuzz_stl: runs=2000 max_time=30s ===
+INFO: Loaded 1 PC tables (1544 PCs): 1544 [0x5575258e0558,0x5575258e65d8), 
+INFO:     1350 files found in ~/projects/fettle/fuzz/corpus/fuzz_stl
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 1350 min: 1b max: 937b total: 286567b rss: 44Mb
+#1351	INITED cov: 364 ft: 1390 corp: 227/44Kb exec/s: 0 rss: 70Mb
+#2000	DONE   cov: 364 ft: 1390 corp: 227/44Kb lim: 946 exec/s: 0 rss: 72Mb
+Done 2000 runs in 0 second(s)
+stat::number_of_executed_units: 2000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          0
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              72
+=== fuzz_obj: runs=2000 max_time=30s ===
+INFO: Loaded 1 PC tables (1046 PCs): 1046 [0x55e573650d48,0x55e573654ea8), 
+INFO:     1865 files found in ~/projects/fettle/fuzz/corpus/fuzz_obj
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 1865 min: 1b max: 1671b total: 388531b rss: 46Mb
+#1866	INITED cov: 279 ft: 1253 corp: 256/49Kb exec/s: 0 rss: 73Mb
+#2000	DONE   cov: 279 ft: 1253 corp: 256/49Kb lim: 1681 exec/s: 0 rss: 74Mb
+Done 2000 runs in 0 second(s)
+stat::number_of_executed_units: 2000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          0
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              74
+=== fuzz_ply: runs=2000 max_time=30s ===
+INFO: Loaded 1 PC tables (1848 PCs): 1848 [0x55641d3e0d48,0x55641d3e80c8), 
+INFO:     2151 files found in ~/projects/fettle/fuzz/corpus/fuzz_ply
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 2151 min: 1b max: 1700b total: 982711b rss: 45Mb
+#2152	INITED cov: 506 ft: 2186 corp: 388/169Kb exec/s: 0 rss: 91Mb
+#2152	DONE   cov: 506 ft: 2186 corp: 388/169Kb lim: 1700 exec/s: 0 rss: 91Mb
+Done 2152 runs in 0 second(s)
+stat::number_of_executed_units: 2152
+stat::average_exec_per_sec:     0
+stat::new_units_added:          0
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              91
+=== fuzz_3mf: runs=2000 max_time=30s ===
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 1716 min: 1b max: 1356b total: 1360911b rss: 52Mb
+#1717	INITED cov: 2690 ft: 7036 corp: 467/404Kb exec/s: 0 rss: 154Mb
+#1808	REDUCE cov: 2690 ft: 7036 corp: 467/404Kb lim: 1335 exec/s: 0 rss: 158Mb L: 1158/1325 MS: 1 EraseBytes-
+#1826	REDUCE cov: 2690 ft: 7036 corp: 467/404Kb lim: 1335 exec/s: 0 rss: 158Mb L: 303/1325 MS: 3 ChangeBinInt-ChangeBit-EraseBytes-
+#2000	DONE   cov: 2690 ft: 7036 corp: 467/404Kb lim: 1335 exec/s: 0 rss: 161Mb
+Done 2000 runs in 0 second(s)
+stat::number_of_executed_units: 2000
+stat::average_exec_per_sec:     0
+stat::new_units_added:          2
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              161
+=== fuzz_fettle: runs=2000 max_time=30s ===
+	NEW_FUNC[1/1]: 0x55e1fe493fe0 in <serde_json::de::Deserializer<serde_json::read::SliceRead>>::parse_exponent_overflow ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.157/src/de.rs:859
+#1529	NEW    cov: 1289 ft: 3197 corp: 485/66Kb lim: 342 exec/s: 1529 rss: 72Mb L: 69/334 MS: 4 ShuffleBytes-ChangeASCIIInt-ChangeBit-ChangeBinInt-
+#1738	NEW    cov: 1289 ft: 3201 corp: 486/67Kb lim: 342 exec/s: 1738 rss: 73Mb L: 215/334 MS: 2 ChangeByte-CopyPart-
+#1789	NEW    cov: 1290 ft: 3204 corp: 487/67Kb lim: 342 exec/s: 1789 rss: 73Mb L: 184/334 MS: 1 ChangeASCIIInt-
+#1905	REDUCE cov: 1290 ft: 3204 corp: 487/67Kb lim: 342 exec/s: 1905 rss: 74Mb L: 144/334 MS: 1 EraseBytes-
+#2000	DONE   cov: 1290 ft: 3204 corp: 487/67Kb lim: 342 exec/s: 2000 rss: 74Mb
+Done 2000 runs in 1 second(s)
+stat::number_of_executed_units: 2000
+stat::average_exec_per_sec:     2000
+stat::new_units_added:          4
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              74
+=== fuzz_repair: runs=2000 max_time=30s ===
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 2195 min: 1b max: 693b total: 1208487b rss: 56Mb
+#1024	pulse  cov: 12416 ft: 43718 corp: 672/306Kb exec/s: 341 rss: 346Mb
+#2048	pulse  cov: 12657 ft: 46367 corp: 1130/612Kb exec/s: 256 rss: 358Mb
+#2196	INITED cov: 12664 ft: 46818 corp: 1244/689Kb exec/s: 244 rss: 358Mb
+#2196	DONE   cov: 12664 ft: 46818 corp: 1244/689Kb lim: 693 exec/s: 244 rss: 358Mb
+Done 2196 runs in 9 second(s)
+stat::number_of_executed_units: 2196
+stat::average_exec_per_sec:     244
+stat::new_units_added:          0
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              358
