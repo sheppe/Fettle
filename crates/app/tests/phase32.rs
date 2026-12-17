@@ -191,3 +191,95 @@ fn m_r_s_shortcuts_are_inert_while_typing_or_in_a_dialog() {
     assert!(matches!(h.state().dialog, Some(Dialog::Preferences)));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+fn set_mods(h: &mut Harness<'static, FettleApp>, m: Modifiers) {
+    h.input_mut().events.push(egui::Event::ModifiersChanged(m));
+}
+
+#[test]
+fn escape_cancels_live_gizmo_drag_without_undo_or_selection_change() {
+    let dir = tmpdir("escape");
+    let mut h = harness(AppOptions {
+        settings_path: Some(dir.join("settings.json")),
+        ..Default::default()
+    });
+    h.run();
+    h.get_by_label("Add Box").click();
+    h.run();
+    let vr = h.get_by_label("Viewport").rect();
+    let id = h.state().scene().objects[0].id;
+    let center = {
+        let b = h.state().scene().objects[0].world_bbox();
+        (b.min + b.max) * 0.5
+    };
+    set_mods(&mut h, Modifiers::NONE);
+    for (mode_key, label) in [
+        (egui::Key::M, "Move"),
+        (egui::Key::R, "Rotate"),
+        (egui::Key::S, "Scale"),
+    ] {
+        h.key_press(mode_key);
+        h.run();
+        let digest_before = h.state().scene_digest();
+        let undo_before = h.state().engine.undo_depth();
+        let o3 = [center.x as f32, center.y as f32, center.z as f32];
+        let c = h.state().camera.project(vr, o3).expect("project origin");
+        let tip = h
+            .state()
+            .camera
+            .project(vr, [o3[0] + 10.0, o3[1], o3[2]])
+            .expect("project axis tip");
+        let dir = (tip - c).normalized();
+        let start = c + dir * 48.0;
+        h.input_mut().events.push(egui::Event::PointerMoved(start));
+        h.step();
+        h.input_mut().events.push(egui::Event::PointerButton {
+            pos: start,
+            button: egui::PointerButton::Primary,
+            pressed: true,
+            modifiers: Modifiers::NONE,
+        });
+        h.step();
+        for i in 1..=6 {
+            let p = start + dir * (20.0 * i as f32 / 6.0);
+            h.input_mut().events.push(egui::Event::PointerMoved(p));
+            h.step();
+        }
+        assert_ne!(
+            h.state().scene_digest(),
+            digest_before,
+            "{label}: drag must change the scene live before Escape"
+        );
+        h.key_press(egui::Key::Escape);
+        h.step();
+        h.run();
+        h.input_mut().events.push(egui::Event::PointerButton {
+            pos: start + dir * 20.0,
+            button: egui::PointerButton::Primary,
+            pressed: false,
+            modifiers: Modifiers::NONE,
+        });
+        h.step();
+        assert_eq!(
+            h.state().scene_digest(),
+            digest_before,
+            "{label}: Escape must restore the pre-drag pose and selection"
+        );
+        assert_eq!(
+            h.state().engine.undo_depth(),
+            undo_before,
+            "{label}: Escape cancel must not push an undo checkpoint"
+        );
+        assert_eq!(
+            h.state().scene().selection,
+            vec![id],
+            "{label}: Escape must not clear the selection"
+        );
+        assert_eq!(
+            h.state().status_message(),
+            "Drag cancelled.",
+            "{label}: cancel status"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}

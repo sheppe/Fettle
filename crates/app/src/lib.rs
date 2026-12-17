@@ -2694,6 +2694,17 @@ impl FettleApp {
         let ctrl = mods.ctrl || mods.command;
         let shift = mods.shift;
         let dialog_open = self.dialog.is_some() || self.repair_offer.is_some();
+        // An active live gizmo drag owns Escape: cancel the gesture and
+        // consume the key (no selection change, no undo checkpoint).
+        if keys.contains(&Key::Escape)
+            && (self.gizmo_drag.is_some() || self.engine.gesture_active())
+        {
+            self.gizmo_drag = None;
+            self.engine.cancel_gesture();
+            self.sync_after_change();
+            self.set_status("Drag cancelled.", false);
+            return;
+        }
         // Esc always cancels the top dialog / banner first.
         if keys.contains(&Key::Escape) {
             if self.dialog.is_some() {
