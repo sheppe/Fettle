@@ -1,0 +1,27 @@
+PASS fresh_copy_owlbear: {"bytes": 84030284, "sha256": "c5bc0dd6a3c46bd08931121efcd4e8239db6007b524011969ecddfed3327b4b7", "src": "/run/media/sheppe/Sheppe Storage/3D Objects/D&D/Minis/Monsters/Owlbear_01_32mm.stl"}
+PASS fresh_copy_base: {"bytes": 271284, "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80", "src": "/run/media/sheppe/Sheppe Storage/3D Objects/D&D/Minis/Bases/mz4250 bases/large_creature.stl"}
+PASS release_binary_available: {"binary": "/home/sheppe/projects/fettle/target/release/fettle"}
+PASS owlbear_deep_exit_0: {"exit": 0, "wall_s": 40.99}
+PASS owlbear_deep_status_repaired: {"status": "repaired"}
+PASS owlbear_deep_watertight_true: {"watertight": true}
+PASS owlbear_deep_issues_remaining_0: {"issues_remaining": 0}
+PASS owlbear_deep_fields_present_and_typed: {"rounds": 2, "watertight": true, "elapsed_s": 30.961}
+PASS owlbear_deep_wall_within_600s: {"wall_s": 40.99, "limit_s": 600}
+PASS owlbear_deep_output_written: {"out": "/home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/owlbear_deep_fixed.stl", "bytes": 84030284}
+PASS clean_deep_exit_0: {"exit": 0, "wall_s": 0.147}
+PASS clean_deep_fast_noop: {"wall_s": 0.147, "status": "clean", "issues_found": 0, "issues_remaining": 0, "watertight": true}
+PASS clean_deep_key_present: {"rounds": 1, "watertight": true, "elapsed_s": 0.077}
+PASS merge_exit_0: {"exit": 0, "wall_s": 70.14}
+PASS merge_status_combined: {"status": "combined"}
+PASS merge_watertight_true: {"watertight": true}
+PASS merge_issues_remaining_0: {"issues_remaining": 0}
+PASS merge_volume_within_2pct_of_parts_sum: {"volume_mm3": 44634.760706634435, "parts_sum_mm3": 44634.76070666937, "relative_diff": 7.826158794769807e-13, "limit": 0.02}
+PASS merge_note_in_report_notes: {"expected": "Deep repair was used for Owlbear_01_32mm.stl.", "notes": ["Deep repair was used for Owlbear_01_32mm.stl."]}
+PASS merge_note_on_stdout: {"expected": "Deep repair was used for Owlbear_01_32mm.stl."}
+PASS merge_no_voxel_fallback_sentence: {"sentence_present": false}
+PASS merge_output_written: {"out": "/home/sheppe/.hermes/cache/scratch/fettle-ui2-p32-gate/owlbear_base_merged.stl", "bytes": 84300684}
+PASS nonconverging_exit_1_honest: {"exit": 1, "status": "could_not_repair", "wall_s": 0.014}
+PASS nonconverging_not_watertight_and_remaining_positive: {"watertight": false, "issues_remaining": 3}
+PASS nonconverging_deep_fields_honest: {"rounds": 2, "watertight": false, "elapsed_s": 0.0}
+PASS nonconverging_never_claims_already_clean_or_panics: {"already_clean": false, "panic": false}
+CLI GATE: PASS — 26/26 checks; wrote tools/verify/results/phase3-fix2/round4/cli_gate.json

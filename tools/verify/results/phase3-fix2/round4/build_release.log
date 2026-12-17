@@ -1,0 +1,4 @@
+   Compiling fettle-scene v0.1.0 (/home/sheppe/projects/fettle/crates/scene)
+   Compiling fettle-app v0.1.0 (/home/sheppe/projects/fettle/crates/app)
+   Compiling fettle-cli v0.1.0 (/home/sheppe/projects/fettle/crates/cli)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.76s

@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/run_report_notes.rs (target/debug/build/fettle-cli/4e33325c80c83341/out/run_report_notes-4e33325c80c83341)
+
+running 1 test
+test run_report_includes_deep_repair_extra_lines_for_boolean ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
