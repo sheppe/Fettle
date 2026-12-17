@@ -8,7 +8,7 @@ Fettle helps you fix, combine, and lightly edit 3D-printable models on your desk
 
 ## Getting started
 
-1. **Install or build.** Download a package from the repository's Releases page when available (Linux tarball + AppImage; Flatpak preview; Windows MSI/zip; macOS unsigned DMG), or build from source with `make build` (binaries land in `target/release/`). Run `fettle-app` or `make run`.
+1. **Install or build.** Download a package from the repository's Releases page when available (Linux tarball + AppImage + Flatpak; Windows MSI/zip; macOS unsigned DMG), or build from source with `make build` (binaries land in `target/release/`). Run `fettle-app` or `make run`.
 2. **First launch.** The window opens at 1280×800 (minimum 960×600) with an empty scene:
    - Viewport centre says `Drag a model here, or use File ▸ Import…`, with an `Import a model…` button and the hint `…or add a primitive: Box, Cylinder, Sphere, Cone, Torus, Wedge.`
    - Objects panel: `No objects yet.` · Properties: `Nothing selected. Click an object in the viewport or list.`
@@ -213,7 +213,7 @@ fettle-app --perf --tris 2000000 --frames 600 --json perf.json   # offscreen vie
 
 All three headless commands accept `--json <path>`:
 
-- `fettle repair ... --json report.json` → `fettle.repair-report/1` with `command`, `status`, counts (`issues_found`, `issues_fixed`, `issues_remaining`, `warnings`), per-issue lines, `result.issues` and `notes`. It is written even on failure paths (remaining issues, rejected simplify, blocked combine) so scripts can inspect why.
+- `fettle repair ... --json report.json` → `fettle.repair-report/1`. Top-level fields: `schema`, `file`, `command`, `combine`, `notes`, `input`, `result`, a top-level `issues` array (one entry per issue line), plus summary fields `issues_found`, `verdict`, `actions_taken`, `warnings`, `triangles_before`, `triangles_after`, `volume_before`, `volume_after`, `geometry_changed`, `kernel_valid`, `kernel_checked`, `kernel_status`, `pre`, `post`. The `result` object holds `status`, `triangles`, `watertight`, `volume_mm3`, `issues_found`, `issues_fixed`, `issues_remaining`, `warnings`, and `simplify`. It is written even on failure paths (remaining issues, rejected simplify, blocked combine) so scripts can inspect why.
 - `fettle combine ... --json combine.json` → `fettle.repair-report/1` including `combine` inputs/outcome; a blocked or failed boolean writes the report and exits 1 without creating the output file.
 - `fettle convert ... --json convert.json` → `fettle.convert-report/1` with input/output formats, triangle counts, colours preserved/dropped and notes.
 - `fettle run script.json --json run.json` → `fettle.run-report/1`: per-command `{index, cmd, status, result, object_ids}`, errors/failed command, final scene objects with world `bbox_mm`, `undo_depth`, `redo_depth`, and `outputs` (relative display paths).
@@ -237,7 +237,7 @@ All three headless commands accept `--json <path>`:
 - **“Why does Diagnostics show idle or a low fps while dragging?”** Diagnostics shows `idle` when nothing has rendered for 500 ms and only measures rendered frames. Expect roughly display-refresh fps under vsync; the readout is not a benchmark. Run `fettle-app --fps-probe 600 --stats out.json` (or `make fps-probe`) and inspect p50/p95 intervals. On a 60 Hz output ~60 fps is the healthy ceiling; on a 200 Hz output ~200 fps was measured on the RTX 3060 Ti reference machine. Integrated-graphics numbers are not yet validated (see [release notes](releases/v1.0.0.md)).
 - **“Preferences won't remember / app starts in the wrong preset.”** Preferences live in `~/.config/fettle/settings.json` (or `$XDG_CONFIG_HOME/fettle/settings.json`). If the file is missing, unreadable, or corrupt, Fettle silently falls back to `Fusion 360`; delete the file to reset, or pick the preset again in `Edit ▸ Preferences…`.
 - **“How do I open a file from the command line?”** `fettle-app --open model.fettle` opens `.fettle` projects; use the Import button/picker for STL/OBJ/PLY/3MF, or drag-and-drop them onto the window.
-- **Flatpak/AppImage notes:** use the packaged builds from Releases when published. For an AppImage, make it executable (`chmod +x Fettle*.AppImage`) and run it. For Flatpak, the app id is `org.fettle.Fettle` (e.g. `flatpak run org.fettle.Fettle`). Local builds follow the repository README; configuration in `packaging/` is the source of truth.
+- **Flatpak/AppImage notes:** use the packaged builds from Releases when published. For an AppImage, make it executable (`chmod +x Fettle*.AppImage`) and run it. For Flatpak, the app id is `org.fettle.Fettle` (`flatpak run org.fettle.Fettle`); the package is built against `org.freedesktop.Platform` 26.08 and verified with `--version` plus a GUI smoke run. Building it locally with `make package-flatpak` requires `org.freedesktop.Sdk//26.08` installed. Configuration in `packaging/flatpak/org.fettle.Fettle.yml` is the source of truth.
 - **Where is my data?** Fettle keeps no telemetry and no cloud state. Projects are `.fettle` files you save; recent files and preferences are the only config written (`~/.config/fettle/`).
 
 ## Glossary

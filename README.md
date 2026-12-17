@@ -29,7 +29,7 @@ Fettle is an open-source (MIT) desktop tool for fixing, combining, and making sm
 
 ## Install
 
-Prebuilt packages are attached to GitHub Releases when published: Linux tarball + AppImage (Flatpak is a preview — see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) and `packaging/flatpak/`), Windows MSI and portable zip, and macOS unsigned DMG — see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) for per-platform notes. Windows and macOS artifacts are built by the release CI workflow; macOS builds are unsigned for now.
+Prebuilt packages are attached to GitHub Releases when published: Linux tarball, AppImage, and Flatpak (built against `org.freedesktop.Platform` 26.08 and verified with `flatpak run org.fettle.Fettle --version` plus a GUI smoke run — a local `make package-flatpak` needs `org.freedesktop.Sdk//26.08` installed; see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) and `packaging/flatpak/`), Windows MSI and portable zip, and macOS unsigned DMG — see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) for per-platform notes. Windows and macOS artifacts are built by the release CI workflow; macOS builds are unsigned for now.
 
 ### Build from source
 
