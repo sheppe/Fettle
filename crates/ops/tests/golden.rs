@@ -29,9 +29,14 @@ fn fnv_mesh(m: &Mesh) -> String {
     };
     feed(&(m.positions.len() as u64).to_le_bytes());
     for p in &m.positions {
-        feed(&p.x.to_bits().to_le_bytes());
-        feed(&p.y.to_bits().to_le_bytes());
-        feed(&p.z.to_bits().to_le_bytes());
+        // Quantise to 0.001 mm (1 micrometre) before hashing: exact f32 bit
+        // patterns differ between platforms/CRT libm (e.g. sin/cos in curved
+        // primitives), which made the digest platform-dependent. 1e-3 mm still
+        // catches any real geometry change.
+        for v in [p.x, p.y, p.z] {
+            let q = (f64::from(v) * 1000.0).round() as i64;
+            feed(&q.to_le_bytes());
+        }
     }
     feed(&(m.tris.len() as u64).to_le_bytes());
     for t in &m.tris {
