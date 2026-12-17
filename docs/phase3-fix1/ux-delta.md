@@ -54,3 +54,7 @@ At the time of writing, `docs/phase3-fix1/research.md` is still the `IN PROGRESS
 - Checked `docs/phase3-fix1/research.md` (Verified 2026-12-17): Blender (`MMB` orbit, `Shift+MMB` pan, `Ctrl+MMB` drag-zoom, wheel = zoom) and SolidWorks (`MMB` orbit, `Ctrl+MMB` pan, `Shift+MMB` drag-zoom, wheel = zoom to pointer) rows, hint lines, hover hints and check 39 bindings all match our §2 table — no binding/orientation changes needed.
 - Added the §2 footnote documenting the divergences: vendor docs say Blender wheel zoom is view-centre and SolidWorks Shift+MMB drag-zoom is about screen centre, while Fettle applies universal cursor-anchored zoom in every preset; Blender `Home`/`NumpadPeriod` fit + `Alt+MMB` pivot, `Fusion 360 (stock)`, and SolidWorks `Spacebar` View Selector / `View ▸ Zoom to Area` are future extras, not shipped (D1/D2/D7).
 - Fusion 360 footer/owner row unchanged per D1; the research dependency note above is now closed by this sync.
+
+## Sync — Round 2 review note (AccessKit wording)
+
+- `Navigation preset` in `Preferences` is a labelled dropdown (label + menu button showing the current value; options `Fusion 360`, `Blender`, `SolidWorks`), not a literal egui ComboBox role. The ux.md "combo" wording is read as a labelled value selector requiring exact label/option strings, immediate apply, hint update and Close/Esc; all verified in Round 2 (`ux-review.md` checks 30, 39) — **accepted, labels/interaction match**, no app change requested.

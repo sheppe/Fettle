@@ -1519,9 +1519,14 @@ fn camera_nav(r: &mut HarnessReport) {
     // fresh empty app diagnostics idle
     let mut he = harness_with_paths(Vec::new());
     he.run();
-    let idle_ok = has_label_contains(&he, "idle |");
+    let idle_ok = has_label_contains(&he, "idle |") && has_label(&he, "idle | 0 tris | 0 objects");
     chk(r, "c40_diagnostics_idle_when_idle", idle_ok,
-        Some(json!({"expected": "idle | 0 tris | 0 objects"})));
+        Some(json!({"expected_exact": "idle | 0 tris | 0 objects"})));
+    // continuous rendering readout format on the fixture app (many gesture frames ran)
+    let active_ok = has_label_contains(&h, " fps · ") && has_label_contains(&h, " ms | ")
+        && has_label_contains(&h, "264 tris") && has_label_contains(&h, "2 objects");
+    chk(r, "c40_diagnostics_active_format", active_ok,
+        Some(json!({"expected": "{fps} fps · {ms:.1} ms | 264 tris | 2 objects"})));
     // hover Diagnostics for Renderer tooltip
     if let Some(node) = he.query_by_label_contains("idle |") {
         let rect = node.rect();
@@ -1678,6 +1683,14 @@ fn nav_presets(r: &mut HarnessReport) {
     chk(r, "c39_solidworks_ctrl_mmb_pan",
         !close3(after.0, before.0, 1e-4) && (after.1 - before.1).abs() <= 1e-4
             && (after.2 - before.2).abs() <= 1e-4 && (after.3 - before.3).abs() <= 1e-4,
+        Some(json!({"before": before, "after": after})));
+    // SolidWorks Shift+MMB drag zoom (research.md: Shift+MMB drag zooms)
+    let before = cam_tuple(&h);
+    drag_mmb(&mut h, c, egui::Vec2::new(0.0, -50.0), Modifiers::SHIFT);
+    let after = cam_tuple(&h);
+    chk(r, "c39_solidworks_shift_mmb_zoom",
+        (after.3 - before.3).abs() > 1e-3 && (after.1 - before.1).abs() <= 1e-4
+            && (after.2 - before.2).abs() <= 1e-4,
         Some(json!({"before": before, "after": after})));
     // SolidWorks wheel zoom
     let before = cam_tuple(&h);

@@ -1,0 +1,13 @@
+bench regression check:
+  generated pass: 310 (baseline 310, required >= 310)
+  volume pass: 310 (baseline 310, required >= 310)
+  controls unchanged: 30 (baseline 30, required >= 30)
+  defects detected: 310 (baseline 310, required >= 310)
+  report/artifact consistency mismatches: 0
+  merge pass: 30 (baseline 30)
+  subtract pass: 30 (baseline 30)
+  perf 1M: 1669.1 ms (baseline 1644.0 ms, tolerance 5000.0 ms)
+  perf 2M: 3326.6 ms (threshold 10000 ms)
+  perf 5M: 8982.9 ms (baseline 8989.5 ms, tolerance 30000.0 ms)
+  e2e: 310/310 (100.0%)
+RESULT: PASS

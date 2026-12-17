@@ -1,0 +1,165 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "schema_fettle_framestats_1",
+      "ok": true,
+      "detail": "fettle.framestats/1"
+    },
+    {
+      "name": "header_fields_present",
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "name": "summary_fields_present",
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "name": "frames_positive_int",
+      "ok": true,
+      "detail": 120
+    },
+    {
+      "name": "elapsed_s_positive_finite",
+      "ok": true,
+      "detail": 0.6046686189999998
+    },
+    {
+      "name": "fps_mean_positive_finite",
+      "ok": true,
+      "detail": 198.45580906522957
+    },
+    {
+      "name": "over_budget_pct_range",
+      "ok": true,
+      "detail": 0.8403361344537815
+    },
+    {
+      "name": "stat_fields_present_finite_nonneg",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "interval_order_p50_le_p95_le_p99_le_max",
+      "ok": true,
+      "detail": {
+        "interval_ms": [
+          5.002121,
+          5.145314,
+          5.197094,
+          15.289427
+        ]
+      }
+    },
+    {
+      "name": "ui_order_p50_le_p95_le_max",
+      "ok": true,
+      "detail": {
+        "ui_ms": [
+          0.249937,
+          0.33016399999999996,
+          5.464341
+        ]
+      }
+    },
+    {
+      "name": "submit_order_p50_le_p95_le_max",
+      "ok": true,
+      "detail": {
+        "submit_ms": [
+          0.086026,
+          0.136281,
+          0.472325
+        ]
+      }
+    },
+    {
+      "name": "fps_mean_plausible_vs_elapsed",
+      "ok": true,
+      "detail": {
+        "fps_mean": 198.45580906522957,
+        "frames/elapsed": 198.456
+      }
+    },
+    {
+      "name": "header_type_desired_maximum_frame_latency",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "header_type_window_inner_size",
+      "ok": true,
+      "detail": [
+        1280,
+        800
+      ]
+    },
+    {
+      "name": "header_type_native_pixels_per_point",
+      "ok": true,
+      "detail": 1.0
+    },
+    {
+      "name": "header_type_scene_tris",
+      "ok": true,
+      "detail": 264
+    },
+    {
+      "name": "header_type_objects",
+      "ok": true,
+      "detail": 2
+    }
+  ],
+  "values": {
+    "interval_p50_ms": 5.002121,
+    "interval_p95_ms": 5.145314,
+    "interval_p99_ms": 5.197094,
+    "interval_max_ms": 15.289427,
+    "ui_p50_ms": 0.249937,
+    "submit_p50_ms": 0.086026,
+    "ui_p95_ms": 0.33016399999999996,
+    "submit_p95_ms": 0.136281,
+    "ui_max_ms": 5.464341,
+    "submit_max_ms": 0.472325,
+    "frames": 120,
+    "elapsed_s": 0.6046686189999998,
+    "fps_mean": 198.45580906522957,
+    "over_budget_pct": 0.8403361344537815
+  },
+  "gate": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "fps_mean_ge_57",
+        "ok": true,
+        "detail": 198.45580906522957
+      },
+      {
+        "name": "interval_p95_le_20ms",
+        "ok": true,
+        "detail": 5.145314
+      },
+      {
+        "name": "over_budget_le_5pct",
+        "ok": true,
+        "detail": 0.8403361344537815
+      },
+      {
+        "name": "ui_p50_le_1ms",
+        "ok": true,
+        "detail": 0.249937
+      },
+      {
+        "name": "ui_p95_le_3ms",
+        "ok": true,
+        "detail": 0.33016399999999996
+      }
+    ]
+  }
+}

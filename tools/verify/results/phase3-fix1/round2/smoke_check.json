@@ -1,0 +1,17 @@
+{
+  "schema": "fettle.verify.phase3_screenshots/1",
+  "images_total": 1,
+  "images_passed": 1,
+  "results": [
+    {
+      "ok": true,
+      "width": 1280,
+      "height": 800,
+      "luma_mean": 29.53,
+      "luma_variance": 461.34,
+      "sampled_colors": 180,
+      "path": "tools/verify/results/phase3-fix1/round2/smoke.png",
+      "bytes": 263919
+    }
+  ]
+}

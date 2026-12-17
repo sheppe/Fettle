@@ -1,0 +1,3 @@
+d933eb99a9d26622deaf4ab9bcf239e4469207f854cb9667cc8a0d97a40d2b96  tools/verify/ui_harness/src/scenarios.rs
+06e9bdbe5b5ab9afb6ec4d9ffebfa11a8f9d5cbe9cdff89e7ef0a235afa064fe  tools/verify/phase3-fix1/check_framestats.py
+045a93941ac0045141d8081bc7fa8f18f96a1740386c8e8d0386568b742bfac1  tools/verify/phase3-fix1/boxcyl.fettle

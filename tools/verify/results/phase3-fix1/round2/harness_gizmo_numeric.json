@@ -1,0 +1,51 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "gizmo_numeric",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "numeric_scale_x_doubles_width",
+      "ok": true,
+      "detail": 40.0
+    },
+    {
+      "name": "numeric_position_x_sets_centre",
+      "ok": true,
+      "detail": 10.399999999999999
+    },
+    {
+      "name": "grid_snap_moves_to_grid",
+      "ok": true,
+      "detail": {
+        "after": 10.0,
+        "before": 10.399999999999999
+      }
+    },
+    {
+      "name": "grid_snap_idempotent",
+      "ok": true
+    },
+    {
+      "name": "numeric_rotation_z_90_applies",
+      "ok": true,
+      "detail": {
+        "digest_changed": true,
+        "status": "Rotated \"Box 1\" 90 deg about z."
+      }
+    },
+    {
+      "name": "snap_controls_present",
+      "ok": true
+    },
+    {
+      "name": "snap_step_present",
+      "ok": true
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 27.952061,
+  "data": null
+}
