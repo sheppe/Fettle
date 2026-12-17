@@ -609,6 +609,67 @@ fn subset_scale_status(name: &str, factors: &[f64; 3], factor: f64) -> Option<St
     }
 }
 
+/// Derive per-axis scale magnitudes from an object's affine transform:
+/// lengths of the upper-3x3 columns (rotation invariant for diagonal scales;
+/// exact for axis-aligned numeric/gizmo scaling). Returns zeros if singular.
+fn object_scale_factors(o: &Object) -> [f64; 3] {
+    let m = &o.transform.m;
+    let mut out = [1.0f64; 3];
+    for (c, slot) in out.iter_mut().enumerate() {
+        let l = (m[0][c] * m[0][c] + m[1][c] * m[1][c] + m[2][c] * m[2][c]).sqrt();
+        *slot = if l.is_finite() { l } else { 0.0 };
+    }
+    out
+}
+
+fn fmt_scale(v: f64) -> String {
+    let r = (v * 1_000_000.0).round() / 1_000_000.0;
+    let r = if r == 0.0 { 0.0 } else { r };
+    if (r - r.round()).abs() < 1e-9 {
+        format!("{:.0}", r)
+    } else {
+        let s = format!("{r:.6}");
+        s.trim_end_matches('0').trim_end_matches('.').to_string()
+    }
+}
+
+/// W-B scale-field math: editing one field of `current` to `new_value`.
+/// Returns `(command_factors, resulting_displayed_scales)`.
+/// Linked ON applies the same factor `new_value/current[idx]` to all three
+/// axes (ratios preserved); OFF scales only the edited axis. Rejects
+/// non-finite/non-positive new values and a zero/near-zero current axis
+/// without dividing.
+fn scale_field_apply(
+    current: [f64; 3],
+    idx: usize,
+    new_value: f64,
+    linked: bool,
+) -> Result<([f64; 3], [f64; 3]), &'static str> {
+    if idx > 2 || !new_value.is_finite() || new_value <= 0.0 {
+        return Err("Scale factors must be positive numbers.");
+    }
+    let cur = current[idx];
+    if !cur.is_finite() || cur <= 1e-12 {
+        return Err("Scale factors must be positive numbers.");
+    }
+    let factor = new_value / cur;
+    if !factor.is_finite() || factor <= 0.0 {
+        return Err("Scale factors must be positive numbers.");
+    }
+    let mut factors = [1.0f64; 3];
+    let mut result = current;
+    if linked {
+        factors = [factor; 3];
+        for (i, r) in result.iter_mut().enumerate() {
+            *r = current[i] * factor;
+        }
+    } else {
+        factors[idx] = factor;
+        result[idx] = new_value;
+    }
+    Ok((factors, result))
+}
+
 fn transform_is_identity(m: &Mat4) -> bool {
     m.m == Mat4::IDENTITY.m
 }
@@ -698,8 +759,8 @@ pub struct FettleApp {
     // gizmo
     gizmo_mode: GizmoMode,
     gizmo_drag: Option<GizmoDrag>,
-    /// Per-axis scale locks (X,Y,Z); session-scoped, never persisted.
-    scale_lock: [bool; 3],
+    /// W-B proportional scale link (R2/R3); session-scoped, default off.
+    scale_link: bool,
     // object-list double-click tracking
     // pending file op after save prompt
     pub render_target: [u32; 2],
@@ -938,7 +999,7 @@ impl FettleApp {
             opened_initial: false,
             gizmo_mode: GizmoMode::Translate,
             gizmo_drag: None,
-            scale_lock: [false; 3],
+            scale_link: false,
             render_target: [1280, 800],
             last_render_ok: false,
             viewport_rect: None,
@@ -1219,6 +1280,11 @@ impl FettleApp {
 
     /// Observable W-A metric: number of GPU mesh vertex/index buffer builds
     /// (normal recomputes). Transform-only changes keep this constant.
+    /// Current W-B proportional-scale link state (session-scoped).
+    pub fn scale_link(&self) -> bool {
+        self.scale_link
+    }
+
     pub fn mesh_rebuild_count(&self) -> u64 {
         self.renderer
             .as_ref()
@@ -1380,6 +1446,12 @@ impl FettleApp {
         if self.tf_owner.as_ref().map(|(i, n)| (*i, n.clone())) != Some((id, name.clone())) {
             self.tf_rotation = [0.0, 0.0, 0.0];
         }
+        let scales = self
+            .engine
+            .scene
+            .object(id)
+            .map(object_scale_factors)
+            .unwrap_or([1.0; 3]);
         self.tf_fields = [
             fmt_len(c.x),
             fmt_len(c.y),
@@ -1387,9 +1459,9 @@ impl FettleApp {
             fmt_len(self.tf_rotation[0]),
             fmt_len(self.tf_rotation[1]),
             fmt_len(self.tf_rotation[2]),
-            "1".to_string(),
-            "1".to_string(),
-            "1".to_string(),
+            fmt_scale(scales[0]),
+            fmt_scale(scales[1]),
+            fmt_scale(scales[2]),
         ];
         self.tf_owner = Some((id, name));
     }
@@ -3501,52 +3573,21 @@ impl FettleApp {
                 ];
                 let mut apply_tf: Option<usize> = None;
                 for (i, label) in labels.iter().enumerate() {
-                    if i >= 6 {
-                        let idx = i - 6;
-                        let locked = self.scale_lock[idx];
-                        let field = &mut self.tf_fields[i];
-                        let lock = &mut self.scale_lock[idx];
-                        ui.horizontal(|ui| {
-                            let l = ui.add_enabled(!locked, egui::Label::new(*label));
-                            let resp = ui
-                                .add_enabled(
-                                    !locked,
-                                    egui::TextEdit::singleline(field).desired_width(80.0),
-                                )
-                                .labelled_by(l.id);
-                            if locked {
-                                // Clicking a disabled field must not fall through
-                                // to global shortcuts (Backspace/Delete would
-                                // otherwise delete the selected object): give it
-                                // focus so keyboard input stays inert.
-                                let hit = ui.interact(
-                                    resp.rect,
-                                    ui.scope_id().with(("locked_scale_field", i)),
-                                    Sense::click(),
-                                );
-                                if hit.clicked() {
-                                    ui.memory_mut(|m| m.request_focus(hit.id));
-                                }
-                            } else if resp.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                                apply_tf = Some(i);
-                            }
-                            ui.checkbox(lock, format!("Lock {}", ["X", "Y", "Z"][idx]));
-                        });
-                    } else {
-                        ui.horizontal(|ui| {
-                            let l = ui.label(*label);
-                            let resp = ui
-                                .add(
-                                    egui::TextEdit::singleline(&mut self.tf_fields[i])
-                                        .desired_width(80.0),
-                                )
-                                .labelled_by(l.id);
-                            if resp.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                                apply_tf = Some(i);
-                            }
-                        });
-                    }
+                    ui.horizontal(|ui| {
+                        let l = ui.label(*label);
+                        let resp = ui
+                            .add(
+                                egui::TextEdit::singleline(&mut self.tf_fields[i])
+                                    .desired_width(80.0),
+                            )
+                            .labelled_by(l.id);
+                        if resp.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+                            apply_tf = Some(i);
+                        }
+                    });
                 }
+                ui.checkbox(&mut self.scale_link, "Lock proportions")
+                    .on_hover_text("When on, editing any scale axis scales all three proportionally (ratios preserved) and the scale gizmo shows only the centre handle.");
                 if let Some(i) = apply_tf {
                     self.apply_tf_field(i, &primary_name, &primary_center);
                 }
@@ -3729,35 +3770,43 @@ impl FettleApp {
             }
             6..=8 => {
                 let idx = i - 6;
-                if self.scale_lock[idx] {
-                    self.refresh_tf_fields();
-                    return;
-                }
-                let factor = val;
-                if !factor.is_finite() || factor <= 0.0 {
-                    self.set_status("Scale factors must be positive numbers.", true);
-                    self.refresh_tf_fields();
-                    return;
-                }
-                if (factor - 1.0).abs() > 1e-9 {
-                    let mut f = [1.0; 3];
-                    for (a, slot) in f.iter_mut().enumerate() {
-                        if !self.scale_lock[a] {
-                            *slot = 1.0;
-                        }
+                let current = self
+                    .engine
+                    .scene
+                    .objects
+                    .iter()
+                    .find(|o| o.name == name)
+                    .map(object_scale_factors)
+                    .unwrap_or([1.0; 3]);
+                match scale_field_apply(current, idx, val, self.scale_link) {
+                    Err(msg) => {
+                        self.set_status(msg, true);
                     }
-                    f[idx] = factor;
-                    let actors = self.selected_solid_names();
-                    if self
-                        .run_command(Command::Scale {
-                            factors: f,
-                            targets: Some(vec![name.to_string()]),
-                        })
-                        .is_ok()
-                        && actors.len() == 1
-                        && let Some(line) = subset_scale_status(&actors[0], &f, factor)
-                    {
-                        self.set_status(line, false);
+                    Ok((f, _result)) => {
+                        if f.iter().any(|x| (x - 1.0).abs() > 1e-9) {
+                            let actors = self.selected_solid_names();
+                            if self
+                                .run_command(Command::Scale {
+                                    factors: f,
+                                    targets: Some(vec![name.to_string()]),
+                                })
+                                .is_ok()
+                            {
+                                if self.scale_link {
+                                    self.set_status(
+                                        format!(
+                                            "Scaled \"{name}\" (uniform) — factor {:.2}.",
+                                            f[idx]
+                                        ),
+                                        false,
+                                    );
+                                } else if actors.len() == 1
+                                    && let Some(line) = subset_scale_status(&actors[0], &f, f[idx])
+                                {
+                                    self.set_status(line, false);
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -4144,7 +4193,7 @@ impl FettleApp {
         };
         let len = 48.0f32;
         for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
-            if self.gizmo_mode == GizmoMode::Scale && self.scale_lock[axis_index(ax)] {
+            if self.gizmo_mode == GizmoMode::Scale && self.scale_link {
                 continue;
             }
             let v = ax.vec() * 10.0;
@@ -4200,10 +4249,11 @@ impl FettleApp {
         if self.gizmo_mode == GizmoMode::Scale && pos.distance(c) <= 9.0 {
             return Some(GizmoHandle::Uniform);
         }
+        let axes_hidden = self.gizmo_mode == GizmoMode::Scale && self.scale_link;
         let len = 48.0f32;
         let mut best: Option<(f32, Axis3)> = None;
         for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
-            if self.gizmo_mode == GizmoMode::Scale && self.scale_lock[axis_index(ax)] {
+            if axes_hidden {
                 continue;
             }
             let v = ax.vec() * 10.0;
@@ -4230,7 +4280,7 @@ impl FettleApp {
     /// currently hidden by an axis lock. Such drags are swallowed (never
     /// treated as box select / selection-clear).
     fn gizmo_locked_handle_at(&self, rect: egui::Rect, pos: Pos2) -> bool {
-        if self.gizmo_mode != GizmoMode::Scale || !self.scale_lock.iter().any(|l| *l) {
+        if self.gizmo_mode != GizmoMode::Scale || !self.scale_link {
             return false;
         }
         let Some(origin) = self.gizmo_origin() else {
@@ -4242,9 +4292,6 @@ impl FettleApp {
         };
         let len = 48.0f32;
         for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
-            if !self.scale_lock[axis_index(ax)] {
-                continue;
-            }
             let v = ax.vec() * 10.0;
             let tip = [o3[0] + v.x as f32, o3[1] + v.y as f32, o3[2] + v.z as f32];
             let Some(t) = self.camera.project(rect, tip) else {
@@ -4343,10 +4390,17 @@ impl FettleApp {
         }
 
         // LMB drag away from a gizmo handle = rubber-band box select (never camera).
-        // Drags starting on a locked (hidden) scale handle are swallowed.
+        // Drags starting on a hidden linked-scale axis handle are swallowed
+        // with a neutral hint (no transform, no selection change).
+        let hidden_handle_drag = response.drag_started_by(egui::PointerButton::Primary)
+            && self.gizmo_drag.is_none()
+            && self.gizmo_locked_handle_at(rect, press_origin);
+        if hidden_handle_drag {
+            self.set_status("Lock proportions is on — use the centre handle.", false);
+        }
         if response.drag_started_by(egui::PointerButton::Primary)
             && self.gizmo_drag.is_none()
-            && !pointer.is_some_and(|p| self.gizmo_locked_handle_at(rect, p))
+            && !hidden_handle_drag
         {
             let start = ui
                 .ctx()
@@ -4639,10 +4693,7 @@ impl FettleApp {
             }
             GizmoMode::Scale => {
                 let idx = axis_index(drag.axis);
-                if !drag.uniform && self.scale_lock[idx] {
-                    return;
-                }
-                if self.scale_lock.iter().all(|l| *l) {
+                if !drag.uniform && self.scale_link {
                     return;
                 }
                 let desired = (1.0 + dx * 0.01).clamp(0.05, 20.0);
@@ -4652,13 +4703,9 @@ impl FettleApp {
                 let ratio = (desired / drag.applied_factor).max(1e-6);
                 let mut factors = [1.0; 3];
                 if drag.uniform {
-                    for (a, f) in factors.iter_mut().enumerate() {
-                        if !self.scale_lock[a] {
-                            *f = ratio;
-                        }
-                    }
+                    factors = [ratio; 3];
                 } else {
-                    factors[idx] = if self.scale_lock[idx] { 1.0 } else { ratio };
+                    factors[idx] = ratio;
                 }
                 if factors.iter().all(|f| (*f - 1.0).abs() < 1e-12) {
                     return;
@@ -4765,18 +4812,18 @@ impl FettleApp {
                 }
                 let mut factors = [1.0; 3];
                 if drag.uniform {
-                    for (a, f) in factors.iter_mut().enumerate() {
-                        if !self.scale_lock[a] {
-                            *f = drag.applied_factor;
-                        }
-                    }
+                    factors = [drag.applied_factor; 3];
                 } else {
                     let idx = axis_index(drag.axis);
-                    if !self.scale_lock[idx] {
-                        factors[idx] = drag.applied_factor;
-                    }
+                    factors[idx] = drag.applied_factor;
                 }
                 if single {
+                    if drag.uniform && self.scale_link {
+                        return Some(format!(
+                            "Scaled \"{name}\" (uniform) — factor {:.2}.",
+                            drag.applied_factor
+                        ));
+                    }
                     subset_scale_status(&name, &factors, drag.applied_factor).or_else(|| {
                         let o = self.engine.scene.objects.iter().find(|o| o.name == name)?;
                         let e = o.world_bbox().extents();
@@ -5595,3 +5642,52 @@ fn _keep_imports_used(_: Option<PerfReport>, _: Option<Mat4>) {}
 
 pub use viewport::pick as pick_object;
 pub use viewport::run_perf;
+
+#[cfg(test)]
+mod phase33_scale_link_tests {
+    use super::*;
+
+    #[test]
+    fn linked_scale_preserves_ratios_with_same_factor() {
+        // Object at (2, 1, 1): linked edit X 2.0 -> 4.0 applies factor 2 to all.
+        let (factors, result) =
+            scale_field_apply([2.0, 1.0, 1.0], 0, 4.0, true).expect("valid linked edit");
+        assert_eq!(factors, [2.0, 2.0, 2.0]);
+        assert_eq!(result, [4.0, 2.0, 2.0]);
+        // Ratios preserved: 4:2:2 == 2:1:1.
+        assert!((result[0] / result[1] - 2.0).abs() < 1e-12);
+        assert!((result[1] / result[2] - 1.0).abs() < 1e-12);
+        // Editing Y 2.0 -> 5.0 (current Y=1.0) applies factor 5 to all.
+        let (factors, result) =
+            scale_field_apply([2.0, 1.0, 1.0], 1, 5.0, true).expect("valid linked Y");
+        assert_eq!(factors, [5.0, 5.0, 5.0]);
+        assert_eq!(result, [10.0, 5.0, 5.0]);
+    }
+
+    #[test]
+    fn unlinked_scale_scales_only_the_edited_axis() {
+        let (factors, result) =
+            scale_field_apply([2.0, 1.0, 1.0], 0, 4.0, false).expect("valid unlinked edit");
+        assert_eq!(factors, [2.0, 1.0, 1.0]);
+        assert_eq!(result, [4.0, 1.0, 1.0]);
+        let (factors, result) =
+            scale_field_apply([1.0, 3.0, 1.0], 2, 0.5, false).expect("valid unlinked Z");
+        assert_eq!(factors, [1.0, 1.0, 0.5]);
+        assert_eq!(result, [1.0, 3.0, 0.5]);
+    }
+
+    #[test]
+    fn scale_field_rejects_invalid_and_zero_current_axis() {
+        for bad in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let e = scale_field_apply([2.0, 1.0, 1.0], 0, bad, true).unwrap_err();
+            assert_eq!(e, "Scale factors must be positive numbers.");
+        }
+        // Zero current axis must reject cleanly (no division/NaN).
+        for cur in [0.0, 1e-13, f64::NAN] {
+            let e = scale_field_apply([cur, 1.0, 1.0], 0, 2.0, true).unwrap_err();
+            assert_eq!(e, "Scale factors must be positive numbers.");
+        }
+        // Out-of-range axis index is rejected too.
+        assert!(scale_field_apply([1.0; 3], 3, 2.0, false).is_err());
+    }
+}

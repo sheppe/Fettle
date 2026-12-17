@@ -283,3 +283,184 @@ fn escape_cancels_live_gizmo_drag_without_undo_or_selection_change() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+fn field_text(h: &Harness<'static, FettleApp>, label: &str) -> String {
+    h.get_by_label(label)
+        .accesskit_node()
+        .value()
+        .unwrap_or_default()
+        .to_string()
+}
+
+fn close_enough(a: [f64; 3], b: [f64; 3], tol: f64) -> bool {
+    a.iter().zip(b.iter()).all(|(x, y)| (x - y).abs() <= tol)
+}
+
+#[test]
+fn uniform_scale_link_fields_ratios_and_validation() {
+    let dir = tmpdir("scale-link");
+    let mut h = harness(AppOptions {
+        settings_path: Some(dir.join("settings.json")),
+        ..Default::default()
+    });
+    h.run();
+    h.get_by_label("Add Box").click();
+    h.run();
+    assert!(!h.state().scale_link(), "link must default off");
+    assert_eq!(field_text(&h, "Scale X"), "1");
+    assert_eq!(field_text(&h, "Scale Y"), "1");
+    assert_eq!(field_text(&h, "Scale Z"), "1");
+
+    // Unlinked X field 1 -> 2 scales only X; fields show cumulative scale.
+    assert!(fill_enter(&mut h, "Scale X", "2"));
+    assert!(close_enough(extents(&h), [40.0, 20.0, 20.0], 1e-6));
+    assert_eq!(field_text(&h, "Scale X"), "2");
+    assert_eq!(field_text(&h, "Scale Y"), "1");
+    assert_eq!(field_text(&h, "Scale Z"), "1");
+
+    // Toggle proportional link and edit X 2 -> 4: factor 2 applies to all.
+    let cb = enabled_node(&h, "Lock proportions").expect("Lock proportions checkbox");
+    cb.click();
+    h.run();
+    assert!(h.state().scale_link());
+    assert!(fill_enter(&mut h, "Scale X", "4"));
+    assert!(
+        close_enough(extents(&h), [80.0, 40.0, 40.0], 1e-6),
+        "extents={:?}",
+        extents(&h)
+    );
+    assert_eq!(field_text(&h, "Scale X"), "4");
+    assert_eq!(field_text(&h, "Scale Y"), "2");
+    assert_eq!(field_text(&h, "Scale Z"), "2");
+    assert_eq!(
+        h.state().status_message(),
+        "Scaled \"Box 1\" (uniform) — factor 2.00."
+    );
+
+    // Validation stays exact and leaves scene/selection untouched while linked.
+    let digest = h.state().scene_digest();
+    let sel = h.state().scene().selection.clone();
+    for bad in ["0", "-1", "-2.5", "NaN", "inf"] {
+        assert!(fill_enter(&mut h, "Scale X", bad));
+        assert_eq!(h.state().scene_digest(), digest, "bad scale {bad}");
+        assert_eq!(h.state().scene().selection, sel);
+        assert_eq!(
+            h.state().status_message(),
+            "Scale factors must be positive numbers."
+        );
+        assert_eq!(field_text(&h, "Scale X"), "4");
+        assert_eq!(field_text(&h, "Scale Y"), "2");
+        assert_eq!(field_text(&h, "Scale Z"), "2");
+    }
+    drop(h);
+    // Session-scoped: a fresh app starts unlinked.
+    let mut h2 = harness(AppOptions {
+        settings_path: Some(dir.join("settings.json")),
+        ..Default::default()
+    });
+    h2.run();
+    assert!(!h2.state().scale_link());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn linked_scale_gizmo_hides_axis_handles_and_centre_scales_uniformly() {
+    let dir = tmpdir("scale-link-gizmo");
+    let mut h = harness(AppOptions {
+        settings_path: Some(dir.join("settings.json")),
+        ..Default::default()
+    });
+    h.run();
+    h.get_by_label("Add Box").click();
+    h.run();
+    let cb = enabled_node(&h, "Lock proportions").expect("Lock proportions checkbox");
+    cb.click();
+    h.run();
+    h.key_press(egui::Key::S);
+    h.run();
+    assert_eq!(h.state().status_message(), "Scale mode.");
+    let vr = h.get_by_label("Viewport").rect();
+    let center = {
+        let b = h.state().scene().objects[0].world_bbox();
+        (b.min + b.max) * 0.5
+    };
+    let o3 = [center.x as f32, center.y as f32, center.z as f32];
+    let c = h.state().camera.project(vr, o3).expect("project center");
+    let tip = h
+        .state()
+        .camera
+        .project(vr, [o3[0] + 10.0, o3[1], o3[2]])
+        .expect("project X tip");
+    let sdir = (tip - c).normalized();
+    let start = c + sdir * 48.0;
+    let digest = h.state().scene_digest();
+    let sel = h.state().scene().selection.clone();
+    set_mods(&mut h, Modifiers::NONE);
+    h.input_mut().events.push(egui::Event::PointerMoved(start));
+    h.step();
+    h.input_mut().events.push(egui::Event::PointerButton {
+        pos: start,
+        button: egui::PointerButton::Primary,
+        pressed: true,
+        modifiers: Modifiers::NONE,
+    });
+    h.step();
+    for i in 1..=4 {
+        h.input_mut().events.push(egui::Event::PointerMoved(
+            start + sdir * (20.0 * i as f32 / 4.0),
+        ));
+        h.step();
+    }
+    h.input_mut().events.push(egui::Event::PointerButton {
+        pos: start + sdir * 20.0,
+        button: egui::PointerButton::Primary,
+        pressed: false,
+        modifiers: Modifiers::NONE,
+    });
+    h.step();
+    h.run();
+    assert_eq!(
+        h.state().scene_digest(),
+        digest,
+        "hidden per-axis X handle must be inert while linked"
+    );
+    assert_eq!(h.state().scene().selection, sel);
+
+    // Centre uniform handle applies one proportional factor to all axes.
+    h.input_mut().events.push(egui::Event::PointerMoved(c));
+    h.step();
+    h.input_mut().events.push(egui::Event::PointerButton {
+        pos: c,
+        button: egui::PointerButton::Primary,
+        pressed: true,
+        modifiers: Modifiers::NONE,
+    });
+    h.step();
+    for i in 1..=4 {
+        h.input_mut().events.push(egui::Event::PointerMoved(
+            c + egui::vec2(20.0 * i as f32 / 4.0, 0.0),
+        ));
+        h.step();
+    }
+    h.input_mut().events.push(egui::Event::PointerButton {
+        pos: c + egui::vec2(20.0, 0.0),
+        button: egui::PointerButton::Primary,
+        pressed: false,
+        modifiers: Modifiers::NONE,
+    });
+    h.step();
+    h.run();
+    let e = extents(&h);
+    assert!(
+        close_enough(e, [24.0, 24.0, 24.0], 1e-3),
+        "centre uniform scale extents={e:?}"
+    );
+    assert_eq!(
+        h.state().status_message(),
+        "Scaled \"Box 1\" (uniform) — factor 1.20."
+    );
+    assert_eq!(field_text(&h, "Scale X"), "1.2");
+    assert_eq!(field_text(&h, "Scale Y"), "1.2");
+    assert_eq!(field_text(&h, "Scale Z"), "1.2");
+    let _ = std::fs::remove_dir_all(&dir);
+}
