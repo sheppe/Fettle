@@ -10,8 +10,8 @@ D1 pan inverted default + Preferences toggle · D2 M/R/S shortcuts · D3 live tr
 
 | Gate | Status | Evidence |
 |---|---|---|
-| G0.1 deep-repair convergence on owlbear + exact merge | ⏳ pending | — |
-| G0.2 voxel fallback feasibility (only if exact merge still fails) | ⏳ not started | — |
+| G0.1 deep-repair convergence on owlbear + exact merge | ✅ **PASS** (engineer `83f545f`, reports in `docs/phase3-fix2/evidence/`) | deep repair: **2 rounds, elapsed_s 27.532, CLI wall 36 s**, status `repaired`, 1,680,604 tris, watertight true, issues 4/4/0, deep `{rounds:2, watertight:true, elapsed_s:27.532}`; combine `--op merge` exit 0 → 1,686,012 tris, watertight true, volume 44,634.7607 mm³, note `Deep repair was used for Owlbear_01_32mm.stl.`; merged.stl 84,300,684 B |
+| G0.2 voxel fallback feasibility | ✅ **NOT NEEDED** — exact boolean succeeded after deep repair | — |
 
 ## Rounds
 

@@ -1,0 +1,426 @@
+{
+  "combine": {
+    "a": "/home/sheppe/.hermes/cache/scratch/fettle-ui2/Owlbear_01_32mm.stl",
+    "b": "/home/sheppe/.hermes/cache/scratch/fettle-ui2/large_creature.stl",
+    "inputs": [
+      {
+        "actions_taken": [
+          {
+            "code": "remove_degenerate_triangles",
+            "count": 8,
+            "message": "Removed 8 zero-area or collapsed triangles."
+          },
+          {
+            "code": "remove_nonmanifold_faces",
+            "count": 23,
+            "message": "Removed 23 triangles that made edges non-manifold (fins/excess faces)."
+          },
+          {
+            "code": "fill_holes",
+            "count": 25,
+            "message": "Filled 25 hole(s) with 52 new triangles."
+          },
+          {
+            "code": "split_bowtie_vertices",
+            "count": 44,
+            "message": "Separated 44 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+          },
+          {
+            "code": "collapse_sliver_triangles",
+            "count": 8,
+            "message": "Collapsed 8 tiny degenerate sliver triangle(s) by merging near-coincident edge endpoints."
+          },
+          {
+            "code": "remove_duplicate_faces",
+            "count": 2,
+            "message": "Removed 2 duplicate faces."
+          },
+          {
+            "code": "remove_nonmanifold_faces",
+            "count": 5,
+            "message": "Removed 5 triangles that made edges non-manifold (fins/excess faces)."
+          },
+          {
+            "code": "reorient_faces",
+            "count": 4,
+            "message": "Reoriented 4 faces so shared edges run in opposite directions."
+          },
+          {
+            "code": "fill_holes",
+            "count": 1,
+            "message": "Filled 1 hole(s) with 3 new triangles."
+          },
+          {
+            "code": "split_bowtie_vertices",
+            "count": 1,
+            "message": "Separated 1 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+          }
+        ],
+        "combine": null,
+        "command": "./target/release/fettle combine /home/sheppe/.hermes/cache/scratch/fettle-ui2/Owlbear_01_32mm.stl /home/sheppe/.hermes/cache/scratch/fettle-ui2/large_creature.stl --op merge -o /home/sheppe/.hermes/cache/scratch/fettle-ui2/merged.stl --json /home/sheppe/.hermes/cache/scratch/fettle-ui2/merge_report.json",
+        "deep": {
+          "elapsed_s": 24.297,
+          "rounds": 2,
+          "watertight": true
+        },
+        "file": "/home/sheppe/.hermes/cache/scratch/fettle-ui2/Owlbear_01_32mm.stl",
+        "geometry_changed": true,
+        "input": {
+          "triangles": 1680604,
+          "volume_mm3": 40210.77492778009,
+          "watertight": false
+        },
+        "issues": [
+          {
+            "category": "open_holes",
+            "count": 8,
+            "detail": {
+              "boundary_edges": 0,
+              "triangles_added": 52
+            },
+            "fixed": "Fixed: closed 8 open holes during deep repair.",
+            "found": "Found 8 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "outcome": "fixed",
+            "severity": "blocking"
+          },
+          {
+            "category": "degenerate_triangles",
+            "count": 8,
+            "detail": {
+              "removed": 8
+            },
+            "fixed": "Fixed: removed 8 degenerate triangles during deep repair.",
+            "found": "Found 8 degenerate triangles (info) — zero-area or collapsed faces.",
+            "outcome": "fixed",
+            "severity": "info"
+          },
+          {
+            "category": "nonmanifold_edges",
+            "count": 12,
+            "detail": {
+              "remaining": 0,
+              "removed_triangles": 23
+            },
+            "fixed": "Fixed: resolved 12 non-manifold edges during deep repair.",
+            "found": "Found 12 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+            "outcome": "fixed",
+            "severity": "blocking"
+          },
+          {
+            "category": "nonmanifold_vertices",
+            "count": 56,
+            "detail": {
+              "remaining": 0,
+              "separated": 44
+            },
+            "fixed": "Fixed: separated 56 bowtie vertices into independent surface fans during deep repair.",
+            "found": "Found 56 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+            "outcome": "fixed",
+            "severity": "blocking"
+          }
+        ],
+        "issues_found": [
+          {
+            "code": "open_boundary",
+            "count": 8,
+            "message": "Found 8 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid."
+          },
+          {
+            "code": "degenerate_triangles",
+            "count": 8,
+            "message": "Found 8 degenerate triangles (info) — zero-area or collapsed faces."
+          },
+          {
+            "code": "non_manifold_edge",
+            "count": 12,
+            "message": "Found 12 non-manifold edges (blocking) — more than two faces meet at the same edge."
+          },
+          {
+            "code": "non_manifold_vertex",
+            "count": 56,
+            "message": "Found 56 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie)."
+          }
+        ],
+        "kernel_checked": true,
+        "kernel_status": "NoError (volume 40210.776696)",
+        "kernel_valid": true,
+        "notes": [
+          {
+            "code": "deep_repair",
+            "level": "info",
+            "message": "Deep repair was used for Owlbear_01_32mm.stl."
+          }
+        ],
+        "post": {
+          "bbox_diag": 91.25664404083174,
+          "bbox_max": [
+            21.529329299926758,
+            32.28670883178711,
+            48.00000762939453
+          ],
+          "bbox_min": [
+            -21.529329299926758,
+            -32.28670883178711,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 5041812,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": false,
+          "shells": 1,
+          "triangles": 1680604,
+          "unit_warning": null,
+          "vertices": 840088,
+          "volume": 40210.77669566973,
+          "warnings": [],
+          "watertight": true
+        },
+        "pre": {
+          "bbox_diag": 91.25664404083174,
+          "bbox_max": [
+            21.529329299926758,
+            32.28670883178711,
+            48.00000762939453
+          ],
+          "bbox_min": [
+            -21.529329299926758,
+            -32.28670883178711,
+            0.0
+          ],
+          "boundary_edges": 55,
+          "degenerate_triangles": 8,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 5041812,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 12,
+          "non_manifold_vertices": 56,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": false,
+          "shells": 1,
+          "triangles": 1680604,
+          "unit_warning": null,
+          "vertices": 840052,
+          "volume": 40210.77492778009,
+          "warnings": [],
+          "watertight": false
+        },
+        "result": {
+          "issues_fixed": 4,
+          "issues_found": 4,
+          "issues_remaining": 0,
+          "simplify": null,
+          "status": "repaired",
+          "triangles": 1680604,
+          "volume_mm3": 40210.77669566973,
+          "warnings": 0,
+          "watertight": true
+        },
+        "schema": "fettle.repair-report/1",
+        "triangles_after": 1680604,
+        "triangles_before": 1680604,
+        "verdict": "repaired",
+        "volume_after": 40210.77669566973,
+        "volume_before": 40210.77492778009,
+        "warnings": []
+      },
+      {
+        "actions_taken": [],
+        "combine": null,
+        "command": "./target/release/fettle combine /home/sheppe/.hermes/cache/scratch/fettle-ui2/Owlbear_01_32mm.stl /home/sheppe/.hermes/cache/scratch/fettle-ui2/large_creature.stl --op merge -o /home/sheppe/.hermes/cache/scratch/fettle-ui2/merged.stl --json /home/sheppe/.hermes/cache/scratch/fettle-ui2/merge_report.json",
+        "file": "/home/sheppe/.hermes/cache/scratch/fettle-ui2/large_creature.stl",
+        "geometry_changed": false,
+        "input": {
+          "triangles": 5424,
+          "volume_mm3": 4423.984010999635,
+          "watertight": true
+        },
+        "issues": [],
+        "issues_found": [],
+        "kernel_checked": true,
+        "kernel_status": "NoError (volume 4423.984011)",
+        "kernel_valid": true,
+        "notes": [],
+        "post": {
+          "bbox_diag": 71.44349671663406,
+          "bbox_max": [
+            84.46829223632812,
+            44.02256393432617,
+            2.2100000381469727
+          ],
+          "bbox_min": [
+            33.97428512573242,
+            -6.471439361572266,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 16272,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 5424,
+          "unit_warning": null,
+          "vertices": 2714,
+          "volume": 4423.984010999635,
+          "warnings": [],
+          "watertight": true
+        },
+        "pre": {
+          "bbox_diag": 71.44349671663406,
+          "bbox_max": [
+            84.46829223632812,
+            44.02256393432617,
+            2.2100000381469727
+          ],
+          "bbox_min": [
+            33.97428512573242,
+            -6.471439361572266,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 16272,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 5424,
+          "unit_warning": null,
+          "vertices": 2714,
+          "volume": 4423.984010999635,
+          "warnings": [],
+          "watertight": true
+        },
+        "result": {
+          "issues_fixed": 0,
+          "issues_found": 0,
+          "issues_remaining": 0,
+          "simplify": null,
+          "status": "clean",
+          "triangles": 5424,
+          "volume_mm3": 4423.984010999635,
+          "warnings": 0,
+          "watertight": true
+        },
+        "schema": "fettle.repair-report/1",
+        "triangles_after": 5424,
+        "triangles_before": 5424,
+        "verdict": "clean",
+        "volume_after": 4423.984010999635,
+        "volume_before": 4423.984010999635,
+        "warnings": []
+      }
+    ],
+    "minus": null,
+    "op": "merge",
+    "result": {
+      "triangles": 1686012,
+      "volume_mm3": 44634.760706634435,
+      "watertight": true
+    }
+  },
+  "command": "./target/release/fettle combine /home/sheppe/.hermes/cache/scratch/fettle-ui2/Owlbear_01_32mm.stl /home/sheppe/.hermes/cache/scratch/fettle-ui2/large_creature.stl --op merge -o /home/sheppe/.hermes/cache/scratch/fettle-ui2/merged.stl --json /home/sheppe/.hermes/cache/scratch/fettle-ui2/merge_report.json",
+  "file": "/home/sheppe/.hermes/cache/scratch/fettle-ui2/merged.stl",
+  "input": {
+    "triangles": 1686028,
+    "volume_mm3": 44634.75893877973,
+    "watertight": false
+  },
+  "issues": [
+    {
+      "category": "open_holes",
+      "count": 8,
+      "detail": {
+        "boundary_edges": 0,
+        "triangles_added": 52
+      },
+      "fixed": "Fixed: closed 8 open holes during deep repair.",
+      "found": "Found 8 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+      "input": "a",
+      "outcome": "fixed",
+      "severity": "blocking"
+    },
+    {
+      "category": "degenerate_triangles",
+      "count": 8,
+      "detail": {
+        "removed": 8
+      },
+      "fixed": "Fixed: removed 8 degenerate triangles during deep repair.",
+      "found": "Found 8 degenerate triangles (info) — zero-area or collapsed faces.",
+      "input": "a",
+      "outcome": "fixed",
+      "severity": "info"
+    },
+    {
+      "category": "nonmanifold_edges",
+      "count": 12,
+      "detail": {
+        "remaining": 0,
+        "removed_triangles": 23
+      },
+      "fixed": "Fixed: resolved 12 non-manifold edges during deep repair.",
+      "found": "Found 12 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+      "input": "a",
+      "outcome": "fixed",
+      "severity": "blocking"
+    },
+    {
+      "category": "nonmanifold_vertices",
+      "count": 56,
+      "detail": {
+        "remaining": 0,
+        "separated": 44
+      },
+      "fixed": "Fixed: separated 56 bowtie vertices into independent surface fans during deep repair.",
+      "found": "Found 56 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+      "input": "a",
+      "outcome": "fixed",
+      "severity": "blocking"
+    }
+  ],
+  "notes": [
+    {
+      "code": "deep_repair",
+      "level": "info",
+      "message": "Deep repair was used for Owlbear_01_32mm.stl."
+    }
+  ],
+  "result": {
+    "issues_fixed": 4,
+    "issues_found": 4,
+    "issues_remaining": 0,
+    "simplify": null,
+    "status": "combined",
+    "triangles": 1686012,
+    "volume_mm3": 44634.760706634435,
+    "warnings": 0,
+    "watertight": true
+  },
+  "schema": "fettle.repair-report/1",
+  "simplify": null
+}
