@@ -58,3 +58,23 @@
 ### Coordinator → Round 2 dispatch
 - @application-tester: independent verification F1–F7 + G0.1 re-run + CLI gate checker on real files + robustness probes + update the 2 stale legacy harness cases + VERDICT.md.
 - @ux-designer: sync ux.md/user-guide with the new error string + string audit vs code.
+
+## Round 2 — verification & fixes
+
+### @ux-designer → DONE — commit `2778b46`
+- All user-facing strings match ux.md §9 verbatim; docs aligned to delivered behaviour: repair busy is time-based `Repairing… {elapsed:.1} s`; import progress/async only for >8 MB. `Scale factors must be positive numbers.` added to ux.md (check 46), user guide, CHANGELOG. check_docs 27/27; 101 links 0 broken.
+
+### @application-tester → PARTIAL at cap — verdict commit `0589306` (+ coordinator `100cce5`)
+- **F1 PASS · F2 PASS · F3 PASS (core) + D2 · F4 PASS · F5 PASS · F6 PASS · F7 PARTIAL (D1)**, G0.1 PASS re-verified (fresh copies; deep repair rounds 2, elapsed_s 32.181, wall 42.412 s; combine exit 0, 1,686,012 tris, 44,634.7607 mm³ vs parts sum rel diff 7.8e-13, note exact).
+- Workspace 124/124, fmt/clippy clean, SPDX 72/72, docs 27/27, CI 16/16, packaging 32/32. Robustness 13/13 (bad flags exit 2 in 0.001 s; absurd STL counts clean exit 2; **0 unsafe**; deep.rs 0/0/0 unwrap/expect/panic). Stale legacy cases updated: camera_nav 26/26 (invert_pan=false for anchor math), async_boolean 14/14, stress 11/11 (found a third stale case). All fix2 cases pass except gizmo_live_preview 7/8 (Escape spurious undo).
+- **D1 (P1, F7):** `fettle run` script (engine `exec_boolean`) on owlbear+base exits 1 `boolean merge produced a mesh that is not strict watertight.`, no deep note — engine lacked the post-boolean sliver cleanup that CLI combine has. **D2 (P2, F3):** Escape during live drag restores pose/selection but leaves undo depth 1→2 and status `Selection cleared.` **D3 (P3, harness note only):** two live Harness instances in one process can swallow synthetic drags.
+
+### @software-engineer → DONE (Round 3) — commits `d360c37`, `aaeb7d0`
+- `d360c37`: new `fettle_repair::cleanup_boolean_output(&Mesh) -> BooleanCleanupOutcome { mesh, watertight, rounds, elapsed_s }` (bounded, deterministic, no progress output); CLI combine uses it; `crates/ops/src/booleans.rs::finish` applies it when raw kernel result isn't strictly watertight, re-diagnoses, keeps honest error if still non-watertight; fettle-ops now runtime-depends on fettle-repair; engine `exec_boolean` emits `Deep repair was used for {name}.` once boolean succeeds. Regression `crates/scene/tests/boolean_cleanup.rs` (non-watertight near-coincident box operands → strict-watertight 12-tri merge).
+- `aaeb7d0`: Escape during live gizmo drag is consumed (checked before global Escape→clear-selection): clears `GizmoDrag`, `cancel_gesture` restores pre-gesture scene (never pushes history), no selection change, status exactly **`Drag cancelled.`**; test `escape_cancels_live_gizmo_drag_without_undo_or_selection_change` (Move/Rotate/Scale: digest restored, selection preserved, undo_depth unchanged, status exact).
+- Self-check: fmt/clippy clean; **126 tests pass** (+1 scene, +1 app); gizmo_live_preview 8/8 when engineer ran it; real `fettle run` repro (import owl; import base; boolean merge; export; save): **exit 0, wall 78.63 s**, `Boolean: Merge (2 operands) — "owl" + "base" → "owl" (1 object, 1,686,012 tris).` → `Deep repair was used for owl.`, report ok 0 errors, exported `round3_merged_run`.
+- New string `Drag cancelled.` → UX syncing.
+
+### Coordinator → Round 3 dispatch
+- @ux-designer: document `Drag cancelled.` (ux.md D3/check 43, user guide, CHANGELOG).
+- @application-tester: independent re-verification of D1/D2 at current HEAD + final `round3/VERDICT.md` + regression re-runs.
