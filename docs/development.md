@@ -65,7 +65,7 @@ Packaging assets live under `packaging/` (Linux desktop entry `packaging/linux/o
 ## `fettle` CLI reference
 
 ```sh
-fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>]
+fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>] [--deep] [--max-rounds N] [--max-time S]
 fettle combine <a> <b> --op merge|subtract|intersect -o <out> [--json <path>]
 fettle convert <in> -o <out> [--json <path>]
 fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]
@@ -83,6 +83,7 @@ fettle --help | -h | --version
 - Formats come from the extension (case-insensitive): `.stl`, `.obj`, `.ply`, `.3mf`; unknown extension is a clear exit-2 error naming the file and the supported formats.
 - Human report uses `Found` / `Fixed` / `Could not fix` / `Left unchanged` / `Flagged` + one `Result` line; `thin_walls` is advisory (`warning`, `unchanged`, not counted in `issues_remaining`). `--simplify` accepts a decimal in (0,1) (keep fraction) or an integer ≥1 (target triangles); a result that fails strict watertight or ≤1% volume change is discarded and the repaired mesh kept (exit 1).
 - `--json` writes `fettle.repair-report/1` (repair/combine; includes `command`, `combine`, `simplify` and `notes` fields) or `fettle.convert-report/1` (convert). `combine` refuses inputs with remaining issues (`Combine blocked`) and failed booleans (`Combine failed`) without writing output, exit 1.
+- `--deep` runs iterative deep repair (diagnose → fix → re-diagnose until watertight, no progress, or the budget runs out; defaults `--max-rounds 5`, `--max-time 600` s). The JSON report gains a top-level `deep: {rounds, watertight, elapsed_s}` object when `--deep` is used; a non-converging deep repair exits 1 honestly with remaining issues. `fettle combine` automatically runs deep repair on an input when the normal repair pass leaves blocking issues and records the note `Deep repair was used for {input name}.` in stdout notes/`notes` JSON; if the voxel fallback ships and is used, the note is `Exact boolean failed — used voxel fallback (grid 0.1 mm; some detail loss).` See [Phase 3.2 UX spec](phase3/ux.md) §9 for all exact strings.
 - Exit codes: `0` clean/fully repaired/checked or combine/convert succeeded; `1` remaining issues, combine blocked/failed, or simplify rejected; `2` usage/IO/parse error (nothing written).
 - Streams: human reports, `Note: ...` lines (3MF build items merged, colours imported, production metadata ignored, incomplete package tolerated) and `Result:` lines go to **stdout**; progress (`[repair] ...`, `[combine] ...`, `[convert] ...`) and warnings (`warning: ...`, e.g. binary STL trailing bytes or colours dropped) go to **stderr**.
 - `--json` works with or without `-o`, and is still written on failure paths (remaining issues, simplify rejected, combine blocked/failed) so scripts can inspect the report; `fettle.repair-report/1` includes `result.warnings` (D9: advisory `unchanged` entries such as `thin_walls` and disconnected pieces are counted as warnings, excluded from `issues_found`/`issues_fixed`/`issues_remaining`; `issues_found = fixed + partial + unfixed + flagged`).
