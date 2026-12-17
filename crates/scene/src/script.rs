@@ -1552,6 +1552,11 @@ pub fn run_script(opts: RunOptions) -> Result<RunResult, RunFailure> {
                 if let Some(empty) = out.empty {
                     rec.insert("empty".into(), json!(empty));
                 }
+                // Preserve any extra stdout lines (e.g. boolean deep-repair
+                // notes, import notes) in the machine-readable report too.
+                if !out.extra_lines.is_empty() {
+                    rec.insert("extra_lines".into(), json!(out.extra_lines));
+                }
                 cmd_records.push(Value::Object(rec));
             }
             Err(e) => {
