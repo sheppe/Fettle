@@ -34,7 +34,7 @@ fn fnv_mesh(m: &Mesh) -> String {
         // primitives), which made the digest platform-dependent. 1e-3 mm still
         // catches any real geometry change.
         for v in [p.x, p.y, p.z] {
-            let q = (f64::from(v) * 1000.0).round() as i64;
+            let q = (v * 1000.0).round() as i64;
             feed(&q.to_le_bytes());
         }
     }
