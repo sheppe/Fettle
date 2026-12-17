@@ -116,13 +116,22 @@ impl Default for Camera {
     }
 }
 
+/// Maximum orbit elevation magnitude (89°); the camera never reaches the pole.
+pub const PITCH_LIMIT: f32 = 89.0 * std::f32::consts::PI / 180.0;
+/// Orbit sensitivity (radians per dragged pixel).
+pub const ORBIT_RAD_PER_PX: f32 = 0.008;
+/// Exponential zoom rate: distance scales by `exp(-wheel * ZOOM_RATE)`.
+pub const ZOOM_RATE: f32 = 0.0015;
+
 impl Camera {
+    /// Z-up turntable eye: horizontal radius `d*cos(pitch)`, vertical offset
+    /// `d*sin(pitch)`; elevation always equals `pitch` independent of yaw.
     pub fn eye(&self) -> [f32; 3] {
         let cp = self.pitch.cos();
         [
-            self.target[0] + self.distance * self.yaw.sin() * cp,
-            self.target[1] + self.distance * self.pitch.sin(),
-            self.target[2] + self.distance * self.yaw.cos() * cp,
+            self.target[0] + self.distance * cp * self.yaw.sin(),
+            self.target[1] - self.distance * cp * self.yaw.cos(),
+            self.target[2] + self.distance * self.pitch.sin(),
         ]
     }
     pub fn basis(&self) -> ([f32; 3], [f32; 3], [f32; 3]) {
@@ -155,10 +164,14 @@ impl Camera {
         );
         p.mul(&v)
     }
+    /// Constrained Z-up turntable orbit: horizontal drag changes yaw,
+    /// vertical drag changes pitch (clamped to ±89°), target is untouched.
     pub fn orbit(&mut self, dx: f32, dy: f32) {
-        self.yaw -= dx * 0.008;
-        self.pitch = (self.pitch + dy * 0.008).clamp(-1.5, 1.5);
+        self.yaw -= dx * ORBIT_RAD_PER_PX;
+        self.pitch = (self.pitch - dy * ORBIT_RAD_PER_PX).clamp(-PITCH_LIMIT, PITCH_LIMIT);
     }
+    /// Cursor-anchored pan (grab): the world point under the cursor follows
+    /// the drag delta in the screen plane.
     pub fn pan(&mut self, dx: f32, dy: f32, viewport_h: f32) {
         let (_, r, u) = self.basis();
         let scale = self.distance * (self.fov_y * 0.5).tan() * 2.0 / viewport_h.max(1.0);
@@ -166,8 +179,37 @@ impl Camera {
             self.target[i] += (-dx * scale) * r[i] + (dy * scale) * u[i];
         }
     }
+    /// Distance-only zoom (no cursor anchor); kept for callers that only have
+    /// a wheel delta and no pointer position.
     pub fn zoom(&mut self, wheel: f32) {
-        self.distance = (self.distance * (1.0 - wheel * 0.0015)).clamp(1.0, 50000.0);
+        self.distance = (self.distance * (-wheel * ZOOM_RATE).exp()).clamp(1.0, 50000.0);
+    }
+    /// Cursor-anchored zoom (wheel or drag-zoom): the world point under `pos`
+    /// on the plane through `target` perpendicular to the view direction stays
+    /// under `pos` while the distance scales by `exp(-wheel * ZOOM_RATE)`.
+    pub fn zoom_at(&mut self, wheel: f32, rect: egui::Rect, pos: egui::Pos2) {
+        let (eye, dir) = self.ray_pixel(rect, pos);
+        let (f, _, _) = self.basis();
+        let old = self.distance;
+        let new = (old * (-wheel * ZOOM_RATE).exp()).clamp(1.0, 50000.0);
+        let dot = |a: [f32; 3], b: [f32; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        let denom = dot(dir, f);
+        if denom.abs() > 1e-4 {
+            let to_target = [
+                self.target[0] - eye[0],
+                self.target[1] - eye[1],
+                self.target[2] - eye[2],
+            ];
+            let t = dot(to_target, f) / denom;
+            if t > 0.0 {
+                let k = new / old;
+                for i in 0..3 {
+                    let p = eye[i] + dir[i] * t;
+                    self.target[i] = p + (self.target[i] - p) * k;
+                }
+            }
+        }
+        self.distance = new;
     }
     pub fn fit(&mut self, min: Vec3, max: Vec3) {
         let center = (min + max) * 0.5;
@@ -243,13 +285,17 @@ fn ray_triangle(orig: [f64; 3], dir: [f64; 3], a: Vec3, b: Vec3, c: Vec3) -> Opt
     (t > 1e-7).then_some(t)
 }
 
-/// Pick the object under an NDC ray. Hidden objects are skipped; the nearest
-/// triangle hit across all objects wins (correct occlusion).
-pub fn pick(scene: &Scene, cam: &Camera, rect: egui::Rect, pos: egui::Pos2) -> Option<ObjId> {
+/// Shared ray/triangle search: nearest hit `(distance, object id, point)`.
+fn pick_hit(
+    scene: &Scene,
+    cam: &Camera,
+    rect: egui::Rect,
+    pos: egui::Pos2,
+) -> Option<(f64, ObjId, [f64; 3])> {
     let (o, d) = cam.ray_pixel(rect, pos);
     let orig = [o[0] as f64, o[1] as f64, o[2] as f64];
     let dir = [d[0] as f64, d[1] as f64, d[2] as f64];
-    let mut best: Option<(f64, ObjId)> = None;
+    let mut best: Option<(f64, ObjId, [f64; 3])> = None;
     for obj in &scene.objects {
         if !obj.visible {
             continue;
@@ -296,13 +342,59 @@ pub fn pick(scene: &Scene, cam: &Camera, rect: egui::Rect, pos: egui::Pos2) -> O
             let b = wm.positions[t[1] as usize];
             let c = wm.positions[t[2] as usize];
             if let Some(dist) = ray_triangle(orig, dir, a, b, c)
-                && best.is_none_or(|(bt, _)| dist < bt)
+                && best.is_none_or(|(bt, _, _)| dist < bt)
             {
-                best = Some((dist, obj.id));
+                let p = [
+                    orig[0] + dir[0] * dist,
+                    orig[1] + dir[1] * dist,
+                    orig[2] + dir[2] * dist,
+                ];
+                best = Some((dist, obj.id, p));
             }
         }
     }
-    best.map(|(_, id)| id)
+    best
+}
+
+/// Pick the object under an NDC ray. Hidden objects are skipped; the nearest
+/// triangle hit across all objects wins (correct occlusion).
+pub fn pick(scene: &Scene, cam: &Camera, rect: egui::Rect, pos: egui::Pos2) -> Option<ObjId> {
+    pick_hit(scene, cam, rect, pos).map(|(_, id, _)| id)
+}
+
+/// Nearest ray/triangle hit point in world mm (`None` if the ray misses).
+pub fn pick_point(
+    scene: &Scene,
+    cam: &Camera,
+    rect: egui::Rect,
+    pos: egui::Pos2,
+) -> Option<[f64; 3]> {
+    pick_hit(scene, cam, rect, pos).map(|(_, _, p)| p)
+}
+
+/// Ray intersection with the ground plane z = 0 (in front of the eye only).
+pub fn ground_plane_hit(cam: &Camera, rect: egui::Rect, pos: egui::Pos2) -> Option<[f64; 3]> {
+    let (o, d) = cam.ray_pixel(rect, pos);
+    let orig = [o[0] as f64, o[1] as f64, o[2] as f64];
+    let dir = [d[0] as f64, d[1] as f64, d[2] as f64];
+    if dir[2].abs() < 1e-9 {
+        return None;
+    }
+    let t = -orig[2] / dir[2];
+    if t <= 1e-6 {
+        return None;
+    }
+    Some([orig[0] + dir[0] * t, orig[1] + dir[1] * t, 0.0])
+}
+
+/// Pivot target: nearest surface hit, else the ground-plane hit.
+pub fn pick_point_or_ground(
+    scene: &Scene,
+    cam: &Camera,
+    rect: egui::Rect,
+    pos: egui::Pos2,
+) -> Option<[f64; 3]> {
+    pick_point(scene, cam, rect, pos).or_else(|| ground_plane_hit(cam, rect, pos))
 }
 
 // ---------------------------------------------------------------------------
@@ -1169,4 +1261,213 @@ pub fn world_bbox_of(scene: &Scene, id: ObjId) -> Option<fettle_geom::Aabb> {
 
 pub fn mesh_rebuild_digest(scene: &Scene, smooth: bool) -> u64 {
     ViewportRenderer::scene_key(scene, smooth)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use fettle_geom::{Mat4, shapes::box_mesh};
+    use fettle_scene::model::{Object, Scene};
+
+    fn rect() -> egui::Rect {
+        egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000.0, 700.0))
+    }
+
+    fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {
+        a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+    }
+
+    fn cursor_plane_point(cam: &Camera, rect: egui::Rect, pos: egui::Pos2) -> [f32; 3] {
+        let (eye, dir) = cam.ray_pixel(rect, pos);
+        let (f, _, _) = cam.basis();
+        let to_t = [
+            cam.target[0] - eye[0],
+            cam.target[1] - eye[1],
+            cam.target[2] - eye[2],
+        ];
+        let t = dot(to_t, f) / dot(dir, f);
+        [
+            eye[0] + dir[0] * t,
+            eye[1] + dir[1] * t,
+            eye[2] + dir[2] * t,
+        ]
+    }
+
+    fn box_scene() -> Scene {
+        let mut scene = Scene::default();
+        let id = scene.alloc_id();
+        scene.objects.push(Object {
+            id,
+            name: "Box 1".into(),
+            kind: "box".into(),
+            parent: None,
+            mesh: box_mesh(Vec3::new(-10.0, -10.0, 0.0), Vec3::splat(20.0)),
+            transform: Mat4::IDENTITY,
+            color: None,
+            visible: true,
+        });
+        scene
+    }
+
+    #[test]
+    fn eye_elevation_matches_pitch_for_all_yaw() {
+        let mut cam = Camera::default();
+        for yi in 0..12 {
+            let yaw = -std::f32::consts::PI + yi as f32 * (2.0 * std::f32::consts::PI / 12.0);
+            for &pitch in &[-1.5f32, -0.9, -0.2, 0.0, 0.42, 1.2, 1.5] {
+                cam.yaw = yaw;
+                cam.pitch = pitch;
+                cam.distance = 160.0;
+                cam.target = [1.0, -2.0, 10.0];
+                let e = cam.eye();
+                let dz = e[2] - cam.target[2];
+                let dx = e[0] - cam.target[0];
+                let dy = e[1] - cam.target[1];
+                let d = (dx * dx + dy * dy + dz * dz).sqrt();
+                let elev = (dz / d).asin();
+                assert!(
+                    (elev - pitch).abs() < 1e-4,
+                    "yaw={yaw} pitch={pitch} elev={elev}"
+                );
+                let horiz = (dx * dx + dy * dy).sqrt();
+                assert!((horiz - cam.distance * pitch.cos()).abs() < 1e-3);
+            }
+        }
+    }
+
+    #[test]
+    fn orbit_axes_are_isolated_and_clamped() {
+        let base = Camera::default();
+        // horizontal-only drag changes yaw only
+        let mut c = base.clone();
+        c.orbit(25.0, 0.0);
+        assert!((c.yaw - (base.yaw - 25.0 * ORBIT_RAD_PER_PX)).abs() < 1e-6);
+        assert_eq!(c.pitch, base.pitch);
+        assert_eq!(c.target, base.target);
+        assert_eq!(c.distance, base.distance);
+        // vertical-only drag changes pitch only (drag up = dy negative raises view)
+        let mut c = base.clone();
+        c.orbit(0.0, -30.0);
+        assert_eq!(c.yaw, base.yaw);
+        assert!((c.pitch - (base.pitch + 30.0 * ORBIT_RAD_PER_PX)).abs() < 1e-6);
+        assert_eq!(c.target, base.target);
+        // pitch clamps at ±89°, no flip, basis finite, eye != target
+        let mut c = base.clone();
+        c.orbit(0.0, -100000.0);
+        assert!((c.pitch - PITCH_LIMIT).abs() < 1e-6);
+        let mut c2 = base.clone();
+        c2.orbit(0.0, 100000.0);
+        assert!((c2.pitch + PITCH_LIMIT).abs() < 1e-6);
+        for cc in [&c, &c2] {
+            let (f, r, u) = cc.basis();
+            for v in [f, r, u] {
+                assert!(v.iter().all(|x| x.is_finite()), "non-finite basis {v:?}");
+            }
+            assert!((dot(f, f) - 1.0).abs() < 1e-4);
+            let e = cc.eye();
+            let sep = ((e[0] - cc.target[0]).powi(2)
+                + (e[1] - cc.target[1]).powi(2)
+                + (e[2] - cc.target[2]).powi(2))
+            .sqrt();
+            assert!(sep > 1.0);
+            assert!(cc.view_proj(1.4).0.iter().flatten().all(|x| x.is_finite()));
+        }
+    }
+
+    #[test]
+    fn zoom_at_keeps_cursor_point() {
+        let r = rect();
+        let mut cam = Camera::default();
+        let pos = egui::pos2(720.0, 240.0);
+        let p = cursor_plane_point(&cam, r, pos);
+        let before = cam.project(r, p).unwrap();
+        assert!((before - pos).length() < 0.5);
+        let old_d = cam.distance;
+        cam.zoom_at(120.0, r, pos);
+        assert!((cam.distance - old_d * (-120.0 * ZOOM_RATE).exp()).abs() < 1e-3);
+        let after = cam.project(r, p).unwrap();
+        assert!(
+            (after - pos).length() < 0.5,
+            "before={before:?} after={after:?} pos={pos:?}"
+        );
+        // opposite wheel sign moves back
+        let zoomed = cam.distance;
+        cam.zoom_at(-120.0, r, pos);
+        assert!(cam.distance > zoomed);
+        // clamp holds
+        for _ in 0..100 {
+            cam.zoom_at(5000.0, r, pos);
+        }
+        assert!(cam.distance >= 1.0 && cam.distance.is_finite());
+        for _ in 0..100 {
+            cam.zoom_at(-5000.0, r, pos);
+        }
+        assert!(cam.distance <= 50000.0 && cam.distance.is_finite());
+    }
+
+    #[test]
+    fn pan_keeps_cursor_point() {
+        let r = rect();
+        let mut cam = Camera::default();
+        let pos = egui::pos2(300.0, 420.0);
+        let p = cursor_plane_point(&cam, r, pos);
+        let d = egui::vec2(40.0, -25.0);
+        let before = cam.project(r, p).unwrap();
+        assert!((before - pos).length() < 0.5);
+        let old = cam.clone();
+        cam.pan(d.x, d.y, r.height());
+        assert_eq!(cam.yaw, old.yaw);
+        assert_eq!(cam.pitch, old.pitch);
+        assert_eq!(cam.distance, old.distance);
+        let after = cam.project(r, p).unwrap();
+        let expect = pos + d;
+        assert!(
+            (after - expect).length() < 0.5,
+            "after={after:?} expect={expect:?}"
+        );
+    }
+
+    #[test]
+    fn fit_frames_bbox() {
+        let r = rect();
+        let mut cam = Camera::default();
+        cam.fit(Vec3::new(-10.0, -10.0, 0.0), Vec3::new(10.0, 10.0, 20.0));
+        assert!((cam.target[0]).abs() < 1e-4);
+        assert!((cam.target[1]).abs() < 1e-4);
+        assert!((cam.target[2] - 10.0).abs() < 1e-4);
+        assert!(cam.distance > 1.0 && cam.distance.is_finite());
+        for x in [-10.0f32, 10.0] {
+            for y in [-10.0f32, 10.0] {
+                for z in [0.0f32, 20.0] {
+                    let p = cam.project(r, [x, y, z]).expect("corner in front");
+                    assert!(p.x >= r.left() && p.x <= r.right(), "x={} p={p:?}", p.x);
+                    assert!(p.y >= r.top() && p.y <= r.bottom(), "y={} p={p:?}", p.y);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn pick_point_hits_box_top_and_ground_fallback() {
+        let r = rect();
+        let scene = box_scene();
+        let cam = Camera::default();
+        let center = cam.project(r, [0.0, 0.0, 10.0]).unwrap();
+        assert_eq!(pick(&scene, &cam, r, center), Some(1));
+        let p = pick_point(&scene, &cam, r, center).expect("box hit point");
+        // Nearest hit must lie on the box surface (the camera sees the -Y face first).
+        assert!(
+            (p[1] + 10.0).abs() < 1e-3,
+            "expected -Y face hit, got {p:?}"
+        );
+        assert!(p[0].abs() <= 10.0 + 1e-3);
+        assert!(p[2] >= -1e-3 && p[2] <= 20.0 + 1e-3);
+        assert!(p[0].is_finite() && p[1].is_finite() && p[2].is_finite());
+        // Ground fallback: a ray aimed below the box hits z=0 in front.
+        let low = egui::pos2(r.center().x + 330.0, r.bottom() - 8.0);
+        let g = ground_plane_hit(&cam, r, low).expect("ground hit");
+        assert!(g[2].abs() < 1e-9);
+        assert!(g[0].is_finite() && g[1].is_finite());
+        assert!(pick_point_or_ground(&scene, &cam, r, low).is_some());
+    }
 }

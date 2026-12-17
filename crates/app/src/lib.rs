@@ -5,7 +5,10 @@
 //! is driven headlessly by `egui_kittest` harnesses (`build_ui_state`); the
 //! `eframe::App` impl is a thin wrapper around it.
 
+pub mod nav;
 pub mod viewport;
+
+pub use nav::{NavAction, NavPreset, resolve_nav};
 
 use eframe::egui;
 use egui::{Align2, Color32, Key, Pos2, RichText, Sense, Stroke, Ui, Vec2};
@@ -21,6 +24,35 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Instant;
 use viewport::{Camera, PerfReport, ViewportRenderer};
+
+/// Persisted app preferences (`<config>/fettle/settings.json`).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Settings {
+    #[serde(default)]
+    pub navigation_preset: NavPreset,
+}
+
+fn load_settings(path: Option<&Path>) -> Settings {
+    let Some(p) = path else {
+        return Settings::default();
+    };
+    let Ok(bytes) = std::fs::read(p) else {
+        return Settings::default();
+    };
+    serde_json::from_slice(&bytes).unwrap_or_default()
+}
+
+fn save_settings(path: Option<&Path>, settings: &Settings) {
+    let Some(p) = path else {
+        return;
+    };
+    if let Some(parent) = p.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Ok(bytes) = serde_json::to_vec_pretty(settings) {
+        let _ = std::fs::write(p, bytes);
+    }
+}
 
 fn fmt_len(v: f64) -> String {
     let r = (v * 10.0).round() / 10.0;
@@ -255,6 +287,7 @@ pub enum Dialog {
     Emboss(EmbossDlg),
     Lithophane(LithophaneDlg),
     About,
+    Preferences,
     SaveChanges(SaveChangesDlg),
 }
 
@@ -393,6 +426,13 @@ impl Axis3 {
             Axis3::Z => Color32::from_rgb(90, 140, 240),
         }
     }
+}
+
+#[derive(Clone, Debug)]
+struct BoxSelect {
+    start: Pos2,
+    current: Pos2,
+    additive: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -536,9 +576,14 @@ pub struct FettleApp {
     ui_cache: Option<UiCache>,
     scene_version: u64,
     tf_stale: bool,
+    navigation_preset: NavPreset,
+    settings_path: Option<PathBuf>,
+    box_select: Option<BoxSelect>,
+    nav_drag_anchor: Option<Pos2>,
+    nav_last_pos: Option<Pos2>,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct AppOptions {
     pub dialog_paths: Vec<String>,
     pub recent_path: Option<PathBuf>,
@@ -547,6 +592,7 @@ pub struct AppOptions {
     pub smoke_frames: Option<usize>,
     pub screenshot_path: Option<PathBuf>,
     pub native_dialog: bool,
+    pub settings_path: Option<PathBuf>,
 }
 
 impl Default for FettleApp {
@@ -579,6 +625,23 @@ impl FettleApp {
             .push_paths(vec![path.into().to_string_lossy().into_owned()]);
     }
 
+    /// Active camera navigation preset.
+    pub fn navigation_preset(&self) -> NavPreset {
+        self.navigation_preset
+    }
+
+    /// Change the navigation preset: applies immediately and persists to
+    /// `settings.json` when a settings path is configured.
+    pub fn set_navigation_preset(&mut self, p: NavPreset) {
+        self.navigation_preset = p;
+        save_settings(
+            self.settings_path.as_deref(),
+            &Settings {
+                navigation_preset: p,
+            },
+        );
+    }
+
     /// Monotonic UI pass counter (useful for frame/async progress probes).
     pub fn frame_counter(&self) -> u64 {
         self.frame_counter
@@ -604,6 +667,8 @@ impl FettleApp {
     }
 
     pub fn with_options(opts: AppOptions) -> Self {
+        let settings = load_settings(opts.settings_path.as_deref());
+        let settings_path = opts.settings_path.clone();
         let file_dialog: Box<dyn FileDialog> = if opts.native_dialog {
             Box::new(NativeFileDialog)
         } else {
@@ -668,6 +733,11 @@ impl FettleApp {
             ui_cache: None,
             scene_version: 0,
             tf_stale: false,
+            navigation_preset: settings.navigation_preset,
+            settings_path,
+            box_select: None,
+            nav_drag_anchor: None,
+            nav_last_pos: None,
         }
     }
 
@@ -1935,6 +2005,7 @@ impl FettleApp {
                 Key::D,
                 Key::A,
                 Key::F,
+                Key::F6,
                 Key::Delete,
                 Key::Backspace,
                 Key::Escape,
@@ -2016,7 +2087,7 @@ impl FettleApp {
         if (keys.contains(&Key::Delete) || keys.contains(&Key::Backspace)) && !ctrl {
             self.act_delete();
         }
-        if keys.contains(&Key::F) && !ctrl {
+        if (keys.contains(&Key::F) || keys.contains(&Key::F6)) && !ctrl {
             self.act_fit_view();
         }
     }
@@ -2107,6 +2178,11 @@ impl FettleApp {
                     if ui.add_enabled(has_sel, egui::Button::new("Delete")).clicked() {
                         ui.close();
                         self.act_delete();
+                    }
+                    ui.separator();
+                    if ui.button("Preferences…").clicked() {
+                        ui.close();
+                        self.dialog = Some(Dialog::Preferences);
                     }
                 });
                 ui.menu_button("Add", |ui| {
@@ -3000,6 +3076,7 @@ impl FettleApp {
             let (rect, response) = ui.allocate_exact_size(avail, Sense::click_and_drag());
             response
                 .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Canvas, true, "Viewport"));
+            let response = response.on_hover_text(self.navigation_preset.hint());
             self.viewport_rect = Some(rect);
             // Render offscreen with wgpu when attached (real window), else paint
             // headless fallback for kittest.
@@ -3190,7 +3267,7 @@ impl FettleApp {
                         }
                         Axis3::Y => {
                             self.camera.yaw = 0.0;
-                            self.camera.pitch = std::f32::consts::FRAC_PI_2 * 0.999;
+                            self.camera.pitch = viewport::PITCH_LIMIT * 0.999;
                         }
                         Axis3::Z => {
                             self.camera.yaw = 0.0;
@@ -3212,6 +3289,23 @@ impl FettleApp {
                 egui::FontId::proportional(14.0),
                 Color32::from_rgb(220, 225, 235),
             );
+        }
+        // Rubber-band box-select rectangle (L→R enclosed = blue, R→L crossing = green).
+        if let Some(bs) = &self.box_select {
+            let p = ui.painter_at(rect);
+            let sr = egui::Rect::from_two_pos(bs.start, bs.current);
+            let enclosed = bs.current.x >= bs.start.x;
+            let col = if enclosed {
+                Color32::from_rgb(90, 160, 240)
+            } else {
+                Color32::from_rgb(90, 210, 130)
+            };
+            p.rect_filled(
+                sr,
+                0.0,
+                Color32::from_rgba_unmultiplied(col.r(), col.g(), col.b(), 28),
+            );
+            p.rect_stroke(sr, 0.0, Stroke::new(1.0, col), egui::StrokeKind::Inside);
         }
         // Gizmo + selection outline overlay
         if !self.engine.scene.selection.is_empty() {
@@ -3306,57 +3400,160 @@ impl FettleApp {
         cam: &Camera,
     ) {
         let pointer = ui.ctx().input(|i| i.pointer.interact_pos());
+        let hover_pos = ui.ctx().input(|i| i.pointer.hover_pos());
         let mods = ui.ctx().input(|i| i.modifiers);
         let wheel = ui.ctx().input(|i| i.smooth_scroll_delta.y);
-        if response.hovered() && wheel.abs() > 0.0 {
-            self.camera.zoom(wheel);
+        let mut repaint = false;
+
+        // Wheel zoom to cursor (all presets).
+        if response.hovered()
+            && wheel.abs() > 0.0
+            && let Some(pos) = hover_pos.or(pointer)
+        {
+            self.camera.zoom_at(wheel, rect, pos);
+            repaint = true;
         }
-        // Start gizmo drag when pressing near a handle.
+
+        // Middle double-click = Fit (all presets).
+        if response.double_clicked_by(egui::PointerButton::Middle) {
+            self.act_fit_view();
+            repaint = true;
+        }
+
+        // LMB press near a gizmo handle starts a transform drag (always wins).
         if response.drag_started_by(egui::PointerButton::Primary)
             && let Some(pos) = pointer
             && let Some(ax) = self.gizmo_handle_hit(rect, pos)
             && let Some(origin) = self.gizmo_origin()
         {
+            let o3 = [origin.x as f32, origin.y as f32, origin.z as f32];
+            let c = cam.project(rect, o3);
+            let tip = cam.project(
+                rect,
+                [
+                    o3[0] + ax.vec().x as f32 * 10.0,
+                    o3[1] + ax.vec().y as f32 * 10.0,
+                    o3[2] + ax.vec().z as f32 * 10.0,
+                ],
+            );
+            let dir = match (c, tip) {
+                (Some(c), Some(t)) => (t - c).normalized(),
+                _ => Vec2::new(1.0, 0.0),
+            };
+            let names = self.selected_solid_names();
+            self.gizmo_drag = Some(GizmoDrag {
+                mode: self.gizmo_mode,
+                axis: ax,
+                start_mouse: pos,
+                axis_screen_dir: dir,
+                start_names: names,
+            });
+        }
+
+        // LMB drag away from a gizmo handle = rubber-band box select (never camera).
+        if response.drag_started_by(egui::PointerButton::Primary) && self.gizmo_drag.is_none() {
+            let start = ui
+                .ctx()
+                .input(|i| i.pointer.press_origin())
+                .or(pointer)
+                .unwrap_or(rect.center());
+            let cur = pointer.unwrap_or(start);
+            self.box_select = Some(BoxSelect {
+                start,
+                current: cur,
+                additive: mods.ctrl || mods.command || mods.shift,
+            });
+        }
+        if self.box_select.is_some() {
+            if let Some(p) = pointer
+                && let Some(bs) = &mut self.box_select
             {
-                let o3 = [origin.x as f32, origin.y as f32, origin.z as f32];
-                let c = cam.project(rect, o3);
-                let tip = cam.project(
-                    rect,
-                    [
-                        o3[0] + ax.vec().x as f32 * 10.0,
-                        o3[1] + ax.vec().y as f32 * 10.0,
-                        o3[2] + ax.vec().z as f32 * 10.0,
-                    ],
-                );
-                let dir = match (c, tip) {
-                    (Some(c), Some(t)) => (t - c).normalized(),
-                    _ => Vec2::new(1.0, 0.0),
-                };
-                let names = self.selected_solid_names();
-                self.gizmo_drag = Some(GizmoDrag {
-                    mode: self.gizmo_mode,
-                    axis: ax,
-                    start_mouse: pos,
-                    axis_screen_dir: dir,
-                    start_names: names,
-                });
+                bs.current = p;
+            }
+            let down = ui.ctx().input(|i| i.pointer.primary_down());
+            if !down && let Some(bs) = self.box_select.take() {
+                self.apply_box_select(&bs, rect, cam);
             }
         }
-        // Camera orbit/pan while dragging without a gizmo drag.
-        if response.dragged_by(egui::PointerButton::Primary) && self.gizmo_drag.is_none() {
-            let d = response.drag_delta();
-            if mods.shift || mods.ctrl {
-                self.camera.pan(d.x, d.y, rect.height());
-            } else {
-                self.camera.orbit(d.x, d.y);
+
+        // Camera drags resolved by the active preset (never on Primary).
+        let any_nav_down = ui.ctx().input(|i| {
+            i.pointer.button_down(egui::PointerButton::Secondary)
+                || i.pointer.button_down(egui::PointerButton::Middle)
+        });
+        if !any_nav_down {
+            self.nav_drag_anchor = None;
+            self.nav_last_pos = None;
+        }
+        let cur_pos = pointer.or(hover_pos);
+        let mut nav_dragging = false;
+        for button in [egui::PointerButton::Secondary, egui::PointerButton::Middle] {
+            if response.drag_started_by(button) {
+                let press = ui.ctx().input(|i| i.pointer.press_origin()).or(cur_pos);
+                if self.nav_drag_anchor.is_none() {
+                    self.nav_drag_anchor = press;
+                }
+                if self.nav_last_pos.is_none() {
+                    self.nav_last_pos = press;
+                }
+            }
+            nav_dragging |= response.dragged_by(button);
+        }
+        if nav_dragging {
+            // Total pointer displacement since the last applied frame, including
+            // movement made before egui crossed its drag threshold.
+            let delta = match (cur_pos, self.nav_last_pos) {
+                (Some(c), Some(l)) => c - l,
+                _ => Vec2::ZERO,
+            };
+            if let Some(c) = cur_pos {
+                self.nav_last_pos = Some(c);
+            }
+            for button in [egui::PointerButton::Secondary, egui::PointerButton::Middle] {
+                if !response.dragged_by(button) {
+                    continue;
+                }
+                match resolve_nav(self.navigation_preset, button, mods, true) {
+                    NavAction::Orbit => {
+                        self.camera.orbit(delta.x, delta.y);
+                        repaint = true;
+                    }
+                    NavAction::Pan => {
+                        self.camera.pan(delta.x, delta.y, rect.height());
+                        repaint = true;
+                    }
+                    NavAction::ZoomDrag => {
+                        // vertical drag up (dy < 0) zooms in; horizontal is ignored
+                        let wheel_equiv = -delta.y * 0.25;
+                        if wheel_equiv.abs() > 1e-9
+                            && let Some(pos) = self.nav_drag_anchor.or(cur_pos)
+                        {
+                            self.camera.zoom_at(wheel_equiv, rect, pos);
+                            repaint = true;
+                        }
+                    }
+                    NavAction::SetPivot | NavAction::Fit | NavAction::None => {}
+                }
             }
         }
-        if response.dragged_by(egui::PointerButton::Middle)
-            || response.dragged_by(egui::PointerButton::Secondary)
+        // Shift+MMB click (no drag) = set orbit pivot to picked surface/ground point.
+        if response.clicked_by(egui::PointerButton::Middle)
+            && resolve_nav(
+                self.navigation_preset,
+                egui::PointerButton::Middle,
+                mods,
+                false,
+            ) == NavAction::SetPivot
+            && let Some(pos) = pointer
+            && let Some(hit) = viewport::pick_point_or_ground(&self.engine.scene, cam, rect, pos)
         {
-            let d = response.drag_delta();
-            self.camera.pan(d.x, d.y, rect.height());
+            self.camera.target = [hit[0] as f32, hit[1] as f32, hit[2] as f32];
+            repaint = true;
         }
+        if repaint {
+            ui.ctx().request_repaint();
+        }
+
         // Complete gizmo drag on release.
         if self.gizmo_drag.is_some() && !ui.ctx().input(|i| i.pointer.primary_down()) {
             let drag = self.gizmo_drag.take().unwrap();
@@ -3367,18 +3564,96 @@ impl FettleApp {
         if response.clicked()
             && let Some(pos) = pointer
         {
-            {
-                let hit = viewport::pick(&self.engine.scene, cam, rect, pos);
-                let additive = mods.ctrl || mods.command || mods.shift;
-                match hit {
-                    Some(id) => self.click_select_object(id, additive),
-                    None => {
-                        if !additive {
-                            self.act_clear_selection();
+            let hit = viewport::pick(&self.engine.scene, cam, rect, pos);
+            let additive = mods.ctrl || mods.command || mods.shift;
+            match hit {
+                Some(id) => self.click_select_object(id, additive),
+                None => {
+                    if !additive {
+                        self.act_clear_selection();
+                    }
+                }
+            }
+        }
+    }
+
+    /// Apply a finished rubber-band box selection: L→R encloses objects,
+    /// R→L (crossing) intersects them; additive adds to the current selection.
+    fn apply_box_select(&mut self, bs: &BoxSelect, rect: egui::Rect, cam: &Camera) {
+        let sr = egui::Rect::from_two_pos(bs.start, bs.current);
+        if sr.width() < 1.0 && sr.height() < 1.0 {
+            return;
+        }
+        let enclosed_mode = bs.current.x >= bs.start.x;
+        let empty: Vec<CachedObject> = Vec::new();
+        let cached = self.ui_cache.as_ref().map(|c| &c.objects).unwrap_or(&empty);
+        let mut hits: Vec<ObjId> = Vec::new();
+        for co in cached {
+            if !co.visible || co.bbox.is_empty() {
+                continue;
+            }
+            let b = co.bbox;
+            let mut mn = Pos2::new(f32::INFINITY, f32::INFINITY);
+            let mut mx = Pos2::new(f32::NEG_INFINITY, f32::NEG_INFINITY);
+            let mut any = false;
+            for x in [b.min.x, b.max.x] {
+                for y in [b.min.y, b.max.y] {
+                    for z in [b.min.z, b.max.z] {
+                        if let Some(p) = cam.project(rect, [x as f32, y as f32, z as f32]) {
+                            any = true;
+                            mn.x = mn.x.min(p.x);
+                            mn.y = mn.y.min(p.y);
+                            mx.x = mx.x.max(p.x);
+                            mx.y = mx.y.max(p.y);
                         }
                     }
                 }
             }
+            if !any {
+                continue;
+            }
+            let obj_rect = egui::Rect::from_min_max(mn, mx);
+            let hit = if enclosed_mode {
+                sr.min.x <= obj_rect.min.x
+                    && sr.min.y <= obj_rect.min.y
+                    && sr.max.x >= obj_rect.max.x
+                    && sr.max.y >= obj_rect.max.y
+            } else {
+                sr.intersects(obj_rect)
+            };
+            if hit {
+                hits.push(co.id);
+            }
+        }
+        let mut sel: Vec<ObjId> = if bs.additive {
+            self.engine.scene.selection.clone()
+        } else {
+            Vec::new()
+        };
+        for id in hits {
+            if !sel.contains(&id) {
+                sel.push(id);
+            }
+        }
+        if sel.is_empty() {
+            if bs.additive {
+                return;
+            }
+            self.act_clear_selection();
+            return;
+        }
+        let names: Vec<String> = sel
+            .iter()
+            .filter_map(|&i| self.engine.scene.object(i).map(|o| o.name.clone()))
+            .collect();
+        let ok = self
+            .run_command(Command::Select {
+                targets: SelectSpec::List(names),
+            })
+            .is_ok();
+        if ok && sel.len() >= 2 {
+            self.status
+                .push_str(&format!(" Subtract: {}.", self.subtract_hint()));
         }
     }
 
@@ -3462,6 +3737,7 @@ impl FettleApp {
             Dialog::Emboss(_) => "Emboss".to_string(),
             Dialog::Lithophane(_) => "Image to Lithophane".to_string(),
             Dialog::About => "About Fettle".to_string(),
+            Dialog::Preferences => "Preferences".to_string(),
             Dialog::SaveChanges(_) => "Save changes?".to_string(),
         };
         let mut keep = true;
@@ -3970,6 +4246,35 @@ impl FettleApp {
                         ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
                     }
                     if close_after { keep = false; }
+                }
+                Dialog::Preferences => {
+                    let mut chosen = self.navigation_preset;
+                    ui.horizontal(|ui| {
+                        ui.label("Navigation preset");
+                        ui.menu_button(chosen.label(), |ui| {
+                            for p in NavPreset::ALL {
+                                if ui.selectable_label(chosen == p, p.label()).clicked() {
+                                    chosen = p;
+                                    ui.close();
+                                }
+                            }
+                        });
+                    });
+                    if chosen != self.navigation_preset {
+                        self.set_navigation_preset(chosen);
+                    }
+                    ui.label(chosen.describe());
+                    ui.label(RichText::new("Applies immediately.").weak());
+                    ui.separator();
+                    ui.horizontal(|ui| {
+                        if ui.button("Close").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                        }
+                    });
+                    if close_after {
+                        keep = false;
+                    }
                 }
                 Dialog::About => {
                     ui.label("Fettle");

@@ -133,6 +133,7 @@ fn main() {
                 smoke_frames: smoke,
                 screenshot_path: shot.clone(),
                 native_dialog: true,
+                settings_path: Some(default_recent_path().with_file_name("settings.json")),
             });
             if let Some(rs) = cc.wgpu_render_state.clone() {
                 app.attach_render_state(rs);
