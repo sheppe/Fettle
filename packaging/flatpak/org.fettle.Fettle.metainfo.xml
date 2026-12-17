@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.fettle.Fettle</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Fettle</name>
+  <summary>Repair. Reshape. Print.</summary>
+  <developer id="org.fettle">
+    <name>Fettle contributors</name>
+  </developer>
+  <description>
+    <p>Fettle is an open-source desktop tool for fixing, combining, and editing 3D-printable models. Import STL, OBJ, PLY or 3MF files, repair defects, apply booleans, cuts, hollowing, embossing and other edits through a Fusion 360-style viewport, and export print-ready models.</p>
+    <p>The command-line companion <code>fettle</code> runs repair and scripting workflows with the same engine, and reports an audit-friendly repair result.</p>
+  </description>
+  <url type="homepage">https://github.com/fettle/Fettle</url>
+  <launchable type="desktop-id">org.fettle.Fettle.desktop</launchable>
+  <provides>
+    <binary>fettle-app</binary>
+  </provides>
+  <categories>
+    <category>Graphics</category>
+    <category>3DGraphics</category>
+    <category>Engineering</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-17">
+      <description>
+        <p>Initial release: repair, reshape and print-ready export for 3D-printable models.</p>
+      </description>
+    </release>
+  </releases>
+</component>

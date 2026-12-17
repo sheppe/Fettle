@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Fettle
+Comment=Repair. Reshape. Print.
+Exec=fettle-app
+Icon=org.fettle.Fettle
+Terminal=false
+Categories=Graphics;3DGraphics;Engineering;
+MimeType=model/stl;application/vnd.ms-3mfdocument;
+StartupWMClass=org.fettle.Fettle
+Keywords=3D;STL;3MF;mesh;repair;print;

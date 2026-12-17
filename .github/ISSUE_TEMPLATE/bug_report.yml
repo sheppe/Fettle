@@ -1,0 +1,87 @@
+name: Bug report
+description: Report a crash or wrong behaviour in Fettle
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Fettle. Please do not attach private or confidential models.
+        For security vulnerabilities, use GitHub Security Advisories instead (see SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What went wrong, in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Import ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Fettle version
+      description: Output of `fettle-app --version` (and `fettle --version` if using the CLI)
+      placeholder: "fettle-app 0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: os-gpu
+    attributes:
+      label: Operating system + GPU
+      description: OS/version, desktop session (Wayland/X11), and GPU/driver if known
+      placeholder: "e.g. Windows 11 24H2, NVIDIA RTX 3060 Ti; or Linux/KDE Wayland, Mesa ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: crashed
+    attributes:
+      label: Did Fettle crash?
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+  - type: dropdown
+    id: repair-outcome
+    attributes:
+      label: Repair outcome
+      description: If you ran Repair on a model, what happened?
+      options:
+        - "Repaired fully"
+        - "Repaired partially"
+        - "No issues found"
+        - "Wrong output"
+        - "Not applicable"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Status line, repair report, or error text
+      description: Copy any status/result line, repair-report JSON (`fettle report --json`) or error message.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: attachments
+    attributes:
+      label: Attachments (optional)
+      description: You can drag files into this issue after creating it.
+      options:
+        - label: I can attach the model (or a minimal reproducer) and/or the `.fettle` project and report JSON.
+          required: false

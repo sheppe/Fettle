@@ -3,6 +3,7 @@ name = "fettle-app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 description = "Fettle desktop app (egui/eframe 0.37 + wgpu viewport)"
 
 [lints]

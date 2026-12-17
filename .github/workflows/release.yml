@@ -1,0 +1,171 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to publish (for workflow_dispatch runs)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux-x64:
+    name: Linux x64 (tarball + AppImage)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+      - name: Tarball + checksum (make dist)
+        run: make dist
+      - name: AppImage + checksum (pinned appimagetool 1.9.1)
+        run: make package-appimage
+      - name: Collect Linux artifacts
+        run: |
+          mkdir -p release-assets
+          cp dist/fettle-*-linux-*.tar.gz dist/fettle-*-linux-*.tar.gz.sha256 release-assets/
+          cp dist/Fettle-*-x86_64.AppImage dist/Fettle-*-x86_64.AppImage.sha256 release-assets/
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-artifacts
+          path: release-assets/*
+          if-no-files-found: error
+
+  windows-x64:
+    name: Windows x64 (MSI + portable zip)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+      - name: Build release binaries
+        run: cargo build --release -p fettle-app -p fettle-cli
+      - name: Portable zip + sha256
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force -Path dist, release-assets | Out-Null
+          $zip = "dist/Fettle-$version-windows-x64.zip"
+          Compress-Archive -Path target/release/fettle-app.exe, target/release/fettle.exe, LICENSE -DestinationPath $zip -Force
+          $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+          "$hash  $(Split-Path -Leaf $zip)" | Set-Content -Encoding ascii "$zip.sha256"
+      - name: Icon conversion (PNG -> ICO)
+        shell: pwsh
+        run: |
+          choco install imagemagick -y --no-progress
+          magick assets/icon-256.png -define icon:auto-resize=256 assets/icon.ico
+      - name: Build MSI with WiX v7
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          dotnet tool install --global wix --version 7.0.1
+          $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
+          wix build -arch x64 -acceptEula wix7 -d Version=$version -d BinDir=target\release -d IconPath=assets\icon.ico -o "dist\Fettle-$version-windows-x64.msi" packaging\windows\fettle.wxs
+          $msi = "dist\Fettle-$version-windows-x64.msi"
+          $hash = (Get-FileHash -Algorithm SHA256 $msi).Hash.ToLower()
+          "$hash  $(Split-Path -Leaf $msi)" | Set-Content -Encoding ascii "$msi.sha256"
+      - name: Collect Windows artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          Copy-Item dist/Fettle-*-windows-x64.zip* release-assets/
+          Copy-Item dist/Fettle-*-windows-x64.msi* release-assets/
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-artifacts
+          path: release-assets/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS (unsigned DMG, x86_64 + arm64)
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-apple-darwin
+            arch: x86_64
+          - target: aarch64-apple-darwin
+            arch: aarch64
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: macos-${{ matrix.arch }}
+      - name: Build release binaries (target)
+        run: cargo build --release --target ${{ matrix.target }} -p fettle-app -p fettle-cli
+      - name: Build unsigned DMG
+        env:
+          SKIP_BUILD: "1"
+          DMG_ARCH: ${{ matrix.arch }}
+        run: |
+          # dmg.sh packages target/release; copy target-specific binaries there on the runner.
+          cp "target/${{ matrix.target }}/release/fettle-app" target/release/fettle-app
+          cp "target/${{ matrix.target }}/release/fettle" target/release/fettle
+          bash packaging/macos/dmg.sh
+          mv "dist/Fettle-0.1.0-macos-$(uname -m).dmg" "dist/Fettle-0.1.0-macos-${{ matrix.arch }}.dmg"
+          mv "dist/Fettle-0.1.0-macos-$(uname -m).dmg.sha256" "dist/Fettle-0.1.0-macos-${{ matrix.arch }}.dmg.sha256" 2>/dev/null || true
+          ( cd dist && shasum -a 256 "Fettle-0.1.0-macos-${{ matrix.arch }}.dmg" > "Fettle-0.1.0-macos-${{ matrix.arch }}.dmg.sha256" )
+      - name: Collect macOS artifacts
+        run: |
+          mkdir -p release-assets
+          cp dist/Fettle-*-macos-*.dmg dist/Fettle-*-macos-*.dmg.sha256 release-assets/
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-artifacts-${{ matrix.arch }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  publish:
+    name: Checksums + GitHub Release
+    runs-on: ubuntu-latest
+    needs: [linux-x64, windows-x64, macos]
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "*-artifacts*"
+          path: release-assets
+          merge-multiple: true
+      - name: Checksums (SHA256SUMS)
+        run: |
+          cd release-assets
+          rm -f SHA256SUMS
+          sha256sum *.tar.gz *.AppImage *.zip *.msi *.dmg > SHA256SUMS
+          cat SHA256SUMS
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Fettle ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: false
+          files: |
+            release-assets/*
+      - name: Upload merged artifacts + checksums (workflow_dispatch too)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-bundle
+          path: release-assets/*
+          if-no-files-found: ignore

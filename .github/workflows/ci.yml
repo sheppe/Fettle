@@ -4,20 +4,21 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  rust:
-    name: fmt, clippy, test, layers (${{ matrix.os }})
+  lint-test:
+    name: fmt, clippy, test, layers, license (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -28,16 +29,19 @@ jobs:
         run: cargo fmt --all --check
       - name: Clippy (deny warnings)
         run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Tests (incl. IO hostile/mutation, CLI end-to-end, repair, thickness, simplify)
+      - name: Tests (workspace, incl. golden/IO hostile/CLI/UI widget tests)
         run: cargo test --workspace
       - name: Layer check (core must stay UI-agnostic)
         run: cargo xtask layers
+      - name: SPDX headers + license metadata
+        shell: bash
+        run: python3 scripts/check-license-headers.py
 
   bench:
     name: offline synthetic bench regression gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       - name: Cache cargo
@@ -55,12 +59,48 @@ jobs:
       - name: Regression gate vs Phase 0 baseline (2x perf tolerance; strict quality gates)
         run: |
           python3 scripts/check-bench-regression.py ci-bench.json docs/benchmarks/phase0-run2.json
-      - name: Parser fuzz smoke (deterministic mutation test; CI stand-in for libFuzzer)
-        run: cargo test -p fettle-io --test mutation_smoke
       - name: Upload bench JSON
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-bench-json
           path: ci-bench.json
+          if-no-files-found: ignore
+      - name: Parser mutation smoke
+        run: cargo test -p fettle-io --test mutation_smoke
+
+  fuzz-smoke:
+    name: fuzz smoke (6 targets, bounded)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust stable (seed build + cargo-fuzz)
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust nightly (libFuzzer instrumentation)
+        uses: dtolnay/rust-toolchain@nightly
+      - name: Cache cargo / target
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: fuzz-smoke
+          workspaces: |
+            . -> target
+            fuzz -> fuzz/target
+      - name: Cache cargo-fuzz binary
+        id: cargo-fuzz-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-fuzz
+          key: cargo-fuzz-0.13.2-${{ runner.os }}-${{ runner.arch }}
+      - name: Install cargo-fuzz 0.13.2
+        if: steps.cargo-fuzz-cache.outputs.cache-hit != 'true'
+        run: cargo install cargo-fuzz --version 0.13.2 --locked
+      - name: Fuzz smoke (6 targets, 2000 runs / 30 s each max)
+        run: FUZZ_RUNS=2000 FUZZ_MAX_TIME=30 scripts/fuzz-smoke.sh
+      - name: Upload fuzz smoke logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-smoke-logs
+          path: fuzz/corpus/*.log
           if-no-files-found: ignore

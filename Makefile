@@ -135,7 +135,10 @@ help:
 	@echo "  verify-selftest       selftests of the python verification tooling (rewrites tools/verify/results)"
 	@echo ""
 	@echo "Packaging:"
-	@echo "  dist                  stage binaries + README + LICENSE in dist/ and tar.gz them"
+	@echo "  dist                  stage binaries + README + LICENSE in dist/ and tar.gz them (+ .sha256)"
+	@echo "  package-appimage      build dist/Fettle-<ver>-x86_64.AppImage (+ .sha256)"
+	@echo "  package-flatpak       build + install org.fettle.Fettle Flatpak (flatpak-builder, user)"
+	@echo "  release-check         fmt-check + lint + layers + license + test (pre-tag automatable checks)"
 	@echo "  install               copy fettle + fettle-app to $(PREFIX)/bin (PREFIX default ~/.local)"
 	@echo "  clean / distclean     cargo clean (+ harness target) / also remove dist/"
 	@echo ""
@@ -386,7 +389,19 @@ dist: build
 	done
 	@cp README.md LICENSE "$(DIST_DIR)/fettle-$(VERSION)-$(TRIPLE)/"
 	@tar -C "$(DIST_DIR)" -czf "$(DIST_DIR)/fettle-$(VERSION)-$(TRIPLE).tar.gz" "fettle-$(VERSION)-$(TRIPLE)"
-	@echo "wrote $(DIST_DIR)/fettle-$(VERSION)-$(TRIPLE).tar.gz"
+	@( cd "$(DIST_DIR)" && sha256sum "fettle-$(VERSION)-$(TRIPLE).tar.gz" > "fettle-$(VERSION)-$(TRIPLE).tar.gz.sha256" )
+	@echo "wrote $(DIST_DIR)/fettle-$(VERSION)-$(TRIPLE).tar.gz (+ .sha256)"
+
+.PHONY: package-appimage package-flatpak release-check
+package-appimage:
+	scripts/build-appimage.sh
+
+package-flatpak:
+	@rustup target list --installed 2>/dev/null | grep -qx x86_64-unknown-linux-musl || { echo "error: run: rustup target add x86_64-unknown-linux-musl"; exit 1; }
+	$(CARGO) build --release --target x86_64-unknown-linux-musl -p fettle-app -p fettle-cli
+	flatpak-builder --user --install --force-clean --default-branch=stable target/flatpak-build packaging/flatpak/org.fettle.Fettle.yml
+
+release-check: fmt-check lint layers license test
 
 PREFIX ?= $(HOME)/.local
 install: build

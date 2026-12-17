@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest an improvement or a new capability for Fettle
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the workflow or pain point, not just the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: What should Fettle do? Include exact wording or a sketch if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Fettle version
+      placeholder: "fettle-app 0.1.0"
+    validations:
+      required: false

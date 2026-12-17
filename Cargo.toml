@@ -19,9 +19,15 @@ members = [
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+repository = "https://github.com/fettle/Fettle"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
 
 [profile.release]
 debug = 1
+
+[profile.dist]
+inherits = "release"
+lto = "thin"
+strip = "symbols"

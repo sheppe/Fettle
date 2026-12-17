@@ -1,0 +1,31 @@
+app-id: org.fettle.Fettle
+runtime: org.freedesktop.Platform
+runtime-version: "24.08"
+sdk: org.freedesktop.Sdk
+command: fettle-app
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --share=ipc
+modules:
+  - name: fettle
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 fettle-app /app/bin/fettle-app
+      - install -Dm755 fettle /app/bin/fettle
+      - install -Dm644 org.fettle.Fettle.desktop /app/share/applications/org.fettle.Fettle.desktop
+      - install -Dm644 org.fettle.Fettle.png /app/share/icons/hicolor/512x512/apps/org.fettle.Fettle.png
+      - install -Dm644 org.fettle.Fettle.metainfo.xml /app/share/metainfo/org.fettle.Fettle.metainfo.xml
+    sources:
+      - type: file
+        path: ../../target/x86_64-unknown-linux-musl/release/fettle-app
+      - type: file
+        path: ../../target/x86_64-unknown-linux-musl/release/fettle
+      - type: file
+        path: ../linux/org.fettle.Fettle.desktop
+      - type: file
+        path: ../../assets/icon-512.png
+        dest-filename: org.fettle.Fettle.png
+      - type: file
+        path: org.fettle.Fettle.metainfo.xml
