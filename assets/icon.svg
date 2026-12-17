@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Fettle">
+  <title>Fettle</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12595A"/>
+      <stop offset="1" stop-color="#0B3B3D"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="104" fill="url(#tile)"/>
+  <rect x="24" y="24" width="464" height="464" rx="104" fill="none" stroke="#1E7473" stroke-width="8"/>
+  <!-- Bold geometric F -->
+  <path d="M148 108 H372 a22 22 0 0 1 22 22 V170 a22 22 0 0 1 -22 22 H250 V226 H340 a22 22 0 0 1 22 22 V272 a22 22 0 0 1 -22 22 H250 V382 a22 22 0 0 1 -22 22 H170 a22 22 0 0 1 -22 -22 V130 a22 22 0 0 1 22 -22 Z" fill="#F5A623"/>
+  <!-- Geometric cube/repair accent, reads as a 3D block at small sizes -->
+  <path d="M360 300 L412 328 L412 388 L360 416 L308 388 L308 328 Z" fill="none" stroke="#7FD1C1" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M308 328 L360 356 L412 328 M360 356 V416" fill="none" stroke="#7FD1C1" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

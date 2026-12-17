@@ -1,0 +1,256 @@
+# Fettle User Guide
+
+Fettle helps you fix, combine, and lightly edit 3D-printable models on your desktop. This guide covers the whole app: every panel, dialog, gesture, shortcut, file format, and the headless CLI. The interface is built around one rule: **never claim success when problems remain** — repairs and exports tell you exactly what was found and what was fixed.
+
+> **Preview status:** version 0.1.0 is the beta preview. v1.0 follows the human beta field trial; see [the v1.0.0 release notes draft](releases/v1.0.0.md) for what changes at release.
+
+![Fettle workspace with a box and a cylinder on the print bed](images/hero.png)
+
+## Getting started
+
+1. **Install or build.** Download a package from the repository's Releases page when available (Linux tarball/AppImage/Flatpak; Windows MSI/zip; macOS unsigned DMG), or build from source with `make build` (binaries land in `target/release/`). Run `fettle-app` or `make run`.
+2. **First launch.** The window opens at 1280×800 (minimum 960×600) with an empty scene:
+   - Viewport centre says `Drag a model here, or use File ▸ Import…`, with an `Import a model…` button and the hint `…or add a primitive: Box, Cylinder, Sphere, Cone, Torus, Wedge.`
+   - Objects panel: `No objects yet.` · Properties: `Nothing selected. Click an object in the viewport or list.`
+   - Status bar: `Ready.` · `Repair: none selected` · `idle | 0 tris | 0 objects`.
+3. **Try the five-minute path:** Import a model → `Repair now` (read the report, `Close`) → `Add Cylinder` → select the imported object then Ctrl+click the cylinder → `Combine ▸ Subtract` → `File ▸ Export…`. See the [README quick start](../README.md#quick-start).
+
+## Worked example: fix and edit a broken model
+
+This is the fastest tour of the honest repair loop using only the GUI.
+
+1. **Import** — click `Import`, choose `bracket.stl`. The STL has no units, so the `Import STL — units` dialog appears; leave `Units` on `mm` and click `Import`.
+2. **Read the banner** — because the mesh has an open hole, the inline banner says `Not watertight — repair it now?` Click `Repair now`.
+3. **Read the report** — the `Repair report — "bracket"` dialog lists each `Found …` and `Fixed: …` line, the `Before:`/`After:` triangle and volume summary, and a single `Result:` line. If a problem remains you will see `Could not fix: …` and a `Try: …` suggestion; never assume success from the word "repaired" alone. Click `Close`.
+4. **Check the summary** — the centre of the status bar now shows `Repair: "bracket" — watertight`. If it says `— 1 issue remaining (self-intersection)` the mesh is watertight but still not cleanly printable.
+5. **Add a feature** — click `Add Cylinder`. In Properties set `Position X (mm)` and `Position Y (mm)` to move the cylinder where you want the hole, and adjust `Scale` or `Rotation` if needed.
+6. **Subtract** — click the row `bracket`, Ctrl+click `Cylinder 1` (the status hint reads `Subtract: "bracket" − "Cylinder 1"`), then choose `Combine ▸ Subtract`.
+7. **Export** — `File ▸ Export…`, pick `STL`, `mm`, and `Export`. If the result is not watertight, Fettle stops with `Warning: the model is not watertight — slicers may fail or produce bad prints.` and offers `Repair first`, `Export anyway`, or `Cancel`.
+
+## The workspace
+
+| Area | What lives there |
+|---|---|
+| **Menu bar** | `File` `Edit` `Add` `Combine` `Modify` `Help` |
+| **Toolbar** | `Import` · `Repair` · `Undo` · `Redo` · `Fit view` · `Shading: Flat`/`Shading: Smooth` · `Add Box` `Add Cylinder` `Add Sphere` `Add Cone` `Add Torus` `Add Wedge` |
+| **Objects panel** (left) | Every object and group: visibility checkbox `Show {name}`, selectable row (click; Ctrl/Shift+click adds/removes; double-click renames), group expander `Expand Group 1` / `Collapse Group 1`, and a `primary` badge on the first-selected object. Row tooltip: `Click to select. Ctrl+click to add/remove. The first selected object is the primary (Subtract cuts from it).` |
+| **Properties panel** (right) | `Name`, `Bounding box` (`30.0 × 20.0 × 10.0 mm`), `Volume` (`6,000.0 mm³`), `Triangles`; editable `Position X/Y/Z (mm)`, `Rotation X/Y/Z (deg)`, `Scale X/Y/Z`; snapping (`Snap mode` `Grid`/`Vertex`/`Centre`, `Snap step (mm)` default `1.0`, `Snap to object`, `Snap now`); `Colour swatch` and `Hex colour`. |
+| **Viewport** (centre) | Flat/smooth shaded meshes, grid + print-bed plane, selection outline, axis buttons `+X` `+Y` `+Z`, the primary object's dimension overlay, and drop overlay `Drop to import` while dragging files. |
+| **Status bar** (bottom) | Left: last command result `Status`. Centre: `Repair summary`. Right: `Diagnostics` — idle `idle | {tris:,} tris | {n} objects`; while rendering `{fps} fps · {ms:.1} ms | {tris:,} tris | {n} objects` (for example `60 fps · 16.7 ms | 24,320 tris | 2 objects`); hover shows `Renderer: {adapter} ({backend})`. |
+
+**Diagnostics explained.** `idle` means no frame was rendered in the last 500 ms. The active readout is `fps = 1 / mean(last ≤30 frame intervals with dt ≤ 250 ms)` and `ms` is that mean interval. Fettle only repaints when something changes (or while you drag), so idle is normal and the active number reflects real rendering pace, capped by your display's refresh rate (vsync). Use `--fps-probe` or `make fps-probe` for a controlled measurement (see [Headless CLI](#headless-cli)).
+
+**Status feedback.** Every scene change is an engine command whose result line mirrors the CLI, e.g. `Boolean: Subtract (2 operands) — "Box 1" − "Cylinder 1" → "Box 1" (1 object, 144 tris).` The centre shows `Repair: none selected`, `Repair: "{name}" — watertight`, `Repair: "{name}" — {r} issue(s) remaining ({category})`, or `Repair: {k} of {n} selected objects watertight`. Long boolean operations (>20,000 selected triangles) run in the background: the left status shows `Subtracting… {elapsed:.1} s` (or `Merging…`, `Intersecting…`) with a `Cancel operation` button; cancelling reports `Cancelled. Scene unchanged.`
+
+## Import & repair
+
+- **Import:** `File ▸ Import…`, toolbar `Import`, Ctrl+I, or drag files onto the window. The picker accepts `3D models (STL, OBJ, PLY, 3MF)` and can select several files. STL carries no units, so Fettle shows **`Import STL — units`**: hint `STL files carry no units; millimetres is the default. Change Units if the model imports at the wrong scale.`, `Units` choice `mm` (default) / `cm` / `in`, checkbox `Repair after import` (default off), buttons `Import` / `Cancel`. OBJ/PLY/3MF use their embedded units. With `Repair after import` on, non-watertight files open the repair report for the first file with issues; others summarise in the status bar. Cancel aborts the whole import.
+- **After import:** watertight files simply appear with `Imported "{name}" — {n} tris ({fmt}).` Non-watertight files show the inline banner `Not watertight — repair it now?` with `Repair now` / `Skip` (several broken files: `2 imported models are not watertight — repair them now?` with `Repair all` / `Skip`). `Skip` dismisses only the banner and leaves status `Imported "{name}" — {n} tris ({fmt}). Not watertight (run repair).` You can repair later from `Modify ▸ Repair` or the toolbar `Repair`.
+- **Reading the Repair report:** the dialog `Repair report — "{name}"` (multi-object: `Repair report — {n} objects`) lists `Before: {n} tris, not watertight, volume {v} mm³` and `After: {n} tris, watertight, volume {v} mm³`, then each issue as `Found …` followed by `Fixed: …`, `Could not fix: …` (with a `Try: …` suggestion), `Left unchanged: …`, or `Flagged: …`. Thin-wall findings are warnings: `Found … (warning)`. Exactly one `Result:` line ends the report:
+  - Clean: `Result: Already clean — 0 issues found. Checked {n} triangles; the model was not changed.`
+  - Advisory only: `Result: Checked — {n} warning(s), 0 issues to fix. Mesh is watertight. Warning: thin walls — thinnest {x} mm < {t} mm.`
+  - Partial: `Result: Partially repaired — {f} found, {x} fixed, {r} remaining ({category}). Mesh is watertight but not cleanly printable.`
+  - Failure: `Result: Could not repair — {f} found, {x} fixed, {r} remaining. Mesh is NOT watertight.`
+  `Close` returns to the viewport; the status bar repeats the result line and the repair summary updates. **No issue is silently declared fixed**: any remaining issue keeps the honest `Partially repaired` / `Could not repair` wording, and a model can be watertight yet still not cleanly printable (for example residual self-intersections).
+- **Repair scope:** repair fixes open holes, flipped normals, bowtie/non-manifold vertices, non-manifold edges, duplicate/overlapping shells, degenerate triangles, and rescales wrong-unit geometry; the built-in wall-thickness check defaults to 0.8 mm and is advisory (change the CLI threshold with `--thickness`).
+- **Bad input copy:** unsupported formats read `Cannot read {path}: unsupported format '{ext}'. Fettle reads STL, OBJ, PLY, and 3MF.` Corrupt or truncated STL: `Cannot read {path}: the file is not a valid STL (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool.` Missing file: `Cannot read {path}: no such file. Check the path and try again.`
+
+## Building
+
+- **Primitives:** `Add ▸ Box/Cylinder/Sphere/Cone/Torus/Wedge` or the toolbar `Add Box` … buttons. Defaults: Box 20 × 20 × 20 mm, Cylinder radius 5 mm height 10 mm, Sphere radius 5 mm, Cone radius 5 mm height 10 mm, Torus major radius 10 mm minor radius 3 mm, Wedge 20 × 20 × 10 mm. Each is added at the origin, selected, and announced as e.g. `Added Box "Box 1" — 20 × 20 × 20 mm.`
+- **Selecting:** click an object or its row. `Shift`/`Ctrl`+click adds or removes. Selection is ordered: **the first selected object is the primary**, marked with a `primary` badge and accent. Clicking empty space, or pressing Esc with no dialog, clears the selection (`Selection cleared.`); Ctrl+A selects everything visible in scene order.
+- **Combining (two or more solids selected):**
+  - `Combine ▸ Merge` — union; result keeps the primary's name.
+  - `Combine ▸ Subtract` — cuts all other selected objects out of the **primary** (`"{primary}" − others`); enabled only with 2+ solids selected. Status hint before you click: `Subtract: "Box 1" − "Cylinder 1"` (three or more: `Subtract: "Box 1" − ("Cylinder 1" + "Box 2")`).
+  - `Combine ▸ Intersect` — keeps only the overlapping volume. If nothing overlaps, both operands are removed and status says `Boolean: Intersect (2 operands) — "Box 1" & "Box 2" → empty — nothing remains.`
+  - Combining dirty meshes: repair first — an invalid boolean reports `Boolean: the boolean could not produce a valid solid. No output written.` and changes nothing. Booleans over 20,000 selected triangles run asynchronously with progress and `Cancel operation`.
+- **Groups:** groups loaded from `.fettle` projects or created by `fettle run` scripts appear nested in Objects with expand/collapse. Phase 3 has no dedicated group/ungroup menu in the GUI; use a `fettle run` script (`group` / `ungroup`) when you need to build or flatten groups and reopen/save the scene.
+- **Duplicate / Delete / Rename / Visibility:** Ctrl+D duplicates the selection (`Duplicated "Box 1" → "Box 1 copy".`); Delete/Backspace deletes (`Deleted "Box 1 copy".`); double-click a row name to rename inline (Enter commits, Esc cancels; duplicates show `Name "{new}" is already used.`); uncheck `Show {name}` to hide (`Hidden "Box 1".`) or show (`Shown "Box 1".`). Hidden objects are skipped by picking and by `Fit view`.
+- **Transforms & snapping:** drag the translate/rotate/scale gizmo handles on the selected object, or type exact values in Properties (`Position X/Y/Z (mm)`, `Rotation X/Y/Z (deg)`, `Scale X/Y/Z`). `Snap mode` offers `Grid`, `Vertex`, and `Centre` with `Snap step (mm)` (default 1.0), `Snap to object`, and `Snap now`. Multi-selection edits apply to the primary object. Numeric parse errors keep the field safe with an inline `… must be a number.`
+
+## Editing
+
+- **Move/rotate/scale gizmo:** select one object; drag an axis handle. *(Gizmo rotation uses 15° screen-space steps; numeric fields remain available for exact values.)*
+- **Cut…** (`Modify ▸ Cut…`) — slice one selected object with a plane. `Plane` `X`/`Y`/`Z`/`Custom`; for custom planes set `Normal X/Y/Z` and `Point X/Y/Z (mm)`; for axis planes set `Position (mm)` (default = selection centre) or drag `Position slider`. `Keep` `Top` (default) / `Bottom` / `Both`; hint: `Top is the side the plane normal points to (+Z for Z cuts).` Success: `Cut: keep top at z = 10 mm — "Box 1" → "Box 1 top" (12 tris, 4,000.0 mm³).` A plane that misses the interior reports `Cut: the plane does not cross the mesh interior.`
+- **Hollow…** — hollows one selected solid inward. `Wall thickness (mm)` default `2.0`; hint: `Hollowing works inward from the surface. A wall that leaves no cavity is rejected.` Result: `Hollowed "{name}" — {t} mm wall (method: offset).` (or `sdf_fallback` for tricky shapes). Too thick for the part: `Wall thickness {t} mm leaves no cavity in "{name}". Use a thinner wall.`
+- **Simplify…** — reduce triangle count. `Keep ratio` (default, `Ratio (%)` 50) or `Set target` (`Target triangles`); hint: `Simplification must stay watertight with volume change at or below 1%.` Success: `Simplified "{name}" — {b} → {a} tris (−{pct}%), volume change {v}%.` If simplification would break watertightness or exceed the 1% volume-change limit it is rejected: `Could not simplify: volume change {v}% exceeds the 1% limit.` / `Could not simplify: mesh is not watertight — run repair first.`
+- **Emboss…** — add text as raised or engraved geometry on one selected solid. Fields: `Text`; `Font file` (default `/usr/share/fonts/TTF/DejaVuSans.ttf`, with `Browse…`; use `--font-dir` in CLI or pick any TrueType/OpenType font); `Size (mm)` (font em size in mm — glyphs scale proportionally; default 10); `Depth (mm)` (default 1); `Mode` `Raised` (default) / `Engraved`; `Face` `Top` (default) / `Bottom` / `Left` / `Right` / `Front` / `Back` (world-axis: `Top = +Z, Bottom = −Z, Left = −X, Right = +X, Front = +Y, Back = −Y`). Result: `Embossed "Fettle" on "Box 1" — raised 1 mm, 6 glyphs.` Errors are plain: `Enter some text to emboss.`, `Cannot read font "{path}": not a valid TrueType/OpenType font.`, `No planar {Face} face was found on "{name}" — rotate the part or choose another face.`
+- **Settle** (`Modify ▸ Settle ▸ Auto | Top | Bottom | Left | Right | Front | Back`) — drops the object onto a planar face at z = 0. `Auto` picks the largest planar face. Status: `Settled "{name}" on face {i} — height {h} mm, grounded at z = 0.` If an object has no face facing that direction: `No planar left face was found to settle on "{name}".`
+- **Image to Lithophane…** — turn a PNG into a backlit lithophane. Fields: `Image file` + `Browse…`, `Width (mm)` 50, `Height (mm)` 50, `Min thickness (mm)` 0.8, `Max thickness (mm)` 3.0, `Resolution (mm)` 0.5, `Invert`; hint: `Lighter pixels print thinner; the model sits on the print bed.` Result: `Lithophane "Lithophane 1" from quad.png — 50 × 50 mm, thickness 0.8–3.0 mm, 100 × 100 grid.`
+- **Colour:** in Properties, click `Colour swatch` or type a hex value in `Hex colour` and press Enter (`#C0392B`). Status: `Set colour "Box 1" → #C0392B.` Invalid hex reverts with inline `Colour must be a hex value like #C0392B.`
+- **Undo/redo:** every scene mutation is undoable — Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z (toolbars and Edit menu too). On an empty stack: `Nothing to undo.` / `Nothing to redo.`
+
+## Navigation
+
+**LMB never moves the camera.** Click selects; dragging a gizmo handle moves/rotates/scales; dragging anywhere else draws a rubber-band box select: left→right selects fully **enclosed** objects, right→left selects **crossing** objects; Shift/Ctrl adds to the selection.
+
+All presets share: `Shift+MMB click` (no drag) sets the orbit pivot to the point under the cursor (surface hit, else the ground plane); `F6`, double-click MMB, `F`, and toolbar `Fit view` fit all visible objects (even with a selection); wheel zooms to cursor in every preset; orbit is a constrained turntable about world Z (horizon stays level, pitch clamped ±89°).
+
+| Preset | Orbit | Pan | Drag zoom | Wheel | Fit |
+|---|---|---|---|---|---|
+| **Fusion 360** *(default)* | RMB drag | Shift + RMB drag (or Shift + MMB drag) | MMB drag | zoom to cursor | F6 / double-click MMB / F / toolbar |
+| **Blender** | MMB drag | Shift + MMB drag | Ctrl + MMB drag | zoom to cursor | F6 / double-click MMB / F / toolbar |
+| **SolidWorks** | MMB drag | Ctrl + MMB drag | Shift + MMB drag | zoom to cursor | F6 / double-click MMB / F / toolbar |
+
+Viewport hover hints (shown when hovering the viewport, reflecting the active preset):
+
+- Fusion 360: `Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit.`
+- Blender: `Navigate: MMB orbit · Shift+MMB pan · Ctrl+MMB zoom · wheel zoom · F6 fit.`
+- SolidWorks: `Navigate: MMB orbit · Ctrl+MMB pan · Shift+MMB zoom · wheel zoom · F6 fit.`
+
+Details: RMB drag orbits around the pivot (`camera.target`)—horizontal drag = yaw, vertical drag = pitch; RMB click alone does nothing. MMB drag zooms in/out vertically and stays anchored under the cursor; horizontal-only MMB drag does nothing. Wheel zoom is exponential and cursor-anchored. Shift+RMB/Shift+MMB pan keeps the world point under your cursor. Orbit direction follows the common "drag the model" convention; all three presets are also described in the `Preferences` dialog. Vendor extras (Blender `Home`/`NumpadPeriod`/`Alt+MMB`, SolidWorks Spacebar/Zoom to Area, Autodesk stock mapping) are future work, not shipped.
+
+## Files
+
+- **`.fettle` projects:** `File ▸ Save` (Ctrl+S) / `Save As…` (Ctrl+Shift+S) write the whole scene (objects, groups, transforms, colours, meshes) in a deterministic container. `File ▸ Open…` (Ctrl+O) reopens it; `--open file.fettle` opens at launch. Opening appends to the current scene (use `File ▸ New` first for a clean scene). Unsaved changes prompt `Save changes?` with `Save` / `Discard` / `Cancel` on New/Open/Quit.
+- **Export:** `File ▸ Export…` (Ctrl+E). Choose `File name` (default `model.stl`), `Format` `STL` / `OBJ` / `3MF` (from extension), `Units` `mm`/`cm`/`in`, and `Scope` `Selection` or `All visible`. Fettle checks the export mesh live: if it is not watertight you get the banner `Warning: the model is not watertight — slicers may fail or produce bad prints.` with `Repair first`, `Export anyway`, or `Cancel`. Successful export reports `Exported "{name}" → {path} ({n} tris).` (multi-object exports list colour count when relevant). An empty scene shows `Nothing to export — the scene is empty.`
+- **Recent files:** `File ▸ Open Recent` lists up to eight recent projects (saved in `~/.config/fettle/recent.json`); `Clear Recent` empties the list.
+- **Drag and drop:** drop STL/OBJ/PLY/3MF files onto the window to import them (overlay `Drop to import`).
+- **Colours & formats:** `.fettle` preserves everything. Export/convert preserves colours for 3MF/PLY targets; STL/OBJ have no colour (a warning notes dropped colours). STL is unitless — choosing the right `Units` at import/export is up to you.
+
+## Preferences
+
+`Edit ▸ Preferences…` opens the `Preferences` dialog:
+
+- **Navigation preset** dropdown with `Fusion 360` (default), `Blender`, `SolidWorks`.
+- A hint line describes the active preset's gestures, e.g. for Fusion 360: `Orbit: right-drag · Pan: Shift + right-drag or Shift + middle-drag · Zoom: wheel or middle-drag · Select: left-click, drag = box select · Fit: F6, F, or double-click middle.` (Blender and SolidWorks show their own bindings).
+- Note `Applies immediately.` — there is no OK/Cancel; selecting a preset takes effect at once and the dialog stays open. `Close` or Esc closes it.
+- The choice is remembered between sessions in `~/.config/fettle/settings.json` (or `$XDG_CONFIG_HOME/fettle/settings.json`), key `navigation_preset` (`fusion` / `blender` / `solidworks`). A missing or corrupt settings file silently falls back to `Fusion 360`.
+
+The layout itself is described in the workspace section above; `Help ▸ About` shows `Fettle`, `Version 0.1.0`, `Repair. Reshape. Print.`, `MIT License`, and the one-line description.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| Ctrl+Z | Undo |
+| Ctrl+Y / Ctrl+Shift+Z | Redo |
+| Ctrl+N | New scene |
+| Ctrl+O | Open `.fettle` project |
+| Ctrl+S | Save |
+| Ctrl+Shift+S | Save As… |
+| Ctrl+I | Import |
+| Ctrl+E | Export |
+| Ctrl+D | Duplicate selection |
+| Delete / Backspace | Delete selection |
+| Ctrl+A | Select all (scene order; primary = first) |
+| F or F6, double-click MMB | Fit all visible objects |
+| Esc | Close top dialog (same as Cancel); with no dialog, clear selection |
+| Enter | Trigger the primary button in a dialog |
+
+A shortcut for a disabled action shows the reason in the status bar instead of failing silently (for example `Subtract needs at least 2 selected objects.`).
+
+## Headless CLI
+
+Fettle ships two binaries: `fettle` (headless repair/modeling) and `fettle-app` (desktop app). Run `fettle --help` or `fettle <command> --help` for exact flags.
+
+### `fettle repair`
+
+```sh
+fettle repair broken.stl -o fixed.stl --json report.json
+fettle repair part.3mf -o out.3mf --thickness 1.2 --simplify 0.4
+```
+
+Repairs one mesh (STL/OBJ/PLY/3MF) and prints a plain-language report (`Found` / `Fixed` / `Could not fix` / `Left unchanged` / `Flagged` / `Result`). Without `-o` it writes nothing. `--thickness <mm>` sets the thin-wall warning threshold (default 0.8). `--simplify <v>` accepts a fraction in (0,1) of triangles to keep or an integer target count; a result that breaks strict watertightness or exceeds the 1% volume-change limit is discarded (exit 1). `--json <path>` writes `fettle.repair-report/1`. Exit codes: 0 clean/repaired/checked, 1 remaining issues or simplify rejected, 2 usage/IO/parse error.
+
+### `fettle combine`
+
+```sh
+fettle combine body.stl hole.stl --op subtract -o cut.stl
+fettle combine a.stl b.stl --op merge -o merged.stl --json combine.json
+fettle combine a.stl b.stl --op intersect -o common.stl
+```
+
+Repairs both inputs, then applies `merge`, `subtract` (`a − b`: the second input is cut out of the first), or `intersect`. `-o` is required. Inputs with remaining issues block the operation (`Combine blocked`) and failed booleans report `Combine failed`; nothing is written, exit 1.
+
+### `fettle convert`
+
+```sh
+fettle convert model.stl -o model.3mf
+```
+
+Converts among STL, OBJ, PLY, 3MF without repairing. Colours are preserved for 3MF/PLY targets when present; STL/OBJ drop colours with a warning. `--json` writes `fettle.convert-report/1`.
+
+### `fettle run` — scripts
+
+```sh
+fettle run script.json [-o <dir>] [--json <path>] [--font-dir <dir>]
+```
+
+A script is JSON: `{ "version": 1, "unit": "mm" | "cm" | "in", "commands": [ … ] }`. Every length is converted to mm. Relative inputs resolve against the script's folder first, then `-o`; relative outputs resolve under `-o` (default: script folder). `--font-dir` adds a folder for bare emboss font names. Exit codes: 0 all commands ran; 1 a command failed at runtime (transactional scene unchanged, stdout ends `Script stopped at command k of n — k-1 commands run, 1 error.`); 2 preflight/usage/IO error (nothing executes, one `error:` line on stderr). `--json` writes `fettle.run-report/1`.
+
+Minimal example:
+
+```json
+{
+  "version": 1,
+  "unit": "mm",
+  "commands": [
+    { "cmd": "import", "path": "broken.stl" },
+    { "cmd": "repair", "target": "broken" },
+    { "cmd": "add", "kind": "cylinder", "radius": 5, "height": 20 },
+    { "cmd": "select", "targets": ["broken", "Cylinder 1"] },
+    { "cmd": "boolean", "op": "subtract" },
+    { "cmd": "export", "targets": ["broken"], "path": "out.stl" }
+  ]
+}
+```
+
+Supported commands: `import`, `add` (box/cylinder/sphere/cone/torus/wedge), `repair`, `duplicate`, `delete`, `select`, `move`, `rotate`, `scale`, `snap` (grid/vertex/centre), `group`/`ungroup`, `boolean` (merge/subtract/intersect; primary = first), `cut`, `hollow`, `simplify`, `emboss`, `settle`, `lithophane` (alias `relief`), `set-color`, `undo`, `redo`, `save`, `open`, `export`. Object references are names, `#id`, or `last`. Full parameter schema and examples: [development reference](development.md#fettle-run-command-reference) and the phase 2 UX spec (see [Phase 2 report](phase2/PHASE2_REPORT.md)).
+
+### `fettle-app` instrumentation & probes
+
+```sh
+fettle-app --open model.fettle                        # open a project at launch
+fettle-app --smoke-frames 60 --screenshot shot.png    # render 60 frames, save 1280×800 PNG, exit 0
+fettle-app --fps-probe 600 --stats target/fps.json    # real-window continuous-repaint probe
+fettle-app --perf --tris 2000000 --frames 600 --json perf.json   # offscreen viewport benchmark
+```
+
+`--stats <path>` writes `fettle.framestats/1` JSON (adapter/backend/device/driver, present mode, latency, window size, scene counts, frame timing summary: mean fps, interval p50/p95/p99/max, UI/submit timings, over-budget %) and prints a `framestats:` line on stderr. Render knobs: `--present-mode auto|fifo|mailbox|immediate`, `--frame-latency 1|2`, `--gpu <substr>`, `--no-software`. `--fps-probe` drives continuous repaint and reports real windowed pacing (normally capped by your display refresh; e.g. ~60 fps on a 60 Hz output, ~200 fps on 200 Hz).
+
+## JSON reports and automation
+
+All three headless commands accept `--json <path>`:
+
+- `fettle repair ... --json report.json` → `fettle.repair-report/1` with `command`, `status`, counts (`issues_found`, `issues_fixed`, `issues_remaining`, `warnings`), per-issue lines, `result.issues` and `notes`. It is written even on failure paths (remaining issues, rejected simplify, blocked combine) so scripts can inspect why.
+- `fettle combine ... --json combine.json` → `fettle.repair-report/1` including `combine` inputs/outcome; a blocked or failed boolean writes the report and exits 1 without creating the output file.
+- `fettle convert ... --json convert.json` → `fettle.convert-report/1` with input/output formats, triangle counts, colours preserved/dropped and notes.
+- `fettle run script.json --json run.json` → `fettle.run-report/1`: per-command `{index, cmd, status, result, object_ids}`, errors/failed command, final scene objects with world `bbox_mm`, `undo_depth`, `redo_depth`, and `outputs` (relative display paths).
+
+`fettle-app --stats <path.json>` writes `fettle.framestats/1`: a header describing the actual renderer (`adapter_name`, `backend`, `device_type`, `driver`, present mode, desired latency, window size/scale, scene triangle count, objects, version, timestamp) and a summary (`frames`, `elapsed_s`, `fps_mean`, interval `p50/p95/p99/max_ms`, `ui_ms` and `submit_ms` percentiles, `over_budget_pct`). Use it with `--fps-probe 600` for a controlled reading, or pass `--stats` during normal use to collect the same data on exit.
+
+## Getting help & reporting issues
+
+- Use the GitHub issue templates for bug reports and feature requests. The bug form asks whether Fettle crashed (yes/no), what the repair outcome was, and lets you attach a `.fettle` project or report JSON if you are comfortable sharing the model.
+- Beta measurement is voluntary and privacy-respecting: there is no telemetry, and nothing is sent anywhere unless you submit an issue or attach a file.
+- When reporting a problem, include the app version (`Help ▸ About` or `fettle --version`), your OS/GPU/driver, and the exact status-bar message or `framestats` output.
+- For build, test, benchmark and architecture questions, see the [development reference](development.md).
+
+## Troubleshooting & FAQ
+
+- **“STL has no units — my model imported tiny or huge.”** STL is unitless. Re-import and pick the right `Units` in `Import STL — units` (mm/cm/in), or scale the object in Properties. OBJ/PLY/3MF carry unit information where specified.
+- **“What does ‘not watertight’ mean?”** The mesh has gaps, non-manifold edges/vertices, or other defects that can break slicing. Run `Modify ▸ Repair` (or `Repair now` after import). Watertight is necessary for solid booleans and clean slicing.
+- **“Repair says Partially repaired / Mesh is watertight but not cleanly printable.”** The mesh was closed but a problem remains (for example a self-intersection). Read the `Could not fix:` line and `Try:` suggestion; export is still allowed after the warning, but check the result in your slicer.
+- **“The boolean says it could not produce a valid solid.”** Repair the inputs first (dirty meshes make invalid booleans) and make sure the objects actually overlap for Intersect. Rectilinear/simple solids and overlapping volumes work best.
+- **“Emboss can't find a font.”** The default font is DejaVuSans at `/usr/share/fonts/TTF/DejaVuSans.ttf` (on Debian/Ubuntu install `fonts-dejavu-core`; the path differs on some distros). Use `Browse…` / `Font file` to pick any TrueType or OpenType font, or `--font-dir` for CLI scripts. `Size (mm)` is the font em size; glyph proportions are preserved.
+- **“Why does Diagnostics show idle or a low fps while dragging?”** Diagnostics shows `idle` when nothing has rendered for 500 ms and only measures rendered frames. Expect roughly display-refresh fps under vsync; the readout is not a benchmark. Run `fettle-app --fps-probe 600 --stats out.json` (or `make fps-probe`) and inspect p50/p95 intervals. On a 60 Hz output ~60 fps is the healthy ceiling; on a 200 Hz output ~200 fps was measured on the RTX 3060 Ti reference machine. Integrated-graphics numbers are not yet validated (see [release notes](releases/v1.0.0.md)).
+- **“Preferences won't remember / app starts in the wrong preset.”** Preferences live in `~/.config/fettle/settings.json` (or `$XDG_CONFIG_HOME/fettle/settings.json`). If the file is missing, unreadable, or corrupt, Fettle silently falls back to `Fusion 360`; delete the file to reset, or pick the preset again in `Edit ▸ Preferences…`.
+- **“How do I open a file from the command line?”** `fettle-app --open model.fettle` opens `.fettle` projects; use the Import button/picker for STL/OBJ/PLY/3MF, or drag-and-drop them onto the window.
+- **Flatpak/AppImage notes:** use the packaged builds from Releases when published. For an AppImage, make it executable (`chmod +x Fettle*.AppImage`) and run it. For Flatpak, the app id is `org.fettle.Fettle` (e.g. `flatpak run org.fettle.Fettle`). Local builds follow the repository README; configuration in `packaging/` is the source of truth.
+- **Where is my data?** Fettle keeps no telemetry and no cloud state. Projects are `.fettle` files you save; recent files and preferences are the only config written (`~/.config/fettle/`).
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| **STL** | Triangle-soup mesh format; binary or ASCII; no colours, no units. Fettle welds coincident vertices on import. |
+| **OBJ** | Text mesh format; optional materials/colours; units are implicit. |
+| **PLY** | Polygon/vertex mesh format; ASCII or binary; optional RGB colours. |
+| **3MF** | ZIP-based XML production format; multiple objects, transforms, units, colours; Fettle tolerates incomplete packages and ignores thumbnails/metadata. |
+| **`.fettle`** | Fettle's own project container (`FETTLEP1` magic): JSON scene graph + lossless little-endian mesh payload; version 1. |
+| **Watertight** | Strictly closed, orientable, manifold solid with no boundary/non-manifold edges or vertices, no degenerate triangles, positive volume. |
+| **Primary selection** | The first-selected object; `Subtract` cuts the other selected objects out of it, and Merge/Intersect keep its name. |
+| **Repair report** | The human-readable account of found/fixed/remaining issues and the single `Result:` sentence. |
+| **Diagnostics** | Status-bar render readout (`idle` or `fps · ms`) plus `Renderer: {adapter} ({backend})` on hover. |
+| **fps-probe** | Real-window measurement mode (`fettle-app --fps-probe N --stats file.json`) that continuously repaints for N frames and writes `fettle.framestats/1`. |

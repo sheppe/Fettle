@@ -1,0 +1,45 @@
+# Changelog
+
+All notable changes to Fettle are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning once v1.0 ships.
+
+## [Unreleased] — v1.0.0 (draft, unreleased)
+
+The v1.0.0 tag is intentionally held until the human beta field trial closes (50 users; ≥95% crash-free sessions; ≥85% measured repair success; 0 P0 data-loss bugs). Until then the workspace version remains `0.1.0`. See `docs/releases/v1.0.0.md` for the release-notes draft and `docs/phase4/STATUS.md` for what is verified vs. human-owned.
+
+### Added
+
+- **Repair, combine & modeling core:** plain-language repair pipeline (welding, hole filling, orientation, non-manifold cleanup, bowtie split, overlapping-shell merge) with honest `Found`/`Fixed`/`Could not fix`/`Result` reports; advisory wall-thickness check; n-ary Merge/Subtract/Intersect; six primitives; transforms and snapping; Cut; Hollow (offset + SDF fallback); Simplify with a 1% volume guard; Emboss (raised/engraved); Settle; Image to Lithophane; colours; the deterministic `.fettle` project container.
+- **File formats:** STL (binary/ASCII), OBJ, PLY (ASCII/binary, colours), and 3MF (multi-item, colours, production-extension paths) with hostile-input guards; format conversion preserving colours for 3MF/PLY targets.
+- **Desktop app:** eframe 0.37 + wgpu 30 UI on a thin command-engine seam — panels, viewport with picking and gizmos, async booleans with progress/cancel, undo/redo, all dialogs with exact plain-language copy, exact diagnostics, first-exposure 11-interaction workflow.
+- **Navigation presets & Preferences:** `Fusion 360` default (owner scheme: RMB orbit, MMB/wheel zoom, LMB never moves the camera with rubber-band box select, Shift+drag pan, Shift+MMB click pivot, F6/F/double-click MMB/toolbar fit); `Blender` and `SolidWorks` presets; `Edit ▸ Preferences…` dialog with immediate apply, exact per-preset hints, and persistence to `~/.config/fettle/settings.json` (missing/corrupt falls back to Fusion 360).
+- **Windowed frame-rate instrumentation:** `fettle-app --fps-probe <N> --stats <path.json>` producing `fettle.framestats/1`, render knobs (`--present-mode`, `--frame-latency`, `--gpu`, `--no-software`), and corrected Diagnostics readout (`idle | …` vs `{fps} fps · {ms} ms | …`, `Renderer: {adapter} ({backend})` tooltip).
+- **Headless CLI:** `fettle repair`, `combine`, `convert`, and scripted `fettle run` with strict preflight, transactional execution, `--json` reports (`fettle.repair-report/1`, `fettle.convert-report/1`, `fettle.run-report/1`), exit codes 0/1/2.
+- **Hardening & release tooling (draft):** cargo-fuzz targets for every parser/loader plus `fuzz_repair` and multi-target campaign runner; SPDX headers and checker; 3-OS CI matrix, bench-regression and fuzz-smoke jobs; cargo-dist configuration and platform packaging (Linux tarball/AppImage/Flatpak, Windows MSI/zip, macOS DMG); community files and issue/PR templates; user guide, development reference, this changelog, release notes.
+
+### Changed
+
+- Replaced the initial LMB-orbit navigation with the Fusion-360-style default preset (LMB never moves the camera); fixed the Z-up turntable orbit/pitch math and added visible per-preset hover hints.
+- README is now user-first; the deep technical reference moved to `docs/development.md`; a full `docs/user-guide.md` covers every dialog, shortcut, preset and CLI command.
+- Diagnostics no longer averages idle gaps into the frame-rate readout.
+
+### Fixed
+
+- Vertical camera orbit no longer swings sideways (pitch now applies in the Z-up turntable frame; eye elevation equals pitch; ±89° clamp).
+- Advisory-only repairs use the D9 wording `Result: Checked — 1 warning, 0 issues to fix.` on the status line and in the repair report (never `Already clean` when a warning exists).
+- Corrupt STL reads report the exact plain-language sentence with no parser-internal detail: `the file is not a valid STL (truncated or corrupt).`
+- Async progress labels read `Subtracting… {elapsed:.1} s` / `Merging…` / `Intersecting…`; the async frame-cost UI cache keeps interaction smooth while large booleans run.
+- Empty-stack undo/redo are clean no-ops; IO errors use plain copy with a fix hint; `.fettle` newer/corrupt projects report actionable messages.
+
+## [0.1.0] - 2026-12-17
+
+Preview release (beta) of the completed Phase 0–3.1 milestones:
+
+- **Phase 0 — feasibility:** repair pipeline and benchmark corpus — 310/310 synthetic defect cases repaired to strict watertight within 1% volume error, plus 200 real Thingi10K models; decision to build.
+- **Phase 1 — core foundation:** STL/OBJ/PLY/3MF IO with hostile guards; headless `fettle` CLI (`repair`, `combine`, `convert`) with plain-language reports and `--json`; wall-thickness advice; simplify guard; cargo-fuzz targets; CI benchmark regression gate.
+- **Phase 2 — modeling core:** scene graph and transactional command engine; primitives, transforms, snapping, groups; n-ary booleans; cut, hollow (offset + SDF fallback), simplify, emboss, settle, lithophane, colour; `.fettle` project format v1; scripted `fettle run` with 25+ commands and `fettle.run-report/1`.
+- **Phase 3 — desktop UI:** egui/eframe 0.37 + wgpu 30 app with viewport, picking, gizmos, dialogs, async booleans, export warning flow, undo/redo, 69-check end-to-end UI workflow, stress/memory/perf verification.
+- **Phase 3.1 — navigation & frame rate:** Fusion 360 (default), Blender, SolidWorks presets with Preferences persistence; Z-up orbit fix; box select; cursor-anchored zoom/pan; `--fps-probe`/`--stats`; Diagnostics readout fix and async UI cache.
+- **License:** MIT.
+
+[Unreleased]: #unreleased--v100-draft-unreleased
+[0.1.0]: #010---2026-12-17
