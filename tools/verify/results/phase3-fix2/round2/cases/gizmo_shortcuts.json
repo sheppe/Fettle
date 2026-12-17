@@ -98,13 +98,13 @@
       "ok": true,
       "detail": {
         "file_exists": true,
-        "status": "Saved scene: 1 object → /home/sheppe/projects/fettle//home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_gizmo_shortcuts/gizmo_shortcuts/shortcut_save.fettle."
+        "status": "Saved scene: 1 object → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_gizmo_shortcuts/gizmo_shortcuts/shortcut_save.fettle."
       }
     }
   ],
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 46.800103,
+  "elapsed_ms": 49.843891,
   "data": null
 }

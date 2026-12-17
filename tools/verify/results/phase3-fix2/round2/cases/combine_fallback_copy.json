@@ -13,13 +13,13 @@
         "not_applicable": true,
         "notes": [],
         "reason": "no voxel fallback note; exact boolean succeeded on overlapping boxes",
-        "stdout_tail": "le//home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/b.stl\nResult: Combined — merge; 28 triangles; volume 12,000.0 mm³; watertight.\n"
+        "stdout_tail": "l, /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_combine_fallback_copy/combine_fallback/b.stl\nResult: Combined — merge; 28 triangles; volume 12,000.0 mm³; watertight.\n"
       }
     }
   ],
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 7.739954,
+  "elapsed_ms": 16.928511,
   "data": null
 }

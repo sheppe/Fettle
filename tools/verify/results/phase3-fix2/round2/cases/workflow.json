@@ -208,12 +208,12 @@
     {
       "name": "export_stl_dialog_none",
       "ok": true,
-      "detail": "Exported \"duplicate_shell_001 top\" → /home/sheppe/projects/fettle//home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.stl (1,268 tris)."
+      "detail": "Exported \"duplicate_shell_001 top\" → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.stl (1,268 tris)."
     },
     {
       "name": "export_stl_file_exists",
       "ok": true,
-      "detail": "/home/sheppe/projects/fettle//home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.stl"
+      "detail": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.stl"
     },
     {
       "name": "export_stl_strict_watertight",
@@ -247,7 +247,7 @@
     {
       "name": "export_3mf_dialog_none",
       "ok": true,
-      "detail": "Exported \"duplicate_shell_001 top\" → /home/sheppe/projects/fettle//home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.3mf (1,268 tris)."
+      "detail": "Exported \"duplicate_shell_001 top\" → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.3mf (1,268 tris)."
     },
     {
       "name": "export_3mf_file_exists",
@@ -272,7 +272,7 @@
     {
       "name": "save_fettle_exists",
       "ok": true,
-      "detail": "Saved scene: 1 object → /home/sheppe/projects/fettle//home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.fettle."
+      "detail": "Saved scene: 1 object → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.fettle."
     },
     {
       "name": "saved_fettle_digest_matches_ui",
@@ -371,16 +371,16 @@
       "ok": true,
       "detail": {
         "exists": true,
-        "status": "Exported \"duplicate_shell_001\" → /home/sheppe/projects/fettle//home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/warn_anyway.stl (24 tris) — warning: not watertight."
+        "status": "Exported \"duplicate_shell_001\" → /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/warn_anyway.stl (24 tris) — warning: not watertight."
       }
     }
   ],
   "scene_digest_initial": "88201fb960ff6465",
   "scene_digest_final": "e345233e00e73299",
   "exports": [
-    "/home/sheppe/projects/fettle//home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.stl",
-    "/home/sheppe/projects/fettle//home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.3mf"
+    "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.stl",
+    "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_workflow/workflow/ui_equiv.3mf"
   ],
-  "elapsed_ms": 2276.0492660000004,
+  "elapsed_ms": 2666.284218,
   "data": null
 }

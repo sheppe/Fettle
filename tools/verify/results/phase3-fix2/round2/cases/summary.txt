@@ -1,2 +1,23 @@
 panels exit=0 passed=True 5/5 elapsed_ms 19
 combine_enable exit=0 passed=True 10/10 elapsed_ms 35
+workflow exit=0 passed=True 69/69 elapsed_ms 2666
+undo_redo exit=0 passed=True 8/8 elapsed_ms 82
+picking exit=0 passed=True 6/6 elapsed_ms 26
+gizmo_numeric exit=0 passed=True 7/7 elapsed_ms 35
+gizmo_drag exit=0 passed=True 2/2 elapsed_ms 39
+camera_nav exit=0 passed=True 26/26 elapsed_ms 130
+nav_presets exit=0 passed=True 19/19 elapsed_ms 100
+async_boolean exit=0 passed=True 14/14 elapsed_ms 32912
+stress exit=0 passed=True 11/11 elapsed_ms 38574
+memory exit=0 passed=True 1/1 elapsed_ms 58
+perf_ui exit=0 passed=True 4/4 elapsed_ms 915
+repair_copies exit=0 passed=True 5/5 elapsed_ms 35
+pan_invert_toggle exit=0 passed=True 9/9 elapsed_ms 97
+gizmo_shortcuts exit=0 passed=True 9/9 elapsed_ms 50
+gizmo_live_preview exit=1 passed=False 7/8 elapsed_ms 86
+  FAIL f43_escape_cancel_no_spurious_undo_step [{'center_restored': True, 'changed_before_escape': True, 'clicked': True, 'mode': 'Move', 'restored': True, 'sel_after': [1], 'sel_before': [1], 'status': 'Selection cleared.', 'undo_after': 2, 'undo
+scale_axis_locks exit=0 passed=True 8/8 elapsed_ms 119
+busy_indicator exit=0 passed=True 3/3 elapsed_ms 1167
+deep_repair_offer exit=0 passed=True 3/3 elapsed_ms 2283
+combine_fallback_copy exit=0 passed=True 1/1 elapsed_ms 17
+fix2_robustness exit=0 passed=True 3/3 elapsed_ms 68

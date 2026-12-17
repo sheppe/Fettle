@@ -40,12 +40,12 @@
     {
       "name": "corrupt_stl_copy_clean",
       "ok": true,
-      "detail": "Cannot read /home/sheppe/projects/fettle//home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_repair_copies/repair_copies/corrupt.stl: the file is not a valid STL (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool."
+      "detail": "Cannot read /home/sheppe/projects/fettle/tools/verify/results/phase3-fix2/round2/cases/out_repair_copies/repair_copies/corrupt.stl: the file is not a valid STL (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool."
     }
   ],
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 39.344439,
+  "elapsed_ms": 34.779475999999995,
   "data": null
 }

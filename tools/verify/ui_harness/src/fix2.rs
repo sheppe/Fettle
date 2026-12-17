@@ -823,7 +823,7 @@ pub fn busy_indicator(r: &mut HarnessReport, out_dir: &Path) {
             let tr = Instant::now();
             let mut settle_r = 0;
             let mut rs = 0usize;
-            while rs < 1500 && tr.elapsed() < Duration::from_secs(75) {
+            while rs < 200_000 && tr.elapsed() < Duration::from_secs(60) {
                 h.step();
                 rs += 1;
                 let st = h.state().status_message().to_string();
@@ -849,6 +849,12 @@ pub fn busy_indicator(r: &mut HarnessReport, out_dir: &Path) {
         repair_attempted && saw_repair_busy && repair_has_format,
         Some(json!({"attempted": repair_attempted, "busy_seen": saw_repair_busy,
                     "samples": repair_samples, "final_status": h.state().status_message(),
+                    "objects": h.state().scene().objects.len()})));
+    let repair_final_status = h.state().status_message().to_string();
+    let repair_still_busy = h.state().is_busy() || f2_has_prefix(&h, "Repairing…");
+    chk_name(r, "f45_repair_completes_and_busy_clears",
+        repair_attempted && !repair_still_busy && !repair_final_status.contains("Repairing"),
+        Some(json!({"still_busy": repair_still_busy, "final_status": repair_final_status,
                     "objects": h.state().scene().objects.len()})));
 }
 

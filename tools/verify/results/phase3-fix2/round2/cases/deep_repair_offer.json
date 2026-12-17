@@ -43,13 +43,13 @@
           "Deep repairing… 1/5 rounds · 0.7 s"
         ],
         "status": "Result: Partially repaired — 4 found, 3 fixed, 1 remaining (self-intersection). Mesh is watertight but not cleanly printable.",
-        "steps": 1459
+        "steps": 1488
       }
     }
   ],
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 2237.22836,
+  "elapsed_ms": 2282.956698,
   "data": null
 }

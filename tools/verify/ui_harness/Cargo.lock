@@ -1116,6 +1116,7 @@ dependencies = [
  "clipper2-rust",
  "fettle-geom",
  "fettle-kernel",
+ "fettle-repair",
  "image",
  "lyon_tessellation",
  "ttf-parser",

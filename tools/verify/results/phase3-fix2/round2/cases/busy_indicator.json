@@ -11,30 +11,30 @@
         "busy_seen": true,
         "clicked": true,
         "dialog_open": true,
-        "elapsed_ms": 306.585551,
+        "elapsed_ms": 312.827663,
         "samples": [
           "Importing… 0.0 s",
-          "Importing… 0%",
           "Importing… 1%",
           "Importing… 3%",
           "Importing… 4%",
           "Importing… 7%",
-          "Importing… 8%",
-          "Importing… 11%"
+          "Importing… 9%",
+          "Importing… 11%",
+          "Importing… 13%"
         ],
-        "steps": 594
+        "steps": 520
       }
     },
     {
       "name": "f45_import_completes_and_busy_clears",
       "ok": true,
       "detail": {
-        "elapsed_ms": 306.585551,
+        "elapsed_ms": 312.827663,
         "expected_tris": 307200,
         "file_bytes": 15360084,
         "final_status": "Imported \"busy_grid160\" — 307,200 tris (stl).",
         "objects": 1,
-        "steps": 594,
+        "steps": 520,
         "still_busy": false
       }
     },
@@ -44,7 +44,7 @@
       "detail": {
         "attempted": true,
         "busy_seen": true,
-        "final_status": "Repairing… 0.8 s",
+        "final_status": "Result: Already clean — 0 issues found. Checked 307,200 triangles; the model was not changed.",
         "objects": 1,
         "samples": [
           "status-label:Repairing…",
@@ -57,11 +57,20 @@
           "Repairing… 0.6 s"
         ]
       }
+    },
+    {
+      "name": "f45_repair_completes_and_busy_clears",
+      "ok": true,
+      "detail": {
+        "final_status": "Result: Already clean — 0 issues found. Checked 307,200 triangles; the model was not changed.",
+        "objects": 1,
+        "still_busy": false
+      }
     }
   ],
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 1118.644754,
+  "elapsed_ms": 1329.194239,
   "data": null
 }
