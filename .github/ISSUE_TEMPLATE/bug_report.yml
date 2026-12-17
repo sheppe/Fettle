@@ -73,7 +73,7 @@ body:
     id: logs
     attributes:
       label: Status line, repair report, or error text
-      description: Copy any status/result line, repair-report JSON (`fettle report --json`) or error message.
+      description: Copy any status/result line, repair-report JSON (`fettle repair <file> --json <out.json>`) or error message.
       render: text
     validations:
       required: false
