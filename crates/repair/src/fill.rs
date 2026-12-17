@@ -191,8 +191,20 @@ pub fn fill_loop(mesh: &Mesh, loop_verts: &[u32]) -> Option<Vec<[u32; 3]>> {
     let forbidden = forbidden_loop_diagonals(mesh, loop_verts, &consecutive);
     // Spade's coordinate bounds are huge (2^201); our coordinates are mm.
     let edges: Vec<[usize; 2]> = (0..n).map(|i| [i, (i + 1) % n]).collect();
-    let cdt =
-        ConstrainedDelaunayTriangulation::<Point2<f64>>::bulk_load_cdt(pts2.clone(), edges).ok()?;
+    // `bulk_load_cdt` panics when projected loop constraints intersect (e.g. a
+    // non-planar / pinched hole seen from the best-fit plane; found by
+    // fuzz_repair). Use the non-panicking loader, reject any conflict or
+    // duplicate-point collapse, and let the caller fall back to fan_fill.
+    let mut conflicted = false;
+    let cdt = ConstrainedDelaunayTriangulation::<Point2<f64>>::try_bulk_load_cdt(
+        pts2.clone(),
+        edges,
+        |_| conflicted = true,
+    )
+    .ok()?;
+    if conflicted || cdt.num_vertices() != n {
+        return None;
+    }
     let mut tris: Vec<[u32; 3]> = Vec::new();
     for face in cdt.inner_faces() {
         let vs = face.vertices();
