@@ -397,8 +397,7 @@ package-appimage:
 	scripts/build-appimage.sh
 
 package-flatpak:
-	@rustup target list --installed 2>/dev/null | grep -qx x86_64-unknown-linux-musl || { echo "error: run: rustup target add x86_64-unknown-linux-musl"; exit 1; }
-	$(CARGO) build --release --target x86_64-unknown-linux-musl -p fettle-app -p fettle-cli
+	$(CARGO) build --release -p fettle-app -p fettle-cli
 	flatpak-builder --user --install --force-clean --default-branch=stable target/flatpak-build packaging/flatpak/org.fettle.Fettle.yml
 
 release-check: fmt-check lint layers license test
