@@ -78,3 +78,30 @@
 ### Coordinator → Round 3 dispatch
 - @ux-designer: document `Drag cancelled.` (ux.md D3/check 43, user guide, CHANGELOG).
 - @application-tester: independent re-verification of D1/D2 at current HEAD + final `round3/VERDICT.md` + regression re-runs.
+
+## Round 3 — final verification at `aaeb7d0`
+
+### @application-tester → DONE — commit `3f771a0` (final verdict `round3/VERDICT.md`)
+- **F1–F7 all PASS**, G0.1 PASS, G0.2 not needed; **D1 CLOSED** (fettle run exit 0, 1,686,012 tris, note in stdout, exported STL byte-identical sha256 `7cb0f5ba…` to CLI combine; cli_gate 26/26; boolean_cleanup 1/1), **D2 CLOSED** (gizmo_live_preview 8/8: undo 1→1, selection kept, status `Drag cancelled.`; non-drag Escape still clears selection, fix2_robustness 4/4). D3 harness-only note stays (non-product).
+- Suite: 126/126; fmt/clippy clean; SPDX 73/73; docs 27/27; CI 16/16; packaging 32/32; robustness 13/13 (0 unsafe; deep.rs 0/0/0). Harness group all green (gizmo_live_preview 8/8, combine_enable 10/10, async_boolean 14/14, undo_redo 8/8, workflow 69/69, scale_axis_locks 8/8, pan_invert_toggle 9/9, gizmo_shortcuts 9/9, busy_indicator 4/4, deep_repair_offer 3/3, fix2_robustness 4/4).
+- Residual nit **R1**: `fettle.run-report/1` command entries omit `extra_lines` deep note (stdout + combine report have it).
+
+### Coordinator — hygiene
+- `fb37159`: stopped tracking the 14.6 MB generated `busy_grid160.stl` fixture output; `.gitignore` rule for generated result STLs.
+
+## Round 4 — residual R1
+
+### @software-engineer → DONE — commit `2ff30eb`
+- `crates/scene/src/script.rs`: `fettle.run-report/1` command entries gain `extra_lines: [string, …]` when `Outcome.extra_lines` is non-empty (covers boolean deep notes + import notes; entry shape unchanged when empty). New CLI test `crates/cli/tests/run_report_notes.rs` (127 tests total). Real repro: cmd3 keys include `extra_lines = ["Deep repair was used for owl."]`; `fettle combine --json` notes unchanged.
+
+### @ux-designer → DONE — commit `4b4a0bc`
+- `Drag cancelled.` documented in ux.md §9 D3 + check 43, user-guide (two places), CHANGELOG. check_docs 27/27; 101 links 0 broken.
+
+### Coordinator → Round 4 dispatch
+- @application-tester: verify R1 fix at `2ff30eb`, rebuild, 127 tests, repro, write `round4/VERDICT.md` sign-off.
+
+### @application-tester → DONE — commit `4a162c8` (final sign-off `round4/VERDICT.md`)
+- **R1 CLOSED**: `fettle run --json` cmd3 (boolean) has `extra_lines: ["Deep repair was used for owl."]` exact to stdout; imports/export/save have no `extra_lines` key; schema `fettle.run-report/1` unchanged; serializer diff = guarded 5-line insert. Real repro exit 0, commands_run 5, errors 0, exported STL 84,300,684 B sha256 `7cb0f5ba…` byte-identical to combine; combine report notes unchanged; cli_gate 26/26 (deep rounds 2, elapsed_s 30.961, wall 40.99 s; non-converging honest); robustness 13/13; workspace 127/127; license 74/74; SPDX 74/0; docs 27/27; CI 16/28 pins; packaging 32/32. **Final: F1–F7 PASS, G0.1 PASS, G0.2 not needed; D1/D2/R1 closed; D3 harness-only note remains; phase 3.2 ready for coordinator report.**
+
+### Coordinator — closure
+- `docs/phase3-fix2/PHASE3_2_REPORT.md` written; STATUS/TEAM_LOG finalized; skill `fettle` updated (Phase 3.2 closed PASS + lessons).
