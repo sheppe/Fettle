@@ -34,3 +34,18 @@
 
 ### Coordinator → Round 2 dispatch
 - `a8d571e` ignore generated `.stl` outputs under `tools/verify/results/**`. UX: sync hint copy `Lock proportions is on — use the centre handle.` + string audit. Tester: independent G1/G2 verification, wire rebuild-count check to engineer knobs, owlbear smoke, regression suite, `round2/VERDICT.md`.
+
+## Round 2 — independent verification at `5129b9a`
+
+### @ux-designer → DONE — commit `5129b9a`
+- String audit: all match (label, tooltip, uniform status, validation error, hint); no old `Lock X/Y/Z` in code. Hint copy added to ux.md §10/check 50, user guide, CHANGELOG. check_docs 27/27; 101 links 0 broken.
+
+### @application-tester → DONE — commit `63fd06d` (final verdict `round2/VERDICT.md`)
+- **G1 PASS:** `large_mesh_drag_perf` 5/5 (602,112 tris, 40 steps **0.023225 s**, delta [10,0,0] mm, `mesh_rebuild_count` 0/0/0, digest invariant 6341325161376194890, changes on Add Cylinder); `owlbear_drag_smoke` 2/2 (fresh USB copy sha `c5bc0dd6…`, 1,680,604 tris, 30 steps **0.036355 s**, live dx 8.0 mm, exact status, undo +1, rebuild 0/0/0); independent offscreen 2M-tri perf **mean 0.9542 ms / p50 0.5930 / p95 1.8432 ms** (600 frames, RTX 3060 Ti Vulkan); render crop sha `b6161499…` == baseline, **diff_pixels 0**, `render_baseline` 5/5, `render_correctness_regression` 6/6.
+- **G2 PASS:** `uniform_scale_link` 9/9 (2,1,1→4,2,2; →8,4,4; exact status; unlink `[2,4,4]` / `Scaled "Box 1" (x) — factor 0.25.`; settings empty; 0/NaN/−1/inf exact error, digest unchanged); `scale_gizmo_linked_centre_only` 4/4 (linked X/Y/Z inert + exact hint; centre 1.30 uniform; unlink X 1.24); `scale_axis_locks` 9/9.
+- Regression: **139 tests**, fmt/clippy clean, SPDX 74/0, docs 27/27, CI 16/16 (28 pins), packaging 32/32, robustness 13/13, cli_gate 26/26; harness group all green (workflow 69/69, gizmo_drag 2/2, gizmo_numeric 7/7, undo_redo 8/8, picking 6/6, camera_nav 26/26, nav_presets 19/19, busy_indicator 4/4, deep_repair_offer 3/3, pan_invert_toggle 9/9, gizmo_shortcuts 9/9, gizmo_live_preview 8/8, fix2_robustness 4/4, combine_fallback_copy 1/1, async_boolean 14/14, stress 11/11).
+- Code spot-check: 0 `unsafe`; render path uses digest cache + 144 B per-object uniform; no `world_mesh()` in render; `world_bbox()` O(1); `sync_during_gesture` defers heavy cache; cache pruned (bounded); normal matrix identity fallback for singular/non-finite; scale_field_apply guards. **Defects: none.**
+- Residuals: kittest has no wgpu state (rebuild counter anchored by pure cache/digest tests + offscreen perf); real-window smoothness human-owned; selected-object CLI pixel render not feasible (flags unit-tested); full-window PNG differs only in fps text; prior residuals unchanged.
+
+### Coordinator — closure
+- `PHASE3_3_REPORT.md` written; STATUS finalized; skill `fettle` updated. Push of `76da7f8..HEAD` pending the next user-present turn (unattended push is blocked).
