@@ -289,6 +289,12 @@ Exact copy and behaviour for dropping files from the file manager onto the real 
 - **32-file cap:** only the first 32 files in a drop are processed; extras are ignored and the cap note **`{n} more files ignored (32-file drop limit).`** is shown in the status bar (appended after the result line or as the status line when nothing else was reported), where `{n}` is the number of files beyond 32.
 - **Modal open (D4):** while any modal dialog is open, drops are **ignored silently** (no import, no open, no status change) and the hover overlay is suppressed.
 
+### Wayland guidance (D5)
+
+- Drops are delivered by the OS windowing toolkit: they work on **X11, Windows and macOS**. On **native Wayland** (e.g. KDE Plasma Wayland with winit 0.30.13), the toolkit cannot deliver external file drag-and-drop at all — Fettle receives no hover/drop events, so neither the overlay nor the drop handling can trigger (platform limitation, not an app bug). Native Wayland drops are expected in a future toolkit upgrade (egui/eframe 0.37 pin winit 0.30; Wayland DnD arrives in winit 0.31+).
+- User-facing guidance (finalised from `docs/phase3-fix4/research.md`, user guide Import section): on a native Wayland session run Fettle under XWayland with `env -u WAYLAND_DISPLAY fettle-app` (winit treats an empty `WAYLAND_DISPLAY` as unset and picks X11 when `DISPLAY` is set; KDE's Wayland↔XWayland bridge carries Dolphin→XWayland drops), or use `File ▸ Import…` / `File ▸ Open…`. The old winit backend environment override is **not** a valid fallback (removed in winit 0.29) and must not appear in docs.
+- Checks 51–56 exercise X11/Windows/macOS (and XWayland on Linux); on native Wayland the overlay/drop checks are not applicable until the toolkit supports DnD. Check wording uses no legacy winit backend environment variable.
+
 ### Phase 3.4 acceptance checks (51–56)
 
 51. **Hover overlay copy + suppression:** while dragging 1 file over the window (no dialog), the viewport paints the full-rect overlay with the exact label `Drop to import`; with 3 hovered files the label is `Drop 3 files to import` (plural with count). Leaving or dropping removes the overlay (no post-drop overlay). Open any modal dialog (e.g. `Preferences`, `Cut`, `About`) and hover files → the overlay is not painted at all. Verify: AccessKit label / screenshot during hover + dialog-open case.
