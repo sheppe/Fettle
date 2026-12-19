@@ -1,0 +1,654 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "render_correctness_regression",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f3_baseline_reference_present",
+      "ok": true,
+      "detail": {
+        "json": "/home/sheppe/projects/fettle/tools/verify/ui_harness/../../../tools/verify/results/phase3-fix3/round1/baseline_render.json",
+        "png": "/home/sheppe/projects/fettle/tools/verify/ui_harness/../../../tools/verify/results/phase3-fix3/round1/baseline_render.png"
+      }
+    },
+    {
+      "name": "f3_render_state_camera_viewport_match_baseline",
+      "ok": true,
+      "detail": {
+        "baseline_camera": {
+          "basis_f": [
+            -0.5525890588760376,
+            0.7268953919410706,
+            -0.4077604413032532
+          ],
+          "basis_r": [
+            0.7960838079452515,
+            0.605186402797699,
+            -0.0
+          ],
+          "basis_u": [
+            -0.24677106738090515,
+            0.32461148500442505,
+            0.9130890369415283
+          ],
+          "distance": 326.4807434082031,
+          "fov_y": 0.7853981852531433,
+          "pitch": 0.41999998688697815,
+          "target": [
+            5.493921279907227,
+            2.61997389793396,
+            26.99065399169922
+          ],
+          "yaw": 0.6499999761581421
+        },
+        "baseline_scene_digest": "601843a8366be4d5",
+        "baseline_viewport": {
+          "h": 709.0,
+          "w": 780.03125,
+          "x": 248.0,
+          "y": 58.0
+        },
+        "camera_view": true,
+        "current_camera": {
+          "basis_f": [
+            -0.5525890588760376,
+            0.7268953919410706,
+            -0.4077604413032532
+          ],
+          "basis_r": [
+            0.7960838079452515,
+            0.605186402797699,
+            -0.0
+          ],
+          "basis_u": [
+            -0.24677106738090515,
+            0.32461148500442505,
+            0.9130890369415283
+          ],
+          "distance": 326.4807434082031,
+          "fov_y": 0.7853981852531433,
+          "pitch": 0.41999998688697815,
+          "target": [
+            5.493921279907227,
+            2.61997389793396,
+            26.99065399169922
+          ],
+          "yaw": 0.6499999761581421
+        },
+        "current_scene_digest": "601843a8366be4d5",
+        "current_viewport": {
+          "h": 709.0,
+          "w": 780.03125,
+          "x": 248.0,
+          "y": 58.0
+        },
+        "state_match": true
+      }
+    },
+    {
+      "name": "f3_render_world_mesh_and_transforms_match_baseline",
+      "ok": true,
+      "detail": {
+        "baseline_objects": [
+          {
+            "id": 1,
+            "kind": "box",
+            "local_bbox_center": [
+              0.0,
+              0.0,
+              10.0
+            ],
+            "local_bbox_extents": [
+              20.0,
+              20.0,
+              20.0
+            ],
+            "name": "Box A",
+            "transform_m": [
+              [
+                1.3594616805549748,
+                -0.6339273926110491,
+                0.0,
+                12.0
+              ],
+              [
+                0.42261826174069944,
+                0.9063077870366499,
+                0.0,
+                -8.0
+              ],
+              [
+                0.0,
+                0.0,
+                2.0,
+                10.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "tris": 12,
+            "world_bbox_center": [
+              12.0,
+              -8.0,
+              30.0
+            ],
+            "world_bbox_extents": [
+              39.86778146332048,
+              26.578520975546986,
+              40.0
+            ],
+            "world_mesh_digest": "519d6b17e51f2561"
+          },
+          {
+            "id": 2,
+            "kind": "cylinder",
+            "local_bbox_center": [
+              0.0,
+              0.0,
+              15.0
+            ],
+            "local_bbox_extents": [
+              16.022418512963583,
+              16.022418512963583,
+              30.0
+            ],
+            "name": "Cylinder B",
+            "transform_m": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                35.0
+              ],
+              [
+                0.0,
+                0.8660254037844387,
+                -0.49999999999999994,
+                10.0
+              ],
+              [
+                0.0,
+                0.49999999999999994,
+                0.8660254037844387,
+                15.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "tris": 188,
+            "world_bbox_center": [
+              35.0,
+              2.5,
+              27.99038105676658
+            ],
+            "world_bbox_extents": [
+              16.022418512963583,
+              28.87582146229255,
+              33.99197137001495
+            ],
+            "world_mesh_digest": "a7adebbe3c699e50"
+          },
+          {
+            "id": 3,
+            "kind": "sphere",
+            "local_bbox_center": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "local_bbox_extents": [
+              20.046733055965895,
+              20.046733055965895,
+              20.046733055965895
+            ],
+            "name": "Sphere C",
+            "transform_m": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                -22.0
+              ],
+              [
+                0.0,
+                1.25,
+                0.0,
+                14.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.8,
+                12.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "tris": 2208,
+            "world_bbox_center": [
+              -22.0,
+              14.0,
+              12.0
+            ],
+            "world_bbox_extents": [
+              20.04673305596589,
+              25.058416319957367,
+              16.03738644477272
+            ],
+            "world_mesh_digest": "c692f574f9cc34ee"
+          }
+        ],
+        "current_objects": [
+          {
+            "id": 1,
+            "kind": "box",
+            "local_bbox_center": [
+              0.0,
+              0.0,
+              10.0
+            ],
+            "local_bbox_extents": [
+              20.0,
+              20.0,
+              20.0
+            ],
+            "name": "Box A",
+            "transform_m": [
+              [
+                1.3594616805549748,
+                -0.6339273926110491,
+                0.0,
+                12.0
+              ],
+              [
+                0.42261826174069944,
+                0.9063077870366499,
+                0.0,
+                -8.0
+              ],
+              [
+                0.0,
+                0.0,
+                2.0,
+                10.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "tris": 12,
+            "world_bbox_center": [
+              12.0,
+              -8.0,
+              30.0
+            ],
+            "world_bbox_extents": [
+              39.86778146332048,
+              26.578520975546986,
+              40.0
+            ],
+            "world_mesh_digest": "519d6b17e51f2561"
+          },
+          {
+            "id": 2,
+            "kind": "cylinder",
+            "local_bbox_center": [
+              0.0,
+              0.0,
+              15.0
+            ],
+            "local_bbox_extents": [
+              16.022418512963583,
+              16.022418512963583,
+              30.0
+            ],
+            "name": "Cylinder B",
+            "transform_m": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                35.0
+              ],
+              [
+                0.0,
+                0.8660254037844387,
+                -0.49999999999999994,
+                10.0
+              ],
+              [
+                0.0,
+                0.49999999999999994,
+                0.8660254037844387,
+                15.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "tris": 188,
+            "world_bbox_center": [
+              35.0,
+              2.5,
+              27.99038105676658
+            ],
+            "world_bbox_extents": [
+              16.022418512963583,
+              28.87582146229255,
+              33.99197137001495
+            ],
+            "world_mesh_digest": "a7adebbe3c699e50"
+          },
+          {
+            "id": 3,
+            "kind": "sphere",
+            "local_bbox_center": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "local_bbox_extents": [
+              20.046733055965895,
+              20.046733055965895,
+              20.046733055965895
+            ],
+            "name": "Sphere C",
+            "transform_m": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                -22.0
+              ],
+              [
+                0.0,
+                1.25,
+                0.0,
+                14.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.8,
+                12.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "tris": 2208,
+            "world_bbox_center": [
+              -22.0,
+              14.0,
+              12.0
+            ],
+            "world_bbox_extents": [
+              20.04673305596589,
+              25.058416319957367,
+              16.03738644477272
+            ],
+            "world_mesh_digest": "c692f574f9cc34ee"
+          }
+        ]
+      }
+    },
+    {
+      "name": "f3_render_app_smoke_exit_0_png_written",
+      "ok": false,
+      "detail": {
+        "exit_ok": false,
+        "log_tail": "error: the Fettle window could not start: winit EventLoopError: os error at /home/sheppe/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/winit-0.30.13/src/platform_impl/linux/mod.rs:765: neither WAYLAND_DISPLAY nor WAYLAND_SOCKET nor DISPLAY is set.\n",
+        "png_bytes": 0
+      }
+    },
+    {
+      "name": "f3_render_candidate_stats_window_size_tris",
+      "ok": false,
+      "detail": {
+        "header": null
+      }
+    },
+    {
+      "name": "f3_render_viewport_pixels_identical_to_baseline",
+      "ok": false,
+      "detail": {
+        "error": "render compare failed to run"
+      }
+    }
+  ],
+  "scene_digest_initial": "601843a8366be4d5",
+  "scene_digest_final": "601843a8366be4d5",
+  "exports": [],
+  "elapsed_ms": 209.168082,
+  "data": {
+    "baseline_png": "/home/sheppe/projects/fettle/tools/verify/ui_harness/../../../tools/verify/results/phase3-fix3/round1/baseline_render.png",
+    "candidate_png": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix4/round2/cases/out_render_regression/render_regression/render_current.png",
+    "render_compare": {
+      "error": "render compare failed to run"
+    },
+    "state": {
+      "camera": {
+        "basis_f": [
+          -0.5525890588760376,
+          0.7268953919410706,
+          -0.4077604413032532
+        ],
+        "basis_r": [
+          0.7960838079452515,
+          0.605186402797699,
+          -0.0
+        ],
+        "basis_u": [
+          -0.24677106738090515,
+          0.32461148500442505,
+          0.9130890369415283
+        ],
+        "distance": 326.4807434082031,
+        "fov_y": 0.7853981852531433,
+        "pitch": 0.41999998688697815,
+        "target": [
+          5.493921279907227,
+          2.61997389793396,
+          26.99065399169922
+        ],
+        "yaw": 0.6499999761581421
+      },
+      "objects": [
+        {
+          "id": 1,
+          "kind": "box",
+          "local_bbox_center": [
+            0.0,
+            0.0,
+            10.0
+          ],
+          "local_bbox_extents": [
+            20.0,
+            20.0,
+            20.0
+          ],
+          "name": "Box A",
+          "transform_m": [
+            [
+              1.3594616805549748,
+              -0.6339273926110491,
+              0.0,
+              12.0
+            ],
+            [
+              0.42261826174069944,
+              0.9063077870366499,
+              0.0,
+              -8.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              10.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "tris": 12,
+          "world_bbox_center": [
+            12.0,
+            -8.0,
+            30.0
+          ],
+          "world_bbox_extents": [
+            39.86778146332048,
+            26.578520975546986,
+            40.0
+          ],
+          "world_mesh_digest": "519d6b17e51f2561"
+        },
+        {
+          "id": 2,
+          "kind": "cylinder",
+          "local_bbox_center": [
+            0.0,
+            0.0,
+            15.0
+          ],
+          "local_bbox_extents": [
+            16.022418512963583,
+            16.022418512963583,
+            30.0
+          ],
+          "name": "Cylinder B",
+          "transform_m": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              35.0
+            ],
+            [
+              0.0,
+              0.8660254037844387,
+              -0.49999999999999994,
+              10.0
+            ],
+            [
+              0.0,
+              0.49999999999999994,
+              0.8660254037844387,
+              15.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "tris": 188,
+          "world_bbox_center": [
+            35.0,
+            2.5,
+            27.99038105676658
+          ],
+          "world_bbox_extents": [
+            16.022418512963583,
+            28.87582146229255,
+            33.99197137001495
+          ],
+          "world_mesh_digest": "a7adebbe3c699e50"
+        },
+        {
+          "id": 3,
+          "kind": "sphere",
+          "local_bbox_center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox_extents": [
+            20.046733055965895,
+            20.046733055965895,
+            20.046733055965895
+          ],
+          "name": "Sphere C",
+          "transform_m": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -22.0
+            ],
+            [
+              0.0,
+              1.25,
+              0.0,
+              14.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.8,
+              12.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "tris": 2208,
+          "world_bbox_center": [
+            -22.0,
+            14.0,
+            12.0
+          ],
+          "world_bbox_extents": [
+            20.04673305596589,
+            25.058416319957367,
+            16.03738644477272
+          ],
+          "world_mesh_digest": "c692f574f9cc34ee"
+        }
+      ],
+      "scene_digest": "601843a8366be4d5",
+      "selection": [],
+      "viewport_rect": {
+        "h": 709.0,
+        "w": 780.03125,
+        "x": 248.0,
+        "y": 58.0
+      },
+      "window_logical": [
+        1280.0,
+        800.0
+      ]
+    },
+    "stats_header": null
+  }
+}

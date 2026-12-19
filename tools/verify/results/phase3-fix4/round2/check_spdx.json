@@ -1,0 +1,49 @@
+{
+  "schema": "fettle.verify.phase4_spdx/1",
+  "passed": true,
+  "files_checked": 75,
+  "missing_headers": 0,
+  "checks": [
+    {
+      "name": "directory_exists:crates",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "directory_exists:xtask",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "directory_exists:fuzz",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "spdx_header_all_rs_first_2_lines",
+      "ok": true,
+      "detail": {
+        "files_checked": 75,
+        "missing_count": 0,
+        "missing": []
+      }
+    },
+    {
+      "name": "workspace_package_license_mit",
+      "ok": true,
+      "detail": {
+        "workspace.package.license": "MIT"
+      }
+    },
+    {
+      "name": "license_file_exists",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "license_contains_MIT_License",
+      "ok": true,
+      "detail": null
+    }
+  ]
+}

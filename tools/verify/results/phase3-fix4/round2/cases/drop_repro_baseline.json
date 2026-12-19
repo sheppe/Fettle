@@ -1,0 +1,90 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "drop_repro_baseline",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f4_repro_show_path_dropped_stl_reaches_handler",
+      "ok": true,
+      "detail": {
+        "digest_after": "bf5b4bb191f43f16",
+        "digest_before": "ed22ba59c7cf8113",
+        "note": "baseline show() calls smoke_step (lib.rs:2612); see repro log for whether drops reach it",
+        "objects_after": 2,
+        "objects_before": 1,
+        "route": "build_eframe -> eframe::App::ui -> FettleApp::show (real path)",
+        "status": "Imported \"repro_drop\" — 12 tris (stl).",
+        "units_dialog_open": false
+      }
+    },
+    {
+      "name": "f4_repro_show_path_dropped_obj_reaches_handler",
+      "ok": true,
+      "detail": {
+        "digest_after": "972d726f1d91c796",
+        "digest_before": "ed22ba59c7cf8113",
+        "objects_after": 2,
+        "objects_before": 1,
+        "status": "Imported \"repro_drop\" — 12 tris (obj)."
+      }
+    },
+    {
+      "name": "f4_repro_ctx_entry_dropped_stl_handled",
+      "ok": true,
+      "detail": {
+        "digest_after": "bf5b4bb191f43f16",
+        "digest_before": "ed22ba59c7cf8113",
+        "objects_after": 2,
+        "objects_before": 1,
+        "route": "build_ui_state -> FettleApp::ui(ctx) context entry",
+        "status": "Imported \"repro_drop\" — 12 tris (stl).",
+        "units_dialog_open": false
+      }
+    },
+    {
+      "name": "f4_repro_paths_equivalent",
+      "ok": true,
+      "detail": {
+        "ctx_path": {
+          "objects": 2,
+          "status": "Imported \"repro_drop\" — 12 tris (stl).",
+          "units_dialog": false
+        },
+        "note": "Expected PASS when the shared handler is invoked from both entries with identical semantics",
+        "show_path": {
+          "objects": 2,
+          "status": "Imported \"repro_drop\" — 12 tris (stl).",
+          "units_dialog": false
+        }
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 71.452786,
+  "data": {
+    "ctx_stl": {
+      "digest_changed": true,
+      "objects_after": 2,
+      "objects_before": 1,
+      "status": "Imported \"repro_drop\" — 12 tris (stl).",
+      "units_dialog": false
+    },
+    "injection": "Harness::input_mut().dropped_files = Vec<Arc<dyn egui::DroppedFile + Send + Sync>>; h.step(); h.run()",
+    "show_obj": {
+      "digest_changed": true,
+      "objects_after": 2,
+      "objects_before": 1,
+      "status": "Imported \"repro_drop\" — 12 tris (obj)."
+    },
+    "show_stl": {
+      "digest_changed": true,
+      "objects_after": 2,
+      "objects_before": 1,
+      "status": "Imported \"repro_drop\" — 12 tris (stl).",
+      "units_dialog": false
+    }
+  }
+}

@@ -1,0 +1,24 @@
+workflow exit=0 passed=True 69/69
+gizmo_drag exit=0 passed=True 2/2
+gizmo_numeric exit=0 passed=True 7/7
+undo_redo exit=0 passed=True 8/8
+picking exit=0 passed=True 6/6
+camera_nav exit=0 passed=True 26/26
+nav_presets exit=0 passed=True 19/19
+busy_indicator exit=0 passed=True 4/4
+deep_repair_offer exit=0 passed=True 3/3
+pan_invert_toggle exit=0 passed=True 9/9
+gizmo_shortcuts exit=0 passed=True 9/9
+gizmo_live_preview exit=0 passed=True 8/8
+fix2_robustness exit=0 passed=True 4/4
+scale_axis_locks exit=0 passed=True 9/9
+combine_fallback_copy exit=0 passed=True 1/1
+async_boolean exit=0 passed=True 14/14
+stress exit=0 passed=True 11/11
+uniform_scale_link exit=0 passed=True 9/9
+scale_gizmo_linked_centre_only exit=0 passed=True 4/4
+large_mesh_drag_perf exit=0 passed=True 5/5
+render_correctness_regression exit=0 passed=True 6/6 (rerun with WAYLAND_DISPLAY=wayland-1)
+  FAIL f3_render_app_smoke_exit_0_png_written {'exit_ok': False, 'log_tail': 'error: the Fettle window could not start: winit EventLoopError: os error at /home/sheppe/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/winit-0.30.13/src/platform_impl/linux/mod.rs:7
+  FAIL f3_render_candidate_stats_window_size_tris {'header': None}
+  FAIL f3_render_viewport_pixels_identical_to_baseline {'error': 'render compare failed to run'}

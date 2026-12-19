@@ -1,0 +1,12 @@
+   Compiling fettle-app v0.1.0 (/home/sheppe/projects/fettle/crates/app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.07s
+     Running tests/phase34.rs (target/debug/build/fettle-app/2175e2bf7d5281c0/out/phase34-2175e2bf7d5281c0)
+
+running 4 tests
+test drag_drop_import_adds_to_existing_scene_via_show_path ... ok
+test drag_drop_overlay_hover_copy_and_suppression ... ok
+test drag_drop_unsupported_copy_and_cap ... ok
+test drag_drop_project_open_dirty_guard_and_mixed_note ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+

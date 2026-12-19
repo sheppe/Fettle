@@ -377,12 +377,17 @@ pub fn drag_drop_overlay(r: &mut HarnessReport, out_dir: &Path) {
     h.step();
     let painted_1: Vec<String> = f4_painted_texts(&h.output().shapes);
     let one_ok = painted_1.iter().any(|s| s.contains("Drop to import"));
+    // egui requests repaint while hovered; clear explicitly before settling.
+    h.input_mut().hovered_files.clear();
+    h.step();
 
     // 3 hovered files -> "Drop 3 files to import" (plural + count)
     f4_inject_hover(&mut h, &[stl.clone(), stl.clone(), stl.clone()]);
     h.step();
     let painted_3: Vec<String> = f4_painted_texts(&h.output().shapes);
     let three_ok = painted_3.iter().any(|s| s.contains("Drop 3 files to import"));
+    h.input_mut().hovered_files.clear();
+    h.step();
 
     // Post-drop flash must be gone: drop 1 STL, after import completes no overlay text painted.
     let mut hd = f4_harness(None, Some(dir.join("settings_drop.json")));
@@ -404,6 +409,8 @@ pub fn drag_drop_overlay(r: &mut HarnessReport, out_dir: &Path) {
     hm.step();
     let modal_painted: Vec<String> = f4_painted_texts(&hm.output().shapes);
     let suppressed = !modal_painted.iter().any(|s| s.contains("Drop to import") || s.contains("files to import"));
+    hm.input_mut().hovered_files.clear();
+    hm.step();
     chk(
         r,
         "f4_overlay_single_hover_copy",
@@ -533,6 +540,40 @@ pub fn drag_drop_project_open(r: &mut HarnessReport, out_dir: &Path) {
                     "expected_status": "Project opened — 2 dropped model files skipped."})),
     );
 
+    // (C2) Mixed drop from a dirty scene: dirty guard Cancel keeps scene; Discard opens project
+    // and the mixed note survives the dirty-guard flow.
+    let mut hmd = f4_harness(None, Some(dir.join("settings_mixed_dirty.json")));
+    hmd.run();
+    f4_add_box(&mut hmd);
+    let md_obj0 = hmd.state().scene().objects.len();
+    let md_dig0 = hmd.state().scene_digest();
+    f4_inject_drop(&mut hmd, &[proj.clone(), stl.clone(), obj.clone()]);
+    let md_dialog = f4_has_dialog(&hmd, "Save changes?");
+    let md_cancel = click_enabled(&mut hmd, "Cancel");
+    hmd.run();
+    let md_after_cancel_ok = hmd.state().scene().objects.len() == md_obj0
+        && hmd.state().scene_digest() == md_dig0;
+    f4_inject_drop(&mut hmd, &[proj.clone(), stl.clone(), obj.clone()]);
+    let md_dialog2 = f4_has_dialog(&hmd, "Save changes?");
+    let md_discard = click_enabled(&mut hmd, "Discard");
+    hmd.run();
+    let md_names = f4_objects_names(&hmd);
+    let md_status = hmd.state().status_message().to_string();
+    chk(
+        r,
+        "f4_project_drop_mixed_dirty_guard_cancel_discard_note",
+        md_dialog && md_cancel && md_after_cancel_ok && md_dialog2 && md_discard
+            && md_names.len() == 2
+            && md_names.iter().any(|n| n == "box")
+            && md_names.iter().any(|n| n == "cylinder")
+            && md_status == "Project opened — 2 dropped model files skipped.",
+        Some(json!({"dialog_shown": md_dialog, "cancel_clicked": md_cancel,
+                    "unchanged_after_cancel": md_after_cancel_ok, "dialog_shown_2": md_dialog2,
+                    "discard_clicked": md_discard, "objects": md_names,
+                    "status": md_status,
+                    "expected_status": "Project opened — 2 dropped model files skipped."})),
+    );
+
     // (D) Two projects in one drop -> first opens, second ignored.
     let mut h2 = f4_harness(None, Some(dir.join("settings_two.json")));
     h2.run();
@@ -628,4 +669,82 @@ pub fn drag_drop_unsupported(r: &mut HarnessReport, out_dir: &Path) {
     );
     r.data = json!({"unsupported_status": status, "multi_status": mstatus, "cap_status": cap_status,
                     "cap_objects": cap_objs, "objs32": objs32, "status32": status32});
+}
+
+// ---------------------------------------------------------------------------
+// Case: independent probes — uppercase extensions, public handle, empty path.
+// ---------------------------------------------------------------------------
+
+pub fn drag_drop_probes(r: &mut HarnessReport, out_dir: &Path) {
+    let dir = f4_abs(out_dir, "drag_drop_probes");
+    let upper_proj = dir.join("UPPER.FETTLE");
+    let upper_stl = dir.join("UPPER.STL");
+    let have_proj = f4_project_copy(&upper_proj);
+    f4_stl(&upper_stl, 12.0);
+
+    // Uppercase .FETTLE opens project; injection via public fettle_app::dropped_file_handle.
+    let mut hu = f4_harness(None, Some(dir.join("settings_upper_proj.json")));
+    hu.run();
+    if have_proj {
+        hu.input_mut().dropped_files = vec![fettle_app::dropped_file_handle(upper_proj.clone())];
+        hu.step();
+        hu.input_mut().hovered_files.clear();
+        hu.run();
+    }
+    let upper_names = f4_objects_names(&hu);
+    let upper_status = hu.state().status_message().to_string();
+    chk(
+        r,
+        "f4_probe_uppercase_fettle_opens_project",
+        have_proj && upper_names.len() == 2
+            && upper_names.iter().any(|n| n == "box")
+            && upper_names.iter().any(|n| n == "cylinder")
+            && upper_status.starts_with("Opened "),
+        Some(json!({"objects": upper_names, "status": upper_status,
+                    "handle": "fettle_app::dropped_file_handle(PathBuf)"})),
+    );
+
+    // Uppercase .STL adds directly at mm (no units dialog).
+    let mut hs = f4_harness(None, Some(dir.join("settings_upper_stl.json")));
+    hs.run();
+    f4_add_box(&mut hs);
+    hs.input_mut().dropped_files = vec![fettle_app::dropped_file_handle(upper_stl.clone())];
+    hs.step();
+    hs.run();
+    f4_wait_import(&mut hs, 2, 8.0);
+    let stl_names = f4_objects_names(&hs);
+    let stl_status = hs.state().status_message().to_string();
+    let stl_units = f4_has_dialog(&hs, "Import STL — units");
+    chk(
+        r,
+        "f4_probe_uppercase_stl_direct_mm_import",
+        stl_names.len() == 2 && stl_names.iter().any(|n| n == "UPPER")
+            && !stl_units && stl_status.starts_with("Imported \"UPPER\""),
+        Some(json!({"objects": stl_names, "status": stl_status, "units_dialog": stl_units})),
+    );
+
+    // Empty path payload (egui 0.37 DroppedFile::path() is &Path; empty path = no real path):
+    // ignored silently, no panic, scene/digest/status unchanged.
+    let mut he = f4_harness(None, Some(dir.join("settings_empty.json")));
+    he.run();
+    f4_add_box(&mut he);
+    let e0 = he.state().scene().objects.len();
+    let ed0 = he.state().scene_digest();
+    let es0 = he.state().status_message().to_string();
+    he.input_mut().dropped_files = vec![Arc::new(F4Drop(PathBuf::new())) as Arc<dyn egui::DroppedFile + Send + Sync>];
+    he.step();
+    he.run();
+    chk(
+        r,
+        "f4_probe_empty_path_payload_ignored_no_panic",
+        he.state().scene().objects.len() == e0
+            && he.state().scene_digest() == ed0
+            && he.state().status_message() == es0,
+        Some(json!({"objects_before": e0, "objects_after": he.state().scene().objects.len(),
+                    "digest_before": ed0, "digest_after": he.state().scene_digest(),
+                    "status_before": es0, "status_after": he.state().status_message()})),
+    );
+    r.data = json!({"upper_project": upper_names, "upper_project_status": upper_status,
+                    "upper_stl": stl_names, "upper_stl_status": stl_status,
+                    "empty_path_checked": true});
 }
