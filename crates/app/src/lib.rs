@@ -681,6 +681,112 @@ fn world_bbox_fast(o: &Object) -> fettle_geom::Aabb {
 }
 
 // ---------------------------------------------------------------------------
+// Drag-and-drop (Phase 3.4)
+// ---------------------------------------------------------------------------
+
+const MAX_DROP_FILES: usize = 32;
+const SUPPORTED_DROP_LIST: &str = ".stl, .obj, .ply, .3mf, .fettle";
+
+/// Classification of a dropped path list (after filtering empty/non-path
+/// payloads and applying the 32-file cap). Pure so it is unit-testable.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct DropPlan {
+    project: Option<String>,
+    models: Vec<String>,
+    unsupported: Vec<String>,
+    extra_ignored: usize,
+}
+
+fn drop_file_label(path: &str) -> String {
+    Path::new(path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .filter(|n| !n.is_empty())
+        .unwrap_or(path)
+        .to_string()
+}
+
+fn classify_dropped_paths(paths: Vec<String>) -> DropPlan {
+    let real: Vec<String> = paths
+        .into_iter()
+        .filter(|p| !p.is_empty() && !Path::new(p).as_os_str().is_empty())
+        .collect();
+    let extra_ignored = real.len().saturating_sub(MAX_DROP_FILES);
+    let mut plan = DropPlan {
+        extra_ignored,
+        ..Default::default()
+    };
+    for p in real.into_iter().take(MAX_DROP_FILES) {
+        let ext = Path::new(&p)
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(|e| e.to_ascii_lowercase());
+        match ext.as_deref() {
+            Some("fettle") => {
+                if plan.project.is_none() {
+                    plan.project = Some(p);
+                }
+            }
+            Some("stl" | "obj" | "ply" | "3mf") => plan.models.push(p),
+            _ => plan.unsupported.push(drop_file_label(&p)),
+        }
+    }
+    plan
+}
+
+/// Status error naming the first skipped unsupported file + supported list
+/// (UX §11): additional unsupported files are skipped too.
+fn unsupported_drop_message(unsupported: &[String]) -> String {
+    let first = unsupported.first().cloned().unwrap_or_default();
+    format!("Unsupported file: {first} (supported: {SUPPORTED_DROP_LIST}).")
+}
+
+/// Cap note appended after the result line (or as the status line when
+/// nothing else was reported): `{n} more files ignored (32-file drop limit).`
+fn drop_cap_note(extra_ignored: usize) -> String {
+    if extra_ignored == 0 {
+        String::new()
+    } else {
+        format!("{extra_ignored} more files ignored (32-file drop limit).")
+    }
+}
+
+fn mixed_project_note(skipped_models: usize) -> String {
+    // Exact UX §11 template (`{n} dropped model files skipped.`).
+    format!("Project opened — {skipped_models} dropped model files skipped.")
+}
+
+/// Follow-up suffix applied after an import finishes (cap / unsupported notes).
+#[derive(Clone, Debug, Default)]
+struct PendingDropFollowup {
+    suffix: String,
+    error: bool,
+}
+
+/// Native test/harness helper for injecting a real-path dropped file through
+/// `egui::RawInput::dropped_files` via `Harness::input_mut()`:
+/// `h.input_mut().dropped_files = vec![fettle_app::dropped_file_handle(path)]`.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Debug)]
+pub struct PathDroppedFile(pub PathBuf);
+
+#[cfg(not(target_arch = "wasm32"))]
+impl egui::DroppedFile for PathDroppedFile {
+    fn path(&self) -> &Path {
+        &self.0
+    }
+    fn bytes(&self) -> Result<Vec<u8>, String> {
+        std::fs::read(&self.0).map_err(|e| e.to_string())
+    }
+}
+
+/// Build an `egui::DroppedFileHandle` for a real local path (native).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn dropped_file_handle(path: impl Into<PathBuf>) -> egui::DroppedFileHandle {
+    Arc::new(PathDroppedFile(path.into()))
+}
+
+// ---------------------------------------------------------------------------
 // App
 // ---------------------------------------------------------------------------
 
@@ -745,6 +851,13 @@ pub struct FettleApp {
     // async boolean timing
     pub last_boolean_ms: Option<f64>,
     pending_import: Option<PendingImport>,
+    /// Mixed drop note applied as the status after `open_project` succeeds
+    /// (survives the dirty-guard SaveChanges dialog).
+    pending_drop_note: Option<String>,
+    /// Cap/unsupported suffix applied after an async drop import completes.
+    pending_drop_followup: Option<PendingDropFollowup>,
+    /// Frame guard so `show()` and `smoke_step()` process raw drops once.
+    drop_frame_handled: u64,
     // smoke / automation
     pub smoke_frames: Option<usize>,
     pub screenshot_path: Option<PathBuf>,
@@ -987,6 +1100,9 @@ impl FettleApp {
             expanded: std::collections::BTreeSet::new(),
             last_boolean_ms: None,
             pending_import: None,
+            pending_drop_note: None,
+            pending_drop_followup: None,
+            drop_frame_handled: 0,
             smoke_frames: opts.smoke_frames,
             screenshot_path: opts.screenshot_path,
             smoke_frame_no: 0,
@@ -1665,6 +1781,7 @@ impl FettleApp {
     }
 
     fn start_import(&mut self) {
+        self.pending_drop_note = None;
         let picked = self
             .file_dialog
             .pick_files("Import", &["stl", "obj", "ply", "3mf"]);
@@ -1803,6 +1920,7 @@ impl FettleApp {
     }
 
     fn act_file_new(&mut self) {
+        self.pending_drop_note = None;
         if self.scene_has_unsaved() {
             self.dialog = Some(Dialog::SaveChanges(SaveChangesDlg {
                 action: PendingFileAction::New,
@@ -1816,6 +1934,8 @@ impl FettleApp {
         self.dirty && !self.engine.scene.objects.is_empty()
     }
     fn do_file_new(&mut self) {
+        self.pending_drop_note = None;
+        self.pending_drop_followup = None;
         self.engine = Engine::new();
         self.repair_offer = None;
         self.dialog = None;
@@ -1826,6 +1946,7 @@ impl FettleApp {
     }
 
     fn act_file_open(&mut self) {
+        self.pending_drop_note = None;
         let Some(p) = self.file_dialog.pick_file("Open", &["fettle"]) else {
             self.set_status("Cancelled. Scene unchanged.", false);
             return;
@@ -1859,8 +1980,16 @@ impl FettleApp {
                 self.repair_offer = None;
                 self.act_fit_view();
                 self.sync_after_change();
+                if let Some(note) = self.pending_drop_note.take() {
+                    self.set_status(note, false);
+                }
+                if let Some(f) = self.pending_drop_followup.take() {
+                    self.apply_drop_followup(&f);
+                }
             }
             Err(e) => {
+                self.pending_drop_note = None;
+                self.pending_drop_followup = None;
                 let m = if e.message.contains("newer Fettle") || e.message.contains("corrupt") {
                     capitalize(&e.message)
                 } else {
@@ -2186,6 +2315,7 @@ impl FettleApp {
         }
         self.busy = None;
         self.pending_import = None;
+        self.pending_drop_followup = None;
         self.set_status("Cancelled. Scene unchanged.", false);
     }
 
@@ -2202,6 +2332,7 @@ impl FettleApp {
                 self.busy = None;
                 if cancelled {
                     self.pending_import = None;
+                    self.pending_drop_followup = None;
                     return;
                 }
                 match msg.result {
@@ -2261,6 +2392,9 @@ impl FettleApp {
                                         .map(|(_, n)| n.clone())
                                         .collect();
                                     self.set_status(out.result, false);
+                                    if let Some(f) = self.pending_drop_followup.take() {
+                                        self.apply_drop_followup(&f);
+                                    }
                                     self.sync_after_change();
                                     if p.repair_after && !added.is_empty() {
                                         let names: Vec<String> =
@@ -2302,6 +2436,7 @@ impl FettleApp {
                     }
                     Err(raw) => {
                         self.pending_import = None;
+                        self.pending_drop_followup = None;
                         let cmd = match kind {
                             BusyKind::Boolean => Command::Boolean {
                                 op: BoolOpSpec::Merge,
@@ -2319,6 +2454,7 @@ impl FettleApp {
             Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                 self.busy = None;
                 self.pending_import = None;
+                self.pending_drop_followup = None;
             }
         }
     }
@@ -2568,6 +2704,7 @@ impl FettleApp {
                 self.open_project(&p.to_string_lossy());
             }
         }
+        self.process_dropped_input(&ctx);
         self.handle_shortcuts(&ctx);
         // Modal dialogs disable the background in AccessKit and pointer input.
         if self.dialog.is_some() {
@@ -2820,6 +2957,8 @@ impl FettleApp {
         if keys.contains(&Key::Escape) {
             if self.dialog.is_some() {
                 self.dialog = None;
+                self.pending_drop_note = None;
+                self.pending_drop_followup = None;
                 self.set_status("Cancelled. Scene unchanged.", false);
                 return;
             }
@@ -4073,16 +4212,23 @@ impl FettleApp {
 
     fn viewport_overlays(&mut self, ui: &mut Ui, rect: egui::Rect, cam: &Camera) {
         self.gizmo_hover = false;
-        // Drop overlay
-        let dropped = ui.ctx().input(|i| !i.raw.dropped_files.is_empty());
-        if dropped {
+        // Drop-target overlay: shown while files hover over the window (D2),
+        // suppressed while a modal dialog is open (D4).
+        let (hovered, just_dropped) = ui
+            .ctx()
+            .input(|i| (i.raw.hovered_files.len(), !i.raw.dropped_files.is_empty()));
+        if hovered > 0 && !just_dropped && self.dialog.is_none() {
+            let t = if hovered == 1 {
+                "Drop to import".to_string()
+            } else {
+                format!("Drop {hovered} files to import")
+            };
             let p = ui.painter_at(rect);
             p.rect_filled(rect, 0.0, Color32::from_rgba_unmultiplied(20, 40, 70, 180));
-            let t = "Drop to import";
             p.text(
                 rect.center(),
                 Align2::CENTER_CENTER,
-                t,
+                &t,
                 egui::FontId::proportional(24.0),
                 Color32::WHITE,
             );
@@ -4899,6 +5045,8 @@ impl FettleApp {
                         if ui.button("Cancel").clicked() {
                             self.dialog = None;
                             close_after = true;
+                            self.pending_drop_note = None;
+                            self.pending_drop_followup = None;
                             self.set_status("Cancelled. Scene unchanged.", false);
                         }
                     });
@@ -5482,34 +5630,158 @@ impl FettleApp {
         }
     }
 
-    // ---- smoke / screenshot ----------------------------------------------
+    // ---- drag-and-drop ----------------------------------------------------
 
-    fn smoke_step(&mut self, ctx: &egui::Context) {
-        // Handle drag-and-drop files anywhere in the window.
+    /// Read raw dropped-file handles for this frame and route real paths to
+    /// the shared handler. Non-path payloads / empty paths are skipped; drops
+    /// are ignored while a modal dialog is open (D4). Guarded so calling it
+    /// from both `show()` and `smoke_step()` processes a frame once.
+    fn process_dropped_input(&mut self, ctx: &egui::Context) {
+        if self.drop_frame_handled == self.frame_counter {
+            return;
+        }
+        self.drop_frame_handled = self.frame_counter;
+        if self.dialog.is_some() {
+            return;
+        }
         let dropped: Vec<String> = ctx.input(|i| {
             i.raw
                 .dropped_files
                 .iter()
-                .map(|f| f.path().to_string_lossy().into_owned())
+                .filter_map(|f| {
+                    let p = f.path();
+                    if p.as_os_str().is_empty() {
+                        None
+                    } else {
+                        Some(p.to_string_lossy().into_owned())
+                    }
+                })
                 .collect()
         });
-        if !dropped.is_empty() && self.dialog.is_none() {
-            let any_stl = dropped.iter().any(|p| {
-                Path::new(p)
-                    .extension()
-                    .and_then(|e| e.to_str())
-                    .is_some_and(|e| e.eq_ignore_ascii_case("stl"))
-            });
-            if any_stl {
-                self.dialog = Some(Dialog::ImportStl(ImportStlDlg {
-                    paths: dropped,
-                    units: "mm".into(),
-                    repair_after: false,
+        if !dropped.is_empty() {
+            self.handle_dropped_paths(dropped);
+        }
+    }
+
+    /// Shared drop handler (real window + harness + unit tests).
+    ///
+    /// D3 semantics: any `.fettle` opens the project (dirty-guard flow);
+    /// dropped model files add to the existing scene and import directly in
+    /// mm (no units modal); a mixed drop opens the project and skips models
+    /// with a status note; unsupported extensions are skipped with one error
+    /// listing the first offenders + supported types; first 32 files handled.
+    pub fn handle_dropped_paths(&mut self, paths: Vec<String>) {
+        if self.dialog.is_some() {
+            return;
+        }
+        let plan = classify_dropped_paths(paths);
+        if plan.project.is_none()
+            && plan.models.is_empty()
+            && plan.unsupported.is_empty()
+            && plan.extra_ignored == 0
+        {
+            return;
+        }
+        let cap = drop_cap_note(plan.extra_ignored);
+        let has_unsupported = !plan.unsupported.is_empty();
+        let unsupported = if has_unsupported {
+            Some(unsupported_drop_message(&plan.unsupported))
+        } else {
+            None
+        };
+
+        if let Some(project) = plan.project {
+            let skipped = plan.models.len();
+            let mut note: Option<String> = if skipped > 0 {
+                Some(mixed_project_note(skipped))
+            } else {
+                None
+            };
+            if let Some(u) = &unsupported {
+                match &mut note {
+                    Some(n) => {
+                        n.push(' ');
+                        n.push_str(u);
+                    }
+                    None => note = Some(u.clone()),
+                }
+            }
+            if !cap.is_empty()
+                && let Some(n) = &mut note
+            {
+                n.push(' ');
+                n.push_str(&cap);
+            }
+            self.pending_drop_note = note;
+            self.pending_drop_followup = if self.pending_drop_note.is_none() && !cap.is_empty() {
+                Some(PendingDropFollowup {
+                    suffix: cap,
+                    error: false,
+                })
+            } else {
+                None
+            };
+            if self.scene_has_unsaved() {
+                self.dialog = Some(Dialog::SaveChanges(SaveChangesDlg {
+                    action: PendingFileAction::Open(project),
+                    error: String::new(),
                 }));
             } else {
-                self.perform_import(dropped, "mm", false);
+                self.open_project(&project);
             }
+            return;
         }
+
+        let mut suffix_parts: Vec<String> = Vec::new();
+        if let Some(u) = &unsupported {
+            suffix_parts.push(u.clone());
+        }
+        if !cap.is_empty() {
+            suffix_parts.push(cap.clone());
+        }
+        let suffix = suffix_parts.join(" ");
+
+        if plan.models.is_empty() {
+            if !suffix.is_empty() {
+                self.set_status(suffix, true);
+            }
+            return;
+        }
+
+        self.pending_drop_followup = if suffix.is_empty() {
+            None
+        } else {
+            Some(PendingDropFollowup {
+                suffix,
+                error: has_unsupported,
+            })
+        };
+        self.perform_import(plan.models, "mm", false);
+        if self.busy.is_none()
+            && let Some(f) = self.pending_drop_followup.take()
+        {
+            self.apply_drop_followup(&f);
+        }
+    }
+
+    fn apply_drop_followup(&mut self, f: &PendingDropFollowup) {
+        let base = self.status.trim().to_string();
+        if base.is_empty() {
+            self.status = f.suffix.clone();
+        } else {
+            self.status = format!("{base} {}", f.suffix);
+        }
+        if f.error {
+            self.status_error = true;
+        }
+    }
+
+    // ---- smoke / screenshot ----------------------------------------------
+
+    fn smoke_step(&mut self, ctx: &egui::Context) {
+        // Shared drop handling (real window + harness both route through show;
+        // frame guard makes this a no-op when already processed this frame).
+        self.process_dropped_input(ctx);
         let smoke_active = self.should_close || self.smoke_frames.is_some();
         if smoke_active {
             self.smoke_frame_no += 1;
@@ -5689,5 +5961,97 @@ mod phase33_scale_link_tests {
         }
         // Out-of-range axis index is rejected too.
         assert!(scale_field_apply([1.0; 3], 3, 2.0, false).is_err());
+    }
+}
+
+#[cfg(test)]
+mod phase34_drop_tests {
+    use super::*;
+
+    #[test]
+    fn classification_is_case_insensitive_and_caps_at_32() {
+        let paths = vec![
+            "/tmp/a.STL".to_string(),
+            "/tmp/B.Obj".to_string(),
+            "/tmp/c.PlY".to_string(),
+            "/tmp/d.3MF".to_string(),
+            "/tmp/E.FETTLE".to_string(),
+            "/tmp/notes.txt".to_string(),
+            "".to_string(),
+        ];
+        let p = classify_dropped_paths(paths);
+        assert_eq!(p.project.as_deref(), Some("/tmp/E.FETTLE"));
+        assert_eq!(p.models.len(), 4);
+        assert_eq!(p.unsupported, vec!["notes.txt".to_string()]);
+        assert_eq!(p.extra_ignored, 0);
+
+        let mut many: Vec<String> = (0..34).map(|i| format!("/tmp/m{i}.stl")).collect();
+        many.insert(0, "".to_string());
+        let p = classify_dropped_paths(many);
+        assert_eq!(p.models.len(), 32);
+        assert_eq!(p.extra_ignored, 2);
+        assert!(p.project.is_none());
+        assert!(p.unsupported.is_empty());
+        assert_eq!(p.models[0], "/tmp/m0.stl");
+        assert_eq!(p.models[31], "/tmp/m31.stl");
+    }
+
+    #[test]
+    fn mixed_classification_keeps_first_project_and_counts_models() {
+        let p = classify_dropped_paths(vec![
+            "/x/one.fettle".to_string(),
+            "/x/m1.stl".to_string(),
+            "/x/two.fettle".to_string(),
+            "/x/m2.obj".to_string(),
+        ]);
+        assert_eq!(p.project.as_deref(), Some("/x/one.fettle"));
+        assert_eq!(
+            p.models,
+            vec!["/x/m1.stl".to_string(), "/x/m2.obj".to_string()]
+        );
+        assert_eq!(
+            mixed_project_note(2),
+            "Project opened — 2 dropped model files skipped."
+        );
+        assert_eq!(
+            mixed_project_note(1),
+            "Project opened — 1 dropped model files skipped."
+        );
+    }
+
+    #[test]
+    fn unsupported_message_names_first_and_cap_note_is_exact() {
+        let msg = unsupported_drop_message(&["notes.txt".to_string(), "b.xyz".to_string()]);
+        assert_eq!(
+            msg,
+            "Unsupported file: notes.txt (supported: .stl, .obj, .ply, .3mf, .fettle)."
+        );
+        assert_eq!(
+            drop_cap_note(8),
+            "8 more files ignored (32-file drop limit)."
+        );
+        assert_eq!(drop_cap_note(0), "");
+    }
+
+    #[test]
+    fn handler_ignores_modal_empty_and_unsupported_without_scene_change() {
+        let mut app = FettleApp::with_options(AppOptions::default());
+        let before = app.engine.scene.digest();
+        app.handle_dropped_paths(vec![]);
+        app.handle_dropped_paths(vec!["".to_string()]);
+        assert_eq!(app.engine.scene.digest(), before);
+        app.handle_dropped_paths(vec!["/tmp/nope.xyz".to_string()]);
+        assert_eq!(
+            app.status,
+            "Unsupported file: nope.xyz (supported: .stl, .obj, .ply, .3mf, .fettle)."
+        );
+        assert!(app.status_error);
+        assert_eq!(app.engine.scene.digest(), before);
+        // Modal open: ignored silently (no status change, no open/import).
+        app.dialog = Some(Dialog::About);
+        let status = app.status.clone();
+        app.handle_dropped_paths(vec!["/tmp/nope.xyz".to_string()]);
+        assert_eq!(app.status, status);
+        assert_eq!(app.engine.scene.digest(), before);
     }
 }
