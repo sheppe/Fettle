@@ -1,0 +1,21 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "workflow",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "corpus_present",
+      "ok": false,
+      "detail": {
+        "a": false,
+        "b": false
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 0.095114,
+  "data": null
+}

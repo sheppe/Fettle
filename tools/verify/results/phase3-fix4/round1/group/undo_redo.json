@@ -1,0 +1,55 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "undo_redo",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "subtract_done",
+      "ok": true
+    },
+    {
+      "name": "ctrl_z_restores_digest",
+      "ok": true,
+      "detail": "Undo: Boolean — Subtract."
+    },
+    {
+      "name": "ctrl_y_restores_digest",
+      "ok": true,
+      "detail": "Redo: Boolean — Subtract."
+    },
+    {
+      "name": "ctrl_shift_z_redoes",
+      "ok": true
+    },
+    {
+      "name": "undo_all_empty_digest",
+      "ok": true,
+      "detail": {
+        "digest": "88201fb960ff6465",
+        "empty": "88201fb960ff6465",
+        "objects": 0,
+        "steps": 5
+      }
+    },
+    {
+      "name": "nothing_to_undo",
+      "ok": true,
+      "detail": "Nothing to undo."
+    },
+    {
+      "name": "redo_all_final_digest",
+      "ok": true
+    },
+    {
+      "name": "nothing_to_redo",
+      "ok": true,
+      "detail": "Nothing to redo."
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 85.802468,
+  "data": null
+}

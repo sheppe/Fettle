@@ -1,0 +1,17 @@
+PASS ci_yml_exists 
+PASS ci_yaml_parses 
+PASS ci_matrix_3_os 
+PASS step_fmt_check 
+PASS step_clippy 
+PASS step_cargo_test 
+PASS step_xtask_layers 
+PASS step_license_check 
+PASS ci_bench_job 
+PASS ci_fuzz_smoke_job 
+PASS ci_bench_job_exists 
+PASS ci_fuzz_smoke_job_exists 
+PASS release_yml_exists 
+PASS release_yaml_parses 
+PASS release_triggers_on_tags_v 
+PASS actions_pinned_not_master_unpinned 
+CI CHECK: PASS — yaml method: pyyaml, 16 checks, 28 action pins

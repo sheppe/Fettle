@@ -1,0 +1,29 @@
+Phase 3.4 Round 1 baseline reproduction at a852239 (detached worktree; harness built release from baseline crates)
+Command: fettle-ui-harness drop_repro_baseline (build_eframe -> eframe::App::ui -> FettleApp::show)
+Injection: Harness::input_mut().dropped_files = Vec<Arc<dyn egui::DroppedFile + Send + Sync>>; h.step(); h.run()
+
+SHOW PATH (real eframe path):
+- dropped STL: objects 1 -> 1, digest ed22ba59c7cf8113 unchanged, units_dialog_open=true, status "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+- dropped OBJ: objects 1 -> 2, digest changed ed22ba59c7cf8113 -> 972d726f1d91c796, status "Imported \"repro_drop\" — 12 tris (obj)."
+CONTEXT ENTRY PATH (build_ui_state calling FettleApp::ui(ctx)):
+- dropped STL: objects 1 -> 1, digest unchanged, units_dialog_open=true, status "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+- identical to show path (f4_repro_paths_equivalent OK)
+
+IMPORTANT DISCREPANCY vs CHARTER root-cause text:
+Charter says drop handling lives in smoke_step() and is called solely from ui(ctx), never from show().
+At baseline a852239 `FettleApp::show()` itself ends with `self.probe_step(&ctx); self.smoke_step(&ctx);` (crates/app/src/lib.rs:2612-2613);
+eframe::App::ui calls FettleApp::show (lib.rs:5608-5611). Therefore dropped files DO reach the existing handler through show() on baseline.
+Observed baseline semantics (still wrong per D2/D3): STL drop opens the legacy `Import STL — units` dialog (not direct mm add to scene);
+drop overlay keys on dropped_files (hover shows nothing); project drops go to import and fail "unsupported format .fettle";
+unsupported error copy is the IO message not the D3 exact copy; no 32-file cap.
+
+Gated cases baseline (all failing as expected against missing D2/D3 semantics):
+- drag_drop_import 1/3 (STL opens units dialog, objects unchanged)
+- drag_drop_overlay 2/6 (no hover overlay painted; dialog suppression/no-flash pass)
+- drag_drop_project_open 0/5 (unsupported format .fettle)
+- drag_drop_unsupported 0/4 (wrong error copy; cap absent)
+Baseline suite (a852239 worktree): cargo test 139 passed / 0 failed / 0 ignored; fmt 0; clippy -D warnings 0; license 74/74;
+SPDX 74/74; CI 16/16 (28 pins); packaging 32/32; check_docs 26/27 ONLY because detached worktree lacks untracked corpus/3mf-samples/MANIFEST.md
+(corpus/ is untracked in git; main repo has it and passed 27/27 at 5129b9a).
+Harness group summary: 17/20 green; workflow 0/1, deep_repair_offer 1/3, stress 9/11 failed solely on corpus files absent in worktree
+(same cases passed in Phase 3.3 round2 on main corpus at 5129b9a = same code as a852239 except docs).

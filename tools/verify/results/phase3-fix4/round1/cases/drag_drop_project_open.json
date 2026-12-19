@@ -1,0 +1,65 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "drag_drop_project_open",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f4_project_drop_opens_clean_scene",
+      "ok": false,
+      "detail": {
+        "digest_changed": false,
+        "objects": [],
+        "status": "Cannot read /home/sheppe/projects/fettle/tools/verify/results/phase3-fix4/round1/cases/out_drag_drop_project_open/drag_drop_project/drop_project.fettle: unsupported format 'file extension .fettle (supported: .stl, .obj, .ply, .3mf)'. Fettle reads STL, OBJ, PLY, and 3MF."
+      }
+    },
+    {
+      "name": "f4_project_drop_dirty_guard_cancel",
+      "ok": false,
+      "detail": {
+        "cancel_clicked": false,
+        "objects_after_cancel": 1,
+        "objects_before": 1,
+        "same_after_cancel": true,
+        "save_changes_dialog": false
+      }
+    },
+    {
+      "name": "f4_project_drop_dirty_guard_discard_opens",
+      "ok": false,
+      "detail": {
+        "discard_clicked": false,
+        "objects": [
+          "Box 1"
+        ],
+        "status": "Cannot read /home/sheppe/projects/fettle/tools/verify/results/phase3-fix4/round1/cases/out_drag_drop_project_open/drag_drop_project/drop_project.fettle: unsupported format 'file extension .fettle (supported: .stl, .obj, .ply, .3mf)'. Fettle reads STL, OBJ, PLY, and 3MF."
+      }
+    },
+    {
+      "name": "f4_project_drop_mixed_project_opens_models_skipped_note",
+      "ok": false,
+      "detail": {
+        "expected_status": "Project opened — 2 dropped model files skipped.",
+        "objects": [],
+        "status": "Ready."
+      }
+    },
+    {
+      "name": "f4_project_drop_multiple_opens_first_only",
+      "ok": false,
+      "detail": {
+        "objects": [],
+        "status": "Cannot read /home/sheppe/projects/fettle/tools/verify/results/phase3-fix4/round1/cases/out_drag_drop_project_open/drag_drop_project/drop_project.fettle: unsupported format 'file extension .fettle (supported: .stl, .obj, .ply, .3mf)'. Fettle reads STL, OBJ, PLY, and 3MF."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 39.293124,
+  "data": {
+    "clean_status": "Cannot read /home/sheppe/projects/fettle/tools/verify/results/phase3-fix4/round1/cases/out_drag_drop_project_open/drag_drop_project/drop_project.fettle: unsupported format 'file extension .fettle (supported: .stl, .obj, .ply, .3mf)'. Fettle reads STL, OBJ, PLY, and 3MF.",
+    "mixed_objects": [],
+    "mixed_status": "Ready."
+  }
+}

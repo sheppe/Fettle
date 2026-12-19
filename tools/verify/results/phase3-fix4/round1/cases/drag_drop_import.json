@@ -1,0 +1,55 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "drag_drop_import",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f4_drop_import_adds_to_existing_scene",
+      "ok": false,
+      "detail": {
+        "digest_after": "ed22ba59c7cf8113",
+        "digest_before": "ed22ba59c7cf8113",
+        "existing_box_untouched": true,
+        "names": [
+          "Box 1"
+        ],
+        "objects_after": 1,
+        "objects_before": 1,
+        "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm.",
+        "units_dialog_shown": true
+      }
+    },
+    {
+      "name": "f4_drop_import_no_units_dialog_direct_mm",
+      "ok": false,
+      "detail": {
+        "expected": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "stl_extents_mm": null,
+        "units_dialog": true
+      }
+    },
+    {
+      "name": "f4_drop_import_status_never_cleared",
+      "ok": true,
+      "detail": {
+        "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 10018.634956,
+  "data": {
+    "objects": [
+      "Box 1"
+    ],
+    "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm.",
+    "stl_extents": null
+  }
+}

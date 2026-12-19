@@ -1,0 +1,38 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "deep_repair_offer",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f44_repair_report_offer_button_visible",
+      "ok": false,
+      "detail": {
+        "button": false,
+        "close": true,
+        "dialog_open": true,
+        "honest_result": true,
+        "imported": true,
+        "status": "Result: Could not repair — 1 found, 1 fixed, 0 remaining. Mesh is NOT watertight."
+      }
+    },
+    {
+      "name": "f44_clean_or_fully_repaired_has_no_deep_button",
+      "ok": true,
+      "detail": {
+        "dialog": "None",
+        "status": "Result: Already clean — 0 issues found. Checked 12 triangles; the model was not changed."
+      }
+    },
+    {
+      "name": "f44_click_deep_runs_busy_and_updates_in_place",
+      "ok": false,
+      "detail": "awaiting engineer: Try deep repair (slower) button not present"
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 42.904278,
+  "data": null
+}

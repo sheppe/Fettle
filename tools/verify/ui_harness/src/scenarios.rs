@@ -19,6 +19,8 @@ pub const CASES: &[&str] = &[
     "busy_indicator", "deep_repair_offer", "combine_fallback_copy", "fix2_robustness",
     "render_baseline", "render_correctness_regression", "large_mesh_drag_perf",
     "uniform_scale_link", "scale_gizmo_linked_centre_only", "owlbear_drag_smoke",
+    "drop_repro_baseline", "drag_drop_import", "drag_drop_overlay",
+    "drag_drop_project_open", "drag_drop_unsupported",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -52,6 +54,11 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "uniform_scale_link" => crate::fix3::uniform_scale_link(&mut r, out_dir),
         "scale_gizmo_linked_centre_only" => crate::fix3::scale_gizmo_linked_centre_only(&mut r, out_dir),
         "owlbear_drag_smoke" => crate::fix3::owlbear_drag_smoke(&mut r, out_dir),
+        "drop_repro_baseline" => crate::fix4::drop_repro_baseline(&mut r, out_dir),
+        "drag_drop_import" => crate::fix4::drag_drop_import(&mut r, out_dir),
+        "drag_drop_overlay" => crate::fix4::drag_drop_overlay(&mut r, out_dir),
+        "drag_drop_project_open" => crate::fix4::drag_drop_project_open(&mut r, out_dir),
+        "drag_drop_unsupported" => crate::fix4::drag_drop_unsupported(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

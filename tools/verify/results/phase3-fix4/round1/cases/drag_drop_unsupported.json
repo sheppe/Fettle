@@ -1,0 +1,58 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "drag_drop_unsupported",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f4_unsupported_exact_error_scene_unchanged",
+      "ok": false,
+      "detail": {
+        "digest_same": true,
+        "expected": "Unsupported file: foo.xyz (supported: .stl, .obj, .ply, .3mf, .fettle).",
+        "objects_after": 1,
+        "objects_before": 1,
+        "status": "Cannot read /home/sheppe/projects/fettle/tools/verify/results/phase3-fix4/round1/cases/out_drag_drop_unsupported/drag_drop_unsupported/foo.xyz: unsupported format 'file extension .xyz (supported: .stl, .obj, .ply, .3mf)'. Fettle reads STL, OBJ, PLY, and 3MF."
+      }
+    },
+    {
+      "name": "f4_unsupported_multiple_names_first_skips_rest",
+      "ok": false,
+      "detail": {
+        "expected": "Unsupported file: noextension (supported: .stl, .obj, .ply, .3mf, .fettle).",
+        "objects": 1,
+        "status": "Cannot read /home/sheppe/projects/fettle/tools/verify/results/phase3-fix4/round1/cases/out_drag_drop_unsupported/drag_drop_unsupported/noextension: unsupported format 'file has no extension'. Fettle reads STL, OBJ, PLY, and 3MF."
+      }
+    },
+    {
+      "name": "f4_cap_40_files_32_handled_8_ignored_note",
+      "ok": false,
+      "detail": {
+        "expected_note": "8 more files ignored (32-file drop limit).",
+        "expected_objects": 32,
+        "objects": 0,
+        "status": "Ready."
+      }
+    },
+    {
+      "name": "f4_cap_32_files_no_cap_note",
+      "ok": false,
+      "detail": {
+        "objects": 0,
+        "status": "Ready."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 40076.787090000005,
+  "data": {
+    "cap_objects": 0,
+    "cap_status": "Ready.",
+    "multi_status": "Cannot read /home/sheppe/projects/fettle/tools/verify/results/phase3-fix4/round1/cases/out_drag_drop_unsupported/drag_drop_unsupported/noextension: unsupported format 'file has no extension'. Fettle reads STL, OBJ, PLY, and 3MF.",
+    "objs32": 0,
+    "status32": "Ready.",
+    "unsupported_status": "Cannot read /home/sheppe/projects/fettle/tools/verify/results/phase3-fix4/round1/cases/out_drag_drop_unsupported/drag_drop_unsupported/foo.xyz: unsupported format 'file extension .xyz (supported: .stl, .obj, .ply, .3mf)'. Fettle reads STL, OBJ, PLY, and 3MF."
+  }
+}

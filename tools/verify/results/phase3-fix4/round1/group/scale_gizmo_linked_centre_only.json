@@ -1,0 +1,103 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "scale_gizmo_linked_centre_only",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f3_gizmo_link_off_x_handle_active",
+      "ok": true,
+      "detail": {
+        "after": [
+          29.599996185302743,
+          20.0,
+          20.0
+        ],
+        "before": [
+          20.0,
+          20.0,
+          20.0
+        ],
+        "status": "Scaled \"Box 1\" (x) — factor 1.48."
+      }
+    },
+    {
+      "name": "f3_gizmo_linked_per_axis_handles_absent_inert",
+      "ok": true,
+      "detail": [
+        {
+          "axis": "x",
+          "extents": [
+            29.599996185302743,
+            20.0,
+            20.0
+          ],
+          "inert": true,
+          "status": "Lock proportions is on — use the centre handle."
+        },
+        {
+          "axis": "y",
+          "extents": [
+            29.599996185302743,
+            20.0,
+            20.0
+          ],
+          "inert": true,
+          "status": "Lock proportions is on — use the centre handle."
+        },
+        {
+          "axis": "z",
+          "extents": [
+            29.599996185302743,
+            20.0,
+            20.0
+          ],
+          "inert": true,
+          "status": "Lock proportions is on — use the centre handle."
+        }
+      ]
+    },
+    {
+      "name": "f3_gizmo_linked_centre_drag_uniform_status_copy",
+      "ok": true,
+      "detail": {
+        "after": [
+          1.9239997520446797,
+          1.3000000000000005,
+          1.3000000000000005
+        ],
+        "before": [
+          1.4799998092651372,
+          1.0,
+          1.0
+        ],
+        "expected_factor": 1.3,
+        "expected_status": "Scaled \"Box 1\" (uniform) — factor 1.30.",
+        "ratios_preserved": true,
+        "status": "Scaled \"Box 1\" (uniform) — factor 1.30."
+      }
+    },
+    {
+      "name": "f3_gizmo_unlink_restores_per_axis_handles",
+      "ok": true,
+      "detail": {
+        "after": [
+          47.71520045623694,
+          26.00000000000001,
+          26.00000000000001
+        ],
+        "before": [
+          38.47999504089359,
+          26.00000000000001,
+          26.00000000000001
+        ],
+        "status": "Scaled \"Box 1\" (x) — factor 1.24."
+      }
+    }
+  ],
+  "scene_digest_initial": "87386d56a47dc2ed",
+  "scene_digest_final": "87386d56a47dc2ed",
+  "exports": [],
+  "elapsed_ms": 100.508093,
+  "data": null
+}
