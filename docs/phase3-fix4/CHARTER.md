@@ -4,10 +4,15 @@
 
 **Goal:** owner reports drag-and-drop from the file explorer does nothing. Want: drop model files onto Fettle → they load, or add to the existing scene.
 
-## Root cause (recon, coordinator)
+## Root cause (recon + tester correction, 2026-12-19)
 
-- Drop handling exists but lives in `smoke_step()` (`crates/app/src/lib.rs:5487`) and is called **only from the kittest/harness entry** `ui(ctx)` (`lib.rs:2612`) — **never from `show()`**, the real eframe window path. So drops do nothing in the actual app on every platform.
-- The "Drop to import" overlay (`lib.rs:4077`) keys on `dropped_files` (fires **after** the drop) instead of `hovered_files` (during drag-over) — no drop-target feedback while dragging.
+- ~~Drop handling lives only in `smoke_step()` and never runs from `show()`.~~ **CORRECTED by independent baseline repro (`dcce..`/round1): `show()` DOES call `probe_step`/`smoke_step` (`lib.rs:2612-2613`), so drops ARE processed in the real window at baseline.** The coordinator misread the call-site context; the tester proved it with `Harness::build_eframe` injecting dropped files through the real path.
+- Actual baseline defects (verified by repro at `a852239`):
+  1. dropped **STL opens the legacy units dialog** instead of direct-mm add-to-scene (D3) — the drop appears to "do nothing" until you find the dialog;
+  2. **no hover overlay** (keys on `dropped_files`, not `hovered_files`) — no drop-target feedback (D2);
+  3. dropped **`.fettle` project errors as unsupported format** (should open via the dirty-guard flow);
+  4. unsupported-file copy is the IO wording, not the D3 error; **no 32-file cap**;
+  5. on **native Wayland** no drop events are delivered at all (winit 0.30.13 has no Wayland DnD — researcher-verified; separate from the app).
 - IO-supported extensions: `.stl`, `.obj`, `.ply`, `.3mf` (plus `.fettle` projects).
 
 ## Owner rulings / product decisions (2026-12-19)
