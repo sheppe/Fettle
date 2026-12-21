@@ -512,6 +512,63 @@ enum BusyKind {
     Import,
     Repair,
     DeepRepair,
+    Simplify,
+    Hollow,
+    Cut,
+    Emboss,
+    Lithophane,
+    Settle,
+}
+
+impl BusyKind {
+    /// Only the existing boolean worker exposes a working Cancel control
+    /// (cancel discards its result via the busy/generation guard). The
+    /// kernel modify operations run monolithic manifold-rust calls with no
+    /// cancellation token; their busy state says so honestly.
+    fn cancellable(self) -> bool {
+        self == BusyKind::Boolean
+    }
+
+    /// New modify ops show an explicit "cancel unavailable" indicator.
+    fn shows_cancel_unavailable(self) -> bool {
+        matches!(
+            self,
+            BusyKind::Simplify
+                | BusyKind::Hollow
+                | BusyKind::Cut
+                | BusyKind::Emboss
+                | BusyKind::Lithophane
+                | BusyKind::Settle
+        )
+    }
+}
+
+/// D9 threshold: operations targeting a primary mesh with more than this
+/// many triangles run on the background worker (same rule as repair).
+const LONG_OP_TRI_THRESHOLD: usize = 50_000;
+
+fn op_needs_async(tris: usize) -> bool {
+    tris > LONG_OP_TRI_THRESHOLD
+}
+
+/// Estimated output triangle count for a lithophane grid (mirrors
+/// `fettle_ops::relief::lithophane` grid clamp + `heightfield_mesh` layout).
+fn lithophane_estimated_tris(width_mm: f64, height_mm: f64, resolution_mm: f64) -> usize {
+    if !width_mm.is_finite()
+        || !height_mm.is_finite()
+        || !resolution_mm.is_finite()
+        || width_mm <= 0.0
+        || height_mm <= 0.0
+        || resolution_mm <= 0.0
+    {
+        return 0;
+    }
+    let nx = ((width_mm / resolution_mm).round() as usize).clamp(2, 2048);
+    let ny = ((height_mm / resolution_mm).round() as usize).clamp(2, 2048);
+    let cells = (nx - 1).saturating_mul(ny - 1);
+    cells
+        .saturating_mul(4)
+        .saturating_add((nx + ny).saturating_sub(2).saturating_mul(4))
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -987,7 +1044,14 @@ impl FettleApp {
         let w = self.busy.as_ref()?;
         let elapsed = w.started.elapsed().as_secs_f64();
         match w.kind {
-            BusyKind::Boolean | BusyKind::Repair => Some(format!("{}… {:.1} s", w.label, elapsed)),
+            BusyKind::Boolean
+            | BusyKind::Repair
+            | BusyKind::Simplify
+            | BusyKind::Hollow
+            | BusyKind::Cut
+            | BusyKind::Emboss
+            | BusyKind::Lithophane
+            | BusyKind::Settle => Some(format!("{}… {:.1} s", w.label, elapsed)),
             BusyKind::Import => {
                 let pct = w
                     .progress
@@ -2110,13 +2174,21 @@ impl FettleApp {
     }
 
     fn start_async_boolean(&mut self, cmd: Command, label: String) {
+        self.start_async_command(cmd, BusyKind::Boolean, &label);
+    }
+
+    /// Generic off-thread command worker (D9): clone the engine, execute on a
+    /// background thread, apply the result in `poll_async` only if the
+    /// worker generation is still current and not cancelled. Used by boolean
+    /// and the audited slow modify/lithophane/settle operations.
+    fn start_async_command(&mut self, cmd: Command, kind: BusyKind, label: &str) {
         self.gen_counter += 1;
         let generation = self.gen_counter;
         let cancel = Arc::new(AtomicBool::new(false));
         let cancel_thread = cancel.clone();
         let mut engine = self.engine.clone();
         let (tx, rx) = channel();
-        let label_thread = label.clone();
+        let label_thread = label.to_string();
         let err_cmd = cmd.clone();
         let thread = std::thread::spawn(move || {
             if cancel_thread.load(Ordering::Relaxed) {
@@ -2139,11 +2211,49 @@ impl FettleApp {
             started: Instant::now(),
             label: label_thread,
             cancel,
-            kind: BusyKind::Boolean,
+            kind,
             progress: Arc::new(Mutex::new(BusyProgress::default())),
             err_cmd,
             _thread: thread,
         });
+    }
+
+    /// Current primary object's triangle count, using the same target
+    /// resolution as the synchronous `single_object(None, None)` path:
+    /// `scene.selection[0]`. Returns 0 when nothing is selected (sync path
+    /// then reports the existing selection error).
+    fn selected_primary_tris(&self) -> usize {
+        self.engine
+            .scene
+            .selection
+            .first()
+            .and_then(|id| self.engine.scene.object(*id))
+            .map(|o| o.mesh.tris.len())
+            .unwrap_or(0)
+    }
+
+    /// Route a dialog command synchronously when its target is small, or to
+    /// the background worker when `tris` exceeds the D9 threshold. On the
+    /// async path the busy conflict copy matches `run_command`'s existing
+    /// guard and keeps the dialog open with the inline error.
+    fn dispatch_command(
+        &mut self,
+        cmd: Command,
+        kind: BusyKind,
+        label: &str,
+        tris: usize,
+    ) -> Result<(), String> {
+        if op_needs_async(tris) {
+            if self.busy.is_some() {
+                let msg = "Busy — wait for the operation to finish or cancel it.".to_string();
+                self.set_status(msg.clone(), true);
+                return Err(msg);
+            }
+            self.start_async_command(cmd, kind, label);
+            Ok(())
+        } else {
+            self.run_command(cmd).map(|_| ())
+        }
     }
 
     /// Background import for large files (D5): parses with a chunked STL
@@ -3217,7 +3327,13 @@ impl FettleApp {
                             } else if b.clicked() {
                                 ui.close();
                                 let sf = face.map(|f| SettleFace::Named(f.to_string()));
-                                let _ = self.run_command(Command::Settle { face: sf, target: None });
+                                let tris = self.selected_primary_tris();
+                                let _ = self.dispatch_command(
+                                    Command::Settle { face: sf, target: None },
+                                    BusyKind::Settle,
+                                    "Settling",
+                                    tris,
+                                );
                             }
                         }
                     });
@@ -4000,8 +4116,11 @@ impl FettleApp {
                     ui.label(RichText::new(spin).weak());
                     let text = self.busy_text().unwrap_or_default();
                     ui.label(RichText::new(text).strong());
-                    if w.kind == BusyKind::Boolean && ui.button("Cancel operation").clicked() {
+                    if w.kind.cancellable() && ui.button("Cancel operation").clicked() {
                         self.cancel_async();
+                    } else if w.kind.shows_cancel_unavailable() {
+                        ui.label(RichText::new("Cancel unavailable").weak())
+                            .on_hover_text("This operation cannot be cancelled.");
                     }
                 } else if self.status_error {
                     ui.label(RichText::new(&self.status).color(Color32::from_rgb(240, 110, 90)));
@@ -5264,11 +5383,17 @@ impl FettleApp {
                                 }
                             };
                             if let Some(pl) = plane {
-                                match self.run_command(Command::Cut {
-                                    plane: pl,
-                                    keep: d.keep.to_ascii_lowercase(),
-                                    target: None,
-                                }) {
+                                let tris = self.selected_primary_tris();
+                                match self.dispatch_command(
+                                    Command::Cut {
+                                        plane: pl,
+                                        keep: d.keep.to_ascii_lowercase(),
+                                        target: None,
+                                    },
+                                    BusyKind::Cut,
+                                    "Cutting",
+                                    tris,
+                                ) {
                                     Ok(_) => { self.dialog = None; close_after = true; }
                                     Err(e) => { d.error = e; }
                                 }
@@ -5293,10 +5418,18 @@ impl FettleApp {
                     ui.horizontal(|ui| {
                         if ui.button("Hollow").clicked() {
                             match parse_f64(&d.thickness) {
-                                Some(t) if t > 0.0 => match self.run_command(Command::Hollow { thickness_mm: t, target: None }) {
-                                    Ok(_) => { self.dialog = None; close_after = true; }
-                                    Err(e) => {
-                                        d.error = e;
+                                Some(t) if t > 0.0 => {
+                                    let tris = self.selected_primary_tris();
+                                    match self.dispatch_command(
+                                        Command::Hollow { thickness_mm: t, target: None },
+                                        BusyKind::Hollow,
+                                        "Hollowing",
+                                        tris,
+                                    ) {
+                                        Ok(_) => { self.dialog = None; close_after = true; }
+                                        Err(e) => {
+                                            d.error = e;
+                                        }
                                     }
                                 },
                                 _ => {
@@ -5346,7 +5479,13 @@ impl FettleApp {
                             if d.target_mode {
                                 match d.target_text.trim().parse::<usize>() {
                                     Ok(n) if n >= 2 => {
-                                        match self.run_command(Command::Simplify { spec: SimplifySpec::Target(n), target: None }) {
+                                        let tris = self.selected_primary_tris();
+                                        match self.dispatch_command(
+                                            Command::Simplify { spec: SimplifySpec::Target(n), target: None },
+                                            BusyKind::Simplify,
+                                            "Simplifying",
+                                            tris,
+                                        ) {
                                             Ok(_) => { self.dialog = None; close_after = true; }
                                             Err(e) => { d.error = e; }
                                         }
@@ -5359,9 +5498,17 @@ impl FettleApp {
                             } else {
                                 let r = parse_f64(&d.ratio_text).map(|v| v / 100.0).or_else(|| Some(d.ratio as f64 / 100.0));
                                 match r {
-                                    Some(v) if v > 0.0 && v < 1.0 => match self.run_command(Command::Simplify { spec: SimplifySpec::Ratio(v), target: None }) {
-                                        Ok(_) => { self.dialog = None; close_after = true; }
-                                        Err(e) => { d.error = e; }
+                                    Some(v) if v > 0.0 && v < 1.0 => {
+                                        let tris = self.selected_primary_tris();
+                                        match self.dispatch_command(
+                                            Command::Simplify { spec: SimplifySpec::Ratio(v), target: None },
+                                            BusyKind::Simplify,
+                                            "Simplifying",
+                                            tris,
+                                        ) {
+                                            Ok(_) => { self.dialog = None; close_after = true; }
+                                            Err(e) => { d.error = e; }
+                                        }
                                     },
                                     _ => {
                                         d.error = "Ratio must be between 1 and 99 percent.".into();
@@ -5441,7 +5588,13 @@ impl FettleApp {
                                     placement: EmbossPlacement::Named(d.face.to_ascii_lowercase()),
                                     target: None,
                                 };
-                                match self.run_command(cmd) {
+                                let tris = self.selected_primary_tris();
+                                match self.dispatch_command(
+                                    cmd,
+                                    BusyKind::Emboss,
+                                    "Embossing",
+                                    tris,
+                                ) {
                                     Ok(_) => { self.dialog = None; close_after = true; }
                                     Err(e) => { d.error = e; }
                                 }
@@ -5518,7 +5671,13 @@ impl FettleApp {
                                     invert: d.invert,
                                     name: None,
                                 };
-                                match self.run_command(cmd) {
+                                let out_tris = lithophane_estimated_tris(w, h, res);
+                                match self.dispatch_command(
+                                    cmd,
+                                    BusyKind::Lithophane,
+                                    "Creating lithophane",
+                                    out_tris,
+                                ) {
                                     Ok(_) => { self.dialog = None; close_after = true; }
                                     Err(e) => { d.error = e; }
                                 }
@@ -6059,5 +6218,96 @@ mod phase34_drop_tests {
         app.handle_dropped_paths(vec!["/tmp/nope.xyz".to_string()]);
         assert_eq!(app.status, status);
         assert_eq!(app.engine.scene.digest(), before);
+    }
+}
+
+#[cfg(test)]
+mod phase36_audit_tests {
+    use super::*;
+    use fettle_geom::shapes::{box_mesh, grid_cube};
+
+    fn object_with(id: ObjId, name: &str, mesh: fettle_geom::Mesh) -> Object {
+        Object::new(id, name, "test", None, mesh, Mat4::IDENTITY, None, true)
+    }
+
+    #[test]
+    fn threshold_is_strictly_above_50k() {
+        assert!(!op_needs_async(0));
+        assert!(!op_needs_async(49_999));
+        assert!(!op_needs_async(50_000));
+        assert!(op_needs_async(50_001));
+        assert!(op_needs_async(1_680_604));
+    }
+
+    #[test]
+    fn target_routing_uses_selection_primary_same_as_sync_path() {
+        let mut app = FettleApp::with_options(AppOptions::default());
+        app.engine.scene.objects.clear();
+        let big = grid_cube(70, 20.0); // 58,800 tris > threshold
+        assert!(big.tris.len() > LONG_OP_TRI_THRESHOLD);
+        let small = box_mesh(Vec3::splat(-1.0), Vec3::splat(2.0));
+        let id_big = app.engine.scene.alloc_id();
+        let id_small = app.engine.scene.alloc_id();
+        app.engine
+            .scene
+            .objects
+            .push(object_with(id_big, "big", big.clone()));
+        app.engine
+            .scene
+            .objects
+            .push(object_with(id_small, "small", small.clone()));
+        app.engine.scene.selection = vec![id_big];
+        assert_eq!(app.selected_primary_tris(), big.tris.len());
+        assert!(op_needs_async(app.selected_primary_tris()));
+        // First selected object is the primary even when a second is selected.
+        app.engine.scene.selection = vec![id_small, id_big];
+        assert_eq!(app.selected_primary_tris(), small.tris.len());
+        assert!(!op_needs_async(app.selected_primary_tris()));
+        // No selection -> sync path so existing "nothing is selected" error maps.
+        app.engine.scene.selection.clear();
+        assert_eq!(app.selected_primary_tris(), 0);
+        assert!(!op_needs_async(app.selected_primary_tris()));
+    }
+
+    #[test]
+    fn lithophane_threshold_uses_estimated_output_triangles() {
+        // Default dialog: 50 x 50 mm at 0.5 mm => 100 x 100 grid => 39,996 tris (sync).
+        let default_tris = lithophane_estimated_tris(50.0, 50.0, 0.5);
+        assert_eq!(default_tris, 39_996);
+        assert!(!op_needs_async(default_tris));
+        // 0.25 mm resolution => 200 x 200 grid => 159,996 tris (async).
+        let hi_res = lithophane_estimated_tris(50.0, 50.0, 0.25);
+        assert_eq!(hi_res, 159_996);
+        assert!(op_needs_async(hi_res));
+        // Invalid params never panic or divide by zero.
+        assert_eq!(lithophane_estimated_tris(50.0, 50.0, 0.0), 0);
+        assert_eq!(lithophane_estimated_tris(f64::NAN, 50.0, 0.5), 0);
+        assert_eq!(lithophane_estimated_tris(50.0, -1.0, 0.5), 0);
+    }
+
+    #[test]
+    fn audit_decisions_cancel_and_labels_are_explicit() {
+        // Kernel modify ops cannot be interrupted mid-run: no fake cancel.
+        for kind in [
+            BusyKind::Simplify,
+            BusyKind::Hollow,
+            BusyKind::Cut,
+            BusyKind::Emboss,
+            BusyKind::Lithophane,
+            BusyKind::Settle,
+        ] {
+            assert!(!kind.cancellable(), "{kind:?}");
+            assert!(kind.shows_cancel_unavailable(), "{kind:?}");
+        }
+        assert!(BusyKind::Boolean.cancellable());
+        assert!(!BusyKind::Boolean.shows_cancel_unavailable());
+        // Existing import/repair/deep-repair UI keeps its prior behaviour.
+        for kind in [BusyKind::Import, BusyKind::Repair, BusyKind::DeepRepair] {
+            assert!(!kind.cancellable());
+            assert!(!kind.shows_cancel_unavailable());
+        }
+        // Measured 602k-tri grid audit costs (release): simplify 27.8 s,
+        // emboss 16.9 s, settle >120 s, cut 1.06 s, hollow 0.86 s — all
+        // above threshold -> async. 49k grid costs 0.13-3.67 s stayed sync.
     }
 }
