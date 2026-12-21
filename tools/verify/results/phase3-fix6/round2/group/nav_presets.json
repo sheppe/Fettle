@@ -1,0 +1,262 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "nav_presets",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "c30_default_preset_fusion_360",
+      "ok": true,
+      "detail": "Fusion 360"
+    },
+    {
+      "name": "c30_edit_menu_preferences_item",
+      "ok": true
+    },
+    {
+      "name": "c30_preferences_dialog_and_combo",
+      "ok": true,
+      "detail": {
+        "close": true,
+        "combo": true,
+        "dialog": true
+      }
+    },
+    {
+      "name": "c30_esc_closes_preferences",
+      "ok": true
+    },
+    {
+      "name": "c39_switch_blender_persists_accessor",
+      "ok": true,
+      "detail": {
+        "chosen": true,
+        "preset": "Blender",
+        "status": "Cancelled. Scene unchanged."
+      }
+    },
+    {
+      "name": "c39_blender_mmb_orbit",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            14.003150939941406,
+            0.0,
+            20.0
+          ],
+          0.09000002592802048,
+          0.41999998688697815,
+          249.59364318847656
+        ],
+        "before": [
+          [
+            14.003150939941406,
+            0.0,
+            20.0
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          249.59364318847656
+        ]
+      }
+    },
+    {
+      "name": "c39_blender_shift_mmb_pan",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            3.8371922969818115,
+            -0.9174150228500366,
+            20.0
+          ],
+          0.09000002592802048,
+          0.41999998688697815,
+          249.59364318847656
+        ],
+        "before": [
+          [
+            14.003150939941406,
+            0.0,
+            20.0
+          ],
+          0.09000002592802048,
+          0.41999998688697815,
+          249.59364318847656
+        ]
+      }
+    },
+    {
+      "name": "c39_blender_ctrl_mmb_zoom",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            3.8371922969818115,
+            -0.9174150228500366,
+            20.0
+          ],
+          0.09000002592802048,
+          0.41999998688697815,
+          244.95730590820312
+        ],
+        "before": [
+          [
+            3.8371922969818115,
+            -0.9174150228500366,
+            20.0
+          ],
+          0.09000002592802048,
+          0.41999998688697815,
+          249.59364318847656
+        ]
+      }
+    },
+    {
+      "name": "c39_blender_wheel_zoom",
+      "ok": true,
+      "detail": {
+        "after_dist": 217.25762939453125,
+        "before_dist": 244.95730590820312
+      }
+    },
+    {
+      "name": "c39_switch_solidworks_accessor",
+      "ok": true,
+      "detail": {
+        "chosen": true,
+        "preset": "SolidWorks"
+      }
+    },
+    {
+      "name": "c39_solidworks_mmb_orbit",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            3.8371922969818115,
+            -0.9174155592918396,
+            20.0
+          ],
+          -0.46999993920326233,
+          0.41999998688697815,
+          217.25762939453125
+        ],
+        "before": [
+          [
+            3.8371922969818115,
+            -0.9174155592918396,
+            20.0
+          ],
+          0.09000002592802048,
+          0.41999998688697815,
+          217.25762939453125
+        ]
+      }
+    },
+    {
+      "name": "c39_solidworks_ctrl_mmb_pan",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            -4.084278106689453,
+            3.1064202785491943,
+            20.0
+          ],
+          -0.46999993920326233,
+          0.41999998688697815,
+          217.25762939453125
+        ],
+        "before": [
+          [
+            3.8371922969818115,
+            -0.9174155592918396,
+            20.0
+          ],
+          -0.46999993920326233,
+          0.41999998688697815,
+          217.25762939453125
+        ]
+      }
+    },
+    {
+      "name": "c39_solidworks_shift_mmb_zoom",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            -4.084278106689453,
+            3.1064202785491943,
+            20.0
+          ],
+          -0.46999993920326233,
+          0.41999998688697815,
+          213.2220001220703
+        ],
+        "before": [
+          [
+            -4.084278106689453,
+            3.1064202785491943,
+            20.0
+          ],
+          -0.46999993920326233,
+          0.41999998688697815,
+          217.25762939453125
+        ]
+      }
+    },
+    {
+      "name": "c39_solidworks_wheel_zoom",
+      "ok": true,
+      "detail": {
+        "after_dist": 189.11093139648438,
+        "before_dist": 213.2220001220703
+      }
+    },
+    {
+      "name": "c39_lmb_select_unchanged_all_presets",
+      "ok": true,
+      "detail": {
+        "camera_same": true,
+        "selected": true
+      }
+    },
+    {
+      "name": "c39_settings_file_written_and_restored",
+      "ok": true,
+      "detail": {
+        "file": "{\n  \"navigation_preset\": \"solidworks\",\n  \"invert_pan\": true\n}",
+        "file_exists": true,
+        "restored": "SolidWorks"
+      }
+    },
+    {
+      "name": "c39_corrupt_settings_falls_back_fusion",
+      "ok": true,
+      "detail": {
+        "preset": "Fusion 360"
+      }
+    },
+    {
+      "name": "c39_missing_settings_falls_back_fusion",
+      "ok": true,
+      "detail": {
+        "preset": "Fusion 360"
+      }
+    },
+    {
+      "name": "c39_hint_text_matches_preset",
+      "ok": true,
+      "detail": {
+        "expected": "Fusion hover hint text (Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit.)"
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 87.38454700000001,
+  "data": null
+}

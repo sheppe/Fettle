@@ -156,7 +156,7 @@ fn f6_run_op_after_dispatch(h: &mut AppHarness, label: &str, tris_before: usize,
     let mut samples: Vec<String> = Vec::new();
     let mut last_progress: Option<String> = None;
     let t_wait = Instant::now();
-    while t_wait.elapsed().as_secs_f64() < 300.0 {
+    while t_wait.elapsed().as_secs_f64() < 1250.0 {
         let ts = Instant::now();
         h.step();
         let step_ms = ts.elapsed().as_secs_f64() * 1000.0;
@@ -463,4 +463,208 @@ pub fn async_modify_ops(r: &mut HarnessReport, out_dir: &Path) {
     }
     drop(hh);
     r.data = json!({"n": n, "tris": tris_before});
+}
+
+// ---------------------------------------------------------------------------
+// G3 closures: Emboss, Image to Lithophane, Settle (>50k async path).
+// ---------------------------------------------------------------------------
+
+fn f6_crc32(data: &[u8]) -> u32 {
+    let mut c: u32 = 0xFFFF_FFFF;
+    for &b in data {
+        c ^= b as u32;
+        for _ in 0..8 {
+            c = if c & 1 != 0 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
+        }
+    }
+    !c
+}
+
+fn f6_png_chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
+    out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+    out.extend_from_slice(kind);
+    out.extend_from_slice(data);
+    let mut crc_in = Vec::with_capacity(4 + data.len());
+    crc_in.extend_from_slice(kind);
+    crc_in.extend_from_slice(data);
+    out.extend_from_slice(&f6_crc32(&crc_in).to_be_bytes());
+}
+
+fn f6_write_gray_png(path: &Path, w: u32, h: u32) -> bool {
+    let mut raw = Vec::new();
+    for y in 0..h {
+        raw.push(0u8); // filter none
+        for x in 0..w {
+            raw.push(((x * 255 / (w.max(2) - 1)) + (y * 40)) as u8);
+        }
+    }
+    let mut z = vec![0x78, 0x01, 0x01];
+    let len = raw.len() as u16;
+    z.extend_from_slice(&len.to_le_bytes());
+    z.extend_from_slice(&(!len).to_le_bytes());
+    z.extend_from_slice(&raw);
+    let mut a: u32 = 1;
+    let mut b: u32 = 0;
+    for &byte in &raw {
+        a = (a + byte as u32) % 65521;
+        b = (b + a) % 65521;
+    }
+    z.extend_from_slice(&((b << 16) | a).to_be_bytes());
+    let mut png = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
+    let mut ihdr = Vec::new();
+    ihdr.extend_from_slice(&w.to_be_bytes());
+    ihdr.extend_from_slice(&h.to_be_bytes());
+    ihdr.extend_from_slice(&[8, 0, 0, 0, 0]);
+    f6_png_chunk(&mut png, b"IHDR", &ihdr);
+    f6_png_chunk(&mut png, b"IDAT", &z);
+    f6_png_chunk(&mut png, b"IEND", &[]);
+    std::fs::write(path, png).is_ok()
+}
+
+pub fn async_emboss(r: &mut HarnessReport, out_dir: &Path) {
+    let dir = f6_abs(out_dir, "g3_emboss");
+    let n = 71usize; // 60,492 tris > 50k
+    let Some((mut h, tris_before, _, _, _)) = f6_import_grid(&dir, n) else {
+        chk(r, "f6_emboss_fixture_imported", false, Some(json!({"n": n, "expected": 12 * n * n})));
+        return;
+    };
+    let opened = f6_open_dialog_via_menu(&mut h, "Emboss…", "Emboss");
+    let text_ok = opened && fill_field(&mut h, "Text", "Fettle");
+    let d0 = h.state().scene_digest();
+    let u0 = h.state().engine().undo_depth();
+    let t_click = Instant::now();
+    let clicked = if let Some(nd) = enabled_node(&h, "Apply") { nd.click(); true } else { false };
+    h.step();
+    let click_ms = t_click.elapsed().as_secs_f64() * 1000.0;
+    if !(opened && clicked) {
+        chk(r, "f6_emboss_async_dispatch_busy_result", false,
+            Some(json!({"opened": opened, "text_set": text_ok, "clicked": clicked, "dialog": format!("{:?}", h.state().dialog)})));
+        return;
+    }
+    let op = f6_run_op_after_dispatch(&mut h, "Embossing", tris_before, u0, d0.clone());
+    let status_ok = op.status.starts_with("Embossed \"Fettle\" on ") && op.status.contains("raised 1 mm, 6 glyphs.");
+    chk(r, "f6_emboss_async_dispatch_busy_result",
+        opened && text_ok && clicked && click_ms < 500.0 && op.dialog_closed && op.busy_regex_seen
+            && op.cancel_unavailable_seen && !op.cancel_operation_seen
+            && op.steps_during >= 1 && op.max_step_ms < 500.0
+            && status_ok && op.tris_after > op.tris_before,
+        Some(json!({"click_ms": click_ms, "dialog_closed": op.dialog_closed, "busy_first": op.busy_first,
+                    "busy_samples": op.elapsed_samples, "steps_during": op.steps_during,
+                    "max_step_ms": op.max_step_ms, "wall_s": op.wall_s, "status": op.status,
+                    "tris_before": op.tris_before, "tris_after": op.tris_after,
+                    "cancel_unavailable": op.cancel_unavailable_seen,
+                    "cancel_operation": op.cancel_operation_seen})));
+    h.key_press_modifiers(Modifiers::COMMAND, egui::Key::Z);
+    h.run();
+    chk(r, "f6_emboss_one_undo_restores",
+        op.undo_after == op.undo_before + 1 && f6_scene_tris(&h) == tris_before
+            && h.state().scene_digest() == d0,
+        Some(json!({"undo_before": op.undo_before, "undo_after": op.undo_after,
+                    "tris_after_undo": f6_scene_tris(&h), "tris_before": tris_before})));
+    r.data = json!({"status": op.status, "wall_s": op.wall_s, "steps_during": op.steps_during,
+                    "busy_samples": op.elapsed_samples, "tris_before": op.tris_before, "tris_after": op.tris_after});
+}
+
+pub fn async_lithophane(r: &mut HarnessReport, out_dir: &Path) {
+    let dir = f6_abs(out_dir, "g3_lithophane");
+    let png = dir.join("quad.png");
+    let png_ok = f6_write_gray_png(&png, 8, 8);
+    let mut h = f6_make_harness(None, dir.join("settings.json"));
+    h.run();
+    let opened = f6_open_dialog_via_menu(&mut h, "Image to Lithophane…", "Image to Lithophane");
+    let dialog_ok = matches!(h.state().dialog, Some(Dialog::Lithophane(_)));
+    let path_s = png.to_string_lossy().into_owned();
+    let img_set = fill_field(&mut h, "Image file", &path_s);
+    let res_set = fill_field(&mut h, "Resolution (mm)", "0.25");
+    let u0 = h.state().engine().undo_depth();
+    let d0 = h.state().scene_digest();
+    let t_click = Instant::now();
+    let clicked = if let Some(nd) = enabled_node(&h, "Create") { nd.click(); true } else { false };
+    h.step();
+    let click_ms = t_click.elapsed().as_secs_f64() * 1000.0;
+    if !(opened && dialog_ok && img_set && res_set && clicked) {
+        chk(r, "f6_lithophane_async_dispatch_busy_result", false,
+            Some(json!({"png_ok": png_ok, "opened": opened, "dialog_ok": dialog_ok, "img_set": img_set,
+                        "res_set": res_set, "clicked": clicked, "dialog": format!("{:?}", h.state().dialog),
+                        "status": h.state().status_message()})));
+        return;
+    }
+    let op = f6_run_op_after_dispatch(&mut h, "Creating lithophane", 0, u0, d0.clone());
+    let objs = h.state().scene().objects.len();
+    let status_ok = op.status.starts_with("Lithophane \"") && op.status.contains("from ");
+    chk(r, "f6_lithophane_async_dispatch_busy_result",
+        clicked && click_ms < 500.0 && op.dialog_closed && op.busy_regex_seen
+            && op.cancel_unavailable_seen && !op.cancel_operation_seen
+            && op.steps_during >= 1 && op.max_step_ms < 500.0
+            && status_ok && objs == 1 && op.tris_after > 50_000,
+        Some(json!({"png_ok": png_ok, "click_ms": click_ms, "dialog_closed": op.dialog_closed,
+                    "busy_first": op.busy_first, "busy_samples": op.elapsed_samples,
+                    "steps_during": op.steps_during, "max_step_ms": op.max_step_ms,
+                    "wall_s": op.wall_s, "status": op.status, "objects": objs,
+                    "tris_after": op.tris_after,
+                    "cancel_unavailable": op.cancel_unavailable_seen,
+                    "cancel_operation": op.cancel_operation_seen})));
+    let tris_created = f6_scene_tris(&h);
+    h.key_press_modifiers(Modifiers::COMMAND, egui::Key::Z);
+    h.run();
+    chk(r, "f6_lithophane_one_undo_restores_empty_scene",
+        op.undo_after == op.undo_before + 1 && h.state().scene().objects.is_empty()
+            && h.state().scene_digest() == d0,
+        Some(json!({"undo_before": op.undo_before, "undo_after": op.undo_after,
+                    "objects_after_undo": h.state().scene().objects.len(), "tris_created": tris_created})));
+    r.data = json!({"status": op.status, "wall_s": op.wall_s, "steps_during": op.steps_during,
+                    "busy_samples": op.elapsed_samples, "tris_created": tris_created});
+}
+
+pub fn async_settle(r: &mut HarnessReport, out_dir: &Path) {
+    let dir = f6_abs(out_dir, "g3_settle");
+    let n = 100usize; // 120,000 tris flat-bottomed grid
+    let Some((mut h, tris_before, _, _, _)) = f6_import_grid(&dir, n) else {
+        chk(r, "f6_settle_fixture_imported", false, Some(json!({"n": n, "expected": 12 * n * n})));
+        return;
+    };
+    let d0 = h.state().scene_digest();
+    let u0 = h.state().engine().undo_depth();
+    let menu_opened = has_label(&h, "Modify");
+    let t_click = Instant::now();
+    let mut clicked = false;
+    if menu_opened {
+        h.get_by_label("Modify").click();
+        h.run();
+        if let Some(nd) = enabled_node(&h, "Settle") {
+            nd.click();
+            h.run();
+            if let Some(auto) = enabled_node(&h, "Auto") {
+                auto.click();
+                clicked = true;
+            }
+        }
+    }
+    h.step();
+    let click_ms = t_click.elapsed().as_secs_f64() * 1000.0;
+    if !clicked {
+        chk(r, "f6_settle_async_dispatch_busy_result", false,
+            Some(json!({"menu_opened": menu_opened, "clicked": clicked, "status": h.state().status_message()})));
+        return;
+    }
+    let op = f6_run_op_after_dispatch(&mut h, "Settling", tris_before, u0, d0.clone());
+    let status_ok = op.status.starts_with("Settled \"") && op.status.contains("grounded at z = 0.");
+    chk(r, "f6_settle_async_dispatch_busy_result",
+        clicked && click_ms < 500.0 && op.dialog_closed && op.busy_regex_seen
+            && op.cancel_unavailable_seen && !op.cancel_operation_seen
+            && op.steps_during >= 1 && op.max_step_ms < 500.0
+            && status_ok && op.undo_after == op.undo_before + 1,
+        Some(json!({"click_ms": click_ms, "dialog_closed": op.dialog_closed, "busy_first": op.busy_first,
+                    "busy_samples": op.elapsed_samples, "steps_during": op.steps_during,
+                    "max_step_ms": op.max_step_ms, "wall_s": op.wall_s, "status": op.status,
+                    "undo_before": op.undo_before, "undo_after": op.undo_after,
+                    "cancel_unavailable": op.cancel_unavailable_seen,
+                    "cancel_operation": op.cancel_operation_seen})));
+    h.key_press_modifiers(Modifiers::COMMAND, egui::Key::Z);
+    h.run();
+    chk(r, "f6_settle_one_undo_restores",
+        h.state().scene_digest() == d0 && f6_scene_tris(&h) == tris_before,
+        Some(json!({"digest_restored": h.state().scene_digest() == d0, "tris_after_undo": f6_scene_tris(&h)})));
+    r.data = json!({"status": op.status, "wall_s": op.wall_s, "steps_during": op.steps_during,
+                    "busy_samples": op.elapsed_samples});
 }
