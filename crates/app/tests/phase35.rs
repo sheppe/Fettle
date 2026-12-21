@@ -2,16 +2,18 @@
 //! Phase 3.5 invert-pan investigation.
 //!
 //! Live-toggle proof through the real Preferences dialog widgets: open
-//! `Edit ▸ Preferences…`, click the `Invert pan (up-down)` checkbox, close the
-//! dialog and immediately pan with Shift+RMB and Shift+MMB without reload —
-//! direction must flip, then flip back on re-check. Also proves plain RMB in
-//! Fusion 360 is Orbit and is unaffected by the invert-pan preference (H2).
+//! `Edit ▸ Preferences…`, click the checkbox, close the dialog and immediately
+//! pan (Shift+RMB / Shift+MMB) and orbit (plain RMB) without reload —
+//! direction must flip, then flip back on re-check (D1 + D8). Zoom is
+//! unaffected.
 
 use egui::Modifiers;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 use fettle_app::{AppOptions, Dialog, FettleApp, NavAction, NavPreset, resolve_nav};
 use std::path::PathBuf;
+
+const INVERT_LABEL: &str = "Invert vertical camera motion (pan & orbit)";
 
 fn tmpdir(tag: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("fettle-p35-{tag}-{}", std::process::id()));
@@ -84,7 +86,7 @@ fn close_preferences(h: &mut Harness<'static, FettleApp>) {
 }
 
 fn click_invert_checkbox(h: &mut Harness<'static, FettleApp>) {
-    let n = enabled_node(h, "Invert pan (up-down)").expect("Invert pan checkbox");
+    let n = enabled_node(h, INVERT_LABEL).expect("Invert pan checkbox");
     n.click();
     h.run();
     assert!(
@@ -171,7 +173,7 @@ fn live_checkbox_click_flips_both_shift_pan_gestures_without_reload() {
 
     // Open the real Preferences dialog through Edit -> Preferences….
     assert!(open_preferences(&mut h));
-    assert_eq!(node_toggled(&h, "Invert pan (up-down)"), Some(true));
+    assert_eq!(node_toggled(&h, INVERT_LABEL), Some(true));
     close_preferences(&mut h);
 
     // Pre-toggle: default inverted -> dragging down moves target along -up.
@@ -208,7 +210,7 @@ fn live_checkbox_click_flips_both_shift_pan_gestures_without_reload() {
         !h.state().invert_pan(),
         "checkbox click must update app state"
     );
-    assert_eq!(node_toggled(&h, "Invert pan (up-down)"), Some(false));
+    assert_eq!(node_toggled(&h, INVERT_LABEL), Some(false));
     let saved: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&settings).expect("settings saved")).unwrap();
     assert_eq!(saved.get("invert_pan"), Some(&serde_json::json!(false)));
@@ -239,7 +241,7 @@ fn live_checkbox_click_flips_both_shift_pan_gestures_without_reload() {
     assert!(open_preferences(&mut h));
     click_invert_checkbox(&mut h);
     assert!(h.state().invert_pan());
-    assert_eq!(node_toggled(&h, "Invert pan (up-down)"), Some(true));
+    assert_eq!(node_toggled(&h, INVERT_LABEL), Some(true));
     let saved: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&settings).expect("settings saved")).unwrap();
     assert_eq!(saved.get("invert_pan"), Some(&serde_json::json!(true)));
@@ -270,7 +272,7 @@ fn live_checkbox_click_flips_both_shift_pan_gestures_without_reload() {
     h2.run();
     assert!(h2.state().invert_pan());
     assert!(open_preferences(&mut h2));
-    assert_eq!(node_toggled(&h2, "Invert pan (up-down)"), Some(true));
+    assert_eq!(node_toggled(&h2, INVERT_LABEL), Some(true));
     close_preferences(&mut h2);
     let reloaded = vertical_pan(&mut h2, egui::PointerButton::Middle, 40.0);
     assert!(
@@ -282,7 +284,7 @@ fn live_checkbox_click_flips_both_shift_pan_gestures_without_reload() {
 }
 
 #[test]
-fn plain_rmb_is_orbit_in_fusion_and_unaffected_by_invert_preference() {
+fn plain_rmb_orbit_pitch_flips_with_live_invert_toggle() {
     use egui::PointerButton::{Middle, Secondary};
     // Exact nav.rs bindings for Fusion 360:
     //   Secondary (RMB): Shift => Pan, else Orbit
@@ -329,6 +331,7 @@ fn plain_rmb_is_orbit_in_fusion_and_unaffected_by_invert_preference() {
                 modifiers: Modifiers::NONE,
             });
             h.step();
+            // dy > 0 = pointer dragged down.
             let end = p + egui::Vec2::new(0.0, 30.0);
             for i in 1..=8 {
                 let q = p + (end - p) * (i as f32 / 8.0);
@@ -353,28 +356,22 @@ fn plain_rmb_is_orbit_in_fusion_and_unaffected_by_invert_preference() {
             )
         };
 
-    // Default (invert_pan true): plain RMB orbits around a fixed target.
+    // Default (invert_pan true): plain RMB drag down orbits pitch +0.24 rad,
+    // target/yaw/distance stay fixed.
     let (target_a, target_before_a, dyaw_a, dpitch_a, ddist_a) = plain_rmb_orbit(&mut h);
     assert!(
-        dot3(
-            [
-                target_a[0] - target_before_a[0],
-                target_a[1] - target_before_a[1],
-                target_a[2] - target_before_a[2]
-            ],
-            [1.0, 1.0, 1.0]
-        )
-        .abs()
+        (target_a[0] - target_before_a[0]).abs()
+            + (target_a[1] - target_before_a[1]).abs()
+            + (target_a[2] - target_before_a[2]).abs()
             < 1e-4,
         "orbit must not pan the target"
     );
     assert!(dyaw_a.abs() < 1e-4, "vertical-only drag should not yaw");
     assert!(
-        dpitch_a.abs() > 0.1,
-        "plain RMB vertical drag must change pitch"
+        dpitch_a > 0.1,
+        "default inverted plain RMB drag down should pitch positive: {dpitch_a}"
     );
     assert!(ddist_a.abs() < 1e-4, "orbit must not zoom");
-
     eprintln!(
         "ORBIT plain RMB (invert=true): yaw_delta={:.6} pitch_delta={:.6} dist_delta={:.6} target=({:.3},{:.3},{:.3})->({:.3},{:.3},{:.3})",
         dyaw_a,
@@ -388,32 +385,27 @@ fn plain_rmb_is_orbit_in_fusion_and_unaffected_by_invert_preference() {
         target_a[2]
     );
 
-    // Toggle invert_pan OFF through the real Preferences checkbox.
+    // Toggle invert OFF through the real Preferences checkbox: pitch flips
+    // sign while orbit semantics (fixed target/yaw/distance) stay intact.
     assert!(open_preferences(&mut h));
     click_invert_checkbox(&mut h);
     assert!(!h.state().invert_pan());
     close_preferences(&mut h);
-
-    // Same plain RMB drag: orbit pitch delta identical; invert_pan has no effect.
     let (target_c, target_before_c, dyaw_c, dpitch_c, ddist_c) = plain_rmb_orbit(&mut h);
     assert!(
-        dot3(
-            [
-                target_c[0] - target_before_c[0],
-                target_c[1] - target_before_c[1],
-                target_c[2] - target_before_c[2]
-            ],
-            [1.0, 1.0, 1.0]
-        )
-        .abs()
+        (target_c[0] - target_before_c[0]).abs()
+            + (target_c[1] - target_before_c[1]).abs()
+            + (target_c[2] - target_before_c[2]).abs()
             < 1e-4,
         "unchecked invert_pan must not make plain RMB pan"
     );
     assert!(
-        (dyaw_c - dyaw_a).abs() < 1e-5
-            && (dpitch_c - dpitch_a).abs() < 1e-5
-            && (ddist_c - ddist_a).abs() < 1e-5,
-        "plain RMB orbit delta changed with invert_pan: before=({dyaw_a},{dpitch_a},{ddist_a}) after=({dyaw_c},{dpitch_c},{ddist_c})"
+        dyaw_c.abs() < 1e-4 && ddist_c.abs() < 1e-4,
+        "orbit yaw/distance must stay fixed: yaw={dyaw_c} dist={ddist_c}"
+    );
+    assert!(
+        dpitch_c < -0.1 && dpitch_c * dpitch_a < 0.0 && (dpitch_c + dpitch_a).abs() < 1e-5,
+        "unchecked plain RMB must flip pitch with same magnitude: before={dpitch_a} after={dpitch_c}"
     );
     eprintln!(
         "ORBIT plain RMB (invert=false): yaw_delta={:.6} pitch_delta={:.6} dist_delta={:.6} target=({:.3},{:.3},{:.3})->({:.3},{:.3},{:.3})",
@@ -427,6 +419,92 @@ fn plain_rmb_is_orbit_in_fusion_and_unaffected_by_invert_preference() {
         target_c[1],
         target_c[2]
     );
+
+    // Re-check ON: pitch flips back again, orbit semantics preserved.
+    assert!(open_preferences(&mut h));
+    click_invert_checkbox(&mut h);
+    assert!(h.state().invert_pan());
+    close_preferences(&mut h);
+    let (target_e, target_before_e, dyaw_e, dpitch_e, ddist_e) = plain_rmb_orbit(&mut h);
+    assert!(
+        (target_e[0] - target_before_e[0]).abs()
+            + (target_e[1] - target_before_e[1]).abs()
+            + (target_e[2] - target_before_e[2]).abs()
+            < 1e-4
+            && dyaw_e.abs() < 1e-4
+            && ddist_e.abs() < 1e-4,
+        "rechecked orbit must keep target/yaw/distance fixed"
+    );
+    assert!(
+        dpitch_e > 0.1 && dpitch_e * dpitch_c < 0.0 && (dpitch_e - dpitch_a).abs() < 1e-5,
+        "rechecked plain RMB must flip pitch back: off={dpitch_c} on={dpitch_e} first={dpitch_a}"
+    );
+    eprintln!(
+        "ORBIT plain RMB (invert=true again): yaw_delta={:.6} pitch_delta={:.6} dist_delta={:.6}",
+        dyaw_e, dpitch_e, ddist_e
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn mmb_drag_zoom_ratio_unaffected_by_invert_toggle() {
+    let dir = tmpdir("zoom");
+    let settings = dir.join("settings.json");
+    let mut h = harness(settings);
+    h.run();
+    let vr = vp_rect(&h);
+
+    let zoom_ratio = |h: &mut Harness<'static, FettleApp>| -> (f32, f32, f32) {
+        let p = egui::pos2(vr.left() + vr.width() * 0.42, vr.top() + vr.height() * 0.42);
+        let d0 = h.state().camera.distance;
+        let yaw0 = h.state().camera.yaw;
+        let pitch0 = h.state().camera.pitch;
+        h.input_mut().events.push(egui::Event::PointerMoved(p));
+        h.step();
+        h.input_mut().events.push(egui::Event::PointerButton {
+            pos: p,
+            button: egui::PointerButton::Middle,
+            pressed: true,
+            modifiers: Modifiers::NONE,
+        });
+        h.step();
+        let end = p + egui::Vec2::new(0.0, 30.0);
+        for i in 1..=8 {
+            let q = p + (end - p) * (i as f32 / 8.0);
+            h.input_mut().events.push(egui::Event::PointerMoved(q));
+            h.step();
+        }
+        h.input_mut().events.push(egui::Event::PointerButton {
+            pos: end,
+            button: egui::PointerButton::Middle,
+            pressed: false,
+            modifiers: Modifiers::NONE,
+        });
+        h.step();
+        h.run();
+        let c = &h.state().camera;
+        (c.distance / d0, c.yaw - yaw0, c.pitch - pitch0)
+    };
+
+    let (ratio_on, yaw_on, pitch_on) = zoom_ratio(&mut h);
+    assert!(
+        ratio_on > 1.001,
+        "MMB drag down should zoom out: {ratio_on}"
+    );
+    assert!(yaw_on.abs() < 1e-4 && pitch_on.abs() < 1e-4);
+
+    // Reset camera, toggle invert OFF, repeat exact same drag.
+    h.state_mut().camera = Default::default();
+    h.run();
+    assert!(open_preferences(&mut h));
+    click_invert_checkbox(&mut h);
+    assert!(!h.state().invert_pan());
+    close_preferences(&mut h);
+    let (ratio_off, yaw_off, pitch_off) = zoom_ratio(&mut h);
+    assert!(
+        (ratio_off - ratio_on).abs() < 1e-5 && yaw_off.abs() < 1e-4 && pitch_off.abs() < 1e-4,
+        "zoom must be unaffected by invert toggle: on={ratio_on} off={ratio_off}"
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -438,7 +516,7 @@ fn corrupt_or_missing_settings_fallback_to_inverted_default() {
     h.run();
     assert!(h.state().invert_pan());
     assert!(open_preferences(&mut h));
-    assert_eq!(node_toggled(&h, "Invert pan (up-down)"), Some(true));
+    assert_eq!(node_toggled(&h, INVERT_LABEL), Some(true));
     close_preferences(&mut h);
     let v = vertical_pan(&mut h, egui::PointerButton::Middle, 40.0).up_dot;
     assert!(v < -1e-4, "missing settings should pan inverted: {v}");
@@ -461,11 +539,7 @@ fn corrupt_or_missing_settings_fallback_to_inverted_default() {
         hc.run();
         assert!(hc.state().invert_pan(), "body={body:?} must fall back true");
         assert!(open_preferences(&mut hc));
-        assert_eq!(
-            node_toggled(&hc, "Invert pan (up-down)"),
-            Some(true),
-            "body={body:?}"
-        );
+        assert_eq!(node_toggled(&hc, INVERT_LABEL), Some(true), "body={body:?}");
         close_preferences(&mut hc);
         let vc = vertical_pan(&mut hc, egui::PointerButton::Secondary, 40.0).up_dot;
         assert!(vc < -1e-4, "body={body:?} should pan inverted: {vc}");

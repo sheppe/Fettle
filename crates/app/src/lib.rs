@@ -4611,11 +4611,14 @@ impl FettleApp {
                 }
                 match resolve_nav(self.navigation_preset, button, mods, true) {
                     NavAction::Orbit => {
-                        self.camera.orbit(delta.x, delta.y);
+                        // D8: the single invert preference flips vertical orbit
+                        // (plain RMB) as well as pan; zoom is unaffected.
+                        let dy = if self.invert_pan { -delta.y } else { delta.y };
+                        self.camera.orbit(delta.x, dy);
                         repaint = true;
                     }
                     NavAction::Pan => {
-                        // D1: vertical pan is inverted by default (preference).
+                        // D1/D8: vertical pan is inverted by default (preference).
                         let dy = if self.invert_pan { -delta.y } else { delta.y };
                         self.camera.pan(delta.x, dy, rect.height());
                         repaint = true;
@@ -5553,7 +5556,10 @@ impl FettleApp {
                     }
                     ui.label(chosen.describe());
                     let mut invert = self.invert_pan;
-                    if ui.checkbox(&mut invert, "Invert pan (up-down)").changed() {
+                    if ui
+                        .checkbox(&mut invert, "Invert vertical camera motion (pan & orbit)")
+                        .changed()
+                    {
                         self.set_invert_pan(invert);
                     }
                     ui.label(RichText::new("Applies immediately.").weak());
