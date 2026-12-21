@@ -2,7 +2,7 @@
 //! Mesh simplification via manifold-rust's topology collapse, with a target
 //! triangle count and a volume-error guard (<=1%).
 
-use fettle_geom::Mesh;
+use fettle_geom::{Mesh, diagnose, strict_watertight};
 
 #[derive(Clone, Debug)]
 pub struct SimplifyOutcome {
@@ -63,11 +63,42 @@ pub fn simplify_to_target(mesh: &Mesh, target_tris: usize) -> Result<SimplifyOut
             lo = mid;
         }
     }
-    let Some(out) = best else {
+    let Some(mut out) = best else {
         return Err("simplification did not reach the requested triangle count".into());
     };
     let volume_after = out.signed_volume();
-    let vol_change = ((volume_after - volume_before).abs() / volume_before.abs()) * 100.0;
+    let mut vol_change = ((volume_after - volume_before).abs() / volume_before.abs()) * 100.0;
+    if vol_change.is_nan() || vol_change > 1.0 {
+        return Err(format!(
+            "volume change {vol_change:.2}% exceeds the 1% limit"
+        ));
+    }
+    // Strict watertight guard (product rule: never report success on a
+    // non-watertight decimation). Kernel simplify can leave tiny residual
+    // boundary/degenerate/non-manifold-vertex defects on real meshes; reuse
+    // the same bounded cleanup as boolean outputs (deep repair with kernel
+    // validation deferred), then enforce the strict definition. If cleanup
+    // still leaves any defect, fail honestly and leave the caller's original
+    // mesh/scene untouched.
+    let mut diag = diagnose(&out);
+    if !strict_watertight(&diag) {
+        let cleaned = crate::cleanup_boolean_output(&out);
+        if cleaned.watertight {
+            let cleaned_diag = diagnose(&cleaned.mesh);
+            if strict_watertight(&cleaned_diag) {
+                out = cleaned.mesh;
+                diag = cleaned_diag;
+            }
+        }
+    }
+    if !strict_watertight(&diag) {
+        return Err(
+            "the simplified mesh was not watertight — the original mesh is unchanged".into(),
+        );
+    }
+    // Cleanup can nudge the surface; re-check the volume guard on the final mesh.
+    let volume_after = out.signed_volume();
+    vol_change = ((volume_after - volume_before).abs() / volume_before.abs()) * 100.0;
     if vol_change.is_nan() || vol_change > 1.0 {
         return Err(format!(
             "volume change {vol_change:.2}% exceeds the 1% limit"
@@ -122,6 +153,62 @@ mod tests {
     fn impossible_target_is_rejected() {
         let m = icosphere(10.0, 2); // 320 tris
         assert!(simplify_to_target(&m, 4).is_err());
+    }
+
+    fn hash3(x: f64, y: f64, z: f64, seed: u64) -> f64 {
+        let mut h = seed.wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        for v in [x, y, z] {
+            h ^= (v * 100_000.0).round() as i64 as u64;
+            h = h.wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            h ^= h >> 27;
+        }
+        ((h & 0xffff) as f64 / 32767.5) - 1.0
+    }
+
+    fn noisy_grid(n: usize, amp: f64, seed: u64) -> Mesh {
+        let mut mesh = fettle_geom::shapes::grid_cube(n, n as f64);
+        for p in &mut mesh.positions {
+            let s = 1.0 + amp * hash3(p.x, p.y, p.z, seed);
+            p.x *= s;
+            p.y *= s;
+            p.z *= s;
+        }
+        let (welded, _) = fettle_geom::weld_exact(&mesh);
+        welded
+    }
+
+    #[test]
+    fn non_watertight_decimation_is_cleaned_or_rejected_honestly() {
+        // Deterministic noisy grid whose kernel decimation at ratio 0.4 leaves
+        // residual boundary/degenerate/non-manifold-vertex defects (empirically
+        // boundary 6, non-manifold vertices 6, degenerate 2 before the guard).
+        let m = noisy_grid(18, 0.05, 3);
+        assert_eq!(m.tris.len(), 3888);
+        assert!(strict_watertight(&diagnose(&m)));
+        let res = simplify_ratio(&m, 0.4);
+        match res {
+            Ok(out) => {
+                let d = diagnose(&out.mesh);
+                assert!(
+                    strict_watertight(&d),
+                    "simplify must never return a non-watertight mesh: {d:?}"
+                );
+                assert!(out.volume_change_pct <= 1.0);
+            }
+            Err(e) => {
+                assert!(
+                    e.contains("the simplified mesh was not watertight"),
+                    "unexpected simplify error: {e}"
+                );
+                assert!(
+                    e.contains("the original mesh is unchanged"),
+                    "error must state the original is unchanged: {e}"
+                );
+            }
+        }
+        // A less aggressive ratio on the same fixture succeeds and stays strict.
+        let ok = simplify_ratio(&m, 0.5).expect("ratio 0.5 should succeed");
+        assert!(strict_watertight(&diagnose(&ok.mesh)));
     }
 
     #[test]

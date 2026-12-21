@@ -1334,7 +1334,9 @@ impl FettleApp {
                 "Cut: the plane does not cross the mesh interior.".to_string()
             }
             Command::Simplify { .. } => {
-                if raw.contains("not closed") || raw.contains("not watertight") {
+                if raw.contains("the simplified mesh was not watertight") {
+                    "Could not simplify: the simplified mesh was not watertight — the original mesh is unchanged.".to_string()
+                } else if raw.contains("not closed") || raw.contains("not watertight") {
                     "Could not simplify: mesh is not watertight — run repair first.".to_string()
                 } else if raw.contains("kernel could not") || raw.contains("kernel rejected") {
                     "Could not simplify: the mesh could not be simplified (kernel rejected it)."
@@ -6309,5 +6311,28 @@ mod phase36_audit_tests {
         // Measured 602k-tri grid audit costs (release): simplify 27.8 s,
         // emboss 16.9 s, settle >120 s, cut 1.06 s, hollow 0.86 s — all
         // above threshold -> async. 49k grid costs 0.13-3.67 s stayed sync.
+    }
+
+    #[test]
+    fn simplify_output_not_watertight_maps_to_honest_copy() {
+        let app = FettleApp::with_options(AppOptions::default());
+        let cmd = Command::Simplify {
+            spec: SimplifySpec::Ratio(0.5),
+            target: None,
+        };
+        let mapped = app.map_engine_error(
+            &cmd,
+            "the simplified mesh was not watertight — the original mesh is unchanged",
+        );
+        assert_eq!(
+            mapped,
+            "Could not simplify: the simplified mesh was not watertight — the original mesh is unchanged."
+        );
+        // Existing input-not-watertight copy stays distinct.
+        let input = app.map_engine_error(&cmd, "mesh is not watertight — run repair first");
+        assert_eq!(
+            input,
+            "Could not simplify: mesh is not watertight — run repair first."
+        );
     }
 }
