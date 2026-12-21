@@ -21,7 +21,7 @@ pub const CASES: &[&str] = &[
     "uniform_scale_link", "scale_gizmo_linked_centre_only", "owlbear_drag_smoke",
     "drop_repro_baseline", "drag_drop_import", "drag_drop_overlay",
     "drag_drop_project_open", "drag_drop_unsupported", "drag_drop_probes",
-    "live_pan_toggle", "live_invert_orbit",
+    "live_pan_toggle", "live_invert_orbit", "async_simplify", "owlbear_simplify_async", "async_modify_ops",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -63,6 +63,9 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "drag_drop_probes" => crate::fix4::drag_drop_probes(&mut r, out_dir),
         "live_pan_toggle" => crate::fix5::live_pan_toggle(&mut r, out_dir),
         "live_invert_orbit" => crate::fix5::live_invert_orbit(&mut r, out_dir),
+        "async_simplify" => crate::fix6::async_simplify(&mut r, out_dir),
+        "owlbear_simplify_async" => crate::fix6::owlbear_simplify_async(&mut r, out_dir),
+        "async_modify_ops" => crate::fix6::async_modify_ops(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

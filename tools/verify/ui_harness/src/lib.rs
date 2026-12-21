@@ -5,6 +5,7 @@ pub mod fix2;
 pub mod fix3;
 pub mod fix4;
 pub mod fix5;
+pub mod fix6;
 pub mod scenarios;
 
 use serde::{Deserialize, Serialize};

@@ -1,0 +1,7 @@
+[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-p36/Owlbear_01_32mm.stl
+[repair] repairing 1680604 triangles
+[repair] deep repair (max 5 rounds, 600 s)
+[repair] deep round 1/5
+[repair] deep round 2/5
+[repair] deep repair finished: 2 round(s), 27.4 s, watertight=true
+[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p36/Owlbear_fixed.stl

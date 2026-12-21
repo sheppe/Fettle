@@ -1,0 +1,10 @@
+Found 8 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.
+Fixed: closed 8 open holes during deep repair.
+Found 8 degenerate triangles (info) — zero-area or collapsed faces.
+Fixed: removed 8 degenerate triangles during deep repair.
+Found 12 non-manifold edges (blocking) — more than two faces meet at the same edge.
+Fixed: resolved 12 non-manifold edges during deep repair.
+Found 56 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).
+Fixed: separated 56 bowtie vertices into independent surface fans during deep repair.
+Found 134 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.
+Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.

@@ -1,0 +1,111 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "owlbear_simplify_async",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f6_owl_imported_1_680_604_tris",
+      "ok": true,
+      "detail": {
+        "bytes": 84030284,
+        "expected": 1680604,
+        "import_busy": true,
+        "import_s": 4.562944675,
+        "import_steps": 10150,
+        "tris": 1680604
+      }
+    },
+    {
+      "name": "f6_owl_simplify_async_responsive_correct",
+      "ok": false,
+      "detail": {
+        "busy_first": "Simplifying… 0.0 s",
+        "busy_samples": [
+          "Simplifying… 0.0 s",
+          "Simplifying… 0.1 s",
+          "Simplifying… 0.2 s",
+          "Simplifying… 0.3 s",
+          "Simplifying… 0.4 s",
+          "Simplifying… 0.5 s",
+          "Simplifying… 0.6 s",
+          "Simplifying… 0.7 s",
+          "Simplifying… 0.8 s",
+          "Simplifying… 0.9 s",
+          "Simplifying… 1.0 s",
+          "Simplifying… 1.1 s",
+          "Simplifying… 1.2 s",
+          "Simplifying… 1.3 s",
+          "Simplifying… 1.4 s",
+          "Simplifying… 1.5 s"
+        ],
+        "cancel_operation_seen": false,
+        "cancel_unavailable_seen": true,
+        "click_step_ms": 18.282195,
+        "dispatch_ms": 1484.106497,
+        "max_step_ms": 6.2212320000000005,
+        "ratio_actual": 1.0,
+        "status": "Could not simplify: mesh is not watertight — run repair first.",
+        "steps_during": 554,
+        "tris_after": 1680604,
+        "tris_before": 1680604,
+        "undo_after": 1,
+        "undo_before": 1,
+        "volume_mm3": 40210.774927636805,
+        "wall_s": 1.484103527,
+        "watertight": false
+      }
+    },
+    {
+      "name": "f6_owl_simplify_one_undo_restores_1_680_604_tris",
+      "ok": false,
+      "detail": {
+        "digest_restored": false,
+        "tris_after_undo": 0,
+        "tris_before": 1680604,
+        "undo_after": 1,
+        "undo_before": 1
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 7582.292823,
+  "data": {
+    "busy_first": "Simplifying… 0.0 s",
+    "busy_samples": [
+      "Simplifying… 0.0 s",
+      "Simplifying… 0.1 s",
+      "Simplifying… 0.2 s",
+      "Simplifying… 0.3 s",
+      "Simplifying… 0.4 s",
+      "Simplifying… 0.5 s",
+      "Simplifying… 0.6 s",
+      "Simplifying… 0.7 s",
+      "Simplifying… 0.8 s",
+      "Simplifying… 0.9 s",
+      "Simplifying… 1.0 s",
+      "Simplifying… 1.1 s",
+      "Simplifying… 1.2 s",
+      "Simplifying… 1.3 s",
+      "Simplifying… 1.4 s",
+      "Simplifying… 1.5 s"
+    ],
+    "cancel_operation_seen": false,
+    "cancel_unavailable_seen": true,
+    "click_step_ms": 18.282195,
+    "import_s": 4.562944675,
+    "max_step_ms": 6.2212320000000005,
+    "owlbear_bytes": 84030284,
+    "status": "Could not simplify: mesh is not watertight — run repair first.",
+    "steps_during": 554,
+    "tris_after": 1680604,
+    "tris_before": 1680604,
+    "undo_after": 1,
+    "undo_before": 1,
+    "volume_mm3": 40210.774927636805,
+    "wall_s": 1.484103527,
+    "watertight": false
+  }
+}

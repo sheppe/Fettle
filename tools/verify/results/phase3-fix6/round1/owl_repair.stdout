@@ -1,0 +1,10 @@
+Found 8 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.
+Could not fix: 8 open holes (blocking) — 25 hole(s) filled (52 triangles added), 19 boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.
+Found 8 degenerate triangles (info) — zero-area or collapsed faces.
+Could not fix: 8 degenerate triangles (info) — 8 zero-area triangles remain. Still they can confuse downstream tools. Try: inspect coordinate precision and repeated vertices.
+Found 12 non-manifold edges (blocking) — more than two faces meet at the same edge.
+Could not fix: 12 non-manifold edges (blocking) — removed 23 fin/excess triangles and filled 25 holes but 4 non-manifold edges remain. Still the mesh is not watertight. Try: resolve 3+-face edges before hole fill and re-verify the exported STL.
+Found 56 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).
+Could not fix: 56 non-manifold vertices (blocking) — separated 44 fan(s) but 19 vertex/vertices still have touching fans after export. Still the exported mesh is not watertight. Try: inspect bowtie fan offsets and re-run repair.
+Warning: Kernel rejected repaired mesh: mesh is not closed and manifold
+Result: Could not repair — 4 found, 0 fixed, 4 remaining (open holes, degenerate triangles, non-manifold edges, non-manifold vertices). Mesh is NOT watertight.

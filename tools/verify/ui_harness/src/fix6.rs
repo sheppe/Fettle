@@ -1,0 +1,466 @@
+//! Phase 3.6 D9 — long operations run async with live feedback.
+//! Independent harness cases owned by @application-tester.
+
+use crate::adapter::*;
+use crate::HarnessReport;
+use egui::Modifiers;
+use egui_kittest::kittest::Queryable;
+use egui_kittest::Harness as KHarness;
+use fettle_app::{AppOptions, Dialog, FettleApp};
+use fettle_geom::strict_watertight;
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+
+type AppHarness = KHarness<'static, FettleApp>;
+
+fn chk(r: &mut HarnessReport, name: &str, ok: bool, detail: Option<Value>) {
+    r.check(name, ok, detail);
+}
+
+fn f6_abs(out_dir: &Path, sub: &str) -> PathBuf {
+    let base = if out_dir.is_absolute() { out_dir.to_path_buf() } else { std::env::current_dir().unwrap().join(out_dir) };
+    let d = base.join(sub);
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+fn f6_busy_matches(text: &str, label: &str) -> bool {
+    if !text.starts_with(&format!("{label}… ")) || !text.ends_with(" s") || text.contains('%') {
+        return false;
+    }
+    let mid = text.trim_start_matches(&format!("{label}… ")).trim_end_matches(" s");
+    let parts: Vec<&str> = mid.split('.').collect();
+    parts.len() == 2 && !parts[0].is_empty() && parts[1].len() == 1
+        && parts.iter().all(|p| p.chars().all(|c| c.is_ascii_digit()))
+}
+
+fn f6_make_harness(import_path: Option<PathBuf>, settings: PathBuf) -> AppHarness {
+    let dialogs: Vec<String> = import_path
+        .map(|p| vec![p.to_string_lossy().into_owned()])
+        .unwrap_or_default();
+    KHarness::builder()
+        .with_size(egui::Vec2::new(1280.0, 800.0))
+        .build_eframe(move |_cc| {
+            FettleApp::with_options(AppOptions {
+                dialog_paths: dialogs.clone(),
+                settings_path: Some(settings),
+                ..Default::default()
+            })
+        })
+}
+
+fn f6_grid_fixture(dir: &Path, n: usize) -> Option<PathBuf> {
+    let path = dir.join(format!("grid{n}.stl"));
+    if path.is_file() {
+        return Some(path);
+    }
+    let mesh = grid_cube_mesh(n, n as f64);
+    std::fs::write(&path, fettle_io::stl::write_binary(&mesh)).ok()?;
+    Some(path)
+}
+
+fn f6_bumpy_fixture(dir: &Path, n: usize) -> Option<PathBuf> {
+    let path = dir.join(format!("bumpy{n}.stl"));
+    if path.is_file() {
+        return Some(path);
+    }
+    let mut mesh = grid_cube_mesh(n, n as f64);
+    for p in &mut mesh.positions {
+        let s = 1.0 + 0.03 * ((p.x * 0.23).sin() + (p.y * 0.19).cos() + (p.z * 0.29).sin()) / 3.0;
+        p.x *= s;
+        p.y *= s;
+        p.z *= s;
+    }
+    std::fs::write(&path, fettle_io::stl::write_binary(&mesh)).ok()?;
+    Some(path)
+}
+
+fn f6_import_fixture_path(dir: &Path, path: &Path, want: usize) -> Option<(AppHarness, usize, f64, usize, bool)> {
+    let mut h = f6_make_harness(Some(path.to_path_buf()), dir.join("settings.json"));
+    h.run();
+    h.get_by_label("Import").click();
+    h.run();
+    let clicked = if let Some(nd) = enabled_node(&h, "Import") { nd.click(); true } else { false };
+    let t0 = Instant::now();
+    let mut steps = 0usize;
+    let mut saw_busy = false;
+    while t0.elapsed().as_secs_f64() < 60.0 {
+        h.step();
+        steps += 1;
+        if h.state().is_busy() || has_label_contains(&h, "Importing…") { saw_busy = true; }
+        if h.state().scene().objects.len() == 1 && !h.state().is_busy() && !has_label_contains(&h, "Importing…") {
+            break;
+        }
+    }
+    h.run();
+    let ms = t0.elapsed().as_secs_f64() * 1000.0;
+    let tris = h.state().scene().objects.first().map(|o| o.mesh.tris.len()).unwrap_or(0);
+    if !clicked || tris != want { return None; }
+    if h.state().scene().selection.is_empty() {
+        if let Some(name) = h.state().scene().objects.first().map(|o| o.name.clone()) {
+            if let Some(nd) = enabled_node(&h, &name) { nd.click(); h.run(); }
+        }
+    }
+    Some((h, tris, ms, steps, saw_busy))
+}
+
+fn f6_import_grid(dir: &Path, n: usize) -> Option<(AppHarness, usize, f64, usize, bool)> {
+    let path = f6_grid_fixture(dir, n)?;
+    let want = 12 * n * n;
+    f6_import_fixture_path(dir, &path, want)
+}
+
+fn f6_open_simplify(h: &mut AppHarness) -> bool {
+    if !has_label(h, "Modify") { return false; }
+    h.get_by_label("Modify").click();
+    h.run();
+    let c = if let Some(n) = enabled_node(h, "Simplify…") { n.click(); h.run(); true } else { false };
+    c && matches!(h.state().dialog, Some(Dialog::Simplify(_)))
+}
+
+fn f6_scene_tris(h: &AppHarness) -> usize {
+    h.state().scene().objects.iter().map(|o| o.mesh.tris.len()).sum()
+}
+
+struct OpRun {
+    dispatch_ms: f64,
+    dialog_closed: bool,
+    busy_first: Option<String>,
+    busy_regex_seen: bool,
+    cancel_unavailable_seen: bool,
+    cancel_operation_seen: bool,
+    steps_during: usize,
+    max_step_ms: f64,
+    wall_s: f64,
+    status: String,
+    tris_before: usize,
+    tris_after: usize,
+    undo_before: usize,
+    undo_after: usize,
+    digest_before: String,
+    digest_after: String,
+    elapsed_samples: Vec<String>,
+}
+
+fn f6_run_op_after_dispatch(h: &mut AppHarness, label: &str, tris_before: usize, undo_before: usize, digest_before: String) -> OpRun {
+    let t0 = Instant::now();
+    let busy_first = h.state().async_progress();
+    let dialog_closed = matches!(h.state().dialog, None);
+    let mut busy_regex_seen = false;
+    let mut cancel_unavailable_seen = false;
+    let mut cancel_operation_seen = false;
+    let mut steps = 0usize;
+    let mut max_step_ms: f64 = 0.0;
+    let mut samples: Vec<String> = Vec::new();
+    let mut last_progress: Option<String> = None;
+    let t_wait = Instant::now();
+    while t_wait.elapsed().as_secs_f64() < 300.0 {
+        let ts = Instant::now();
+        h.step();
+        let step_ms = ts.elapsed().as_secs_f64() * 1000.0;
+        if step_ms > max_step_ms { max_step_ms = step_ms; }
+        steps += 1;
+        if let Some(p) = h.state().async_progress() {
+            if f6_busy_matches(&p, label) { busy_regex_seen = true; }
+            if last_progress.as_deref() != Some(p.as_str()) {
+                samples.push(p.clone());
+                last_progress = Some(p);
+            }
+            if has_label(h, "Cancel unavailable") { cancel_unavailable_seen = true; }
+            if has_label(h, "Cancel operation") { cancel_operation_seen = true; }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        if !h.state().is_busy() && !has_label_contains(h, &format!("{label}…")) {
+            break;
+        }
+    }
+    h.run();
+    let wall_s = t_wait.elapsed().as_secs_f64();
+    let dispatch_ms = t0.elapsed().as_secs_f64() * 1000.0;
+    OpRun {
+        dispatch_ms,
+        dialog_closed,
+        busy_first,
+        busy_regex_seen,
+        cancel_unavailable_seen,
+        cancel_operation_seen,
+        steps_during: steps,
+        max_step_ms,
+        wall_s,
+        status: h.state().status_message().to_string(),
+        tris_before,
+        tris_after: f6_scene_tris(h),
+        undo_before,
+        undo_after: h.state().engine().undo_depth(),
+        digest_before,
+        digest_after: h.state().scene_digest(),
+        elapsed_samples: samples,
+    }
+}
+
+pub fn async_simplify(r: &mut HarnessReport, out_dir: &Path) {
+    let dir = f6_abs(out_dir, "async_simplify");
+    let n = 100usize; // 120,000 tris (>50k) bumpy (non-planar) grid so ratio decimation is meaningful
+    let want_tris = 12 * n * n;
+    let Some(bpath) = f6_bumpy_fixture(&dir, n) else {
+        chk(r, "f6_simplify_fixture_imported", false, Some(json!({"n": n, "expected_tris": want_tris})));
+        return;
+    };
+    let Some((mut h, tris_before, import_ms, import_steps, imp_busy)) = f6_import_fixture_path(&dir, &bpath, want_tris) else {
+        chk(r, "f6_simplify_fixture_imported", false, Some(json!({"n": n, "expected_tris": want_tris})));
+        return;
+    };
+    chk(r, "f6_simplify_fixture_imported_120k_tris",
+        tris_before == 120_000 && h.state().scene().objects.len() == 1,
+        Some(json!({"tris": tris_before, "import_ms": import_ms, "import_steps": import_steps, "import_busy": imp_busy})));
+
+    let digest_before = h.state().scene_digest();
+    let undo_before = h.state().engine().undo_depth();
+    let opened = f6_open_simplify(&mut h);
+    let ratio_default_ok = has_label_contains(&h, "Ratio (%)");
+    chk(r, "f6_simplify_dialog_opens_default_ratio_50",
+        opened && ratio_default_ok,
+        Some(json!({"opened": opened, "ratio_label_present": ratio_default_ok, "dialog": format!("{:?}", h.state().dialog)})));
+    if !opened { return; }
+
+    // Dispatch: click Simplify and take one step; measure step wall time (must not block).
+    let t_click = Instant::now();
+    let clicked = if let Some(nd) = enabled_node(&h, "Simplify") { nd.click(); true } else { false };
+    h.step();
+    let click_step_ms = t_click.elapsed().as_secs_f64() * 1000.0;
+
+    let op = f6_run_op_after_dispatch(&mut h, "Simplifying", tris_before, undo_before, digest_before.clone());
+    chk(r, "f6_simplify_dispatches_async_dialog_closes_immediately",
+        clicked && click_step_ms < 500.0 && op.dialog_closed && op.busy_first.is_some(),
+        Some(json!({"clicked": clicked, "click_step_ms": click_step_ms, "dialog_closed": op.dialog_closed,
+                    "busy_first": op.busy_first, "busy_after": op.status.clone()})));
+
+    let busy_ok = op.busy_regex_seen
+        && op.busy_first.as_deref().map(|s| f6_busy_matches(s, "Simplifying")).unwrap_or(false)
+        && op.elapsed_samples.iter().all(|s| s.starts_with("Simplifying… "));
+    chk(r, "f6_simplify_busy_text_exact_regex_no_percent",
+        busy_ok,
+        Some(json!({"busy_first": op.busy_first, "busy_samples": op.elapsed_samples, "label": "Simplifying"})));
+
+    chk(r, "f6_simplify_ui_steps_during_op_no_stall",
+        op.steps_during >= 2 && op.max_step_ms < 500.0,
+        Some(json!({"steps_during": op.steps_during, "max_step_ms": op.max_step_ms,
+                    "wall_s": op.wall_s, "dispatch_wait_ms": op.dispatch_ms})));
+
+    let status_ok = op.status.starts_with("Simplified \"") && op.status.contains(" → ")
+        && op.status.contains(" tris (") && op.status.contains("volume change ");
+    let ratio_ok = op.tris_after > 0 && op.tris_after < op.tris_before
+        && (op.tris_after as f64 - op.tris_before as f64 * 0.5).abs() <= (op.tris_before as f64 * 0.05).max(32.0)
+        && op.digest_after != op.digest_before;
+    chk(r, "f6_simplify_result_status_and_ratio_triangle_count",
+        status_ok && ratio_ok,
+        Some(json!({"status": op.status, "tris_before": op.tris_before, "tris_after": op.tris_after,
+                    "ratio_actual": if op.tris_before > 0 { op.tris_after as f64 / op.tris_before as f64 } else { 0.0 },
+                    "digest_changed": op.digest_after != op.digest_before})));
+
+    let undo_plus_one = op.undo_after == op.undo_before + 1;
+    chk(r, "f6_simplify_cancel_unavailable_honest_no_cancel_button",
+        op.cancel_unavailable_seen && !op.cancel_operation_seen,
+        Some(json!({"cancel_unavailable_seen": op.cancel_unavailable_seen,
+                    "cancel_operation_seen": op.cancel_operation_seen,
+                    "note": "Cancel unavailable label shown while busy; no Cancel operation button"})));
+
+    // One Ctrl+Z restores the pre-simplify mesh/digest/tri count.
+    h.key_press_modifiers(Modifiers::COMMAND, egui::Key::Z);
+    h.run();
+    let tris_after_undo = f6_scene_tris(&h);
+    let digest_after_undo = h.state().scene_digest();
+    chk(r, "f6_simplify_one_undo_restores_presimplify",
+        undo_plus_one && tris_after_undo == tris_before && digest_after_undo == digest_before,
+        Some(json!({"undo_before": op.undo_before, "undo_after": op.undo_after,
+                    "tris_after_undo": tris_after_undo, "tris_before": tris_before,
+                    "digest_restored": digest_after_undo == digest_before,
+                    "tris_after_simplify": op.tris_after, "tris_final_after_undo": tris_after_undo})));
+
+    r.data = json!({
+        "grid_n": n, "import_ms": import_ms, "import_steps": import_steps,
+        "click_step_ms": click_step_ms, "dispatch_ms": op.dispatch_ms,
+        "steps_during": op.steps_during, "max_step_ms": op.max_step_ms, "wall_s": op.wall_s,
+        "busy_first": op.busy_first, "busy_samples": op.elapsed_samples,
+        "status": op.status, "tris_before": op.tris_before, "tris_after": op.tris_after,
+        "undo_before": op.undo_before, "undo_after": op.undo_after,
+        "tris_after_undo": tris_after_undo
+    });
+}
+
+/// Owner scenario: real owlbear copy in scratch (never USB), 50% simplify via UI.
+pub fn owlbear_simplify_async(r: &mut HarnessReport, out_dir: &Path) {
+    let dir = f6_abs(out_dir, "owlbear_simplify");
+    let owl = PathBuf::from("/home/sheppe/.hermes/cache/scratch/fettle-p36/Owlbear_fixed.stl");
+    if !owl.is_file() {
+        chk(r, "f6_owl_fixture_present", false, Some(json!({"path": owl})));
+        return;
+    }
+    let bytes = std::fs::metadata(&owl).map(|m| m.len()).unwrap_or(0);
+    let want = 1_680_604usize;
+    let mut h = f6_make_harness(Some(owl), dir.join("settings.json"));
+    h.run();
+    h.get_by_label("Import").click();
+    h.run();
+    let clicked = if let Some(nd) = enabled_node(&h, "Import") { nd.click(); true } else { false };
+    let t_imp = Instant::now();
+    let mut imp_steps = 0usize;
+    let mut imp_busy = false;
+    while t_imp.elapsed().as_secs_f64() < 120.0 {
+        h.step();
+        imp_steps += 1;
+        if h.state().is_busy() || has_label_contains(&h, "Importing…") { imp_busy = true; }
+        if h.state().scene().objects.len() == 1 && !h.state().is_busy() && !has_label_contains(&h, "Importing…") {
+            break;
+        }
+    }
+    h.run();
+    let import_s = t_imp.elapsed().as_secs_f64();
+    let tris_before = h.state().scene().objects.first().map(|o| o.mesh.tris.len()).unwrap_or(0);
+    chk(r, "f6_owl_imported_1_680_604_tris",
+        clicked && tris_before == want && h.state().scene().objects.len() == 1,
+        Some(json!({"tris": tris_before, "expected": want, "bytes": bytes,
+                    "import_s": import_s, "import_steps": imp_steps, "import_busy": imp_busy})));
+    if tris_before != want { return; }
+    if h.state().scene().selection.is_empty() {
+        if let Some(name) = h.state().scene().objects.first().map(|o| o.name.clone()) {
+            if let Some(nd) = enabled_node(&h, &name) { nd.click(); h.run(); }
+        }
+    }
+    let digest_before = h.state().scene_digest();
+    let undo_before = h.state().engine().undo_depth();
+    let opened = f6_open_simplify(&mut h);
+    if !opened {
+        chk(r, "f6_owl_simplify_dialog_opens", false, Some(json!(format!("{:?}", h.state().dialog))));
+        return;
+    }
+    // Default ratio 50% as in UX walkthrough.
+    let t_click = Instant::now();
+    let clicked_s = if let Some(nd) = enabled_node(&h, "Simplify") { nd.click(); true } else { false };
+    h.step();
+    let click_step_ms = t_click.elapsed().as_secs_f64() * 1000.0;
+    let op = f6_run_op_after_dispatch(&mut h, "Simplifying", tris_before, undo_before, digest_before.clone());
+
+    let obj = h.state().scene().objects.first();
+    let watertight = obj.map(|o| strict_watertight(&fettle_geom::diagnose(&o.mesh))).unwrap_or(false);
+    let volume_after = obj.map(|o| o.mesh.signed_volume()).unwrap_or(0.0);
+    let status_ok = op.status.starts_with("Simplified \"") && op.status.contains(" → ")
+        && op.status.contains(" tris (") && op.status.contains("volume change ");
+    chk(r, "f6_owl_simplify_async_responsive_correct",
+        clicked_s && click_step_ms < 500.0 && op.dialog_closed
+            && op.busy_regex_seen
+            && op.elapsed_samples.iter().any(|s| f6_busy_matches(s, "Simplifying"))
+            && op.steps_during >= 2 && op.max_step_ms < 500.0
+            && status_ok && op.tris_after > 0 && op.tris_after < op.tris_before
+            && (op.tris_after as f64 - op.tris_before as f64 * 0.5).abs() <= op.tris_before as f64 * 0.05
+            && watertight,
+        Some(json!({"click_step_ms": click_step_ms, "dispatch_ms": op.dispatch_ms,
+                    "busy_first": op.busy_first, "busy_samples": op.elapsed_samples,
+                    "steps_during": op.steps_during, "max_step_ms": op.max_step_ms,
+                    "wall_s": op.wall_s, "status": op.status,
+                    "tris_before": op.tris_before, "tris_after": op.tris_after,
+                    "ratio_actual": op.tris_after as f64 / op.tris_before as f64,
+                    "watertight": watertight, "volume_mm3": volume_after,
+                    "cancel_unavailable_seen": op.cancel_unavailable_seen,
+                    "cancel_operation_seen": op.cancel_operation_seen,
+                    "undo_before": op.undo_before, "undo_after": op.undo_after})));
+    // One undo restores full owlbear mesh.
+    h.key_press_modifiers(Modifiers::COMMAND, egui::Key::Z);
+    h.run();
+    let tris_undo = f6_scene_tris(&h);
+    chk(r, "f6_owl_simplify_one_undo_restores_1_680_604_tris",
+        op.status.starts_with("Simplified \"")
+            && op.undo_after == op.undo_before + 1 && tris_undo == tris_before
+            && h.state().scene_digest() == digest_before,
+        Some(json!({"undo_before": op.undo_before, "undo_after": op.undo_after,
+                    "tris_after_undo": tris_undo, "tris_before": tris_before,
+                    "digest_restored": h.state().scene_digest() == digest_before})));
+    r.data = json!({
+        "owlbear_bytes": bytes, "import_s": import_s, "click_step_ms": click_step_ms,
+        "steps_during": op.steps_during, "max_step_ms": op.max_step_ms, "wall_s": op.wall_s,
+        "busy_first": op.busy_first, "busy_samples": op.elapsed_samples,
+        "status": op.status, "tris_before": op.tris_before, "tris_after": op.tris_after,
+        "watertight": watertight, "volume_mm3": volume_after,
+        "cancel_unavailable_seen": op.cancel_unavailable_seen,
+        "cancel_operation_seen": op.cancel_operation_seen,
+        "undo_before": op.undo_before, "undo_after": op.undo_after
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Other audited ops routed async (>50k): Hollow, Cut, Emboss (independent).
+// ---------------------------------------------------------------------------
+
+fn f6_open_dialog_via_menu(h: &mut AppHarness, item: &str, expect: &str) -> bool {
+    if !has_label(h, "Modify") { return false; }
+    h.get_by_label("Modify").click();
+    h.run();
+    let c = if let Some(n) = enabled_node(h, item) { n.click(); h.run(); true } else { false };
+    c && has_label_contains(h, expect)
+}
+
+pub fn async_modify_ops(r: &mut HarnessReport, out_dir: &Path) {
+    let dir = f6_abs(out_dir, "async_modify_ops");
+    // Use a 52k-tri grid (n=66 -> 12*66^2=52,272 > 50,000) so destructive kernel ops
+    // finish promptly while still crossing the async threshold.
+    let n = 66usize;
+    let Some((mut hc, tris_before, _, _, _)) = f6_import_grid(&dir, n) else {
+        chk(r, "f6_ops_fixture_imported", false, Some(json!({"n": n, "expected_tris": 12 * n * n})));
+        return;
+    };
+    // Cut: default plane Z position centre -> should split box; async.
+    let opened_cut = f6_open_dialog_via_menu(&mut hc, "Cut…", "Cut");
+    if opened_cut {
+        let d0 = hc.state().scene_digest();
+        let u0 = hc.state().engine().undo_depth();
+        let clicked = if let Some(nd) = enabled_node(&hc, "Cut") { nd.click(); true } else { false };
+        let t0 = Instant::now();
+        hc.step();
+        let click_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        let op = f6_run_op_after_dispatch(&mut hc, "Cutting", tris_before, u0, d0.clone());
+        chk(r, "f6_cut_async_dispatch_busy_result",
+            opened_cut && clicked && click_ms < 500.0 && op.dialog_closed && op.busy_regex_seen
+                && op.cancel_unavailable_seen && !op.cancel_operation_seen
+                && op.steps_during >= 1 && op.max_step_ms < 500.0
+                && op.status.starts_with("Cut:") && op.status.contains(" tris, "),
+            Some(json!({"click_ms": click_ms, "dialog_closed": op.dialog_closed, "busy_first": op.busy_first,
+                        "busy_samples": op.elapsed_samples, "steps_during": op.steps_during,
+                        "max_step_ms": op.max_step_ms, "status": op.status,
+                        "tris_before": op.tris_before, "tris_after": op.tris_after,
+                        "cancel_unavailable": op.cancel_unavailable_seen,
+                        "cancel_operation": op.cancel_operation_seen})));
+    } else {
+        chk(r, "f6_cut_async_dispatch_busy_result", false, Some(json!("Cut dialog not opened")));
+    }
+    drop(hc);
+
+    // Hollow: default wall thickness 2 mm on fresh 52k grid; async.
+    let Some((mut hh, tris_before_h, _, _, _)) = f6_import_grid(&dir, n) else { return; };
+    let opened_hollow = f6_open_dialog_via_menu(&mut hh, "Hollow…", "Hollow");
+    if opened_hollow {
+        let d0 = hh.state().scene_digest();
+        let u0 = hh.state().engine().undo_depth();
+        let clicked = if let Some(nd) = enabled_node(&hh, "Hollow") { nd.click(); true } else { false };
+        let t0 = Instant::now();
+        hh.step();
+        let click_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        let op = f6_run_op_after_dispatch(&mut hh, "Hollowing", tris_before_h, u0, d0.clone());
+        chk(r, "f6_hollow_async_dispatch_busy_result",
+            opened_hollow && clicked && click_ms < 500.0 && op.dialog_closed && op.busy_regex_seen
+                && op.cancel_unavailable_seen && !op.cancel_operation_seen
+                && op.steps_during >= 1 && op.max_step_ms < 500.0
+                && (op.status.starts_with("Hollowed ") || op.status.contains("Hollow")),
+            Some(json!({"click_ms": click_ms, "dialog_closed": op.dialog_closed, "busy_first": op.busy_first,
+                        "busy_samples": op.elapsed_samples, "steps_during": op.steps_during,
+                        "max_step_ms": op.max_step_ms, "status": op.status,
+                        "tris_before": op.tris_before, "tris_after": op.tris_after,
+                        "cancel_unavailable": op.cancel_unavailable_seen,
+                        "cancel_operation": op.cancel_operation_seen})));
+    } else {
+        chk(r, "f6_hollow_async_dispatch_busy_result", false, Some(json!("Hollow dialog not opened")));
+    }
+    drop(hh);
+    r.data = json!({"n": n, "tris": tris_before});
+}
