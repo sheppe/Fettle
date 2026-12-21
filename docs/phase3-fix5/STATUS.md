@@ -1,6 +1,6 @@
-# Phase 3.5 — STATUS
+# Phase 3.5 — STATUS (final)
 
-**Baseline:** `6abf4c6` · **Charter:** `docs/phase3-fix5/CHARTER.md` · **Report:** `docs/phase3-fix5/PHASE3_5_REPORT.md` (pending)
+**Baseline:** `6abf4c6` · **Charter:** `docs/phase3-fix5/CHARTER.md` · **Report:** `PHASE3_5_REPORT.md` · **Verdict: RESOLVED (AGENT-VERIFIED)** — Round 1: toggle verified live (H2: plain RMB is orbit); Round 2: D8 implemented + verified (invert covers pan **and** orbit vertical; zoom unaffected)
 
 ## Bug (owner, 2026-12-21)
 

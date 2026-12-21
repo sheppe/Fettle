@@ -2,7 +2,13 @@
 
 **Date:** 2026-12-21 · **Baseline:** `6abf4c6` (Phase 3.4 PASS, pushed) · **Report:** `docs/phase3-fix5/PHASE3_5_REPORT.md` (pending)
 
-**Owner report:** "We added the option to invert the up/down mouse behavior for panning the camera, but whether I have that toggled on or off the behavior remains the same when I'm trying to right mouse button and move the camera up and down. We need to make sure that invert behavior works."
+## Owner report: "We added the option to invert the up/down mouse behavior for panning the camera, but whether I have that toggled on or off the behavior remains the same when I'm trying to right mouse button and move the camera up and down. We need to make sure that invert behavior works."
+
+## Owner decision (2026-12-21, after the H2 findings)
+
+- **D8 (new ruling):** the invert preference governs **"whichever is the up/down plane as I move the mouse up and down"** — i.e. the **single existing toggle** flips the vertical direction of **both pan and orbit** (plain RMB orbit included). Zoom (drag/wheel) is not a directional up/down camera motion and stays unaffected.
+- The owner confirmed they were dragging **plain RMB** (orbit) — hence the pan-only toggle appeared inert to them.
+- Label/copy must reflect the wider scope (UX decides the exact wording; settings key `invert_pan` stays for compatibility). Default stays **on** (inverted).
 
 ## Known code facts (coordinator recon)
 

@@ -23,3 +23,20 @@
 
 ### Coordinator → owner decision required
 - The toggle works for **pan** gestures (Shift+RMB / Shift+MMB in Fusion; Shift+MMB Blender; Ctrl+MMB SolidWorks). Plain RMB drag is **orbit** and is intentionally not affected by the pan-invert preference. Owner decides: keep pan-only (current) or extend the invert preference to orbit pitch (behaviour change needs owner approval).
+
+## Round 2 — D8 implemented + verified
+
+### Owner decision (clarify, 2026-12-21)
+- Confirmed gesture: **plain RMB drag** (orbit). Ruling **D8**: the single invert preference flips "whichever is the up/down plane as I move the mouse up and down" — vertical direction of **both pan and orbit**; zoom unaffected; default on; settings key `invert_pan` unchanged.
+
+### @software-engineer → DONE — commit `e478dc7`
+- `NavAction::Orbit` applies the same vertical negation as Pan; ZoomDrag/wheel untouched; label `Invert vertical camera motion (pan & orbit)`; `phase35.rs` updated (orbit flips +0.24/−0.24 live through the real checkbox; pan tests unchanged; new zoom-unaffected test). 151 tests, fmt/clippy clean, SPDX 76/76.
+
+### @ux-designer → DONE — commit `904b785`
+- Label normative in `ux.md` §12 (check 57); §9 D1 marked extended; user-guide navigation/FAQ rewritten (one toggle, pan + orbit vertical, zoom unaffected, `invert_pan` key unchanged); CHANGELOG/README/release notes updated; no string mismatch vs code; check_docs 27/27.
+
+### @application-tester → DONE — commit `bb51a47` (final verdict `round2/FINDINGS.md`)
+- **D8 PASS:** plain RMB orbit flips live through the real checkbox (pitch 0.42 → 0.74 → 0.42; Δyaw 0; target fixed; distance fixed); Blender/SolidWorks MMB orbit flips; zoom identical ON/OFF (wheel −0.7184; MMB-drag +2.4072); pan still flips in all presets; label audit exact (`lib.rs:5560` vs §12); `live_invert_orbit` 9/9, `live_pan_toggle` 13/13, `pan_invert_toggle` 9/9 (new label); regression **151 tests** all green. Non-blocking nit: check 57's illustrative example numbers differ slightly from measured (rule/sign correct) — future docs pass.
+
+### Coordinator — closure
+- `PHASE3_5_REPORT.md` written; STATUS final; skill `fettle` updated.
