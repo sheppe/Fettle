@@ -181,9 +181,9 @@ pub fn pan_invert_toggle(r: &mut HarnessReport, out_dir: &Path) {
         h.run();
         if let Some(n) = enabled_node(&h, "Preferences…") { n.click(); h.run(); true } else { false }
     };
-    let checkbox_present = has_label(&h, "Invert pan (up-down)");
+    let checkbox_present = has_label(&h, "Invert vertical camera motion (pan & orbit)");
     let applies_copy = has_label_contains(&h, "Applies immediately.");
-    let default_checked = f2_node_state(&h, "Invert pan (up-down)");
+    let default_checked = f2_node_state(&h, "Invert vertical camera motion (pan & orbit)");
     chk_name(r, "f41_preferences_checkbox_default_checked",
         pref_opened && checkbox_present && applies_copy && default_checked == Some(true),
         Some(json!({"pref_opened": pref_opened, "checkbox": checkbox_present, "applies_copy": applies_copy,
@@ -208,9 +208,9 @@ pub fn pan_invert_toggle(r: &mut HarnessReport, out_dir: &Path) {
         if let Some(n) = enabled_node(&h, "Preferences…") { n.click(); h.run(); true } else { false }
     };
     let toggled_click = if checkbox_present && opened_again {
-        if let Some(n) = enabled_node(&h, "Invert pan (up-down)") { n.click(); h.run(); true } else { false }
+        if let Some(n) = enabled_node(&h, "Invert vertical camera motion (pan & orbit)") { n.click(); h.run(); true } else { false }
     } else { false };
-    let after_toggle_state = f2_node_state(&h, "Invert pan (up-down)");
+    let after_toggle_state = f2_node_state(&h, "Invert vertical camera motion (pan & orbit)");
     let stays_open = matches!(h.state().dialog, Some(Dialog::Preferences));
     let applies_after = has_label_contains(&h, "Applies immediately.");
     let file_txt = std::fs::read_to_string(&settings).unwrap_or_default();
@@ -239,7 +239,7 @@ pub fn pan_invert_toggle(r: &mut HarnessReport, out_dir: &Path) {
     if has_label(&h2, "Edit") {
         h2.get_by_label("Edit").click(); h2.run();
         if let Some(n) = enabled_node(&h2, "Preferences…") { n.click(); h2.run(); }
-        reloaded_toggled = f2_node_state(&h2, "Invert pan (up-down)");
+        reloaded_toggled = f2_node_state(&h2, "Invert vertical camera motion (pan & orbit)");
         if matches!(h2.state().dialog, Some(Dialog::Preferences)) { h2.key_press(egui::Key::Escape); h2.run(); }
     }
     let (b3, a3, v3, h3) = f2_vertical_pan(&mut h2, egui::PointerButton::Middle, 40.0);

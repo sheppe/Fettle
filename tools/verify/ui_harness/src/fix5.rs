@@ -62,19 +62,19 @@ fn f5_open_prefs(h: &mut AppHarness) -> bool {
     clicked && matches!(h.state().dialog, Some(Dialog::Preferences))
 }
 
-/// Click the real `Invert pan (up-down)` checkbox by AccessKit label, then close via `Close`.
+/// Click the real `Invert vertical camera motion (pan & orbit)` checkbox by AccessKit label, then close via `Close`.
 fn f5_click_invert_and_close(h: &mut AppHarness) -> (bool, Option<bool>, bool, bool, String) {
     let opened = f5_open_prefs(h);
     if !opened {
         return (false, None, false, false, format!("{:?}", h.state().dialog));
     }
-    let clicked = if let Some(n) = enabled_node(h, "Invert pan (up-down)") { n.click(); h.run(); true } else { false };
-    let state = f5_node_checked(h, "Invert pan (up-down)");
+    let clicked = if let Some(n) = enabled_node(h, "Invert vertical camera motion (pan & orbit)") { n.click(); h.run(); true } else { false };
+    let state = f5_node_checked(h, "Invert vertical camera motion (pan & orbit)");
     let applies = has_label_contains(h, "Applies immediately.");
     let still_open = matches!(h.state().dialog, Some(Dialog::Preferences));
     let close_clicked = if still_open { click_enabled(h, "Close") } else { false };
     h.run();
-    let closed = !matches!(h.state().dialog, Some(Dialog::Preferences)) && !has_label(h, "Invert pan (up-down)");
+    let closed = !matches!(h.state().dialog, Some(Dialog::Preferences)) && !has_label(h, "Invert vertical camera motion (pan & orbit)");
     (clicked && close_clicked && closed, state, applies, closed, format!("{:?}", h.state().dialog))
 }
 
@@ -150,7 +150,7 @@ pub fn live_pan_toggle(r: &mut HarnessReport, out_dir: &Path) {
 
     // 1. Default (missing settings): checked/inverted; Shift+RMB and Shift+MMB pan negative-up.
     let opened0 = f5_open_prefs(&mut h);
-    let default_checked = f5_node_checked(&h, "Invert pan (up-down)");
+    let default_checked = f5_node_checked(&h, "Invert vertical camera motion (pan & orbit)");
     let copy_ok = has_label_contains(&h, "Applies immediately.");
     if matches!(h.state().dialog, Some(Dialog::Preferences)) {
         click_enabled(&mut h, "Close");
@@ -200,9 +200,9 @@ pub fn live_pan_toggle(r: &mut HarnessReport, out_dir: &Path) {
     // 4. Plain RMB orbit after flip: same direction/sign, target still unchanged.
     let orb1 = f5_plain_rmb_drag(&mut h, 0.0, 40.0);
     let dp1 = orb1["d_pitch"].as_f64().unwrap_or(0.0);
-    chk(r, "f5_plain_rmb_orbit_vertical_unaffected_by_toggle",
+    chk(r, "f5_plain_rmb_orbit_vertical_flips_with_toggle",
         orb1["target_delta_norm"].as_f64().unwrap_or(1.0) <= 1e-3
-            && dp1.abs() > 1e-4 && dp0 * dp1 > 0.0 && (dp1 - dp0).abs() < 1e-3,
+            && dp1.abs() > 1e-4 && dp0 * dp1 < 0.0,
         Some(json!({"orbit_default": orb0, "orbit_after_toggle_off": orb1})));
 
     // 5. Re-toggle ON live → flips back immediately.
@@ -281,5 +281,249 @@ pub fn live_pan_toggle(r: &mut HarnessReport, out_dir: &Path) {
                    "orbit_default": orb0, "orbit_after_off": orb1},
         "blender": {"up_dot_on": bv0, "up_dot_off": bv1},
         "solidworks": {"up_dot_on": sv0, "up_dot_off": sv1}
+    });
+}
+
+// ---------------------------------------------------------------------------
+// D8: single invert preference covers orbit pitch; zoom unaffected.
+// ---------------------------------------------------------------------------
+
+fn f5_orbit_button(h: &mut AppHarness, button: egui::PointerButton, dx: f32, dy: f32) -> Value {
+    let vr = h.get_by_label("Viewport").rect();
+    let p = egui::pos2(vr.left() + vr.width() * 0.42, vr.top() + vr.height() * 0.46);
+    h.input_mut().events.push(egui::Event::PointerMoved(p));
+    h.step();
+    h.input_mut().events.push(egui::Event::PointerButton { pos: p, button, pressed: true, modifiers: Modifiers::NONE });
+    h.step();
+    let p_active = p + egui::Vec2::new(12.0, 0.0);
+    h.input_mut().events.push(egui::Event::PointerMoved(p_active));
+    h.step();
+    let before_t = h.state().camera.target;
+    let before_d = h.state().camera.distance;
+    let before_yaw = h.state().camera.yaw;
+    let before_pitch = h.state().camera.pitch;
+    let p_end = p_active + egui::Vec2::new(dx, dy);
+    for i in 1..=8 {
+        let q = p_active + (p_end - p_active) * (i as f32 / 8.0);
+        h.input_mut().events.push(egui::Event::PointerMoved(q));
+        h.step();
+    }
+    h.input_mut().events.push(egui::Event::PointerButton { pos: p_end, button, pressed: false, modifiers: Modifiers::NONE });
+    h.step();
+    h.run();
+    let after_t = h.state().camera.target;
+    let dt = [after_t[0] - before_t[0], after_t[1] - before_t[1], after_t[2] - before_t[2]];
+    let target_delta = (dt[0] * dt[0] + dt[1] * dt[1] + dt[2] * dt[2]).sqrt();
+    json!({"target_before": before_t, "target_after": after_t, "target_delta_norm": target_delta,
+           "distance_before": before_d, "distance_after": h.state().camera.distance,
+           "d_distance": h.state().camera.distance - before_d,
+           "yaw_before": before_yaw, "yaw_after": h.state().camera.yaw,
+           "d_yaw": h.state().camera.yaw - before_yaw,
+           "pitch_before": before_pitch, "pitch_after": h.state().camera.pitch,
+           "d_pitch": h.state().camera.pitch - before_pitch})
+}
+
+fn f5_wheel_zoom(h: &mut AppHarness, pos: egui::Pos2, dy: f32) -> Value {
+    h.input_mut().events.push(egui::Event::PointerMoved(pos));
+    h.step();
+    let before_t = h.state().camera.target;
+    let before_d = h.state().camera.distance;
+    h.input_mut().events.push(egui::Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Point,
+        delta: egui::Vec2::new(0.0, dy),
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Unknown,
+        modifiers: Modifiers::NONE,
+    });
+    h.step();
+    h.run();
+    let after_t = h.state().camera.target;
+    json!({"distance_before": before_d, "distance_after": h.state().camera.distance,
+           "d_distance": h.state().camera.distance - before_d,
+           "target_before": before_t, "target_after": after_t,
+           "target_shift": ((after_t[0]-before_t[0]).powi(2)+(after_t[1]-before_t[1]).powi(2)+(after_t[2]-before_t[2]).powi(2)).sqrt()})
+}
+
+fn f5_mmb_zoom(h: &mut AppHarness, dy: f32) -> Value {
+    let vr = h.get_by_label("Viewport").rect();
+    let p = egui::pos2(vr.left() + vr.width() * 0.58, vr.top() + vr.height() * 0.54);
+    h.input_mut().events.push(egui::Event::PointerMoved(p));
+    h.step();
+    h.input_mut().events.push(egui::Event::PointerButton { pos: p, button: egui::PointerButton::Middle, pressed: true, modifiers: Modifiers::NONE });
+    h.step();
+    let p_active = p + egui::Vec2::new(12.0, 0.0);
+    h.input_mut().events.push(egui::Event::PointerMoved(p_active));
+    h.step();
+    let before_t = h.state().camera.target;
+    let before_d = h.state().camera.distance;
+    let p_end = p_active + egui::Vec2::new(0.0, dy);
+    for i in 1..=8 {
+        let q = p_active + (p_end - p_active) * (i as f32 / 8.0);
+        h.input_mut().events.push(egui::Event::PointerMoved(q));
+        h.step();
+    }
+    h.input_mut().events.push(egui::Event::PointerButton { pos: p_end, button: egui::PointerButton::Middle, pressed: false, modifiers: Modifiers::NONE });
+    h.step();
+    h.run();
+    let after_t = h.state().camera.target;
+    json!({"distance_before": before_d, "distance_after": h.state().camera.distance,
+           "d_distance": h.state().camera.distance - before_d,
+           "target_before": before_t, "target_after": after_t,
+           "target_shift": ((after_t[0]-before_t[0]).powi(2)+(after_t[1]-before_t[1]).powi(2)+(after_t[2]-before_t[2]).powi(2)).sqrt()})
+}
+
+fn f5_close_prefs_if_open(h: &mut AppHarness) {
+    if matches!(h.state().dialog, Some(Dialog::Preferences)) {
+        click_enabled(h, "Close");
+        h.run();
+    }
+}
+
+pub fn live_invert_orbit(r: &mut HarnessReport, out_dir: &Path) {
+    let dir = f5_abs(out_dir, "live_invert_orbit");
+    let settings = dir.join("fusion_settings.json");
+    let label = "Invert vertical camera motion (pan & orbit)";
+    let old_label = "Invert pan (up-down)";
+    let mut h = f5_harness(Some(settings.clone()));
+    h.run();
+
+    // 1. New label exact, old label absent, default checked, position below preset hint/above Applies immediately.
+    let opened = f5_open_prefs(&mut h);
+    let new_present = has_label(&h, label);
+    let old_absent = !has_label(&h, old_label);
+    let default_checked = f5_node_checked(&h, label);
+    let applies_present = has_label_contains(&h, "Applies immediately.");
+    let label_rect = h.query_all_by_label(label).next().map(|n| n.rect());
+    let note_rect = h.query_all_by_label("Applies immediately.").next().map(|n| n.rect());
+    let order_ok = match (label_rect, note_rect) {
+        (Some(l), Some(n)) => l.top() < n.top(),
+        _ => false,
+    };
+    let lr = label_rect.map(|r| [r.min.x, r.min.y, r.max.x, r.max.y]);
+    let nr = note_rect.map(|r| [r.min.x, r.min.y, r.max.x, r.max.y]);
+    chk(r, "f5_d8_prefs_label_new_exact_old_absent_default_checked",
+        opened && new_present && old_absent && default_checked == Some(true) && applies_present && order_ok,
+        Some(json!({"opened": opened, "new_label": label, "new_present": new_present, "old_label_absent": old_absent,
+                    "checked": default_checked, "applies_immediately": applies_present,
+                    "label_above_applies_note": order_ok,
+                    "label_rect": lr, "note_rect": nr})));
+    f5_close_prefs_if_open(&mut h);
+
+    // 2. Default ON: plain RMB vertical drag dy=+40 → inverted pitch (positive d_pitch per D8).
+    let base_pitch = h.state().camera.pitch;
+    let orb_on = f5_orbit_button(&mut h, egui::PointerButton::Secondary, 0.0, 40.0);
+    let dp_on = orb_on["d_pitch"].as_f64().unwrap_or(0.0);
+    chk(r, "f5_d8_orbit_vertical_on_inverted_pitch_positive_target_fixed",
+        dp_on > 1e-4 && orb_on["d_yaw"].as_f64().unwrap_or(1.0).abs() <= 1e-4
+            && orb_on["target_delta_norm"].as_f64().unwrap_or(1.0) <= 1e-4
+            && orb_on["d_distance"].as_f64().unwrap_or(1.0).abs() <= 1e-4,
+        Some(json!({"baseline_pitch": base_pitch, "detail": orb_on})));
+
+    // Horizontal-only plain RMB orbit (dx=+40, dy=0) with toggle ON.
+    let hor_on = f5_orbit_button(&mut h, egui::PointerButton::Secondary, 40.0, 0.0);
+    let dyaw_on = hor_on["d_yaw"].as_f64().unwrap_or(0.0);
+    chk(r, "f5_d8_orbit_horizontal_yaw_unchanged_by_toggle_on",
+        dyaw_on.abs() > 1e-4 && hor_on["d_pitch"].as_f64().unwrap_or(1.0).abs() <= 1e-4
+            && hor_on["target_delta_norm"].as_f64().unwrap_or(1.0) <= 1e-4,
+        Some(hor_on.clone()));
+
+    // 3. Live toggle OFF via real checkbox + Close: plain RMB pitch flips negative (natural grab).
+    let (toggled_off, state_off, _applies_off, closed_off, _dlg_off) = f5_click_invert_and_close(&mut h);
+    let file_off = std::fs::read_to_string(&settings).unwrap_or_default();
+    let orb_off = f5_orbit_button(&mut h, egui::PointerButton::Secondary, 0.0, 40.0);
+    let dp_off = orb_off["d_pitch"].as_f64().unwrap_or(0.0);
+    chk(r, "f5_d8_live_toggle_off_flips_orbit_pitch_negative",
+        toggled_off && state_off == Some(false) && closed_off && file_off.contains("\"invert_pan\": false")
+            && dp_off < -1e-4 && dp_on * dp_off < 0.0
+            && orb_off["d_yaw"].as_f64().unwrap_or(1.0).abs() <= 1e-4
+            && orb_off["target_delta_norm"].as_f64().unwrap_or(1.0) <= 1e-4
+            && orb_off["d_distance"].as_f64().unwrap_or(1.0).abs() <= 1e-4,
+        Some(json!({"toggled": toggled_off, "checked_after": state_off, "closed": closed_off,
+                    "settings_file": file_off.trim(),
+                    "d_pitch_on": dp_on, "detail_off": orb_off})));
+
+    // Horizontal-only orbit with toggle OFF: same yaw sign/magnitude as ON.
+    let hor_off = f5_orbit_button(&mut h, egui::PointerButton::Secondary, 40.0, 0.0);
+    let dyaw_off = hor_off["d_yaw"].as_f64().unwrap_or(0.0);
+    chk(r, "f5_d8_orbit_horizontal_yaw_same_when_toggle_off",
+        dyaw_off * dyaw_on > 0.0 && (dyaw_off - dyaw_on).abs() < 1e-3
+            && hor_off["d_pitch"].as_f64().unwrap_or(1.0).abs() <= 1e-4,
+        Some(json!({"d_yaw_on": dyaw_on, "d_yaw_off": dyaw_off, "detail_off": hor_off})));
+    drop(h);
+
+    // 4. Relaunch with persisted false → checkbox unchecked + orbit natural; then re-toggle ON live.
+    let mut h2 = f5_harness(Some(settings.clone()));
+    h2.run();
+    let opened2 = f5_open_prefs(&mut h2);
+    let reloaded_checked = f5_node_checked(&h2, label);
+    f5_close_prefs_if_open(&mut h2);
+    let orb_reload_off = f5_orbit_button(&mut h2, egui::PointerButton::Secondary, 0.0, 40.0);
+    let dp_reload_off = orb_reload_off["d_pitch"].as_f64().unwrap_or(0.0);
+    let (re_toggled, re_state, _, re_closed, _) = f5_click_invert_and_close(&mut h2);
+    let orb_on2 = f5_orbit_button(&mut h2, egui::PointerButton::Secondary, 0.0, 40.0);
+    let dp_on2 = orb_on2["d_pitch"].as_f64().unwrap_or(0.0);
+    chk(r, "f5_d8_persist_relaunch_false_then_live_retoggle_on_flips_back",
+        opened2 && reloaded_checked == Some(false) && dp_reload_off < -1e-4 && dp_on * dp_reload_off < 0.0
+            && re_toggled && re_state == Some(true) && re_closed && dp_on2 > 1e-4 && dp_on2 * dp_reload_off < 0.0,
+        Some(json!({"reloaded_checked": reloaded_checked, "d_pitch_reloaded_off": dp_reload_off,
+                    "d_pitch_after_live_on": dp_on2, "re_toggled": re_toggled, "checked_after": re_state})));
+
+    // 5. Zoom unaffected: identical distance/target changes with toggle ON vs OFF (fresh harnesses).
+    let set_on = dir.join("zoom_on.json");
+    let set_off = dir.join("zoom_off.json");
+    std::fs::write(&set_on, r#"{"navigation_preset":"fusion","invert_pan":true}"#).unwrap();
+    std::fs::write(&set_off, r#"{"navigation_preset":"fusion","invert_pan":false}"#).unwrap();
+    let mut hz_on = f5_harness(Some(set_on));
+    hz_on.run();
+    let vr = hz_on.get_by_label("Viewport").rect();
+    let zoom_pos = egui::pos2(vr.left() + vr.width() * 0.33, vr.top() + vr.height() * 0.37);
+    let wheel_on = f5_wheel_zoom(&mut hz_on, zoom_pos, 3.0);
+    let mmb_on = f5_mmb_zoom(&mut hz_on, 40.0);
+    let mut hz_off = f5_harness(Some(set_off));
+    hz_off.run();
+    let wheel_off = f5_wheel_zoom(&mut hz_off, zoom_pos, 3.0);
+    let mmb_off = f5_mmb_zoom(&mut hz_off, 40.0);
+    let d1 = wheel_on["d_distance"].as_f64().unwrap_or(0.0);
+    let d2 = wheel_off["d_distance"].as_f64().unwrap_or(0.0);
+    let m1 = mmb_on["d_distance"].as_f64().unwrap_or(0.0);
+    let m2 = mmb_off["d_distance"].as_f64().unwrap_or(0.0);
+    let shift_close = |a: &Value, b: &Value| {
+        (a["target_shift"].as_f64().unwrap_or(99.0) - b["target_shift"].as_f64().unwrap_or(0.0)).abs() < 1e-4
+    };
+    chk(r, "f5_d8_zoom_wheel_and_mmb_distance_identical_on_off",
+        d1.abs() > 1e-4 && (d1 - d2).abs() < 1e-4 && m1.abs() > 1e-4 && (m1 - m2).abs() < 1e-4
+            && shift_close(&wheel_on, &wheel_off) && shift_close(&mmb_on, &mmb_off),
+        Some(json!({"wheel_on": wheel_on, "wheel_off": wheel_off,
+                    "mmb_on": mmb_on, "mmb_off": mmb_off})));
+    drop(hz_on);
+    drop(hz_off);
+
+    // 6. Blender / SolidWorks orbit gestures (plain MMB) flip pitch with live toggle.
+    for (preset, tag) in [("blender", "blender"), ("solidworks", "solidworks")] {
+        let ps = dir.join(format!("{tag}_orbit_settings.json"));
+        std::fs::write(&ps, format!(r#"{{"navigation_preset":"{preset}","invert_pan":true}}"#)).unwrap();
+        let mut hp = f5_harness(Some(ps));
+        hp.run();
+        let o_on = f5_orbit_button(&mut hp, egui::PointerButton::Middle, 0.0, 40.0);
+        let p_on = o_on["d_pitch"].as_f64().unwrap_or(0.0);
+        let (tg, st, _, cl, _) = f5_click_invert_and_close(&mut hp);
+        let o_off = f5_orbit_button(&mut hp, egui::PointerButton::Middle, 0.0, 40.0);
+        let p_off = o_off["d_pitch"].as_f64().unwrap_or(0.0);
+        chk(r, &format!("f5_d8_{tag}_plain_mmb_orbit_pitch_flips_live"),
+            p_on > 1e-4 && p_off < -1e-4 && p_on * p_off < 0.0 && tg && st == Some(false) && cl
+                && o_off["target_delta_norm"].as_f64().unwrap_or(1.0) <= 1e-4,
+            Some(json!({"preset": preset, "gesture": "plain MMB (orbit)", "d_pitch_on": p_on,
+                        "d_pitch_off": p_off, "toggled": tg, "checked_after": st, "closed": cl,
+                        "detail_on": o_on, "detail_off": o_off})));
+    }
+
+    r.data = json!({
+        "label": {"new": label, "new_present": new_present, "old_label_absent": old_absent,
+                  "checked_default": default_checked, "label_above_applies_note": order_ok},
+        "fusion": {"baseline_pitch": base_pitch,
+                   "d_pitch_on": dp_on, "d_pitch_off": dp_off, "d_pitch_on2": dp_on2,
+                   "d_yaw_on": dyaw_on, "d_yaw_off": dyaw_off,
+                   "detail_on": orb_on, "detail_off": orb_off},
+        "zoom": {"wheel_on": wheel_on, "wheel_off": wheel_off, "mmb_on": mmb_on, "mmb_off": mmb_off}
     });
 }
