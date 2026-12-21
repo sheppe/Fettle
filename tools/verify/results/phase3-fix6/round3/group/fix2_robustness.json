@@ -1,0 +1,72 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "fix2_robustness",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "robust_corrupt_settings_app_alive",
+      "ok": true,
+      "detail": [
+        {
+          "alive": true,
+          "body": "",
+          "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+        },
+        {
+          "alive": true,
+          "body": "null",
+          "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+        },
+        {
+          "alive": true,
+          "body": "[]",
+          "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+        },
+        {
+          "alive": true,
+          "body": "{\"invert_pan\": \"yes\", \"navigation_preset\": 42}",
+          "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+        },
+        {
+          "alive": true,
+          "body": "{\"invert_pan\": true, \"invert_pan\": false}",
+          "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+        }
+      ]
+    },
+    {
+      "name": "robust_shortcut_focus_guard",
+      "ok": true,
+      "detail": {
+        "after_typing_r": "Move mode.",
+        "before": "Move mode.",
+        "move": true,
+        "rotate": false
+      }
+    },
+    {
+      "name": "robust_shortcuts_empty_scene_no_panic",
+      "ok": true,
+      "detail": {
+        "status": "Nothing selected."
+      }
+    },
+    {
+      "name": "robust_escape_without_drag_clears_selection",
+      "ok": true,
+      "detail": {
+        "sel_after": [],
+        "sel_before": [
+          1
+        ],
+        "status": "Selection cleared."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 64.18678,
+  "data": null
+}

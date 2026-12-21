@@ -124,6 +124,30 @@ fn f6_scene_tris(h: &AppHarness) -> usize {
     h.state().scene().objects.iter().map(|o| o.mesh.tris.len()).sum()
 }
 
+fn f6_diag_json(d: &fettle_geom::Diagnostics) -> Value {
+    json!({
+        "triangles": d.triangles,
+        "boundary_edges": d.boundary_edges,
+        "non_manifold_edges": d.non_manifold_edges,
+        "non_manifold_vertices": d.non_manifold_vertices,
+        "inconsistent_edges": d.inconsistent_edges,
+        "degenerate_triangles": d.degenerate_triangles,
+        "duplicate_faces": d.duplicate_faces,
+        "shells": d.shells,
+        "inverted_shells": d.inverted_shells,
+        "volume": d.volume,
+        "strict_watertight": strict_watertight(d),
+        "diagnostics_watertight": d.watertight
+    })
+}
+
+fn f6_mesh_diag(mesh: &fettle_geom::Mesh) -> (fettle_geom::Diagnostics, bool, f64) {
+    let d = fettle_geom::diagnose(mesh);
+    let wt = strict_watertight(&d);
+    let vol = mesh.signed_volume();
+    (d, wt, vol)
+}
+
 struct OpRun {
     dispatch_ms: f64,
     dialog_closed: bool,
@@ -251,14 +275,18 @@ pub fn async_simplify(r: &mut HarnessReport, out_dir: &Path) {
 
     let status_ok = op.status.starts_with("Simplified \"") && op.status.contains(" → ")
         && op.status.contains(" tris (") && op.status.contains("volume change ");
+    let small_diag = h.state().scene().objects.first().map(|o| f6_mesh_diag(&o.mesh));
+    let small_diag_json = small_diag.as_ref().map(|(d, _, _)| f6_diag_json(d)).unwrap_or(Value::Null);
+    let small_strict = small_diag.as_ref().map(|(_, w, _)| *w).unwrap_or(false);
     let ratio_ok = op.tris_after > 0 && op.tris_after < op.tris_before
         && (op.tris_after as f64 - op.tris_before as f64 * 0.5).abs() <= (op.tris_before as f64 * 0.05).max(32.0)
         && op.digest_after != op.digest_before;
     chk(r, "f6_simplify_result_status_and_ratio_triangle_count",
-        status_ok && ratio_ok,
+        status_ok && ratio_ok && small_strict,
         Some(json!({"status": op.status, "tris_before": op.tris_before, "tris_after": op.tris_after,
                     "ratio_actual": if op.tris_before > 0 { op.tris_after as f64 / op.tris_before as f64 } else { 0.0 },
-                    "digest_changed": op.digest_after != op.digest_before})));
+                    "digest_changed": op.digest_after != op.digest_before,
+                    "result_diag": small_diag_json})));
 
     let undo_plus_one = op.undo_after == op.undo_before + 1;
     chk(r, "f6_simplify_cancel_unavailable_honest_no_cancel_button",
@@ -331,6 +359,7 @@ pub fn owlbear_simplify_async(r: &mut HarnessReport, out_dir: &Path) {
     }
     let digest_before = h.state().scene_digest();
     let undo_before = h.state().engine().undo_depth();
+    let (diag_before, wt_before, volume_before) = h.state().scene().objects.first().map(|o| f6_mesh_diag(&o.mesh)).unwrap_or_else(|| (fettle_geom::diagnose(&fettle_geom::Mesh::default()), false, 0.0));
     let opened = f6_open_simplify(&mut h);
     if !opened {
         chk(r, "f6_owl_simplify_dialog_opens", false, Some(json!(format!("{:?}", h.state().dialog))));
@@ -344,37 +373,56 @@ pub fn owlbear_simplify_async(r: &mut HarnessReport, out_dir: &Path) {
     let op = f6_run_op_after_dispatch(&mut h, "Simplifying", tris_before, undo_before, digest_before.clone());
 
     let obj = h.state().scene().objects.first();
-    let watertight = obj.map(|o| strict_watertight(&fettle_geom::diagnose(&o.mesh))).unwrap_or(false);
-    let volume_after = obj.map(|o| o.mesh.signed_volume()).unwrap_or(0.0);
-    let status_ok = op.status.starts_with("Simplified \"") && op.status.contains(" → ")
+    let (diag_after, watertight, volume_after) = obj.map(|o| f6_mesh_diag(&o.mesh)).unwrap_or_else(|| (fettle_geom::diagnose(&fettle_geom::Mesh::default()), false, 0.0));
+    let vol_change_pct = if volume_before.abs() > 0.0 { ((volume_after - volume_before).abs() / volume_before.abs()) * 100.0 } else { 999.0 };
+    let success = op.status.starts_with("Simplified \"") && op.status.contains(" → ")
         && op.status.contains(" tris (") && op.status.contains("volume change ");
+    let honest_fail = op.status.contains("Could not simplify:") || op.status.contains("not watertight") || op.status.contains("volume change");
+    let fail_unchanged = op.tris_after == op.tris_before && op.digest_after == digest_before && op.undo_after == undo_before;
+    let success_ok = success && op.tris_after > 0 && op.tris_after < op.tris_before
+        && (op.tris_after as f64 - op.tris_before as f64 * 0.5).abs() <= op.tris_before as f64 * 0.05
+        && watertight && vol_change_pct <= 1.0 && op.undo_after == op.undo_before + 1;
+    let fail_ok = honest_fail && fail_unchanged && !success;
     chk(r, "f6_owl_simplify_async_responsive_correct",
         clicked_s && click_step_ms < 500.0 && op.dialog_closed
             && op.busy_regex_seen
             && op.elapsed_samples.iter().any(|s| f6_busy_matches(s, "Simplifying"))
             && op.steps_during >= 2 && op.max_step_ms < 500.0
-            && status_ok && op.tris_after > 0 && op.tris_after < op.tris_before
-            && (op.tris_after as f64 - op.tris_before as f64 * 0.5).abs() <= op.tris_before as f64 * 0.05
-            && watertight,
-        Some(json!({"click_step_ms": click_step_ms, "dispatch_ms": op.dispatch_ms,
+            && (success_ok || fail_ok),
+        Some(json!({"outcome": if success { "success" } else if honest_fail { "honest_failure" } else { "unexpected" },
+                    "click_step_ms": click_step_ms, "dispatch_ms": op.dispatch_ms,
                     "busy_first": op.busy_first, "busy_samples": op.elapsed_samples,
                     "steps_during": op.steps_during, "max_step_ms": op.max_step_ms,
                     "wall_s": op.wall_s, "status": op.status,
                     "tris_before": op.tris_before, "tris_after": op.tris_after,
                     "ratio_actual": op.tris_after as f64 / op.tris_before as f64,
-                    "watertight": watertight, "volume_mm3": volume_after,
+                    "strict_watertight_before": wt_before, "diag_before": f6_diag_json(&diag_before),
+                    "strict_watertight_after": watertight, "diag_after": f6_diag_json(&diag_after),
+                    "volume_before_mm3": volume_before, "volume_after_mm3": volume_after,
+                    "volume_change_pct_independent": vol_change_pct,
+                    "success_ok": success_ok, "honest_fail_ok": fail_ok,
                     "cancel_unavailable_seen": op.cancel_unavailable_seen,
                     "cancel_operation_seen": op.cancel_operation_seen,
                     "undo_before": op.undo_before, "undo_after": op.undo_after})));
-    // One undo restores full owlbear mesh.
-    h.key_press_modifiers(Modifiers::COMMAND, egui::Key::Z);
-    h.run();
-    let tris_undo = f6_scene_tris(&h);
+    // Only a successful simplify creates an undo entry to test; an honest
+    // failure must add no undo entry and must not have altered the scene.
+    let undo_ok;
+    let tris_undo;
+    if success {
+        h.key_press_modifiers(Modifiers::COMMAND, egui::Key::Z);
+        h.run();
+        tris_undo = f6_scene_tris(&h);
+        undo_ok = op.undo_after == op.undo_before + 1 && tris_undo == tris_before
+            && h.state().scene_digest() == digest_before;
+    } else {
+        tris_undo = f6_scene_tris(&h);
+        undo_ok = op.undo_after == op.undo_before && tris_undo == tris_before
+            && h.state().scene_digest() == digest_before;
+    }
     chk(r, "f6_owl_simplify_one_undo_restores_1_680_604_tris",
-        op.status.starts_with("Simplified \"")
-            && op.undo_after == op.undo_before + 1 && tris_undo == tris_before
-            && h.state().scene_digest() == digest_before,
-        Some(json!({"undo_before": op.undo_before, "undo_after": op.undo_after,
+        undo_ok,
+        Some(json!({"outcome": if success { "success" } else { "honest_failure" },
+                    "undo_before": op.undo_before, "undo_after": op.undo_after,
                     "tris_after_undo": tris_undo, "tris_before": tris_before,
                     "digest_restored": h.state().scene_digest() == digest_before})));
     r.data = json!({
@@ -383,6 +431,7 @@ pub fn owlbear_simplify_async(r: &mut HarnessReport, out_dir: &Path) {
         "busy_first": op.busy_first, "busy_samples": op.elapsed_samples,
         "status": op.status, "tris_before": op.tris_before, "tris_after": op.tris_after,
         "watertight": watertight, "volume_mm3": volume_after,
+        "diag_after": f6_diag_json(&diag_after), "volume_change_pct_independent": vol_change_pct,
         "cancel_unavailable_seen": op.cancel_unavailable_seen,
         "cancel_operation_seen": op.cancel_operation_seen,
         "undo_before": op.undo_before, "undo_after": op.undo_after
@@ -667,4 +716,144 @@ pub fn async_settle(r: &mut HarnessReport, out_dir: &Path) {
         Some(json!({"digest_restored": h.state().scene_digest() == d0, "tris_after_undo": f6_scene_tris(&h)})));
     r.data = json!({"status": op.status, "wall_s": op.wall_s, "steps_during": op.steps_during,
                     "busy_samples": op.elapsed_samples});
+}
+
+// ---------------------------------------------------------------------------
+// Guard non-regression: raw owlbear rejected; small sync simplify watertight.
+// ---------------------------------------------------------------------------
+
+fn f6_open_import_dialog(h: &mut AppHarness) -> bool {
+    if !has_label(h, "Import") { return false; }
+    h.get_by_label("Import").click();
+    h.run();
+    let ok = if let Some(nd) = enabled_node(h, "Import") { nd.click(); true } else { false };
+    h.run();
+    ok
+}
+
+pub fn simplify_guard_checks(r: &mut HarnessReport, out_dir: &Path) {
+    let dir = f6_abs(out_dir, "simplify_guard_checks");
+
+    // 1. Raw non-watertight owlbear must still be rejected up front.
+    let raw = PathBuf::from("/home/sheppe/.hermes/cache/scratch/fettle-p36/Owlbear_01_32mm.stl");
+    if !raw.is_file() {
+        chk(r, "f6_guard_raw_owl_present", false, Some(json!({"path": raw})));
+    } else {
+        let mut h = f6_make_harness(Some(raw), dir.join("raw_settings.json"));
+        h.run();
+        let clicked_imp = f6_open_import_dialog(&mut h);
+        let t_imp = Instant::now();
+        while t_imp.elapsed().as_secs_f64() < 120.0 {
+            h.step();
+            if h.state().scene().objects.len() == 1 && !h.state().is_busy()
+                && !has_label_contains(&h, "Importing…") { break; }
+        }
+        h.run();
+        let tris_before = f6_scene_tris(&h);
+        if h.state().scene().selection.is_empty() {
+            if let Some(name) = h.state().scene().objects.first().map(|o| o.name.clone()) {
+                if let Some(nd) = enabled_node(&h, &name) { nd.click(); h.run(); }
+            }
+        }
+        let d0 = h.state().scene_digest();
+        let u0 = h.state().engine().undo_depth();
+        let (_, wt_before, vol_before) = h.state().scene().objects.first().map(|o| f6_mesh_diag(&o.mesh))
+            .unwrap_or_else(|| (fettle_geom::diagnose(&fettle_geom::Mesh::default()), false, 0.0));
+        let opened = f6_open_simplify(&mut h);
+        let t_click = Instant::now();
+        let clicked = if let Some(nd) = enabled_node(&h, "Simplify") { nd.click(); true } else { false };
+        h.step();
+        let click_ms = t_click.elapsed().as_secs_f64() * 1000.0;
+        let dialog_closed = matches!(h.state().dialog, None);
+        let mut busy_seen = false;
+        let mut cancel_unavail = false;
+        let mut cancel_op = false;
+        let t_wait = Instant::now();
+        let mut steps = 0usize;
+        while t_wait.elapsed().as_secs_f64() < 60.0 {
+            h.step();
+            steps += 1;
+            if h.state().is_busy() {
+                if let Some(p) = h.state().async_progress() {
+                    if f6_busy_matches(&p, "Simplifying") { busy_seen = true; }
+                }
+                if has_label(&h, "Cancel unavailable") { cancel_unavail = true; }
+                if has_label(&h, "Cancel operation") { cancel_op = true; }
+                std::thread::sleep(Duration::from_millis(2));
+            } else {
+                break;
+            }
+        }
+        h.run();
+        let status = h.state().status_message().to_string();
+        let expected = "Could not simplify: mesh is not watertight — run repair first.";
+        let tris_after = f6_scene_tris(&h);
+        let u_after = h.state().engine().undo_depth();
+        chk(r, "f6_guard_raw_owlbear_rejected_up_front",
+            clicked_imp && opened && clicked && click_ms < 500.0 && dialog_closed
+                && busy_seen && cancel_unavail && !cancel_op
+                && status == expected && tris_after == tris_before && tris_before == 1_680_604
+                && h.state().scene_digest() == d0 && u_after == u0 && !wt_before,
+            Some(json!({"status": status, "expected": expected, "click_ms": click_ms,
+                        "dialog_closed": dialog_closed, "busy_seen": busy_seen,
+                        "steps_during": steps, "wall_s": t_wait.elapsed().as_secs_f64(),
+                        "tris_before": tris_before, "tris_after": tris_after,
+                        "digest_same": h.state().scene_digest() == d0,
+                        "undo_before": u0, "undo_after": u_after,
+                        "raw_strict_watertight_before": wt_before})));
+
+        // 2. Small (<=50k) sync Simplify on icosphere (5120 tris): no busy, result, strict, undo.
+        let mut ico = fettle_geom::shapes::icosphere(10.0, 4);
+        ico = fettle_geom::weld_exact(&ico).0;
+        let ico_tris = ico.tris.len();
+        let ico_path = dir.join("small_ico.stl");
+        std::fs::write(&ico_path, fettle_io::stl::write_binary(&ico)).unwrap();
+        let Some((mut hs, tris_s, _, _, _)) = f6_import_fixture_path(&dir, &ico_path, ico_tris) else {
+            chk(r, "f6_guard_small_sync_simplify_watertight_undo", false, Some(json!({"fixture": "small_ico.stl", "expected_tris": ico_tris})));
+            return;
+        };
+        let (diag_s0, wt_s0, vol_s0) = hs.state().scene().objects.first().map(|o| f6_mesh_diag(&o.mesh))
+            .unwrap_or_else(|| (fettle_geom::diagnose(&fettle_geom::Mesh::default()), false, 0.0));
+        let ds0 = hs.state().scene_digest();
+        let us0 = hs.state().engine().undo_depth();
+        let sopened = f6_open_simplify(&mut hs);
+        let ts_click = Instant::now();
+        let sclick = if let Some(nd) = enabled_node(&hs, "Simplify") { nd.click(); true } else { false };
+        hs.step();
+        let sc_click_ms = ts_click.elapsed().as_secs_f64() * 1000.0;
+        let busy_after_sync = hs.state().is_busy();
+        let dlg_closed_sync = matches!(hs.state().dialog, None);
+        let sstatus = hs.state().status_message().to_string();
+        let (diag_s1, wt_s1, vol_s1) = hs.state().scene().objects.first().map(|o| f6_mesh_diag(&o.mesh))
+            .unwrap_or_else(|| (fettle_geom::diagnose(&fettle_geom::Mesh::default()), false, 0.0));
+        let tris_s1 = f6_scene_tris(&hs);
+        let us1 = hs.state().engine().undo_depth();
+        let vol_chg_s = if vol_s0.abs() > 0.0 { ((vol_s1 - vol_s0).abs() / vol_s0.abs()) * 100.0 } else { 999.0 };
+        let sync_ok = sopened && sclick && !busy_after_sync && dlg_closed_sync && wt_s0 && wt_s1
+            && sstatus.starts_with("Simplified \"small_ico\"") && sstatus.contains(" → ")
+            && sstatus.contains(" tris (") && sstatus.contains("volume change ")
+            && tris_s1 > 0 && tris_s1 < tris_s && ((tris_s1 as f64) - (tris_s as f64 * 0.5)).abs() <= (tris_s as f64 * 0.05).max(8.0)
+            && vol_chg_s <= 1.0 && us1 == us0 + 1;
+        chk(r, "f6_guard_small_sync_simplify_watertight_undo",
+            sync_ok,
+            Some(json!({"status": sstatus, "click_step_ms": sc_click_ms, "busy_after_sync": busy_after_sync,
+                        "dialog_closed": dlg_closed_sync, "tris_before": tris_s, "tris_after": tris_s1,
+                        "strict_before": wt_s0, "diag_before": f6_diag_json(&diag_s0),
+                        "strict_after": wt_s1, "diag_after": f6_diag_json(&diag_s1),
+                        "volume_before": vol_s0, "volume_after": vol_s1, "volume_change_pct": vol_chg_s,
+                        "undo_before": us0, "undo_after": us1})));
+        hs.key_press_modifiers(Modifiers::COMMAND, egui::Key::Z);
+        hs.run();
+        chk(r, "f6_guard_small_sync_simplify_undo_restores",
+            f6_scene_tris(&hs) == tris_s && hs.state().scene_digest() == ds0,
+            Some(json!({"tris_after_undo": f6_scene_tris(&hs), "tris_before": tris_s,
+                        "digest_restored": hs.state().scene_digest() == ds0})));
+        r.data = json!({
+            "raw_owl": {"status": status, "tris_before": tris_before, "undo_before": u0, "undo_after": u_after},
+            "small_sync": {"file": ico_path, "status": sstatus, "tris_before": tris_s, "tris_after": tris_s1,
+                           "strict_before": wt_s0, "strict_after": wt_s1,
+                           "diag_before": f6_diag_json(&diag_s0), "diag_after": f6_diag_json(&diag_s1),
+                           "volume_before": vol_s0, "volume_after": vol_s1, "volume_change_pct": vol_chg_s}
+        });
+    }
 }

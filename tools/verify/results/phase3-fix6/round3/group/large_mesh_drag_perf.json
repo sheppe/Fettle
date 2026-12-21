@@ -1,0 +1,163 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "large_mesh_drag_perf",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f3_large_mesh_imported_602k_tris",
+      "ok": true,
+      "detail": {
+        "bytes": 30105684,
+        "expected_tris": 602112,
+        "import_ms": 661.437191,
+        "import_steps": 1449,
+        "objects": 1,
+        "saw_busy": true,
+        "tris": 602112
+      }
+    },
+    {
+      "name": "f3_large_mesh_live_transform_before_release",
+      "ok": true,
+      "detail": {
+        "center_before": [
+          112.0,
+          112.0,
+          112.0
+        ],
+        "digest_changed_before_release": true,
+        "live_centers": [
+          [
+            115.0,
+            112.0,
+            112.0
+          ],
+          [
+            117.0,
+            112.0,
+            112.0
+          ],
+          [
+            119.0,
+            112.0,
+            112.0
+          ],
+          [
+            122.0,
+            112.0,
+            112.0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "f3_large_mesh_drag_delta_expected",
+      "ok": true,
+      "detail": {
+        "center_after": [
+          122.0,
+          112.0,
+          112.0
+        ],
+        "center_before": [
+          112.0,
+          112.0,
+          112.0
+        ],
+        "delta": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "expected_dx": 10.0,
+        "status": "Moved \"grid224\" by (10, 0, 0) mm — origin (10, 0, 0) mm.",
+        "tolerance": 0.5,
+        "undo_after": 2,
+        "undo_before": 1
+      }
+    },
+    {
+      "name": "f3_large_mesh_40_steps_under_5s",
+      "ok": true,
+      "detail": {
+        "budget_s": 5.0,
+        "drag_s": 0.018260671,
+        "frame_counter_delta": 42,
+        "steps": 40,
+        "tris": 602112
+      }
+    },
+    {
+      "name": "f3_large_mesh_zero_full_mesh_rebuilds_transform_only",
+      "ok": true,
+      "detail": {
+        "harness_note": "kittest has no wgpu render state (counter stays 0); invariant digest + real renderer unit tests cover rebuild cache",
+        "mesh_digest_after": 6341325161376194890,
+        "mesh_digest_before": 6341325161376194890,
+        "mesh_digest_during": 6341325161376194890,
+        "rebuild_after": 0,
+        "rebuild_before": 0,
+        "rebuild_during": 0,
+        "small_probe": {
+          "base_digest": 15931632094866778312,
+          "digest_after_add_cylinder": 18263660786577153764,
+          "digest_after_escape": 15931632094866778312,
+          "digest_transform": 15931632094866778312,
+          "ok": true,
+          "rebuild_delta": 0
+        }
+      }
+    }
+  ],
+  "scene_digest_initial": "c36f616a1c7984d1",
+  "scene_digest_final": "16d9650d80b259d5",
+  "exports": [],
+  "elapsed_ms": 958.073807,
+  "data": {
+    "bytes": 30105684,
+    "center_after": [
+      122.0,
+      112.0,
+      112.0
+    ],
+    "center_before": [
+      112.0,
+      112.0,
+      112.0
+    ],
+    "drag_s": 0.018260671,
+    "frame_counter_delta": 42,
+    "import_ms": 661.437191,
+    "live_centers": [
+      [
+        115.0,
+        112.0,
+        112.0
+      ],
+      [
+        117.0,
+        112.0,
+        112.0
+      ],
+      [
+        119.0,
+        112.0,
+        112.0
+      ],
+      [
+        122.0,
+        112.0,
+        112.0
+      ]
+    ],
+    "mesh_digest_after": 6341325161376194890,
+    "mesh_digest_before": 6341325161376194890,
+    "rebuild_after": 0,
+    "rebuild_before": 0,
+    "status": "Moved \"grid224\" by (10, 0, 0) mm — origin (10, 0, 0) mm.",
+    "steps": 40,
+    "tris": 602112,
+    "tris_expected": 602112
+  }
+}
