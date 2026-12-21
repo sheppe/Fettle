@@ -18,7 +18,7 @@ Fettle is an open-source (MIT) desktop tool for fixing, combining, and making sm
 - **Projects**: save and reopen `.fettle` scenes (objects, groups, transforms, colours, meshes).
 - **Headless CLI**: `fettle repair`, `combine`, `convert`, and scripted `fettle run` for repeatable workflows.
 - **Comfortable navigation**: three selectable presets (`Fusion 360` default, `Blender`, `SolidWorks`); LMB never moves the camera; cursor-anchored zoom; fit-all-visible.
-- **Second feedback round**: preference `Invert pan (up-down)` (default on), plain **M**/**R**/**S** Move/Rotate/Scale shortcuts, live gizmo preview with one undo step, iterative deep repair (`Try deep repair (slower)` / `--deep`) for hard meshes, spinner + phase progress for imports/repairs, proportional `Lock proportions` scale link (centre-handle-only scale gizmo while linked), GPU-side transforms keeping large-model drags responsive, and auto deep repair in `combine`.
+- **Second feedback round**: preference `Invert vertical camera motion (pan & orbit)` (default on; flips vertical pan and orbit, zoom unaffected), plain **M**/**R**/**S** Move/Rotate/Scale shortcuts, live gizmo preview with one undo step, iterative deep repair (`Try deep repair (slower)` / `--deep`) for hard meshes, spinner + phase progress for imports/repairs, proportional `Lock proportions` scale link (centre-handle-only scale gizmo while linked), GPU-side transforms keeping large-model drags responsive, and auto deep repair in `combine`.
 - **Honest diagnostics**: `idle | …` when quiet, `{fps} fps · {ms} ms | …` while rendering, with `--fps-probe`/`--stats` for real measurements.
 
 ## Why Fettle
