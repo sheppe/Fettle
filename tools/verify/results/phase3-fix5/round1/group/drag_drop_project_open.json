@@ -1,0 +1,95 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "drag_drop_project_open",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f4_project_drop_opens_clean_scene",
+      "ok": true,
+      "detail": {
+        "digest_changed": true,
+        "objects": [
+          "box",
+          "cylinder"
+        ],
+        "status": "Opened /home/sheppe/projects/fettle/tools/verify/results/phase3-fix5/round1/group/out_drag_drop_project_open/drag_drop_project/drop_project.fettle — 2 objects, format version 1."
+      }
+    },
+    {
+      "name": "f4_project_drop_dirty_guard_cancel",
+      "ok": true,
+      "detail": {
+        "cancel_clicked": true,
+        "objects_after_cancel": 2,
+        "objects_before": 1,
+        "same_after_cancel": true,
+        "save_changes_dialog": true
+      }
+    },
+    {
+      "name": "f4_project_drop_dirty_guard_discard_opens",
+      "ok": true,
+      "detail": {
+        "discard_clicked": true,
+        "objects": [
+          "box",
+          "cylinder"
+        ],
+        "status": "Opened /home/sheppe/projects/fettle/tools/verify/results/phase3-fix5/round1/group/out_drag_drop_project_open/drag_drop_project/drop_project.fettle — 2 objects, format version 1."
+      }
+    },
+    {
+      "name": "f4_project_drop_mixed_project_opens_models_skipped_note",
+      "ok": true,
+      "detail": {
+        "expected_status": "Project opened — 2 dropped model files skipped.",
+        "objects": [
+          "box",
+          "cylinder"
+        ],
+        "status": "Project opened — 2 dropped model files skipped."
+      }
+    },
+    {
+      "name": "f4_project_drop_mixed_dirty_guard_cancel_discard_note",
+      "ok": true,
+      "detail": {
+        "cancel_clicked": true,
+        "dialog_shown": true,
+        "dialog_shown_2": true,
+        "discard_clicked": true,
+        "expected_status": "Project opened — 2 dropped model files skipped.",
+        "objects": [
+          "box",
+          "cylinder"
+        ],
+        "status": "Project opened — 2 dropped model files skipped.",
+        "unchanged_after_cancel": true
+      }
+    },
+    {
+      "name": "f4_project_drop_multiple_opens_first_only",
+      "ok": true,
+      "detail": {
+        "objects": [
+          "box",
+          "cylinder"
+        ],
+        "status": "Opened /home/sheppe/projects/fettle/tools/verify/results/phase3-fix5/round1/group/out_drag_drop_project_open/drag_drop_project/drop_project.fettle — 2 objects, format version 1."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 49.777454,
+  "data": {
+    "clean_status": "Opened /home/sheppe/projects/fettle/tools/verify/results/phase3-fix5/round1/group/out_drag_drop_project_open/drag_drop_project/drop_project.fettle — 2 objects, format version 1.",
+    "mixed_objects": [
+      "box",
+      "cylinder"
+    ],
+    "mixed_status": "Project opened — 2 dropped model files skipped."
+  }
+}

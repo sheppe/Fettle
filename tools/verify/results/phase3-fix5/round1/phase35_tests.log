@@ -1,0 +1,10 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/phase35.rs (target/debug/build/fettle-app/a6f1947b378d5ac6/out/phase35-a6f1947b378d5ac6)
+
+running 3 tests
+test plain_rmb_is_orbit_in_fusion_and_unaffected_by_invert_preference ... ok
+test live_checkbox_click_flips_both_shift_pan_gestures_without_reload ... ok
+test corrupt_or_missing_settings_fallback_to_inverted_default ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+
