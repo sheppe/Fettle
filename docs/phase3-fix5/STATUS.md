@@ -14,16 +14,20 @@ H1 live-toggle bug (checkbox → runtime state) · H2 gesture mismatch (plain RM
 
 | Gate | Status | Evidence |
 |---|---|---|
-| G1 live-toggle harness case (checkbox click → pan flips, no reload) | ⏳ pending | — |
-| G2 root cause identified + quoted (H1/H2/H3) | ⏳ pending | — |
-| G3 no regressions | ⏳ pending | — |
+| G1 live-toggle harness case (checkbox click → pan flips, no reload) | ✅ PASS | engineer `crates/app/tests/phase35.rs` 3/3 (real Edit ▸ Preferences… dialog, checkbox clicked by label, Shift+RMB/Shift+MMB flip without reload); tester `fix5.rs live_pan_toggle` 12/12 (independent) |
+| G2 root cause identified + quoted | ✅ **H2** — live toggle correct; **plain RMB = Orbit** (pitch), invert-pan is pan-only per D1 | orbit pitch delta −0.32 rad identical with toggle ON and OFF; pan up_dot −7.478 ↔ +7.478 across live toggles; Fusion/Blender/SolidWorks presets verified |
+| G3 no regressions | ✅ PASS | 150 workspace tests, fmt/clippy clean, SPDX 76/76, docs 27/27, harness group all green |
+
+## Verdict
+
+**H2 confirmed (both agents independently): the invert-pan toggle works.** Live checkbox click flips Shift+RMB and Shift+MMB pan direction immediately (no reload); corrupt/missing settings fall back to inverted default; Blender/SolidWorks presets respect the toggle. Plain RMB drag is **Orbit** (yaw/pitch only, target fixed) and is intentionally unaffected by the pan-invert preference — matching the owner's report if they dragged plain RMB. Product decision (extend invert to orbit pitch vs. keep pan-only) goes to the owner.
 
 ## Rounds
 
-| Round | Role | Task | Status |
-|---|---|---|---|
-| 1 | @software-engineer | live-toggle harness case through the real dialog; root-cause; fix if code bug | dispatched |
-| 1 | @application-tester | independent verification + live-toggle case | dispatched |
+| Round | Role | Outcome |
+|---|---|---|
+| 1 | @software-engineer | `a7ed8d2`: `crates/app/tests/phase35.rs` 3 tests (live checkbox click via real dialog, plain-RMB-orbit evidence, corrupt-settings fallback); **no app code changed** — no H1 bug found |
+| 1 | @application-tester | `c96bfeb`: independent `fix5.rs live_pan_toggle` 12/12 + orbit evidence + preset coverage; agrees with engineer (no discrepancy) |
 
 ## Key code facts
 
