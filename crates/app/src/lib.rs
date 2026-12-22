@@ -1226,6 +1226,14 @@ pub struct FettleApp {
     pub snap_step: String,
     pub snap_to: String,
     snap_error: String,
+    /// Properties-panel collapsible sections (Object, Transform, Snapping, Colour).
+    prop_open: [bool; 4],
+    /// Inline transform-field error (field index, message) shown in red.
+    tf_error: Option<(usize, String)>,
+    /// One-shot focus request for an invalid transform field.
+    tf_focus: Option<usize>,
+    /// One-shot focus request for the invalid colour hex field.
+    color_focus: bool,
     // expanded groups
     expanded: std::collections::BTreeSet<ObjId>,
     // async boolean timing
@@ -1288,6 +1296,47 @@ pub struct AppOptions {
     pub present_mode: String,
     pub frame_latency: Option<u32>,
 }
+
+fn collapsible_header(ui: &mut egui::Ui, label: &'static str, open: &mut bool) {
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 32.0), Sense::click());
+    if response.hovered() {
+        ui.painter()
+            .rect_filled(rect, egui::CornerRadius::same(4), theme::HOVER);
+    }
+    let p = ui.painter_at(rect);
+    p.text(
+        egui::pos2(rect.left() + 8.0, rect.center().y),
+        Align2::LEFT_CENTER,
+        if *open { "▾" } else { "▸" },
+        egui::FontId::proportional(14.0),
+        theme::TEXT_SECONDARY,
+    );
+    p.text(
+        egui::pos2(rect.left() + 26.0, rect.center().y),
+        Align2::LEFT_CENTER,
+        label,
+        egui::FontId::proportional(12.0),
+        theme::TEXT_PRIMARY,
+    );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    if response.clicked() {
+        *open = !*open;
+    }
+    ui.add_space(8.0);
+}
+
+const PROP_TF_LABELS: [&str; 9] = [
+    "Position X (mm)",
+    "Position Y (mm)",
+    "Position Z (mm)",
+    "Rotation X (deg)",
+    "Rotation Y (deg)",
+    "Rotation Z (deg)",
+    "Scale X",
+    "Scale Y",
+    "Scale Z",
+];
 
 impl Default for FettleApp {
     fn default() -> Self {
@@ -1494,6 +1543,10 @@ impl FettleApp {
             snap_step: "1.0".to_string(),
             snap_to: String::new(),
             snap_error: String::new(),
+            prop_open: [true, true, false, true],
+            tf_error: None,
+            tf_focus: None,
+            color_focus: false,
             expanded: std::collections::BTreeSet::new(),
             last_boolean_ms: None,
             pending_import: None,
@@ -1785,10 +1838,13 @@ impl FettleApp {
         let primary_id = sel.first().copied();
         if self.tf_owner.as_ref().map(|(id, _)| *id) != primary_id {
             self.tf_owner = None;
+            self.tf_error = None;
+            self.tf_focus = None;
         }
         if self.color_for.as_ref().map(|(id, _)| *id) != primary_id {
             self.color_for = None;
             self.color_error.clear();
+            self.color_focus = false;
         }
         self.update_scene_cache();
     }
@@ -4315,226 +4371,499 @@ impl FettleApp {
 
     fn properties_panel(&mut self, ui: &mut Ui) {
         egui::Panel::right("properties_panel")
-            .default_size(280.0)
+            .exact_size(280.0)
+            .resizable(false)
+            .frame(egui::Frame::new().fill(theme::PANEL_BG))
             .show(ui, |ui| {
-                // Keep the existing single-column properties form compact
-                // until the UI-T5 scroll/collapsible redesign lands; the shell
-                // 8 px grid must not clip its fields at 800 px height.
-                ui.spacing_mut().item_spacing.y = 2.0;
-                ui.spacing_mut().button_padding = Vec2::new(8.0, 3.0);
-                ui.spacing_mut().interact_size.y = 22.0;
-                ui.heading("Properties");
-                self.ensure_ui_cache();
-                let Some(sel) = self.ui_cache.as_ref().and_then(|c| c.selection.clone()) else {
-                    ui.label(theme::secondary(
-                        "Nothing selected. Click an object in the viewport or list.",
-                    ));
-                    return;
-                };
-                ui.separator();
-                let primary_id = sel.primary_id;
-                let primary_name = sel.primary_name.clone();
-                let primary_color = sel.primary_color;
-                let primary_center = sel.center;
-                if sel.count == 1 {
-                    ui.label("Selected: 1 object");
-                } else {
-                    ui.label(format!("Selected: {} objects", sel.count));
-                    ui.label(format!("Primary: {primary_name}"));
-                }
-                for (label, value) in [
-                    ("Name", primary_name.clone()),
-                    ("Bounding box", sel.bbox_txt.clone()),
-                    ("Volume", sel.vol_txt.clone()),
-                    ("Triangles", sel.tris_txt.clone()),
-                ] {
-                    ui.horizontal(|ui| {
-                        ui.label(theme::small_muted(label));
-                        ui.label(value);
-                    });
-                }
-                if sel.count > 1 {
-                    ui.label(format!("{} objects", sel.count));
-                }
-                ui.separator();
-                ui.label(RichText::new("Transform").strong());
-                // refresh fields if ownership changed
-                if self.tf_owner.is_none() || self.tf_stale {
-                    self.refresh_tf_fields_from_cache();
-                    self.tf_stale = false;
-                }
-                let labels = [
-                    "Position X (mm)",
-                    "Position Y (mm)",
-                    "Position Z (mm)",
-                    "Rotation X (deg)",
-                    "Rotation Y (deg)",
-                    "Rotation Z (deg)",
-                    "Scale X",
-                    "Scale Y",
-                    "Scale Z",
-                ];
-                let mut apply_tf: Option<usize> = None;
-                for (i, label) in labels.iter().enumerate() {
-                    ui.horizontal(|ui| {
-                        let l = ui.label(*label);
-                        let resp = ui
-                            .add(
-                                egui::TextEdit::singleline(&mut self.tf_fields[i])
-                                    .desired_width(80.0),
-                            )
-                            .labelled_by(l.id);
-                        if resp.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                            apply_tf = Some(i);
-                        }
-                    });
-                }
-                ui.checkbox(&mut self.scale_link, "Lock proportions")
-                    .on_hover_text("When on, editing any scale axis scales all three proportionally (ratios preserved) and the scale gizmo shows only the centre handle.");
-                if let Some(i) = apply_tf {
-                    self.apply_tf_field(i, &primary_name, &primary_center);
-                }
-                // snapping
-                ui.separator();
-                ui.label(RichText::new("Snapping").strong());
-                ui.horizontal(|ui| {
-                    let l = ui.label("Snap mode");
-                    egui::ComboBox::from_id_salt("snap_mode")
-                        .selected_text(match self.snap_mode {
-                            SnapChoice::Grid => "Grid",
-                            SnapChoice::Vertex => "Vertex",
-                            SnapChoice::Centre => "Centre",
-                        })
-                        .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut self.snap_mode, SnapChoice::Grid, "Grid");
-                            ui.selectable_value(&mut self.snap_mode, SnapChoice::Vertex, "Vertex");
-                            ui.selectable_value(&mut self.snap_mode, SnapChoice::Centre, "Centre");
-                        })
-                        .response
-                        .labelled_by(l.id);
-                });
-                ui.horizontal(|ui| {
-                    let l = ui.label("Snap step (mm)");
-                    let r =
-                        ui.add(egui::TextEdit::singleline(&mut self.snap_step).desired_width(70.0));
-                    r.labelled_by(l.id);
-                });
-                ui.horizontal(|ui| {
-                    let l = ui.label("Snap to object");
-                    let r =
-                        ui.add(egui::TextEdit::singleline(&mut self.snap_to).desired_width(100.0));
-                    r.labelled_by(l.id);
-                });
-                if ui.button("Snap now").clicked() {
-                    self.act_snap_now();
-                }
-                if !self.snap_error.is_empty() {
-                    ui.label(RichText::new(&self.snap_error).color(Color32::from_rgb(230, 90, 80)));
-                }
-                // colour
-                ui.separator();
-                ui.label(RichText::new("Colour").strong());
-                let current_hex = self
-                    .color_for
-                    .as_ref()
-                    .filter(|(id, _)| *id == primary_id)
-                    .map(|(_, h)| h.clone())
-                    .unwrap_or_else(|| {
-                        primary_color
-                            .map(|c| c.to_hex())
-                            .unwrap_or_else(|| "#B8C2D4".to_string())
-                    });
-                ui.horizontal(|ui| {
-                    let rgb = Rgb::parse_hex(&current_hex).unwrap_or(Rgb([184, 194, 212]));
-                    let (rect, sw_resp) =
-                        ui.allocate_exact_size(Vec2::new(26.0, 18.0), Sense::click());
-                    ui.painter().rect_filled(
-                        rect,
-                        2.0,
-                        Color32::from_rgb(rgb.0[0], rgb.0[1], rgb.0[2]),
-                    );
-                    ui.painter().rect_stroke(
-                        rect,
-                        2.0,
-                        Stroke::new(1.0, Color32::GRAY),
-                        egui::StrokeKind::Inside,
-                    );
-                    sw_resp.widget_info(|| {
-                        egui::WidgetInfo::labeled(egui::Role::Button, true, "Colour swatch")
-                    });
-                    if sw_resp.clicked() {
-                        self.show_color_popup = !self.show_color_popup;
-                        self.color_for = Some((primary_id, current_hex.clone()));
-                    }
-                    let l = ui.label("Hex colour");
-                    if self.color_for.as_ref().map(|(id, _)| *id) != Some(primary_id) {
-                        self.color_hex = current_hex.clone();
-                        self.color_for = Some((primary_id, primary_name.clone()));
-                    }
-                    let r = ui
-                        .add(egui::TextEdit::singleline(&mut self.color_hex).desired_width(90.0))
-                        .labelled_by(l.id);
-                    if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                        self.apply_color_hex(&primary_name);
-                    }
-                });
-                if self.show_color_popup {
-                    ui.horizontal(|ui| {
-                        for hex in [
-                            "#C0392B", "#2E86DE", "#27AE60", "#F39C12", "#8E44AD", "#7F8C8D",
-                        ] {
-                            let rgb = Rgb::parse_hex(hex).unwrap();
-                            let (rect, resp) =
-                                ui.allocate_exact_size(Vec2::new(22.0, 18.0), Sense::click());
-                            ui.painter().rect_filled(
-                                rect,
-                                2.0,
-                                Color32::from_rgb(rgb.0[0], rgb.0[1], rgb.0[2]),
-                            );
-                            resp.widget_info(|| {
-                                egui::WidgetInfo::labeled(
-                                    egui::Role::Button,
-                                    true,
-                                    format!("Colour {hex}"),
-                                )
+                ui.set_min_width(280.0);
+                ui.set_max_width(280.0);
+                egui::Frame::new()
+                    .inner_margin(egui::Margin::symmetric(12, 12))
+                    .show(ui, |ui| {
+                        ui.label(theme::panel_title("Properties"));
+                        ui.add_space(6.0);
+                        self.ensure_ui_cache();
+                        egui::ScrollArea::vertical()
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                ui.spacing_mut().item_spacing.y = 3.0;
+                                let Some(sel) =
+                                    self.ui_cache.as_ref().and_then(|c| c.selection.clone())
+                                else {
+                                    self.properties_empty_state(ui);
+                                    return;
+                                };
+                                let primary_id = sel.primary_id;
+                                let primary_name = sel.primary_name.clone();
+                                let primary_color = sel.primary_color;
+                                let primary_center = sel.center;
+
+                                // ---- Object ----
+                                let mut open = self.prop_open[0];
+                                collapsible_header(ui, "Object", &mut open);
+                                self.prop_open[0] = open;
+                                if open {
+                                    if sel.count == 1 {
+                                        ui.label(theme::body("Selected: 1 object"));
+                                    } else {
+                                        ui.label(theme::body(format!(
+                                            "Selected: {} objects",
+                                            sel.count
+                                        )));
+                                        ui.label(theme::body(format!(
+                                            "Primary: {primary_name}"
+                                        )));
+                                    }
+                                    egui::Grid::new("prop_object_grid")
+                                        .num_columns(2)
+                                        .spacing([8.0, 4.0])
+                                        .show(ui, |ui| {
+                                            for (label, value) in [
+                                                ("Name", primary_name.clone()),
+                                                ("Bounding box", sel.bbox_txt.clone()),
+                                                ("Volume", sel.vol_txt.clone()),
+                                                ("Triangles", sel.tris_txt.clone()),
+                                            ] {
+                                                ui.add_sized(
+                                                    [96.0, 22.0],
+                                                    egui::Label::new(
+                                                        RichText::new(label)
+                                                            .size(12.0)
+                                                            .color(theme::TEXT_SECONDARY),
+                                                    )
+                                                    .selectable(false),
+                                                );
+                                                ui.add_sized(
+                                                    [140.0, 22.0],
+                                                    egui::Label::new(
+                                                        RichText::new(&value)
+                                                            .size(12.5)
+                                                            .monospace()
+                                                            .color(theme::TEXT_PRIMARY),
+                                                    )
+                                                    .truncate()
+                                                    .selectable(false),
+                                                )
+                                                .on_hover_text(value.clone());
+                                                ui.end_row();
+                                            }
+                                        });
+                                    if sel.count > 1 {
+                                        ui.label(theme::body(format!("{} objects", sel.count)));
+                                    }
+                                }
+
+                                // ---- Transform ----
+                                let mut open = self.prop_open[1];
+                                collapsible_header(ui, "Transform", &mut open);
+                                self.prop_open[1] = open;
+                                if open {
+                                    if self.tf_owner.is_none() || self.tf_stale {
+                                        self.refresh_tf_fields_from_cache();
+                                        self.tf_stale = false;
+                                    }
+                                    let tf_error = self.tf_error.clone();
+                                    let mut apply_tf: Option<usize> = None;
+                                    let mut focus_next: Option<egui::Id> = None;
+                                    let mut scale_link = self.scale_link;
+                                    for group in 0..3 {
+                                        ui.horizontal(|ui| {
+                                            ui.label(
+                                                RichText::new(
+                                                    ["Position", "Rotation", "Scale"][group],
+                                                )
+                                                .size(12.0)
+                                                .strong()
+                                                .color(theme::TEXT_SECONDARY),
+                                            );
+                                            match group {
+                                                0 => {
+                                                    ui.label(theme::small_muted("mm"));
+                                                }
+                                                1 => {
+                                                    ui.label(theme::small_muted("°"));
+                                                }
+                                                _ => {
+                                                    ui.with_layout(
+                                                        egui::Layout::right_to_left(
+                                                            egui::Align::Center,
+                                                        ),
+                                                        |ui| {
+                                                            ui.checkbox(
+                                                                &mut scale_link,
+                                                                "Lock proportions",
+                                                            )
+                                                            .on_hover_text(
+                                                                "When on, editing any scale axis scales all three proportionally (ratios preserved) and the scale gizmo shows only the centre handle.",
+                                                            );
+                                                        },
+                                                    );
+                                                }
+                                            }
+                                        });
+                                        ui.horizontal(|ui| {
+                                            ui.spacing_mut().item_spacing.x = 2.0;
+                                            for ax in 0..3 {
+                                                let i = group * 3 + ax;
+                                                let (chip, _) = ui.allocate_exact_size(
+                                                    Vec2::new(14.0, 28.0),
+                                                    Sense::empty(),
+                                                );
+                                                let p = ui.painter_at(chip);
+                                                p.rect_filled(
+                                                    chip,
+                                                    egui::CornerRadius::same(3),
+                                                    theme::RAISED,
+                                                );
+                                                p.text(
+                                                    chip.center(),
+                                                    Align2::CENTER_CENTER,
+                                                    ["X", "Y", "Z"][ax],
+                                                    egui::FontId::proportional(11.0),
+                                                    [theme::AXIS_X, theme::AXIS_Y, theme::AXIS_Z]
+                                                        [ax],
+                                                );
+                                                let id = ui.make_persistent_id(("prop_tf", i));
+                                                let resp = ui.add_sized(
+                                                    Vec2::new(68.0, 28.0),
+                                                    egui::TextEdit::singleline(
+                                                        &mut self.tf_fields[i],
+                                                    )
+                                                    .id(id)
+                                                    .font(egui::TextStyle::Monospace)
+                                                    .align(egui::Align2::RIGHT_CENTER),
+                                                );
+                                                let lbl = PROP_TF_LABELS[i];
+                                                resp.widget_info(|| {
+                                                    egui::WidgetInfo::labeled(
+                                                        egui::Role::TextInput,
+                                                        true,
+                                                        lbl,
+                                                    )
+                                                });
+                                                if tf_error
+                                                    .as_ref()
+                                                    .is_some_and(|(ei, _)| *ei == i)
+                                                {
+                                                    ui.painter().rect_stroke(
+                                                        resp.rect.expand(1.0),
+                                                        egui::CornerRadius::same(4),
+                                                        Stroke::new(1.5, theme::ERROR),
+                                                        egui::StrokeKind::Inside,
+                                                    );
+                                                    if self.tf_focus == Some(i) {
+                                                        focus_next = Some(resp.id);
+                                                    }
+                                                }
+                                                if resp.lost_focus() {
+                                                    apply_tf = Some(i);
+                                                }
+                                            }
+                                        });
+                                        if let Some((i, msg)) =
+                                            tf_error.as_ref().filter(|(ei, _)| ei / 3 == group)
+                                        {
+                                            let _ = i;
+                                            ui.label(
+                                                RichText::new(msg)
+                                                    .size(theme::SMALL_SIZE)
+                                                    .color(theme::ERROR),
+                                            );
+                                        }
+                                    }
+                                    if let Some(id) = focus_next {
+                                        ui.ctx()
+                                            .memory_mut(|m| m.request_focus(id));
+                                        self.tf_focus = None;
+                                    }
+                                    if self.scale_link != scale_link {
+                                        self.scale_link = scale_link;
+                                    }
+                                    if let Some(i) = apply_tf {
+                                        self.apply_tf_field(i, &primary_name, &primary_center);
+                                    }
+                                }
+
+                                // ---- Snapping (collapsed by default) ----
+                                let mut open = self.prop_open[2];
+                                collapsible_header(ui, "Snapping", &mut open);
+                                self.prop_open[2] = open;
+                                if open {
+                                    ui.horizontal(|ui| {
+                                        let l = ui.label(theme::small_muted("Snap mode"));
+                                        egui::ComboBox::from_id_salt("snap_mode")
+                                            .selected_text(match self.snap_mode {
+                                                SnapChoice::Grid => "Grid",
+                                                SnapChoice::Vertex => "Vertex",
+                                                SnapChoice::Centre => "Centre",
+                                            })
+                                            .show_ui(ui, |ui| {
+                                                ui.selectable_value(
+                                                    &mut self.snap_mode,
+                                                    SnapChoice::Grid,
+                                                    "Grid",
+                                                );
+                                                ui.selectable_value(
+                                                    &mut self.snap_mode,
+                                                    SnapChoice::Vertex,
+                                                    "Vertex",
+                                                );
+                                                ui.selectable_value(
+                                                    &mut self.snap_mode,
+                                                    SnapChoice::Centre,
+                                                    "Centre",
+                                                );
+                                            })
+                                            .response
+                                            .labelled_by(l.id);
+                                    });
+                                    ui.horizontal(|ui| {
+                                        let l = ui.label(theme::small_muted("Snap step (mm)"));
+                                        let r = ui.add(
+                                            egui::TextEdit::singleline(&mut self.snap_step)
+                                                .desired_width(70.0),
+                                        );
+                                        r.labelled_by(l.id);
+                                    });
+                                    ui.horizontal(|ui| {
+                                        let l = ui.label(theme::small_muted("Snap to object"));
+                                        let r = ui.add(
+                                            egui::TextEdit::singleline(&mut self.snap_to)
+                                                .desired_width(120.0),
+                                        );
+                                        r.labelled_by(l.id);
+                                    });
+                                    let btn = ui.add(
+                                        egui::Button::new(
+                                            RichText::new("Snap now")
+                                                .size(theme::BUTTON_SIZE)
+                                                .color(theme::TEXT_PRIMARY),
+                                        )
+                                        .min_size(Vec2::new(0.0, 30.0)),
+                                    );
+                                    if btn.clicked() {
+                                        self.act_snap_now();
+                                    }
+                                    if !self.snap_error.is_empty() {
+                                        ui.label(
+                                            RichText::new(&self.snap_error)
+                                                .size(theme::SMALL_SIZE)
+                                                .color(theme::ERROR),
+                                        );
+                                    }
+                                }
+
+                                // ---- Colour ----
+                                let mut open = self.prop_open[3];
+                                collapsible_header(ui, "Colour", &mut open);
+                                self.prop_open[3] = open;
+                                if open {
+                                    let current_hex = self
+                                        .color_for
+                                        .as_ref()
+                                        .filter(|(id, _)| *id == primary_id)
+                                        .map(|(_, h)| h.clone())
+                                        .unwrap_or_else(|| {
+                                            primary_color
+                                                .map(|c| c.to_hex())
+                                                .unwrap_or_else(|| "#B8C2D4".to_string())
+                                        });
+                                    let mut apply_color = false;
+                                    ui.horizontal(|ui| {
+                                        let rgb = Rgb::parse_hex(&current_hex)
+                                            .unwrap_or(Rgb([184, 194, 212]));
+                                        let (rect, sw_resp) = ui.allocate_exact_size(
+                                            Vec2::new(28.0, 28.0),
+                                            Sense::click(),
+                                        );
+                                        ui.painter().rect_filled(
+                                            rect,
+                                            4.0,
+                                            Color32::from_rgb(rgb.0[0], rgb.0[1], rgb.0[2]),
+                                        );
+                                        ui.painter().rect_stroke(
+                                            rect,
+                                            4.0,
+                                            Stroke::new(1.0, theme::BORDER),
+                                            egui::StrokeKind::Inside,
+                                        );
+                                        sw_resp.widget_info(|| {
+                                            egui::WidgetInfo::labeled(
+                                                egui::Role::Button,
+                                                true,
+                                                "Colour swatch",
+                                            )
+                                        });
+                                        let sw_resp = sw_resp.on_hover_text("Choose a colour");
+                                        if sw_resp.clicked() {
+                                            self.show_color_popup = !self.show_color_popup;
+                                            self.color_for =
+                                                Some((primary_id, current_hex.clone()));
+                                        }
+                                        let l = ui.label(theme::small_muted("Hex colour"));
+                                        if self.color_for.as_ref().map(|(id, _)| *id)
+                                            != Some(primary_id)
+                                        {
+                                            self.color_hex = current_hex.clone();
+                                            self.color_for =
+                                                Some((primary_id, primary_name.clone()));
+                                        }
+                                        let id = ui.make_persistent_id("prop_hex_field");
+                                        let r = ui.add_sized(
+                                            Vec2::new(96.0, 28.0),
+                                            egui::TextEdit::singleline(&mut self.color_hex)
+                                                .id(id)
+                                                .font(egui::TextStyle::Monospace),
+                                        );
+                                        let r = r.labelled_by(l.id);
+                                        if !self.color_error.is_empty() {
+                                            ui.painter().rect_stroke(
+                                                r.rect.expand(1.0),
+                                                egui::CornerRadius::same(4),
+                                                Stroke::new(1.5, theme::ERROR),
+                                                egui::StrokeKind::Inside,
+                                            );
+                                            if self.color_focus {
+                                                ui.ctx().memory_mut(|m| m.request_focus(id));
+                                                self.color_focus = false;
+                                            }
+                                        }
+                                        if r.lost_focus()
+                                            && ui.input(|i| i.key_pressed(Key::Enter))
+                                        {
+                                            apply_color = true;
+                                        }
+                                    });
+                                    if apply_color {
+                                        self.apply_color_hex(&primary_name);
+                                    }
+                                    if self.show_color_popup {
+                                        ui.horizontal(|ui| {
+                                            ui.spacing_mut().item_spacing.x = 6.0;
+                                            for hex in [
+                                                "#C0392B", "#2E86DE", "#27AE60", "#F39C12",
+                                                "#8E44AD", "#7F8C8D",
+                                            ] {
+                                                let rgb = Rgb::parse_hex(hex).unwrap();
+                                                let (rect, resp) = ui.allocate_exact_size(
+                                                    Vec2::new(28.0, 28.0),
+                                                    Sense::click(),
+                                                );
+                                                ui.painter().rect_filled(
+                                                    rect,
+                                                    4.0,
+                                                    Color32::from_rgb(
+                                                        rgb.0[0], rgb.0[1], rgb.0[2],
+                                                    ),
+                                                );
+                                                let selected = current_hex
+                                                    .eq_ignore_ascii_case(hex);
+                                                if selected {
+                                                    ui.painter().rect_stroke(
+                                                        rect.expand(1.0),
+                                                        4.0,
+                                                        Stroke::new(2.0, theme::ACCENT),
+                                                        egui::StrokeKind::Inside,
+                                                    );
+                                                } else if resp.hovered() {
+                                                    ui.painter().rect_stroke(
+                                                        rect,
+                                                        4.0,
+                                                        Stroke::new(1.0, theme::TEXT_PRIMARY),
+                                                        egui::StrokeKind::Inside,
+                                                    );
+                                                }
+                                                resp.widget_info(|| {
+                                                    egui::WidgetInfo::labeled(
+                                                        egui::Role::Button,
+                                                        true,
+                                                        format!("Colour {hex}"),
+                                                    )
+                                                });
+                                                if resp.clicked() {
+                                                    self.color_hex = hex.to_string();
+                                                    self.apply_color_hex(&primary_name);
+                                                    self.show_color_popup = false;
+                                                }
+                                            }
+                                        });
+                                    }
+                                    if !self.color_error.is_empty() {
+                                        ui.label(
+                                            RichText::new(&self.color_error)
+                                                .size(theme::SMALL_SIZE)
+                                                .color(theme::ERROR),
+                                        );
+                                    }
+                                }
                             });
-                            if resp.clicked() {
-                                self.color_hex = hex.to_string();
-                                self.apply_color_hex(&primary_name);
-                                self.show_color_popup = false;
-                            }
-                        }
                     });
-                }
-                if !self.color_error.is_empty() {
-                    ui.label(
-                        RichText::new(&self.color_error).color(Color32::from_rgb(230, 90, 80)),
-                    );
-                }
             });
     }
 
+    fn properties_empty_state(&self, ui: &mut Ui) {
+        ui.vertical_centered(|ui| {
+            ui.add_space(24.0);
+            ui.add(
+                egui::Label::new(RichText::new("⬚").size(24.0).color(theme::TEXT_MUTED))
+                    .selectable(false),
+            );
+            ui.add_space(4.0);
+            ui.add(
+                egui::Label::new(
+                    RichText::new("Nothing selected")
+                        .size(theme::BODY_SIZE)
+                        .strong()
+                        .color(theme::TEXT_PRIMARY),
+                )
+                .selectable(false),
+            );
+            ui.add_space(2.0);
+            ui.allocate_ui_with_layout(
+                Vec2::new(180.0, 0.0),
+                egui::Layout::top_down(egui::Align::Center),
+                |ui| {
+                    ui.set_width(180.0);
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(
+                                "Select an object in the viewport or list to edit its properties.",
+                            )
+                            .size(12.5)
+                            .color(theme::TEXT_SECONDARY),
+                        )
+                        .wrap()
+                        .selectable(false),
+                    );
+                },
+            );
+            ui.add_space(6.0);
+            ui.add(
+                egui::Label::new(
+                    RichText::new("M Move · R Rotate · S Scale · Ctrl+D Duplicate")
+                        .size(theme::SMALL_SIZE)
+                        .color(theme::TEXT_MUTED),
+                )
+                .selectable(false),
+            );
+        });
+    }
+
     fn apply_tf_field(&mut self, i: usize, name: &str, current_center: &Vec3) {
-        let Some(val) = parse_f64(&self.tf_fields[i]) else {
-            let label = [
-                "Position X (mm)",
-                "Position Y (mm)",
-                "Position Z (mm)",
-                "Rotation X (deg)",
-                "Rotation Y (deg)",
-                "Rotation Z (deg)",
-                "Scale X",
-                "Scale Y",
-                "Scale Z",
-            ][i];
-            if i >= 6 {
-                self.set_status("Scale factors must be positive numbers.", true);
+        let label = PROP_TF_LABELS[i];
+        let Some(val) = parse_f64(&self.tf_fields[i]).filter(|v| v.is_finite()) else {
+            let msg = if i >= 6 {
+                "Scale factors must be positive numbers.".to_string()
             } else {
-                self.set_status(format!("{label} must be a number."), true);
-            }
+                format!("{label} must be a number.")
+            };
+            self.set_status(msg.clone(), true);
+            self.tf_error = Some((i, msg));
+            self.tf_focus = Some(i);
             self.refresh_tf_fields();
             return;
         };
+        self.tf_error = None;
         match i {
             0..=2 => {
                 let mut delta = [0.0f64; 3];
@@ -4583,7 +4912,10 @@ impl FettleApp {
                     .unwrap_or([1.0; 3]);
                 match scale_field_apply(current, idx, val, self.scale_link) {
                     Err(msg) => {
-                        self.set_status(msg, true);
+                        let msg = msg.to_string();
+                        self.set_status(msg.clone(), true);
+                        self.tf_error = Some((i, msg));
+                        self.tf_focus = Some(i);
                     }
                     Ok((f, _result)) => {
                         if f.iter().any(|x| (x - 1.0).abs() > 1e-9) {
@@ -4636,6 +4968,7 @@ impl FettleApp {
             }
             None => {
                 self.color_error = "Colour must be a hex value like #C0392B.".to_string();
+                self.color_focus = true;
                 // revert to the object's current colour
                 let cur = self
                     .engine

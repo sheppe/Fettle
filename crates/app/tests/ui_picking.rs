@@ -156,6 +156,8 @@ fn numeric_transform_fields_and_grid_snap() {
     h.run();
     let c = h.state().scene().objects[0].world_bbox().center();
     assert!((c.x - 10.4).abs() < 1e-6, "x={}", c.x);
+    h.get_by_label("Snapping").click();
+    h.run();
     h.get_by_label("Snap now").click();
     h.run();
     let c2 = h.state().scene().objects[0].world_bbox().center();
