@@ -54,3 +54,23 @@
 - Self-check harness at `7ad1f38`: `ui_fix_panel_width` **PASS** (240.0 empty + populated); `ui_fix_toolbar_960` **PASS** (one row, band 30 px, max centre delta 0.0); `ui_fix_onboarding_card` **PASS** (all copy + 6 chips + centred); `ui_fix_busy_card` **PASS** (progress rect at viewport top [477.7,107.0,…], Cancel 32 px enabled button, `Cancelled. Scene unchanged.`); `ui_fix_dialog_shell` still FAIL — expected pre-T8, plus test-side: `Export` lookup picks the toolbar button [143.16,40.0,209.84,70.0] → tester must scope to the modal.
 - `gizmo_numeric` verdict: **test-side stale label** — `scenarios.rs:607` clicks the old toolbar `Add Box`; open `+ Add ▾` then click `Add Box`. The earlier 6/7 Snap-now failure was a **real T0 layout regression** (8 px spacing pushed the Properties panel below 800 px, clipping Snap now/Hex colour) — **fixed in `68d17db`** with compact local spacing until T5.
 - Tester R2 (verify shell at `7ad1f38`) + UX R2 (shell screenshot review) dispatched.
+
+## Round 2 — @application-tester → DONE (`759daf4`) — shell verification at `7ad1f38`
+
+- Harness label updates landed for the intentional changes; **48/48 existing cases pass**; `fix8` 4/5 (`ui_fix_dialog_shell` 2/3 — footer order expected FAIL until T8; modal-scoped Export lookup fixed); `gizmo_numeric` **7/7** (snap 10.4 → 10.0; T0 layout regression fixed in `68d17db` **confirmed**); `render_correctness_regression` **re-baselined** per D-UI-4 (viewport rect `780.03×709@248,58 → 788×696@240,75`, camera/scene identical, baseline sha `913d3005…`).
+- Verdicts: **UI-T0 PASS** (pixel probes `#1C1F25` / `#2FB6A8` exact), **UI-T1 PASS** (panel 240.0 empty + populated), **UI-T2 PASS** (copy/chips; old copy absent), **UI-T3 PASS** (960×600 controls present, 30 px band, centre delta 0.0), **UI-T4 PASS** (busy card 3/3, `Cancel operation` 32 px, cancel 1.41 ms, `Cancelled. Scene unchanged.`); T8 preview 2/3 expected fail.
+- Non-blocking observation: segmented `Move/Rotate/Scale` don't expose AccessKit selected/toggled state (harness validates via `gizmo_mode()`/status) — address in T9/T3 polish if cheap.
+
+## Round 2 — @ux-designer → DONE (`b958322`) — shell visual review
+
+- `docs/ui-fix/UX_SHELL_REVIEW.md` + 8 screenshots `docs/ui-fix/shots/shell-*.png` (empty, 960 empty, scene, selected, 960, busy, cancelled, error).
+- Verdicts: **P0-1 PASS**, **P0-2 PASS**, **P0-3 PASS conditional** on the hover tooltip, **P0-4 PARTIAL** (zones pack left; Diagnostics not right-aligned), **P1-10 PASS** (progress card + cancel flow end-to-end), **P1-1 PASS (visual)**.
+- Defects → Round 2: **SHELL-1** nav hover tooltip covers the toolbar (pre-existing `lib.rs:4925` `on_hover_text(navigation_preset.hint())` → remove; T7 adds the bottom-centre dismissible hint line), **SHELL-2** error banner overlaps top-right orientation pills (reserve right column), **SHELL-3** repair summary crowds Diagnostics / three-zone anchoring.
+- P2 notes: onboarding eyebrow alignment, 440 px card at 960, faint spinner, small dismiss glyph, subtle separators, `+ Add ▾` palette not yet opened.
+- Rulings: D-UI-1, 5, 6 honoured; D-UI-7 partially visually confirmed; D-UI-2/3 deferred to T7/T6.
+
+## Coordinator rulings — D-UI (cont.)
+
+- **D-UI-9 (engineer Round 2 split):** R2a = shell fixes (SHELL-1/2/3 + P0-4) + UI-T5 + UI-T6; R2b = UI-T7 + UI-T8; R2c = UI-T9 + UI-T10.
+- **D-UI-10 (AccessKit segmented state):** tester's observation is non-blocking polish — add selected/toggled semantics to the Move/Rotate/Scale (and Flat/Smooth) segments in T9/T3 polish if cheap; not a blocking defect.
+- R2a dispatched: @software-engineer — shell fixes + UI-T5 Properties + UI-T6 menus/Help/Keyboard shortcuts.
