@@ -73,3 +73,9 @@
 ## Round 3 (UX) — @ux-designer → DONE (`85a7d3f`)
 
 - CHANGELOG [Unreleased] sibling bullet "Phase 3.7 — per-op robustness on complex models": Cut (boolean cleanup; owlbear 867,834 tris, watertight, 13.2 s), Emboss (planar-patch placement + inherited-flag; 1,680,728 tris), Hollow (two-shell direct solid + convex-ball erosion fallback; owlbear 3.36M tris 2 shells 72.8% cavity; large_creature 9,210 tris; honest too-thick retained for 0.5 mm walls), Simplify (error-scale retry `[0.01 → 0.005 → 0.0025 → 0.00125]`; high_genus −1.9% reported honestly). user-guide Cut/Hollow/Emboss/Simplify sections updated; `docs/releases/v1.0.0.md` "Complex models, all operations." highlight; ux.md §14 addendum (no check renumbering). check_docs 27/27.
+
+## Round 5 (tester, Phase 4 close-out) — @application-tester → DONE (`f4194bd`)
+
+- **Golden:** `workflow::export_stl_geometry` updated 1,268 → 1,300 tris / 34,317.108 → 34,313.644 mm³ — cause confirmed T3.2 emboss planar-patch placement (T3.1 cut cleanup doesn't touch already-watertight results); workflow 69/69.
+- **T4.1 complex-op UI cases (fix7.rs, multi_shell_80k 81,920 tris):** complex_cut 0.42 s (41,976 tris, watertight, 4 comps, undo); complex_emboss 0.48 s (81,956 tris, 5 comps, undo); complex_hollow 0.89 s (163,840 tris, 8 comps = 4 outer + 4 cavities, vol 4,539.18, undo); complex_settle 3.59 s (81,920 tris, grounded, undo). All 4/4 checks: dialog closes at dispatch, elapsed-only busy, `Cancel unavailable`, max step < 500 ms, saved output independent check_mesh watertight all-0.
+- **Final harness: 48 cases, 355/355 checks, 0 failures.** **G4 at `f6068d3`:** 201 tests 0 fail, fmt/clippy/license/SPDX 82/82, check_docs 27/27. **DEFECTS: none.**
