@@ -7,12 +7,18 @@ use manifold_rust::manifold::Manifold;
 use manifold_rust::types::{Error as MError, MeshGL64};
 use std::fmt;
 
+pub mod decimate;
+pub use decimate::{Decimator, ToleranceDecimator};
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KernelError {
     /// Input is not a closed, oriented, manifold solid (manifold-rust
     /// `NotManifold` / `NotClosed`).
     NotClosed,
     NonFinite,
+    /// The operation was cancelled before completion; no partial output is
+    /// produced.
+    Cancelled,
     Kernel(String),
 }
 
@@ -21,6 +27,7 @@ impl fmt::Display for KernelError {
         match self {
             KernelError::NotClosed => write!(f, "mesh is not closed and manifold"),
             KernelError::NonFinite => write!(f, "mesh has non-finite vertex coordinates"),
+            KernelError::Cancelled => write!(f, "operation was cancelled"),
             KernelError::Kernel(s) => write!(f, "kernel error: {s}"),
         }
     }

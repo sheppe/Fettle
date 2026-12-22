@@ -3,6 +3,8 @@
 //! triangle count and a volume-error guard (<=1%).
 
 use fettle_geom::{Mesh, diagnose, strict_watertight};
+use fettle_kernel::decimate::{Decimator, ToleranceDecimator};
+use std::sync::atomic::AtomicBool;
 
 #[derive(Clone, Debug)]
 pub struct SimplifyOutcome {
@@ -38,33 +40,21 @@ pub fn simplify_to_target(mesh: &Mesh, target_tris: usize) -> Result<SimplifyOut
             volume_change_pct: 0.0,
         });
     }
-    // Verify the input is kernel-importable and get the achievable minimum.
-    let diag = mesh.bbox().diagonal().max(1e-9);
-    let hi_tol = diag;
-    let min_mesh = fettle_kernel::simplify(mesh, hi_tol)
-        .map_err(|e| format!("kernel could not simplify the mesh: {e}"))?;
-    let min_tris = min_mesh.tris.len();
-    if min_tris > target_tris {
-        return Err(format!(
-            "target {target_tris} triangles is below the achievable minimum ({min_tris})"
-        ));
-    }
-    let mut lo = 0.0f64;
-    let mut hi = hi_tol;
-    let mut best: Option<Mesh> = None;
-    for _ in 0..28 {
-        let mid = (lo + hi) * 0.5;
-        let cand = fettle_kernel::simplify(mesh, mid)
-            .map_err(|e| format!("kernel could not simplify the mesh: {e}"))?;
-        if cand.tris.len() <= target_tris {
-            hi = mid;
-            best = Some(cand);
-        } else {
-            lo = mid;
+    // Decimator seam (Phase 3.7): tolerance bisection lives in the kernel's
+    // `ToleranceDecimator`; guards below remain caller-side and unchanged.
+    // Round 1 keeps the synchronous signature with a no-op progress callback
+    // and a never-flipped cancel token (zero behaviour change).
+    let no_progress = |_: f64| {};
+    let cancel = AtomicBool::new(false);
+    let mut out = match ToleranceDecimator.decimate(mesh, target_tris, &no_progress, &cancel) {
+        Ok(m) => m,
+        Err(fettle_kernel::KernelError::Kernel(msg))
+            if msg.starts_with("target ") || msg.starts_with("simplification did not reach") =>
+        {
+            // Preserve the pre-seam domain-error copy exactly.
+            return Err(msg);
         }
-    }
-    let Some(mut out) = best else {
-        return Err("simplification did not reach the requested triangle count".into());
+        Err(e) => return Err(format!("kernel could not simplify the mesh: {e}")),
     };
     let volume_after = out.signed_volume();
     let mut vol_change = ((volume_after - volume_before).abs() / volume_before.abs()) * 100.0;
@@ -175,6 +165,46 @@ mod tests {
         }
         let (welded, _) = fettle_geom::weld_exact(&mesh);
         welded
+    }
+
+    #[test]
+    fn tolerance_outputs_match_phase36_baseline_exactly() {
+        // Captured from baseline HEAD e052bd7 before the decimator seam was
+        // extracted; proves the move is output- and error-identical.
+        let ico = icosphere(10.0, 4);
+        let out = simplify_ratio(&ico, 0.5).expect("ico .5");
+        assert_eq!(out.before_triangles, 5120);
+        assert_eq!(out.after_triangles, 2240);
+        assert!((out.reduction_pct - 56.25).abs() < 1e-12);
+        assert!((out.volume_change_pct - 0.437145).abs() < 5e-6);
+        assert_eq!(
+            simplify_ratio(&ico, 0.25).unwrap_err(),
+            "volume change 1.55% exceeds the 1% limit"
+        );
+        assert_eq!(
+            simplify_to_target(&ico, 0).unwrap_err(),
+            "target triangle count must be >= 1"
+        );
+        let id = simplify_to_target(&ico, 6000).expect("target>=input identity");
+        assert_eq!(id.before_triangles, 5120);
+        assert_eq!(id.after_triangles, 5120);
+        assert_eq!(id.reduction_pct, 0.0);
+        assert_eq!(id.volume_change_pct, 0.0);
+        let raw = fettle_geom::shapes::grid_cube(32, 10.0);
+        let (g, _) = fettle_geom::weld_exact(&raw);
+        let gs = simplify_ratio(&g, 0.5).expect("grid32 .5");
+        assert_eq!(gs.before_triangles, 12288);
+        assert_eq!(gs.after_triangles, 12);
+        assert_eq!(gs.volume_change_pct, 0.0);
+        let n = noisy_grid(18, 0.05, 3);
+        let ns = simplify_ratio(&n, 0.5).expect("noisy .5");
+        assert_eq!(ns.before_triangles, 3888);
+        assert_eq!(ns.after_triangles, 1944);
+        assert!((ns.volume_change_pct - 0.017297).abs() < 5e-6);
+        assert_eq!(
+            simplify_ratio(&n, 0.4).unwrap_err(),
+            "the simplified mesh was not watertight — the original mesh is unchanged"
+        );
     }
 
     #[test]
