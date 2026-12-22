@@ -1,0 +1,53 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_panel_width",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f8_objects_panel_width_240_empty",
+      "ok": true,
+      "detail": {
+        "expected": 240.0,
+        "method": "AccessKit 'Viewport' node rect.left() = Objects panel width; 1280x800",
+        "panel_width_px": 240.0,
+        "tolerance_px": 2.0,
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ]
+      }
+    },
+    {
+      "name": "f8_objects_panel_width_240_populated",
+      "ok": true,
+      "detail": {
+        "added": true,
+        "expected": 240.0,
+        "method": "AccessKit 'Viewport' node rect.left() = Objects panel width; 1280x800",
+        "objects": 1,
+        "panel_width_px": 240.0,
+        "tolerance_px": 2.0,
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 16.725784,
+  "data": {
+    "empty_ok": true,
+    "empty_panel_width_px": 240.0,
+    "method": "AccessKit 'Viewport' node rect.left() = Objects panel width; 1280x800",
+    "populated_ok": true,
+    "populated_panel_width_px": 240.0
+  }
+}

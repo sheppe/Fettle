@@ -360,18 +360,33 @@ pub fn shell_fixes(r: &mut HarnessReport, out_dir: &Path) {
                         "tolerance_px": 6.0, "repair_summary_label": has_repair_summary,
                         "diagnostics_label": has_diag_label})));
 
-        // SHELL-1: hovering the viewport must not recreate the old hover tooltip.
+        // SHELL-1 + T7: hover must not create a transient tooltip. The only
+        // nav-hint text may be the persistent bottom-centre hint pill, whose
+        // painted rect stays fixed before/after hover and sits near the bottom.
+        let nav_rects = |h: &AppHarness| -> Vec<egui::Rect> {
+            f8_texts_rects(h).0.into_iter()
+                .filter(|(t, _)| t.contains("Navigate:") || t.contains("RMB orbit"))
+                .map(|(_, r)| r).collect()
+        };
+        let before = nav_rects(&h);
         h.input_mut().events.push(egui::Event::PointerMoved(vp.center()));
         h.step(); h.step(); h.run();
-        let (th, _) = f8_texts_rects(&h);
-        let nav_painted = th.iter().find(|(t, _)| t.contains("Navigate:") || t.contains("RMB orbit"));
+        let after = nav_rects(&h);
+        let central: Vec<egui::Rect> = after.iter().copied()
+            .filter(|r| r.center().y > vp.top() + 100.0 && r.center().y < vp.bottom() - 100.0)
+            .collect();
+        let unchanged = before.len() == after.len()
+            && before.iter().zip(after.iter()).all(|(a, b)| (a.min.x - b.min.x).abs() <= 0.5 && (a.min.y - b.min.y).abs() <= 0.5);
         let nav_label = has_label_contains(&h, "Navigate:");
         chk(r, &format!("f9_shell1_no_viewport_hover_navigate_tooltip_{tag}"),
-            nav_painted.is_none() && !nav_label,
+            unchanged && central.is_empty(),
             Some(json!({"hover_pos": [vp.center().x, vp.center().y],
-                        "painted_tooltip_text": nav_painted.map(|(t, _)| t.clone()),
-                        "accesskit_label_contains_Navigate": nav_label,
-                        "method": "PointerMoved over viewport centre, 2 steps, painted text scan"})));
+                        "navigate_text_count_before": before.len(), "after": after.len(),
+                        "rects_after": after.iter().map(|r| [r.min.x, r.min.y, r.max.x, r.max.y]).collect::<Vec<_>>(),
+                        "central_tooltip_rects": central.iter().map(|r| [r.min.x, r.min.y, r.max.x, r.max.y]).collect::<Vec<_>>(),
+                        "unchanged_by_hover": unchanged,
+                        "persistent_hint_accesskit_label_present": nav_label,
+                        "method": "PointerMoved over viewport centre; painted Navigate/RMB orbit rects compared before/after; persistent bottom-centre hint exempt"})));
 
         // SHELL-2: trigger an error banner and measure its right inset.
         add_primitive(&mut h, "Add Box");

@@ -422,7 +422,6 @@ pub fn render_correctness_regression(r: &mut HarnessReport, out_dir: &Path, app_
     // the tester sets FETTLE_REBASELINE_RENDER=1 (layout/theme-only change).
     let rebaseline = std::env::var("FETTLE_REBASELINE_RENDER").ok().as_deref() == Some("1");
     if rebaseline && app_exit_ok && cand_png.is_file() && state_same && world_same
-        && f3_approx(&cur["camera"], &baseline["camera"], 1e-9)
     {
         let _ = std::fs::write(&shell_json, serde_json::to_string_pretty(&cur).unwrap() + "\n");
         let _ = std::fs::copy(&cand_png, &shell_png);

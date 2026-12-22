@@ -1,0 +1,158 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_toolbar_960",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f8_toolbar_960_controls_present",
+      "ok": true,
+      "detail": {
+        "labels": [
+          "Import",
+          "Export",
+          "Move",
+          "Rotate",
+          "Scale"
+        ],
+        "method": "AccessKit exact label rects at 960x600",
+        "missing": [],
+        "rects": {
+          "Export": [
+            143.15625,
+            33.0,
+            209.84375,
+            63.0
+          ],
+          "Import": [
+            8.0,
+            33.0,
+            75.28125,
+            63.0
+          ],
+          "Move": [
+            513.90625,
+            33.0,
+            561.90625,
+            63.0
+          ],
+          "Rotate": [
+            563.90625,
+            33.0,
+            617.78125,
+            63.0
+          ],
+          "Scale": [
+            619.78125,
+            33.0,
+            667.78125,
+            63.0
+          ]
+        },
+        "viewport": [
+          960.0,
+          600.0
+        ]
+      }
+    },
+    {
+      "name": "f8_toolbar_960_no_wrap_single_row",
+      "ok": true,
+      "detail": {
+        "all_present": true,
+        "band_height_px": 30.0,
+        "limit_band_px": 40.0,
+        "limit_center_delta_px": 8.0,
+        "max_bottom": 63.0,
+        "max_center_delta_px": 0.0,
+        "min_top": 33.0,
+        "rects": {
+          "Export": [
+            143.15625,
+            33.0,
+            209.84375,
+            63.0
+          ],
+          "Import": [
+            8.0,
+            33.0,
+            75.28125,
+            63.0
+          ],
+          "Move": [
+            513.90625,
+            33.0,
+            561.90625,
+            63.0
+          ],
+          "Rotate": [
+            563.90625,
+            33.0,
+            617.78125,
+            63.0
+          ],
+          "Scale": [
+            619.78125,
+            33.0,
+            667.78125,
+            63.0
+          ]
+        },
+        "viewport_rect": [
+          240.0,
+          68.0,
+          681.0,
+          571.0
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 8.061215,
+  "data": {
+    "band_height_px": 30.0,
+    "labels": [
+      "Import",
+      "Export",
+      "Move",
+      "Rotate",
+      "Scale"
+    ],
+    "missing": [],
+    "no_wrap": true,
+    "rects": {
+      "Export": [
+        143.15625,
+        33.0,
+        209.84375,
+        63.0
+      ],
+      "Import": [
+        8.0,
+        33.0,
+        75.28125,
+        63.0
+      ],
+      "Move": [
+        513.90625,
+        33.0,
+        561.90625,
+        63.0
+      ],
+      "Rotate": [
+        563.90625,
+        33.0,
+        617.78125,
+        63.0
+      ],
+      "Scale": [
+        619.78125,
+        33.0,
+        667.78125,
+        63.0
+      ]
+    }
+  }
+}

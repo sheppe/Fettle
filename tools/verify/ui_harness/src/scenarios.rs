@@ -26,6 +26,7 @@ pub const CASES: &[&str] = &[
     "complex_cut", "complex_emboss", "complex_hollow", "complex_settle",
     "ui_fix_panel_width", "ui_fix_toolbar_960", "ui_fix_onboarding_card", "ui_fix_busy_card", "ui_fix_dialog_shell",
     "ui_fix_t5_properties", "ui_fix_menus", "ui_fix_shell_fixes",
+    "ui_fix_t7_viewport", "ui_fix_t8_dialogs", "ui_fix_r3_fixes",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -87,6 +88,9 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "ui_fix_t5_properties" => crate::fix9::properties(&mut r, out_dir),
         "ui_fix_menus" => crate::fix9::menus(&mut r, out_dir),
         "ui_fix_shell_fixes" => crate::fix9::shell_fixes(&mut r, out_dir),
+        "ui_fix_t7_viewport" => crate::fix10::viewport_kit(&mut r, out_dir),
+        "ui_fix_t8_dialogs" => crate::fix10::dialogs(&mut r, out_dir),
+        "ui_fix_r3_fixes" => crate::fix10::r3_fixes(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }
@@ -1616,13 +1620,14 @@ fn camera_nav(r: &mut HarnessReport) {
     for trig in ["f6", "dblmmb", "toolbar", "f"] {
         fit_checks(&mut h, trig, r);
     }
-    // --- check 40 bits: SHELL-1 removed the viewport hover hint tooltip + Diagnostics idle + Renderer tooltip
+    // --- check 40 bits: T7 persistent bottom-centre nav hint text + Diagnostics idle + Renderer tooltip.
+    // (SHELL-1 removed the old transient hover tooltip; the hint line is now a fixed UI element.)
     h.input_mut().events.push(egui::Event::PointerMoved(vr.center()));
     h.step(); h.run();
-    let hint_ok = !has_label_contains(&h, "Navigate:") && !has_label_contains(&h, "RMB orbit")
-        && !has_label_contains(&h, "MMB/wheel zoom");
-    chk(r, "c40_viewport_hover_hint_removed", hint_ok,
-        Some(json!({"expected": "No 'Navigate:' tooltip on viewport hover (SHELL-1; T7 adds the bottom-centre hint line)"})));
+    let hint_ok = has_label_contains(&h, "Navigate: RMB orbit")
+        || has_label_contains(&h, "MMB/wheel zoom");
+    chk(r, "c40_nav_hint_text_present", hint_ok,
+        Some(json!({"expected": "Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit."})));
     // fresh empty app diagnostics idle
     let mut he = harness_with_paths(Vec::new());
     he.run();
@@ -1844,9 +1849,10 @@ fn nav_presets(r: &mut HarnessReport) {
     let vr5 = vp_rect(&h5);
     h5.input_mut().events.push(egui::Event::PointerMoved(vr5.center()));
     h5.step(); h5.run();
-    let hint_text_ok = !has_label_contains(&h5, "Navigate:") && !has_label_contains(&h5, "RMB orbit");
-    chk(r, "c39_viewport_hover_has_no_navigate_tooltip", hint_text_ok,
-        Some(json!({"expected": "No viewport hover Navigate tooltip (SHELL-1; T7 adds the bottom-centre dismissible hint)"})));
+    let hint_text_ok = has_label_contains(&h5, "Navigate: RMB orbit")
+        || has_label_contains(&h5, "MMB/wheel zoom");
+    chk(r, "c39_viewport_nav_hint_text_present", hint_text_ok,
+        Some(json!({"expected": "Persistent bottom-centre nav hint (T7): Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit."})));
     let _ = hint_b;
     let _ = std::fs::remove_dir_all(&tmp_dir);
 }
