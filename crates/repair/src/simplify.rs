@@ -102,7 +102,6 @@ pub fn simplify_to_target_with_algorithm(
         return Err("mesh is not watertight — run repair first".into());
     }
     let input_components = input_diag.shells;
-    let _ = input_components; // used by the orphan-component guard below
     let volume_before = mesh.signed_volume();
     if volume_before.is_nan() || volume_before <= 0.0 {
         return Err("mesh is not a closed positive-volume solid".into());
@@ -196,8 +195,24 @@ pub fn simplify_to_target_with_algorithm(
             "the simplified mesh was not watertight — the original mesh is unchanged".into(),
         );
     }
-    // Cleanup/pinch surgery can nudge the surface; re-check the volume guard
-    // on the final mesh.
+    // Decimation/pinch surgery can detach small closed fragments from a single
+    // input shell (the owlbear came out as 27 components). Keep at most the
+    // number of vertex-connected components the strict input had (dropping
+    // orphan fragments deterministically), then re-run the strict and volume
+    // guards on the pruned mesh. Intentional multi-shell inputs keep all their
+    // shells because their output component count is already <= input count.
+    let (pruned, dropped_components, _dropped_triangles) =
+        crate::pinch::drop_orphan_components(&out, input_components);
+    if dropped_components > 0 {
+        out = pruned;
+        if !strict_watertight(&diagnose(&out)) {
+            return Err(
+                "the simplified mesh was not watertight — the original mesh is unchanged".into(),
+            );
+        }
+    }
+    // Cleanup/pinch/orphan surgery can nudge the surface; re-check the volume
+    // guard on the final mesh.
     let volume_after = out.signed_volume();
     vol_change = ((volume_after - volume_before).abs() / volume_before.abs()) * 100.0;
     if vol_change.is_nan() || vol_change > 1.0 {
@@ -548,5 +563,47 @@ mod tests {
         )
         .expect_err("open input rejects even when no decimation is needed");
         assert_eq!(err, "mesh is not watertight — run repair first");
+    }
+    #[test]
+    fn intentional_multi_shell_input_keeps_all_four_components() {
+        // Four well-separated icospheres (20,480 tris) forced through the
+        // meshopt pipeline: the orphan-component guard must keep all 4 shells.
+        let mut positions = Vec::new();
+        let mut tris = Vec::new();
+        for i in 0..4u32 {
+            let sphere = icosphere(10.0, 4);
+            let base = positions.len() as u32;
+            let ox = i as f64 * 30.0;
+            positions.extend(
+                sphere
+                    .positions
+                    .into_iter()
+                    .map(|p| fettle_geom::Vec3::new(p.x + ox, p.y, p.z)),
+            );
+            for t in sphere.tris {
+                tris.push([base + t[0], base + t[1], base + t[2]]);
+            }
+        }
+        let multi = Mesh { positions, tris };
+        let (in_comps, _) = fettle_geom::vertex_components(&multi);
+        assert_eq!(in_comps, 4);
+        assert!(strict_watertight(&diagnose(&multi)));
+        let cancel = AtomicBool::new(false);
+        let out = simplify_ratio_with_algorithm(
+            &multi,
+            0.5,
+            SimplifyAlgorithm::Meshopt,
+            &|_| {},
+            &cancel,
+        )
+        .expect("multi-shell simplify");
+        let (out_comps, _) = fettle_geom::vertex_components(&out.mesh);
+        assert_eq!(
+            out_comps, 4,
+            "multi-shell input must keep exactly 4 components"
+        );
+        assert!(strict_watertight(&diagnose(&out.mesh)));
+        assert!(out.volume_change_pct <= 1.0);
+        assert!(out.after_triangles < out.before_triangles);
     }
 }

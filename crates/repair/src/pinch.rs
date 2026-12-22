@@ -34,13 +34,24 @@
 //!    loops larger than 128 vertices or with repeated vertices are left
 //!    unfilled and reported honestly via `watertight = false`.
 //!
+//! 5. **Orphan component pruning** (`drop_orphan_components`, applied by
+//!    `simplify_to_target` after the strict guard): decimation/pinch surgery
+//!    can leave detached closed fragments (the owlbear output had 27
+//!    components: main 837,836 tris plus 26 closed shells). When the output has
+//!    more vertex-connected components than the strict input had, keep the N
+//!    largest components (N = input component count, deterministic tie-break)
+//!    and drop the rest. Intentional multi-shell inputs therefore keep all
+//!    their shells; the caller re-runs the strict and volume guards afterward.
+//!
 //! Limits (`RepairBudget`): passes, splits, fill loops, defect-edge count and
 //! wall time are all bounded; exceeding a limit returns an honest
 //! `watertight = false` outcome (caller decides whether to reject). No RNG,
 //! no unsafe, deterministic for the same input. Callers must still apply the
 //! product guards (volume ≤1%, strict watertightness, cleanup fallback).
 
-use fettle_geom::{Mesh, boundary_loops, diagnose, strict_watertight, weld_exact};
+use fettle_geom::{
+    Mesh, boundary_loops, diagnose, strict_watertight, vertex_components, weld_exact,
+};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
@@ -614,6 +625,55 @@ pub fn repair_pinches_with_control(
     })
 }
 
+/// Drop detached orphan components when decimation/repair fragmented the
+/// output beyond the input's component count.
+///
+/// Keeps the `expected_components` largest vertex-connected components
+/// (deterministic tie-break: component triangle count desc, lowest face index,
+/// component id) and removes all others; output vertices are re-welded to drop
+/// unreferenced positions. When the mesh already has at most
+/// `expected_components` components this is a no-op (returns a clone and zero
+/// drops), preserving intentional multi-shell inputs. Returns
+/// `(mesh, dropped_components, dropped_triangles)`.
+pub fn drop_orphan_components(mesh: &Mesh, expected_components: usize) -> (Mesh, usize, usize) {
+    let keep = expected_components.max(1);
+    let (ncomp, comp_of) = vertex_components(mesh);
+    if ncomp <= keep {
+        return (mesh.clone(), 0, 0);
+    }
+    let mut sizes = vec![0usize; ncomp];
+    let mut min_face = vec![usize::MAX; ncomp];
+    for (fi, &c) in comp_of.iter().enumerate() {
+        if c != u32::MAX && fi < mesh.tris.len() {
+            sizes[c as usize] += 1;
+            if fi < min_face[c as usize] {
+                min_face[c as usize] = fi;
+            }
+        }
+    }
+    let mut ids: Vec<(u32, usize, usize)> = (0..ncomp as u32)
+        .map(|c| (c, sizes[c as usize], min_face[c as usize]))
+        .collect();
+    ids.sort_by(|a, b| b.1.cmp(&a.1).then(a.2.cmp(&b.2)).then(a.0.cmp(&b.0)));
+    let keep_set: HashSet<u32> = ids.iter().take(keep).map(|x| x.0).collect();
+    let mut kept: Vec<[u32; 3]> = Vec::with_capacity(mesh.tris.len());
+    let mut dropped_tris = 0usize;
+    for (fi, t) in mesh.tris.iter().enumerate() {
+        let c = comp_of.get(fi).copied().unwrap_or(u32::MAX);
+        if c != u32::MAX && keep_set.contains(&c) {
+            kept.push(*t);
+        } else {
+            dropped_tris += 1;
+        }
+    }
+    let dropped_components = ids.len().saturating_sub(keep);
+    let raw = Mesh {
+        positions: mesh.positions.clone(),
+        tris: kept,
+    };
+    (weld_exact(&raw).0, dropped_components, dropped_tris)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -752,5 +812,99 @@ mod tests {
         let out = repair_pinches(&two_tetra_pinch(), &tiny);
         assert!(!out.watertight, "defect-edge cap must reject pinch budget");
         assert_eq!(out.splits, 0);
+    }
+    #[test]
+    fn fragmented_output_drops_orphan_components_to_input_count() {
+        let main = box_mesh(Vec3::ZERO, Vec3::new(10.0, 10.0, 10.0)); // 12 tris
+        let mut positions = main.positions.clone();
+        let mut tris = main.tris.clone();
+        // Tiny detached closed tetra (4 tris) = fragment.
+        let base = positions.len() as u32;
+        positions.extend([
+            Vec3::new(50.0, 0.0, 0.0),
+            Vec3::new(51.0, 0.0, 0.0),
+            Vec3::new(50.0, 1.0, 0.0),
+            Vec3::new(50.0, 0.0, 1.0),
+        ]);
+        for t in oriented_tetra(
+            Vec3::new(50.0, 0.0, 0.0),
+            Vec3::new(51.0, 0.0, 0.0),
+            Vec3::new(50.0, 1.0, 0.0),
+            Vec3::new(50.0, 0.0, 1.0),
+        ) {
+            tris.push([base + t[0], base + t[1], base + t[2]]);
+        }
+        let fragmented = Mesh { positions, tris };
+        let (n, _) = vertex_components(&fragmented);
+        assert_eq!(n, 2, "fixture must have main + 1 detached fragment");
+        let (cleaned, dropped_comps, dropped_tris) = drop_orphan_components(&fragmented, 1);
+        assert_eq!(dropped_comps, 1);
+        assert_eq!(dropped_tris, 4);
+        let (n2, _) = vertex_components(&cleaned);
+        assert_eq!(n2, 1, "fragment must be dropped");
+        assert_eq!(cleaned.tris.len(), 12);
+        assert!(strict_watertight(&diagnose(&cleaned)));
+        let v_main = main.signed_volume();
+        let v_clean = cleaned.signed_volume();
+        assert!((v_clean - v_main).abs() < 1e-9, "main volume preserved");
+        // Deterministic + no-op when already at/below expected count.
+        let (again, dc2, dt2) = drop_orphan_components(&cleaned, 1);
+        assert_eq!((dc2, dt2), (0, 0));
+        assert_eq!(again.tris, cleaned.tris);
+        assert_eq!(again.positions, cleaned.positions);
+    }
+
+    #[test]
+    fn intentional_multi_shell_components_are_preserved() {
+        // Four equally sized separated boxes = 4 intentional shells.
+        let mut positions = Vec::new();
+        let mut tris = Vec::new();
+        for i in 0..4u32 {
+            let ox = i as f64 * 30.0;
+            let m = box_mesh(Vec3::new(ox, 0.0, 0.0), Vec3::new(10.0, 10.0, 10.0));
+            let base = positions.len() as u32;
+            positions.extend(m.positions);
+            for t in m.tris {
+                tris.push([base + t[0], base + t[1], base + t[2]]);
+            }
+        }
+        let multi = Mesh { positions, tris };
+        let (n, _) = vertex_components(&multi);
+        assert_eq!(n, 4);
+        let (kept, dropped, dropped_tris) = drop_orphan_components(&multi, 4);
+        assert_eq!((dropped, dropped_tris), (0, 0));
+        let (n2, _) = vertex_components(&kept);
+        assert_eq!(
+            n2, 4,
+            "intentional multi-shell input must stay 4 components"
+        );
+        assert_eq!(kept.tris.len(), 48);
+        // With one extra tiny fragment and expected=4, only the fragment drops.
+        let base = multi.positions.len() as u32;
+        let mut p5 = multi.positions.clone();
+        let mut t5 = multi.tris.clone();
+        p5.extend([
+            Vec3::new(200.0, 0.0, 0.0),
+            Vec3::new(201.0, 0.0, 0.0),
+            Vec3::new(200.0, 1.0, 0.0),
+            Vec3::new(200.0, 0.0, 1.0),
+        ]);
+        for t in oriented_tetra(
+            Vec3::new(200.0, 0.0, 0.0),
+            Vec3::new(201.0, 0.0, 0.0),
+            Vec3::new(200.0, 1.0, 0.0),
+            Vec3::new(200.0, 0.0, 1.0),
+        ) {
+            t5.push([base + t[0], base + t[1], base + t[2]]);
+        }
+        let fragmented = Mesh {
+            positions: p5,
+            tris: t5,
+        };
+        let (cleaned, dropped, dropped_tris) = drop_orphan_components(&fragmented, 4);
+        assert_eq!((dropped, dropped_tris), (1, 4));
+        let (n3, _) = vertex_components(&cleaned);
+        assert_eq!(n3, 4);
+        assert!(strict_watertight(&diagnose(&cleaned)));
     }
 }
