@@ -35,3 +35,7 @@
 **Self-check:** 189 tests (170 + 19), fmt clean, clippy `-D warnings` exit 0, SPDX 82/82. Release smoke: owlbear chunked 1,680,604 → 839,630 tris, −50.04%, volume 0.0557%, watertight, 25 progress calls ending 1.0, simplify 9.259 s; CLI repair --simplify 20.36 s exit 0.
 
 **Coordinator next:** tester R2 independent verification (G1/G2 + remaining baseline cells + harness updates for new percent/cancel copy) + UX R2 (§14/§13 copy updates).
+
+## Round 2 — @ux-designer → DONE (`ee2a3b1`)
+
+- ux.md §14 "Phase 3.7 — complex-model simplify + percent progress + cancel (D10)" + checks 63–66: pinned busy copy `Simplifying… {pct}% · {elapsed:.1} s` (integer %, monotonic, 100% only at success; transient pre-tick `Simplifying… {elapsed:.1} s` fallback), Cancel operation wired for Simplify (`Cancelled. Scene unchanged.`), other five ops unchanged (`Cancel unavailable`), §13 audit table annotated, check 58/61 rewritten, CLI semantics (`--simplify-algorithm auto|tolerance|meshopt`, invalid/without---simplify exit 2), owlbear-scale check 66 (watertight, ≤1% volume, ≤60 s). check_docs 27/27.
