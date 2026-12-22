@@ -110,7 +110,7 @@ impl Default for Camera {
         Camera {
             target: [0.0, 0.0, 10.0],
             yaw: 0.65,
-            pitch: 0.42,
+            pitch: 0.32,
             distance: 160.0,
             fov_y: 45.0f32.to_radians(),
         }
@@ -212,11 +212,71 @@ impl Camera {
         }
         self.distance = new;
     }
+    /// Legacy fit-to-bbox helper kept for callers/tests without a viewport;
+    /// uses a nominal 800x600 viewport and the UI-T7 70% framing rule.
     pub fn fit(&mut self, min: Vec3, max: Vec3) {
+        self.fit_in_view(min, max, 800.0, 600.0);
+    }
+
+    /// UI-T7 fit: target = bbox centre; distance so the largest visible bbox
+    /// extent projects to 70% of min(viewport width, height), preserving the
+    /// current yaw/pitch. For the common landscape viewport the pixels-per-
+    /// world-unit at the target plane is h / (2 * distance * tan(fov/2)).
+    pub fn fit_in_view(&mut self, min: Vec3, max: Vec3, width: f32, height: f32) {
         let center = (min + max) * 0.5;
-        let diag = (max - min).length().max(1.0);
+        let ext = max - min;
+        let extent = ext.x.abs().max(ext.y.abs()).max(ext.z.abs()).max(1e-3) as f32;
         self.target = [center.x as f32, center.y as f32, center.z as f32];
-        self.distance = (diag as f32) * 1.35 / (self.fov_y * 0.5).tan();
+        let min_dim = width.min(height).max(1.0);
+        let target_span = 0.70 * min_dim;
+        let px_per_unit_factor = height.max(1.0) / min_dim;
+        self.distance = (extent * px_per_unit_factor / (2.0 * (self.fov_y * 0.5).tan() * 0.70))
+            .clamp(1.0, 50000.0);
+        let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, height));
+        let corners = [
+            [min.x as f32, min.y as f32, min.z as f32],
+            [max.x as f32, min.y as f32, min.z as f32],
+            [max.x as f32, max.y as f32, min.z as f32],
+            [min.x as f32, max.y as f32, min.z as f32],
+            [min.x as f32, min.y as f32, max.z as f32],
+            [max.x as f32, min.y as f32, max.z as f32],
+            [max.x as f32, max.y as f32, max.z as f32],
+            [min.x as f32, max.y as f32, max.z as f32],
+        ];
+        for _ in 0..8 {
+            let mut min_x = f32::INFINITY;
+            let mut max_x = f32::NEG_INFINITY;
+            let mut min_y = f32::INFINITY;
+            let mut max_y = f32::NEG_INFINITY;
+            let mut ok = true;
+            for c in corners {
+                match self.project(rect, c) {
+                    Some(p) => {
+                        min_x = min_x.min(p.x);
+                        max_x = max_x.max(p.x);
+                        min_y = min_y.min(p.y);
+                        max_y = max_y.max(p.y);
+                    }
+                    None => {
+                        ok = false;
+                        break;
+                    }
+                }
+            }
+            if !ok {
+                self.distance = (self.distance * 1.5).min(50000.0);
+                continue;
+            }
+            let span = (max_x - min_x).max(max_y - min_y);
+            if !span.is_finite() || span <= 1e-4 {
+                break;
+            }
+            let factor = span / target_span;
+            if (factor - 1.0).abs() < 0.002 {
+                break;
+            }
+            self.distance = (self.distance * factor).clamp(1.0, 50000.0);
+        }
     }
     /// Ray through pixel coordinates inside `rect` (egui points).
     pub fn ray_pixel(&self, rect: egui::Rect, pos: egui::Pos2) -> ([f32; 3], [f32; 3]) {
@@ -417,7 +477,7 @@ pub struct GpuVertex {
 #[derive(Clone, Copy, Debug, Pod, Zeroable)]
 pub struct GpuGridVertex {
     pub pos: [f32; 3],
-    pub color: [f32; 3],
+    pub color: [f32; 4],
 }
 
 /// Per-object uniform: model matrix, inverse-transpose normal matrix and
@@ -509,11 +569,12 @@ struct U {
 
 struct VIn {
     @location(0) pos: vec3<f32>,
-    @location(1) color: vec3<f32>,
+    @location(1) color: vec4<f32>,
 };
 struct VOut {
     @builtin(position) clip: vec4<f32>,
-    @location(0) color: vec3<f32>,
+    @location(0) color: vec4<f32>,
+    @location(1) world: vec3<f32>,
 };
 
 @vertex
@@ -521,17 +582,22 @@ fn vs_grid(v: VIn) -> VOut {
     var o: VOut;
     o.clip = u.vp * vec4<f32>(v.pos, 1.0);
     o.color = v.color;
+    o.world = v.pos;
     return o;
 }
 
 @fragment
 fn fs_grid(in: VOut) -> @location(0) vec4<f32> {
-    return vec4<f32>(in.color, 1.0);
+    let r = clamp(length(in.world.xz) / 141.42136, 0.0, 1.0);
+    let fade = mix(1.0, 0.4, r);
+    return vec4<f32>(in.color.rgb, in.color.a * fade);
 }
 "#;
 
-const GRID_COLOR: [f32; 3] = [0.24, 0.26, 0.30];
-const BED_COLOR: [f32; 3] = [0.36, 0.38, 0.44];
+const GRID_COLOR: [f32; 4] = [0.6235, 0.7020, 0.7843, 0.12];
+const GRID_MAJOR_COLOR: [f32; 4] = [0.6235, 0.7020, 0.7843, 0.22];
+const BED_FILL_COLOR: [f32; 4] = [0.1843, 0.7137, 0.6588, 0.04];
+const BED_COLOR: [f32; 4] = [0.1843, 0.7137, 0.6588, 0.40];
 const DEFAULT_OBJ_COLOR: [f32; 3] = [0.72, 0.76, 0.83];
 
 fn push_grid(verts: &mut Vec<GpuGridVertex>, indices: &mut Vec<u32>) {
@@ -539,7 +605,7 @@ fn push_grid(verts: &mut Vec<GpuGridVertex>, indices: &mut Vec<u32>) {
                     b: [f32; 3],
                     c: [f32; 3],
                     d: [f32; 3],
-                    col: [f32; 3],
+                    col: [f32; 4],
                     verts: &mut Vec<GpuGridVertex>,
                     indices: &mut Vec<u32>| {
         let base = verts.len() as u32;
@@ -552,14 +618,30 @@ fn push_grid(verts: &mut Vec<GpuGridVertex>, indices: &mut Vec<u32>) {
     let half = 100.0f32;
     let w = 0.25f32;
     let step = 10.0f32;
+    // Print-bed fill under the grid.
+    add_quad(
+        [-half, -half, z - 0.01],
+        [half, -half, z - 0.01],
+        [half, half, z - 0.01],
+        [-half, half, z - 0.01],
+        BED_FILL_COLOR,
+        verts,
+        indices,
+    );
     let mut v = -half;
+    let mut n = -10i32;
     while v <= half + 0.01 {
+        let col = if n % 5 == 0 {
+            GRID_MAJOR_COLOR
+        } else {
+            GRID_COLOR
+        };
         add_quad(
             [v - w, -half, z],
             [v + w, -half, z],
             [v + w, half, z],
             [v - w, half, z],
-            GRID_COLOR,
+            col,
             verts,
             indices,
         );
@@ -568,19 +650,48 @@ fn push_grid(verts: &mut Vec<GpuGridVertex>, indices: &mut Vec<u32>) {
             [half, v - w, z],
             [half, v + w, z],
             [-half, v + w, z],
-            GRID_COLOR,
+            col,
             verts,
             indices,
         );
         v += step;
+        n += 1;
     }
-    // print bed border
-    let b = 2.0f32;
+    // print bed perimeter outline (1.5 px at target, 1.0 world units thick)
+    let b = 0.75f32;
+    let pad = 100.0f32;
     add_quad(
-        [-half - b, -half - b, z],
-        [half + b, -half - b, z],
-        [half + b, -half + b, z],
-        [-half - b, -half + b, z],
+        [-pad - b, -pad - b, z + 0.02],
+        [pad + b, -pad - b, z + 0.02],
+        [pad + b, -pad + b, z + 0.02],
+        [-pad - b, -pad + b, z + 0.02],
+        BED_COLOR,
+        verts,
+        indices,
+    );
+    add_quad(
+        [-pad - b, pad - b, z + 0.02],
+        [pad + b, pad - b, z + 0.02],
+        [pad + b, pad + b, z + 0.02],
+        [-pad - b, pad + b, z + 0.02],
+        BED_COLOR,
+        verts,
+        indices,
+    );
+    add_quad(
+        [-pad - b, -pad, z + 0.02],
+        [-pad + b, -pad, z + 0.02],
+        [-pad + b, pad, z + 0.02],
+        [-pad - b, pad, z + 0.02],
+        BED_COLOR,
+        verts,
+        indices,
+    );
+    add_quad(
+        [pad - b, -pad, z + 0.02],
+        [pad + b, -pad, z + 0.02],
+        [pad + b, pad, z + 0.02],
+        [pad - b, pad, z + 0.02],
         BED_COLOR,
         verts,
         indices,
@@ -591,7 +702,7 @@ fn push_grid(verts: &mut Vec<GpuGridVertex>, indices: &mut Vec<u32>) {
         [30.0, -w, 0.01],
         [30.0, w, 0.01],
         [0.0, w, 0.01],
-        [0.75, 0.25, 0.25],
+        [0.898, 0.325, 0.294, 0.55],
         verts,
         indices,
     );
@@ -600,7 +711,7 @@ fn push_grid(verts: &mut Vec<GpuGridVertex>, indices: &mut Vec<u32>) {
         [w, 0.0, 0.01],
         [w, 30.0, 0.01],
         [-w, 30.0, 0.01],
-        [0.25, 0.7, 0.3],
+        [0.341, 0.722, 0.361, 0.55],
         verts,
         indices,
     );
@@ -610,7 +721,7 @@ fn push_grid(verts: &mut Vec<GpuGridVertex>, indices: &mut Vec<u32>) {
         [w, 0.0, 0.0],
         [w, 0.0, 30.0],
         [-w, 0.0, 30.0],
-        [0.3, 0.45, 0.85],
+        [0.290, 0.561, 0.906, 0.55],
         verts,
         indices,
     );
@@ -904,7 +1015,7 @@ fn create_pipeline(device: &wgpu::Device, format: wgpu::TextureFormat) -> GpuPip
             shader_location: 0,
         },
         wgpu::VertexAttribute {
-            format: wgpu::VertexFormat::Float32x3,
+            format: wgpu::VertexFormat::Float32x4,
             offset: 12,
             shader_location: 1,
         },
@@ -955,7 +1066,11 @@ fn create_pipeline(device: &wgpu::Device, format: wgpu::TextureFormat) -> GpuPip
             module: &grid_shader,
             entry_point: Some("fs_grid"),
             compilation_options: Default::default(),
-            targets: &[color_target],
+            targets: &[Some(wgpu::ColorTargetState {
+                format,
+                blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+                write_mask: wgpu::ColorWrites::ALL,
+            })],
         }),
         primitive: wgpu::PrimitiveState {
             topology: wgpu::PrimitiveTopology::TriangleList,

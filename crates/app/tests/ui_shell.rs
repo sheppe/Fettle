@@ -265,9 +265,10 @@ fn shell_fixes_tooltip_banner_anchor_and_status_zones() {
     h.step();
     std::thread::sleep(std::time::Duration::from_millis(650));
     h.step();
-    assert!(
-        h.query_by_label_contains("Navigate:").is_none(),
-        "viewport hover must not show the nav-hint tooltip"
+    assert_eq!(
+        h.query_all_by_label_contains("Navigate:").count(),
+        1,
+        "viewport hover must not raise a second nav-hint tooltip (only the inline hint line)"
     );
 
     for (w, hgt) in [(1280.0f32, 800.0f32), (960.0, 600.0)] {
@@ -281,12 +282,20 @@ fn shell_fixes_tooltip_banner_anchor_and_status_zones() {
         h.key_press(egui::Key::Delete);
         h.run();
         let vp = h.get_by_label("Viewport").rect();
-        for axis in ["+X", "+Y", "+Z"] {
+        for view in [
+            "View from right (+X)",
+            "View from left (−X)",
+            "View from front (+Y)",
+            "View from back (−Y)",
+            "View from top (+Z)",
+            "View from bottom (−Z)",
+        ] {
             assert!(
-                h.query_by_label(axis).is_some(),
-                "missing orientation {axis}"
+                h.query_by_label(view).is_some(),
+                "missing orientation {view}"
             );
         }
+        assert!(h.query_by_label("+X").is_none(), "old +X pill must be gone");
         let dismiss = h.get_by_label("Dismiss");
         let dr = dismiss.rect();
         // Banner sits below the orientation row and never invades the reserved
@@ -314,13 +323,11 @@ fn shell_fixes_tooltip_banner_anchor_and_status_zones() {
             "banner left inset: {:?}",
             msg.rect()
         );
-        // Below the orientation buttons (top +8, height ~30 => bottom <= 42).
-        let z = h.get_by_label("+Z").rect();
+        // The banner never invades the reserved right orientation column.
         assert!(
-            msg.rect().top() > z.bottom() + 1.0,
-            "banner overlaps orientation row: msg={:?} +Z={:?}",
-            msg.rect(),
-            z
+            msg.rect().right() <= vp.right() - 112.0 + 1.0,
+            "error text enters orientation reserve column: msg={:?}",
+            msg.rect()
         );
 
         // SHELL-3: Diagnostics right-anchored, centre fixed, independent of the

@@ -1235,6 +1235,8 @@ pub struct FettleApp {
     tf_focus: Option<usize>,
     /// One-shot focus request for the invalid colour hex field.
     color_focus: bool,
+    /// UI-T7 session-scoped navigation hint dismissal (not persisted).
+    nav_hint_dismissed: bool,
     // expanded groups
     expanded: std::collections::BTreeSet<ObjId>,
     // async boolean timing
@@ -1675,6 +1677,7 @@ impl FettleApp {
             tf_error: None,
             tf_focus: None,
             color_focus: false,
+            nav_hint_dismissed: false,
             expanded: std::collections::BTreeSet::new(),
             last_boolean_ms: None,
             pending_import: None,
@@ -2266,7 +2269,11 @@ impl FettleApp {
                 })
             });
         if let Some(b) = b {
-            self.camera.fit(b.min, b.max);
+            let (w, h) = self
+                .viewport_rect
+                .map(|r| (r.width(), r.height()))
+                .unwrap_or((640.0, 480.0));
+            self.camera.fit_in_view(b.min, b.max, w, h);
         } else {
             self.camera = Camera::default();
         }
@@ -5530,21 +5537,67 @@ impl FettleApp {
 
     fn paint_headless_viewport(&self, ui: &Ui, rect: egui::Rect, cam: &Camera) {
         let p = ui.painter_at(rect);
-        p.rect_filled(rect, 0.0, Color32::from_rgb(19, 22, 27));
-        // projected grid lines at z=0
+        p.rect_filled(rect, 0.0, theme::VIEWPORT_BG);
+        // projected grid/bed/axes at z=0 (UI-T7 palette)
         let proj = |pt: [f32; 3]| cam.project(rect, pt);
+        let bed = [
+            [-100.0, -100.0, 0.0],
+            [100.0, -100.0, 0.0],
+            [100.0, 100.0, 0.0],
+            [-100.0, 100.0, 0.0],
+        ];
+        let bed_pts: Vec<Pos2> = bed.iter().filter_map(|&q| proj(q)).collect();
+        if bed_pts.len() == 4 {
+            p.add(egui::Shape::convex_polygon(
+                bed_pts.clone(),
+                Color32::from_rgba_unmultiplied(0x2f, 0xb6, 0xa8, 10),
+                Stroke::NONE,
+            ));
+            for i in 0..4 {
+                p.line_segment(
+                    [bed_pts[i], bed_pts[(i + 1) % 4]],
+                    Stroke::new(1.5, Color32::from_rgba_unmultiplied(0x2f, 0xb6, 0xa8, 102)),
+                );
+            }
+        }
         let mut v = -100.0;
-        while v <= 100.0 {
+        let mut n = -10i32;
+        while v <= 100.0 + 0.01 {
+            let alpha = if n % 5 == 0 { 56 } else { 31 };
+            let col = Color32::from_rgba_unmultiplied(0x9f, 0xb3, 0xc8, alpha);
             if let (Some(a), Some(b)) = (proj([v, -100.0, 0.0]), proj([v, 100.0, 0.0])) {
-                p.line_segment([a, b], Stroke::new(1.0, Color32::from_rgb(45, 50, 58)));
+                p.line_segment([a, b], Stroke::new(1.0, col));
             }
             if let (Some(a), Some(b)) = (
                 proj([-100.0, v, 0.0]),
                 Some(proj([100.0, v, 0.0])).flatten(),
             ) {
-                p.line_segment([a, b], Stroke::new(1.0, Color32::from_rgb(45, 50, 58)));
+                p.line_segment([a, b], Stroke::new(1.0, col));
             }
             v += 10.0;
+            n += 1;
+        }
+        let axis_alpha = 140;
+        for (a, b, col) in [
+            (
+                [0.0, 0.0, 0.0],
+                [30.0, 0.0, 0.0],
+                Color32::from_rgba_unmultiplied(0xe5, 0x53, 0x4b, axis_alpha),
+            ),
+            (
+                [0.0, 0.0, 0.0],
+                [0.0, 30.0, 0.0],
+                Color32::from_rgba_unmultiplied(0x57, 0xb8, 0x5c, axis_alpha),
+            ),
+            (
+                [0.0, 0.0, 0.0],
+                [0.0, 0.0, 30.0],
+                Color32::from_rgba_unmultiplied(0x4a, 0x8f, 0xe7, axis_alpha),
+            ),
+        ] {
+            if let (Some(a), Some(b)) = (proj(a), proj(b)) {
+                p.line_segment([a, b], Stroke::new(1.5, col));
+            }
         }
         // objects: draw edges (wireframe) colored; selected highlighted.
         // Uses the per-change UI cache so large meshes are never touched per frame.
@@ -5645,59 +5698,16 @@ impl FettleApp {
             );
         }
         let empty = self.engine.scene.objects.is_empty() && self.engine.scene.groups.is_empty();
+        // UI-T7 legend + scale stay above the grid, below floating overlays.
+        self.viewport_legend_and_scale(ui, rect, cam);
         // First-run onboarding card (UI-T2): one centred card painted on the
         // viewport overlay after the grid/axes texture, so the axes never cross
         // the copy. Replaces the three dim floating labels.
-        if empty {
-            if self.dialog.is_none() {
-                self.onboarding_card(ui, rect);
-            }
-        } else {
-            // Axis indicator buttons (+X +Y +Z) top-right
-            let mut axis_child = ui.new_child(
-                egui::UiBuilder::new()
-                    .max_rect(egui::Rect::from_min_size(
-                        egui::pos2(rect.right() - 170.0, rect.top() + 8.0),
-                        Vec2::new(160.0, 30.0),
-                    ))
-                    .layout(egui::Layout::left_to_right(egui::Align::Center)),
-            );
-            axis_child.horizontal(|ui| {
-                for (label, ax) in [("+X", Axis3::X), ("+Y", Axis3::Y), ("+Z", Axis3::Z)] {
-                    let b = ui.button(RichText::new(label).color(ax.color()).strong());
-                    if b.clicked() {
-                        // View from the chosen axis direction.
-                        match ax {
-                            Axis3::X => {
-                                self.camera.yaw = std::f32::consts::FRAC_PI_2;
-                                self.camera.pitch = 0.0;
-                            }
-                            Axis3::Y => {
-                                self.camera.yaw = 0.0;
-                                self.camera.pitch = viewport::PITCH_LIMIT * 0.999;
-                            }
-                            Axis3::Z => {
-                                self.camera.yaw = 0.0;
-                                self.camera.pitch = 1.2;
-                            }
-                        }
-                    }
-                }
-            });
-            // Dimension overlay bottom-left for primary object
-            if let Some(sel) = self.ui_cache.as_ref().and_then(|c| c.selection.as_ref()) {
-                let txt = sel.bbox_txt.clone();
-                let p = ui.painter_at(rect);
-                let pos = egui::pos2(rect.left() + 12.0, rect.bottom() - 16.0);
-                p.text(
-                    pos,
-                    Align2::LEFT_BOTTOM,
-                    txt,
-                    egui::FontId::proportional(14.0),
-                    Color32::from_rgb(220, 225, 235),
-                );
-            }
+        if empty && self.dialog.is_none() {
+            self.onboarding_card(ui, rect);
         }
+        // UI-T7 orientation compass replaces the old +X/+Y/+Z pills.
+        self.compass(ui, rect, cam);
         // Rubber-band box-select rectangle (L→R enclosed = blue, R→L crossing = green).
         if let Some(bs) = &self.box_select {
             let p = ui.painter_at(rect);
@@ -5719,6 +5729,10 @@ impl FettleApp {
         if !self.engine.scene.selection.is_empty() {
             self.draw_gizmo(ui, rect, cam);
         }
+        // UI-T7 dismissible bottom-centre navigation hint (session-scoped).
+        if self.dialog.is_none() && !self.nav_hint_dismissed {
+            self.nav_hint(ui, rect);
+        }
         // UI-T4: long-op progress card lives over the viewport (top-centre),
         // not in the status bar; errors/warnings surface as a dismissible
         // banner below it. Both are hidden while a modal dialog is open.
@@ -5730,6 +5744,279 @@ impl FettleApp {
         };
         if self.error_banner_active() {
             self.error_banner(ui, rect, busy_offset);
+        }
+    }
+
+    fn viewport_legend_and_scale(&self, ui: &mut Ui, rect: egui::Rect, cam: &Camera) {
+        let legend_text = "Bed 200 × 200 mm · Grid 10 mm";
+        let galley = ui.painter().layout_no_wrap(
+            legend_text.to_string(),
+            egui::FontId::proportional(theme::SMALL_SIZE),
+            theme::TEXT_SECONDARY,
+        );
+        let pad_x = 6.0f32;
+        let pad_y = 4.0f32;
+        let pill_w = galley.size().x + 2.0 * pad_x;
+        let pill_h = galley.size().y + 2.0 * pad_y;
+        let px_per_mm = rect.height() / (2.0 * cam.distance.max(1.0) * (cam.fov_y * 0.5).tan());
+        let bar_len = (50.0 * px_per_mm).clamp(32.0, 160.0);
+        let bottom_y = rect.bottom() - 12.0;
+        let bar_rect = egui::Rect::from_min_size(
+            egui::pos2(rect.left() + 12.0, bottom_y - 4.0),
+            Vec2::new(bar_len, 4.0),
+        );
+        let label_size = ui.painter().layout_no_wrap(
+            "50 mm".to_string(),
+            egui::FontId::proportional(11.0),
+            theme::TEXT_MUTED,
+        );
+        let label_pos = egui::pos2(bar_rect.left(), bar_rect.top() - 3.0 - label_size.size().y);
+        let legend_rect = egui::Rect::from_min_size(
+            egui::pos2(rect.left() + 12.0, label_pos.y - 8.0 - pill_h),
+            Vec2::new(pill_w, pill_h),
+        );
+        let p = ui.painter_at(rect);
+        p.rect(
+            legend_rect,
+            egui::CornerRadius::same(6),
+            theme::CARD_SCRIM,
+            Stroke::new(1.0, theme::BORDER),
+            egui::StrokeKind::Inside,
+        );
+        p.text(
+            legend_rect.left_top() + Vec2::new(pad_x, pad_y),
+            Align2::LEFT_TOP,
+            legend_text,
+            egui::FontId::proportional(theme::SMALL_SIZE),
+            theme::TEXT_SECONDARY,
+        );
+        p.text(
+            label_pos,
+            Align2::LEFT_TOP,
+            "50 mm",
+            egui::FontId::proportional(11.0),
+            theme::TEXT_MUTED,
+        );
+        p.rect_filled(bar_rect, 0.0, theme::TEXT_SECONDARY);
+        for x in [bar_rect.left(), bar_rect.right() - 1.0] {
+            p.rect_filled(
+                egui::Rect::from_min_size(
+                    egui::pos2(x, bar_rect.top() - 2.0),
+                    Vec2::new(1.0, bar_rect.height() + 4.0),
+                ),
+                0.0,
+                theme::TEXT_SECONDARY,
+            );
+        }
+        // Accessible labels for the painted legend/scale text (static).
+        let _ = ui.put(
+            egui::Rect::from_min_size(
+                legend_rect.left_top() + Vec2::new(pad_x, pad_y),
+                galley.size(),
+            ),
+            egui::Label::new(
+                RichText::new(legend_text)
+                    .size(theme::SMALL_SIZE)
+                    .color(Color32::TRANSPARENT),
+            )
+            .selectable(false)
+            .sense(Sense::empty()),
+        );
+        let _ = ui.put(
+            egui::Rect::from_min_size(label_pos, label_size.size()),
+            egui::Label::new(
+                RichText::new("50 mm")
+                    .size(11.0)
+                    .color(Color32::TRANSPARENT),
+            )
+            .selectable(false)
+            .sense(Sense::empty()),
+        );
+    }
+
+    fn compass(&mut self, ui: &mut Ui, rect: egui::Rect, cam: &Camera) {
+        let frame = egui::Rect::from_min_size(
+            egui::pos2(rect.right() - 12.0 - 96.0, rect.top() + 12.0),
+            Vec2::splat(96.0),
+        );
+        {
+            let p = ui.painter_at(rect);
+            p.rect(
+                frame,
+                egui::CornerRadius::same(10),
+                Color32::from_rgba_premultiplied(24, 27, 32, 224),
+                Stroke::new(1.0, theme::BORDER),
+                egui::StrokeKind::Inside,
+            );
+        }
+        let bg = ui.interact(
+            frame,
+            ui.make_persistent_id("compass_background"),
+            Sense::hover(),
+        );
+        let _ = bg.on_hover_text("View orientation — click a face to snap the camera");
+        let center = frame.center();
+        let (_, r, u) = cam.basis();
+        let dot = |a: [f32; 3], b: [f32; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        let axes = [
+            ([1.0f32, 0.0, 0.0], "X", theme::AXIS_X),
+            ([0.0f32, 1.0, 0.0], "Y", theme::AXIS_Y),
+            ([0.0f32, 0.0, 1.0], "Z", theme::AXIS_Z),
+        ];
+        let p = ui.painter_at(frame);
+        for (v, label, col) in axes {
+            let dx = dot(v, r);
+            let dy = -dot(v, u);
+            let dir = Vec2::new(dx, dy);
+            let len = dir.length();
+            let unit = if len > 1e-4 {
+                dir / len
+            } else {
+                Vec2::new(0.0, -1.0)
+            };
+            let tip = center + unit * 22.0;
+            p.line_segment([center, tip], Stroke::new(1.5, col));
+            p.text(
+                tip + unit * 5.0,
+                Align2::CENTER_CENTER,
+                label,
+                egui::FontId::proportional(11.0),
+                col,
+            );
+        }
+        p.circle_filled(center, 3.0, theme::TEXT_SECONDARY);
+        // Six canonical view targets around the compass (24x24 each).
+        let targets: [(&'static str, f32, f32, Vec2); 6] = [
+            (
+                "View from right (+X)",
+                std::f32::consts::FRAC_PI_2,
+                0.0,
+                Vec2::new(36.0, 0.0),
+            ),
+            (
+                "View from left (−X)",
+                -std::f32::consts::FRAC_PI_2,
+                0.0,
+                Vec2::new(-36.0, 0.0),
+            ),
+            (
+                "View from front (+Y)",
+                0.0,
+                viewport::PITCH_LIMIT * 0.999,
+                Vec2::new(0.0, -36.0),
+            ),
+            (
+                "View from back (−Y)",
+                std::f32::consts::PI,
+                viewport::PITCH_LIMIT * 0.999,
+                Vec2::new(0.0, 36.0),
+            ),
+            ("View from top (+Z)", 0.0, 1.2, Vec2::new(24.0, -24.0)),
+            ("View from bottom (−Z)", 0.0, -1.2, Vec2::new(-24.0, 24.0)),
+        ];
+        let mut chosen: Option<(f32, f32)> = None;
+        for (i, (label, yaw, pitch, off)) in targets.into_iter().enumerate() {
+            let tr = egui::Rect::from_center_size(center + off, Vec2::splat(24.0));
+            let resp = ui.interact(
+                tr,
+                ui.make_persistent_id(("compass_target", i)),
+                Sense::click(),
+            );
+            if resp.hovered() {
+                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            }
+            if resp.hovered() {
+                ui.painter()
+                    .circle_stroke(tr.center(), 10.0, Stroke::new(1.0, theme::ACCENT));
+            }
+            if resp.has_focus() {
+                ui.painter()
+                    .circle_stroke(tr.center(), 12.0, Stroke::new(2.0, theme::ACCENT));
+            }
+            let activate = resp.clicked()
+                || (resp.has_focus()
+                    && ui.input(|inp| inp.key_pressed(Key::Enter) || inp.key_pressed(Key::Space)));
+            if activate {
+                chosen = Some((yaw, pitch));
+            }
+            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+            let _ = resp.on_hover_text(label);
+        }
+        if let Some((yaw, pitch)) = chosen {
+            self.camera.yaw = yaw;
+            self.camera.pitch = pitch;
+        }
+    }
+
+    fn nav_hint(&mut self, ui: &mut Ui, rect: egui::Rect) {
+        let text = "Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit.";
+        let galley = ui.painter().layout_no_wrap(
+            text.to_string(),
+            egui::FontId::proportional(theme::SMALL_SIZE),
+            theme::TEXT_SECONDARY,
+        );
+        let w = (8.0 + 14.0 + 8.0 + galley.size().x + 8.0 + 24.0 + 8.0).min(rect.width() - 24.0);
+        let h = (galley.size().y + 10.0).max(34.0);
+        let area = egui::Rect::from_min_size(
+            egui::pos2(rect.center().x - w * 0.5, rect.bottom() - 12.0 - h),
+            Vec2::new(w, h),
+        );
+        let mut child = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(area)
+                .layout(egui::Layout::top_down(egui::Align::Center)),
+        );
+        let mut dismiss = false;
+        egui::Frame::new()
+            .fill(theme::CARD_SCRIM)
+            .stroke(Stroke::new(1.0, theme::BORDER))
+            .corner_radius(egui::CornerRadius::same(6))
+            .inner_margin(egui::Margin::symmetric(8, 5))
+            .show(&mut child, |ui| {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 8.0;
+                    let (ir, _) = ui.allocate_exact_size(Vec2::splat(14.0), Sense::empty());
+                    let p = ui.painter_at(ir);
+                    p.rect_stroke(
+                        ir.shrink(3.0),
+                        egui::CornerRadius::same(4),
+                        Stroke::new(1.0, theme::TEXT_MUTED),
+                        egui::StrokeKind::Inside,
+                    );
+                    p.line_segment(
+                        [
+                            egui::pos2(ir.center().x, ir.top() + 5.0),
+                            egui::pos2(ir.center().x, ir.top() + 8.0),
+                        ],
+                        Stroke::new(1.0, theme::TEXT_MUTED),
+                    );
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(text)
+                                .size(theme::SMALL_SIZE)
+                                .color(theme::TEXT_SECONDARY),
+                        )
+                        .selectable(false),
+                    );
+                    let b = ui.add(
+                        egui::Button::new(RichText::new("✕").size(11.0).color(theme::TEXT_MUTED))
+                            .frame(false)
+                            .min_size(Vec2::new(24.0, 24.0)),
+                    );
+                    b.widget_info(|| {
+                        egui::WidgetInfo::labeled(
+                            egui::Role::Button,
+                            true,
+                            "Dismiss navigation hint",
+                        )
+                    });
+                    if b.on_hover_text("Hide navigation hint").clicked() {
+                        dismiss = true;
+                    }
+                });
+            });
+        if dismiss {
+            self.nav_hint_dismissed = true;
         }
     }
 
