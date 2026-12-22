@@ -32,3 +32,17 @@
 ## Coordinator rulings — D-UI (cont.)
 
 - **D-UI-4 (R2 baseline):** R2 re-runs the full suite (48 + fix8) against the clean shell-pass HEAD, not `ae8cf8a`; the `ae8cf8a` numbers stay historical only. `gizmo_numeric` is triaged by @software-engineer (real regression → fix; else tester re-baselines with the reason recorded); `render_correctness_regression` is re-baselined deliberately after the shell pass.
+
+## Round 1 — @software-engineer → DONE (T0–T4 landed; alignment pass queued)
+
+- Commits: `8ac097f` UI-T0 theme foundation (`crates/app/src/theme.rs`), `e831879` UI-T1 panel fixed 240 px, `58392c8` UI-T2 centred onboarding card, `68d17db` UI-T3 grouped non-wrapping toolbar + persistent Move|Rotate|Scale + `+ Add ▾`, `38bfed0` UI-T4 30 px status bar + viewport progress card + dismissible error banner. New `crates/app/tests/ui_shell.rs` + `tests/common/mod.rs`; `crates/app/tests/*` updated for the new layout.
+- Self-reported gates: fmt clean; clippy `-D warnings` 0; `cargo test --workspace` **208 passed**; license 85/85; layers OK. T1 evidence: empty boundary 114.625 px → 240 px empty/populated. T3 evidence: at 960 px `Flat` y=55 vs `Import` y=53 pre-fix → one row post-fix (26–34 px control heights).
+- Intentional label changes for tester: `Shading: Flat/Smooth` → `Flat` / `Smooth`; bare `Add Box … Add Wedge` moved from toolbar to `+ Add ▾` palette (`Add Box` … labels); `Move/Rotate/Scale` toolbar-only (viewport strip removed); onboarding old copy removed; busy text/Cancel out of status bar (progress card); new `Error`/`Dismiss` banner labels; stable: `Import`, `Repair`, `Undo`, `Redo`, `Fit view`, `Status`, `Repair summary`, `Diagnostics`, `Objects`, `Properties`, `Cancel operation`, `Cancelled. Scene unchanged.`
+- Engineer raised 6 UX_SPEC alignment questions (iteration cap reached before applying) → rulings D-UI-5..8; R1b alignment pass dispatched.
+
+## Coordinator rulings — D-UI (cont.)
+
+- **D-UI-5 (compass):** remove the `Compass` toolbar control — UX_SPEC §4: the View group has no separate compass; the orientation compass is the UI-T7 viewport widget.
+- **D-UI-6 (theme helper + tokens):** add root re-export `fettle_app::install_ui_theme(ctx)` (keep `theme::install`); apply the UX_SPEC token refinements — button text 12.5, `item_spacing` (8, 6), monospace 12.5, toolbar controls 30 px high, onboarding geometry/copy per UX_SPEC §3.
+- **D-UI-7 (labels):** Undo/Redo icon-only visually with accessible labels `Undo`/`Redo`; `+ Add ▾` items visible+accessible `Add Box` … `Add Wedge` with UX_SPEC sublabels; status bar drops the visible micro-labels but keeps accessible names `Repair summary`/`Diagnostics` and the exact value strings (UX_SPEC §5.1).
+- **D-UI-8 (self-check + triage):** after alignment the engineer runs the tester's fix8 cases and `gizmo_numeric` read-only (no edits under `tools/verify/**`) — triage `gizmo_numeric` (grid-snap centre 10.4): fix if a real regression, else report for tester re-baseline.
