@@ -284,8 +284,11 @@ fn undo_redo_shortcuts_and_stress() {
 fn about_dialog_and_esc_cancel() {
     let mut h = harness_with(Vec::new());
     open_menu(&mut h, "Help", "About Fettle");
-    let about = format!("Version {}", env!("CARGO_PKG_VERSION"));
-    assert!(h.query_by_label(&about).is_some());
+    let about = format!("Version {} (commit ", env!("CARGO_PKG_VERSION"));
+    assert!(
+        h.query_by_label_contains(&about).is_some(),
+        "missing About version line starting {about}"
+    );
     h.key_press(egui::Key::Escape);
     h.run();
     assert_eq!(h.state().dialog, None);

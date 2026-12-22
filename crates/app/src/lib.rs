@@ -1237,6 +1237,12 @@ pub struct FettleApp {
     color_focus: bool,
     /// UI-T7 session-scoped navigation hint dismissal (not persisted).
     nav_hint_dismissed: bool,
+    /// Title of the dialog that already received first-control focus.
+    dialog_focus_title: Option<String>,
+    /// Pending focus target after an inline dialog validation error.
+    dialog_error_focus: Option<egui::Id>,
+    /// Lazily loaded 64x64 About icon texture.
+    about_icon: Option<egui::TextureHandle>,
     // expanded groups
     expanded: std::collections::BTreeSet<ObjId>,
     // async boolean timing
@@ -1426,6 +1432,102 @@ fn menu_item(
     };
     enabled && response.clicked()
 }
+
+fn dialog_width(dlg: &Dialog) -> f32 {
+    match dlg {
+        Dialog::ImportStl(_) => 480.0,
+        Dialog::Export(_) => 520.0,
+        Dialog::Cut(_) => 520.0,
+        Dialog::Hollow(_) => 480.0,
+        Dialog::Simplify(_) => 520.0,
+        Dialog::Emboss(_) => 560.0,
+        Dialog::Lithophane(_) => 560.0,
+        Dialog::RepairReport(_) => 560.0,
+        Dialog::Preferences => 520.0,
+        Dialog::About => 480.0,
+        Dialog::SaveChanges(_) => 480.0,
+        Dialog::KeyboardShortcuts => 520.0,
+    }
+}
+
+fn dialog_primary_button(ui: &mut egui::Ui, label: &str, enabled: bool) -> egui::Response {
+    let text = RichText::new(label)
+        .size(theme::BUTTON_SIZE)
+        .strong()
+        .color(if enabled {
+            theme::ACCENT_ON
+        } else {
+            theme::TEXT_MUTED
+        });
+    ui.add_enabled(
+        enabled,
+        egui::Button::new(text)
+            .fill(if enabled {
+                theme::ACCENT
+            } else {
+                theme::RAISED
+            })
+            .stroke(Stroke::new(
+                1.0,
+                if enabled {
+                    theme::ACCENT
+                } else {
+                    theme::BORDER
+                },
+            ))
+            .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8))
+            .min_size(Vec2::new(88.0, 32.0)),
+    )
+}
+
+fn dialog_secondary_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
+    ui.add(
+        egui::Button::new(
+            RichText::new(label)
+                .size(theme::BUTTON_SIZE)
+                .color(theme::TEXT_PRIMARY),
+        )
+        .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8))
+        .min_size(Vec2::new(88.0, 32.0)),
+    )
+}
+
+fn dialog_danger_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
+    ui.add(
+        egui::Button::new(
+            RichText::new(label)
+                .size(theme::BUTTON_SIZE)
+                .strong()
+                .color(Color32::WHITE),
+        )
+        .fill(Color32::from_rgb(0xb3, 0x3a, 0x30))
+        .stroke(Stroke::new(1.0, Color32::from_rgb(0xb3, 0x3a, 0x30)))
+        .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8))
+        .min_size(Vec2::new(88.0, 32.0)),
+    )
+}
+
+fn dialog_row<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    ui.add_space(8.0);
+    ui.separator();
+    ui.add_space(8.0);
+    ui.spacing_mut().interact_size.y = 32.0;
+    ui.spacing_mut().button_padding = Vec2::new(12.0, 7.0);
+    ui.horizontal(|ui| {
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            add(ui)
+        })
+    })
+    .inner
+    .inner
+}
+
+fn dialog_error_label(ui: &mut egui::Ui, msg: &str) {
+    ui.label(RichText::new(msg).size(11.5).color(theme::ERROR));
+}
+
+const LICENSE_URL: &str = "https://github.com/sheppe/Fettle/blob/main/LICENSE";
 
 fn collapsible_header(ui: &mut egui::Ui, label: &'static str, open: &mut bool) {
     let (rect, response) =
@@ -1678,6 +1780,9 @@ impl FettleApp {
             tf_focus: None,
             color_focus: false,
             nav_hint_dismissed: false,
+            dialog_focus_title: None,
+            dialog_error_focus: None,
+            about_icon: None,
             expanded: std::collections::BTreeSet::new(),
             last_boolean_ms: None,
             pending_import: None,
@@ -3379,6 +3484,9 @@ impl FettleApp {
             if let Some(p) = self.initial_open.take() {
                 self.open_project(&p.to_string_lossy());
             }
+        }
+        if self.dialog.is_none() {
+            self.dialog_focus_title = None;
         }
         self.process_dropped_input(&ctx);
         self.handle_shortcuts(&ctx);
@@ -7035,12 +7143,52 @@ impl FettleApp {
             Dialog::KeyboardShortcuts => "Keyboard shortcuts".to_string(),
             Dialog::SaveChanges(_) => "Save changes?".to_string(),
         };
+        let width = dialog_width(dlg);
+        let inner_w = width - 32.0;
+        let focus_first = self.dialog_focus_title.as_deref() != Some(title.as_str());
+        if focus_first {
+            self.dialog_focus_title = Some(title.clone());
+        }
+        if let Some(id) = self.dialog_error_focus.take() {
+            ctx.memory_mut(|m| m.request_focus(id));
+        }
+        let max_h = (ctx.content_rect().height() * 0.7).clamp(200.0, 520.0);
         let mut keep = true;
         let mut close_after = false;
-        egui::Modal::new(egui::Id::unique("fettle_modal")).show(ctx, |ui| {
-            ui.set_max_width(520.0);
-            ui.label(theme::dialog_title(&title));
+        let keyboard_shortcuts = matches!(dlg, Dialog::KeyboardShortcuts);
+        let repair_report = matches!(dlg, Dialog::RepairReport(_));
+        let modal_id = egui::Id::unique("fettle_modal");
+        let mut modal = egui::Modal::new(modal_id).frame(
+            egui::Frame::new()
+                .fill(theme::PANEL_BG)
+                .stroke(Stroke::new(1.0, theme::BORDER))
+                .corner_radius(egui::CornerRadius::same(10))
+                .inner_margin(egui::Margin::same(16))
+                .shadow(egui::Shadow::NONE),
+        );
+        // Give the Area a first-frame max_rect tall enough for the capped
+        // scroll body plus header/footer/padding; otherwise egui's 600x400
+        // default clips tall dialogs (e.g. Keyboard shortcuts).
+        modal.area = modal.area.default_size(Vec2::new(width, max_h + 96.0));
+        modal
+            .show(ctx, |ui| {
+            ui.set_width(inner_w);
+            ui.set_min_width(inner_w);
+            ui.set_max_width(inner_w);
+            ui.allocate_ui_with_layout(
+                Vec2::new(inner_w, 24.0),
+                egui::Layout::left_to_right(egui::Align::Center),
+                |ui| {
+                    ui.label(theme::dialog_title(&title));
+                },
+            );
             ui.separator();
+            ui.add_space(8.0);
+            egui::ScrollArea::vertical()
+                .max_height(max_h.max(120.0))
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
+            ui.set_width(inner_w);
             match dlg {
                 Dialog::ImportStl(d) => {
                     ui.label("STL files carry no units; millimetres is the default. Change Units if the model imports at the wrong scale.");
@@ -7051,9 +7199,8 @@ impl FettleApp {
                         }
                     });
                     ui.checkbox(&mut d.repair_after, "Repair after import");
-                    ui.separator();
-                    ui.horizontal(|ui| {
-                        if ui.button("Import").clicked() {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Import", true).clicked() {
                             let paths = d.paths.clone();
                             let units = d.units.clone();
                             let repair = d.repair_after;
@@ -7061,7 +7208,7 @@ impl FettleApp {
                             close_after = true;
                             self.perform_import(paths, &units, repair);
                         }
-                        if ui.button("Cancel").clicked() {
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
                             self.dialog = None;
                             close_after = true;
                             self.pending_drop_note = None;
@@ -7082,33 +7229,20 @@ impl FettleApp {
                     }
                     ui.separator();
                     ui.label(RichText::new(&d.result).strong());
-                    ui.horizontal(|ui| {
-                        if ui.button("Close").clicked() {
-                            if let Some(m) = &d.result.strip_prefix("Result: ") {
-                                self.set_status(format!("Result: {}", m), false);
-                            }
-                            self.dialog = None;
-                            close_after = true;
-                        }
-                        if d.deep_offer
-                            && ui.button("Try deep repair (slower)").clicked()
-                            && let Some(name) = d.target_name.clone()
-                        {
-                            // Dialog stays open and re-renders in place when
-                            // the background deep repair completes.
-                            self.start_async_repair(name, true, 5, 600.0);
-                        }
-                    });
-                    if close_after {
-                        keep = false;
-                    }
                 }
                 Dialog::Export(d) => {
                     let has_selection = !self.engine.scene.selection.is_empty();
+                    let mut export_enter = false;
                     ui.horizontal(|ui| {
                         let l = ui.label("File name");
                         let r = ui.add(egui::TextEdit::singleline(&mut d.file_name).desired_width(220.0));
-                        r.labelled_by(l.id);
+                        let r = r.labelled_by(l.id);
+                        if focus_first {
+                            ui.memory_mut(|m| m.request_focus(r.id));
+                        }
+                        if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                            export_enter = true;
+                        }
                         if ui.button("Browse…").clicked()
                             && let Some(p) = self.file_dialog.pick_save("Export", &d.file_name, &["stl", "obj", "3mf", "obj", "ply"])
                         {
@@ -7162,8 +7296,8 @@ impl FettleApp {
                     }
                     if !empty_scope && !wt {
                         ui.label(RichText::new("Warning: the model is not watertight — slicers may fail or produce bad prints.").color(Color32::from_rgb(240, 150, 80)));
-                        ui.horizontal(|ui| {
-                            if ui.button("Repair first").clicked() {
+                        dialog_row(ui, |ui| {
+                            if dialog_secondary_button(ui, "Repair first").clicked() {
                                 let names: Vec<String> = scope_non_wt.clone();
                                 for name in &names {
                                     let _ = self.engine.execute(&Command::Repair { targets: Some(vec![name.clone()]), thickness_mm: 0.8 });
@@ -7182,32 +7316,36 @@ impl FettleApp {
                                     self.set_status(format!("Repair left {remaining} issue(s) remaining; the export is still not watertight."), false);
                                 }
                             }
-                            if ui.button("Export anyway").clicked() && self.try_export(d, true) {
+                            if (dialog_primary_button(ui, "Export anyway", true).clicked() || export_enter)
+                                && self.try_export(d, true)
+                            {
                                 self.dialog = None;
                                 close_after = true;
                             }
-                            if ui.button("Cancel").clicked() {
+                            if dialog_secondary_button(ui, "Cancel").clicked() {
                                 self.dialog = None;
                                 close_after = true;
                                 self.set_status("Cancelled. Scene unchanged.", false);
                             }
                         });
                     } else if empty_scope {
-                        ui.horizontal(|ui| {
-                            ui.add_enabled(false, egui::Button::new("Export"));
-                            if ui.button("Cancel").clicked() {
+                        dialog_row(ui, |ui| {
+                            dialog_primary_button(ui, "Export", false);
+                            if dialog_secondary_button(ui, "Cancel").clicked() {
                                 self.dialog = None;
                                 close_after = true;
                                 self.set_status("Cancelled. Scene unchanged.", false);
                             }
                         });
                     } else {
-                        ui.horizontal(|ui| {
-                            if ui.button("Export").clicked() && self.try_export(d, false) {
+                        dialog_row(ui, |ui| {
+                            if (dialog_primary_button(ui, "Export", true).clicked() || export_enter)
+                                && self.try_export(d, false)
+                            {
                                 self.dialog = None;
                                 close_after = true;
                             }
-                            if ui.button("Cancel").clicked() {
+                            if dialog_secondary_button(ui, "Cancel").clicked() {
                                 self.dialog = None;
                                 close_after = true;
                                 self.set_status("Cancelled. Scene unchanged.", false);
@@ -7215,13 +7353,14 @@ impl FettleApp {
                         });
                     }
                     if !d.error.is_empty() {
-                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
+                        dialog_error_label(ui, &d.error);
                     }
                     if close_after {
                         keep = false;
                     }
                 }
                 Dialog::Cut(d) => {
+                    let mut cut_enter = false;
                     ui.horizontal(|ui| {
                         ui.label("Plane");
                         for p in ["X", "Y", "Z", "Custom"] {
@@ -7233,21 +7372,29 @@ impl FettleApp {
                             ui.horizontal(|ui| {
                                 let l = ui.label(lab);
                                 let r = ui.add(egui::TextEdit::singleline(field).desired_width(90.0));
-                                r.labelled_by(l.id);
+                                let r = r.labelled_by(l.id);
+                                if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                                    cut_enter = true;
+                                }
                             });
                         }
                     } else {
                         ui.horizontal(|ui| {
                             let l = ui.label("Position (mm)");
                             let r = ui.add(egui::TextEdit::singleline(&mut d.position).desired_width(90.0));
-                            r.labelled_by(l.id);
-                        });
-                        if let Some(pos) = parse_f64(&d.position) {
-                            let mut v = pos as f32;
-                            let slider = ui.add(egui::Slider::new(&mut v, (pos as f32 - 100.0)..=(pos as f32 + 100.0)).text("Position slider"));
-                            if slider.changed() {
-                                d.position = fmt_len(v as f64);
+                            let r = r.labelled_by(l.id);
+                            if focus_first {
+                                ui.memory_mut(|m| m.request_focus(r.id));
                             }
+                            if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                                cut_enter = true;
+                            }
+                        });
+                        let pos = parse_f64(&d.position).unwrap_or(0.0);
+                        let mut v = pos as f32;
+                        let slider = ui.add(egui::Slider::new(&mut v, (pos as f32 - 100.0)..=(pos as f32 + 100.0)).text("Position slider"));
+                        if slider.changed() {
+                            d.position = fmt_len(v as f64);
                         }
                     }
                     ui.horizontal(|ui| {
@@ -7258,8 +7405,8 @@ impl FettleApp {
                     });
                     ui.label("Top is the side the plane normal points to (+Z for Z cuts).");
                     ui.label(theme::secondary("Preview updates as you drag."));
-                    ui.horizontal(|ui| {
-                        if ui.button("Cut").clicked() {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Cut", true).clicked() || cut_enter {
                             let plane = if d.plane == "Custom" {
                                 match (parse_f64(&d.nx), parse_f64(&d.ny), parse_f64(&d.nz), parse_f64(&d.px), parse_f64(&d.py), parse_f64(&d.pz)) {
                                     (Some(nx), Some(ny), Some(nz), Some(px), Some(py), Some(pz)) => {
@@ -7296,24 +7443,45 @@ impl FettleApp {
                                 }
                             }
                         }
-                        if ui.button("Cancel").clicked() {
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
                             self.dialog = None;
                             close_after = true;
                             self.set_status("Cancelled. Scene unchanged.", false);
                         }
                     });
                     if !d.error.is_empty() {
-                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
+                        dialog_error_label(ui, &d.error);
                     }
                     if close_after { keep = false; }
                 }
                 Dialog::Hollow(d) => {
+                    let hollow_id = egui::Id::unique("dlg_hollow_thickness");
+                    let mut hollow_enter = false;
                     let l = ui.label("Wall thickness (mm)");
-                    let r = ui.add(egui::TextEdit::singleline(&mut d.thickness).desired_width(90.0));
-                    r.labelled_by(l.id);
+                    let r = ui.add(
+                        egui::TextEdit::singleline(&mut d.thickness)
+                            .id(hollow_id)
+                            .desired_width(90.0),
+                    );
+                    let r = r.labelled_by(l.id);
+                    if focus_first {
+                        ui.memory_mut(|m| m.request_focus(r.id));
+                    }
+                    if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                        hollow_enter = true;
+                    }
+                    if !d.error.is_empty() {
+                        ui.painter().rect_stroke(
+                            r.rect.expand(1.0),
+                            egui::CornerRadius::same(4),
+                            Stroke::new(1.5, theme::ERROR),
+                            egui::StrokeKind::Outside,
+                        );
+                        dialog_error_label(ui, &d.error);
+                    }
                     ui.label("Hollowing works inward from the surface. A wall that leaves no cavity is rejected.");
-                    ui.horizontal(|ui| {
-                        if ui.button("Hollow").clicked() {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Hollow", true).clicked() || hollow_enter {
                             match parse_f64(&d.thickness) {
                                 Some(t) if t > 0.0 => {
                                     let tris = self.selected_primary_tris();
@@ -7326,27 +7494,31 @@ impl FettleApp {
                                         Ok(_) => { self.dialog = None; close_after = true; }
                                         Err(e) => {
                                             d.error = e;
+                                            self.dialog_error_focus = Some(hollow_id);
                                         }
                                     }
                                 },
                                 _ => {
                                     d.error = "Wall thickness must be a positive number.".into();
+                                    self.dialog_error_focus = Some(hollow_id);
                                     self.set_status(d.error.clone(), true);
                                 }
                             }
                         }
-                        if ui.button("Cancel").clicked() {
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
                             self.dialog = None;
                             close_after = true;
                             self.set_status("Cancelled. Scene unchanged.", false);
                         }
                     });
-                    if !d.error.is_empty() {
-                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
-                    }
                     if close_after { keep = false; }
                 }
                 Dialog::Simplify(d) => {
+                    let mut simplify_enter = false;
+                    let ratio_id = egui::Id::unique("dlg_simplify_ratio");
+                    let target_id = egui::Id::unique("dlg_simplify_target");
+                    let target_err = d.error.starts_with("Target");
+                    let ratio_err = !d.error.is_empty() && !target_err;
                     ui.horizontal(|ui| {
                         ui.radio_value(&mut d.target_mode, false, "Keep ratio");
                         ui.radio_value(&mut d.target_mode, true, "Set target");
@@ -7356,8 +7528,26 @@ impl FettleApp {
                     ui.horizontal(|ui| {
                         let l = ui.label("Ratio (%)");
                         let mut rt = d.ratio_text.clone();
-                        let r = ui.add(egui::TextEdit::singleline(&mut rt).desired_width(70.0));
-                        r.labelled_by(l.id);
+                        let r = ui.add(
+                            egui::TextEdit::singleline(&mut rt)
+                                .id(ratio_id)
+                                .desired_width(70.0),
+                        );
+                        let r = r.labelled_by(l.id);
+                        if focus_first {
+                            ui.memory_mut(|m| m.request_focus(r.id));
+                        }
+                        if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                            simplify_enter = true;
+                        }
+                        if ratio_err {
+                            ui.painter().rect_stroke(
+                                r.rect.expand(1.0),
+                                egui::CornerRadius::same(4),
+                                Stroke::new(1.5, theme::ERROR),
+                                egui::StrokeKind::Outside,
+                            );
+                        }
                         if rt != d.ratio_text {
                             d.ratio_text = rt;
                             if let Some(v) = parse_f64(&d.ratio_text) {
@@ -7365,14 +7555,35 @@ impl FettleApp {
                             }
                         }
                     });
+                    if ratio_err {
+                        dialog_error_label(ui, &d.error);
+                    }
                     ui.horizontal(|ui| {
                         let l = ui.label("Target triangles");
-                        let r = ui.add(egui::TextEdit::singleline(&mut d.target_text).desired_width(90.0));
-                        r.labelled_by(l.id);
+                        let r = ui.add(
+                            egui::TextEdit::singleline(&mut d.target_text)
+                                .id(target_id)
+                                .desired_width(90.0),
+                        );
+                        let r = r.labelled_by(l.id);
+                        if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                            simplify_enter = true;
+                        }
+                        if target_err {
+                            ui.painter().rect_stroke(
+                                r.rect.expand(1.0),
+                                egui::CornerRadius::same(4),
+                                Stroke::new(1.5, theme::ERROR),
+                                egui::StrokeKind::Outside,
+                            );
+                        }
                     });
+                    if target_err {
+                        dialog_error_label(ui, &d.error);
+                    }
                     ui.label("Simplification must stay watertight with volume change at or below 1%.");
-                    ui.horizontal(|ui| {
-                        if ui.button("Simplify").clicked() {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Simplify", true).clicked() || simplify_enter {
                             if d.target_mode {
                                 match d.target_text.trim().parse::<usize>() {
                                     Ok(n) if n >= 2 => {
@@ -7384,11 +7595,12 @@ impl FettleApp {
                                             tris,
                                         ) {
                                             Ok(_) => { self.dialog = None; close_after = true; }
-                                            Err(e) => { d.error = e; }
+                                            Err(e) => { d.error = e; self.dialog_error_focus = Some(target_id); }
                                         }
                                     }
                                     _ => {
                                         d.error = "Target triangles must be a whole number of at least 2.".into();
+                                        self.dialog_error_focus = Some(target_id);
                                         self.set_status(d.error.clone(), true);
                                     }
                                 }
@@ -7404,49 +7616,117 @@ impl FettleApp {
                                             tris,
                                         ) {
                                             Ok(_) => { self.dialog = None; close_after = true; }
-                                            Err(e) => { d.error = e; }
+                                            Err(e) => { d.error = e; self.dialog_error_focus = Some(ratio_id); }
                                         }
                                     },
                                     _ => {
                                         d.error = "Ratio must be between 1 and 99 percent.".into();
+                                        self.dialog_error_focus = Some(ratio_id);
                                         self.set_status(d.error.clone(), true);
                                     }
                                 }
                             }
                         }
-                        if ui.button("Cancel").clicked() {
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
                             self.dialog = None;
                             close_after = true;
                             self.set_status("Cancelled. Scene unchanged.", false);
                         }
                     });
-                    if !d.error.is_empty() {
-                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
-                    }
                     if close_after { keep = false; }
                 }
                 Dialog::Emboss(d) => {
+                    let mut emboss_enter = false;
+                    let emboss_text = egui::Id::unique("dlg_emboss_text");
+                    let emboss_font = egui::Id::unique("dlg_emboss_font");
+                    let emboss_size = egui::Id::unique("dlg_emboss_size");
+                    let emboss_depth = egui::Id::unique("dlg_emboss_depth");
+                    let err_field = if d.error.is_empty() {
+                        None
+                    } else if d.error.starts_with("Cannot read font") {
+                        Some(emboss_font)
+                    } else if d.error.starts_with("Size") {
+                        Some(emboss_size)
+                    } else if d.error.starts_with("Depth") {
+                        Some(emboss_depth)
+                    } else {
+                        Some(emboss_text)
+                    };
+                    let err_paint = |ui: &egui::Ui, r: &egui::Response, id: egui::Id| {
+                        if err_field == Some(id) {
+                            ui.painter().rect_stroke(
+                                r.rect.expand(1.0),
+                                egui::CornerRadius::same(4),
+                                Stroke::new(1.5, theme::ERROR),
+                                egui::StrokeKind::Outside,
+                            );
+                        }
+                    };
                     ui.horizontal(|ui| {
                         let l = ui.label("Text");
-                        let r = ui.add(egui::TextEdit::singleline(&mut d.text).desired_width(220.0));
-                        r.labelled_by(l.id);
+                        let r = ui.add(
+                            egui::TextEdit::singleline(&mut d.text)
+                                .id(emboss_text)
+                                .desired_width(220.0),
+                        );
+                        let r = r.labelled_by(l.id);
+                        err_paint(ui, &r, emboss_text);
+                        if focus_first {
+                            ui.memory_mut(|m| m.request_focus(r.id));
+                        }
+                        if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                            emboss_enter = true;
+                        }
                     });
+                    if err_field == Some(emboss_text) {
+                        dialog_error_label(ui, &d.error);
+                    }
                     ui.horizontal(|ui| {
                         let l = ui.label("Font file");
-                        let r = ui.add(egui::TextEdit::singleline(&mut d.font).desired_width(260.0));
-                        r.labelled_by(l.id);
+                        let r = ui.add(
+                            egui::TextEdit::singleline(&mut d.font)
+                                .id(emboss_font)
+                                .desired_width(260.0),
+                        );
+                        let r = r.labelled_by(l.id);
+                        err_paint(ui, &r, emboss_font);
+                        if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                            emboss_enter = true;
+                        }
                         if ui.button("Browse…").clicked()
                             && let Some(p) = self.file_dialog.pick_file("Font", &["ttf", "otf"])
                         {
                             d.font = p;
                         }
                     });
-                    for (lab, field) in [("Size (mm)", &mut d.size), ("Depth (mm)", &mut d.depth)] {
+                    if err_field == Some(emboss_font) {
+                        dialog_error_label(ui, &d.error);
+                    }
+                    for (lab, field, fid) in [
+                        ("Size (mm)", &mut d.size, emboss_size),
+                        ("Depth (mm)", &mut d.depth, emboss_depth),
+                    ] {
+                        let err_msg = if err_field == Some(fid) {
+                            Some(d.error.clone())
+                        } else {
+                            None
+                        };
                         ui.horizontal(|ui| {
                             let l = ui.label(lab);
-                            let r = ui.add(egui::TextEdit::singleline(field).desired_width(90.0));
-                            r.labelled_by(l.id);
+                            let r = ui.add(
+                                egui::TextEdit::singleline(field)
+                                    .id(fid)
+                                    .desired_width(90.0),
+                            );
+                            let r = r.labelled_by(l.id);
+                            err_paint(ui, &r, fid);
+                            if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                                emboss_enter = true;
+                            }
                         });
+                        if let Some(msg) = err_msg {
+                            dialog_error_label(ui, &msg);
+                        }
                     }
                     ui.label("Size is the font em size in millimetres; glyphs scale proportionally.");
                     ui.horizontal(|ui| {
@@ -7461,8 +7741,8 @@ impl FettleApp {
                         }
                     });
                     ui.label("Top = +Z, Bottom = −Z, Left = −X, Right = +X, Front = +Y, Back = −Y.");
-                    ui.horizontal(|ui| {
-                        if ui.button("Apply").clicked() {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Apply", true).clicked() || emboss_enter {
                             d.error.clear();
                             if d.text.trim().is_empty() {
                                 d.error = "Enter some text to emboss.".into();
@@ -7498,24 +7778,33 @@ impl FettleApp {
                             }
                             if !d.error.is_empty() && !close_after {
                                 self.set_status(d.error.clone(), true);
+                                self.dialog_error_focus = Some(if d.error.starts_with("Cannot read font") {
+                                    emboss_font
+                                } else if d.error.starts_with("Size") {
+                                    emboss_size
+                                } else if d.error.starts_with("Depth") {
+                                    emboss_depth
+                                } else {
+                                    emboss_text
+                                });
                             }
                         }
-                        if ui.button("Cancel").clicked() {
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
                             self.dialog = None;
                             close_after = true;
                             self.set_status("Cancelled. Scene unchanged.", false);
                         }
                     });
-                    if !d.error.is_empty() {
-                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
-                    }
                     if close_after { keep = false; }
                 }
                 Dialog::Lithophane(d) => {
                     ui.horizontal(|ui| {
                         let l = ui.label("Image file");
                         let r = ui.add(egui::TextEdit::singleline(&mut d.image).desired_width(250.0));
-                        r.labelled_by(l.id);
+                        let r = r.labelled_by(l.id);
+                        if focus_first {
+                            ui.memory_mut(|m| m.request_focus(r.id));
+                        }
                         if ui.button("Browse…").clicked()
                             && let Some(p) = self.file_dialog.pick_file("Image", &["png"])
                         {
@@ -7537,8 +7826,8 @@ impl FettleApp {
                     }
                     ui.checkbox(&mut d.invert, "Invert");
                     ui.label("Lighter pixels print thinner; the model sits on the print bed.");
-                    ui.horizontal(|ui| {
-                        if ui.button("Create").clicked() {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Create", true).clicked() {
                             d.error.clear();
                             let w = parse_f64(&d.width).filter(|v| *v > 0.0);
                             let h = parse_f64(&d.height).filter(|v| *v > 0.0);
@@ -7583,48 +7872,110 @@ impl FettleApp {
                                 self.set_status(d.error.clone(), true);
                             }
                         }
-                        if ui.button("Cancel").clicked() {
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
                             self.dialog = None;
                             close_after = true;
                             self.set_status("Cancelled. Scene unchanged.", false);
                         }
                     });
                     if !d.error.is_empty() {
-                        ui.label(RichText::new(&d.error).color(Color32::from_rgb(240, 120, 90)));
+                        dialog_error_label(ui, &d.error);
                     }
                     if close_after { keep = false; }
                 }
                 Dialog::Preferences => {
                     let mut chosen = self.navigation_preset;
+                    ui.label(
+                        RichText::new("Navigation")
+                            .size(12.0)
+                            .strong()
+                            .color(theme::TEXT_PRIMARY),
+                    );
                     ui.horizontal(|ui| {
-                        ui.label("Navigation preset");
-                        ui.menu_button(chosen.label(), |ui| {
-                            for p in NavPreset::ALL {
-                                if ui.selectable_label(chosen == p, p.label()).clicked() {
-                                    chosen = p;
-                                    ui.close();
+                        let _l = ui.label(theme::secondary("Navigation preset"));
+                        let resp = egui::ComboBox::from_id_salt("nav_preset_combo")
+                            .width(180.0)
+                            .selected_text(chosen.label())
+                            .show_ui(ui, |ui| {
+                                for p in NavPreset::ALL {
+                                    if ui
+                                        .selectable_value(&mut chosen, p, p.label())
+                                        .clicked()
+                                    {
+                                        ui.close();
+                                    }
                                 }
-                            }
+                            })
+                            .response;
+                        resp.widget_info(|| {
+                            egui::WidgetInfo::labeled(
+                                egui::Role::ComboBox,
+                                true,
+                                chosen.label(),
+                            )
                         });
+                        if focus_first {
+                            ui.memory_mut(|m| m.request_focus(resp.id));
+                        }
                     });
                     if chosen != self.navigation_preset {
                         self.set_navigation_preset(chosen);
                     }
-                    ui.label(chosen.describe());
+                    ui.allocate_ui_with_layout(
+                        Vec2::new(440.0, 0.0),
+                        egui::Layout::top_down(egui::Align::Min),
+                        |ui| {
+                            ui.set_width(440.0);
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new(chosen.describe())
+                                        .size(12.5)
+                                        .color(theme::TEXT_SECONDARY),
+                                )
+                                .wrap()
+                                .selectable(false),
+                            );
+                        },
+                    );
+                    ui.add_space(16.0);
+                    ui.label(
+                        RichText::new("Camera")
+                            .size(12.0)
+                            .strong()
+                            .color(theme::TEXT_PRIMARY),
+                    );
                     let mut invert = self.invert_pan;
                     if ui
-                        .checkbox(&mut invert, "Invert vertical camera motion (pan & orbit)")
+                        .checkbox(
+                            &mut invert,
+                            "Invert vertical camera motion (pan & orbit)",
+                        )
+                        .on_hover_text(
+                            "When on, vertical pan and orbit are inverted in every preset; zoom is unaffected.",
+                        )
                         .changed()
                     {
                         self.set_invert_pan(invert);
                     }
-                    ui.label(theme::secondary("Applies immediately."));
+                    ui.label(theme::small_muted("Applies immediately."));
+                    ui.add_space(8.0);
                     ui.separator();
+                    ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        if ui.button("Close").clicked() {
-                            self.dialog = None;
-                            close_after = true;
+                        if dialog_secondary_button(ui, "Reset to defaults").clicked() {
+                            self.set_navigation_preset(NavPreset::Fusion360);
+                            self.set_invert_pan(true);
+                            self.set_status("Preferences reset to defaults.", false);
                         }
+                        ui.with_layout(
+                            egui::Layout::right_to_left(egui::Align::Center),
+                            |ui| {
+                                if dialog_primary_button(ui, "Close", true).clicked() {
+                                    self.dialog = None;
+                                    close_after = true;
+                                }
+                            },
+                        );
                     });
                     if close_after {
                         keep = false;
@@ -7632,6 +7983,8 @@ impl FettleApp {
                 }
                 Dialog::KeyboardShortcuts => {
                     ui.set_min_width(480.0);
+                    ui.spacing_mut().item_spacing.y = 2.0;
+                    ui.spacing_mut().interact_size.y = 20.0;
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 16.0;
                         ui.add_sized(
@@ -7672,9 +8025,112 @@ impl FettleApp {
                             );
                         });
                     }
-                    ui.separator();
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if theme::primary_button(ui, "Close").clicked() {
+                }
+                Dialog::About => {
+                    if self.about_icon.is_none()
+                        && let Ok(img) =
+                            image::load_from_memory(include_bytes!("../../../assets/icon-256.png"))
+                    {
+                        let rgba = img.to_rgba8();
+                        let (w, h) = rgba.dimensions();
+                        let cimg = egui::ColorImage::from_rgba_unmultiplied(
+                            [w as usize, h as usize],
+                            rgba.as_raw(),
+                        );
+                        self.about_icon = Some(ui.ctx().load_texture(
+                            "fettle-about-icon",
+                            cimg,
+                            egui::TextureOptions::LINEAR,
+                        ));
+                    }
+                    ui.horizontal(|ui| {
+                        let (icon_rect, _) =
+                            ui.allocate_exact_size(Vec2::splat(64.0), Sense::hover());
+                        if let Some(tex) = &self.about_icon {
+                            ui.painter().image(
+                                tex.id(),
+                                icon_rect,
+                                egui::Rect::from_min_max(
+                                    egui::pos2(0.0, 0.0),
+                                    egui::pos2(1.0, 1.0),
+                                ),
+                                Color32::WHITE,
+                            );
+                        } else {
+                            let p = ui.painter_at(icon_rect);
+                            p.rect_filled(
+                                icon_rect,
+                                egui::CornerRadius::same(12),
+                                theme::ACCENT,
+                            );
+                            p.text(
+                                icon_rect.center(),
+                                Align2::CENTER_CENTER,
+                                "F",
+                                egui::FontId::proportional(36.0),
+                                theme::ACCENT_ON,
+                            );
+                        }
+                        ui.add_space(16.0);
+                        ui.vertical(|ui| {
+                            ui.label(theme::panel_title("Fettle"));
+                            ui.label(
+                                RichText::new(format!(
+                                    "Version {} (commit {})",
+                                    APP_VERSION, GIT_SHA
+                                ))
+                                .size(theme::SMALL_SIZE)
+                                .color(theme::TEXT_SECONDARY),
+                            );
+                            ui.label(
+                                RichText::new("Repair. Reshape. Print.")
+                                    .size(theme::BODY_SIZE)
+                                    .strong()
+                                    .color(theme::TEXT_PRIMARY),
+                            );
+                            ui.allocate_ui_with_layout(
+                                Vec2::new(360.0, 0.0),
+                                egui::Layout::top_down(egui::Align::Min),
+                                |ui| {
+                                    ui.set_width(360.0);
+                                    ui.add(
+                                        egui::Label::new(
+                                            RichText::new(
+                                                "Open-source software for fixing, combining, and editing 3D-printable models.",
+                                            )
+                                            .size(12.5)
+                                            .color(theme::TEXT_SECONDARY),
+                                        )
+                                        .wrap()
+                                        .selectable(false),
+                                    );
+                                },
+                            );
+                        });
+                    });
+                    ui.add_space(16.0);
+                    let link = ui.add(
+                        egui::Label::new(
+                            RichText::new("MIT License")
+                                .size(theme::BODY_SIZE)
+                                .color(theme::ACCENT)
+                                .underline(),
+                        )
+                        .sense(Sense::click())
+                        .selectable(false),
+                    );
+                    link.widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::Role::Link, true, "MIT License")
+                    });
+                    if link.hovered() {
+                        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                    }
+                    if link.clicked() {
+                        open_external_url(LICENSE_URL);
+                    }
+                    ui.label(theme::small_muted("Copyright © 2026 Fettle contributors"));
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Close", true).clicked() {
                             self.dialog = None;
                             close_after = true;
                         }
@@ -7683,22 +8139,10 @@ impl FettleApp {
                         keep = false;
                     }
                 }
-                Dialog::About => {
-                    ui.label("Fettle");
-                    ui.label(format!("Version {APP_VERSION}"));
-                    ui.label("Repair. Reshape. Print.");
-                    ui.label("MIT License");
-                    ui.label("Open-source software for fixing, combining, and editing 3D-printable models.");
-                    if ui.button("Close").clicked() {
-                        self.dialog = None;
-                        close_after = true;
-                    }
-                    if close_after { keep = false; }
-                }
                 Dialog::SaveChanges(d) => {
                     ui.label("You have unsaved changes. Save them before continuing?");
-                    ui.horizontal(|ui| {
-                        if ui.button("Save").clicked() {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Save", true).clicked() {
                             let action = d.action.clone();
                             self.dialog = None;
                             close_after = true;
@@ -7715,20 +8159,57 @@ impl FettleApp {
                                 self.finish_pending_action(action);
                             }
                         }
-                        if ui.button("Discard").clicked() {
+                        if dialog_danger_button(ui, "Discard").clicked() {
                             let action = d.action.clone();
                             self.dirty = false;
                             self.dialog = None;
                             close_after = true;
                             self.finish_pending_action(action);
                         }
-                        if ui.button("Cancel").clicked() {
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
                             self.dialog = None;
                             close_after = true;
                             self.set_status("Cancelled. Scene unchanged.", false);
                         }
                     });
                     if close_after { keep = false; }
+                }
+            }
+                });
+            if keyboard_shortcuts && keep {
+                dialog_row(ui, |ui| {
+                    if dialog_primary_button(ui, "Close", true).clicked() {
+                        self.dialog = None;
+                        close_after = true;
+                    }
+                });
+                if close_after {
+                    keep = false;
+                }
+            }
+            if repair_report
+                && keep
+                && let Dialog::RepairReport(d) = dlg
+            {
+                dialog_row(ui, |ui| {
+                    if dialog_primary_button(ui, "Close", true).clicked() {
+                        if let Some(m) = &d.result.strip_prefix("Result: ") {
+                            self.set_status(format!("Result: {}", m), false);
+                        }
+                        self.dialog = None;
+                        close_after = true;
+                    }
+                    if d.deep_offer
+                        && dialog_secondary_button(ui, "Try deep repair (slower)").clicked()
+                        && let Some(name) = d.target_name.clone()
+                    {
+                        // Dialog stays open and re-renders in place when
+                        // the background deep repair completes.
+                        self.start_async_repair(name, true, 5, 600.0);
+                    }
+                });
+                if close_after {
+                    keep = false;
                 }
             }
         });
@@ -8012,6 +8493,11 @@ pub use viewport::save_color_image_png as save_screenshot_png;
 
 /// App version string.
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Short build-time git SHA for the About dialog (fallback: "unknown").
+pub const GIT_SHA: &str = match option_env!("FETTLE_GIT_SHA") {
+    Some(s) => s,
+    None => "unknown",
+};
 
 // Keep imports used by public API and future helpers.
 pub use viewport::PerfReport as ViewportPerfReport;
