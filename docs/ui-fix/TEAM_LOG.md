@@ -112,3 +112,22 @@
 - Gates: fmt/clippy clean, **230 tests passed**, license 90/90, layers OK. New `crates/app/tests/ui_t8.rs` (8), `crates/app/build.rs`.
 - Tester deltas: pitch 0.32, 70% fit, new viewport geometry (compass/legend/scale/hint), dialog widths + footer labels (`Try deep repair (slower)` secondary left of `Close` on Repair report; Save changes order Cancel, Discard, Save), Preferences labels, About labels (old `Version 0.2.0` label replaced by `Version 0.2.0 (commit …)`), dialog inline error labels (duplicate copy also in status bar).
 - **R4 dispatched:** @application-tester verify R3 fixes + T7 + T8 at `ce62db0`; @ux-designer visual review R4 (T7/T8 + fixes).
+
+## Round 4 — verification of R3 fixes + T7 + T8 (code `ce62db0`)
+
+**@application-tester → DONE (`ec18885`) — 58/59 pass.**
+- **R3-1 FAIL (Properties side) — defect R3-1-PROPS (P1):** invalid Position X `"s"` + Enter: frame 0 paints red 1.5 px stroke + inline message rect under the field + status/banner, but on the next frame the inline error disappears (transient). Dialog side **PASS**: Hollow invalid `abc` → inline `Wall thickness must be a positive number.` under the field, dialog stays open; valid 2 closes and clears.
+- **R3-3 PASS** (shortcut→action min gap 21.91 px, threshold 12). **UI-T6-D1 PASS** (`ui_fix_menus` 7/7; disabled Settle tooltip `Select one object first.` painted + AccessKit). **UI-T7 PASS** (`ui_fix_t7_viewport` 11/11: yaw 0.65 / pitch 0.32; compass bbox 96×96 at 12 px inset; six labels; pills absent; canonical clicks right/left/front/back/top/bottom hit the exact yaw/pitch; legend rect `[258,714..421,727]`, `50 mm` label, 160 px bar; hint rect bottom-centre, dismiss button, hidden while Preferences open, session-only; fit ratio 0.70049 at bbox centre; F6 preserves yaw/pitch). **UI-T8 PASS** (`ui_fix_t8_dialogs` 6/6: painted widths exact; footer orders; Preferences reset flow; About labels + `Version 0.2.0 (commit 80ae5ff)`; Enter/Esc; Keyboard shortcuts Close click). `ui_fix_dialog_shell` **3/3 PASS** (Export 522, Cancel left of Export).
+- Render re-baseline for T7 camera/framing only (pitch 0.42→0.32, distance 326.4807→160.1386; crop sha `4f0d6e41…`); 6/6.
+
+**@ux-designer → DONE (`80ae5ff`) — `UX_R4_REVIEW.md` + 17 `r4-*.png`.** (R4b: review written + committed.)
+- PASS: T7 compass/grid/bed/legend/scale/hint behaviour, R3-3, UI-T6-D1, T8 Preferences content + focus ring, About content, 960 layout (except collision).
+- **T8-D1 (P1):** dialogs don't shrink-wrap — fixed-height cards leave large dead space below the footer (Preferences ≈528 tall / ≈200 blank; Keyboard shortcuts ≈664 / ≈120; About ≈600).
+- **T7-D1 (P1):** nav hint collides with bottom-left legend/scale — at 960 the pill covers the scale bar and `50 mm` label; at 1280 legend and hint abut (x≈428–483, y≈731).
+- **R3-1 (P1) still FAIL in capture** (teal focus border, no inline message) — matches tester's transient finding.
+- Remaining dialogs (Export/Simplify/Cut/Hollow/Emboss/Lithophane/Import STL/Repair report/Save changes) not yet photographed — deferred to the final UX pass (they change with the T8-D1 fix).
+
+## Coordinator rulings — D-UI (cont.)
+
+- **D-UI-12:** engineer Round 2c = fixes R3-1-PROPS + T8-D1 + T7-D1, then **UI-T9** (selection feedback + gizmo, UX_SPEC §10) and **UI-T10** (Simplify two-tab dialog, §11). D-UI-10 (AccessKit selected state on segments) optional if cheap.
+- **R2c dispatched:** @software-engineer — fixes + UI-T9 + UI-T10.
