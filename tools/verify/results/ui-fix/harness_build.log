@@ -1,4 +1,3 @@
-   Compiling fettle-app v0.2.0 (/home/sheppe/projects/fettle/crates/app)
    Compiling fettle-ui-harness v0.1.0 (/home/sheppe/projects/fettle/tools/verify/ui_harness)
 warning: unused import: `Vec3`
   --> src/fix3.rs:11:25
@@ -27,12 +26,12 @@ warning: unused import: `NodeT`
   |                             ^^^^^
 
 warning: value assigned to `live_c` is never read
-   --> src/fix3.rs:683:22
+   --> src/fix3.rs:703:22
     |
-683 |     let mut live_c = c0;
+703 |     let mut live_c = c0;
     |                      ^^ this value is reassigned later and never used
 ...
-689 |         live_c = f3_local_center_world(&h);
+709 |         live_c = f3_local_center_world(&h);
     |         ---------------------------------- `live_c` is overwritten here before the previous value is read
     |
     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
@@ -46,9 +45,9 @@ warning: unused variable: `vol_before`
     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
 
 warning: variable does not need to be mutable
-   --> src/scenarios.rs:219:9
+   --> src/scenarios.rs:221:9
     |
-219 |     let mut ck = |r: &mut Option<&mut HarnessReport>, name: &str, ok: bool, detail: Option<serde_json::Value>| {
+221 |     let mut ck = |r: &mut Option<&mut HarnessReport>, name: &str, ok: bool, detail: Option<serde_json::Value>| {
     |         ----^^
     |         |
     |         help: remove this `mut`
@@ -56,32 +55,32 @@ warning: variable does not need to be mutable
     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
 warning: unused variable: `dir`
-   --> src/scenarios.rs:633:9
+   --> src/scenarios.rs:635:9
     |
-633 |     let dir = tmp_out(out_dir, "async");
+635 |     let dir = tmp_out(out_dir, "async");
     |         ^^^ help: if this is intentional, prefix it with an underscore: `_dir`
 
 warning: variable `imp_steps` is assigned to, but never used
-    --> src/scenarios.rs:1009:17
+    --> src/scenarios.rs:1011:17
      |
-1009 |             let mut imp_steps = 0usize;
+1011 |             let mut imp_steps = 0usize;
      |                 ^^^^^^^^^^^^^
      |
      = note: consider using `_imp_steps` instead
 
 warning: value assigned to `ok` is never read
-   --> src/scenarios.rs:933:22
+   --> src/scenarios.rs:935:22
     |
-933 |         let mut ok = true;
+935 |         let mut ok = true;
     |                      ^^^^ this value is reassigned later and never used
 ...
-941 |         ok = h.state().digest() == after;
+943 |         ok = h.state().digest() == after;
     |         -------------------------------- `ok` is overwritten here before the previous value is read
 
 warning: value assigned to `imp_steps` is never read
-    --> src/scenarios.rs:1012:17
+    --> src/scenarios.rs:1014:17
      |
-1012 |                 imp_steps += 1;
+1014 |                 imp_steps += 1;
      |                 ^^^^^^^^^^^^^^
      |
      = help: maybe it is overwritten before being read?
@@ -107,25 +106,25 @@ warning: function `f3_cam_target` is never used
    |    ^^^^^^^^^^^^^
 
 warning: function `f4_painted_contains` is never used
-   --> src/fix4.rs:154:4
+   --> src/fix4.rs:151:4
     |
-154 | fn f4_painted_contains(shapes: &[egui::epaint::ClippedShape], needle: &str) -> bool {
+151 | fn f4_painted_contains(shapes: &[egui::epaint::ClippedShape], needle: &str) -> bool {
     |    ^^^^^^^^^^^^^^^^^^^
 
 warning: function `f4_shape_contains` is never used
-   --> src/fix4.rs:158:4
+   --> src/fix4.rs:155:4
     |
-158 | fn f4_shape_contains(shape: &Shape, needle: &str) -> bool {
+155 | fn f4_shape_contains(shape: &Shape, needle: &str) -> bool {
     |    ^^^^^^^^^^^^^^^^^
 
 warning: field `out_fettle` is never read
-   --> src/scenarios.rs:204:5
+   --> src/scenarios.rs:206:5
     |
-201 | struct WorkflowOut {
+203 | struct WorkflowOut {
     |        ----------- field in this struct
 ...
-204 |     out_fettle: PathBuf,
+206 |     out_fettle: PathBuf,
     |     ^^^^^^^^^^
 
 warning: `fettle-ui-harness` (lib) generated 17 warnings (run `cargo fix --lib -p fettle-ui-harness` to apply 7 suggestions)
-    Finished `release` profile [optimized] target(s) in 21.06s
+    Finished `release` profile [optimized] target(s) in 6.03s

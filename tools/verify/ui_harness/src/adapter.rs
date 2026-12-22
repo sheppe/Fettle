@@ -56,6 +56,28 @@ pub fn click_enabled(h: &mut AppHarness, label: &str) -> bool {
     }
 }
 
+/// Add a primitive through the current UI: direct click if the label is
+/// already visible (legacy toolbar/inline path), otherwise open the T3
+/// `+ Add ▾` palette first and click the palette item (`Add Box` etc.).
+pub fn add_primitive(h: &mut AppHarness, label: &str) -> bool {
+    if !has_label(h, label) && has_label(h, "+ Add ▾") {
+        if let Some(nd) = enabled_node(h, "+ Add ▾") {
+            nd.click();
+        } else {
+            h.get_by_label("+ Add ▾").click();
+        }
+        h.run();
+    }
+    if has_label(h, label) {
+        if let Some(nd) = enabled_node(h, label) {
+            nd.click();
+            h.run();
+            return true;
+        }
+    }
+    false
+}
+
 pub fn open_menu(h: &mut AppHarness, menu: &str, item: &str) -> bool {
     if h.query_by_label(menu).is_none() {
         return false;

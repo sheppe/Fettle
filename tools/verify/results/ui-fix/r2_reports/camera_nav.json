@@ -1,0 +1,475 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "camera_nav",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "fixture_open_2_objects",
+      "ok": true,
+      "detail": {
+        "objects": 2,
+        "status": "Opened /home/sheppe/projects/fettle/tools/verify/ui_harness/../../../tools/verify/phase3-fix1/boxcyl.fettle — 2 objects, format version 1."
+      }
+    },
+    {
+      "name": "c29_lmb_drag_never_moves_camera",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            14.003150939941406,
+            0.0,
+            20.0
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          249.59364318847656
+        ],
+        "before": [
+          [
+            14.003150939941406,
+            0.0,
+            20.0
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          249.59364318847656
+        ],
+        "empty_same": true,
+        "model_same": true
+      }
+    },
+    {
+      "name": "c29_lmb_box_select_left_to_right_enclosed",
+      "ok": true,
+      "detail": [
+        "box"
+      ]
+    },
+    {
+      "name": "c29_lmb_box_select_right_to_left_crossing",
+      "ok": true,
+      "detail": [
+        "box",
+        "cylinder"
+      ]
+    },
+    {
+      "name": "c31_rmb_horizontal_changes_yaw_only",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            14.003150939941406,
+            0.0,
+            20.0
+          ],
+          0.009999886155128479,
+          0.41999998688697815,
+          249.59364318847656
+        ],
+        "before": [
+          [
+            14.003150939941406,
+            0.0,
+            20.0
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          249.59364318847656
+        ]
+      }
+    },
+    {
+      "name": "c31_rmb_vertical_changes_pitch_only",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            14.003150939941406,
+            0.0,
+            20.0
+          ],
+          0.009999886155128479,
+          0.9799999594688416,
+          249.59364318847656
+        ],
+        "before": [
+          [
+            14.003150939941406,
+            0.0,
+            20.0
+          ],
+          0.009999886155128479,
+          0.41999998688697815,
+          249.59364318847656
+        ]
+      }
+    },
+    {
+      "name": "c31_eye_elevation_equals_pitch",
+      "ok": true,
+      "detail": {
+        "elev_after": 0.9799998998641968,
+        "elev_before": 0.41999998688697815,
+        "pitch_after": 0.9799999594688416,
+        "pitch_before": 0.41999998688697815
+      }
+    },
+    {
+      "name": "c33_orbit_pivot_stable",
+      "ok": true,
+      "detail": {
+        "target_after": [
+          14.003150939941406,
+          0.0,
+          20.0
+        ],
+        "target_before": [
+          14.003150939941406,
+          0.0,
+          20.0
+        ],
+        "target_px_after": [
+          634.0,
+          422.9999694824219
+        ],
+        "target_px_before": [
+          634.0,
+          422.9999694824219
+        ]
+      }
+    },
+    {
+      "name": "c32_pitch_clamped_89_no_flip",
+      "ok": true,
+      "detail": {
+        "basis_finite": true,
+        "eye_ne_target": true,
+        "limit": 1.5533430576324463,
+        "pitch_high": -1.5533430576324463,
+        "pitch_low": 1.5533430576324463
+      }
+    },
+    {
+      "name": "c34_mmb_vertical_drag_zooms_cursor_anchored",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            13.38909912109375,
+            -0.27007293701171875,
+            20.35070037841797
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          244.95730590820312
+        ],
+        "anchor_pos": [
+          515.7999877929688,
+          353.3999938964844
+        ],
+        "anchor_px_after": [
+          515.7999267578125,
+          353.39996337890625
+        ],
+        "before": [
+          [
+            14.003150939941406,
+            0.0,
+            20.0
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          249.59364318847656
+        ]
+      }
+    },
+    {
+      "name": "c34_mmb_horizontal_drag_does_nothing",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            13.38909912109375,
+            -0.27007293701171875,
+            20.35070037841797
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          244.95730590820312
+        ],
+        "before": [
+          [
+            13.38909912109375,
+            -0.27007293701171875,
+            20.35070037841797
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          244.95730590820312
+        ]
+      }
+    },
+    {
+      "name": "c35_wheel_zoom_cursor_anchored",
+      "ok": true,
+      "detail": {
+        "after_dist": 217.25762939453125,
+        "anchor_err_px": 0.00006823938019806519,
+        "before_dist": 244.95730590820312,
+        "world_point": [
+          37.84130859375,
+          13.121475219726562,
+          11.086067199707031
+        ]
+      }
+    },
+    {
+      "name": "c36_shift_rmb_pan",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            10.225202560424805,
+            -5.912055969238281,
+            14.580659866333008
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          217.25762939453125
+        ],
+        "anchor_err_px": 0.00006103515625,
+        "before": [
+          [
+            13.683784484863281,
+            -0.6337399482727051,
+            19.303062438964844
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          217.25762939453125
+        ],
+        "cursor_after": [
+          590.2000122070312,
+          368.1999816894531
+        ]
+      }
+    },
+    {
+      "name": "c36_shift_mmb_pan",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            4.296260833740234,
+            -13.068349838256836,
+            9.858253479003906
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          217.25762939453125
+        ],
+        "anchor_err_px": 0.00006823938019806519,
+        "before": [
+          [
+            7.754842758178711,
+            -7.79003381729126,
+            14.580659866333008
+          ],
+          0.6499999761581421,
+          0.41999998688697815,
+          217.25762939453125
+        ],
+        "cursor_after": [
+          590.2000122070312,
+          368.1999816894531
+        ]
+      }
+    },
+    {
+      "name": "c37_shift_mmb_click_sets_pivot_to_pick_point",
+      "ok": true,
+      "detail": {
+        "click_px": [
+          651.0699462890625,
+          332.89404296875
+        ],
+        "expected": [
+          0.0,
+          0.0,
+          30.0
+        ],
+        "target": [
+          5.894660262129037e-6,
+          -0.00002602169115561992,
+          30.0
+        ]
+      }
+    },
+    {
+      "name": "c37_orbit_after_pivot_keeps_target",
+      "ok": true,
+      "detail": {
+        "pivot": [
+          5.894660262129037e-6,
+          -0.00002602169115561992,
+          30.0
+        ],
+        "target": [
+          5.894660262129037e-6,
+          -0.00002602169115561992,
+          30.0
+        ]
+      }
+    },
+    {
+      "name": "c37_shift_mmb_click_empty_ground_plane",
+      "ok": true,
+      "detail": {
+        "expected_ground": [
+          -58.125038146972656,
+          -51.509521484375,
+          0.0
+        ],
+        "target": [
+          -58.125038146972656,
+          -51.509525299072266,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "c37_shift_mmb_drag_is_pan_not_pivot",
+      "ok": true,
+      "detail": {
+        "after": [
+          [
+            -68.14726257324219,
+            -54.0686149597168,
+            0.0
+          ],
+          0.24999989569187164,
+          0.34000006318092346,
+          217.25762939453125
+        ],
+        "before": [
+          [
+            -58.125038146972656,
+            -51.509525299072266,
+            0.0
+          ],
+          0.24999989569187164,
+          0.34000006318092346,
+          217.25762939453125
+        ]
+      }
+    },
+    {
+      "name": "fit_f6",
+      "ok": true,
+      "detail": {
+        "all_corners_inside": true,
+        "before_target": [
+          -68.14726257324219,
+          -54.0686149597168,
+          0.0
+        ],
+        "centre_ok": true,
+        "target": [
+          14.003150939941406,
+          0.0,
+          20.0
+        ]
+      }
+    },
+    {
+      "name": "fit_dblmmb",
+      "ok": true,
+      "detail": {
+        "all_corners_inside": true,
+        "before_target": [
+          14.003150939941406,
+          0.0,
+          20.0
+        ],
+        "centre_ok": true,
+        "target": [
+          14.003150939941406,
+          0.0,
+          20.0
+        ]
+      }
+    },
+    {
+      "name": "fit_toolbar",
+      "ok": true,
+      "detail": {
+        "all_corners_inside": true,
+        "before_target": [
+          14.003150939941406,
+          0.0,
+          20.0
+        ],
+        "centre_ok": true,
+        "target": [
+          14.003150939941406,
+          0.0,
+          20.0
+        ]
+      }
+    },
+    {
+      "name": "fit_f",
+      "ok": true,
+      "detail": {
+        "all_corners_inside": true,
+        "before_target": [
+          14.003150939941406,
+          0.0,
+          20.0
+        ],
+        "centre_ok": true,
+        "target": [
+          14.003150939941406,
+          0.0,
+          20.0
+        ]
+      }
+    },
+    {
+      "name": "c40_hover_hint_text_present",
+      "ok": true,
+      "detail": {
+        "hint": "expected Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit."
+      }
+    },
+    {
+      "name": "c40_diagnostics_idle_when_idle",
+      "ok": true,
+      "detail": {
+        "expected_exact": "idle | 0 tris | 0 objects"
+      }
+    },
+    {
+      "name": "c40_diagnostics_active_format",
+      "ok": true,
+      "detail": {
+        "expected": "{fps} fps · {ms:.1} ms | 264 tris | 2 objects"
+      }
+    },
+    {
+      "name": "c40_diagnostics_renderer_tooltip",
+      "ok": true,
+      "detail": {
+        "expected": "Renderer: {adapter} ({backend})"
+      }
+    }
+  ],
+  "scene_digest_initial": "b455a177cafe3eef",
+  "scene_digest_final": "b455a177cafe3eef",
+  "exports": [],
+  "elapsed_ms": 124.90318,
+  "data": null
+}

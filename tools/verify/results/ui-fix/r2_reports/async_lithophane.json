@@ -1,0 +1,52 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "async_lithophane",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f6_lithophane_async_dispatch_busy_result",
+      "ok": true,
+      "detail": {
+        "busy_first": "Creating lithophane… 0.0 s",
+        "busy_samples": [
+          "Creating lithophane… 0.0 s"
+        ],
+        "cancel_operation": false,
+        "cancel_unavailable": true,
+        "click_ms": 0.826005,
+        "dialog_closed": true,
+        "max_step_ms": 55.666269,
+        "objects": 1,
+        "png_ok": true,
+        "status": "Lithophane \"Lithophane 1\" from /home/sheppe/.hermes/cache/scratch/fettle-uifix-r2-out/out_async_lithophane/g3_lithophane/quad.png — 50 × 50 mm, thickness 0.8–3.0 mm, 200 × 200 grid.",
+        "steps_during": 5,
+        "tris_after": 159996,
+        "wall_s": 0.067175283
+      }
+    },
+    {
+      "name": "f6_lithophane_one_undo_restores_empty_scene",
+      "ok": true,
+      "detail": {
+        "objects_after_undo": 0,
+        "tris_created": 159996,
+        "undo_after": 1,
+        "undo_before": 0
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 96.12635,
+  "data": {
+    "busy_samples": [
+      "Creating lithophane… 0.0 s"
+    ],
+    "status": "Lithophane \"Lithophane 1\" from /home/sheppe/.hermes/cache/scratch/fettle-uifix-r2-out/out_async_lithophane/g3_lithophane/quad.png — 50 × 50 mm, thickness 0.8–3.0 mm, 200 × 200 grid.",
+    "steps_during": 5,
+    "tris_created": 159996,
+    "wall_s": 0.067175283
+  }
+}

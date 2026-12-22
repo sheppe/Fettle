@@ -337,8 +337,17 @@ pub fn capture_render_baseline(r: &mut HarnessReport, out_dir: &Path) {
 
 pub fn render_correctness_regression(r: &mut HarnessReport, out_dir: &Path, app_bin: &Path) {
     let dir = f3_abs(out_dir, "render_regression");
-    let baseline_json_path = repo_root().join("tools/verify/results/phase3-fix3/round1/baseline_render.json");
-    let baseline_png_path = repo_root().join("tools/verify/results/phase3-fix3/round1/baseline_render.png");
+    // UI-1 shell pass re-baseline (ruling D-UI-4): prefer the deliberate
+    // post-shell baseline under results/ui-fix when present; the historical
+    // phase3-fix3 baseline stays untouched.
+    let shell_json = repo_root().join("tools/verify/results/ui-fix/render_baseline_shell.json");
+    let shell_png = repo_root().join("tools/verify/results/ui-fix/render_baseline_shell.png");
+    let (baseline_json_path, baseline_png_path) = if shell_json.is_file() && shell_png.is_file() {
+        (shell_json.clone(), shell_png.clone())
+    } else {
+        (repo_root().join("tools/verify/results/phase3-fix3/round1/baseline_render.json"),
+         repo_root().join("tools/verify/results/phase3-fix3/round1/baseline_render.png"))
+    };
     let baseline_ok = baseline_json_path.is_file() && baseline_png_path.is_file();
     let baseline: Value = if baseline_ok {
         serde_json::from_str(&std::fs::read_to_string(&baseline_json_path).unwrap_or_default()).unwrap_or(Value::Null)
@@ -408,6 +417,17 @@ pub fn render_correctness_regression(r: &mut HarnessReport, out_dir: &Path, app_
             && stats["header"]["objects"] == json!(3)
             && stats["header"]["scene_tris"] == json!(2408),
         Some(json!({"header": stats.get("header")})));
+    // Deliberate post-shell re-baseline (D-UI-4): only when the legacy
+    // baseline is still the reference, scene/world/camera are identical, and
+    // the tester sets FETTLE_REBASELINE_RENDER=1 (layout/theme-only change).
+    let rebaseline = std::env::var("FETTLE_REBASELINE_RENDER").ok().as_deref() == Some("1");
+    if rebaseline && app_exit_ok && cand_png.is_file() && state_same && world_same
+        && f3_approx(&cur["camera"], &baseline["camera"], 1e-9)
+        && baseline_json_path == repo_root().join("tools/verify/results/phase3-fix3/round1/baseline_render.json")
+    {
+        let _ = std::fs::write(&shell_json, serde_json::to_string_pretty(&cur).unwrap() + "\n");
+        let _ = std::fs::copy(&cand_png, &shell_png);
+    }
     let cmp_out = dir.join("render_compare.json");
     let cmp = Command::new("python3")
         .arg(repo_root().join("tools/verify/phase3_fix3_render_compare.py"))
@@ -584,7 +604,7 @@ pub fn large_mesh_drag_perf(r: &mut HarnessReport, out_dir: &Path) {
     // digest, while a mesh change (Add Cylinder) changes it.
     let mut hp = f3_harness(None, None);
     hp.run();
-    hp.get_by_label("Add Box").click();
+    add_primitive(&mut hp, "Add Box");
     hp.run();
     let pd0 = hp.state().mesh_rebuild_digest();
     let pr0 = hp.state().mesh_rebuild_count();
@@ -594,7 +614,7 @@ pub fn large_mesh_drag_perf(r: &mut HarnessReport, out_dir: &Path) {
     hp.key_press(egui::Key::Escape);
     hp.run();
     let pd2 = hp.state().mesh_rebuild_digest();
-    hp.get_by_label("Add Cylinder").click();
+    add_primitive(&mut hp, "Add Cylinder");
     hp.run();
     let pd3 = hp.state().mesh_rebuild_digest();
     let pr1 = hp.state().mesh_rebuild_count();
@@ -721,7 +741,7 @@ pub fn uniform_scale_link(r: &mut HarnessReport, out_dir: &Path) {
     let settings = dir.join("settings.json");
     let mut h = f3_harness(None, Some(settings.clone()));
     h.run();
-    h.get_by_label("Add Box").click();
+    add_primitive(&mut h, "Add Box");
     h.run();
     let link_present = has_label(&h, "Lock proportions");
     let old_absent = !has_label(&h, "Lock X") && !has_label(&h, "Lock Y") && !has_label(&h, "Lock Z");
@@ -801,7 +821,7 @@ pub fn uniform_scale_link(r: &mut HarnessReport, out_dir: &Path) {
     drop(h);
     let mut h2 = f3_harness(None, Some(settings.clone()));
     h2.run();
-    h2.get_by_label("Add Box").click();
+    add_primitive(&mut h2, "Add Box");
     h2.run();
     let reload_state = f3_node_state(&h2, "Lock proportions");
     chk(r, "f3_link_session_scoped_not_in_settings",
@@ -837,7 +857,7 @@ pub fn scale_gizmo_linked_centre_only(r: &mut HarnessReport, out_dir: &Path) {
     let dir = f3_abs(out_dir, "scale_gizmo_link");
     let mut h = f3_harness(None, Some(dir.join("settings.json")));
     h.run();
-    h.get_by_label("Add Box").click();
+    add_primitive(&mut h, "Add Box");
     h.run();
     let link_present = has_label(&h, "Lock proportions");
     let _ = f3_click(&mut h, "Scale");

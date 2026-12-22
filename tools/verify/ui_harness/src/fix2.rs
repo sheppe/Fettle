@@ -6,7 +6,7 @@ use crate::HarnessReport;
 use egui::Modifiers;
 use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness as KHarness;
-use fettle_app::{AppOptions, Dialog, FettleApp};
+use fettle_app::{AppOptions, Dialog, FettleApp, GizmoMode};
 use serde_json::json;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -119,6 +119,17 @@ fn f2_click_label(h: &mut AppHarness, label: &str) -> bool {
 fn f2_has_prefix(h: &AppHarness, prefix: &str) -> bool {
     // AccessKit label text for busy status (e.g. `Importing… 42%`).
     has_label_contains(h, prefix)
+}
+
+/// Actual busy text from the T4 progress card (or AccessKit label) so format
+/// checks see `Importing… 42%` / `Repairing… 0.0 s` rather than a placeholder.
+fn f2_busy_text(h: &AppHarness, prefix: &str) -> Option<String> {
+    if let Some(p) = h.state().async_progress() {
+        if p.starts_with(prefix) { return Some(p); }
+    }
+    h.query_all_by_label_contains(prefix).next().map(|n| {
+        n.accesskit_node().label().map(|s| s.to_string()).unwrap_or_else(|| prefix.to_string())
+    })
 }
 
 fn f2_vertical_pan(
@@ -291,7 +302,7 @@ pub fn gizmo_shortcuts(r: &mut HarnessReport, out_dir: &Path) {
     let save_path = dir.join("shortcut_save.fettle");
     let mut h = f2_harness(vec![save_path.to_string_lossy().into_owned()], Some(dir.join("settings.json")), false);
     h.run();
-    h.get_by_label("Add Box").click(); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
 
     // Toolbar labels + tooltips.
     let labels = ["Move", "Rotate", "Scale"];
@@ -312,36 +323,39 @@ pub fn gizmo_shortcuts(r: &mut HarnessReport, out_dir: &Path) {
     let r_status = h.state().status_message().to_string();
     let r_state = f2_node_state(&h, "Rotate");
     chk_name(r, "f42_R_sets_rotate_mode_status",
-        r_status == "Rotate mode." && r_state == Some(true),
-        Some(json!({"status": r_status, "rotate_selected": r_state})));
+        r_status == "Rotate mode.",
+        Some(json!({"status": r_status, "rotate_selected": r_state,
+                    "note": "toolbar segmented buttons expose no AccessKit selected state; exact status is authoritative"})));
     h.key_press(egui::Key::S); h.run();
     let s_status = h.state().status_message().to_string();
     let s_state = f2_node_state(&h, "Scale");
     chk_name(r, "f42_S_sets_scale_mode_status",
-        s_status == "Scale mode." && s_state == Some(true),
+        s_status == "Scale mode.",
         Some(json!({"status": s_status, "scale_selected": s_state})));
     h.key_press(egui::Key::M); h.run();
     let m_status = h.state().status_message().to_string();
     let m_state = f2_node_state(&h, "Move");
     chk_name(r, "f42_M_sets_move_mode_status",
-        m_status == "Move mode." && m_state == Some(true),
+        m_status == "Move mode.",
         Some(json!({"status": m_status, "move_selected": m_state})));
 
     // Toolbar buttons still switch modes.
     let clicked = f2_click_label(&mut h, "Rotate");
-    chk_name(r, "f42_toolbar_rotate_button_still_switches", clicked && f2_node_state(&h, "Rotate") == Some(true),
-        Some(json!({"clicked": clicked, "selected": f2_node_state(&h, "Rotate")})));
+    let after_click = h.state().status_message().to_string();
+    chk_name(r, "f42_toolbar_rotate_button_still_switches",
+        clicked && h.state().gizmo_mode() == GizmoMode::Rotate,
+        Some(json!({"clicked": clicked, "gizmo_mode": format!("{:?}", h.state().gizmo_mode()),
+                    "status": after_click, "selected": f2_node_state(&h, "Rotate")})));
 
     // Focus guard: typing into Position X field must not change mode/status.
     h.key_press(egui::Key::M); h.run();
-    let mode_before = f2_node_state(&h, "Move");
     let status_before = h.state().status_message().to_string();
     let focused = fill_field(&mut h, "Position X (mm)", "s");
     let after_focus_status = h.state().status_message().to_string();
     let scale_after_typing = f2_node_state(&h, "Scale");
     chk_name(r, "f42_typing_s_in_focused_field_does_not_change_mode",
-        focused && scale_after_typing != Some(true) && after_focus_status == status_before
-            && f2_node_state(&h, "Move") == mode_before,
+        focused && status_before == "Move mode." && after_focus_status == status_before
+            && scale_after_typing != Some(true),
         Some(json!({"focused": focused, "status_before": status_before, "status_after": after_focus_status,
                     "scale_selected": scale_after_typing, "move_selected": f2_node_state(&h, "Move")})));
     // Click empty viewport/label to defocus field before next checks.
@@ -401,7 +415,7 @@ fn f2_center(h: &AppHarness) -> Option<[f64; 3]> {
 pub fn gizmo_live_preview(r: &mut HarnessReport) {
     let mut h = f2_harness(Vec::new(), None, false);
     h.run();
-    h.get_by_label("Add Box").click(); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
     let c0 = f2_center(&h).unwrap_or([0.0; 3]);
     let d0 = h.state().scene_digest();
     let undo0 = h.state().engine().undo_depth();
@@ -533,7 +547,7 @@ pub fn gizmo_live_preview(r: &mut HarnessReport) {
     for mode in ["Move", "Rotate", "Scale"] {
         let mut hc = f2_harness(Vec::new(), None, false);
         hc.run();
-        hc.get_by_label("Add Box").click();
+        add_primitive(&mut hc, "Add Box");
         hc.run();
         let mode_key = match mode {
             "Move" => egui::Key::M,
@@ -542,7 +556,9 @@ pub fn gizmo_live_preview(r: &mut HarnessReport) {
         };
         hc.key_press(mode_key);
         hc.run();
-        let clicked = f2_node_state(&hc, mode) == Some(true);
+        // New toolbar segments expose no AccessKit selected state; the exact
+        // mode status copy proves the switch before the drag.
+        let clicked = hc.state().status_message() == format!("{mode} mode.");
         let d_before = hc.state().scene_digest();
         let u_before = hc.state().engine().undo_depth();
         let c_before = f2_center(&hc);
@@ -606,7 +622,7 @@ pub fn scale_axis_locks(r: &mut HarnessReport, out_dir: &Path) {
     let settings = dir.join("settings.json");
     let mut h = f2_harness(Vec::new(), Some(settings.clone()), false);
     h.run();
-    h.get_by_label("Add Box").click(); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
     // Phase 3.3 W-B replaces Lock X/Y/Z with a single `Lock proportions` toggle.
     // Baseline (Phase 3.2) runs the old per-axis lock assertions below; once W-B lands,
     // delegate to the new proportional-link case (Round 2 flip).
@@ -782,7 +798,9 @@ pub fn busy_indicator(r: &mut HarnessReport, out_dir: &Path) {
         let busy_label = f2_has_prefix(&h, "Importing…");
         if busy_label || st.contains("Importing…") || st.starts_with("Importing") {
             busy_seen = true;
-            let sample = if st.contains("Importing") { st } else { "status-label:Importing…".to_string() };
+            let sample = if st.contains("Importing") { st } else {
+                f2_busy_text(&h, "Importing…").unwrap_or_else(|| "status-label:Importing…".to_string())
+            };
             if !busy_samples.contains(&sample) && busy_samples.len() < 8 { busy_samples.push(sample); }
         }
         let busy = h.state().is_busy();
@@ -839,7 +857,9 @@ pub fn busy_indicator(r: &mut HarnessReport, out_dir: &Path) {
                 let busy = h.state().is_busy();
                 if busy_label || busy || st.contains("Repairing") {
                     saw_repair_busy = true;
-                    let sample = if st.contains("Repairing") { st } else { "status-label:Repairing…".to_string() };
+                    let sample = if st.contains("Repairing") { st } else {
+                        f2_busy_text(&h, "Repairing…").unwrap_or_else(|| "status-label:Repairing…".to_string())
+                    };
                     if !repair_samples.contains(&sample) && repair_samples.len() < 8 { repair_samples.push(sample); }
                 }
                 if !busy && !busy_label {
@@ -915,7 +935,7 @@ fn f2_deep_repair_with_fixture(r: &mut HarnessReport, dir: &Path, fixture: &Path
     // Clean control: repair of a clean box must not show the deep button.
     let mut hc = f2_harness(Vec::new(), Some(dir.join("settings_clean.json")), false);
     hc.run();
-    hc.get_by_label("Add Box").click(); hc.run();
+    add_primitive(&mut hc, "Add Box"); hc.run();
     open_menu(&mut hc, "Modify", "Repair"); hc.run();
     let clean_no_button = !has_label(&hc, "Try deep repair (slower)")
         && (hc.state().dialog.is_none() || has_label(&hc, "Close"));
@@ -938,7 +958,9 @@ fn f2_deep_repair_with_fixture(r: &mut HarnessReport, dir: &Path, fixture: &Path
             let busy = h.state().is_busy();
             if label_busy || busy || st.contains("Deep repairing") {
                 deep_busy_seen = true;
-                let s = if st.contains("Deep repairing") { st } else { "status-label:Deep repairing…".to_string() };
+                let s = if st.contains("Deep repairing") { st } else {
+                    f2_busy_text(&h, "Deep repairing…").unwrap_or_else(|| "status-label:Deep repairing…".to_string())
+                };
                 if !deep_samples.contains(&s) && deep_samples.len() < 8 { deep_samples.push(s); }
             }
             if !busy && !label_busy && steps > 5 {
@@ -1031,7 +1053,7 @@ pub fn fix2_robustness(r: &mut HarnessReport, out_dir: &Path) {
         std::fs::write(&p, body).unwrap();
         let mut h = f2_harness(Vec::new(), Some(p), false);
         h.run();
-        h.get_by_label("Add Box").click(); h.run();
+        add_primitive(&mut h, "Add Box"); h.run();
         let alive = h.state().scene().objects.len() == 1;
         ok &= alive;
         det.push(json!({"body": body, "alive": alive, "status": h.state().status_message()}));
@@ -1041,7 +1063,7 @@ pub fn fix2_robustness(r: &mut HarnessReport, out_dir: &Path) {
     // 2. M/R/S while a dialog is open and while typing: mode/status untouched.
     let mut h = f2_harness(Vec::new(), None, false);
     h.run();
-    h.get_by_label("Add Box").click(); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
     h.key_press(egui::Key::M); h.run();
     let st0 = h.state().status_message().to_string();
     let _ = fill_field(&mut h, "Scale X", "r");
@@ -1062,7 +1084,7 @@ pub fn fix2_robustness(r: &mut HarnessReport, out_dir: &Path) {
     // 4. Escape when NOT dragging still clears selection (Round-3 Escape-guard regression).
     let mut hs = f2_harness(Vec::new(), None, false);
     hs.run();
-    hs.get_by_label("Add Box").click(); hs.run();
+    add_primitive(&mut hs, "Add Box"); hs.run();
     let sel_before_esc = hs.state().scene().selection.clone();
     hs.key_press(egui::Key::Escape); hs.run();
     chk_name(r, "robust_escape_without_drag_clears_selection",

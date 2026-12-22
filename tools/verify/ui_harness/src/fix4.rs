@@ -145,10 +145,7 @@ fn f4_project_copy(dst: &Path) -> bool {
 }
 
 fn f4_add_box(h: &mut AppHarness) {
-    if let Some(nd) = enabled_node(h, "Add Box") {
-        nd.click();
-        h.run();
-    }
+    add_primitive(h, "Add Box");
 }
 
 fn f4_painted_contains(shapes: &[egui::epaint::ClippedShape], needle: &str) -> bool {

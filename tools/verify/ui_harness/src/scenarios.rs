@@ -108,9 +108,9 @@ fn chk(r: &mut HarnessReport, name: &str, ok: bool, detail: Option<serde_json::V
 fn panel_labels(h: &AppHarness) -> Vec<(&'static str, bool)> {
     const LABELS: &[&str] = &[
         "File", "Edit", "Add", "Combine", "Modify", "Help",
-        "Objects", "Properties", "Status", "Repair summary", "Diagnostics", "Viewport",
-        "Import", "Repair", "Undo", "Redo", "Fit view", "Shading: Flat",
-        "Add Box", "Add Cylinder", "Add Sphere", "Add Cone", "Add Torus", "Add Wedge",
+        "Objects", "Properties", "Repair summary", "Diagnostics", "Viewport",
+        "Import", "Repair", "Undo", "Redo", "Fit view", "Export", "+ Add ▾",
+        "Move", "Rotate", "Scale", "Flat", "Smooth",
         "No objects yet.",
     ];
     LABELS.iter().map(|l| (*l, has_label(h, l) || has_label_contains(h, l))).collect()
@@ -122,7 +122,9 @@ fn panels(r: &mut HarnessReport) {
     let labels = panel_labels(&h);
     let missing: Vec<&str> = labels.iter().filter(|(_, ok)| !ok).map(|(l, _)| *l).collect();
     chk(r, "panels_labels_present", missing.is_empty(), Some(json!({"missing": missing, "checked": labels.len()})));
-    let empty_ok = has_label_contains(&h, "Drag a model here") && has_label_contains(&h, "Nothing selected");
+    let empty_ok = (has_label_contains(&h, "Start a model")
+        || has_label_contains(&h, "Import a model or drop a file here"))
+        && has_label_contains(&h, "Nothing selected");
     chk(r, "empty_state_copy", empty_ok, None);
     chk(r, "empty_status_ready", h.state().status_message() == "Ready.", Some(json!(h.state().status_message())));
     // menus inventory
@@ -148,7 +150,7 @@ fn panels(r: &mut HarnessReport) {
     }
     chk(r, "menu_inventory", menu_missing.is_empty(), Some(json!(menu_missing)));
     // toolbar shading toggle label variants
-    let shading_ok = has_label(&h, "Shading: Flat") || has_label(&h, "Shading: Smooth");
+    let shading_ok = has_label(&h, "Flat") || has_label(&h, "Smooth");
     chk(r, "shading_toggle_present", shading_ok, None);
 }
 
@@ -163,8 +165,8 @@ fn clear_selection(h: &mut AppHarness) {
 fn combine_enable(r: &mut HarnessReport) {
     let mut h = harness_with_paths(Vec::new());
     h.run();
-    h.get_by_label("Add Box").click(); h.run();
-    h.get_by_label("Add Box").click(); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
     chk(r, "two_boxes_added", h.state().scene().objects.len() == 2, None);
     chk(r, "one_selected_initial", h.state().scene().selection.len() == 1, None);
     // 1 selected -> disabled
@@ -188,7 +190,7 @@ fn combine_enable(r: &mut HarnessReport) {
     chk(r, "enabled_with_2_selected", e2.iter().all(|x| *x), Some(json!(e2)));
     h.key_press(egui::Key::Escape); h.run();
     // 3 selected -> enabled
-    h.get_by_label("Add Box").click(); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
     h.key_press_modifiers(Modifiers::COMMAND, egui::Key::A); h.run();
     chk(r, "select_all_3", h.state().scene().selection.len() == 3, None);
     h.get_by_label("Combine").click(); h.run();
@@ -273,7 +275,7 @@ fn drive_core_workflow(
        Some(json!(merge_status)));
     ck(r, "merge_single_object", h.state().scene().objects.len() == 1, None);
     // Add Cylinder default r5 h10 seg32, edit transform fields (scale then move)
-    h.get_by_label("Add Cylinder").click(); h.run();
+    add_primitive(h, "Add Cylinder"); h.run();
     let add_status = h.state().status_message().to_string();
     ck(r, "add_cylinder_status",
        add_status.starts_with("Added Cylinder \"Cylinder 1\" — radius 5 mm, height 10 mm, 32 segments."),
@@ -520,8 +522,8 @@ fn undo_redo(r: &mut HarnessReport) {
     let mut h = harness_with_paths(Vec::new());
     h.run();
     let empty = h.state().scene_digest();
-    h.get_by_label("Add Box").click(); h.run();
-    h.get_by_label("Add Cylinder").click(); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
+    add_primitive(&mut h, "Add Cylinder"); h.run();
     if let Some(n) = enabled_node(&h, "Box 1") { n.click(); h.run(); }
     if let Some(n) = enabled_node(&h, "Cylinder 1") { n.click_modifiers(Modifiers::COMMAND); h.run(); }
     let before = h.state().scene_digest();
@@ -555,8 +557,8 @@ fn undo_redo(r: &mut HarnessReport) {
 fn picking(r: &mut HarnessReport) {
     let mut h = harness_with_paths(Vec::new());
     h.run();
-    h.get_by_label("Add Box").click(); h.run(); // Box 1 (id 1) at origin 0..20
-    h.get_by_label("Add Box").click(); h.run(); // Box 2 (id 2) selected
+    add_primitive(&mut h, "Add Box"); h.run(); // Box 1 (id 1) at origin 0..20
+    add_primitive(&mut h, "Add Box"); h.run(); // Box 2 (id 2) selected
     // Raise Box 2 to z centre 25 -> spans 15..35, overlapping Box 1 (0..20)
     fill_enter(&mut h, "Position Z (mm)", "25");
     let z_ok = h.state().scene().objects.iter().find(|o| o.name == "Box 2")
@@ -604,7 +606,7 @@ fn picking(r: &mut HarnessReport) {
 fn gizmo_numeric(r: &mut HarnessReport) {
     let mut h = harness_with_paths(Vec::new());
     h.run();
-    h.get_by_label("Add Box").click(); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
     fill_enter(&mut h, "Scale X", "2");
     let e1 = h.state().scene().objects[0].world_bbox().extents().x;
     chk(r, "numeric_scale_x_doubles_width", (e1 - 40.0).abs() < 1e-4, Some(json!(e1)));
@@ -669,7 +671,7 @@ fn async_boolean(r: &mut HarnessReport, out_dir: &Path) {
     let obj_tris = h.state().scene().objects.first().map(|o| o.mesh.tris.len()).unwrap_or(0);
     r.check("imported_triangle_count_995328", obj_tris == 995_328, Some(json!(obj_tris)));
     // Add default box and move inside grid at (144,144,144)
-    h.get_by_label("Add Box").click(); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
     for (f, v) in [("Position X (mm)", "144"), ("Position Y (mm)", "144"), ("Position Z (mm)", "144")] {
         fill_enter(&mut h, f, v);
     }
@@ -754,7 +756,7 @@ fn async_boolean(r: &mut HarnessReport, out_dir: &Path) {
         "busy_steps": busy_steps, "digest_before": digest_before,
         "digest_after": h.state().scene_digest(), "result_tris": tris, "result_vol": vol});
     // Cancel path: add another default box (name counter increments -> find actual name)
-    h.get_by_label("Add Box").click(); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
     let new_box_name = h.state().scene().objects.iter()
         .filter(|o| o.name.starts_with("Box "))
         .map(|o| o.name.clone()).last().unwrap_or_default();
@@ -790,8 +792,8 @@ fn async_boolean(r: &mut HarnessReport, out_dir: &Path) {
     // Small boolean <= 50 ms (Merge two default boxes/cylinder)
     let mut hs = harness_with_paths(Vec::new());
     hs.run();
-    hs.get_by_label("Add Box").click(); hs.run();
-    hs.get_by_label("Add Cylinder").click(); hs.run();
+    add_primitive(&mut hs, "Add Box"); hs.run();
+    add_primitive(&mut hs, "Add Cylinder"); hs.run();
     if let Some(n) = enabled_node(&hs, "Box 1") { n.click(); hs.run(); }
     if let Some(n) = enabled_node(&hs, "Cylinder 1") { n.click_modifiers(Modifiers::COMMAND); hs.run(); }
     let t_small = Instant::now();
@@ -810,7 +812,7 @@ fn memory(r: &mut HarnessReport, out_dir: &Path) {
     let before = rss_kb().unwrap_or(0);
     let mut samples = vec![before];
     for i in 0..30 {
-        h.get_by_label("Add Box").click(); h.step();
+        add_primitive(&mut h, "Add Box"); h.step();
         h.key_press(egui::Key::Delete); h.step();
         if i % 5 == 0 { h.run(); samples.push(rss_kb().unwrap_or(0)); }
     }
@@ -883,7 +885,7 @@ fn compact_workflow(tag: &str, out_dir: &Path) -> (bool, String) {
     if let Some(n) = enabled_node(&h, "duplicate_shell_001") { n.click(); h.run(); }
     if let Some(n) = enabled_node(&h, "deleted_faces_001") { n.click_modifiers(Modifiers::COMMAND); h.run(); }
     if !open_menu(&mut h, "Combine", "Merge") { return (false, "merge failed".into()); }
-    h.get_by_label("Add Cylinder").click(); h.run();
+    add_primitive(&mut h, "Add Cylinder"); h.run();
     for (f, v) in [("Scale X", "0.8"), ("Scale Y", "0.8"), ("Scale Z", "6")] {
         fill_enter(&mut h, f, v);
     }
@@ -924,8 +926,8 @@ fn stress(r: &mut HarnessReport, out_dir: &Path) {
     {
         let mut h = harness_with_paths(Vec::new());
         h.run();
-        h.get_by_label("Add Box").click(); h.run();
-        h.get_by_label("Add Cylinder").click(); h.run();
+        add_primitive(&mut h, "Add Box"); h.run();
+        add_primitive(&mut h, "Add Cylinder"); h.run();
         if let Some(n) = enabled_node(&h, "Box 1") { n.click(); h.run(); }
         if let Some(n) = enabled_node(&h, "Cylinder 1") { n.click_modifiers(Modifiers::COMMAND); h.run(); }
         open_menu(&mut h, "Combine", "Subtract");
@@ -1017,7 +1019,7 @@ fn stress(r: &mut HarnessReport, out_dir: &Path) {
                 }
             }
             h.run();
-            h.get_by_label("Add Box").click(); h.run();
+            add_primitive(&mut h, "Add Box"); h.run();
             for (f, v) in [("Position X (mm)", "144"), ("Position Y (mm)", "144"), ("Position Z (mm)", "144")] {
                 fill_enter(&mut h, f, v);
             }
@@ -1057,11 +1059,11 @@ fn stress(r: &mut HarnessReport, out_dir: &Path) {
     {
         let mut h = harness_sized(Vec::new(), 960.0, 600.0);
         h.run();
-        h.get_by_label("Add Box").click(); h.run();
+        add_primitive(&mut h, "Add Box"); h.run();
         let ok = h.state().scene().objects.len() == 1 && has_label(&h, "Viewport");
         let mut h2 = harness_sized(Vec::new(), 1600.0, 1000.0);
         h2.run();
-        h2.get_by_label("Add Box").click(); h2.run();
+        add_primitive(&mut h2, "Add Box"); h2.run();
         let ok2 = h2.state().scene().objects.len() == 1 && has_label(&h2, "Viewport");
         chk(r, "viewport_resize", ok && ok2, None);
     }
@@ -1080,7 +1082,7 @@ fn stress(r: &mut HarnessReport, out_dir: &Path) {
     {
         let mut h = harness_with_paths(Vec::new());
         h.run();
-        h.get_by_label("Add Box").click(); h.run();
+        add_primitive(&mut h, "Add Box"); h.run();
         let before = h.state().digest();
         open_menu(&mut h, "Modify", "Hollow…");
         fill_field(&mut h, "Wall thickness (mm)", "abc");
@@ -1207,7 +1209,7 @@ fn drag_handle(h: &mut AppHarness, axis: [f32; 3], dx: f32) -> Option<egui::Pos2
 fn gizmo_drag(r: &mut HarnessReport) {
     let mut h = harness_with_paths(Vec::new());
     h.run();
-    h.get_by_label("Add Box").click(); h.run();
+    add_primitive(&mut h, "Add Box"); h.run();
     let c0 = h.state().scene().objects[0].world_bbox().center();
     // Translate drag along +X handle by 48 px => 10 mm at 4.8 px/mm, snapped 1 mm.
     let start = drag_handle(&mut h, [1.0, 0.0, 0.0], 48.0);

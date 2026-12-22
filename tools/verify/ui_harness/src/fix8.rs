@@ -50,6 +50,24 @@ fn f8_button_rect(h: &AppHarness, label: &str) -> Option<(egui::Rect, bool, Stri
     best
 }
 
+/// Button lookup scoped to a modal frame so toolbar controls with the same
+/// label (e.g. Export) cannot shadow the dialog's footer action.
+fn f8_button_rect_in(h: &AppHarness, label: &str, area: egui::Rect) -> Option<(egui::Rect, bool, String)> {
+    let mut fallback: Option<(egui::Rect, bool, String)> = None;
+    for n in h.query_all_by_label(label) {
+        let rc = n.rect();
+        if !area.expand(2.0).contains(rc.center()) { continue; }
+        let an = n.accesskit_node();
+        let role = format!("{:?}", an.role());
+        let disabled = an.is_disabled();
+        if role.contains("Button") || role.contains("Toggle") || role.contains("Radio") {
+            return Some((rc, disabled, role));
+        }
+        if fallback.is_none() { fallback = Some((rc, disabled, role)); }
+    }
+    fallback
+}
+
 /// Recursively collect painted text (string, rect) and large rect shapes.
 fn f8_collect(shapes: &[egui::epaint::ClippedShape],
               texts: &mut Vec<(String, egui::Rect)>,
@@ -186,7 +204,7 @@ pub fn onboarding_card(r: &mut HarnessReport, out_dir: &Path) {
     h.run();
     let (texts, _) = f8_texts_rects(&h);
     let vp = f8_viewport(&h);
-    let required = ["Start a model", "Import a model or drop a file here", "Import a model…",
+    let required = ["Fettle", "Start a model", "Import a model or drop a file here", "Import a model…",
                     "Add primitive", "STL · OBJ · PLY · 3MF · .fettle"];
     let mut found = serde_json::Map::new();
     for s in required {
@@ -378,8 +396,10 @@ pub fn dialog_shell(r: &mut HarnessReport, out_dir: &Path) {
     let frame = rects.into_iter()
         .filter(|r| r.width() >= 300.0 && r.width() <= 700.0 && r.height() >= 80.0 && r.contains(screen_center))
         .max_by(|a, b| (a.width() * a.height()).partial_cmp(&(b.width() * b.height())).unwrap_or(std::cmp::Ordering::Equal));
-    let export_btn = f8_button_rect(&h, "Export");
-    let cancel_btn = f8_button_rect(&h, "Cancel");
+    // Scope footer lookups to the painted modal frame (toolbar also has an
+    // Export button at y~40; the dialog lives inside `frame`).
+    let export_btn = frame.and_then(|fr| f8_button_rect_in(&h, "Export", fr));
+    let cancel_btn = frame.and_then(|fr| f8_button_rect_in(&h, "Cancel", fr));
     let primary_rightmost = match (export_btn.as_ref(), cancel_btn.as_ref()) {
         (Some((pe, _, _)), Some((pc, _, _))) => {
             pe.left() > pc.right() - 0.5 && (pe.center().y - pc.center().y).abs() <= 10.0

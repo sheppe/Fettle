@@ -1,0 +1,53 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "picking",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "box2_raised",
+      "ok": true
+    },
+    {
+      "name": "pick_at_overlap_topmost_is_box2",
+      "ok": true,
+      "detail": {
+        "local": [
+          394.0,
+          308.84527587890625
+        ],
+        "pick": 2
+      }
+    },
+    {
+      "name": "pick_at_empty_is_none",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "pick_at_hidden_top_returns_box1",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "viewport_click_selects_topmost_or_fallback",
+      "ok": true,
+      "detail": {
+        "fallback_pick_at_ok": true,
+        "method": "pointer_event_click",
+        "selected_names": [
+          "Box 2"
+        ]
+      }
+    },
+    {
+      "name": "row_click_selects_box1",
+      "ok": true
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 33.289551,
+  "data": null
+}
