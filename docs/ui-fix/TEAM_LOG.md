@@ -21,3 +21,14 @@
 - **D-UI-1 (progress-card cancel label):** the progress-card button keeps the pinned label `Cancel operation` (no rename to `Cancel`); "32 px" means the button target height, not the text. Kittest and §14 strings stay valid.
 - **D-UI-2 (default pitch):** the default-view pitch move 0.42 → 0.32 rad is intended (P1-4 "slightly lower pitch so the bed reads as a stage"); `Fit view` (F6) uses the same framing. The tester updates check 57's baseline arithmetic when UI-T7 lands (recorded as an intentional contract delta).
 - **D-UI-3 (Help links):** Help links target `https://github.com/sheppe/Fettle` on `main` — `blob/main/docs/user-guide.md`, `#troubleshooting--faq`, `issues/new/choose`, `blob/main/LICENSE`.
+
+## Round 1 — @application-tester → DONE (`29545a8`)
+
+- `docs/ui-fix/VERIFICATION.md` — acceptance criteria + required evidence per ticket UI-T0 … UI-T10.
+- `tools/verify/ui_harness/src/fix8.rs` + registration: 48 → **53 cases** (`ui_fix_panel_width`, `ui_fix_toolbar_960`, `ui_fix_busy_card`, `ui_fix_dialog_shell`, `ui_fix_onboarding_card`).
+- Baseline on the concurrent WIP tree (`tools/verify/results/ui-fix/r1-baseline.json`, HEAD observed `5a280d3` + T0 binary): existing 48 = **46 pass / 2 fail / 0 not_run** — `gizmo_numeric` 6/7 (grid-snap centre stayed 10.4 — T0 layout/scroll-click regression to triage), `render_correctness_regression` 4/6 (viewport rect changed `780×709@248,58 → 772×685@248,74`, pixel diff 63,355 — theme/layout shift, re-baseline after shell pass). fix8 R1: 0 pass / 4 fail / 1 not_run (expected pre-implementation; `ui_fix_onboarding_card` marked not_run honestly — its report was clobbered by a concurrent engineer harness rebuild).
+- Baseline deltas measured: panel 248 px empty+populated (vs 240±2), toolbar missing Export/Move/Rotate/Scale at 960×600, busy text at y=776..792 bottom status with Cancel 28 px high (not viewport card), dialog Export primary left of Cancel (x=380 < 448), modal width 538 PASS, Esc closes PASS.
+
+## Coordinator rulings — D-UI (cont.)
+
+- **D-UI-4 (R2 baseline):** R2 re-runs the full suite (48 + fix8) against the clean shell-pass HEAD, not `ae8cf8a`; the `ae8cf8a` numbers stay historical only. `gizmo_numeric` is triaged by @software-engineer (real regression → fix; else tester re-baselines with the reason recorded); `render_correctness_regression` is re-baselined deliberately after the shell pass.
