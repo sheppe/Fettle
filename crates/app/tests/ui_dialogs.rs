@@ -2,6 +2,7 @@
 //! Remaining dialog/copy/stress tests: D8 hollow, simplify guard, emboss font,
 //! STL units, Cut cancel, export empty, 3MF import, corrupt import, undo×100.
 
+mod common;
 use egui::Modifiers;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -65,8 +66,7 @@ fn fill_field(h: &mut Harness<'static, FettleApp>, label: &str, text: &str) {
 }
 
 fn add_box_and_select(h: &mut Harness<'static, FettleApp>) {
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(h, "Box");
 }
 
 #[test]
@@ -128,8 +128,7 @@ fn hollow_d8_rejection_then_success_and_cancel() {
 #[test]
 fn simplify_guard_keeps_dialog_unchanged() {
     let mut h = harness_with(Vec::new());
-    h.get_by_label("Add Sphere").click();
-    h.run();
+    common::add_primitive(&mut h, "Sphere");
     let before = h.state().digest();
     open_menu(&mut h, "Modify", "Simplify…");
     assert!(matches!(h.state().dialog, Some(Dialog::Simplify(_))));
@@ -319,8 +318,7 @@ fn corrupt_stl_and_real_3mf_import_via_seam() {
 fn undo_redo_100_pairs_stable() {
     let mut h = harness_with(Vec::new());
     add_box_and_select(&mut h);
-    h.get_by_label("Add Cylinder").click();
-    h.run();
+    common::add_primitive(&mut h, "Cylinder");
     enabled_node(&h, "Box 1").click();
     h.run();
     h.get_by_label("Cylinder 1")

@@ -2,6 +2,7 @@
 //! Phase 3.2 app-level edge cases: pan preference persistence/corruption,
 //! scale-factor validation, and M/R/S focus/dialog guards.
 
+mod common;
 use egui::Modifiers;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -82,8 +83,7 @@ fn corrupt_or_missing_invert_pan_falls_back_true_silently() {
             h.state().invert_pan(),
             "body={body:?} must fall back to true"
         );
-        h.get_by_label("Add Box").click();
-        h.run();
+        common::add_primitive(&mut h, "Box");
         assert_eq!(h.state().scene().objects.len(), 1);
     }
     let _ = std::fs::remove_dir_all(&dir);
@@ -120,8 +120,7 @@ fn invalid_scale_factors_are_rejected_without_scene_change() {
         ..Default::default()
     });
     h.run();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     let before = h.state().scene_digest();
     let ext0 = extents(&h);
     for bad in ["NaN", "0", "-1", "-2.5", "inf"] {
@@ -164,8 +163,7 @@ fn m_r_s_shortcuts_are_inert_while_typing_or_in_a_dialog() {
         ..Default::default()
     });
     h.run();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     h.key_press(egui::Key::M);
     h.run();
     assert_eq!(h.state().status_message(), "Move mode.");
@@ -204,8 +202,7 @@ fn escape_cancels_live_gizmo_drag_without_undo_or_selection_change() {
         ..Default::default()
     });
     h.run();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     let vr = h.get_by_label("Viewport").rect();
     let id = h.state().scene().objects[0].id;
     let center = {
@@ -304,8 +301,7 @@ fn uniform_scale_link_fields_ratios_and_validation() {
         ..Default::default()
     });
     h.run();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     assert!(!h.state().scale_link(), "link must default off");
     assert_eq!(field_text(&h, "Scale X"), "1");
     assert_eq!(field_text(&h, "Scale Y"), "1");
@@ -371,8 +367,7 @@ fn linked_scale_gizmo_hides_axis_handles_and_centre_scales_uniformly() {
         ..Default::default()
     });
     h.run();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     let cb = enabled_node(&h, "Lock proportions").expect("Lock proportions checkbox");
     cb.click();
     h.run();

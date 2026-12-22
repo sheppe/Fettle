@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Phase 3 real-widget UI tests (egui_kittest drives FettleApp via eframe).
 
+mod common;
 use egui::Modifiers;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -64,10 +65,8 @@ fn open_menu(h: &mut Harness<'static, FettleApp>, menu: &str, item: &str) {
 #[test]
 fn combine_enablement_and_subtract_primary() {
     let mut h = harness_with(Vec::new());
-    h.get_by_label("Add Box").click();
-    h.run();
-    h.get_by_label("Add Cylinder").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
+    common::add_primitive(&mut h, "Cylinder");
     // select only second object (primary = Cylinder 1)
     enabled_node(&h, "Cylinder 1").click();
     h.run();
@@ -241,10 +240,8 @@ fn import_skip_then_export_warning_anyway() {
 #[test]
 fn undo_redo_shortcuts_and_stress() {
     let mut h = harness_with(Vec::new());
-    h.get_by_label("Add Box").click();
-    h.run();
-    h.get_by_label("Add Cylinder").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
+    common::add_primitive(&mut h, "Cylinder");
     let two_objs = h.state().digest();
     enabled_node(&h, "Box 1").click();
     h.run();

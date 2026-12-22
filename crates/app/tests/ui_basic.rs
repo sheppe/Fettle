@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+mod common;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use fettle_app::FettleApp;
@@ -31,11 +32,18 @@ fn shell_renders_widgets() {
     }
     for l in [
         "Import",
+        "Repair",
+        "Export",
         "Undo",
         "Redo",
         "Fit view",
-        "Shading: Flat",
-        "Add Box",
+        "Flat",
+        "Smooth",
+        "Compass",
+        "Move",
+        "Rotate",
+        "Scale",
+        "+ Add ▾",
     ] {
         assert!(h.query_by_label(l).is_some(), "missing toolbar {l}");
     }
@@ -44,15 +52,13 @@ fn shell_renders_widgets() {
 #[test]
 fn add_box_and_cylinder_toolbar() {
     let mut h = harness();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     assert_eq!(h.state().scene().objects.len(), 1);
     assert_eq!(
         h.state().status_message(),
         "Added Box \"Box 1\" — 20 × 20 × 20 mm."
     );
-    h.get_by_label("Add Cylinder").click();
-    h.run();
+    common::add_primitive(&mut h, "Cylinder");
     assert_eq!(h.state().scene().objects.len(), 2);
     assert_eq!(
         h.state().status_message(),
@@ -63,11 +69,14 @@ fn add_box_and_cylinder_toolbar() {
 #[test]
 fn add_via_menu_and_about() {
     let mut h = harness();
+    // Populate first so the onboarding chip row is gone and the Add menu's
+    // primitive label is unique in the accessibility tree.
+    common::add_primitive(&mut h, "Box");
     h.get_by_label("Add").click();
     h.run();
     h.get_by_label("Sphere").click();
     h.run();
-    assert_eq!(h.state().scene().objects.len(), 1);
+    assert_eq!(h.state().scene().objects.len(), 2);
     h.get_by_label("Help").click();
     h.run();
     h.get_by_label("About").click();
@@ -94,8 +103,7 @@ fn context_entry_ui_compat_and_accessors() {
             },
             app,
         );
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     assert_eq!(h.state().scene().objects.len(), 1);
     assert!(h.state().frame_counter() >= 1);
     assert_eq!(h.state().scene_digest(), h.state().scene().content_digest());

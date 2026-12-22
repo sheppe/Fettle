@@ -1305,6 +1305,11 @@ impl FettleApp {
         self.busy.is_some()
     }
 
+    /// Active transform mode (Move/Rotate/Scale), exposed for UI tests.
+    pub fn gizmo_mode(&self) -> GizmoMode {
+        self.gizmo_mode
+    }
+
     fn set_status(&mut self, line: impl Into<String>, error: bool) {
         self.status = line.into();
         self.status_error = error;
@@ -3520,118 +3525,218 @@ impl FettleApp {
     // ---- toolbar ----------------------------------------------------------
 
     fn toolbar(&mut self, ui: &mut Ui) {
-        egui::Panel::top("toolbar").show(ui, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                if ui
-                    .button("Import")
-                    .on_hover_text("Import a model (STL, OBJ, PLY, 3MF)")
-                    .clicked()
-                {
-                    self.start_import();
-                }
-                let has_sel = !self.engine.scene.selection.is_empty();
-                let rep = ui.add_enabled(has_sel, egui::Button::new("Repair"));
-                if rep.on_hover_text("Repair the selected object").clicked() {
-                    self.act_repair(None);
-                }
-                let can_undo = self.engine.undo_depth() > 0;
-                let u = ui.add_enabled(can_undo, egui::Button::new("Undo"));
-                let u = u.on_hover_text("Undo (Ctrl+Z)");
-                if u.clicked() {
-                    self.act_undo();
-                }
-                let can_redo = self.engine.redo_depth() > 0;
-                if ui
-                    .add_enabled(can_redo, egui::Button::new("Redo"))
-                    .on_hover_text("Redo (Ctrl+Y)")
-                    .clicked()
-                {
-                    self.act_redo();
-                }
-                if ui
-                    .button("Fit view")
-                    .on_hover_text("Fit view (F)")
-                    .clicked()
-                {
-                    self.act_fit_view();
-                }
-                let sh = if self.smooth_shading {
-                    "Shading: Smooth"
-                } else {
-                    "Shading: Flat"
+        // UI-T3: grouped toolbar (File / Edit / View / Transform / Add), fixed
+        // 28-30 px controls with 8 px gaps and 1 px separators. Uses a
+        // non-wrapping horizontal layout so the 960 px minimum never wraps.
+        egui::Panel::top("toolbar")
+            .exact_size(theme::TOOLBAR_H)
+            .resizable(false)
+            .frame(
+                egui::Frame::new()
+                    .fill(theme::PANEL_BG)
+                    .inner_margin(egui::Margin::symmetric(12, 6)),
+            )
+            .show(ui, |ui| {
+                ui.spacing_mut().item_spacing = Vec2::new(theme::GRID, 0.0);
+                ui.spacing_mut().button_padding = Vec2::new(8.0, 6.0);
+                let sep = |ui: &mut Ui| {
+                    ui.add_space(4.0);
+                    ui.separator();
+                    ui.add_space(4.0);
                 };
-                if ui
-                    .button(sh)
-                    .on_hover_text("Toggle flat/smooth shading")
-                    .clicked()
-                {
-                    self.smooth_shading = !self.smooth_shading;
-                    if let Some(r) = &mut self.renderer {
-                        r.smooth = self.smooth_shading;
+                ui.horizontal(|ui| {
+                    // ---- File: Import (primary accent), Repair, Export ----
+                    let import = theme::primary_button(ui, "Import")
+                        .on_hover_text("Import a model (STL, OBJ, PLY, 3MF)");
+                    if import.clicked() {
+                        self.start_import();
                     }
-                }
-                ui.separator();
-                let quick: [(&str, &str, PrimSpec); 6] = [
-                    (
-                        "Add Box",
-                        "Add Box — default 20 × 20 × 20 mm",
-                        PrimSpec::Box {
-                            size: [20.0, 20.0, 20.0],
-                        },
-                    ),
-                    (
-                        "Add Cylinder",
-                        "Add Cylinder — default radius 5 mm, height 10 mm",
-                        PrimSpec::Cylinder {
-                            radius: 5.0,
-                            height: 10.0,
-                            segments: 32,
-                        },
-                    ),
-                    (
-                        "Add Sphere",
-                        "Add Sphere — default radius 5 mm",
-                        PrimSpec::Sphere {
-                            radius: 5.0,
-                            segments: 32,
-                            rings: 16,
-                        },
-                    ),
-                    (
-                        "Add Cone",
-                        "Add Cone — default radius 5 mm, height 10 mm",
-                        PrimSpec::Cone {
-                            radius: 5.0,
-                            top_radius: 0.0,
-                            height: 10.0,
-                            segments: 32,
-                        },
-                    ),
-                    (
-                        "Add Torus",
-                        "Add Torus — default major radius 10 mm, minor radius 3 mm",
-                        PrimSpec::Torus {
-                            major_radius: 10.0,
-                            minor_radius: 3.0,
-                            segments: 32,
-                            tube_segments: 16,
-                        },
-                    ),
-                    (
-                        "Add Wedge",
-                        "Add Wedge — default 20 × 20 × 10 mm",
-                        PrimSpec::Wedge {
-                            size: [20.0, 20.0, 10.0],
-                        },
-                    ),
-                ];
-                for (label, tip, spec) in quick {
-                    if ui.button(label).on_hover_text(tip).clicked() {
-                        self.act_add(spec);
+                    let has_sel = !self.engine.scene.selection.is_empty();
+                    let rep = ui
+                        .add_enabled(
+                            has_sel,
+                            egui::Button::new(
+                                RichText::new("Repair")
+                                    .size(theme::BUTTON_SIZE)
+                                    .color(theme::TEXT_PRIMARY),
+                            )
+                            .min_size(Vec2::new(0.0, theme::CONTROL_H)),
+                        )
+                        .on_hover_text("Repair the selected object");
+                    if rep.clicked() {
+                        self.act_repair(None);
                     }
-                }
+                    let can_export = !self.engine.scene.objects.is_empty();
+                    let exp = ui
+                        .add_enabled(
+                            can_export,
+                            egui::Button::new(
+                                RichText::new("Export")
+                                    .size(theme::BUTTON_SIZE)
+                                    .color(theme::TEXT_PRIMARY),
+                            )
+                            .min_size(Vec2::new(0.0, theme::CONTROL_H)),
+                        )
+                        .on_hover_text("Export the selected or visible model (Ctrl+E)");
+                    if exp.clicked() {
+                        self.open_export_dialog();
+                    }
+                    sep(ui);
+
+                    // ---- Edit: Undo / Redo ----
+                    let can_undo = self.engine.undo_depth() > 0;
+                    let u = ui
+                        .add_enabled(
+                            can_undo,
+                            egui::Button::new(
+                                RichText::new("Undo")
+                                    .size(theme::BUTTON_SIZE)
+                                    .color(theme::TEXT_PRIMARY),
+                            )
+                            .min_size(Vec2::new(0.0, theme::CONTROL_H)),
+                        )
+                        .on_hover_text("Undo (Ctrl+Z)");
+                    if u.clicked() {
+                        self.act_undo();
+                    }
+                    let can_redo = self.engine.redo_depth() > 0;
+                    let r = ui
+                        .add_enabled(
+                            can_redo,
+                            egui::Button::new(
+                                RichText::new("Redo")
+                                    .size(theme::BUTTON_SIZE)
+                                    .color(theme::TEXT_PRIMARY),
+                            )
+                            .min_size(Vec2::new(0.0, theme::CONTROL_H)),
+                        )
+                        .on_hover_text("Redo (Ctrl+Y)");
+                    if r.clicked() {
+                        self.act_redo();
+                    }
+                    sep(ui);
+
+                    // ---- View: Fit, Flat | Smooth segmented, Compass ----
+                    let fit = ui
+                        .add(
+                            egui::Button::new(
+                                RichText::new("Fit view")
+                                    .size(theme::BUTTON_SIZE)
+                                    .color(theme::TEXT_PRIMARY),
+                            )
+                            .min_size(Vec2::new(0.0, theme::CONTROL_H)),
+                        )
+                        .on_hover_text("Fit view (F6 / F)");
+                    if fit.clicked() {
+                        self.act_fit_view();
+                    }
+                    ui.scope(|ui| {
+                        ui.spacing_mut().item_spacing.x = 2.0;
+                        let flat = ui.add(
+                            egui::Button::new(
+                                RichText::new("Flat").size(12.0).color(theme::TEXT_PRIMARY),
+                            )
+                            .selected(!self.smooth_shading)
+                            .min_size(Vec2::new(42.0, theme::CONTROL_H)),
+                        );
+                        if flat.on_hover_text("Flat shading").clicked() {
+                            self.smooth_shading = false;
+                            if let Some(r) = &mut self.renderer {
+                                r.smooth = false;
+                            }
+                        }
+                        let smooth = ui.add(
+                            egui::Button::new(
+                                RichText::new("Smooth")
+                                    .size(12.0)
+                                    .color(theme::TEXT_PRIMARY),
+                            )
+                            .selected(self.smooth_shading)
+                            .min_size(Vec2::new(52.0, theme::CONTROL_H)),
+                        );
+                        if smooth.on_hover_text("Smooth shading").clicked() {
+                            self.smooth_shading = true;
+                            if let Some(r) = &mut self.renderer {
+                                r.smooth = true;
+                            }
+                        }
+                    });
+                    let compass = ui
+                        .menu_button(RichText::new("Compass").size(theme::BUTTON_SIZE), |ui| {
+                            let items: [(&str, f32, f32); 4] = [
+                                ("Top", 0.0, viewport::PITCH_LIMIT * 0.999),
+                                ("Front", 0.0, 0.2),
+                                ("Right", std::f32::consts::FRAC_PI_2, 0.2),
+                                ("Isometric", 0.6, 0.6),
+                            ];
+                            for (label, yaw, pitch) in items {
+                                if ui.button(label).clicked() {
+                                    self.camera.yaw = yaw;
+                                    self.camera.pitch = pitch;
+                                    ui.close();
+                                }
+                            }
+                        })
+                        .response
+                        .on_hover_text("View from a compass direction");
+                    let _ = compass;
+                    sep(ui);
+
+                    // ---- Transform: persistent Move | Rotate | Scale ----
+                    for (label, mode, tip) in [
+                        ("Move", GizmoMode::Translate, "Move — M"),
+                        ("Rotate", GizmoMode::Rotate, "Rotate — R"),
+                        ("Scale", GizmoMode::Scale, "Scale — S"),
+                    ] {
+                        let selected = self.gizmo_mode == mode;
+                        let text = RichText::new(label).size(theme::BUTTON_SIZE);
+                        let b = ui.add(
+                            egui::Button::new(if selected {
+                                text.color(theme::WINDOW_BG).strong()
+                            } else {
+                                text.color(theme::TEXT_PRIMARY)
+                            })
+                            .selected(selected)
+                            .min_size(Vec2::new(0.0, theme::CONTROL_H)),
+                        );
+                        if b.on_hover_text(tip).clicked() {
+                            self.gizmo_mode = mode;
+                        }
+                    }
+                    sep(ui);
+
+                    // ---- Add: + Add ▾ palette (2x3 grid) ----
+                    let add = ui
+                        .menu_button(RichText::new("+ Add ▾").size(theme::BUTTON_SIZE), |ui| {
+                            egui::Grid::new("toolbar_add_palette")
+                                .num_columns(2)
+                                .spacing([theme::ROW_GAP, theme::ROW_GAP])
+                                .show(ui, |ui| {
+                                    for (i, (label, tip, spec)) in
+                                        primitive_catalog().into_iter().enumerate()
+                                    {
+                                        if ui
+                                            .add(
+                                                egui::Button::new(label)
+                                                    .min_size(Vec2::new(96.0, 28.0)),
+                                            )
+                                            .on_hover_text(tip)
+                                            .clicked()
+                                        {
+                                            self.act_add(spec);
+                                            ui.close();
+                                        }
+                                        if i % 2 == 1 {
+                                            ui.end_row();
+                                        }
+                                    }
+                                });
+                        })
+                        .response
+                        .on_hover_text("Add a primitive");
+                    let _ = add;
+                });
             });
-        });
     }
 
     // ---- objects panel ----------------------------------------------------
@@ -3890,6 +3995,12 @@ impl FettleApp {
         egui::Panel::right("properties_panel")
             .default_size(280.0)
             .show(ui, |ui| {
+                // Keep the existing single-column properties form compact
+                // until the UI-T5 scroll/collapsible redesign lands; the shell
+                // 8 px grid must not clip its fields at 800 px height.
+                ui.spacing_mut().item_spacing.y = 2.0;
+                ui.spacing_mut().button_padding = Vec2::new(8.0, 3.0);
+                ui.spacing_mut().interact_size.y = 22.0;
                 ui.heading("Properties");
                 self.ensure_ui_cache();
                 let Some(sel) = self.ui_cache.as_ref().and_then(|c| c.selection.clone()) else {
@@ -4552,76 +4663,105 @@ impl FettleApp {
         let card_w = 440.0f32.min((rect.width() - 32.0).max(280.0));
         let card_h = 244.0f32.min((rect.height() - 32.0).max(200.0));
         let card_rect = egui::Rect::from_center_size(rect.center(), Vec2::new(card_w, card_h));
+        // Paint the card manually instead of using Frame::show: Frame allocates
+        // a hover-sense response over its whole rect, which would steal camera
+        // drags from the empty viewport. Only the real buttons/chips below
+        // participate in hit-testing.
+        {
+            let p = ui.painter_at(rect);
+            let r = egui::CornerRadius::same(10);
+            p.rect_filled(
+                card_rect,
+                r,
+                Color32::from_rgba_unmultiplied(20, 24, 33, 242),
+            );
+            p.rect_stroke(
+                card_rect,
+                r,
+                Stroke::new(1.0, theme::BORDER),
+                egui::StrokeKind::Inside,
+            );
+        }
+        let inner_w = card_w - 40.0;
+        let content_rect = card_rect.shrink2(Vec2::new(20.0, 16.0));
         let mut child = ui.new_child(
             egui::UiBuilder::new()
-                .max_rect(card_rect)
+                .max_rect(content_rect)
                 .layout(egui::Layout::top_down(egui::Align::Center)),
         );
-        let inner_w = card_w - 40.0;
-        egui::Frame::new()
-            .fill(Color32::from_rgba_unmultiplied(20, 24, 33, 242))
-            .stroke(Stroke::new(1.0, theme::BORDER))
-            .corner_radius(egui::CornerRadius::same(10))
-            .inner_margin(egui::Margin::symmetric(20, 16))
-            .show(&mut child, |ui| {
-                ui.set_width(inner_w);
-                ui.spacing_mut().item_spacing.y = 4.0;
-                ui.vertical_centered(|ui| {
-                    ui.label(
-                        RichText::new("Fettle")
-                            .size(12.5)
-                            .strong()
-                            .color(theme::ACCENT),
-                    );
-                    ui.label(
-                        RichText::new("Start a model")
-                            .size(20.0)
-                            .strong()
-                            .color(theme::TEXT_PRIMARY),
-                    );
-                    ui.label(theme::secondary("Import a model or drop a file here"));
-                    ui.add_space(8.0);
-                    let import_text = RichText::new("Import a model…")
-                        .size(theme::BUTTON_SIZE)
+        child.set_width(inner_w);
+        child.spacing_mut().item_spacing.y = 4.0;
+        child.vertical_centered(|ui| {
+            // Static card copy is pointer-transparent: only the real buttons /
+            // chips below participate in hit-testing, so camera drags over the
+            // empty viewport still work.
+            ui.add(
+                egui::Label::new(
+                    RichText::new("Fettle")
+                        .size(12.5)
                         .strong()
-                        .color(theme::WINDOW_BG);
-                    let import_btn = ui.add(
-                        egui::Button::new(import_text)
-                            .fill(theme::ACCENT)
-                            .stroke(Stroke::new(1.0, theme::ACCENT))
-                            .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8))
-                            .min_size(Vec2::new(220.0, 32.0)),
+                        .color(theme::ACCENT),
+                )
+                .sense(Sense::empty()),
+            );
+            ui.add(
+                egui::Label::new(
+                    RichText::new("Start a model")
+                        .size(20.0)
+                        .strong()
+                        .color(theme::TEXT_PRIMARY),
+                )
+                .sense(Sense::empty()),
+            );
+            ui.add(
+                egui::Label::new(theme::secondary("Import a model or drop a file here"))
+                    .selectable(false)
+                    .sense(Sense::empty()),
+            );
+            ui.add_space(8.0);
+            let import_text = RichText::new("Import a model…")
+                .size(theme::BUTTON_SIZE)
+                .strong()
+                .color(theme::WINDOW_BG);
+            let import_btn = ui.add(
+                egui::Button::new(import_text)
+                    .fill(theme::ACCENT)
+                    .stroke(Stroke::new(1.0, theme::ACCENT))
+                    .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8))
+                    .min_size(Vec2::new(220.0, 32.0)),
+            );
+            if import_btn
+                .on_hover_text("Import a model (STL, OBJ, PLY, 3MF)")
+                .clicked()
+            {
+                self.start_import();
+            }
+            ui.add_space(8.0);
+            ui.add(egui::Label::new(theme::small_muted("Add primitive")).sense(Sense::empty()));
+            ui.horizontal(|ui| {
+                ui.add_space(((inner_w - (6.0 * 52.0 + 5.0 * 6.0)) * 0.5).max(0.0));
+                for (label, tip, spec) in primitive_catalog() {
+                    let b = ui.add(
+                        egui::Button::new(
+                            RichText::new(label).size(12.0).color(theme::TEXT_PRIMARY),
+                        )
+                        .min_size(Vec2::new(52.0, 26.0)),
                     );
-                    if import_btn
-                        .on_hover_text("Import a model (STL, OBJ, PLY, 3MF)")
-                        .clicked()
-                    {
-                        self.start_import();
+                    if b.on_hover_text(tip).clicked() {
+                        self.act_add(spec);
                     }
-                    ui.add_space(8.0);
-                    ui.label(theme::small_muted("Add primitive"));
-                    ui.horizontal(|ui| {
-                        ui.add_space(((inner_w - (6.0 * 52.0 + 5.0 * 6.0)) * 0.5).max(0.0));
-                        for (label, tip, spec) in primitive_catalog() {
-                            let b = ui.add(
-                                egui::Button::new(
-                                    RichText::new(label).size(12.0).color(theme::TEXT_PRIMARY),
-                                )
-                                .min_size(Vec2::new(52.0, 26.0)),
-                            );
-                            if b.on_hover_text(tip).clicked() {
-                                self.act_add(spec);
-                            }
-                        }
-                    });
-                    ui.add_space(8.0);
-                    ui.label(
-                        RichText::new("STL · OBJ · PLY · 3MF · .fettle")
-                            .size(12.0)
-                            .color(theme::TEXT_SECONDARY),
-                    );
-                });
+                }
             });
+            ui.add_space(8.0);
+            ui.add(
+                egui::Label::new(
+                    RichText::new("STL · OBJ · PLY · 3MF · .fettle")
+                        .size(12.0)
+                        .color(theme::TEXT_SECONDARY),
+                )
+                .sense(Sense::empty()),
+            );
+        });
     }
 
     fn gizmo_origin(&self) -> Option<Vec3> {
@@ -4666,29 +4806,9 @@ impl FettleApp {
             p.circle_filled(c, 6.0, Color32::from_rgb(235, 235, 235));
             p.circle_stroke(c, 6.0, Stroke::new(1.5, Color32::from_rgb(60, 60, 60)));
         }
-        // mode buttons top-left of viewport
-        let buttons_rect = egui::Rect::from_min_size(
-            egui::pos2(rect.left() + 8.0, rect.top() + 8.0),
-            Vec2::new(220.0, 28.0),
-        );
-        self.gizmo_hover = ui
-            .ctx()
-            .input(|i| i.pointer.hover_pos())
-            .is_some_and(|p| buttons_rect.contains(p));
-        let mut ch = ui.new_child(
-            egui::UiBuilder::new()
-                .max_rect(buttons_rect)
-                .layout(egui::Layout::left_to_right(egui::Align::Center)),
-        );
-        ch.horizontal(|ui| {
-            ui.label(RichText::new("Gizmo").small().weak());
-            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Translate, "Move")
-                .on_hover_text("Move — M");
-            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Rotate, "Rotate")
-                .on_hover_text("Rotate — R");
-            ui.selectable_value(&mut self.gizmo_mode, GizmoMode::Scale, "Scale")
-                .on_hover_text("Scale — S");
-        });
+        // Gizmo mode now lives in the persistent toolbar segmented control
+        // (UI-T3); no contextual mode strip is drawn over the viewport.
+        self.gizmo_hover = false;
     }
 
     fn gizmo_handle_hit(&self, rect: egui::Rect, pos: Pos2) -> Option<GizmoHandle> {

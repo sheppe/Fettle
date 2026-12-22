@@ -4,6 +4,7 @@
 //! export STL + 3MF -> save .fettle; digest equals the headless command
 //! sequence; Ctrl+Z undo-all / Ctrl+Y redo-all.
 
+mod common;
 use egui::Modifiers;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -164,8 +165,7 @@ fn full_workflow_via_widgets_digest_and_export() {
     );
 
     // 4. Add Cylinder, select body + Cylinder 1, Subtract
-    h.get_by_label("Add Cylinder").click();
-    h.run();
+    common::add_primitive(&mut h, "Cylinder");
     enabled_node(&h, "body").click();
     h.run();
     h.get_by_label("Cylinder 1")

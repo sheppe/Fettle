@@ -4,6 +4,7 @@
 //! using `fettle_app::dropped_file_handle`), hover overlay, dirty-guard
 //! project open, mixed/unsupported/cap semantics.
 
+mod common;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 use fettle_app::{AppOptions, Dialog, FettleApp, dropped_file_handle};
@@ -109,8 +110,7 @@ fn drag_drop_import_adds_to_existing_scene_via_show_path() {
         ..Default::default()
     });
     h.run();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     let box_tris = h.state().scene().objects[0].mesh.tris.len();
     let box_digest = h.state().scene_digest();
     inject_drop(&mut h, std::slice::from_ref(&stl));
@@ -137,8 +137,7 @@ fn drag_drop_overlay_hover_copy_and_suppression() {
         ..Default::default()
     });
     h.run();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
 
     inject_hover(&mut h, std::slice::from_ref(&stl));
     h.step();
@@ -219,8 +218,7 @@ fn drag_drop_project_open_dirty_guard_and_mixed_note() {
         ..Default::default()
     });
     hd.run();
-    hd.get_by_label("Add Box").click();
-    hd.run();
+    common::add_primitive(&mut hd, "Box");
     let d0 = hd.state().scene_digest();
     inject_drop(&mut hd, std::slice::from_ref(&proj));
     assert!(hd.query_by_label("Save changes?").is_some());
@@ -281,8 +279,7 @@ fn drag_drop_unsupported_copy_and_cap() {
         ..Default::default()
     });
     h.run();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     let d0 = h.state().scene_digest();
     inject_drop(&mut h, std::slice::from_ref(&xyz));
     assert_eq!(

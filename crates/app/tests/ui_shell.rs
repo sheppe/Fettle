@@ -107,3 +107,86 @@ fn first_run_primary_import_button_opens_import_dialog() {
         Some(fettle_app::Dialog::ImportStl(_))
     ));
 }
+
+#[test]
+fn toolbar_groups_are_present_and_do_not_wrap_at_960() {
+    use fettle_app::GizmoMode;
+    let mut h = harness_at(960.0, 600.0);
+    h.run();
+    let labels = [
+        "Import",
+        "Repair",
+        "Export",
+        "Undo",
+        "Redo",
+        "Fit view",
+        "Flat",
+        "Smooth",
+        "Compass",
+        "Move",
+        "Rotate",
+        "Scale",
+        "+ Add ▾",
+    ];
+    let mut rects = Vec::new();
+    for l in labels {
+        let node = h
+            .query_by_label(l)
+            .unwrap_or_else(|| panic!("missing toolbar control {l}"));
+        let r = node.rect();
+        assert!(
+            r.left() >= 0.0 && r.right() <= 960.0,
+            "{l} outside 960px window: {r:?}"
+        );
+        assert!(
+            r.height() >= 26.0 && r.height() <= 34.0,
+            "{l} control height {} not 28-30",
+            r.height()
+        );
+        rects.push((l, r));
+    }
+    let first_y = rects[0].1.center().y;
+    for (l, r) in &rects {
+        assert!(
+            (r.center().y - first_y).abs() <= 1.5,
+            "toolbar wrapped at 960px: {l} y={} vs Import y={first_y}",
+            r.center().y
+        );
+    }
+    // Old flat wall labels are gone: no colon-shading button and no bare
+    // primitive buttons in the toolbar.
+    assert!(h.query_by_label("Shading: Flat").is_none());
+    assert!(h.query_by_label("Add Box").is_none());
+    assert!(h.query_by_label("Add Cylinder").is_none());
+    // Add palette opens as a 2x3 primitive palette and adds a primitive.
+    h.get_by_label("Box").click(); // onboarding chip -> populated scene
+    h.run();
+    assert_eq!(h.state().scene().objects.len(), 1);
+    h.get_by_label("+ Add ▾").click();
+    h.run();
+    for p in ["Box", "Cylinder", "Sphere", "Cone", "Torus", "Wedge"] {
+        assert!(h.query_by_label(p).is_some(), "palette missing {p}");
+    }
+    h.get_by_label("Cylinder").click();
+    h.run();
+    assert_eq!(h.state().scene().objects.len(), 2);
+    // Transform segmented control is persistent (even with empty scene) and
+    // switches mode when clicked.
+    let mut e = harness();
+    e.run();
+    for m in ["Move", "Rotate", "Scale"] {
+        assert!(
+            e.query_by_label(m).is_some(),
+            "persistent transform missing {m}"
+        );
+    }
+    e.get_by_label("Rotate").click();
+    e.run();
+    assert_eq!(e.state().gizmo_mode(), GizmoMode::Rotate);
+    // Compass menu offers canonical views.
+    e.get_by_label("Compass").click();
+    e.run();
+    for v in ["Top", "Front", "Right", "Isometric"] {
+        assert!(e.query_by_label(v).is_some(), "compass missing {v}");
+    }
+}

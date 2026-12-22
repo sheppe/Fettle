@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Phase 3.1 Workstream A: camera navigation, presets, preferences, box select.
 
+mod common;
 use egui::Modifiers;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -192,8 +193,7 @@ fn lens_is_published_and_fields_constructible() {
 fn lmb_drag_never_moves_camera_and_box_selects() {
     let mut h = harness_with(AppOptions::default());
     h.run();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     // Deselect first so the gizmo does not capture the drag.
     h.key_press(egui::Key::Escape);
     h.run();
@@ -289,8 +289,7 @@ fn lmb_drag_never_moves_camera_and_box_selects() {
 fn fusion_rmb_orbits_mmb_zooms_and_shift_drags_pan() {
     let mut h = harness_with(AppOptions::default());
     h.run();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     let vr = vp_rect(&h);
     let centre = vr.center();
     assert_eq!(h.state().navigation_preset(), NavPreset::Fusion360);
@@ -400,8 +399,7 @@ fn fusion_rmb_orbits_mmb_zooms_and_shift_drags_pan() {
 fn wheel_zoom_anchor_fit_shortcuts_and_shift_mmb_pivot() {
     let mut h = harness_with(AppOptions::default());
     h.run();
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     let vr = vp_rect(&h);
     // Wheel zoom cursor anchored
     let wpos = egui::pos2(vr.left() + vr.width() * 0.62, vr.top() + vr.height() * 0.55);
@@ -544,8 +542,7 @@ fn preferences_dialog_presets_and_settings_persistence() {
     assert_eq!(h.state().dialog, None);
     // Blender: MMB drag now orbits (yaw changes, distance unchanged).
     let vr = vp_rect(&h);
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     let b = cam_tuple(&h);
     pointer_drag(
         &mut h,

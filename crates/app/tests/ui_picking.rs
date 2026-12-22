@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Picking math + viewport probe + numeric transform/snap tests.
 
+mod common;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use fettle_app::{FettleApp, viewport};
@@ -120,8 +121,7 @@ fn numeric_transform_fields_and_grid_snap() {
     let mut h = Harness::builder()
         .with_size(egui::Vec2::new(1280.0, 800.0))
         .build_eframe(|_cc| FettleApp::new());
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     // Position X -> 10 via the labelled property field (Enter applies).
     fill(&mut h, "Position X (mm)", "10");
     h.key_press(egui::Key::Enter);
@@ -176,8 +176,7 @@ fn colour_field_and_rename_errors() {
     let mut h = Harness::builder()
         .with_size(egui::Vec2::new(1280.0, 800.0))
         .build_eframe(|_cc| FettleApp::new());
-    h.get_by_label("Add Box").click();
-    h.run();
+    common::add_primitive(&mut h, "Box");
     fill(&mut h, "Hex colour", "#C0392B");
     h.key_press(egui::Key::Enter);
     h.run();
