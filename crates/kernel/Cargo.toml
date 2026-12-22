@@ -10,3 +10,4 @@ workspace = true
 [dependencies]
 fettle-geom = { path = "../geom" }
 manifold-rust = "0.19.8"
+meshopt = "=0.7.0"
