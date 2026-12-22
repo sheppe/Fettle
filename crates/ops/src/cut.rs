@@ -2,7 +2,7 @@
 //! Plane cut / split via half-space kernel intersections.
 
 use crate::{OpError, OpResult};
-use fettle_geom::{Aabb, Mesh, Vec3, diagnose, strict_watertight};
+use fettle_geom::{Aabb, Mesh, Vec3};
 use fettle_kernel::BoolOp;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,13 +54,18 @@ fn intersect_half(mesh: &Mesh, point: Vec3, normal: Vec3, bounds: &Aabb) -> OpRe
     if out.tris.is_empty() || out.positions.is_empty() || out.signed_volume() <= 0.0 {
         return Ok(None);
     }
-    let mut out = out;
-    crate::ensure_positive(&mut out);
-    let d = diagnose(&out);
-    if !strict_watertight(&d) {
-        return Err(OpError::new("plane cut produced a non-watertight part"));
-    }
-    Ok(Some(out))
+    // Reuse the boolean post-processing path (bounded cleanup + strict
+    // watertight + kernel validation + self-intersection policy). Kernel
+    // intersection of a complex mesh can leave a handful of boundary edges /
+    // non-manifold vertices / slivers even when the inputs are strict solids.
+    let finished = crate::booleans::finish(out, "plane cut").map_err(|e| {
+        if e.to_string().contains("not strict watertight") {
+            OpError::new("plane cut produced a non-watertight part")
+        } else {
+            e
+        }
+    })?;
+    Ok(finished)
 }
 
 #[derive(Clone, Debug)]

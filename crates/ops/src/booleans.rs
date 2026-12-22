@@ -42,7 +42,11 @@ fn check_solid(mesh: &Mesh, what: &str) -> OpResult<()> {
     Ok(())
 }
 
-fn finish(mesh: Mesh, what: &str) -> OpResult<Option<Mesh>> {
+/// Shared post-boolean validation used by booleans and plane cut: reject empty
+/// results, re-orient positive, run bounded boolean cleanup when strict
+/// watertightness fails, then enforce strict watertightness and kernel
+/// validation. Kept pub(crate) so cut validates its kernel output identically.
+pub(crate) fn finish(mesh: Mesh, what: &str) -> OpResult<Option<Mesh>> {
     if empty_mesh(&mesh) {
         return Ok(None);
     }

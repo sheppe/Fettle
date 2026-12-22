@@ -268,3 +268,40 @@ fn hollow_rejects_no_cavity_and_accepts_thin_cavity() {
     check_solid("hollow t=9.9", &ok99.mesh);
     assert!(ok99.mesh.signed_volume() < 8000.0);
 }
+
+#[test]
+fn cut_cleans_nonwatertight_kernel_output_like_booleans() {
+    // Deterministic noisy grid whose kernel intersect at the z mid-plane
+    // leaves one non-manifold vertex; cut must reuse the boolean cleanup path
+    // instead of failing.
+    let hash3 = |x: f64, y: f64, z: f64, seed: u64| -> f64 {
+        let mut h = seed.wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        for v in [x, y, z] {
+            h ^= (v * 100_000.0).round() as i64 as u64;
+            h = h.wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            h ^= h >> 27;
+        }
+        ((h & 0xffff) as f64 / 32767.5) - 1.0
+    };
+    let mut mesh = fettle_geom::shapes::grid_cube(12, 10.0);
+    for p in &mut mesh.positions {
+        let s = 1.0 + 0.1 * hash3(p.x, p.y, p.z, 1);
+        p.x *= s;
+        p.y *= s;
+        p.z *= s;
+    }
+    let (mesh, _) = fettle_geom::weld_exact(&mesh);
+    let b = mesh.bbox();
+    let z = b.min.z + (b.max.z - b.min.z) * (7.5 / 9.0);
+    let parts = cut::cut_mesh(
+        &mesh,
+        Vec3::new(0.0, 0.0, z),
+        Vec3::new(0.0, 0.0, 1.0),
+        cut::CutKeep::Top,
+    )
+    .expect("cut should clean kernel slivers");
+    let top = parts.top.expect("top part");
+    let d = diagnose(&top);
+    assert!(strict_watertight(&d), "cut result must be strict watertight: {d:?}");
+    assert!(top.signed_volume() > 0.0);
+}
