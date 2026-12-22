@@ -74,3 +74,12 @@
 - **D-UI-9 (engineer Round 2 split):** R2a = shell fixes (SHELL-1/2/3 + P0-4) + UI-T5 + UI-T6; R2b = UI-T7 + UI-T8; R2c = UI-T9 + UI-T10.
 - **D-UI-10 (AccessKit segmented state):** tester's observation is non-blocking polish — add selected/toggled semantics to the Move/Rotate/Scale (and Flat/Smooth) segments in T9/T3 polish if cheap; not a blocking defect.
 - R2a dispatched: @software-engineer — shell fixes + UI-T5 Properties + UI-T6 menus/Help/Keyboard shortcuts.
+
+## Round 2a — @software-engineer → DONE (`2fb8005`, `c6ae8e0`, `481cd16`)
+
+- **`2fb8005` shell fixes:** status bar three-zone anchoring (centre fixed 220 px, right fixed 270 px right-aligned, left flexible); viewport hover tooltip removed; error banner inset (right edge `viewport.right − 112`, below the orientation row).
+- **`c6ae8e0` UI-T5 Properties:** 280 px fixed width; collapsible sections (Object, Transform, Snapping collapsed default, Colour); Position/Rotation/Scale rows with coloured axis chips + `DragValue` fields and ` mm`/`°` suffixes; exact accessible names `Position X (mm)`…`Scale Z`; `Lock proportions` in the Scale row; colour swatch + 6 preset swatches (`Colour #C0392B` …); empty-state copy `Nothing selected` / `Select an object in the viewport or list to edit its properties.` / `M Move · R Rotate · S Scale · Ctrl+D Duplicate`; inline validation messages; scrolls at 600 px height.
+- **`481cd16` UI-T6 menus:** custom 220×24 px rows, right-aligned 11.5 px mono shortcut hints, exact order/separators, `Open Recent ▸` / `Settle ▸` submenus (Settle parent gated by the one-selection rule, disabled tooltips), Help = User guide / Keyboard shortcuts / Troubleshooting / Report an issue / About Fettle (links via OS browser, no shell interpolation), `About` → `About Fettle`; new `Dialog::KeyboardShortcuts` (17-row Shortcut/Action table, primary `Close`, Esc closes).
+- Gates: fmt clean, clippy `-D warnings` clean, **218 tests passed**, license 87/87, layers OK. New tests: `ui_properties.rs` (5), `ui_menus.rs` (4), `ui_shell.rs` (6).
+- Changes for tester/UX: Properties width 280 (viewport right edge moved); `Snapping` collapsed by default (expand before Snap mode/Snap step/Snap now — incl. `gizmo_numeric`); menu bar 28 px (toolbar/viewport top shift); Help `About` → `About Fettle`; new inline validation labels duplicate the status copy; new `Keyboard shortcuts` dialog; colour preset labels.
+- Tester R3 + UX R3 dispatched (verify shell fixes + T5/T6 at `481cd16`).
