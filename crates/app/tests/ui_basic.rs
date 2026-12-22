@@ -23,7 +23,6 @@ fn shell_renders_widgets() {
         "Help",
         "Objects",
         "Properties",
-        "Status",
         "Repair summary",
         "Diagnostics",
         "Viewport",
@@ -39,7 +38,6 @@ fn shell_renders_widgets() {
         "Fit view",
         "Flat",
         "Smooth",
-        "Compass",
         "Move",
         "Rotate",
         "Scale",
@@ -130,10 +128,18 @@ fn theme_installs_explicit_palette_type_scale_and_spacing() {
     assert_eq!(style.visuals.selection.stroke.color, theme::ACCENT);
     assert!((style.text_styles[&egui::TextStyle::Body].size - 13.5).abs() < 1e-6);
     assert!((style.text_styles[&egui::TextStyle::Heading].size - 15.0).abs() < 1e-6);
+    assert!((style.text_styles[&egui::TextStyle::Button].size - 12.5).abs() < 1e-6);
     assert!((style.text_styles[&egui::TextStyle::Small].size - 11.5).abs() < 1e-6);
-    assert_eq!(style.spacing.item_spacing, egui::vec2(8.0, 8.0));
-    assert_eq!(style.spacing.button_padding, egui::vec2(10.0, 6.0));
-    assert_eq!(style.spacing.interact_size.y, 28.0);
+    assert!((style.text_styles[&egui::TextStyle::Monospace].size - 12.5).abs() < 1e-6);
+    assert_eq!(style.spacing.item_spacing, egui::vec2(8.0, 6.0));
+    assert_eq!(style.spacing.button_padding, egui::vec2(8.0, 6.0));
+    assert_eq!(style.spacing.interact_size.y, 30.0);
+    // Root re-export shared helper installs the same theme.
+    let ctx = egui::Context::default();
+    fettle_app::install_ui_theme(&ctx);
+    let s2 = ctx.style_of(egui::Theme::Dark);
+    assert_eq!(s2.visuals.panel_fill, theme::PANEL_BG);
+    assert_eq!(s2.spacing.item_spacing, egui::vec2(8.0, 6.0));
     // Explicit instruction roles exist at the documented sizes/colours; the
     // UI code uses them instead of `.weak()` for instruction copy.
     assert_eq!(theme::BODY_SIZE, 13.5);

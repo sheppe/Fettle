@@ -11,6 +11,7 @@ pub mod theme;
 pub mod viewport;
 
 pub use nav::{NavAction, NavPreset, resolve_nav};
+pub use theme::install as install_ui_theme;
 
 use eframe::egui;
 use egui::{Align2, Color32, Key, Pos2, RichText, Sense, Stroke, Ui, Vec2};
@@ -142,6 +143,40 @@ fn fmt_vol(v: f64) -> String {
 fn fmt_bbox(b: &fettle_geom::Aabb) -> String {
     let e = b.extents();
     format!("{} × {} × {} mm", fmt_len(e.x), fmt_len(e.y), fmt_len(e.z))
+}
+
+/// Busy-card pinned text layout: body-strong 14 px with the percent token
+/// coloured accent (UX_SPEC §5.2).
+fn pinned_job(text: &str) -> egui::text::LayoutJob {
+    let mut job = egui::text::LayoutJob::default();
+    job.wrap.max_width = f32::INFINITY;
+    let base = egui::TextFormat {
+        font_id: egui::FontId::proportional(14.0),
+        color: theme::TEXT_PRIMARY,
+        ..Default::default()
+    };
+    if let Some(pct_pos) = text.find('%') {
+        let bytes = text.as_bytes();
+        let mut start = pct_pos;
+        while start > 0 && bytes[start - 1].is_ascii_digit() {
+            start -= 1;
+        }
+        if start < pct_pos {
+            job.append(&text[..start], 0.0, base.clone());
+            job.append(
+                &text[start..=pct_pos],
+                0.0,
+                egui::TextFormat {
+                    color: theme::ACCENT,
+                    ..base.clone()
+                },
+            );
+            job.append(&text[pct_pos + 1..], 0.0, base);
+            return job;
+        }
+    }
+    job.append(text, 0.0, base);
+    job
 }
 
 /// Status-bar display line: keep the full status in the tooltip, but show
@@ -581,6 +616,191 @@ impl BusyKind {
                 | BusyKind::Settle
         )
     }
+}
+
+/// Palette presentation shared by the toolbar `+ Add ▾` popover (UX_SPEC §4).
+fn palette_catalog() -> [(&'static str, &'static str, &'static str, PrimSpec); 6] {
+    [
+        (
+            "Add Box",
+            "20 × 20 × 20 mm",
+            "Add Box — default 20 × 20 × 20 mm",
+            PrimSpec::Box {
+                size: [20.0, 20.0, 20.0],
+            },
+        ),
+        (
+            "Add Cylinder",
+            "r 5 · h 10 mm",
+            "Add Cylinder — default radius 5 mm, height 10 mm",
+            PrimSpec::Cylinder {
+                radius: 5.0,
+                height: 10.0,
+                segments: 32,
+            },
+        ),
+        (
+            "Add Sphere",
+            "r 5 mm",
+            "Add Sphere — default radius 5 mm",
+            PrimSpec::Sphere {
+                radius: 5.0,
+                segments: 32,
+                rings: 16,
+            },
+        ),
+        (
+            "Add Cone",
+            "r 5 × h 10 mm",
+            "Add Cone — default radius 5 mm, height 10 mm",
+            PrimSpec::Cone {
+                radius: 5.0,
+                top_radius: 0.0,
+                height: 10.0,
+                segments: 32,
+            },
+        ),
+        (
+            "Add Torus",
+            "R 10 · r 3 mm",
+            "Add Torus — default major radius 10 mm, minor radius 3 mm",
+            PrimSpec::Torus {
+                major_radius: 10.0,
+                minor_radius: 3.0,
+                segments: 32,
+                tube_segments: 16,
+            },
+        ),
+        (
+            "Add Wedge",
+            "20 × 20 × 10 mm",
+            "Add Wedge — default 20 × 20 × 10 mm",
+            PrimSpec::Wedge {
+                size: [20.0, 20.0, 10.0],
+            },
+        ),
+    ]
+}
+
+fn dimmed(color: Color32, enabled: bool) -> Color32 {
+    if enabled {
+        color
+    } else {
+        Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 97)
+    }
+}
+
+/// Button with an exact accessible/test label independent of its visual
+/// glyph+text content (UX_SPEC §4).
+fn accessible_button(
+    ui: &mut Ui,
+    enabled: bool,
+    visible: RichText,
+    label: &'static str,
+    tip_enabled: &'static str,
+    tip_disabled: &'static str,
+) -> egui::Response {
+    let resp = ui.add_enabled(
+        enabled,
+        egui::Button::new(visible).min_size(Vec2::new(0.0, theme::CONTROL_H)),
+    );
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
+    if enabled {
+        resp.on_hover_text(tip_enabled)
+    } else {
+        resp.on_hover_text(tip_disabled)
+    }
+}
+
+fn icon_button(
+    ui: &mut Ui,
+    enabled: bool,
+    glyph: &'static str,
+    label: &'static str,
+    tip_enabled: &'static str,
+    tip_disabled: &'static str,
+) -> egui::Response {
+    let text = RichText::new(glyph)
+        .size(16.0)
+        .color(dimmed(theme::TEXT_PRIMARY, enabled));
+    let resp = ui.add_enabled(
+        enabled,
+        egui::Button::new(text).min_size(Vec2::new(30.0, theme::CONTROL_H)),
+    );
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
+    if enabled {
+        resp.on_hover_text(tip_enabled)
+    } else {
+        resp.on_hover_text(tip_disabled)
+    }
+}
+
+fn segmented_button(
+    ui: &mut Ui,
+    label: &'static str,
+    selected: bool,
+    min_w: f32,
+) -> egui::Response {
+    let text = RichText::new(label)
+        .size(theme::BUTTON_SIZE)
+        .color(if selected {
+            theme::ACCENT_ON
+        } else {
+            theme::TEXT_SECONDARY
+        });
+    let text = if selected { text.strong() } else { text };
+    let mut b = egui::Button::new(text)
+        .min_size(Vec2::new(min_w, theme::CONTROL_H))
+        .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8));
+    if selected {
+        b = b
+            .fill(theme::ACCENT)
+            .stroke(Stroke::new(1.0, theme::ACCENT));
+    }
+    ui.add(b)
+}
+
+fn paint_primitive_glyph(p: &egui::Painter, r: egui::Rect, idx: usize, color: Color32) {
+    let s = Stroke::new(1.4, color);
+    let c = r.center();
+    match idx {
+        0 => {
+            p.rect_stroke(r, 2.0, s, egui::StrokeKind::Inside);
+        }
+        1 => {
+            p.rect_stroke(r, 2.0, s, egui::StrokeKind::Inside);
+            p.hline(r.x_range(), r.top() + r.height() * 0.28, s);
+            p.hline(r.x_range(), r.bottom() - r.height() * 0.28, s);
+        }
+        2 => {
+            p.circle_stroke(c, r.width() * 0.5, s);
+        }
+        3 => {
+            p.line_segment([egui::pos2(c.x, r.top()), r.right_bottom()], s);
+            p.line_segment([egui::pos2(c.x, r.top()), r.left_bottom()], s);
+            p.line_segment([r.left_bottom(), r.right_bottom()], s);
+        }
+        4 => {
+            p.circle_stroke(c, r.width() * 0.5, s);
+            p.circle_stroke(c, r.width() * 0.22, s);
+        }
+        _ => {
+            p.line_segment([r.left_bottom(), r.right_bottom()], s);
+            p.line_segment([r.left_bottom(), egui::pos2(c.x, r.top())], s);
+            p.line_segment([egui::pos2(c.x, r.top()), r.right_bottom()], s);
+            p.line_segment([r.left_top(), r.left_bottom()], s);
+            p.line_segment([r.right_top(), r.right_bottom()], s);
+            p.line_segment([r.left_top(), r.right_top()], s);
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum StatusLevel {
+    Info,
+    Success,
+    Warning,
+    Error,
 }
 
 /// D9 threshold: operations targeting a primary mesh with more than this
@@ -1352,6 +1572,32 @@ impl FettleApp {
         self.status = line.into();
         self.status_error = error;
         self.error_dismissed = false;
+    }
+
+    fn status_level(&self) -> StatusLevel {
+        if self.status_error {
+            return StatusLevel::Error;
+        }
+        let s = self.status.as_str();
+        if s.contains("warning") && (s.starts_with("Checked — ") || s.contains("Warning:")) {
+            return StatusLevel::Warning;
+        }
+        if s.starts_with("Result: Repaired")
+            || s.starts_with("Result: Already clean")
+            || s.starts_with("Result: Checked")
+        {
+            return StatusLevel::Success;
+        }
+        StatusLevel::Info
+    }
+
+    fn error_banner_active(&self) -> bool {
+        self.dialog.is_none()
+            && !self.error_dismissed
+            && matches!(
+                self.status_level(),
+                StatusLevel::Error | StatusLevel::Warning
+            )
     }
 
     fn selected_objects(&self) -> Vec<&Object> {
@@ -3202,6 +3448,10 @@ impl FettleApp {
             if self.repair_offer.take().is_some() {
                 return;
             }
+            if self.error_banner_active() {
+                self.error_dismissed = true;
+                return;
+            }
             if !dialog_open {
                 self.act_clear_selection();
                 return;
@@ -3558,135 +3808,147 @@ impl FettleApp {
     // ---- toolbar ----------------------------------------------------------
 
     fn toolbar(&mut self, ui: &mut Ui) {
-        // UI-T3: grouped toolbar (File / Edit / View / Transform / Add), fixed
-        // 28-30 px controls with 8 px gaps and 1 px separators. Uses a
-        // non-wrapping horizontal layout so the 960 px minimum never wraps.
+        // UI-T3: grouped toolbar (File / Edit / View / Transform / Add), 40 px
+        // bar, 30 px controls, 8 px gaps and 1 px separators. Non-wrapping at
+        // the 960 px minimum width; no compass control (orientation is UI-T7).
         egui::Panel::top("toolbar")
             .exact_size(theme::TOOLBAR_H)
             .resizable(false)
             .frame(
                 egui::Frame::new()
                     .fill(theme::PANEL_BG)
-                    .inner_margin(egui::Margin::symmetric(12, 6)),
+                    .inner_margin(egui::Margin::symmetric(8, 5)),
             )
             .show(ui, |ui| {
-                ui.spacing_mut().item_spacing = Vec2::new(theme::GRID, 0.0);
-                ui.spacing_mut().button_padding = Vec2::new(8.0, 6.0);
+                // Bottom 1 px border.subtle.
+                let line_y = ui.max_rect().bottom() - 0.5;
+                ui.painter().hline(
+                    ui.max_rect().x_range(),
+                    line_y,
+                    Stroke::new(1.0, theme::BORDER),
+                );
+                ui.spacing_mut().item_spacing = Vec2::new(8.0, 0.0);
                 let sep = |ui: &mut Ui| {
-                    ui.add_space(4.0);
-                    ui.separator();
-                    ui.add_space(4.0);
+                    let (r, _) = ui.allocate_exact_size(Vec2::new(1.0, 20.0), Sense::empty());
+                    ui.painter().rect_filled(r, 0.0, theme::BORDER);
+                    ui.add_space(0.0);
                 };
                 ui.horizontal(|ui| {
-                    // ---- File: Import (primary accent), Repair, Export ----
-                    let import = theme::primary_button(ui, "Import")
-                        .on_hover_text("Import a model (STL, OBJ, PLY, 3MF)");
+                    // ---- File: Import, Repair, Export ----
+                    let import = accessible_button(
+                        ui,
+                        true,
+                        RichText::new("↓ Import")
+                            .size(theme::BUTTON_SIZE)
+                            .color(theme::TEXT_PRIMARY),
+                        "Import",
+                        "Import a model (Ctrl+I)",
+                        "Import a model (Ctrl+I)",
+                    );
                     if import.clicked() {
                         self.start_import();
                     }
                     let has_sel = !self.engine.scene.selection.is_empty();
-                    let rep = ui
-                        .add_enabled(
-                            has_sel,
-                            egui::Button::new(
-                                RichText::new("Repair")
-                                    .size(theme::BUTTON_SIZE)
-                                    .color(theme::TEXT_PRIMARY),
-                            )
+                    let rep_text = RichText::new("Repair")
+                        .size(theme::BUTTON_SIZE)
+                        .strong()
+                        .color(dimmed(theme::TEXT_PRIMARY, has_sel));
+                    let rep = ui.add_enabled(
+                        has_sel,
+                        egui::Button::new(rep_text)
+                            .fill(if has_sel {
+                                theme::RAISED
+                            } else {
+                                theme::PANEL_BG
+                            })
+                            .stroke(Stroke::new(
+                                1.0,
+                                if has_sel {
+                                    theme::ACCENT
+                                } else {
+                                    theme::BORDER
+                                },
+                            ))
                             .min_size(Vec2::new(0.0, theme::CONTROL_H)),
-                        )
-                        .on_hover_text("Repair the selected object");
+                    );
+                    rep.widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::Role::Button, has_sel, "Repair")
+                    });
+                    let rep = if has_sel {
+                        rep.on_hover_text("Repair the selected object")
+                    } else {
+                        rep.on_hover_text("Select an object first.")
+                    };
                     if rep.clicked() {
                         self.act_repair(None);
                     }
-                    let can_export = !self.engine.scene.objects.is_empty();
-                    let exp = ui
-                        .add_enabled(
-                            can_export,
-                            egui::Button::new(
-                                RichText::new("Export")
-                                    .size(theme::BUTTON_SIZE)
-                                    .color(theme::TEXT_PRIMARY),
-                            )
-                            .min_size(Vec2::new(0.0, theme::CONTROL_H)),
-                        )
-                        .on_hover_text("Export the selected or visible model (Ctrl+E)");
+                    let can_export = self.engine.scene.objects.iter().any(|o| o.visible);
+                    let exp = accessible_button(
+                        ui,
+                        can_export,
+                        RichText::new("↑ Export")
+                            .size(theme::BUTTON_SIZE)
+                            .color(dimmed(theme::TEXT_PRIMARY, can_export)),
+                        "Export",
+                        "Export the scene (Ctrl+E)",
+                        "Nothing to export — the scene is empty.",
+                    );
                     if exp.clicked() {
                         self.open_export_dialog();
                     }
                     sep(ui);
 
-                    // ---- Edit: Undo / Redo ----
+                    // ---- Edit: icon-only Undo / Redo ----
                     let can_undo = self.engine.undo_depth() > 0;
-                    let u = ui
-                        .add_enabled(
-                            can_undo,
-                            egui::Button::new(
-                                RichText::new("Undo")
-                                    .size(theme::BUTTON_SIZE)
-                                    .color(theme::TEXT_PRIMARY),
-                            )
-                            .min_size(Vec2::new(0.0, theme::CONTROL_H)),
-                        )
-                        .on_hover_text("Undo (Ctrl+Z)");
+                    let u = icon_button(
+                        ui,
+                        can_undo,
+                        "↶",
+                        "Undo",
+                        "Undo (Ctrl+Z)",
+                        "Nothing to undo",
+                    );
                     if u.clicked() {
                         self.act_undo();
                     }
                     let can_redo = self.engine.redo_depth() > 0;
-                    let r = ui
-                        .add_enabled(
-                            can_redo,
-                            egui::Button::new(
-                                RichText::new("Redo")
-                                    .size(theme::BUTTON_SIZE)
-                                    .color(theme::TEXT_PRIMARY),
-                            )
-                            .min_size(Vec2::new(0.0, theme::CONTROL_H)),
-                        )
-                        .on_hover_text("Redo (Ctrl+Y)");
+                    let r = icon_button(
+                        ui,
+                        can_redo,
+                        "↷",
+                        "Redo",
+                        "Redo (Ctrl+Y)",
+                        "Nothing to redo",
+                    );
                     if r.clicked() {
                         self.act_redo();
                     }
                     sep(ui);
 
-                    // ---- View: Fit, Flat | Smooth segmented, Compass ----
-                    let fit = ui
-                        .add(
-                            egui::Button::new(
-                                RichText::new("Fit view")
-                                    .size(theme::BUTTON_SIZE)
-                                    .color(theme::TEXT_PRIMARY),
-                            )
-                            .min_size(Vec2::new(0.0, theme::CONTROL_H)),
-                        )
-                        .on_hover_text("Fit view (F6 / F)");
+                    // ---- View: Fit view, Flat | Smooth segmented ----
+                    let fit = accessible_button(
+                        ui,
+                        true,
+                        RichText::new("▣ Fit view")
+                            .size(theme::BUTTON_SIZE)
+                            .color(theme::TEXT_PRIMARY),
+                        "Fit view",
+                        "Fit view (F6 or F)",
+                        "Fit view (F6 or F)",
+                    );
                     if fit.clicked() {
                         self.act_fit_view();
                     }
                     ui.scope(|ui| {
                         ui.spacing_mut().item_spacing.x = 2.0;
-                        let flat = ui.add(
-                            egui::Button::new(
-                                RichText::new("Flat").size(12.0).color(theme::TEXT_PRIMARY),
-                            )
-                            .selected(!self.smooth_shading)
-                            .min_size(Vec2::new(42.0, theme::CONTROL_H)),
-                        );
+                        let flat = segmented_button(ui, "Flat", !self.smooth_shading, 42.0);
                         if flat.on_hover_text("Flat shading").clicked() {
                             self.smooth_shading = false;
                             if let Some(r) = &mut self.renderer {
                                 r.smooth = false;
                             }
                         }
-                        let smooth = ui.add(
-                            egui::Button::new(
-                                RichText::new("Smooth")
-                                    .size(12.0)
-                                    .color(theme::TEXT_PRIMARY),
-                            )
-                            .selected(self.smooth_shading)
-                            .min_size(Vec2::new(52.0, theme::CONTROL_H)),
-                        );
+                        let smooth = segmented_button(ui, "Smooth", self.smooth_shading, 52.0);
                         if smooth.on_hover_text("Smooth shading").clicked() {
                             self.smooth_shading = true;
                             if let Some(r) = &mut self.renderer {
@@ -3694,79 +3956,99 @@ impl FettleApp {
                             }
                         }
                     });
-                    let compass = ui
-                        .menu_button(RichText::new("Compass").size(theme::BUTTON_SIZE), |ui| {
-                            let items: [(&str, f32, f32); 4] = [
-                                ("Top", 0.0, viewport::PITCH_LIMIT * 0.999),
-                                ("Front", 0.0, 0.2),
-                                ("Right", std::f32::consts::FRAC_PI_2, 0.2),
-                                ("Isometric", 0.6, 0.6),
-                            ];
-                            for (label, yaw, pitch) in items {
-                                if ui.button(label).clicked() {
-                                    self.camera.yaw = yaw;
-                                    self.camera.pitch = pitch;
-                                    ui.close();
-                                }
-                            }
-                        })
-                        .response
-                        .on_hover_text("View from a compass direction");
-                    let _ = compass;
                     sep(ui);
 
                     // ---- Transform: persistent Move | Rotate | Scale ----
-                    for (label, mode, tip) in [
-                        ("Move", GizmoMode::Translate, "Move — M"),
-                        ("Rotate", GizmoMode::Rotate, "Rotate — R"),
-                        ("Scale", GizmoMode::Scale, "Scale — S"),
-                    ] {
-                        let selected = self.gizmo_mode == mode;
-                        let text = RichText::new(label).size(theme::BUTTON_SIZE);
-                        let b = ui.add(
-                            egui::Button::new(if selected {
-                                text.color(theme::WINDOW_BG).strong()
-                            } else {
-                                text.color(theme::TEXT_PRIMARY)
-                            })
-                            .selected(selected)
-                            .min_size(Vec2::new(0.0, theme::CONTROL_H)),
-                        );
-                        if b.on_hover_text(tip).clicked() {
-                            self.gizmo_mode = mode;
+                    ui.scope(|ui| {
+                        ui.spacing_mut().item_spacing.x = 2.0;
+                        for (label, mode, tip) in [
+                            ("Move", GizmoMode::Translate, "Move — M"),
+                            ("Rotate", GizmoMode::Rotate, "Rotate — R"),
+                            ("Scale", GizmoMode::Scale, "Scale — S"),
+                        ] {
+                            let selected = self.gizmo_mode == mode;
+                            let b = segmented_button(ui, label, selected, 48.0);
+                            if b.on_hover_text(tip).clicked() {
+                                self.gizmo_mode = mode;
+                            }
                         }
-                    }
+                    });
                     sep(ui);
 
-                    // ---- Add: + Add ▾ palette (2x3 grid) ----
+                    // ---- Add: + Add ▾ 2x3 popover palette ----
                     let add = ui
-                        .menu_button(RichText::new("+ Add ▾").size(theme::BUTTON_SIZE), |ui| {
-                            egui::Grid::new("toolbar_add_palette")
-                                .num_columns(2)
-                                .spacing([theme::ROW_GAP, theme::ROW_GAP])
-                                .show(ui, |ui| {
-                                    for (i, (label, tip, spec)) in
-                                        primitive_catalog().into_iter().enumerate()
-                                    {
-                                        if ui
-                                            .add(
-                                                egui::Button::new(label)
-                                                    .min_size(Vec2::new(96.0, 28.0)),
-                                            )
-                                            .on_hover_text(tip)
-                                            .clicked()
+                        .menu_button(
+                            RichText::new("+ Add ▾")
+                                .size(theme::BUTTON_SIZE)
+                                .color(theme::TEXT_PRIMARY),
+                            |ui| {
+                                ui.set_min_width(280.0);
+                                egui::Grid::new("toolbar_add_palette")
+                                    .num_columns(2)
+                                    .spacing([theme::ROW_GAP, theme::ROW_GAP])
+                                    .show(ui, |ui| {
+                                        for (i, (label, sublabel, tip, spec)) in
+                                            palette_catalog().into_iter().enumerate()
                                         {
-                                            self.act_add(spec);
-                                            ui.close();
+                                            let (rect, response) = ui.allocate_exact_size(
+                                                Vec2::new(132.0, 60.0),
+                                                Sense::click(),
+                                            );
+                                            let hovered = response.hovered();
+                                            let p = ui.painter_at(rect);
+                                            p.rect(
+                                                rect,
+                                                egui::CornerRadius::same(6),
+                                                if hovered { theme::HOVER } else { theme::RAISED },
+                                                Stroke::new(1.0, theme::BORDER),
+                                                egui::StrokeKind::Inside,
+                                            );
+                                            let glyph_rect = egui::Rect::from_min_size(
+                                                rect.min + Vec2::new(10.0, 20.0),
+                                                Vec2::splat(20.0),
+                                            );
+                                            paint_primitive_glyph(
+                                                &p,
+                                                glyph_rect,
+                                                i,
+                                                theme::TEXT_SECONDARY,
+                                            );
+                                            p.text(
+                                                rect.min + Vec2::new(40.0, 14.0),
+                                                Align2::LEFT_TOP,
+                                                label,
+                                                egui::FontId::proportional(theme::BUTTON_SIZE),
+                                                theme::TEXT_PRIMARY,
+                                            );
+                                            p.text(
+                                                rect.min + Vec2::new(40.0, 36.0),
+                                                Align2::LEFT_TOP,
+                                                sublabel,
+                                                egui::FontId::proportional(theme::SMALL_SIZE),
+                                                theme::TEXT_MUTED,
+                                            );
+                                            response.widget_info(|| {
+                                                egui::WidgetInfo::labeled(
+                                                    egui::Role::Button,
+                                                    true,
+                                                    label,
+                                                )
+                                            });
+                                            if response.on_hover_text(tip).clicked() {
+                                                self.act_add(spec);
+                                                ui.close();
+                                            }
+                                            if i % 2 == 1 {
+                                                ui.end_row();
+                                            }
                                         }
-                                        if i % 2 == 1 {
-                                            ui.end_row();
-                                        }
-                                    }
-                                });
-                        })
+                                    });
+                            },
+                        )
                         .response
-                        .on_hover_text("Add a primitive");
+                        .on_hover_text(
+                            "Add a primitive (Box, Cylinder, Sphere, Cone, Torus, Wedge)",
+                        );
                     let _ = add;
                 });
             });
@@ -3789,27 +4071,32 @@ impl FettleApp {
                 let empty =
                     self.engine.scene.objects.is_empty() && self.engine.scene.groups.is_empty();
                 egui::Frame::new()
-                    .inner_margin(egui::Margin::symmetric(12, 10))
+                    .inner_margin(egui::Margin::symmetric(12, 12))
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
+                            ui.set_min_height(24.0);
+                            ui.spacing_mut().item_spacing.x = 6.0;
                             ui.label(theme::panel_title("Objects"));
                             ui.label(theme::small_muted(format!(
                                 "({})",
                                 self.engine.scene.objects.len()
                             )));
                         });
-                        ui.add_space(6.0);
-                        ui.separator();
                         ui.add_space(4.0);
+                        ui.separator();
+                        ui.add_space(8.0);
                         egui::ScrollArea::vertical()
                             .auto_shrink([false, false])
                             .show(ui, |ui| {
                                 if empty {
-                                    ui.add_space(8.0);
+                                    ui.add_space(4.0);
                                     ui.label(theme::secondary("No objects yet."));
-                                    ui.label(theme::secondary(
-                                        "Import a model or add a primitive to get started.",
-                                    ));
+                                    ui.add(
+                                        egui::Label::new(theme::small_muted(
+                                            "Imported models and primitives appear here.",
+                                        ))
+                                        .wrap(),
+                                    );
                                 } else {
                                     let root_ids: Vec<ObjId> = {
                                         let scene = &self.engine.scene;
@@ -4366,90 +4653,135 @@ impl FettleApp {
 
     fn status_bar(&mut self, ui: &mut Ui) {
         self.ensure_ui_cache();
+        let level = self.status_level();
+        let busy = self.busy.is_some();
         egui::Panel::bottom("status_bar")
             .exact_size(theme::STATUS_H)
             .resizable(false)
             .frame(
                 egui::Frame::new()
                     .fill(theme::PANEL_BG)
-                    .inner_margin(egui::Margin::symmetric(12, 0)),
+                    .inner_margin(egui::Margin::symmetric(8, 0)),
             )
             .show(ui, |ui| {
+                // Top 1 px border.subtle.
+                let top = ui.max_rect().top();
+                ui.painter().hline(
+                    ui.max_rect().x_range(),
+                    top + 0.5,
+                    Stroke::new(1.0, theme::BORDER),
+                );
                 ui.set_min_height(theme::STATUS_H - 1.0);
                 let total_w = ui.available_width().max(240.0);
-                let gap = 8.0f32;
-                let right_w = (total_w * 0.28).clamp(150.0, 250.0);
-                let center_w = (total_w * 0.25).clamp(150.0, 230.0);
-                let left_w = (total_w - right_w - center_w - 2.0 * gap).max(90.0);
+                let center_w = 220.0f32;
+                let right_w = 270.0f32.min((total_w * 0.34).max(180.0));
+                let seps = 2.0 * (16.0 + 1.0); // 1 px rule + 8 px each side
+                let left_w = (total_w - center_w - right_w - seps).max(120.0);
                 ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 6.0;
-                    // ---- left: status message (flexible, truncated, hover full)
+                    ui.spacing_mut().item_spacing = Vec2::ZERO;
+                    // ---- left: status dot + message / pill ----
                     ui.allocate_ui_with_layout(
                         Vec2::new(left_w, theme::STATUS_H - 1.0),
                         egui::Layout::left_to_right(egui::Align::Center),
                         |ui| {
                             ui.set_max_width(left_w);
-                            ui.add(
-                                egui::Label::new(theme::small_muted("Status")).selectable(false),
-                            );
+                            ui.spacing_mut().item_spacing.x = 6.0;
+                            let dot_col = match level {
+                                StatusLevel::Error => theme::ERROR,
+                                StatusLevel::Warning => theme::WARNING,
+                                StatusLevel::Success => theme::SUCCESS,
+                                StatusLevel::Info => theme::TEXT_MUTED,
+                            };
+                            let (dr, _) = ui.allocate_exact_size(Vec2::splat(8.0), Sense::empty());
+                            ui.painter().circle_filled(dr.center(), 4.0, dot_col);
                             let display = status_display_names(&self.status);
                             let full = self.status.clone();
-                            if self.status_error {
-                                ui.add(
-                                    egui::Label::new(
-                                        RichText::new("●").size(10.0).color(theme::ERROR),
-                                    )
-                                    .selectable(false),
-                                )
-                                .on_hover_text(full.clone());
-                                egui::Frame::new()
-                                    .fill(Color32::from_rgba_unmultiplied(0xff, 0x6b, 0x5a, 30))
-                                    .stroke(Stroke::new(1.0, theme::ERROR))
-                                    .corner_radius(egui::CornerRadius::same(4))
-                                    .inner_margin(egui::Margin::symmetric(6, 1))
-                                    .show(ui, |ui| {
-                                        let w = (left_w - 76.0).max(40.0);
-                                        ui.set_max_width(w);
-                                        ui.add(
-                                            egui::Label::new(
-                                                RichText::new(&display)
-                                                    .size(12.5)
-                                                    .color(theme::ERROR),
-                                            )
-                                            .truncate()
-                                            .selectable(false),
-                                        )
-                                        .on_hover_text(full.clone());
-                                    });
+                            let text = if busy {
+                                theme::secondary(&display)
+                            } else if level == StatusLevel::Error {
+                                RichText::new(&display)
+                                    .size(theme::BODY_SIZE)
+                                    .color(Color32::from_rgb(0xff, 0xd7, 0xd2))
                             } else {
-                                ui.add(
-                                    egui::Label::new(
-                                        RichText::new(&display)
-                                            .size(12.5)
-                                            .color(theme::TEXT_PRIMARY),
-                                    )
-                                    .truncate()
-                                    .selectable(false),
-                                )
-                                .on_hover_text(full.clone());
+                                RichText::new(&display)
+                                    .size(theme::BODY_SIZE)
+                                    .color(theme::TEXT_PRIMARY)
+                            };
+                            match (busy, level) {
+                                (false, StatusLevel::Error) => {
+                                    egui::Frame::new()
+                                        .fill(theme::ERROR_BG)
+                                        .stroke(Stroke::new(
+                                            1.0,
+                                            Color32::from_rgba_unmultiplied(0xff, 0x6b, 0x5a, 115),
+                                        ))
+                                        .corner_radius(egui::CornerRadius::same(4))
+                                        .inner_margin(egui::Margin::symmetric(6, 2))
+                                        .show(ui, |ui| {
+                                            ui.set_max_width((left_w - 32.0).max(40.0));
+                                            ui.add(
+                                                egui::Label::new(text).truncate().selectable(false),
+                                            )
+                                            .on_hover_text(full.clone());
+                                        });
+                                }
+                                (false, StatusLevel::Warning) => {
+                                    egui::Frame::new()
+                                        .fill(theme::WARNING_BG)
+                                        .stroke(Stroke::new(
+                                            1.0,
+                                            Color32::from_rgba_unmultiplied(0xf0, 0xb2, 0x4a, 115),
+                                        ))
+                                        .corner_radius(egui::CornerRadius::same(4))
+                                        .inner_margin(egui::Margin::symmetric(6, 2))
+                                        .show(ui, |ui| {
+                                            ui.set_max_width((left_w - 32.0).max(40.0));
+                                            ui.add(
+                                                egui::Label::new(text).truncate().selectable(false),
+                                            )
+                                            .on_hover_text(full.clone());
+                                        });
+                                }
+                                _ => {
+                                    ui.add(egui::Label::new(text).truncate().selectable(false))
+                                        .on_hover_text(full.clone());
+                                }
                             }
                         },
                     );
-                    ui.add_space(gap);
-                    // ---- centre: repair summary (fixed zone, truncated)
+                    // separator rule 16 px tall, 8 px each side
+                    ui.add_space(8.0);
+                    let (sr, _) = ui.allocate_exact_size(Vec2::new(1.0, 16.0), Sense::empty());
+                    ui.painter().rect_filled(sr, 0.0, theme::BORDER);
+                    ui.add_space(8.0);
+                    // ---- centre: repair summary (fixed 220 px) ----
                     ui.allocate_ui_with_layout(
                         Vec2::new(center_w, theme::STATUS_H - 1.0),
                         egui::Layout::left_to_right(egui::Align::Center),
                         |ui| {
                             ui.set_max_width(center_w);
-                            ui.add(
-                                egui::Label::new(theme::small_muted("Repair summary"))
+                            ui.spacing_mut().item_spacing.x = 6.0;
+                            let rep = self.repair_summary();
+                            let watertight = rep.contains("watertight")
+                                && !rep.contains("not cleanly")
+                                && !rep.contains("issue");
+                            let (glyph, gcol) = if rep.contains("none selected") {
+                                ("○", theme::TEXT_MUTED)
+                            } else if watertight {
+                                ("✓", theme::SUCCESS)
+                            } else {
+                                ("!", theme::WARNING)
+                            };
+                            let icon = ui.add(
+                                egui::Label::new(RichText::new(glyph).size(14.0).color(gcol))
                                     .selectable(false),
                             );
-                            let rep = self.repair_summary();
+                            icon.widget_info(|| {
+                                egui::WidgetInfo::labeled(egui::Role::Label, true, "Repair summary")
+                            });
                             ui.add(
                                 egui::Label::new(
-                                    RichText::new(&rep).size(12.0).color(theme::TEXT_SECONDARY),
+                                    RichText::new(&rep).size(12.5).color(theme::TEXT_SECONDARY),
                                 )
                                 .truncate()
                                 .selectable(false),
@@ -4457,13 +4789,17 @@ impl FettleApp {
                             .on_hover_text(rep.clone());
                         },
                     );
-                    ui.add_space(gap);
-                    // ---- right: diagnostics (fixed zone, tabular numbers)
+                    ui.add_space(8.0);
+                    let (sr2, _) = ui.allocate_exact_size(Vec2::new(1.0, 16.0), Sense::empty());
+                    ui.painter().rect_filled(sr2, 0.0, theme::BORDER);
+                    ui.add_space(8.0);
+                    // ---- right: diagnostics (fixed 270 px, right aligned) ----
                     ui.allocate_ui_with_layout(
                         Vec2::new(right_w, theme::STATUS_H - 1.0),
                         egui::Layout::right_to_left(egui::Align::Center),
                         |ui| {
                             ui.set_max_width(right_w);
+                            ui.spacing_mut().item_spacing.x = 6.0;
                             let diag = self.diagnostics();
                             let adapter =
                                 format!("{} ({})", self.adapter_name, self.adapter_backend);
@@ -4474,14 +4810,18 @@ impl FettleApp {
                                         .monospace()
                                         .color(theme::TEXT_SECONDARY),
                                 )
-                                .truncate()
                                 .selectable(false),
                             )
                             .on_hover_text(format!("Renderer: {adapter}"));
-                            ui.add(
-                                egui::Label::new(theme::small_muted("Diagnostics"))
-                                    .selectable(false),
+                            let icon = ui.add(
+                                egui::Label::new(
+                                    RichText::new("▤").size(14.0).color(theme::TEXT_MUTED),
+                                )
+                                .selectable(false),
                             );
+                            icon.widget_info(|| {
+                                egui::WidgetInfo::labeled(egui::Role::Label, true, "Diagnostics")
+                            });
                         },
                     );
                 });
@@ -4712,7 +5052,9 @@ impl FettleApp {
         // viewport overlay after the grid/axes texture, so the axes never cross
         // the copy. Replaces the three dim floating labels.
         if empty {
-            self.onboarding_card(ui, rect);
+            if self.dialog.is_none() {
+                self.onboarding_card(ui, rect);
+            }
         } else {
             // Axis indicator buttons (+X +Y +Z) top-right
             let mut axis_child = ui.new_child(
@@ -4781,14 +5123,15 @@ impl FettleApp {
             self.draw_gizmo(ui, rect, cam);
         }
         // UI-T4: long-op progress card lives over the viewport (top-centre),
-        // not in the status bar; errors surface as a dismissible banner.
-        let busy_offset = if self.busy.is_some() {
+        // not in the status bar; errors/warnings surface as a dismissible
+        // banner below it. Both are hidden while a modal dialog is open.
+        let busy_offset = if self.busy.is_some() && self.dialog.is_none() {
             self.busy_progress_card(ui, rect);
-            126.0
+            92.0
         } else {
             0.0
         };
-        if self.status_error && !self.error_dismissed && self.dialog.is_none() {
+        if self.error_banner_active() {
             self.error_banner(ui, rect, busy_offset);
         }
     }
@@ -4801,40 +5144,38 @@ impl FettleApp {
         let kind_label = w.label.clone();
         let cancellable = kind.cancellable();
         let unavailable = kind.shows_cancel_unavailable();
-        let pct = w
-            .progress
-            .lock()
-            .ok()
-            .and_then(|g| g.pct)
-            .map(|p| p.clamp(0.0, 100.0));
+        let (pct, deep_frac) = {
+            let g = w.progress.lock().ok();
+            let pct = g.as_ref().and_then(|g| g.pct).map(|p| p.clamp(0.0, 100.0));
+            let deep = g.as_ref().and_then(|g| {
+                if kind == BusyKind::DeepRepair {
+                    Some(g.round.clamp(1, g.max_rounds.max(1)) as f32 / g.max_rounds.max(1) as f32)
+                } else {
+                    None
+                }
+            });
+            (pct, deep)
+        };
         let pinned = self.busy_text().unwrap_or_default();
         let elapsed = w.started.elapsed().as_secs_f64();
-        let title = match kind {
-            BusyKind::Simplify => "Simplify".to_string(),
-            BusyKind::Import => "Import".to_string(),
-            BusyKind::Repair => "Repair".to_string(),
-            BusyKind::DeepRepair => "Deep repair".to_string(),
-            BusyKind::Boolean
-            | BusyKind::Hollow
-            | BusyKind::Cut
-            | BusyKind::Emboss
-            | BusyKind::Lithophane
-            | BusyKind::Settle => kind_label,
+        let _ = kind_label;
+        let frac: Option<f32> = match kind {
+            BusyKind::Simplify | BusyKind::Import => pct.map(|p| p / 100.0),
+            BusyKind::DeepRepair => deep_frac,
+            _ => None,
         };
-        let card_w = 420.0f32.min((rect.width() - 32.0).max(280.0));
-        let card_h = 118.0f32.min((rect.height() - 32.0).max(108.0));
+        // UX_SPEC §5.2 geometry: width 380 (min 320/max 420), top = viewport
+        // top + 12 px, min height 84 px, 14x12 px padding, radius 10.
+        let card_w = (rect.width() - 32.0).clamp(320.0, 380.0);
+        let card_h = 84.0f32;
         let card_rect = egui::Rect::from_min_size(
-            egui::pos2(rect.center().x - card_w * 0.5, rect.top() + 16.0),
+            egui::pos2(rect.center().x - card_w * 0.5, rect.top() + 12.0),
             Vec2::new(card_w, card_h),
         );
         {
             let p = ui.painter_at(rect);
             let r = egui::CornerRadius::same(10);
-            p.rect_filled(
-                card_rect,
-                r,
-                Color32::from_rgba_unmultiplied(20, 24, 33, 248),
-            );
+            p.rect_filled(card_rect, r, theme::CARD_SCRIM);
             p.rect_stroke(
                 card_rect,
                 r,
@@ -4842,96 +5183,85 @@ impl FettleApp {
                 egui::StrokeKind::Inside,
             );
         }
-        let content = card_rect.shrink2(Vec2::new(12.0, 10.0));
+        let inner_w = card_w - 28.0;
+        let content = card_rect.shrink2(Vec2::new(14.0, 12.0));
         let mut child = ui.new_child(
             egui::UiBuilder::new()
                 .max_rect(content)
                 .layout(egui::Layout::top_down(egui::Align::Min)),
         );
-        child.set_width(card_w - 24.0);
-        child.spacing_mut().item_spacing.y = 4.0;
+        child.set_width(inner_w);
+        child.spacing_mut().item_spacing.y = 0.0;
         let mut cancel_clicked = false;
-        child.horizontal(|ui| {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(&title)
-                        .size(theme::PANEL_TITLE_SIZE)
-                        .strong()
-                        .color(theme::TEXT_PRIMARY),
-                )
-                .selectable(false),
-            );
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if let Some(p) = pct {
-                    ui.add(
-                        egui::Label::new(
-                            RichText::new(format!("{p:.0}%"))
-                                .size(26.0)
-                                .strong()
-                                .color(theme::ACCENT),
-                        )
+        child.allocate_ui_with_layout(
+            Vec2::new(inner_w, 32.0),
+            egui::Layout::left_to_right(egui::Align::Center),
+            |ui| {
+                ui.spacing_mut().item_spacing.x = 8.0;
+                let spin = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+                    [(elapsed * 10.0) as usize % 10];
+                ui.add(
+                    egui::Label::new(RichText::new(spin).size(16.0).color(theme::ACCENT))
                         .selectable(false),
-                    );
-                } else {
-                    let spin = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
-                        [(elapsed * 10.0) as usize % 10];
-                    ui.add(
-                        egui::Label::new(RichText::new(spin).size(20.0).color(theme::ACCENT))
-                            .selectable(false),
-                    );
-                }
-            });
-        });
-        child
-            .add(
-                egui::Label::new(
-                    RichText::new(&pinned)
-                        .size(12.5)
-                        .color(theme::TEXT_SECONDARY),
+                );
+                ui.add(
+                    egui::Label::new(pinned_job(&pinned))
+                        .selectable(false)
+                        .truncate(),
                 )
-                .truncate()
-                .selectable(false),
-            )
-            .on_hover_text(pinned.clone());
-        let (bar_rect, _) =
-            child.allocate_exact_size(Vec2::new(child.available_width(), 6.0), Sense::empty());
+                .on_hover_text(pinned.clone());
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if cancellable {
+                        let b = ui.add(
+                            egui::Button::new(
+                                RichText::new("Cancel operation")
+                                    .size(theme::BUTTON_SIZE)
+                                    .color(theme::TEXT_PRIMARY),
+                            )
+                            .fill(theme::RAISED)
+                            .stroke(Stroke::new(1.0, theme::ACCENT))
+                            .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8))
+                            .min_size(Vec2::new(112.0, 32.0)),
+                        );
+                        if b.clicked() {
+                            cancel_clicked = true;
+                        }
+                    } else if unavailable {
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new("Cancel unavailable")
+                                    .size(12.0)
+                                    .color(theme::TEXT_MUTED),
+                            )
+                            .selectable(false),
+                        )
+                        .on_hover_text("This operation cannot be cancelled.");
+                    }
+                });
+            },
+        );
+        child.add_space(10.0);
+        let (bar_rect, _) = child.allocate_exact_size(Vec2::new(inner_w, 4.0), Sense::empty());
         let p = child.painter();
-        p.rect_filled(bar_rect, 3.0, theme::RAISED);
-        let frac = pct.unwrap_or(0.0) / 100.0;
-        if pct.is_some() {
+        p.rect_filled(bar_rect, 2.0, theme::BORDER);
+        if let Some(f) = frac {
+            let f = f.clamp(0.0, 1.0);
             let fill = egui::Rect::from_min_size(
                 bar_rect.min,
-                Vec2::new(bar_rect.width() * frac, bar_rect.height()),
+                Vec2::new(bar_rect.width() * f, bar_rect.height()),
             );
-            p.rect_filled(fill, 3.0, theme::ACCENT);
+            p.rect_filled(fill, 2.0, theme::ACCENT);
         } else {
+            // Indeterminate highlight band sweeping 20-35% of the track.
             let t = (elapsed * 0.6).fract() as f32;
-            let seg_w = bar_rect.width() * 0.28;
-            let x = bar_rect.left() + (bar_rect.width() - seg_w) * t;
-            let seg = egui::Rect::from_min_size(
+            let band_w = bar_rect.width() * 0.27;
+            let x = bar_rect.left() + (bar_rect.width() - band_w) * t;
+            let band = egui::Rect::from_min_size(
                 egui::pos2(x, bar_rect.top()),
-                Vec2::new(seg_w, bar_rect.height()),
+                Vec2::new(band_w, bar_rect.height()),
             );
-            p.rect_filled(seg, 3.0, theme::ACCENT);
+            p.rect_filled(band, 2.0, theme::ACCENT);
         }
-        child.horizontal(|ui| {
-            if cancellable {
-                let b = ui.add(
-                    egui::Button::new(
-                        RichText::new("Cancel operation")
-                            .size(theme::BUTTON_SIZE)
-                            .color(theme::TEXT_PRIMARY),
-                    )
-                    .min_size(Vec2::new(120.0, 32.0)),
-                );
-                if b.clicked() {
-                    cancel_clicked = true;
-                }
-            } else if unavailable {
-                ui.add(egui::Label::new(theme::secondary("Cancel unavailable")).selectable(false))
-                    .on_hover_text("This operation cannot be cancelled.");
-            }
-        });
         if cancel_clicked {
             self.cancel_async();
         }
@@ -4939,8 +5269,19 @@ impl FettleApp {
 
     fn error_banner(&mut self, ui: &mut Ui, rect: egui::Rect, busy_offset: f32) {
         let msg = self.status.clone();
-        let banner_w = (rect.width() - 40.0).clamp(300.0, 560.0);
-        let top = rect.top() + 16.0 + busy_offset;
+        let warning = self.status_level() == StatusLevel::Warning;
+        let border = if warning {
+            theme::WARNING
+        } else {
+            theme::ERROR
+        };
+        let fill = if warning {
+            theme::WARNING_BG
+        } else {
+            theme::ERROR_BG
+        };
+        let banner_w = (rect.width() - 64.0).clamp(280.0, 720.0);
+        let top = rect.top() + 12.0 + busy_offset;
         let area = egui::Rect::from_min_size(
             egui::pos2(rect.center().x - banner_w * 0.5, top),
             Vec2::new(banner_w, 180.0),
@@ -4952,39 +5293,54 @@ impl FettleApp {
         );
         let mut dismiss = false;
         egui::Frame::new()
-            .fill(Color32::from_rgba_unmultiplied(0xff, 0x6b, 0x5a, 24))
-            .stroke(Stroke::new(1.0, theme::ERROR))
+            .fill(fill)
+            .stroke(Stroke::new(1.0, border))
             .corner_radius(egui::CornerRadius::same(8))
-            .inner_margin(egui::Margin::symmetric(12, 8))
+            .inner_margin(egui::Margin::symmetric(10, 8))
             .show(&mut child, |ui| {
-                ui.set_width(banner_w - 24.0);
+                ui.set_width(banner_w - 20.0);
                 ui.horizontal(|ui| {
-                    ui.label(
-                        RichText::new("Error")
-                            .size(theme::SMALL_SIZE)
-                            .strong()
-                            .color(theme::ERROR),
+                    ui.set_min_height(28.0);
+                    ui.spacing_mut().item_spacing.x = 8.0;
+                    let icon = if warning { "⚠" } else { "!" };
+                    ui.add(
+                        egui::Label::new(RichText::new(icon).size(16.0).strong().color(border))
+                            .selectable(false),
                     );
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui
-                            .add(
-                                egui::Button::new(
-                                    RichText::new("Dismiss")
-                                        .size(theme::SMALL_SIZE)
+                    let msg_w = (banner_w - 20.0 - 16.0 - 8.0 - 28.0 - 8.0).max(80.0);
+                    ui.allocate_ui_with_layout(
+                        Vec2::new(msg_w, 28.0),
+                        egui::Layout::left_to_right(egui::Align::Center),
+                        |ui| {
+                            ui.set_max_width(msg_w);
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new(&msg)
+                                        .size(theme::BODY_SIZE)
                                         .color(theme::TEXT_PRIMARY),
                                 )
-                                .min_size(Vec2::new(64.0, 24.0)),
+                                .wrap()
+                                .selectable(false),
                             )
-                            .clicked()
-                        {
+                            .on_hover_text(msg.clone());
+                        },
+                    );
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let b = ui.add(
+                            egui::Button::new(
+                                RichText::new("✕").size(13.0).color(theme::TEXT_MUTED),
+                            )
+                            .frame(false)
+                            .min_size(Vec2::new(28.0, 28.0)),
+                        );
+                        b.widget_info(|| {
+                            egui::WidgetInfo::labeled(egui::Role::Button, true, "Dismiss")
+                        });
+                        if b.on_hover_text("Dismiss notification").clicked() {
                             dismiss = true;
                         }
                     });
                 });
-                ui.add(
-                    egui::Label::new(RichText::new(&msg).size(12.5).color(theme::TEXT_PRIMARY))
-                        .selectable(false),
-                );
             });
         if dismiss {
             self.error_dismissed = true;
@@ -4992,21 +5348,16 @@ impl FettleApp {
     }
 
     fn onboarding_card(&mut self, ui: &mut Ui, rect: egui::Rect) {
-        let card_w = 440.0f32.min((rect.width() - 32.0).max(280.0));
-        let card_h = 244.0f32.min((rect.height() - 32.0).max(200.0));
-        let card_rect = egui::Rect::from_center_size(rect.center(), Vec2::new(card_w, card_h));
-        // Paint the card manually instead of using Frame::show: Frame allocates
-        // a hover-sense response over its whole rect, which would steal camera
-        // drags from the empty viewport. Only the real buttons/chips below
-        // participate in hit-testing.
+        // UX_SPEC §3: 440x220 card, centred horizontally and vertically at 46%
+        // of the viewport height; 8 px radius, card scrim + subtle border.
+        let card_w = 440.0f32.min((rect.width() - 16.0).max(280.0));
+        let card_h = 220.0f32.min((rect.height() - 16.0).max(180.0));
+        let center = egui::pos2(rect.center().x, rect.top() + rect.height() * 0.46);
+        let card_rect = egui::Rect::from_center_size(center, Vec2::new(card_w, card_h));
         {
             let p = ui.painter_at(rect);
-            let r = egui::CornerRadius::same(10);
-            p.rect_filled(
-                card_rect,
-                r,
-                Color32::from_rgba_unmultiplied(20, 24, 33, 242),
-            );
+            let r = egui::CornerRadius::same(8);
+            p.rect_filled(card_rect, r, theme::CARD_SCRIM);
             p.rect_stroke(
                 card_rect,
                 r,
@@ -5014,83 +5365,101 @@ impl FettleApp {
                 egui::StrokeKind::Inside,
             );
         }
-        let inner_w = card_w - 40.0;
-        let content_rect = card_rect.shrink2(Vec2::new(20.0, 16.0));
+        let inner_w = card_w - 48.0;
+        let content_rect = card_rect.shrink2(Vec2::new(24.0, 16.0));
         let mut child = ui.new_child(
             egui::UiBuilder::new()
                 .max_rect(content_rect)
                 .layout(egui::Layout::top_down(egui::Align::Center)),
         );
         child.set_width(inner_w);
-        child.spacing_mut().item_spacing.y = 4.0;
         child.vertical_centered(|ui| {
             // Static card copy is pointer-transparent: only the real buttons /
             // chips below participate in hit-testing, so camera drags over the
             // empty viewport still work.
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                ui.add(
+                    egui::Label::new(RichText::new("◆").size(15.0).color(theme::ACCENT))
+                        .selectable(false)
+                        .sense(Sense::empty()),
+                );
+                ui.add(
+                    egui::Label::new(
+                        RichText::new("Fettle")
+                            .size(theme::SMALL_SIZE)
+                            .strong()
+                            .color(theme::ACCENT),
+                    )
+                    .selectable(false)
+                    .sense(Sense::empty()),
+                );
+            });
             ui.add(
-                egui::Label::new(
-                    RichText::new("Fettle")
-                        .size(12.5)
-                        .strong()
-                        .color(theme::ACCENT),
-                )
-                .sense(Sense::empty()),
-            );
-            ui.add(
-                egui::Label::new(
-                    RichText::new("Start a model")
-                        .size(20.0)
-                        .strong()
-                        .color(theme::TEXT_PRIMARY),
-                )
-                .sense(Sense::empty()),
+                egui::Label::new(theme::dialog_title("Start a model"))
+                    .selectable(false)
+                    .sense(Sense::empty()),
             );
             ui.add(
                 egui::Label::new(theme::secondary("Import a model or drop a file here"))
                     .selectable(false)
                     .sense(Sense::empty()),
             );
-            ui.add_space(8.0);
             let import_text = RichText::new("Import a model…")
                 .size(theme::BUTTON_SIZE)
                 .strong()
-                .color(theme::WINDOW_BG);
+                .color(theme::ACCENT_ON);
             let import_btn = ui.add(
                 egui::Button::new(import_text)
                     .fill(theme::ACCENT)
                     .stroke(Stroke::new(1.0, theme::ACCENT))
                     .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8))
-                    .min_size(Vec2::new(220.0, 32.0)),
+                    .min_size(Vec2::new(176.0, 32.0)),
             );
             if import_btn
-                .on_hover_text("Import a model (STL, OBJ, PLY, 3MF)")
+                .on_hover_text("Import a model (Ctrl+I)")
                 .clicked()
             {
                 self.start_import();
             }
-            ui.add_space(8.0);
-            ui.add(egui::Label::new(theme::small_muted("Add primitive")).sense(Sense::empty()));
-            ui.horizontal(|ui| {
-                ui.add_space(((inner_w - (6.0 * 52.0 + 5.0 * 6.0)) * 0.5).max(0.0));
-                for (label, tip, spec) in primitive_catalog() {
-                    let b = ui.add(
-                        egui::Button::new(
-                            RichText::new(label).size(12.0).color(theme::TEXT_PRIMARY),
-                        )
-                        .min_size(Vec2::new(52.0, 26.0)),
-                    );
-                    if b.on_hover_text(tip).clicked() {
-                        self.act_add(spec);
-                    }
-                }
-            });
-            ui.add_space(8.0);
+            ui.add(
+                egui::Label::new(
+                    RichText::new("Add primitive")
+                        .size(theme::SMALL_SIZE)
+                        .color(theme::TEXT_SECONDARY),
+                )
+                .selectable(false)
+                .sense(Sense::empty()),
+            );
+            ui.allocate_ui_with_layout(
+                Vec2::new(inner_w, 28.0),
+                egui::Layout::top_down(egui::Align::Center),
+                |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 6.0;
+                        for (label, tip, spec) in primitive_catalog() {
+                            let b = ui.add(
+                                egui::Button::new(
+                                    RichText::new(label)
+                                        .size(theme::BUTTON_SIZE)
+                                        .color(theme::TEXT_PRIMARY),
+                                )
+                                .min_size(Vec2::new(0.0, 28.0)),
+                            );
+                            if b.on_hover_text(tip).clicked() {
+                                self.act_add(spec);
+                            }
+                        }
+                    });
+                },
+            );
             ui.add(
                 egui::Label::new(
                     RichText::new("STL · OBJ · PLY · 3MF · .fettle")
-                        .size(12.0)
-                        .color(theme::TEXT_SECONDARY),
+                        .size(theme::SMALL_SIZE)
+                        .color(theme::TEXT_MUTED),
                 )
+                .selectable(false)
                 .sense(Sense::empty()),
             );
         });
@@ -6574,6 +6943,7 @@ impl FettleApp {
         }
         if f.error {
             self.status_error = true;
+            self.error_dismissed = false;
         }
     }
 

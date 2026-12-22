@@ -12,6 +12,9 @@ pub const VIEWPORT_BG: Color32 = Color32::from_rgb(0x0e, 0x11, 0x16);
 pub const BORDER: Color32 = Color32::from_rgb(0x2c, 0x32, 0x3c);
 pub const RAISED: Color32 = Color32::from_rgb(0x26, 0x2b, 0x34);
 pub const HOVER: Color32 = Color32::from_rgb(0x30, 0x37, 0x44);
+pub const PRESSED: Color32 = Color32::from_rgb(0x36, 0x3e, 0x4d);
+pub const INPUT_BG: Color32 = Color32::from_rgb(0x12, 0x15, 0x1a);
+pub const BORDER_STRONG: Color32 = Color32::from_rgb(0x3a, 0x43, 0x52);
 
 /// Text roles (>= 4.5:1 contrast on panels/instructions). Never use `.weak()`
 /// for instruction copy; use these explicit roles instead.
@@ -21,16 +24,25 @@ pub const TEXT_MUTED: Color32 = Color32::from_rgb(0x8e, 0x99, 0xa8);
 
 /// Semantic accents.
 pub const ACCENT: Color32 = Color32::from_rgb(0x2f, 0xb6, 0xa8);
+pub const ACCENT_HOVER: Color32 = Color32::from_rgb(0x3a, 0xc7, 0xb8);
+pub const ACCENT_ON: Color32 = Color32::from_rgb(0x0b, 0x1f, 0x1c);
+pub const ACCENT_SOFT: Color32 = Color32::from_rgba_premultiplied(8, 29, 27, 41);
 pub const ERROR: Color32 = Color32::from_rgb(0xff, 0x6b, 0x5a);
 pub const WARNING: Color32 = Color32::from_rgb(0xf0, 0xb2, 0x4a);
 pub const SUCCESS: Color32 = Color32::from_rgb(0x58, 0xc4, 0x8a);
+pub const AXIS_X: Color32 = Color32::from_rgb(0xe5, 0x53, 0x4b);
+pub const AXIS_Y: Color32 = Color32::from_rgb(0x57, 0xb8, 0x5c);
+pub const AXIS_Z: Color32 = Color32::from_rgb(0x4a, 0x8f, 0xe7);
+pub const CARD_SCRIM: Color32 = Color32::from_rgba_premultiplied(18, 22, 30, 235);
+pub const ERROR_BG: Color32 = Color32::from_rgba_premultiplied(36, 15, 13, 36);
+pub const WARNING_BG: Color32 = Color32::from_rgba_premultiplied(29, 22, 9, 31);
 
 /// Base spacing grid (8 px) and layout constants.
 pub const GRID: f32 = 8.0;
 pub const PANEL_PAD: f32 = 12.0;
 pub const ROW_GAP: f32 = 8.0;
 pub const RADIUS: f32 = 6.0;
-pub const CONTROL_H: f32 = 28.0;
+pub const CONTROL_H: f32 = 30.0;
 pub const PANEL_W: f32 = 240.0;
 pub const STATUS_H: f32 = 30.0;
 pub const TOOLBAR_H: f32 = 40.0;
@@ -38,7 +50,7 @@ pub const TOOLBAR_H: f32 = 40.0;
 /// Type scale.
 pub const BODY_SIZE: f32 = 13.5;
 pub const SMALL_SIZE: f32 = 11.5;
-pub const BUTTON_SIZE: f32 = 13.0;
+pub const BUTTON_SIZE: f32 = 12.5;
 pub const PANEL_TITLE_SIZE: f32 = 15.0;
 pub const DIALOG_TITLE_SIZE: f32 = 17.0;
 
@@ -69,13 +81,13 @@ fn apply_to_style(style: &mut egui::Style) {
     );
     style.text_styles.insert(
         TextStyle::Monospace,
-        FontId::new(12.0, FontFamily::Monospace),
+        FontId::new(12.5, FontFamily::Monospace),
     );
 
     // 8 px spacing grid, roomy control height, 6 px radii.
-    style.spacing.item_spacing = Vec2::new(GRID, GRID);
-    style.spacing.button_padding = Vec2::new(10.0, 6.0);
-    style.spacing.interact_size = Vec2::new(32.0, CONTROL_H);
+    style.spacing.item_spacing = Vec2::new(GRID, 6.0);
+    style.spacing.button_padding = Vec2::new(8.0, 6.0);
+    style.spacing.interact_size = Vec2::new(30.0, CONTROL_H);
     style.spacing.window_margin = Margin::same(PANEL_PAD as i8);
     style.spacing.menu_margin = Margin::same(GRID as i8);
     style.spacing.indent = 16.0;
@@ -89,7 +101,7 @@ fn apply_to_style(style: &mut egui::Style) {
     v.panel_fill = PANEL_BG;
     v.window_fill = WINDOW_BG;
     v.extreme_bg_color = VIEWPORT_BG;
-    v.text_edit_bg_color = Some(VIEWPORT_BG);
+    v.text_edit_bg_color = Some(INPUT_BG);
     v.code_bg_color = RAISED;
     v.faint_bg_color = RAISED;
     v.window_stroke = Stroke::new(1.0, BORDER);
@@ -127,11 +139,11 @@ fn apply_to_style(style: &mut egui::Style) {
         expansion: 0.0,
     };
     v.widgets.active = egui::style::WidgetVisuals {
-        bg_fill: ACCENT,
-        weak_bg_fill: ACCENT,
-        bg_stroke: Stroke::new(1.5, ACCENT),
+        bg_fill: PRESSED,
+        weak_bg_fill: PRESSED,
+        bg_stroke: Stroke::new(2.0, ACCENT),
         corner_radius: r,
-        fg_stroke: Stroke::new(1.0, WINDOW_BG),
+        fg_stroke: Stroke::new(1.0, TEXT_PRIMARY),
         expansion: 0.0,
     };
     v.widgets.open = egui::style::WidgetVisuals {
@@ -182,7 +194,7 @@ pub fn primary_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
     let text = RichText::new(label)
         .size(BUTTON_SIZE)
         .strong()
-        .color(WINDOW_BG);
+        .color(ACCENT_ON);
     ui.add(
         egui::Button::new(text)
             .fill(ACCENT)

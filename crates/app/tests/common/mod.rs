@@ -15,6 +15,6 @@ pub fn add_primitive(h: &mut Harness<'static, FettleApp>, name: &str) {
     }
     h.get_by_label("+ Add ▾").click();
     h.run();
-    h.get_by_label(name).click();
+    h.get_by_label(&format!("Add {name}")).click();
     h.run();
 }

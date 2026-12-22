@@ -32,6 +32,10 @@ fn objects_panel_is_fixed_240_px_empty_and_populated() {
         "empty Objects panel boundary = {empty_left} (expected 240)"
     );
     assert!(h.query_by_label("No objects yet.").is_some());
+    assert!(
+        h.query_by_label("Imported models and primitives appear here.")
+            .is_some()
+    );
     add_box_from_onboarding(&mut h);
     assert_eq!(h.state().scene().objects.len(), 1);
     let populated_left = h.get_by_label("Viewport").rect().left();
@@ -122,7 +126,6 @@ fn toolbar_groups_are_present_and_do_not_wrap_at_960() {
         "Fit view",
         "Flat",
         "Smooth",
-        "Compass",
         "Move",
         "Rotate",
         "Scale",
@@ -156,6 +159,7 @@ fn toolbar_groups_are_present_and_do_not_wrap_at_960() {
     // Old flat wall labels are gone: no colon-shading button and no bare
     // primitive buttons in the toolbar.
     assert!(h.query_by_label("Shading: Flat").is_none());
+    assert!(h.query_by_label("Compass").is_none());
     assert!(h.query_by_label("Add Box").is_none());
     assert!(h.query_by_label("Add Cylinder").is_none());
     // Add palette opens as a 2x3 primitive palette and adds a primitive.
@@ -164,10 +168,17 @@ fn toolbar_groups_are_present_and_do_not_wrap_at_960() {
     assert_eq!(h.state().scene().objects.len(), 1);
     h.get_by_label("+ Add ▾").click();
     h.run();
-    for p in ["Box", "Cylinder", "Sphere", "Cone", "Torus", "Wedge"] {
+    for p in [
+        "Add Box",
+        "Add Cylinder",
+        "Add Sphere",
+        "Add Cone",
+        "Add Torus",
+        "Add Wedge",
+    ] {
         assert!(h.query_by_label(p).is_some(), "palette missing {p}");
     }
-    h.get_by_label("Cylinder").click();
+    h.get_by_label("Add Cylinder").click();
     h.run();
     assert_eq!(h.state().scene().objects.len(), 2);
     // Transform segmented control is persistent (even with empty scene) and
@@ -183,12 +194,7 @@ fn toolbar_groups_are_present_and_do_not_wrap_at_960() {
     e.get_by_label("Rotate").click();
     e.run();
     assert_eq!(e.state().gizmo_mode(), GizmoMode::Rotate);
-    // Compass menu offers canonical views.
-    e.get_by_label("Compass").click();
-    e.run();
-    for v in ["Top", "Front", "Right", "Isometric"] {
-        assert!(e.query_by_label(v).is_some(), "compass missing {v}");
-    }
+    assert!(e.query_by_label("Compass").is_none());
 }
 
 #[test]
@@ -203,10 +209,12 @@ fn status_bar_is_30px_three_zone_and_error_banner_dismisses() {
         800.0 - vp.bottom(),
         vp.bottom()
     );
-    for label in ["Status", "Repair summary", "Diagnostics"] {
+    // No visible micro-labels in the status strip; accessible names remain.
+    assert!(h.query_by_label("Status").is_none());
+    for label in ["Repair summary", "Diagnostics"] {
         let r = h
             .query_by_label(label)
-            .unwrap_or_else(|| panic!("missing status zone {label}"))
+            .unwrap_or_else(|| panic!("missing status accessible zone {label}"))
             .rect();
         assert!(r.center().y >= vp.bottom() && r.center().y <= 800.0);
     }
@@ -220,7 +228,7 @@ fn status_bar_is_30px_three_zone_and_error_banner_dismisses() {
     h.run();
     assert!(h.state().status_error);
     assert_eq!(h.state().status_message(), "Nothing selected.");
-    assert!(h.query_by_label("Error").is_some());
+    assert!(h.query_by_label("Error").is_none());
     let dismiss = h.get_by_label("Dismiss");
     assert!(
         vp.contains_rect(dismiss.rect()),
@@ -231,8 +239,13 @@ fn status_bar_is_30px_three_zone_and_error_banner_dismisses() {
     assert!(h.query_by_label("Dismiss").is_none(), "banner dismissed");
     assert!(h.state().status_error, "status bar keeps the error summary");
     assert_eq!(h.state().status_message(), "Nothing selected.");
-    // A new error re-surfaces the banner after dismissal.
+    // A new error re-surfaces the banner; Esc dismisses it without clearing
+    // the status error summary.
     h.key_press(egui::Key::Delete);
     h.run();
     assert!(h.query_by_label("Dismiss").is_some());
+    h.key_press(egui::Key::Escape);
+    h.run();
+    assert!(h.query_by_label("Dismiss").is_none());
+    assert!(h.state().status_error);
 }
