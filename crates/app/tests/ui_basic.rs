@@ -100,3 +100,41 @@ fn context_entry_ui_compat_and_accessors() {
     assert!(h.state().frame_counter() >= 1);
     assert_eq!(h.state().scene_digest(), h.state().scene().content_digest());
 }
+
+#[test]
+fn theme_installs_explicit_palette_type_scale_and_spacing() {
+    use fettle_app::theme;
+    let mut h = harness();
+    h.run();
+    let style = h.ctx.style_of(egui::Theme::Dark);
+    assert_eq!(style.visuals.panel_fill, theme::PANEL_BG);
+    assert_eq!(style.visuals.window_fill, theme::WINDOW_BG);
+    assert_eq!(style.visuals.extreme_bg_color, theme::VIEWPORT_BG);
+    assert_eq!(style.visuals.widgets.inactive.bg_fill, theme::RAISED);
+    assert_eq!(style.visuals.widgets.hovered.bg_fill, theme::HOVER);
+    assert_eq!(
+        style.visuals.widgets.inactive.bg_stroke.color,
+        theme::BORDER
+    );
+    assert_eq!(style.visuals.error_fg_color, theme::ERROR);
+    assert_eq!(style.visuals.warn_fg_color, theme::WARNING);
+    assert_eq!(style.visuals.hyperlink_color, theme::ACCENT);
+    assert_eq!(style.visuals.selection.stroke.color, theme::ACCENT);
+    assert!((style.text_styles[&egui::TextStyle::Body].size - 13.5).abs() < 1e-6);
+    assert!((style.text_styles[&egui::TextStyle::Heading].size - 15.0).abs() < 1e-6);
+    assert!((style.text_styles[&egui::TextStyle::Small].size - 11.5).abs() < 1e-6);
+    assert_eq!(style.spacing.item_spacing, egui::vec2(8.0, 8.0));
+    assert_eq!(style.spacing.button_padding, egui::vec2(10.0, 6.0));
+    assert_eq!(style.spacing.interact_size.y, 28.0);
+    // Explicit instruction roles exist at the documented sizes/colours; the
+    // UI code uses them instead of `.weak()` for instruction copy.
+    assert_eq!(theme::BODY_SIZE, 13.5);
+    assert_eq!(theme::PANEL_TITLE_SIZE, 15.0);
+    assert_eq!(theme::DIALOG_TITLE_SIZE, 17.0);
+    assert_ne!(theme::TEXT_SECONDARY, theme::TEXT_MUTED);
+    let _ = theme::body("instruction");
+    let _ = theme::secondary("instruction");
+    let _ = theme::small_muted("label");
+    let _ = theme::dialog_title("title");
+    let _ = theme::panel_title("title");
+}

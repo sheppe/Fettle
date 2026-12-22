@@ -7,6 +7,7 @@
 //! `eframe::App` impl is a thin wrapper around it.
 
 pub mod nav;
+pub mod theme;
 pub mod viewport;
 
 pub use nav::{NavAction, NavPreset, resolve_nav};
@@ -2807,6 +2808,7 @@ impl FettleApp {
         if !self.fonts_installed {
             self.fonts_installed = true;
             install_fallback_font(&ctx);
+            theme::install(&ctx);
         }
         let dt_ms = if self.had_frame {
             Some(t0.duration_since(self.last_frame).as_secs_f64() * 1000.0)
@@ -3585,7 +3587,7 @@ impl FettleApp {
                     ui.label(format!("({})", self.engine.scene.objects.len()));
                 });
                 if self.engine.scene.objects.is_empty() && self.engine.scene.groups.is_empty() {
-                    ui.label(RichText::new("No objects yet.").weak());
+                    ui.label(theme::secondary("No objects yet."));
                     return;
                 }
                 ui.separator();
@@ -3809,7 +3811,9 @@ impl FettleApp {
                 ui.heading("Properties");
                 self.ensure_ui_cache();
                 let Some(sel) = self.ui_cache.as_ref().and_then(|c| c.selection.clone()) else {
-                    ui.label("Nothing selected. Click an object in the viewport or list.");
+                    ui.label(theme::secondary(
+                        "Nothing selected. Click an object in the viewport or list.",
+                    ));
                     return;
                 };
                 ui.separator();
@@ -5171,7 +5175,7 @@ impl FettleApp {
         let mut close_after = false;
         egui::Modal::new(egui::Id::unique("fettle_modal")).show(ctx, |ui| {
             ui.set_max_width(520.0);
-            ui.heading(&title);
+            ui.label(theme::dialog_title(&title));
             ui.separator();
             match dlg {
                 Dialog::ImportStl(d) => {
@@ -5389,7 +5393,7 @@ impl FettleApp {
                         }
                     });
                     ui.label("Top is the side the plane normal points to (+Z for Z cuts).");
-                    ui.label(RichText::new("Preview updates as you drag.").weak());
+                    ui.label(theme::secondary("Preview updates as you drag."));
                     ui.horizontal(|ui| {
                         if ui.button("Cut").clicked() {
                             let plane = if d.plane == "Custom" {
@@ -5750,7 +5754,7 @@ impl FettleApp {
                     {
                         self.set_invert_pan(invert);
                     }
-                    ui.label(RichText::new("Applies immediately.").weak());
+                    ui.label(theme::secondary("Applies immediately."));
                     ui.separator();
                     ui.horizontal(|ui| {
                         if ui.button("Close").clicked() {
