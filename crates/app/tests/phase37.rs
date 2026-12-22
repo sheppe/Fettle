@@ -78,7 +78,31 @@ fn large_simplify_cancel_is_available_and_leaves_scene_unchanged() {
     h.step();
     // The worker must offer a working cancel control (no fake unavailable).
     assert!(h.query_by_label("Cancel unavailable").is_none());
+    let vp = h.get_by_label("Viewport").rect();
+    let prog = h.state().async_progress().expect("busy progress");
+    assert!(
+        prog.starts_with("Simplifying… ") && prog.contains("% · ") && prog.ends_with(" s"),
+        "pinned progress string changed: {prog:?}"
+    );
+    let pinned = h
+        .query_by_label_contains("Simplifying…")
+        .expect("progress card must show the pinned Simplifying string");
+    let pr = pinned.rect();
+    assert!(
+        vp.contains_rect(pr) && pr.center().y < vp.center().y,
+        "progress card text must sit inside the viewport top half: {pr:?} vp={vp:?}"
+    );
     let cancel_btn = h.get_by_label("Cancel operation");
+    let cr = cancel_btn.rect();
+    assert!(
+        cr.height() >= 31.0 && cr.height() <= 34.0,
+        "Cancel operation must be a real ~32 px target, got {:?}",
+        cr
+    );
+    assert!(
+        vp.contains_rect(cr) && cr.center().y < vp.center().y,
+        "Cancel button must be in the viewport progress card, not the status bar: {cr:?}"
+    );
     cancel_btn.click();
     h.step();
     assert!(!h.state().is_busy(), "cancel must clear busy immediately");

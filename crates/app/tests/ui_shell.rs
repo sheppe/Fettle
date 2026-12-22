@@ -190,3 +190,49 @@ fn toolbar_groups_are_present_and_do_not_wrap_at_960() {
         assert!(e.query_by_label(v).is_some(), "compass missing {v}");
     }
 }
+
+#[test]
+fn status_bar_is_30px_three_zone_and_error_banner_dismisses() {
+    let mut h = harness();
+    h.run();
+    let vp = h.get_by_label("Viewport").rect();
+    // The status bar is the bottom 30 px strip; the viewport ends at its top.
+    assert!(
+        (800.0 - vp.bottom() - 30.0).abs() <= 1.0,
+        "status bar height = {} (viewport bottom {})",
+        800.0 - vp.bottom(),
+        vp.bottom()
+    );
+    for label in ["Status", "Repair summary", "Diagnostics"] {
+        let r = h
+            .query_by_label(label)
+            .unwrap_or_else(|| panic!("missing status zone {label}"))
+            .rect();
+        assert!(r.center().y >= vp.bottom() && r.center().y <= 800.0);
+    }
+    assert!(
+        h.query_by_label("Dismiss").is_none(),
+        "no error banner on clean startup"
+    );
+    // Actions errors surface as a dismissible banner in the viewport while
+    // the status bar keeps the short error summary.
+    h.key_press(egui::Key::Delete);
+    h.run();
+    assert!(h.state().status_error);
+    assert_eq!(h.state().status_message(), "Nothing selected.");
+    assert!(h.query_by_label("Error").is_some());
+    let dismiss = h.get_by_label("Dismiss");
+    assert!(
+        vp.contains_rect(dismiss.rect()),
+        "error banner must be in viewport"
+    );
+    dismiss.click();
+    h.run();
+    assert!(h.query_by_label("Dismiss").is_none(), "banner dismissed");
+    assert!(h.state().status_error, "status bar keeps the error summary");
+    assert_eq!(h.state().status_message(), "Nothing selected.");
+    // A new error re-surfaces the banner after dismissal.
+    h.key_press(egui::Key::Delete);
+    h.run();
+    assert!(h.query_by_label("Dismiss").is_some());
+}

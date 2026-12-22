@@ -144,6 +144,43 @@ fn fmt_bbox(b: &fettle_geom::Aabb) -> String {
     format!("{} × {} × {} mm", fmt_len(e.x), fmt_len(e.y), fmt_len(e.z))
 }
 
+/// Status-bar display line: keep the full status in the tooltip, but show
+/// just the file name for any path token in the line (UI-T4).
+fn status_display_names(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut rest = raw;
+    while !rest.is_empty() {
+        let tok_end = rest
+            .char_indices()
+            .find(|&(_, c)| c.is_whitespace())
+            .map(|(i, _)| i)
+            .unwrap_or(rest.len());
+        let (tok, tail) = rest.split_at(tok_end);
+        let trailing = tok
+            .char_indices()
+            .rev()
+            .take_while(|&(_, c)| matches!(c, '.' | ',' | ':' | ';' | ')' | ']' | '"'))
+            .count();
+        let (core, suffix) = tok.split_at(tok.len() - trailing);
+        if (core.contains('/') || core.contains('\\'))
+            && let Some(name) = Path::new(core).file_name().and_then(|n| n.to_str())
+        {
+            out.push_str(name);
+            out.push_str(suffix);
+        } else {
+            out.push_str(tok);
+        }
+        let ws_end = tail
+            .char_indices()
+            .find(|&(_, c)| !c.is_whitespace())
+            .map(|(i, _)| i)
+            .unwrap_or(tail.len());
+        out.push_str(&tail[..ws_end]);
+        rest = &tail[ws_end..];
+    }
+    out
+}
+
 fn capitalize(s: &str) -> String {
     let mut chars = s.chars();
     match chars.next() {
@@ -914,6 +951,9 @@ pub struct FettleApp {
     pub smooth_shading: bool,
     pub status: String,
     pub status_error: bool,
+    /// True after the user dismissed the current top-of-viewport error banner;
+    /// reset whenever a new status/error is set.
+    error_dismissed: bool,
     pub dialog: Option<Dialog>,
     pub repair_offer: Option<Vec<String>>,
     pub recent: RecentFiles,
@@ -1112,11 +1152,8 @@ impl FettleApp {
                     .ok()
                     .and_then(|g| g.pct)
                     .map(|p| p.clamp(0.0, 100.0));
-                if let Some(p) = pct {
-                    Some(format!("Simplifying… {p:.0}% · {elapsed:.1} s"))
-                } else {
-                    Some(format!("Simplifying… {elapsed:.1} s"))
-                }
+                let p = pct.unwrap_or(0.0);
+                Some(format!("Simplifying… {p:.0}% · {elapsed:.1} s"))
             }
             BusyKind::Boolean
             | BusyKind::Repair
@@ -1188,6 +1225,7 @@ impl FettleApp {
             smooth_shading: false,
             status: "Ready.".to_string(),
             status_error: false,
+            error_dismissed: false,
             dialog: None,
             repair_offer: None,
             recent: RecentFiles::load(opts.recent_path),
@@ -1313,6 +1351,7 @@ impl FettleApp {
     fn set_status(&mut self, line: impl Into<String>, error: bool) {
         self.status = line.into();
         self.status_error = error;
+        self.error_dismissed = false;
     }
 
     fn selected_objects(&self) -> Vec<&Object> {
@@ -2896,12 +2935,6 @@ impl FettleApp {
         }
         self.update_viewport_metrics(&ctx);
         self.poll_async();
-        // D5: the busy phase text replaces the last status line until the
-        // operation completes, then the result line replaces it.
-        if let Some(text) = self.busy_text() {
-            self.status = text;
-            self.status_error = false;
-        }
         if !self.opened_initial {
             self.opened_initial = true;
             if let Some(p) = self.initial_open.take() {
@@ -3904,7 +3937,7 @@ impl FettleApp {
             } else if obj_visible {
                 RichText::new(&obj_name)
             } else {
-                RichText::new(&obj_name).weak()
+                RichText::new(&obj_name).color(theme::TEXT_MUTED)
             };
             let resp = ui
                 .selectable_label(is_selected, label)
@@ -4027,7 +4060,7 @@ impl FettleApp {
                     ("Triangles", sel.tris_txt.clone()),
                 ] {
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(label).weak());
+                        ui.label(theme::small_muted(label));
                         ui.label(value);
                     });
                 }
@@ -4333,37 +4366,126 @@ impl FettleApp {
 
     fn status_bar(&mut self, ui: &mut Ui) {
         self.ensure_ui_cache();
-        egui::Panel::bottom("status_bar").show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.label(RichText::new("Status").small().weak());
-                if let Some(w) = &self.busy {
-                    let spin = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
-                        [(ui.input(|i| i.time) * 10.0) as usize % 10];
-                    ui.label(RichText::new(spin).weak());
-                    let text = self.busy_text().unwrap_or_default();
-                    ui.label(RichText::new(text).strong());
-                    if w.kind.cancellable() && ui.button("Cancel operation").clicked() {
-                        self.cancel_async();
-                    } else if w.kind.shows_cancel_unavailable() {
-                        ui.label(RichText::new("Cancel unavailable").weak())
-                            .on_hover_text("This operation cannot be cancelled.");
-                    }
-                } else if self.status_error {
-                    ui.label(RichText::new(&self.status).color(Color32::from_rgb(240, 110, 90)));
-                } else {
-                    ui.label(&self.status);
-                }
-                ui.separator();
-                ui.label(RichText::new("Repair summary").small().weak());
-                ui.label(self.repair_summary());
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let adapter = format!("{} ({})", self.adapter_name, self.adapter_backend);
-                    ui.label(RichText::new(self.diagnostics()).weak())
-                        .on_hover_text(format!("Renderer: {adapter}"));
-                    ui.label(RichText::new("Diagnostics").small().weak());
+        egui::Panel::bottom("status_bar")
+            .exact_size(theme::STATUS_H)
+            .resizable(false)
+            .frame(
+                egui::Frame::new()
+                    .fill(theme::PANEL_BG)
+                    .inner_margin(egui::Margin::symmetric(12, 0)),
+            )
+            .show(ui, |ui| {
+                ui.set_min_height(theme::STATUS_H - 1.0);
+                let total_w = ui.available_width().max(240.0);
+                let gap = 8.0f32;
+                let right_w = (total_w * 0.28).clamp(150.0, 250.0);
+                let center_w = (total_w * 0.25).clamp(150.0, 230.0);
+                let left_w = (total_w - right_w - center_w - 2.0 * gap).max(90.0);
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    // ---- left: status message (flexible, truncated, hover full)
+                    ui.allocate_ui_with_layout(
+                        Vec2::new(left_w, theme::STATUS_H - 1.0),
+                        egui::Layout::left_to_right(egui::Align::Center),
+                        |ui| {
+                            ui.set_max_width(left_w);
+                            ui.add(
+                                egui::Label::new(theme::small_muted("Status")).selectable(false),
+                            );
+                            let display = status_display_names(&self.status);
+                            let full = self.status.clone();
+                            if self.status_error {
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new("●").size(10.0).color(theme::ERROR),
+                                    )
+                                    .selectable(false),
+                                )
+                                .on_hover_text(full.clone());
+                                egui::Frame::new()
+                                    .fill(Color32::from_rgba_unmultiplied(0xff, 0x6b, 0x5a, 30))
+                                    .stroke(Stroke::new(1.0, theme::ERROR))
+                                    .corner_radius(egui::CornerRadius::same(4))
+                                    .inner_margin(egui::Margin::symmetric(6, 1))
+                                    .show(ui, |ui| {
+                                        let w = (left_w - 76.0).max(40.0);
+                                        ui.set_max_width(w);
+                                        ui.add(
+                                            egui::Label::new(
+                                                RichText::new(&display)
+                                                    .size(12.5)
+                                                    .color(theme::ERROR),
+                                            )
+                                            .truncate()
+                                            .selectable(false),
+                                        )
+                                        .on_hover_text(full.clone());
+                                    });
+                            } else {
+                                ui.add(
+                                    egui::Label::new(
+                                        RichText::new(&display)
+                                            .size(12.5)
+                                            .color(theme::TEXT_PRIMARY),
+                                    )
+                                    .truncate()
+                                    .selectable(false),
+                                )
+                                .on_hover_text(full.clone());
+                            }
+                        },
+                    );
+                    ui.add_space(gap);
+                    // ---- centre: repair summary (fixed zone, truncated)
+                    ui.allocate_ui_with_layout(
+                        Vec2::new(center_w, theme::STATUS_H - 1.0),
+                        egui::Layout::left_to_right(egui::Align::Center),
+                        |ui| {
+                            ui.set_max_width(center_w);
+                            ui.add(
+                                egui::Label::new(theme::small_muted("Repair summary"))
+                                    .selectable(false),
+                            );
+                            let rep = self.repair_summary();
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new(&rep).size(12.0).color(theme::TEXT_SECONDARY),
+                                )
+                                .truncate()
+                                .selectable(false),
+                            )
+                            .on_hover_text(rep.clone());
+                        },
+                    );
+                    ui.add_space(gap);
+                    // ---- right: diagnostics (fixed zone, tabular numbers)
+                    ui.allocate_ui_with_layout(
+                        Vec2::new(right_w, theme::STATUS_H - 1.0),
+                        egui::Layout::right_to_left(egui::Align::Center),
+                        |ui| {
+                            ui.set_max_width(right_w);
+                            let diag = self.diagnostics();
+                            let adapter =
+                                format!("{} ({})", self.adapter_name, self.adapter_backend);
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new(&diag)
+                                        .size(12.0)
+                                        .monospace()
+                                        .color(theme::TEXT_SECONDARY),
+                                )
+                                .truncate()
+                                .selectable(false),
+                            )
+                            .on_hover_text(format!("Renderer: {adapter}"));
+                            ui.add(
+                                egui::Label::new(theme::small_muted("Diagnostics"))
+                                    .selectable(false),
+                            );
+                        },
+                    );
                 });
             });
-        });
     }
 
     // ---- central viewport -------------------------------------------------
@@ -4585,56 +4707,57 @@ impl FettleApp {
                 Color32::WHITE,
             );
         }
+        let empty = self.engine.scene.objects.is_empty() && self.engine.scene.groups.is_empty();
         // First-run onboarding card (UI-T2): one centred card painted on the
         // viewport overlay after the grid/axes texture, so the axes never cross
         // the copy. Replaces the three dim floating labels.
-        if self.engine.scene.objects.is_empty() && self.engine.scene.groups.is_empty() {
+        if empty {
             self.onboarding_card(ui, rect);
-            return;
-        }
-        // Axis indicator buttons (+X +Y +Z) top-right
-        let mut axis_child = ui.new_child(
-            egui::UiBuilder::new()
-                .max_rect(egui::Rect::from_min_size(
-                    egui::pos2(rect.right() - 170.0, rect.top() + 8.0),
-                    Vec2::new(160.0, 30.0),
-                ))
-                .layout(egui::Layout::left_to_right(egui::Align::Center)),
-        );
-        axis_child.horizontal(|ui| {
-            for (label, ax) in [("+X", Axis3::X), ("+Y", Axis3::Y), ("+Z", Axis3::Z)] {
-                let b = ui.button(RichText::new(label).color(ax.color()).strong());
-                if b.clicked() {
-                    // View from the chosen axis direction.
-                    match ax {
-                        Axis3::X => {
-                            self.camera.yaw = std::f32::consts::FRAC_PI_2;
-                            self.camera.pitch = 0.0;
-                        }
-                        Axis3::Y => {
-                            self.camera.yaw = 0.0;
-                            self.camera.pitch = viewport::PITCH_LIMIT * 0.999;
-                        }
-                        Axis3::Z => {
-                            self.camera.yaw = 0.0;
-                            self.camera.pitch = 1.2;
+        } else {
+            // Axis indicator buttons (+X +Y +Z) top-right
+            let mut axis_child = ui.new_child(
+                egui::UiBuilder::new()
+                    .max_rect(egui::Rect::from_min_size(
+                        egui::pos2(rect.right() - 170.0, rect.top() + 8.0),
+                        Vec2::new(160.0, 30.0),
+                    ))
+                    .layout(egui::Layout::left_to_right(egui::Align::Center)),
+            );
+            axis_child.horizontal(|ui| {
+                for (label, ax) in [("+X", Axis3::X), ("+Y", Axis3::Y), ("+Z", Axis3::Z)] {
+                    let b = ui.button(RichText::new(label).color(ax.color()).strong());
+                    if b.clicked() {
+                        // View from the chosen axis direction.
+                        match ax {
+                            Axis3::X => {
+                                self.camera.yaw = std::f32::consts::FRAC_PI_2;
+                                self.camera.pitch = 0.0;
+                            }
+                            Axis3::Y => {
+                                self.camera.yaw = 0.0;
+                                self.camera.pitch = viewport::PITCH_LIMIT * 0.999;
+                            }
+                            Axis3::Z => {
+                                self.camera.yaw = 0.0;
+                                self.camera.pitch = 1.2;
+                            }
                         }
                     }
                 }
+            });
+            // Dimension overlay bottom-left for primary object
+            if let Some(sel) = self.ui_cache.as_ref().and_then(|c| c.selection.as_ref()) {
+                let txt = sel.bbox_txt.clone();
+                let p = ui.painter_at(rect);
+                let pos = egui::pos2(rect.left() + 12.0, rect.bottom() - 16.0);
+                p.text(
+                    pos,
+                    Align2::LEFT_BOTTOM,
+                    txt,
+                    egui::FontId::proportional(14.0),
+                    Color32::from_rgb(220, 225, 235),
+                );
             }
-        });
-        // Dimension overlay bottom-left for primary object
-        if let Some(sel) = self.ui_cache.as_ref().and_then(|c| c.selection.as_ref()) {
-            let txt = sel.bbox_txt.clone();
-            let p = ui.painter_at(rect);
-            let pos = egui::pos2(rect.left() + 12.0, rect.bottom() - 16.0);
-            p.text(
-                pos,
-                Align2::LEFT_BOTTOM,
-                txt,
-                egui::FontId::proportional(14.0),
-                Color32::from_rgb(220, 225, 235),
-            );
         }
         // Rubber-band box-select rectangle (L→R enclosed = blue, R→L crossing = green).
         if let Some(bs) = &self.box_select {
@@ -4656,6 +4779,215 @@ impl FettleApp {
         // Gizmo + selection outline overlay
         if !self.engine.scene.selection.is_empty() {
             self.draw_gizmo(ui, rect, cam);
+        }
+        // UI-T4: long-op progress card lives over the viewport (top-centre),
+        // not in the status bar; errors surface as a dismissible banner.
+        let busy_offset = if self.busy.is_some() {
+            self.busy_progress_card(ui, rect);
+            126.0
+        } else {
+            0.0
+        };
+        if self.status_error && !self.error_dismissed && self.dialog.is_none() {
+            self.error_banner(ui, rect, busy_offset);
+        }
+    }
+
+    fn busy_progress_card(&mut self, ui: &mut Ui, rect: egui::Rect) {
+        let Some(w) = self.busy.as_ref() else {
+            return;
+        };
+        let kind = w.kind;
+        let kind_label = w.label.clone();
+        let cancellable = kind.cancellable();
+        let unavailable = kind.shows_cancel_unavailable();
+        let pct = w
+            .progress
+            .lock()
+            .ok()
+            .and_then(|g| g.pct)
+            .map(|p| p.clamp(0.0, 100.0));
+        let pinned = self.busy_text().unwrap_or_default();
+        let elapsed = w.started.elapsed().as_secs_f64();
+        let title = match kind {
+            BusyKind::Simplify => "Simplify".to_string(),
+            BusyKind::Import => "Import".to_string(),
+            BusyKind::Repair => "Repair".to_string(),
+            BusyKind::DeepRepair => "Deep repair".to_string(),
+            BusyKind::Boolean
+            | BusyKind::Hollow
+            | BusyKind::Cut
+            | BusyKind::Emboss
+            | BusyKind::Lithophane
+            | BusyKind::Settle => kind_label,
+        };
+        let card_w = 420.0f32.min((rect.width() - 32.0).max(280.0));
+        let card_h = 118.0f32.min((rect.height() - 32.0).max(108.0));
+        let card_rect = egui::Rect::from_min_size(
+            egui::pos2(rect.center().x - card_w * 0.5, rect.top() + 16.0),
+            Vec2::new(card_w, card_h),
+        );
+        {
+            let p = ui.painter_at(rect);
+            let r = egui::CornerRadius::same(10);
+            p.rect_filled(
+                card_rect,
+                r,
+                Color32::from_rgba_unmultiplied(20, 24, 33, 248),
+            );
+            p.rect_stroke(
+                card_rect,
+                r,
+                Stroke::new(1.0, theme::BORDER),
+                egui::StrokeKind::Inside,
+            );
+        }
+        let content = card_rect.shrink2(Vec2::new(12.0, 10.0));
+        let mut child = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(content)
+                .layout(egui::Layout::top_down(egui::Align::Min)),
+        );
+        child.set_width(card_w - 24.0);
+        child.spacing_mut().item_spacing.y = 4.0;
+        let mut cancel_clicked = false;
+        child.horizontal(|ui| {
+            ui.add(
+                egui::Label::new(
+                    RichText::new(&title)
+                        .size(theme::PANEL_TITLE_SIZE)
+                        .strong()
+                        .color(theme::TEXT_PRIMARY),
+                )
+                .selectable(false),
+            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if let Some(p) = pct {
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(format!("{p:.0}%"))
+                                .size(26.0)
+                                .strong()
+                                .color(theme::ACCENT),
+                        )
+                        .selectable(false),
+                    );
+                } else {
+                    let spin = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+                        [(elapsed * 10.0) as usize % 10];
+                    ui.add(
+                        egui::Label::new(RichText::new(spin).size(20.0).color(theme::ACCENT))
+                            .selectable(false),
+                    );
+                }
+            });
+        });
+        child
+            .add(
+                egui::Label::new(
+                    RichText::new(&pinned)
+                        .size(12.5)
+                        .color(theme::TEXT_SECONDARY),
+                )
+                .truncate()
+                .selectable(false),
+            )
+            .on_hover_text(pinned.clone());
+        let (bar_rect, _) =
+            child.allocate_exact_size(Vec2::new(child.available_width(), 6.0), Sense::empty());
+        let p = child.painter();
+        p.rect_filled(bar_rect, 3.0, theme::RAISED);
+        let frac = pct.unwrap_or(0.0) / 100.0;
+        if pct.is_some() {
+            let fill = egui::Rect::from_min_size(
+                bar_rect.min,
+                Vec2::new(bar_rect.width() * frac, bar_rect.height()),
+            );
+            p.rect_filled(fill, 3.0, theme::ACCENT);
+        } else {
+            let t = (elapsed * 0.6).fract() as f32;
+            let seg_w = bar_rect.width() * 0.28;
+            let x = bar_rect.left() + (bar_rect.width() - seg_w) * t;
+            let seg = egui::Rect::from_min_size(
+                egui::pos2(x, bar_rect.top()),
+                Vec2::new(seg_w, bar_rect.height()),
+            );
+            p.rect_filled(seg, 3.0, theme::ACCENT);
+        }
+        child.horizontal(|ui| {
+            if cancellable {
+                let b = ui.add(
+                    egui::Button::new(
+                        RichText::new("Cancel operation")
+                            .size(theme::BUTTON_SIZE)
+                            .color(theme::TEXT_PRIMARY),
+                    )
+                    .min_size(Vec2::new(120.0, 32.0)),
+                );
+                if b.clicked() {
+                    cancel_clicked = true;
+                }
+            } else if unavailable {
+                ui.add(egui::Label::new(theme::secondary("Cancel unavailable")).selectable(false))
+                    .on_hover_text("This operation cannot be cancelled.");
+            }
+        });
+        if cancel_clicked {
+            self.cancel_async();
+        }
+    }
+
+    fn error_banner(&mut self, ui: &mut Ui, rect: egui::Rect, busy_offset: f32) {
+        let msg = self.status.clone();
+        let banner_w = (rect.width() - 40.0).clamp(300.0, 560.0);
+        let top = rect.top() + 16.0 + busy_offset;
+        let area = egui::Rect::from_min_size(
+            egui::pos2(rect.center().x - banner_w * 0.5, top),
+            Vec2::new(banner_w, 180.0),
+        );
+        let mut child = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(area)
+                .layout(egui::Layout::top_down(egui::Align::Min)),
+        );
+        let mut dismiss = false;
+        egui::Frame::new()
+            .fill(Color32::from_rgba_unmultiplied(0xff, 0x6b, 0x5a, 24))
+            .stroke(Stroke::new(1.0, theme::ERROR))
+            .corner_radius(egui::CornerRadius::same(8))
+            .inner_margin(egui::Margin::symmetric(12, 8))
+            .show(&mut child, |ui| {
+                ui.set_width(banner_w - 24.0);
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new("Error")
+                            .size(theme::SMALL_SIZE)
+                            .strong()
+                            .color(theme::ERROR),
+                    );
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui
+                            .add(
+                                egui::Button::new(
+                                    RichText::new("Dismiss")
+                                        .size(theme::SMALL_SIZE)
+                                        .color(theme::TEXT_PRIMARY),
+                                )
+                                .min_size(Vec2::new(64.0, 24.0)),
+                            )
+                            .clicked()
+                        {
+                            dismiss = true;
+                        }
+                    });
+                });
+                ui.add(
+                    egui::Label::new(RichText::new(&msg).size(12.5).color(theme::TEXT_PRIMARY))
+                        .selectable(false),
+                );
+            });
+        if dismiss {
+            self.error_dismissed = true;
         }
     }
 
@@ -6648,5 +6980,32 @@ mod phase36_audit_tests {
                 "Could not simplify: mesh is not watertight — run repair first."
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod ui_shell_tests {
+    use super::*;
+
+    #[test]
+    fn status_display_names_keep_file_names_and_non_paths() {
+        assert_eq!(
+            status_display_names(
+                "Opened tools/verify/phase3-fix1/boxcyl.fettle — 2 objects, format version 1."
+            ),
+            "Opened boxcyl.fettle — 2 objects, format version 1."
+        );
+        assert_eq!(
+            status_display_names("Exported \"body\" → /tmp/out/model.stl (12 tris)."),
+            "Exported \"body\" → model.stl (12 tris)."
+        );
+        assert_eq!(
+            status_display_names("Cannot read /nonexistent/dir/part.stl: bad file"),
+            "Cannot read part.stl: bad file"
+        );
+        assert_eq!(
+            status_display_names("Could not simplify: volume change 2.36% exceeds the 1% limit"),
+            "Could not simplify: volume change 2.36% exceeds the 1% limit"
+        );
     }
 }
