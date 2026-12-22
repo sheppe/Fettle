@@ -757,7 +757,9 @@ fn segmented_button(
             .fill(theme::ACCENT)
             .stroke(Stroke::new(1.0, theme::ACCENT));
     }
-    ui.add(b)
+    let resp = ui.add(b);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, label));
+    resp
 }
 
 fn paint_primitive_glyph(p: &egui::Painter, r: egui::Rect, idx: usize, color: Color32) {
@@ -4674,9 +4676,9 @@ impl FettleApp {
                 ui.set_min_height(theme::STATUS_H - 1.0);
                 let total_w = ui.available_width().max(240.0);
                 let center_w = 220.0f32;
-                let right_w = 270.0f32.min((total_w * 0.34).max(180.0));
+                let right_w = 270.0f32;
                 let seps = 2.0 * (16.0 + 1.0); // 1 px rule + 8 px each side
-                let left_w = (total_w - center_w - right_w - seps).max(120.0);
+                let left_w = (total_w - center_w - right_w - seps).max(220.0);
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing = Vec2::ZERO;
                     // ---- left: status dot + message / pill ----
@@ -4684,6 +4686,7 @@ impl FettleApp {
                         Vec2::new(left_w, theme::STATUS_H - 1.0),
                         egui::Layout::left_to_right(egui::Align::Center),
                         |ui| {
+                            ui.set_min_width(left_w);
                             ui.set_max_width(left_w);
                             ui.spacing_mut().item_spacing.x = 6.0;
                             let dot_col = match level {
@@ -4759,6 +4762,7 @@ impl FettleApp {
                         Vec2::new(center_w, theme::STATUS_H - 1.0),
                         egui::Layout::left_to_right(egui::Align::Center),
                         |ui| {
+                            ui.set_min_width(center_w);
                             ui.set_max_width(center_w);
                             ui.spacing_mut().item_spacing.x = 6.0;
                             let rep = self.repair_summary();
@@ -4798,6 +4802,7 @@ impl FettleApp {
                         Vec2::new(right_w, theme::STATUS_H - 1.0),
                         egui::Layout::right_to_left(egui::Align::Center),
                         |ui| {
+                            ui.set_min_width(right_w);
                             ui.set_max_width(right_w);
                             ui.spacing_mut().item_spacing.x = 6.0;
                             let diag = self.diagnostics();
@@ -4917,13 +4922,8 @@ impl FettleApp {
                     self.paint_headless_viewport(ui, rect, &cam);
                 }
                 self.viewport_overlays(ui, rect, &cam);
-                // Suppress the viewport nav-hint tooltip while over the gizmo mode
-                // buttons so their own D2 tooltips can show.
-                let response = if self.gizmo_hover {
-                    response
-                } else {
-                    response.on_hover_text(self.navigation_preset.hint())
-                };
+                // SHELL-1: no hover tooltip on the viewport (it covered the
+                // toolbar). The navigation hint is the UI-T7 bottom-centre line.
                 self.viewport_interaction(ui, &response, rect, &cam);
                 if !self.smooth_shading {
                     // default flat shading: wgpu path uses smooth_shading=false; label works
@@ -5280,10 +5280,17 @@ impl FettleApp {
         } else {
             theme::ERROR_BG
         };
-        let banner_w = (rect.width() - 64.0).clamp(280.0, 720.0);
-        let top = rect.top() + 12.0 + busy_offset;
+        // SHELL-2: reserve the right-side orientation column (banner right
+        // stops 112 px short of the viewport edge) and sit below the toolbar /
+        // orientation row unless the busy card already pushes it down.
+        let banner_w = (rect.width() - 124.0).clamp(260.0, 680.0);
+        let top = if busy_offset > 0.0 {
+            rect.top() + 12.0 + busy_offset
+        } else {
+            rect.top() + 48.0
+        };
         let area = egui::Rect::from_min_size(
-            egui::pos2(rect.center().x - banner_w * 0.5, top),
+            egui::pos2(rect.left() + 12.0, top),
             Vec2::new(banner_w, 180.0),
         );
         let mut child = ui.new_child(

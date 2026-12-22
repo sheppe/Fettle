@@ -249,3 +249,119 @@ fn status_bar_is_30px_three_zone_and_error_banner_dismisses() {
     assert!(h.query_by_label("Dismiss").is_none());
     assert!(h.state().status_error);
 }
+
+#[test]
+fn shell_fixes_tooltip_banner_anchor_and_status_zones() {
+    // SHELL-1: hovering the viewport must not raise a tooltip over the toolbar.
+    let mut h = harness();
+    h.run();
+    let vp = h.get_by_label("Viewport").rect();
+    h.input_mut()
+        .events
+        .push(egui::Event::PointerMoved(egui::pos2(
+            vp.left() + 12.0,
+            vp.bottom() - 80.0,
+        )));
+    h.step();
+    std::thread::sleep(std::time::Duration::from_millis(650));
+    h.step();
+    assert!(
+        h.query_by_label_contains("Navigate:").is_none(),
+        "viewport hover must not show the nav-hint tooltip"
+    );
+
+    for (w, hgt) in [(1280.0f32, 800.0f32), (960.0, 600.0)] {
+        let mut h = harness_at(w, hgt);
+        h.run();
+        h.get_by_label("Box").click(); // onboarding chip -> populated (orientation visible)
+        h.run();
+        // Clear selection, then Delete yields the error "Nothing selected."
+        h.key_press(egui::Key::Escape);
+        h.run();
+        h.key_press(egui::Key::Delete);
+        h.run();
+        let vp = h.get_by_label("Viewport").rect();
+        for axis in ["+X", "+Y", "+Z"] {
+            assert!(
+                h.query_by_label(axis).is_some(),
+                "missing orientation {axis}"
+            );
+        }
+        let dismiss = h.get_by_label("Dismiss");
+        let dr = dismiss.rect();
+        // Banner sits below the orientation row and never invades the reserved
+        // right column; its Dismiss button is inside the viewport.
+        assert!(
+            vp.contains_rect(dr),
+            "dismiss outside viewport: {dr:?} vp={vp:?}"
+        );
+        assert!(
+            dr.right() <= vp.right() - 112.0 + 1.0,
+            "banner enters reserve column: dismiss right {} vp right {}",
+            dr.right(),
+            vp.right()
+        );
+        let msg_nodes: Vec<_> = h.query_all_by_label("Nothing selected.").collect();
+        let msg = msg_nodes
+            .into_iter()
+            .find(|n| {
+                let r = n.rect();
+                r.top() > vp.top() + 20.0 && r.bottom() < vp.bottom() - 40.0
+            })
+            .expect("error banner message");
+        assert!(
+            msg.rect().left() >= vp.left() + 12.0 - 1.0,
+            "banner left inset: {:?}",
+            msg.rect()
+        );
+        // Below the orientation buttons (top +8, height ~30 => bottom <= 42).
+        let z = h.get_by_label("+Z").rect();
+        assert!(
+            msg.rect().top() > z.bottom() + 1.0,
+            "banner overlaps orientation row: msg={:?} +Z={:?}",
+            msg.rect(),
+            z
+        );
+
+        // SHELL-3: Diagnostics right-anchored, centre fixed, independent of the
+        // status message length.
+        h.state_mut().status = "Ready.".to_string();
+        h.run();
+        let diag_before = h
+            .query_all_by_label_contains("tris |")
+            .find(|n| n.rect().top() >= vp.bottom())
+            .expect("diagnostics value")
+            .rect();
+        let rep_icon_before = h.get_by_label("Repair summary").rect();
+        assert!(
+            (diag_before.right() - (w - 8.0)).abs() <= 2.0,
+            "diagnostics not right anchored at {w}: right={} expected={}",
+            diag_before.right(),
+            w - 8.0
+        );
+        h.state_mut().status = format!(
+            "Opened {} — long status message for zone anchoring test.",
+            "very_long_file_name_that_should_truncate_inside_the_left_zone_with_a_full_tooltip"
+                .repeat(3)
+        );
+        h.run();
+        let diag_after = h
+            .query_all_by_label_contains("tris |")
+            .find(|n| n.rect().top() >= vp.bottom())
+            .expect("diagnostics value")
+            .rect();
+        let rep_icon_after = h.get_by_label("Repair summary").rect();
+        assert!(
+            (diag_after.center().x - diag_before.center().x).abs() <= 0.5,
+            "diagnostics moved with status length at {w}: {diag_before:?} -> {diag_after:?}"
+        );
+        assert!(
+            (rep_icon_after.center().x - rep_icon_before.center().x).abs() <= 0.5,
+            "centre zone moved with status length at {w}"
+        );
+        assert!(
+            rep_icon_after.left() < diag_after.left() - 200.0,
+            "centre/right zones overlap at {w}"
+        );
+    }
+}
