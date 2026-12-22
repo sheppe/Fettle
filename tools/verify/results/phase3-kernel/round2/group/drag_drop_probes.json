@@ -1,0 +1,61 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "drag_drop_probes",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f4_probe_uppercase_fettle_opens_project",
+      "ok": true,
+      "detail": {
+        "handle": "fettle_app::dropped_file_handle(PathBuf)",
+        "objects": [
+          "box",
+          "cylinder"
+        ],
+        "status": "Opened /home/sheppe/projects/fettle/tools/verify/results/phase3-kernel/round2/group/out_drag_drop_probes/drag_drop_probes/UPPER.FETTLE — 2 objects, format version 1."
+      }
+    },
+    {
+      "name": "f4_probe_uppercase_stl_direct_mm_import",
+      "ok": true,
+      "detail": {
+        "objects": [
+          "Box 1",
+          "UPPER"
+        ],
+        "status": "Imported \"UPPER\" — 12 tris (stl).",
+        "units_dialog": false
+      }
+    },
+    {
+      "name": "f4_probe_empty_path_payload_ignored_no_panic",
+      "ok": true,
+      "detail": {
+        "digest_after": "ed22ba59c7cf8113",
+        "digest_before": "ed22ba59c7cf8113",
+        "objects_after": 1,
+        "objects_before": 1,
+        "status_after": "Added Box \"Box 1\" — 20 × 20 × 20 mm.",
+        "status_before": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 35.253358999999996,
+  "data": {
+    "empty_path_checked": true,
+    "upper_project": [
+      "box",
+      "cylinder"
+    ],
+    "upper_project_status": "Opened /home/sheppe/projects/fettle/tools/verify/results/phase3-kernel/round2/group/out_drag_drop_probes/drag_drop_probes/UPPER.FETTLE — 2 objects, format version 1.",
+    "upper_stl": [
+      "Box 1",
+      "UPPER"
+    ],
+    "upper_stl_status": "Imported \"UPPER\" — 12 tris (stl)."
+  }
+}

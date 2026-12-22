@@ -14,11 +14,11 @@ use std::time::{Duration, Instant};
 
 type AppHarness = KHarness<'static, FettleApp>;
 
-fn chk(r: &mut HarnessReport, name: &str, ok: bool, detail: Option<Value>) {
+pub(crate) fn chk(r: &mut HarnessReport, name: &str, ok: bool, detail: Option<Value>) {
     r.check(name, ok, detail);
 }
 
-fn f6_abs(out_dir: &Path, sub: &str) -> PathBuf {
+pub(crate) fn f6_abs(out_dir: &Path, sub: &str) -> PathBuf {
     let base = if out_dir.is_absolute() { out_dir.to_path_buf() } else { std::env::current_dir().unwrap().join(out_dir) };
     let d = base.join(sub);
     let _ = std::fs::remove_dir_all(&d);
@@ -26,7 +26,8 @@ fn f6_abs(out_dir: &Path, sub: &str) -> PathBuf {
     d
 }
 
-fn f6_busy_matches(text: &str, label: &str) -> bool {
+/// §13 busy text for non-Simplify modify ops: `{Label}… {elapsed:.1} s` (no `%`).
+pub(crate) fn f6_plain_busy_matches(text: &str, label: &str) -> bool {
     if !text.starts_with(&format!("{label}… ")) || !text.ends_with(" s") || text.contains('%') {
         return false;
     }
@@ -36,7 +37,41 @@ fn f6_busy_matches(text: &str, label: &str) -> bool {
         && parts.iter().all(|p| p.chars().all(|c| c.is_ascii_digit()))
 }
 
-fn f6_make_harness(import_path: Option<PathBuf>, settings: PathBuf) -> AppHarness {
+/// §14 busy text for Simplify: `Simplifying… {pct}% · {elapsed:.1} s`.
+pub(crate) fn f6_simplify_busy_matches(text: &str) -> bool {
+    let Some(rest) = text.strip_prefix("Simplifying… ") else { return false; };
+    let Some((pct, time)) = rest.split_once("% · ") else { return false; };
+    let Some(time) = time.strip_suffix(" s") else { return false; };
+    let pct_ok = !pct.is_empty() && pct.chars().all(|c| c.is_ascii_digit())
+        && pct.parse::<u32>().map(|p| p <= 100).unwrap_or(false);
+    let tparts: Vec<&str> = time.split('.').collect();
+    let time_ok = tparts.len() == 2 && !tparts[0].is_empty() && tparts[1].len() == 1
+        && tparts.iter().all(|p| p.chars().all(|c| c.is_ascii_digit()));
+    pct_ok && time_ok
+}
+
+pub(crate) fn f6_busy_matches(text: &str, label: &str) -> bool {
+    if label == "Simplifying" {
+        f6_simplify_busy_matches(text)
+    } else {
+        f6_plain_busy_matches(text, label)
+    }
+}
+
+pub(crate) fn f7_check_mesh(path: &Path) -> Option<Value> {
+    let root = std::env::current_dir().ok()?;
+    let script = root.join("tools/verify/check_mesh.py");
+    let out = std::process::Command::new("python3")
+        .arg(script)
+        .arg(path)
+        .arg("--json")
+        .output()
+        .ok()?;
+    if !out.status.success() { return None; }
+    serde_json::from_slice(&out.stdout).ok()
+}
+
+pub(crate) fn f6_make_harness(import_path: Option<PathBuf>, settings: PathBuf) -> AppHarness {
     let dialogs: Vec<String> = import_path
         .map(|p| vec![p.to_string_lossy().into_owned()])
         .unwrap_or_default();
@@ -61,7 +96,7 @@ fn f6_grid_fixture(dir: &Path, n: usize) -> Option<PathBuf> {
     Some(path)
 }
 
-fn f6_bumpy_fixture(dir: &Path, n: usize) -> Option<PathBuf> {
+pub(crate) fn f6_bumpy_fixture(dir: &Path, n: usize) -> Option<PathBuf> {
     let path = dir.join(format!("bumpy{n}.stl"));
     if path.is_file() {
         return Some(path);
@@ -77,7 +112,7 @@ fn f6_bumpy_fixture(dir: &Path, n: usize) -> Option<PathBuf> {
     Some(path)
 }
 
-fn f6_import_fixture_path(dir: &Path, path: &Path, want: usize) -> Option<(AppHarness, usize, f64, usize, bool)> {
+pub(crate) fn f6_import_fixture_path(dir: &Path, path: &Path, want: usize) -> Option<(AppHarness, usize, f64, usize, bool)> {
     let mut h = f6_make_harness(Some(path.to_path_buf()), dir.join("settings.json"));
     h.run();
     h.get_by_label("Import").click();
@@ -112,7 +147,7 @@ fn f6_import_grid(dir: &Path, n: usize) -> Option<(AppHarness, usize, f64, usize
     f6_import_fixture_path(dir, &path, want)
 }
 
-fn f6_open_simplify(h: &mut AppHarness) -> bool {
+pub(crate) fn f6_open_simplify(h: &mut AppHarness) -> bool {
     if !has_label(h, "Modify") { return false; }
     h.get_by_label("Modify").click();
     h.run();
@@ -120,11 +155,11 @@ fn f6_open_simplify(h: &mut AppHarness) -> bool {
     c && matches!(h.state().dialog, Some(Dialog::Simplify(_)))
 }
 
-fn f6_scene_tris(h: &AppHarness) -> usize {
+pub(crate) fn f6_scene_tris(h: &AppHarness) -> usize {
     h.state().scene().objects.iter().map(|o| o.mesh.tris.len()).sum()
 }
 
-fn f6_diag_json(d: &fettle_geom::Diagnostics) -> Value {
+pub(crate) fn f6_diag_json(d: &fettle_geom::Diagnostics) -> Value {
     json!({
         "triangles": d.triangles,
         "boundary_edges": d.boundary_edges,
@@ -141,7 +176,7 @@ fn f6_diag_json(d: &fettle_geom::Diagnostics) -> Value {
     })
 }
 
-fn f6_mesh_diag(mesh: &fettle_geom::Mesh) -> (fettle_geom::Diagnostics, bool, f64) {
+pub(crate) fn f6_mesh_diag(mesh: &fettle_geom::Mesh) -> (fettle_geom::Diagnostics, bool, f64) {
     let d = fettle_geom::diagnose(mesh);
     let wt = strict_watertight(&d);
     let vol = mesh.signed_volume();
@@ -261,12 +296,27 @@ pub fn async_simplify(r: &mut HarnessReport, out_dir: &Path) {
         Some(json!({"clicked": clicked, "click_step_ms": click_step_ms, "dialog_closed": op.dialog_closed,
                     "busy_first": op.busy_first, "busy_after": op.status.clone()})));
 
-    let busy_ok = op.busy_regex_seen
-        && op.busy_first.as_deref().map(|s| f6_busy_matches(s, "Simplifying")).unwrap_or(false)
-        && op.elapsed_samples.iter().all(|s| s.starts_with("Simplifying… "));
-    chk(r, "f6_simplify_busy_text_exact_regex_no_percent",
-        busy_ok,
-        Some(json!({"busy_first": op.busy_first, "busy_samples": op.elapsed_samples, "label": "Simplifying"})));
+    // UX §14 / check 63: before the first progress tick the elapsed-only
+    // fallback `Simplifying… {t:.1} s` is explicitly allowed transiently;
+    // every percent-bearing busy string must match the §14 format and
+    // percents must be monotonic non-decreasing.
+    let first_pct_idx = op.elapsed_samples.iter().position(|s| f6_simplify_busy_matches(s));
+    let all_after_pct = first_pct_idx.map(|i| op.elapsed_samples[i..].iter().all(|s| f6_simplify_busy_matches(s))).unwrap_or(false);
+    let prefix_fallback = first_pct_idx.map(|i| op.elapsed_samples[..i].iter().all(|s| f6_plain_busy_matches(s, "Simplifying"))).unwrap_or(false);
+    let busy_ok = op.busy_regex_seen && first_pct_idx.is_some() && all_after_pct && prefix_fallback && !op.elapsed_samples.is_empty();
+    let mut pcts: Vec<u32> = Vec::new();
+    for smp in &op.elapsed_samples {
+        if let Some(rest) = smp.strip_prefix("Simplifying… ") {
+            if let Some(p) = rest.split('%').next().and_then(|x| x.parse::<u32>().ok()) { pcts.push(p); }
+        }
+    }
+    let monotonic = pcts.windows(2).all(|w| w[1] >= w[0]);
+    chk(r, "f6_simplify_busy_text_exact_regex_percent_timer",
+        busy_ok && monotonic,
+        Some(json!({"busy_first": op.busy_first, "busy_samples": op.elapsed_samples,
+                    "first_percent_sample_index": first_pct_idx, "prefix_elapsed_fallback_allowed": true,
+                    "pct_samples": pcts, "percent_monotonic_non_decreasing": monotonic,
+                    "format": "^Simplifying… \\d+% · \\d+\\.\\d s$ (transient fallback ^Simplifying… \\d+\\.\\d s$ before first tick per UX §14)"})));
 
     chk(r, "f6_simplify_ui_steps_during_op_no_stall",
         op.steps_during >= 2 && op.max_step_ms < 500.0,
@@ -278,22 +328,37 @@ pub fn async_simplify(r: &mut HarnessReport, out_dir: &Path) {
     let small_diag = h.state().scene().objects.first().map(|o| f6_mesh_diag(&o.mesh));
     let small_diag_json = small_diag.as_ref().map(|(d, _, _)| f6_diag_json(d)).unwrap_or(Value::Null);
     let small_strict = small_diag.as_ref().map(|(_, w, _)| *w).unwrap_or(false);
+    let saved = dir.join("result.stl");
+    let saved_ok = if let Some(o) = h.state().scene().objects.first() {
+        std::fs::write(&saved, fettle_io::stl::write_binary(&o.mesh)).is_ok()
+    } else { false };
+    let cm = if saved_ok { f7_check_mesh(&saved) } else { None };
+    let cm_wt = cm.as_ref().and_then(|v| v.get("watertight")).and_then(|v| v.as_bool()).unwrap_or(false);
+    let cm_clean = cm.as_ref().map(|v| {
+        ["boundary_edges", "non_manifold_edges", "non_manifold_vertices",
+         "orientation_inconsistent_edges", "degenerate_triangles", "non_finite_triangles"]
+            .iter().all(|k| v.get(*k).and_then(|x| x.as_i64()) == Some(0))
+            && v.get("duplicate_faces").and_then(|x| x.as_i64()) == Some(0)
+    }).unwrap_or(false);
+    let cm_tris = cm.as_ref().and_then(|v| v.get("triangles")).and_then(|x| x.as_u64()).unwrap_or(0) as usize;
     let ratio_ok = op.tris_after > 0 && op.tris_after < op.tris_before
         && (op.tris_after as f64 - op.tris_before as f64 * 0.5).abs() <= (op.tris_before as f64 * 0.05).max(32.0)
         && op.digest_after != op.digest_before;
     chk(r, "f6_simplify_result_status_and_ratio_triangle_count",
-        status_ok && ratio_ok && small_strict,
+        status_ok && ratio_ok && small_strict && cm_wt && cm_clean && cm_tris == op.tris_after,
         Some(json!({"status": op.status, "tris_before": op.tris_before, "tris_after": op.tris_after,
                     "ratio_actual": if op.tris_before > 0 { op.tris_after as f64 / op.tris_before as f64 } else { 0.0 },
                     "digest_changed": op.digest_after != op.digest_before,
-                    "result_diag": small_diag_json})));
+                    "result_diag": small_diag_json,
+                    "saved_output": saved.to_string_lossy(),
+                    "check_mesh": cm})));
 
     let undo_plus_one = op.undo_after == op.undo_before + 1;
-    chk(r, "f6_simplify_cancel_unavailable_honest_no_cancel_button",
-        op.cancel_unavailable_seen && !op.cancel_operation_seen,
+    chk(r, "f6_simplify_cancel_operation_wired_no_unavailable",
+        op.cancel_operation_seen && !op.cancel_unavailable_seen,
         Some(json!({"cancel_unavailable_seen": op.cancel_unavailable_seen,
                     "cancel_operation_seen": op.cancel_operation_seen,
-                    "note": "Cancel unavailable label shown while busy; no Cancel operation button"})));
+                    "note": "Phase 3.7 R2: Simplify busy state shows wired Cancel operation button; no Cancel unavailable label"})));
 
     // One Ctrl+Z restores the pre-simplify mesh/digest/tri count.
     h.key_press_modifiers(Modifiers::COMMAND, egui::Key::Z);
@@ -791,7 +856,7 @@ pub fn simplify_guard_checks(r: &mut HarnessReport, out_dir: &Path) {
         let u_after = h.state().engine().undo_depth();
         chk(r, "f6_guard_raw_owlbear_rejected_up_front",
             clicked_imp && opened && clicked && click_ms < 500.0 && dialog_closed
-                && busy_seen && cancel_unavail && !cancel_op
+                && busy_seen && cancel_op && !cancel_unavail
                 && status == expected && tris_after == tris_before && tris_before == 1_680_604
                 && h.state().scene_digest() == d0 && u_after == u0 && !wt_before,
             Some(json!({"status": status, "expected": expected, "click_ms": click_ms,

@@ -1,0 +1,14 @@
+owlbear_repaired|simplify: success 14.329s 
+owlbear_repaired|hollow: honest_fail 11.291s hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.
+owlbear_repaired|cut: honest_fail 9.592s plane cut produced a non-watertight part.
+owlbear_repaired|emboss: honest_fail 16.183s emboss result is self-intersecting.
+owlbear_repaired|lithophane: n_a 0.0s lithophane consumes an image, not an input mesh (N/A for every input fixture)
+owlbear_repaired|settle: success 12.794s 
+Traceback (most recent call last):
+  File "/home/sheppe/projects/fettle/tools/verify/check_mesh.py", line 594, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/sheppe/projects/fettle/tools/verify/check_mesh.py", line 570, in main
+    print(json.dumps(result, indent=2, sort_keys=True))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe

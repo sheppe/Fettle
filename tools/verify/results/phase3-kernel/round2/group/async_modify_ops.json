@@ -1,0 +1,56 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "async_modify_ops",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f6_cut_async_dispatch_busy_result",
+      "ok": true,
+      "detail": {
+        "busy_first": "Cutting… 0.0 s",
+        "busy_samples": [
+          "Cutting… 0.0 s",
+          "Cutting… 0.1 s",
+          "Cutting… 0.2 s"
+        ],
+        "cancel_operation": false,
+        "cancel_unavailable": true,
+        "click_ms": 2.415827,
+        "dialog_closed": true,
+        "max_step_ms": 85.630564,
+        "status": "Cut: keep top at z = 33 mm — \"grid66\" → \"grid66 top\" (26,026 tris, 143,748.0 mm³).",
+        "steps_during": 62,
+        "tris_after": 26026,
+        "tris_before": 52272
+      }
+    },
+    {
+      "name": "f6_hollow_async_dispatch_busy_result",
+      "ok": true,
+      "detail": {
+        "busy_first": "Hollowing… 0.0 s",
+        "busy_samples": [
+          "Hollowing… 0.0 s"
+        ],
+        "cancel_operation": false,
+        "cancel_unavailable": true,
+        "click_ms": 1.497912,
+        "dialog_closed": true,
+        "max_step_ms": 1.071996,
+        "status": "Hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.",
+        "steps_during": 12,
+        "tris_after": 52272,
+        "tris_before": 52272
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 436.400398,
+  "data": {
+    "n": 66,
+    "tris": 52272
+  }
+}

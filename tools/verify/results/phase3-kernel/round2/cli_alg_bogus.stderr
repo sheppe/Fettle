@@ -1,0 +1,1 @@
+error: invalid --simplify-algorithm value 'bogus'. Use auto, tolerance, or meshopt. Run 'fettle --help' for usage.

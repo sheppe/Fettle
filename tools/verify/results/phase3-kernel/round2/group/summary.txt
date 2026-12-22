@@ -1,0 +1,25 @@
+workflow exit=1 passed=False 53/64
+  FAIL export_stl_dialog_none Cannot write tools/verify/ui_harness/../../../corpus/generated/cases/tools/verify/results/phase3-kernel/round2/group/out_workflow/workflow/ui_equiv.stl: the folder does not exist. 
+  FAIL export_stl_file_exists tools/verify/results/phase3-kernel/round2/group/out_workflow/workflow/ui_equiv.stl
+  FAIL export_3mf_dialog_open None
+  FAIL export_3mf_format_selected None
+  FAIL export_3mf_name_filled None
+  FAIL export_3mf_applied None
+  FAIL export_3mf_file_exists None
+  FAIL save_fettle_exists Cannot write tools/verify/results/phase3-kernel/round2/group/out_workflow/workflow/ui_equiv.fettle: the folder does not exist. Create it or choose another path with -o <dir>.
+  FAIL seam_export_geometry_equal {'headless_tris': 1268, 'headless_vol': 34317.10783620756, 'ui_tris': 0, 'ui_vol': 0.0}
+  FAIL seam_export_stl_bytes_equal None
+  FAIL export_anyway_writes_with_warning {'exists': False, 'status': 'Cannot write tools/verify/ui_harness/../../../corpus/generated/cases/tools/verify/results/phase3-kernel/round2/group/out_workflow/workflow/warn_anyway.
+camera_nav exit=0 passed=True 26/26
+nav_presets exit=0 passed=True 19/19
+picking exit=0 passed=True 6/6
+undo_redo exit=0 passed=True 8/8
+gizmo_drag exit=0 passed=True 2/2
+gizmo_numeric exit=0 passed=True 7/7
+fix2_robustness exit=0 passed=True 4/4
+large_mesh_drag_perf exit=0 passed=True 5/5
+drag_drop_import exit=0 passed=True 3/3
+drag_drop_overlay exit=0 passed=True 5/5
+drag_drop_project_open exit=0 passed=True 6/6
+drag_drop_unsupported exit=0 passed=True 4/4
+drag_drop_probes exit=0 passed=True 3/3

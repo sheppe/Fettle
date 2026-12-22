@@ -220,17 +220,16 @@ def make_merge_cells():
              {'cmd': 'import', 'path': '@large_creature'},
              {'cmd': 'boolean', 'op': 'merge', 'targets': ['owlbear_repaired', 'large_creature']},
              {'cmd': 'export', 'path': 'out.stl'}]},
-        # "creature+base": the only real base fixture is large_creature.stl; the
-        # second merge cell merges it with a synthetic creature primitive
-        # (cylinder D16 x 20 mm standing on the base) so both merge variants
-        # named in the brief are measured.
-        {'cell_id': 'merge_creature_base', 'op': 'merge', 'kind': 'merge',
-         'fixture': 'large_creature+cylinder(creature)',
+        # "large_creature+base" (Round 2 wording): merge the large_creature
+        # fixture with a synthetic cylindrical base (D64 x 2 mm) overlapping
+        # its underside (base spans z -1..1; disk spans z 0..2.21).
+        {'cell_id': 'merge_large_creature_base', 'op': 'merge', 'kind': 'merge',
+         'fixture': 'large_creature+cylinder(base)',
          'commands': [
-             {'cmd': 'import', 'path': '@large_creature'},
-             {'cmd': 'add', 'kind': 'cylinder', 'radius': 8.0, 'height': 20.0,
-              'segments': 48, 'at': [59.2, 18.8, 1.0], 'name': 'creature'},
-             {'cmd': 'boolean', 'op': 'merge', 'targets': ['large_creature', 'creature']},
+             {'cmd': 'import', 'path': '@large_creature', 'name': 'large_creature'},
+             {'cmd': 'add', 'kind': 'cylinder', 'radius': 32.0, 'height': 2.0,
+              'segments': 48, 'at': [59.2, 18.8, -1.0], 'name': 'base'},
+             {'cmd': 'boolean', 'op': 'merge', 'targets': ['large_creature', 'base']},
              {'cmd': 'export', 'path': 'out.stl'}]},
     ]
 
@@ -271,8 +270,8 @@ def run_merge_cell(cell, corpus):
                 corpus['large_creature']['check_mesh']['signed_volume']]
         tris = corpus['owlbear_repaired']['check_mesh']['triangles'] + corpus['large_creature']['check_mesh']['triangles']
     else:
-        vols = [corpus['large_creature']['check_mesh']['signed_volume'], 3.141592653589793 * 64 * 20]
-        tris = corpus['large_creature']['check_mesh']['triangles']
+        vols = [corpus['large_creature']['check_mesh']['signed_volume'], 3.141592653589793 * 32.0 * 32.0 * 2.0]
+        tris = corpus['large_creature']['check_mesh']['triangles'] + 48 * 4
     info = {'path': 'merge', 'decision': 'derived', 'sha256': None,
             'check_mesh': {'triangles': tris, 'signed_volume': sum(vols)}}
     rec = {'cell_id': cell['cell_id'], 'fixture': cell['fixture'], 'op': 'merge',

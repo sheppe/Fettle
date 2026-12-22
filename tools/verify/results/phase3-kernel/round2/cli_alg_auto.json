@@ -1,0 +1,107 @@
+{
+  "schema": "fettle.repair-report/1",
+  "file": "/home/sheppe/.hermes/cache/scratch/fettle-p36/small_ico.stl",
+  "command": "target/release/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-p36/small_ico.stl --simplify 0.5 --simplify-algorithm auto -o tools/verify/results/phase3-kernel/round2/cli_alg_auto.stl --json tools/verify/results/phase3-kernel/round2/cli_alg_auto.json",
+  "combine": null,
+  "notes": [],
+  "input": {
+    "triangles": 5120,
+    "watertight": true,
+    "volume_mm3": 4179.738952167659
+  },
+  "result": {
+    "status": "clean",
+    "triangles": 2528,
+    "watertight": true,
+    "volume_mm3": 4163.439663851324,
+    "issues_found": 0,
+    "issues_fixed": 0,
+    "issues_remaining": 0,
+    "warnings": 0,
+    "simplify": {
+      "after_triangles": 2528,
+      "applied": true,
+      "before_triangles": 5120,
+      "reduction_pct": 50.6,
+      "requested": true,
+      "volume_change_pct": 0.39
+    }
+  },
+  "issues": [],
+  "issues_found": [],
+  "verdict": "clean",
+  "actions_taken": [],
+  "warnings": [],
+  "triangles_before": 5120,
+  "triangles_after": 2528,
+  "volume_before": 4179.738952167659,
+  "volume_after": 4163.439663851324,
+  "geometry_changed": false,
+  "kernel_valid": true,
+  "kernel_checked": true,
+  "kernel_status": "NoError (volume 4179.738952)",
+  "pre": {
+    "input_vertices": 15360,
+    "vertices": 2562,
+    "triangles": 5120,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      -10.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+    ],
+    "bbox_diag": 34.64101615137755,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": true,
+    "volume": 4179.738952167659,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  },
+  "post": {
+    "input_vertices": 7584,
+    "vertices": 1266,
+    "triangles": 2528,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      -10.0
+    ],
+    "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+    ],
+    "bbox_diag": 34.64101615137755,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 1,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": true,
+    "volume": 4163.439663851324,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  }
+}
