@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
-//! Phase 3.6 D9: >50k-triangle Simplify dispatches to the background worker
-//! immediately (dialog closes, busy text/cancel-unavailable visible, UI keeps
-//! stepping), applies the result asynchronously, and keeps undo intact.
+//! Phase 3.6 D9 / Phase 3.7: >50k-triangle Simplify dispatches to the
+//! background worker immediately (dialog closes, busy text with real chunk
+//! progress and a working Cancel control visible, UI keeps stepping), applies
+//! the meshopt+pinch result asynchronously, and keeps undo intact.
 
 use egui::Modifiers;
 use egui_kittest::Harness;
@@ -96,11 +97,11 @@ fn large_simplify_dispatches_immediately_runs_async_and_undoes() {
     // one more frame paints the busy bar.
     h.step();
     if h.state().is_busy() {
-        assert!(h.query_by_label("Cancel operation").is_none());
         assert!(
-            h.query_by_label("Cancel unavailable").is_some(),
-            "uncancellable kernel op must say cancel is unavailable"
+            h.query_by_label("Cancel operation").is_some(),
+            "Simplify now polls the worker cancel token between chunks"
         );
+        assert!(h.query_by_label("Cancel unavailable").is_none());
     }
     // Scene unchanged until the worker result applies.
     assert_eq!(h.state().scene().objects[0].mesh.tris.len(), before_tris);
@@ -136,7 +137,7 @@ fn large_simplify_dispatches_immediately_runs_async_and_undoes() {
     );
     let after_tris = h.state().scene().objects[0].mesh.tris.len();
     assert!(
-        after_tris < before_tris / 2,
+        after_tris <= before_tris / 2 && after_tris > 0,
         "tris {before_tris} -> {after_tris}"
     );
     assert!(h.state().scene_digest() != before_digest);

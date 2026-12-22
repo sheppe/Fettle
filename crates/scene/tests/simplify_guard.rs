@@ -104,3 +104,88 @@ fn clean_decimation_still_succeeds_with_one_undo() {
     assert_eq!(e.scene.digest(), before_digest);
     assert_eq!(e.scene.objects[0].mesh.tris.len(), before_tris);
 }
+
+#[test]
+fn meshopt_large_simplify_progress_and_cancel_are_transactional() {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    let mesh = weld_exact(&grid_cube(65, 20.0)).0;
+    let before_tris = mesh.tris.len();
+    assert!(before_tris > 50_000);
+    let mut e = engine_with(mesh);
+    let before_digest = e.scene.digest();
+    let log = Rc::new(RefCell::new(Vec::new()));
+    let l = log.clone();
+    let cancel = AtomicBool::new(false);
+    let out = e
+        .execute_with_cancel(
+            &Command::Simplify {
+                spec: SimplifySpec::Ratio(0.5),
+                target: None,
+            },
+            &cancel,
+            &move |p| l.borrow_mut().push(p),
+        )
+        .expect("large meshopt simplify");
+    assert!(out.result.starts_with("Simplified \"noisy\" — "));
+    assert!(e.scene.digest() != before_digest);
+    let after = &e.scene.objects[0].mesh;
+    assert!(after.tris.len() <= before_tris / 2);
+    let d = diagnose(after);
+    assert!(strict_watertight(&d), "{d:?}");
+    let log = log.borrow();
+    assert!(!log.is_empty());
+    assert!((log[0] - 0.0).abs() < 1e-12);
+    for w in log.windows(2) {
+        assert!(w[1] >= w[0], "progress decreased: {log:?}");
+    }
+    assert!((log[log.len() - 1] - 1.0).abs() < 1e-12);
+    assert_eq!(e.undo_depth(), 1);
+    let _ = e.execute(&Command::Undo).expect("undo");
+    assert_eq!(e.scene.digest(), before_digest);
+
+    // Cancel before start: error, scene/digest/undo unchanged, no progress 1.0.
+    let pre = AtomicBool::new(true);
+    let log2 = Rc::new(RefCell::new(Vec::new()));
+    let l2 = log2.clone();
+    let err = e
+        .execute_with_cancel(
+            &Command::Simplify {
+                spec: SimplifySpec::Ratio(0.5),
+                target: None,
+            },
+            &pre,
+            &move |p| l2.borrow_mut().push(p),
+        )
+        .expect_err("pre-cancelled simplify must error");
+    assert!(err.message.contains("cancelled"), "error={}", err.message);
+    assert_eq!(e.scene.digest(), before_digest);
+    assert_eq!(e.undo_depth(), 0);
+    assert!(!log2.borrow().iter().any(|p| (*p - 1.0).abs() < 1e-12));
+
+    // Cancel mid-run from the progress callback (after first chunk): clean
+    // transactional error, scene and undo untouched.
+    let cancel3 = Arc::new(AtomicBool::new(false));
+    let c3 = cancel3.clone();
+    let err = e
+        .execute_with_cancel(
+            &Command::Simplify {
+                spec: SimplifySpec::Ratio(0.5),
+                target: None,
+            },
+            &cancel3,
+            &move |p| {
+                if p > 0.0 {
+                    c3.store(true, Ordering::Relaxed);
+                }
+            },
+        )
+        .expect_err("mid-run cancel must error");
+    assert!(err.message.contains("cancelled"), "error={}", err.message);
+    assert_eq!(e.scene.digest(), before_digest);
+    assert_eq!(e.scene.objects[0].mesh.tris.len(), before_tris);
+    assert_eq!(e.undo_depth(), 0);
+}

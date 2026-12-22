@@ -10,6 +10,7 @@ use fettle_ops::{booleans, cut, emboss, hollow, primitives, relief, settle, tran
 use fettle_repair::{
     DeepRepairOptions, ReportIssue, deep_repair_with_options, simplify as repair_simplify,
 };
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub fn fmt_int(n: usize) -> String {
     let s = n.to_string();
@@ -453,6 +454,22 @@ impl Engine {
     /// success and clear redo; a failure leaves scene, selection and stacks
     /// unchanged).
     pub fn execute(&mut self, cmd: &Command) -> Result<Outcome, ExecError> {
+        let cancel = AtomicBool::new(false);
+        let no_progress = |_: f64| {};
+        self.execute_with_cancel(cmd, &cancel, &no_progress)
+    }
+
+    /// Execute a command with a cancellation token and progress callback.
+    /// Simplify uses these for its chunked decimator + pinch-repair pipeline;
+    /// all other commands ignore the hooks. Transactional semantics are
+    /// identical to [`Engine::execute`]: a cancelled or failed command leaves
+    /// the scene and undo history unchanged.
+    pub fn execute_with_cancel(
+        &mut self,
+        cmd: &Command,
+        cancel: &AtomicBool,
+        progress: &dyn Fn(f64),
+    ) -> Result<Outcome, ExecError> {
         match cmd {
             Command::Undo => return self.exec_undo(),
             Command::Redo => return self.exec_redo(),
@@ -462,8 +479,13 @@ impl Engine {
         }
         let before_scene = self.scene.clone();
         let before_last = self.last_ref;
-        match self.exec_undoable(cmd) {
+        match self.exec_undoable_with(cmd, cancel, progress) {
             Ok(mut out) => {
+                if cancel.load(Ordering::Relaxed) {
+                    self.scene = before_scene;
+                    self.last_ref = before_last;
+                    return Err(ExecError::op("command was cancelled"));
+                }
                 let title = out.title.clone().unwrap_or_else(|| "Command".to_string());
                 self.undo.push(HistoryEntry {
                     title: title.clone(),
@@ -649,6 +671,17 @@ impl Engine {
     }
 
     fn exec_undoable(&mut self, cmd: &Command) -> Result<Outcome, ExecError> {
+        let cancel = AtomicBool::new(false);
+        let no_progress = |_: f64| {};
+        self.exec_undoable_with(cmd, &cancel, &no_progress)
+    }
+
+    fn exec_undoable_with(
+        &mut self,
+        cmd: &Command,
+        cancel: &AtomicBool,
+        progress: &dyn Fn(f64),
+    ) -> Result<Outcome, ExecError> {
         match cmd {
             Command::Import {
                 path_display,
@@ -690,7 +723,9 @@ impl Engine {
                 thickness_mm,
                 target,
             } => self.exec_hollow(*thickness_mm, target.as_ref()),
-            Command::Simplify { spec, target } => self.exec_simplify(spec, target.as_ref()),
+            Command::Simplify { spec, target } => {
+                self.exec_simplify(spec, target.as_ref(), cancel, progress)
+            }
             Command::Emboss {
                 text,
                 font_path,
@@ -2267,16 +2302,24 @@ impl Engine {
         &mut self,
         spec: &SimplifySpec,
         target: Option<&String>,
+        cancel: &AtomicBool,
+        progress: &dyn Fn(f64),
     ) -> Result<Outcome, ExecError> {
         let id = self.single_object(None, target)?;
         let name = self.object_name(id);
         let world = self.scene.object(id).unwrap().world_mesh();
         let res = match spec {
-            SimplifySpec::Ratio(r) => repair_simplify::simplify_ratio(&world, *r),
-            SimplifySpec::Target(t) => repair_simplify::simplify_to_target(&world, *t),
+            SimplifySpec::Ratio(r) => {
+                repair_simplify::simplify_ratio_with_progress(&world, *r, progress, cancel)
+            }
+            SimplifySpec::Target(t) => {
+                repair_simplify::simplify_to_target_with_progress(&world, *t, progress, cancel)
+            }
         }
         .map_err(|msg: String| {
-            if msg.contains("not closed and manifold") {
+            if msg == repair_simplify::SIMPLIFY_CANCELLED {
+                ExecError::op("simplification was cancelled")
+            } else if msg.contains("not closed and manifold") {
                 ExecError::op("mesh is not watertight — run repair first")
             } else if msg.starts_with("kernel could not simplify") {
                 ExecError::op("the mesh could not be simplified (kernel rejected it)")
@@ -2284,6 +2327,9 @@ impl Engine {
                 ExecError::op(msg)
             }
         })?;
+        if cancel.load(Ordering::Relaxed) {
+            return Err(ExecError::op("simplification was cancelled"));
+        }
         if let Some(o) = self.scene.object_mut(id) {
             o.set_mesh(res.mesh);
             o.transform = Mat4::IDENTITY;

@@ -21,7 +21,7 @@ fn usage_main() -> String {
         r#"fettle {VERSION} — Repair. Reshape. Print.
 
 USAGE:
-fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>] [--deep [--max-rounds N] [--max-time S]]
+fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>] [--simplify-algorithm auto|tolerance|meshopt] [--deep [--max-rounds N] [--max-time S]]
 fettle combine <a> <b> --op merge|subtract|intersect -o <out> [--json <path>]
 fettle convert <in> -o <out> [--json <path>]
 fettle run <script.json> [-o <dir>] [--json <path>] [--font-dir <dir>]
@@ -49,6 +49,8 @@ OPTIONS:
 --thickness <mm>  Thin-wall threshold in mm (repair; default 0.8)
 --simplify <v>    After repair: decimal in (0,1) = fraction of triangles to
 keep; integer >= 1 = target triangle count
+--simplify-algorithm <a>  auto (default: tolerance <=50k tris, meshopt above),
+tolerance (legacy fallback), or meshopt (force)
 --deep            Iterative deep repair for blocking issues (repair; also
 auto-run by combine when the normal pass leaves blocking issues)
 --max-rounds <n>  Deep repair round budget (default 5)
@@ -72,12 +74,14 @@ fn usage_repair() -> &'static str {
     "fettle repair — repair a mesh and print the plain-language report\n\
 \n\
 USAGE: fettle repair <in> [-o <out>] [--json <path>] [--thickness <mm>] [--simplify <ratio|target>]\n\
-              [--deep [--max-rounds N] [--max-time S]]\n\
+              [--simplify-algorithm auto|tolerance|meshopt] [--deep [--max-rounds N] [--max-time S]]\n\
 \n\
 Without -o the report is printed and nothing is written. --thickness sets the\n\
 thin-wall warning threshold (default 0.8 mm). --simplify runs after repair:\n\
 a decimal in (0,1) is the fraction of triangles to keep; an integer >= 1 is the\n\
-target triangle count. --deep runs the iterative repair loop (defaults: 5\n\
+target triangle count. --simplify-algorithm selects the decimator (auto uses\n\
+tolerance at <=50k tris and chunked meshopt + pinch repair above; tolerance is\n\
+the legacy fallback; meshopt forces the new path). --deep runs the iterative repair loop (defaults: 5\n\
 rounds / 600 s; --max-rounds / --max-time override) and adds a top-level\n\
 `deep: {rounds, watertight, elapsed_s}` object to the JSON report. Exit: 0\n\
 clean/repaired, 1 remaining issues/rejected simplify/dropped below watertight,\n\
@@ -836,6 +840,8 @@ fn cmd_repair(args: &[String]) -> i32 {
     let mut json_out: Option<String> = None;
     let mut thickness: f64 = 0.8;
     let mut simplify_arg: Option<String> = None;
+    let mut simplify_algorithm = simplify::SimplifyAlgorithm::Auto;
+    let mut simplify_algorithm_set = false;
     let mut deep = false;
     let mut max_rounds: usize = 5;
     let mut max_time_s: f64 = 600.0;
@@ -875,6 +881,23 @@ fn cmd_repair(args: &[String]) -> i32 {
                 match args.get(i) {
                     Some(v) => simplify_arg = Some(v.clone()),
                     None => fail_usage("option '--simplify' needs a value."),
+                }
+            }
+            "--simplify-algorithm" => {
+                i += 1;
+                match args.get(i) {
+                    Some(v) => {
+                        simplify_algorithm_set = true;
+                        simplify_algorithm = match v.to_ascii_lowercase().as_str() {
+                            "auto" => simplify::SimplifyAlgorithm::Auto,
+                            "tolerance" => simplify::SimplifyAlgorithm::Tolerance,
+                            "meshopt" => simplify::SimplifyAlgorithm::Meshopt,
+                            other => fail_usage(&format!(
+                                "invalid --simplify-algorithm value '{other}'. Use auto, tolerance, or meshopt."
+                            )),
+                        };
+                    }
+                    None => fail_usage("option '--simplify-algorithm' needs a value."),
                 }
             }
             "--deep" => deep = true,
@@ -959,6 +982,9 @@ fn cmd_repair(args: &[String]) -> i32 {
             }
         }
     };
+    if simplify_algorithm_set && simplify_spec.is_none() {
+        fail_usage("--simplify-algorithm requires --simplify.");
+    }
     let command = std::env::args().collect::<Vec<_>>().join(" ");
     eprintln!("[repair] reading {input_path}");
     let rm = match read_input(&input_path) {
@@ -1014,9 +1040,23 @@ fn cmd_repair(args: &[String]) -> i32 {
             }));
             exit = 1;
         } else {
+            let cancel = std::sync::atomic::AtomicBool::new(false);
+            let no_progress = |_: f64| {};
             let res = match spec {
-                SimplifySpec::Ratio(r) => simplify::simplify_ratio(&final_mesh, *r),
-                SimplifySpec::Target(t) => simplify::simplify_to_target(&final_mesh, *t),
+                SimplifySpec::Ratio(r) => simplify::simplify_ratio_with_algorithm(
+                    &final_mesh,
+                    *r,
+                    simplify_algorithm,
+                    &no_progress,
+                    &cancel,
+                ),
+                SimplifySpec::Target(t) => simplify::simplify_to_target_with_algorithm(
+                    &final_mesh,
+                    *t,
+                    simplify_algorithm,
+                    &no_progress,
+                    &cancel,
+                ),
             };
             match res {
                 Ok(s) => {

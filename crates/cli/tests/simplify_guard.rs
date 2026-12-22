@@ -145,3 +145,116 @@ fn run_script_simplify_guard_is_transactional_and_exits_1() {
     );
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn simplify_algorithm_flag_selects_meshopt_or_tolerance_on_noisy_fixture() {
+    let dir = tmpdir("align");
+    let stl = write_fixture(&dir);
+    // Forced meshopt: noisy-grid 0.4 stays watertight and succeeds.
+    let out = dir.join("meshopt.stl");
+    let json = dir.join("meshopt.json");
+    let o = Proc::new(env!("CARGO_BIN_EXE_fettle"))
+        .args([
+            "repair",
+            stl.to_str().unwrap(),
+            "--simplify",
+            "0.4",
+            "--simplify-algorithm",
+            "meshopt",
+            "-o",
+            out.to_str().unwrap(),
+            "--json",
+            json.to_str().unwrap(),
+        ])
+        .output()
+        .expect("run meshopt simplify");
+    let stdout = String::from_utf8_lossy(&o.stdout);
+    let stderr = String::from_utf8_lossy(&o.stderr);
+    assert_eq!(o.status.code(), Some(0), "stdout={stdout}\nstderr={stderr}");
+    let rep: serde_json::Value = serde_json::from_slice(&fs::read(&json).expect("report")).unwrap();
+    assert_eq!(rep["result"]["simplify"]["applied"], true, "rep={rep}");
+    let after = rep["result"]["simplify"]["after_triangles"]
+        .as_u64()
+        .unwrap();
+    assert!(after < 3888, "after={after}");
+    let mesh = fettle_io::read_mesh(&out).unwrap();
+    let d = diagnose(&mesh);
+    assert!(
+        strict_watertight(&d),
+        "meshopt output must be strict: {d:?}"
+    );
+    // Forced tolerance keeps the Phase 3.6 honest failure on the same fixture.
+    let out2 = dir.join("tolerance.stl");
+    let json2 = dir.join("tolerance.json");
+    let o = Proc::new(env!("CARGO_BIN_EXE_fettle"))
+        .args([
+            "repair",
+            stl.to_str().unwrap(),
+            "--simplify",
+            "0.4",
+            "--simplify-algorithm",
+            "tolerance",
+            "-o",
+            out2.to_str().unwrap(),
+            "--json",
+            json2.to_str().unwrap(),
+        ])
+        .output()
+        .expect("run tolerance simplify");
+    let stdout = String::from_utf8_lossy(&o.stdout);
+    assert_eq!(o.status.code(), Some(1), "stdout={stdout}");
+    assert!(
+        stdout.contains(
+            "Could not simplify: the simplified mesh was not watertight — the original mesh is unchanged."
+        ),
+        "stdout={stdout}"
+    );
+    let rep2: serde_json::Value =
+        serde_json::from_slice(&fs::read(&json2).expect("report2")).unwrap();
+    assert_eq!(rep2["result"]["simplify"]["applied"], false);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn large_mesh_auto_selects_meshopt_and_writes_strict_watertight_output() {
+    let dir = tmpdir("large");
+    let mesh = weld_exact(&fettle_geom::shapes::grid_cube(65, 20.0)).0;
+    assert_eq!(mesh.tris.len(), 50_700);
+    let stl = dir.join("grid65.stl");
+    fs::write(&stl, fettle_io::stl::write_binary(&mesh)).unwrap();
+    let out = dir.join("out.stl");
+    let json = dir.join("report.json");
+    let o = Proc::new(env!("CARGO_BIN_EXE_fettle"))
+        .args([
+            "repair",
+            stl.to_str().unwrap(),
+            "--simplify",
+            "0.5",
+            "-o",
+            out.to_str().unwrap(),
+            "--json",
+            json.to_str().unwrap(),
+        ])
+        .output()
+        .expect("run large auto simplify");
+    let stdout = String::from_utf8_lossy(&o.stdout);
+    let stderr = String::from_utf8_lossy(&o.stderr);
+    assert_eq!(o.status.code(), Some(0), "stdout={stdout}\nstderr={stderr}");
+    let rep: serde_json::Value = serde_json::from_slice(&fs::read(&json).expect("report")).unwrap();
+    assert_eq!(rep["result"]["simplify"]["applied"], true, "rep={rep}");
+    let after = rep["result"]["simplify"]["after_triangles"]
+        .as_u64()
+        .unwrap();
+    assert!(after > 0 && after <= 50_700 / 2, "after={after}");
+    let vol_chg = rep["result"]["simplify"]["volume_change_pct"]
+        .as_f64()
+        .unwrap();
+    assert!(vol_chg <= 1.0, "vol_chg={vol_chg}");
+    let got = fettle_io::read_mesh(&out).unwrap();
+    let d = diagnose(&got);
+    assert!(
+        strict_watertight(&d),
+        "auto meshopt output must be strict: {d:?}"
+    );
+    let _ = fs::remove_dir_all(&dir);
+}

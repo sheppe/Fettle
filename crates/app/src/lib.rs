@@ -521,20 +521,22 @@ enum BusyKind {
 }
 
 impl BusyKind {
-    /// Only the existing boolean worker exposes a working Cancel control
-    /// (cancel discards its result via the busy/generation guard). The
-    /// kernel modify operations run monolithic manifold-rust calls with no
-    /// cancellation token; their busy state says so honestly.
+    /// Boolean and Simplify expose a working Cancel control. Simplify's
+    /// chunked meshopt decimator polls the worker's token between chunks
+    /// (real cancel latency ~one chunk); its pinch-repair pass also checks the
+    /// token between bounded passes. The other kernel modify ops still run
+    /// monolithic manifold-rust calls with no cancellation hooks, so their
+    /// busy state says cancel is unavailable honestly.
     fn cancellable(self) -> bool {
-        self == BusyKind::Boolean
+        matches!(self, BusyKind::Boolean | BusyKind::Simplify)
     }
 
-    /// New modify ops show an explicit "cancel unavailable" indicator.
+    /// Modify ops without cancellation hooks show an explicit unavailable
+    /// indicator (Simplify is now cancellable).
     fn shows_cancel_unavailable(self) -> bool {
         matches!(
             self,
-            BusyKind::Simplify
-                | BusyKind::Hollow
+            BusyKind::Hollow
                 | BusyKind::Cut
                 | BusyKind::Emboss
                 | BusyKind::Lithophane
@@ -1044,9 +1046,21 @@ impl FettleApp {
         let w = self.busy.as_ref()?;
         let elapsed = w.started.elapsed().as_secs_f64();
         match w.kind {
+            BusyKind::Simplify => {
+                let pct = w
+                    .progress
+                    .lock()
+                    .ok()
+                    .and_then(|g| g.pct)
+                    .map(|p| p.clamp(0.0, 100.0));
+                if let Some(p) = pct {
+                    Some(format!("Simplifying… {p:.0}% · {elapsed:.1} s"))
+                } else {
+                    Some(format!("Simplifying… {elapsed:.1} s"))
+                }
+            }
             BusyKind::Boolean
             | BusyKind::Repair
-            | BusyKind::Simplify
             | BusyKind::Hollow
             | BusyKind::Cut
             | BusyKind::Emboss
@@ -2180,14 +2194,18 @@ impl FettleApp {
     }
 
     /// Generic off-thread command worker (D9): clone the engine, execute on a
-    /// background thread, apply the result in `poll_async` only if the
-    /// worker generation is still current and not cancelled. Used by boolean
-    /// and the audited slow modify/lithophane/settle operations.
+    /// background thread with the worker's cancel token and a progress
+    /// callback, apply the result in `poll_async` only if the worker generation
+    /// is still current and not cancelled. Simplify now reports real chunk
+    /// progress and exposes Cancel; other audited modify/lithophane/settle ops
+    /// stay elapsed-only + `Cancel unavailable` (no fake progress/cancel).
     fn start_async_command(&mut self, cmd: Command, kind: BusyKind, label: &str) {
         self.gen_counter += 1;
         let generation = self.gen_counter;
         let cancel = Arc::new(AtomicBool::new(false));
         let cancel_thread = cancel.clone();
+        let progress = Arc::new(Mutex::new(BusyProgress::default()));
+        let progress_thread = progress.clone();
         let mut engine = self.engine.clone();
         let (tx, rx) = channel();
         let label_thread = label.to_string();
@@ -2197,8 +2215,17 @@ impl FettleApp {
                 return;
             }
             let started = Instant::now();
+            let progress_cb = |p: f64| {
+                if !p.is_finite() {
+                    return;
+                }
+                if let Ok(mut g) = progress_thread.lock() {
+                    let pct = (p.clamp(0.0, 1.0) * 100.0) as f32;
+                    g.pct = Some(g.pct.map_or(pct, |old| old.max(pct)));
+                }
+            };
             let res = engine
-                .execute(&cmd)
+                .execute_with_cancel(&cmd, &cancel_thread, &progress_cb)
                 .map(|o| (engine.clone(), o))
                 .map_err(|e| e.message);
             let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
@@ -2214,7 +2241,7 @@ impl FettleApp {
             label: label_thread,
             cancel,
             kind,
-            progress: Arc::new(Mutex::new(BusyProgress::default())),
+            progress,
             err_cmd,
             _thread: thread,
         });
@@ -6289,9 +6316,12 @@ mod phase36_audit_tests {
 
     #[test]
     fn audit_decisions_cancel_and_labels_are_explicit() {
-        // Kernel modify ops cannot be interrupted mid-run: no fake cancel.
+        // Simplify's chunked meshopt decimator polls the worker token between
+        // chunks + bounded pinch passes, so it has a working Cancel control.
+        assert!(BusyKind::Simplify.cancellable());
+        assert!(!BusyKind::Simplify.shows_cancel_unavailable());
+        // Other kernel modify ops cannot be interrupted mid-run: no fake cancel.
         for kind in [
-            BusyKind::Simplify,
             BusyKind::Hollow,
             BusyKind::Cut,
             BusyKind::Emboss,
@@ -6311,6 +6341,9 @@ mod phase36_audit_tests {
         // Measured 602k-tri grid audit costs (release): simplify 27.8 s,
         // emboss 16.9 s, settle >120 s, cut 1.06 s, hollow 0.86 s — all
         // above threshold -> async. 49k grid costs 0.13-3.67 s stayed sync.
+        // Phase 3.7 changes Simplify only: >50k uses chunked meshopt + pinch
+        // repair with real percent progress and working cancellation; the
+        // other modify ops remain elapsed-only / cancel-unavailable.
     }
 
     #[test]
