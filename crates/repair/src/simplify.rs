@@ -92,6 +92,17 @@ pub fn simplify_to_target_with_algorithm(
     if target_tris == 0 {
         return Err("target triangle count must be >= 1".into());
     }
+    // Input precondition for ALL algorithms (Phase 3.7 Round 3): simplifying
+    // an open/non-manifold input must be rejected up front with the existing
+    // honest copy, never repaired into a successful simplification. The legacy
+    // tolerance path previously relied on the kernel's NotClosed error for
+    // this; the explicit shared check makes meshopt and tolerance identical.
+    let input_diag = diagnose(mesh);
+    if !strict_watertight(&input_diag) {
+        return Err("mesh is not watertight — run repair first".into());
+    }
+    let input_components = input_diag.shells;
+    let _ = input_components; // used by the orphan-component guard below
     let volume_before = mesh.signed_volume();
     if volume_before.is_nan() || volume_before <= 0.0 {
         return Err("mesh is not a closed positive-volume solid".into());
@@ -497,5 +508,45 @@ mod tests {
             .expect("forced meshopt small");
         assert!(strict_watertight(&diagnose(&out.mesh)));
         assert!(out.volume_change_pct <= 1.0);
+    }
+    #[test]
+    fn non_watertight_input_is_rejected_for_all_algorithms() {
+        let mut open = noisy_grid(18, 0.05, 3);
+        open.tris.pop();
+        assert!(!strict_watertight(&diagnose(&open)));
+        let cancel = AtomicBool::new(false);
+        for alg in [
+            SimplifyAlgorithm::Auto,
+            SimplifyAlgorithm::Tolerance,
+            SimplifyAlgorithm::Meshopt,
+        ] {
+            let err = simplify_ratio_with_algorithm(&open, 0.5, alg, &|_| {}, &cancel)
+                .expect_err("open input must be rejected");
+            assert_eq!(
+                err, "mesh is not watertight — run repair first",
+                "alg={alg:?}"
+            );
+            assert!(
+                !err.contains("the simplified mesh"),
+                "must be the input error, not the output-watertight error: {err}"
+            );
+        }
+    }
+
+    #[test]
+    fn non_watertight_input_is_rejected_for_identity_target_too() {
+        let mut open = noisy_grid(18, 0.05, 3);
+        open.tris.pop();
+        let n = open.tris.len();
+        let cancel = AtomicBool::new(false);
+        let err = simplify_to_target_with_algorithm(
+            &open,
+            n + 1,
+            SimplifyAlgorithm::Auto,
+            &|_| {},
+            &cancel,
+        )
+        .expect_err("open input rejects even when no decimation is needed");
+        assert_eq!(err, "mesh is not watertight — run repair first");
     }
 }

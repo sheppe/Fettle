@@ -6361,11 +6361,17 @@ mod phase36_audit_tests {
             mapped,
             "Could not simplify: the simplified mesh was not watertight — the original mesh is unchanged."
         );
-        // Existing input-not-watertight copy stays distinct.
-        let input = app.map_engine_error(&cmd, "mesh is not watertight — run repair first");
-        assert_eq!(
-            input,
-            "Could not simplify: mesh is not watertight — run repair first."
-        );
+        // Existing input-not-watertight copy stays distinct, including the
+        // canonical engine/CLI/script form (no double "Could not simplify:").
+        for input in [
+            "mesh is not watertight — run repair first",
+            "Could not simplify: mesh is not watertight — run repair first.",
+        ] {
+            let mapped = app.map_engine_error(&cmd, input);
+            assert_eq!(
+                mapped,
+                "Could not simplify: mesh is not watertight — run repair first."
+            );
+        }
     }
 }

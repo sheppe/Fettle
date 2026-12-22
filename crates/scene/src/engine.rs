@@ -2319,8 +2319,12 @@ impl Engine {
         .map_err(|msg: String| {
             if msg == repair_simplify::SIMPLIFY_CANCELLED {
                 ExecError::op("simplification was cancelled")
-            } else if msg.contains("not closed and manifold") {
-                ExecError::op("mesh is not watertight — run repair first")
+            } else if msg.contains("not closed and manifold")
+                || msg.contains("mesh is not watertight — run repair first")
+            {
+                // Canonical user-facing copy so engine, CLI/script and UI all
+                // surface the same input-watertight error.
+                ExecError::op("Could not simplify: mesh is not watertight — run repair first.")
             } else if msg.starts_with("kernel could not simplify") {
                 ExecError::op("the mesh could not be simplified (kernel rejected it)")
             } else {

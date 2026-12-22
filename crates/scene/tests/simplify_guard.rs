@@ -189,3 +189,31 @@ fn meshopt_large_simplify_progress_and_cancel_are_transactional() {
     assert_eq!(e.scene.objects[0].mesh.tris.len(), before_tris);
     assert_eq!(e.undo_depth(), 0);
 }
+
+#[test]
+fn non_watertight_input_is_rejected_up_front_transactionally() {
+    let mut open = noisy_grid(18, 0.05, 3);
+    open.tris.pop();
+    assert!(!strict_watertight(&diagnose(&open)));
+    let mut e = engine_with(open);
+    let before_digest = e.scene.digest();
+    let before_tris = e.scene.objects[0].mesh.tris.len();
+    let err = e
+        .execute(&Command::Simplify {
+            spec: SimplifySpec::Ratio(0.5),
+            target: None,
+        })
+        .expect_err("open input must be rejected up front");
+    assert_eq!(
+        err.message,
+        "Could not simplify: mesh is not watertight — run repair first."
+    );
+    assert!(
+        !err.message.contains("the simplified mesh"),
+        "must be the input error, not the output-watertight error"
+    );
+    assert_eq!(e.scene.digest(), before_digest);
+    assert_eq!(e.scene.objects[0].mesh.tris.len(), before_tris);
+    assert_eq!(e.undo_depth(), 0);
+    assert_eq!(e.redo_depth(), 0);
+}

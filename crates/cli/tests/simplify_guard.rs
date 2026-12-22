@@ -258,3 +258,56 @@ fn large_mesh_auto_selects_meshopt_and_writes_strict_watertight_output() {
     );
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn run_script_nonwatertight_input_is_rejected_with_canonical_copy() {
+    let dir = tmpdir("input");
+    let mut mesh = noisy_mesh();
+    mesh.tris.pop(); // open mesh -> strict_watertight false
+    assert!(!strict_watertight(&diagnose(&mesh)));
+    let stl = dir.join("open.stl");
+    fs::write(&stl, fettle_io::stl::write_binary(&mesh)).unwrap();
+    let script = dir.join("simplify_open.json");
+    let report = dir.join("report.json");
+    fs::write(
+        &script,
+        serde_json::to_string_pretty(&serde_json::json!({
+            "version": 1,
+            "unit": "mm",
+            "commands": [
+                {"cmd": "import", "path": stl.to_str().unwrap(), "name": "open"},
+                {"cmd": "simplify", "ratio": 0.5}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let o = Proc::new(env!("CARGO_BIN_EXE_fettle"))
+        .args([
+            "run",
+            script.to_str().unwrap(),
+            "--json",
+            report.to_str().unwrap(),
+        ])
+        .output()
+        .expect("run script");
+    let stdout = String::from_utf8_lossy(&o.stdout);
+    let stderr = String::from_utf8_lossy(&o.stderr);
+    assert_eq!(o.status.code(), Some(1), "stdout={stdout}\nstderr={stderr}");
+    assert!(
+        stderr.contains("Could not simplify: mesh is not watertight — run repair first."),
+        "stderr={stderr}"
+    );
+    let rep: serde_json::Value =
+        serde_json::from_slice(&fs::read(&report).expect("report written")).unwrap();
+    assert_eq!(rep["status"], "operation_failed");
+    assert_eq!(rep["failed_command"], 2);
+    assert_eq!(
+        rep["commands"][1]["result"],
+        "Could not simplify: mesh is not watertight — run repair first."
+    );
+    let objs = rep["scene"]["objects"].as_array().expect("objects");
+    assert_eq!(objs.len(), 1);
+    assert_eq!(objs[0]["triangles"].as_u64(), Some(3887));
+    let _ = fs::remove_dir_all(&dir);
+}

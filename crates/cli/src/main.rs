@@ -1072,7 +1072,9 @@ fn cmd_repair(args: &[String]) -> i32 {
                 }
                 Err(reason) => {
                     simplify_fail_line = Some(
-                        if reason.contains("the simplified mesh was not watertight") {
+                        if reason.contains("the simplified mesh was not watertight")
+                            || reason.contains("mesh is not watertight — run repair first")
+                        {
                             format!("Could not simplify: {reason}.")
                         } else {
                             format!(
