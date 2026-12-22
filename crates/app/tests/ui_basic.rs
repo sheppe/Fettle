@@ -77,7 +77,7 @@ fn add_via_menu_and_about() {
     assert_eq!(h.state().scene().objects.len(), 2);
     h.get_by_label("Help").click();
     h.run();
-    h.get_by_label("About").click();
+    h.get_by_label("About Fettle").click();
     h.run();
     assert_eq!(h.state().dialog, Some(fettle_app::Dialog::About));
     h.get_by_label("Close").click();

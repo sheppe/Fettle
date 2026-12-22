@@ -283,7 +283,7 @@ fn undo_redo_shortcuts_and_stress() {
 #[test]
 fn about_dialog_and_esc_cancel() {
     let mut h = harness_with(Vec::new());
-    open_menu(&mut h, "Help", "About");
+    open_menu(&mut h, "Help", "About Fettle");
     let about = format!("Version {}", env!("CARGO_PKG_VERSION"));
     assert!(h.query_by_label(&about).is_some());
     h.key_press(egui::Key::Escape);

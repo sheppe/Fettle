@@ -400,6 +400,7 @@ pub enum Dialog {
     Lithophane(LithophaneDlg),
     About,
     Preferences,
+    KeyboardShortcuts,
     SaveChanges(SaveChangesDlg),
 }
 
@@ -1295,6 +1296,133 @@ pub struct AppOptions {
     pub stats_path: Option<PathBuf>,
     pub present_mode: String,
     pub frame_latency: Option<u32>,
+}
+
+const USER_GUIDE_URL: &str = "https://github.com/sheppe/Fettle/blob/main/docs/user-guide.md";
+const TROUBLESHOOTING_URL: &str =
+    "https://github.com/sheppe/Fettle/blob/main/docs/user-guide.md#troubleshooting--faq";
+const REPORT_ISSUE_URL: &str = "https://github.com/sheppe/Fettle/issues/new/choose";
+
+const SHORTCUT_ROWS: [(&str, &str); 17] = [
+    ("Ctrl+Z", "Undo"),
+    ("Ctrl+Y / Ctrl+Shift+Z", "Redo"),
+    ("Ctrl+N", "New scene"),
+    ("Ctrl+O", "Open .fettle project"),
+    ("Ctrl+S", "Save"),
+    ("Ctrl+Shift+S", "Save As…"),
+    ("Ctrl+I", "Import"),
+    ("Ctrl+E", "Export"),
+    ("Ctrl+D", "Duplicate selection"),
+    ("Delete / Backspace", "Delete selection"),
+    ("Ctrl+A", "Select all (primary = first)"),
+    ("M", "Move mode"),
+    ("R", "Rotate mode"),
+    ("S", "Scale mode"),
+    ("F / F6 / double-click MMB", "Fit all visible objects"),
+    ("Esc", "Close dialog, or clear selection"),
+    ("Enter", "Trigger the primary dialog button"),
+];
+
+fn open_external_url(url: &str) {
+    #[cfg(target_os = "linux")]
+    {
+        let _ = std::process::Command::new("xdg-open")
+            .arg(url)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn();
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::process::Command::new("open")
+            .arg(url)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn();
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let _ = std::process::Command::new("cmd")
+            .args(["/C", "start", "", url])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn();
+    }
+}
+
+fn truncate_middle(s: &str, max_chars: usize) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    if chars.len() <= max_chars || max_chars < 6 {
+        return s.to_string();
+    }
+    let keep = max_chars - 1;
+    let left = keep / 2;
+    let right = keep - left;
+    let mut out: String = chars[..left].iter().collect();
+    out.push('…');
+    out.extend(chars[chars.len() - right..].iter());
+    out
+}
+
+fn menu_separator(ui: &mut egui::Ui) {
+    ui.add_space(6.0);
+    let (r, _) = ui.allocate_exact_size(Vec2::new(220.0, 1.0), Sense::empty());
+    ui.painter().rect_filled(r, 0.0, theme::BORDER);
+    ui.add_space(6.0);
+}
+
+fn menu_item(
+    ui: &mut egui::Ui,
+    label: &str,
+    shortcut: Option<&str>,
+    enabled: bool,
+    disabled_tip: Option<&str>,
+    tooltip: Option<&str>,
+) -> bool {
+    let (rect, response) = ui.allocate_exact_size(Vec2::new(220.0, 24.0), Sense::click());
+    if enabled && response.hovered() {
+        ui.painter()
+            .rect_filled(rect, egui::CornerRadius::same(4), theme::HOVER);
+    }
+    let p = ui.painter_at(rect);
+    p.text(
+        egui::pos2(rect.left() + 8.0, rect.center().y),
+        Align2::LEFT_CENTER,
+        label,
+        egui::FontId::proportional(theme::BUTTON_SIZE),
+        if enabled {
+            theme::TEXT_PRIMARY
+        } else {
+            dimmed(theme::TEXT_PRIMARY, false)
+        },
+    );
+    if let Some(sc) = shortcut {
+        p.text(
+            egui::pos2(rect.right() - 8.0, rect.center().y),
+            Align2::RIGHT_CENTER,
+            sc,
+            egui::FontId::monospace(11.5),
+            theme::TEXT_MUTED,
+        );
+    }
+    let owned = label.to_string();
+    response
+        .widget_info(move || egui::WidgetInfo::labeled(egui::Role::Button, enabled, owned.clone()));
+    let response = if !enabled {
+        if let Some(t) = disabled_tip {
+            response.on_hover_text(t)
+        } else {
+            response
+        }
+    } else if let Some(t) = tooltip {
+        response.on_hover_text(t)
+    } else {
+        response
+    };
+    enabled && response.clicked()
 }
 
 fn collapsible_header(ui: &mut egui::Ui, label: &'static str, open: &mut bool) {
@@ -3589,211 +3717,332 @@ impl FettleApp {
     // ---- menu bar ---------------------------------------------------------
 
     fn menu_bar(&mut self, ui: &mut Ui) {
-        egui::Panel::top("menu_bar").show(ui, |ui| {
-            egui::MenuBar::new().ui(ui, |ui| {
-                ui.menu_button("File", |ui| {
-                    if ui.button("New").clicked() {
-                        ui.close();
-                        self.act_file_new();
-                    }
-                    if ui.button("Open…").clicked() {
-                        ui.close();
-                        self.act_file_open();
-                    }
-                    let has_recent = !self.recent.paths.is_empty();
-                    ui.add_enabled_ui(has_recent, |ui| {
-                        ui.menu_button("Open Recent", |ui| {
-                            if self.recent.paths.is_empty() {
-                                ui.add_enabled(false, egui::Button::new("No recent files"));
-                            } else {
-                                let items = self.recent.paths.clone();
-                                for p in items {
-                                    if ui.button(&p).clicked() {
+        egui::Panel::top("menu_bar")
+            .exact_size(28.0)
+            .resizable(false)
+            .frame(
+                egui::Frame::new()
+                    .fill(theme::PANEL_BG)
+                    .inner_margin(egui::Margin::symmetric(8, 2)),
+            )
+            .show(ui, |ui| {
+                ui.spacing_mut().interact_size.y = 24.0;
+                ui.spacing_mut().button_padding = Vec2::new(8.0, 2.0);
+                egui::MenuBar::new().ui(ui, |ui| {
+                    // ---- File ----
+                    ui.menu_button("File", |ui| {
+                        ui.set_min_width(220.0);
+                        ui.spacing_mut().item_spacing.y = 0.0;
+                        if menu_item(ui, "New", Some("Ctrl+N"), true, None, None) {
+                            ui.close();
+                            self.act_file_new();
+                        }
+                        if menu_item(ui, "Open…", Some("Ctrl+O"), true, None, None) {
+                            ui.close();
+                            self.act_file_open();
+                        }
+                        let has_recent = !self.recent.paths.is_empty();
+                        let recent = ui.add_enabled_ui(has_recent, |ui| {
+                            ui.menu_button("Open Recent ▸", |ui| {
+                                ui.set_min_width(220.0);
+                                ui.spacing_mut().item_spacing.y = 0.0;
+                                if self.recent.paths.is_empty() {
+                                    let _ = menu_item(ui, "No recent files", None, false, None, None);
+                                } else {
+                                    let items = self.recent.paths.clone();
+                                    for p in items {
+                                        let display = truncate_middle(&p, 52);
+                                        if menu_item(ui, &display, None, true, None, Some(&p)) {
+                                            ui.close();
+                                            self.open_project(&p);
+                                        }
+                                    }
+                                    menu_separator(ui);
+                                    if menu_item(ui, "Clear Recent", None, true, None, None) {
+                                        self.recent.clear();
                                         ui.close();
-                                        self.open_project(&p);
                                     }
                                 }
-                                ui.separator();
-                                if ui.button("Clear Recent").clicked() {
-                                    self.recent.clear();
-                                    ui.close();
-                                }
-                            }
+                            })
                         });
+                        let recent_resp = recent.inner.response;
+                        recent_resp.widget_info(|| {
+                            egui::WidgetInfo::labeled(
+                                egui::Role::Button,
+                                has_recent,
+                                "Open Recent",
+                            )
+                        });
+                        if !has_recent {
+                            recent_resp.on_hover_text("No recent files");
+                        }
+                        menu_separator(ui);
+                        if menu_item(ui, "Save", Some("Ctrl+S"), true, None, None) {
+                            ui.close();
+                            self.act_file_save();
+                        }
+                        if menu_item(ui, "Save As…", Some("Ctrl+Shift+S"), true, None, None) {
+                            ui.close();
+                            self.act_file_save_as();
+                        }
+                        menu_separator(ui);
+                        if menu_item(ui, "Import…", Some("Ctrl+I"), true, None, None) {
+                            ui.close();
+                            self.start_import();
+                        }
+                        let can_export = self.engine.scene.objects.iter().any(|o| o.visible);
+                        if menu_item(
+                            ui,
+                            "Export…",
+                            Some("Ctrl+E"),
+                            can_export,
+                            Some("Nothing to export — the scene is empty."),
+                            None,
+                        ) {
+                            ui.close();
+                            self.open_export_dialog();
+                        }
+                        menu_separator(ui);
+                        if menu_item(ui, "Quit", Some("Ctrl+Q"), true, None, None) {
+                            ui.close();
+                            self.request_quit();
+                        }
                     });
-                    if ui.button("Save").clicked() {
-                        ui.close();
-                        self.act_file_save();
-                    }
-                    if ui.button("Save As…").clicked() {
-                        ui.close();
-                        self.act_file_save_as();
-                    }
-                    if ui.button("Import…").clicked() {
-                        ui.close();
-                        self.start_import();
-                    }
-                    let can_export = !self.engine.scene.objects.is_empty();
-                    let exp = ui.add_enabled(can_export, egui::Button::new("Export…"));
-                    if !can_export {
-                        exp.on_hover_text("Nothing to export — the scene is empty.");
-                    } else if exp.clicked() {
-                        ui.close();
-                        self.open_export_dialog();
-                    }
-                    ui.separator();
-                    if ui.button("Quit").clicked() {
-                        ui.close();
-                        self.request_quit();
-                    }
-                });
-                ui.menu_button("Edit", |ui| {
-                    let can_undo = self.engine.undo_depth() > 0;
-                    let u = ui.add_enabled(can_undo, egui::Button::new("Undo"));
-                    if !can_undo {
-                        u.on_hover_text("Nothing to undo");
-                    } else if u.clicked() {
-                        ui.close();
-                        self.act_undo();
-                    }
-                    let can_redo = self.engine.redo_depth() > 0;
-                    let r = ui.add_enabled(can_redo, egui::Button::new("Redo"));
-                    if !can_redo {
-                        r.on_hover_text("Nothing to redo");
-                    } else if r.clicked() {
-                        ui.close();
-                        self.act_redo();
-                    }
-                    let has_sel = !self.engine.scene.selection.is_empty();
-                    if ui.add_enabled(has_sel, egui::Button::new("Duplicate")).clicked() {
-                        ui.close();
-                        self.act_duplicate();
-                    }
-                    if ui.add_enabled(has_sel, egui::Button::new("Delete")).clicked() {
-                        ui.close();
-                        self.act_delete();
-                    }
-                    ui.separator();
-                    if ui.button("Preferences…").clicked() {
-                        ui.close();
-                        self.dialog = Some(Dialog::Preferences);
-                    }
-                });
-                ui.menu_button("Add", |ui| {
-                    if ui.button("Box").clicked() {
-                        ui.close();
-                        self.act_add(PrimSpec::Box { size: [20.0, 20.0, 20.0] });
-                    }
-                    if ui.button("Cylinder").clicked() {
-                        ui.close();
-                        self.act_add(PrimSpec::Cylinder { radius: 5.0, height: 10.0, segments: 32 });
-                    }
-                    if ui.button("Sphere").clicked() {
-                        ui.close();
-                        self.act_add(PrimSpec::Sphere { radius: 5.0, segments: 32, rings: 16 });
-                    }
-                    if ui.button("Cone").clicked() {
-                        ui.close();
-                        self.act_add(PrimSpec::Cone { radius: 5.0, top_radius: 0.0, height: 10.0, segments: 32 });
-                    }
-                    if ui.button("Torus").clicked() {
-                        ui.close();
-                        self.act_add(PrimSpec::Torus { major_radius: 10.0, minor_radius: 3.0, segments: 32, tube_segments: 16 });
-                    }
-                    if ui.button("Wedge").clicked() {
-                        ui.close();
-                        self.act_add(PrimSpec::Wedge { size: [20.0, 20.0, 10.0] });
-                    }
-                });
-                ui.menu_button("Combine", |ui| {
-                    let can = self.solid_selection_count() >= 2;
-                    for (label, op) in [
-                        ("Merge", BoolOpSpec::Merge),
-                        ("Subtract", BoolOpSpec::Subtract),
-                        ("Intersect", BoolOpSpec::Intersect),
-                    ] {
-                        let b = ui.add_enabled(can, egui::Button::new(label));
-                        if !can {
-                            b.on_hover_text(format!("Select at least 2 objects to {label}."));
-                        } else {
+                    // ---- Edit ----
+                    ui.menu_button("Edit", |ui| {
+                        ui.set_min_width(220.0);
+                        ui.spacing_mut().item_spacing.y = 0.0;
+                        let can_undo = self.engine.undo_depth() > 0;
+                        if menu_item(
+                            ui,
+                            "Undo",
+                            Some("Ctrl+Z"),
+                            can_undo,
+                            Some("Nothing to undo"),
+                            None,
+                        ) {
+                            ui.close();
+                            self.act_undo();
+                        }
+                        let can_redo = self.engine.redo_depth() > 0;
+                        if menu_item(
+                            ui,
+                            "Redo",
+                            Some("Ctrl+Y"),
+                            can_redo,
+                            Some("Nothing to redo"),
+                            None,
+                        ) {
+                            ui.close();
+                            self.act_redo();
+                        }
+                        menu_separator(ui);
+                        let has_sel = !self.engine.scene.selection.is_empty();
+                        if menu_item(
+                            ui,
+                            "Duplicate",
+                            Some("Ctrl+D"),
+                            has_sel,
+                            Some("Select an object first."),
+                            None,
+                        ) {
+                            ui.close();
+                            self.act_duplicate();
+                        }
+                        if menu_item(
+                            ui,
+                            "Delete",
+                            Some("Del"),
+                            has_sel,
+                            Some("Select an object first."),
+                            None,
+                        ) {
+                            ui.close();
+                            self.act_delete();
+                        }
+                        menu_separator(ui);
+                        if menu_item(ui, "Preferences…", None, true, None, None) {
+                            ui.close();
+                            self.dialog = Some(Dialog::Preferences);
+                        }
+                    });
+                    // ---- Add ----
+                    ui.menu_button("Add", |ui| {
+                        ui.set_min_width(220.0);
+                        ui.spacing_mut().item_spacing.y = 0.0;
+                        for (label, tip, spec) in primitive_catalog() {
+                            if menu_item(ui, label, None, true, None, Some(tip)) {
+                                ui.close();
+                                self.act_add(spec);
+                            }
+                        }
+                    });
+                    // ---- Combine ----
+                    ui.menu_button("Combine", |ui| {
+                        ui.set_min_width(220.0);
+                        ui.spacing_mut().item_spacing.y = 0.0;
+                        let can = self.solid_selection_count() >= 2;
+                        for (label, op) in [
+                            ("Merge", BoolOpSpec::Merge),
+                            ("Subtract", BoolOpSpec::Subtract),
+                            ("Intersect", BoolOpSpec::Intersect),
+                        ] {
+                            let disabled_tip = format!("Select at least 2 objects to {label}.");
                             let tip = match op {
-                                BoolOpSpec::Merge => "Merge selected objects into one (union).".to_string(),
+                                BoolOpSpec::Merge => {
+                                    "Merge selected objects into one (union).".to_string()
+                                }
                                 BoolOpSpec::Subtract => format!(
                                     "Subtract the other selected objects from the primary object ({} − others).",
                                     self.primary_object_name().unwrap_or_default()
                                 ),
-                                BoolOpSpec::Intersect => "Keep only the overlapping volume of the selected objects.".to_string(),
+                                BoolOpSpec::Intersect => {
+                                    "Keep only the overlapping volume of the selected objects."
+                                        .to_string()
+                                }
                             };
-                            if b.on_hover_text(tip).clicked() {
+                            if menu_item(
+                                ui,
+                                label,
+                                None,
+                                can,
+                                Some(&disabled_tip),
+                                Some(&tip),
+                            ) {
                                 ui.close();
                                 self.act_combine(op);
                             }
                         }
-                    }
-                });
-                ui.menu_button("Modify", |ui| {
-                    let sel_any = !self.engine.scene.selection.is_empty();
-                    let one = self.selected_objects().len() == 1 && self.engine.scene.selection.len() == 1;
-                    let rep = ui.add_enabled(sel_any, egui::Button::new("Repair"));
-                    if rep.clicked() {
-                        ui.close();
-                        self.act_repair(None);
-                    }
-                    for (label, which) in [
-                        ("Cut…", 0),
-                        ("Hollow…", 1),
-                        ("Simplify…", 2),
-                        ("Emboss…", 3),
-                    ] {
-                        let b = ui.add_enabled(one, egui::Button::new(label));
-                        if !one {
-                            b.on_hover_text("Select one object first.");
-                        } else if b.clicked() {
+                    });
+                    // ---- Modify ----
+                    ui.menu_button("Modify", |ui| {
+                        ui.set_min_width(220.0);
+                        ui.spacing_mut().item_spacing.y = 0.0;
+                        let sel_any = !self.engine.scene.selection.is_empty();
+                        let one = self.selected_objects().len() == 1
+                            && self.engine.scene.selection.len() == 1;
+                        if menu_item(
+                            ui,
+                            "Repair",
+                            None,
+                            sel_any,
+                            Some("Select an object first."),
+                            Some("Repair the selected object"),
+                        ) {
                             ui.close();
-                            self.open_modify_dialog(which);
+                            self.act_repair(None);
                         }
-                    }
-                    ui.menu_button("Settle", |ui| {
-                        let faces = [("Auto", None), ("Top", Some("top")), ("Bottom", Some("bottom")), ("Left", Some("left")), ("Right", Some("right")), ("Front", Some("front")), ("Back", Some("back"))];
-                        for (label, face) in faces {
-                            let b = ui.add_enabled(one, egui::Button::new(label));
-                            if !one {
-                                b.on_hover_text("Select one object first.");
-                            } else if b.clicked() {
+                        for (label, which) in [
+                            ("Cut…", 0),
+                            ("Hollow…", 1),
+                            ("Simplify…", 2),
+                            ("Emboss…", 3),
+                        ] {
+                            if menu_item(
+                                ui,
+                                label,
+                                None,
+                                one,
+                                Some("Select one object first."),
+                                None,
+                            ) {
                                 ui.close();
-                                let sf = face.map(|f| SettleFace::Named(f.to_string()));
-                                let tris = self.selected_primary_tris();
-                                let _ = self.dispatch_command(
-                                    Command::Settle { face: sf, target: None },
-                                    BusyKind::Settle,
-                                    "Settling",
-                                    tris,
-                                );
+                                self.open_modify_dialog(which);
                             }
                         }
+                        menu_separator(ui);
+                        let settle = ui.add_enabled_ui(one, |ui| {
+                            ui.menu_button("Settle ▸", |ui| {
+                                ui.set_min_width(220.0);
+                                ui.spacing_mut().item_spacing.y = 0.0;
+                                let faces = [
+                                    ("Auto", None),
+                                    ("Top", Some("top")),
+                                    ("Bottom", Some("bottom")),
+                                    ("Left", Some("left")),
+                                    ("Right", Some("right")),
+                                    ("Front", Some("front")),
+                                    ("Back", Some("back")),
+                                ];
+                                for (label, face) in faces {
+                                    if menu_item(
+                                        ui,
+                                        label,
+                                        None,
+                                        one,
+                                        Some("Select one object first."),
+                                        None,
+                                    ) {
+                                        ui.close();
+                                        let sf = face
+                                            .map(|f| SettleFace::Named(f.to_string()));
+                                        let tris = self.selected_primary_tris();
+                                        let _ = self.dispatch_command(
+                                            Command::Settle {
+                                                face: sf,
+                                                target: None,
+                                            },
+                                            BusyKind::Settle,
+                                            "Settling",
+                                            tris,
+                                        );
+                                    }
+                                }
+                            })
+                        });
+                        let settle_resp = settle.inner.response;
+                        settle_resp.widget_info(|| {
+                            egui::WidgetInfo::labeled(
+                                egui::Role::Button,
+                                one,
+                                "Settle",
+                            )
+                        });
+                        if !one {
+                            settle_resp.on_hover_text("Select one object first.");
+                        }
+                        if menu_item(ui, "Image to Lithophane…", None, true, None, None) {
+                            ui.close();
+                            self.dialog = Some(Dialog::Lithophane(LithophaneDlg {
+                                image: String::new(),
+                                width: "50".into(),
+                                height: "50".into(),
+                                min_t: "0.8".into(),
+                                max_t: "3.0".into(),
+                                resolution: "0.5".into(),
+                                invert: false,
+                                error: String::new(),
+                            }));
+                        }
                     });
-                    if ui.button("Image to Lithophane…").clicked() {
-                        ui.close();
-                        self.dialog = Some(Dialog::Lithophane(LithophaneDlg {
-                            image: String::new(),
-                            width: "50".into(),
-                            height: "50".into(),
-                            min_t: "0.8".into(),
-                            max_t: "3.0".into(),
-                            resolution: "0.5".into(),
-                            invert: false,
-                            error: String::new(),
-                        }));
-                    }
-                });
-                ui.menu_button("Help", |ui| {
-                    if ui.button("About").clicked() {
-                        ui.close();
-                        self.dialog = Some(Dialog::About);
-                    }
+                    // ---- Help ----
+                    ui.menu_button("Help", |ui| {
+                        ui.set_min_width(220.0);
+                        ui.spacing_mut().item_spacing.y = 0.0;
+                        if menu_item(ui, "User guide", None, true, None, None) {
+                            ui.close();
+                            open_external_url(USER_GUIDE_URL);
+                        }
+                        if menu_item(ui, "Keyboard shortcuts", None, true, None, None) {
+                            ui.close();
+                            self.dialog = Some(Dialog::KeyboardShortcuts);
+                        }
+                        if menu_item(ui, "Troubleshooting", None, true, None, None) {
+                            ui.close();
+                            open_external_url(TROUBLESHOOTING_URL);
+                        }
+                        if menu_item(ui, "Report an issue", None, true, None, None) {
+                            ui.close();
+                            open_external_url(REPORT_ISSUE_URL);
+                        }
+                        menu_separator(ui);
+                        if menu_item(ui, "About Fettle", None, true, None, None) {
+                            ui.close();
+                            self.dialog = Some(Dialog::About);
+                        }
+                    });
                 });
             });
-        });
     }
 
     fn open_modify_dialog(&mut self, which: usize) {
@@ -6481,6 +6730,7 @@ impl FettleApp {
             Dialog::Lithophane(_) => "Image to Lithophane".to_string(),
             Dialog::About => "About Fettle".to_string(),
             Dialog::Preferences => "Preferences".to_string(),
+            Dialog::KeyboardShortcuts => "Keyboard shortcuts".to_string(),
             Dialog::SaveChanges(_) => "Save changes?".to_string(),
         };
         let mut keep = true;
@@ -7070,6 +7320,57 @@ impl FettleApp {
                     ui.separator();
                     ui.horizontal(|ui| {
                         if ui.button("Close").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                        }
+                    });
+                    if close_after {
+                        keep = false;
+                    }
+                }
+                Dialog::KeyboardShortcuts => {
+                    ui.set_min_width(480.0);
+                    ui.horizontal(|ui| {
+                        ui.add_sized(
+                            [130.0, 18.0],
+                            egui::Label::new(
+                                RichText::new("Shortcut")
+                                    .size(12.0)
+                                    .strong()
+                                    .color(theme::TEXT_SECONDARY),
+                            )
+                            .selectable(false),
+                        );
+                        ui.label(
+                            RichText::new("Action")
+                                .size(12.0)
+                                .strong()
+                                .color(theme::TEXT_SECONDARY),
+                        );
+                    });
+                    ui.separator();
+                    for (shortcut, action) in SHORTCUT_ROWS {
+                        ui.horizontal(|ui| {
+                            ui.add_sized(
+                                [130.0, 20.0],
+                                egui::Label::new(
+                                    RichText::new(shortcut)
+                                        .size(12.5)
+                                        .monospace()
+                                        .color(theme::TEXT_PRIMARY),
+                                )
+                                .selectable(false),
+                            );
+                            ui.label(
+                                RichText::new(action)
+                                    .size(theme::BODY_SIZE)
+                                    .color(theme::TEXT_SECONDARY),
+                            );
+                        });
+                    }
+                    ui.separator();
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if theme::primary_button(ui, "Close").clicked() {
                             self.dialog = None;
                             close_after = true;
                         }
