@@ -515,3 +515,70 @@ fn every_dialog_fits_and_buttons_stay_inside_960x600_card() {
         h.run();
     }
 }
+
+#[test]
+fn short_dialogs_shrink_wrap_footer_and_tall_repair_scrolls() {
+    for (w, hgt) in [(1280.0, 800.0), (960.0, 600.0)] {
+        let mut h = harness_at(w, hgt);
+        h.run();
+        for (dlg, width) in [
+            (Dialog::Preferences, 520.0),
+            (Dialog::About, 480.0),
+            (Dialog::KeyboardShortcuts, 520.0),
+        ] {
+            let desc = format!("{dlg:?}");
+            h.state_mut().dialog = Some(dlg);
+            h.run();
+            let card = card_rect(&h, width);
+            let close = button(&h, "Close").rect();
+            let gap = card.bottom() - close.bottom();
+            assert!(
+                (0.0..=24.0).contains(&gap),
+                "{desc} at {w}x{hgt}: footer must hug card bottom (gap={gap}, card={card:?}, close={close:?})"
+            );
+            // Preferences/About are short: the card must not be padded out
+            // to the body cap. Keyboard shortcuts is genuinely tall and may
+            // sit at the cap (still hugging its fixed footer above).
+            if !desc.contains("KeyboardShortcuts") {
+                assert!(
+                    card.height() < hgt * 0.7,
+                    "{desc} at {w}x{hgt}: short dialog not shrink-wrapped: {card:?}"
+                );
+            }
+            h.state_mut().dialog = None;
+            h.run();
+        }
+    }
+    // A 30-item repair report is taller than the 420 px body cap at 960x600:
+    // it must cap, scroll its body, and keep the fixed Close footer visible.
+    let mut h = harness_at(960.0, 600.0);
+    h.run();
+    h.state_mut().dialog = Some(Dialog::RepairReport(RepairReportDlg {
+        title: "Repair report — \"box\"".into(),
+        before: "Before".into(),
+        after: "After".into(),
+        items: (0..30)
+            .map(|i| format!("Fixing thin wall area {i}"))
+            .collect(),
+        result: "Result: Repaired.".into(),
+        target_name: None,
+        deep_offer: false,
+    }));
+    h.run();
+    let card = card_rect(&h, 560.0);
+    assert!(
+        card.top() >= 0.0 && card.bottom() <= 600.0 && card.height() <= 580.0,
+        "tall repair card must cap within viewport: {card:?}"
+    );
+    let close = button(&h, "Close").rect();
+    assert!(
+        card.contains_rect(close),
+        "Close footer must stay fixed inside card: {close:?} {card:?}"
+    );
+    assert!(
+        h.query_all_by_label("Fixing thin wall area 29")
+            .next()
+            .is_some(),
+        "last repair item must remain in the scroll body"
+    );
+}

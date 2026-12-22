@@ -24,6 +24,19 @@ fn has_label(h: &Harness<'static, FettleApp>, label: &str) -> bool {
     h.query_all_by_label(label).next().is_some()
 }
 
+fn has_error_stroke(h: &Harness<'static, FettleApp>) -> bool {
+    fn walk(s: &egui::epaint::Shape) -> bool {
+        match s {
+            egui::epaint::Shape::Rect(r) => {
+                r.stroke.color == fettle_app::theme::ERROR && r.stroke.width >= 1.4
+            }
+            egui::epaint::Shape::Vec(v) => v.iter().any(walk),
+            _ => false,
+        }
+    }
+    h.output().shapes.iter().any(|cs| walk(&cs.shape))
+}
+
 fn fill(h: &mut Harness<'static, FettleApp>, label: &str, text: &str) {
     h.get_by_label(label).click();
     h.run();
@@ -166,6 +179,18 @@ fn properties_inline_validation_borders_copy_and_focus() {
         "Scale factors must be positive numbers."
     );
     assert!(has_label(&h, "Scale factors must be positive numbers."));
+    assert!(has_error_stroke(&h), "error border must be painted");
+    for _ in 0..3 {
+        h.step();
+    }
+    assert!(
+        has_label(&h, "Scale factors must be positive numbers."),
+        "inline error label must persist across frames"
+    );
+    assert!(
+        has_error_stroke(&h),
+        "invalid field error border must persist across frames"
+    );
     let after = h.state().scene().objects[0].world_bbox().extents();
     assert!((before.x - after.x).abs() < 1e-9);
     fill(&mut h, "Scale X", "2");

@@ -132,10 +132,16 @@ fn legend_scale_and_dismissible_navigation_hint() {
     let hint = h
         .get_by_label("Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit.")
         .rect();
+    let hint_pill = hint.expand2(egui::vec2(8.0, 10.5));
     assert!(
-        (hint.center().x - vp.center().x).abs() < 12.0,
-        "hint not bottom-centre: {hint:?} vp={vp:?}"
+        hint_pill.left() >= legend.right() + 8.0,
+        "hint must clear legend by >=8px: hint={hint_pill:?} legend={legend:?}"
     );
+    assert!(
+        hint_pill.left() >= scale.right() + 8.0,
+        "hint must clear scale label by >=8px: hint={hint_pill:?} scale={scale:?}"
+    );
+    assert!(!hint_pill.intersects(legend) && !hint_pill.intersects(scale));
     let dismiss = h.get_by_label("Dismiss navigation hint");
     let dr = dismiss.rect();
     assert!(dr.width() >= 24.0 && dr.height() >= 24.0);
@@ -187,4 +193,29 @@ fn viewport_kit_fits_at_960x600() {
             "{l} clipped at 960x600: {r:?} vp={vp:?}"
         );
     }
+}
+
+#[test]
+fn nav_hint_clears_legend_and_scale_at_960x600() {
+    let mut h = harness_at(960.0, 600.0);
+    h.run();
+    let legend = h.get_by_label("Bed 200 × 200 mm · Grid 10 mm").rect();
+    let scale = h.get_by_label("50 mm").rect();
+    let hint = h
+        .get_by_label("Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit.")
+        .rect();
+    let hint_pill = hint.expand2(egui::vec2(8.0, 10.5));
+    assert!(
+        !hint_pill.intersects(legend),
+        "hint overlaps legend: {hint_pill:?} {legend:?}"
+    );
+    assert!(
+        !hint_pill.intersects(scale),
+        "hint overlaps scale: {hint_pill:?} {scale:?}"
+    );
+    let gap_y = (legend.top() - hint_pill.bottom()).max(scale.top() - hint_pill.bottom());
+    assert!(
+        gap_y >= 8.0 || hint_pill.left() >= legend.right().max(scale.right()) + 8.0,
+        "hint must keep >=8 px clear of legend/scale block: hint={hint_pill:?} legend={legend:?} scale={scale:?}"
+    );
 }

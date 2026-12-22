@@ -1231,6 +1231,9 @@ pub struct FettleApp {
     prop_open: [bool; 4],
     /// Inline transform-field error (field index, message) shown in red.
     tf_error: Option<(usize, String)>,
+    /// True once the user edits the field after an inline error was reverted;
+    /// suppresses the synthetic lost_focus re-apply that would clear the error.
+    tf_dirty_since_error: bool,
     /// One-shot focus request for an invalid transform field.
     tf_focus: Option<usize>,
     /// One-shot focus request for the invalid colour hex field.
@@ -1239,6 +1242,8 @@ pub struct FettleApp {
     nav_hint_dismissed: bool,
     /// Title of the dialog that already received first-control focus.
     dialog_focus_title: Option<String>,
+    /// Structural layout key of the open dialog (forces one Area sizing pass on change).
+    dialog_layout_key: Option<u64>,
     /// Pending focus target after an inline dialog validation error.
     dialog_error_focus: Option<egui::Id>,
     /// Lazily loaded 64x64 About icon texture.
@@ -1431,6 +1436,44 @@ fn menu_item(
         response
     };
     enabled && response.clicked()
+}
+
+fn dialog_layout_key(dlg: &Dialog, viewport_h: f32) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    viewport_h.round().to_bits().hash(&mut h);
+    match dlg {
+        Dialog::ImportStl(d) => (1u8, d.units.clone(), d.repair_after).hash(&mut h),
+        Dialog::RepairReport(d) => (
+            2u8,
+            d.items.len(),
+            d.deep_offer,
+            d.before.len(),
+            d.after.len(),
+            d.title.len(),
+        )
+            .hash(&mut h),
+        Dialog::Export(d) => {
+            (3u8, d.scope_all, d.error.clone(), d.browse_dir.is_empty()).hash(&mut h)
+        }
+        Dialog::Cut(d) => (4u8, d.plane.clone(), d.error.clone()).hash(&mut h),
+        Dialog::Hollow(d) => (5u8, d.error.clone()).hash(&mut h),
+        Dialog::Simplify(d) => (
+            6u8,
+            d.target_mode,
+            d.error.clone(),
+            d.target_text.len(),
+            d.current_tris,
+        )
+            .hash(&mut h),
+        Dialog::Emboss(d) => (7u8, d.error.clone()).hash(&mut h),
+        Dialog::Lithophane(d) => (8u8, d.error.clone()).hash(&mut h),
+        Dialog::About => 9u8.hash(&mut h),
+        Dialog::Preferences => 10u8.hash(&mut h),
+        Dialog::KeyboardShortcuts => 11u8.hash(&mut h),
+        Dialog::SaveChanges(d) => (12u8, d.error.clone()).hash(&mut h),
+    }
+    h.finish()
 }
 
 fn dialog_width(dlg: &Dialog) -> f32 {
@@ -1777,10 +1820,12 @@ impl FettleApp {
             snap_error: String::new(),
             prop_open: [true, true, false, true],
             tf_error: None,
+            tf_dirty_since_error: false,
             tf_focus: None,
             color_focus: false,
             nav_hint_dismissed: false,
             dialog_focus_title: None,
+            dialog_layout_key: None,
             dialog_error_focus: None,
             about_icon: None,
             expanded: std::collections::BTreeSet::new(),
@@ -2075,6 +2120,7 @@ impl FettleApp {
         if self.tf_owner.as_ref().map(|(id, _)| *id) != primary_id {
             self.tf_owner = None;
             self.tf_error = None;
+            self.tf_dirty_since_error = false;
             self.tf_focus = None;
         }
         if self.color_for.as_ref().map(|(id, _)| *id) != primary_id {
@@ -3487,6 +3533,7 @@ impl FettleApp {
         }
         if self.dialog.is_none() {
             self.dialog_focus_title = None;
+            self.dialog_layout_key = None;
         }
         self.process_dropped_input(&ctx);
         self.handle_shortcuts(&ctx);
@@ -4927,6 +4974,9 @@ impl FettleApp {
                                                         Stroke::new(1.5, theme::ERROR),
                                                         egui::StrokeKind::Outside,
                                                     );
+                                                    if resp.changed() {
+                                                        self.tf_dirty_since_error = true;
+                                                    }
                                                     if self.tf_focus == Some(i) {
                                                         focus_next = Some(resp.id);
                                                         resp.scroll_to_me(Some(egui::Align::Center));
@@ -5229,6 +5279,14 @@ impl FettleApp {
     }
 
     fn apply_tf_field(&mut self, i: usize, name: &str, current_center: &Vec3) {
+        // After an invalid commit we revert the field text and re-focus it.
+        // That synthetic focus churn can raise one more lost_focus on the next
+        // frame; ignore it until the user actually edits the field again so
+        // the inline error stays latched instead of clearing itself.
+        if self.tf_error.as_ref().is_some_and(|(ei, _)| *ei == i) && !self.tf_dirty_since_error {
+            return;
+        }
+        self.tf_dirty_since_error = false;
         let label = PROP_TF_LABELS[i];
         let Some(val) = parse_f64(&self.tf_fields[i]).filter(|v| v.is_finite()) else {
             let msg = if i >= 6 {
@@ -5238,11 +5296,13 @@ impl FettleApp {
             };
             self.set_status(msg.clone(), true);
             self.tf_error = Some((i, msg));
+            self.tf_dirty_since_error = false;
             self.tf_focus = Some(i);
             self.refresh_tf_fields();
             return;
         };
         self.tf_error = None;
+        self.tf_dirty_since_error = false;
         match i {
             0..=2 => {
                 let mut delta = [0.0f64; 3];
@@ -5294,6 +5354,7 @@ impl FettleApp {
                         let msg = msg.to_string();
                         self.set_status(msg.clone(), true);
                         self.tf_error = Some((i, msg));
+                        self.tf_dirty_since_error = false;
                         self.tf_focus = Some(i);
                     }
                     Ok((f, _result)) => {
@@ -5807,7 +5868,7 @@ impl FettleApp {
         }
         let empty = self.engine.scene.objects.is_empty() && self.engine.scene.groups.is_empty();
         // UI-T7 legend + scale stay above the grid, below floating overlays.
-        self.viewport_legend_and_scale(ui, rect, cam);
+        let legend_block = self.viewport_legend_and_scale(ui, rect, cam);
         // First-run onboarding card (UI-T2): one centred card painted on the
         // viewport overlay after the grid/axes texture, so the axes never cross
         // the copy. Replaces the three dim floating labels.
@@ -5839,7 +5900,7 @@ impl FettleApp {
         }
         // UI-T7 dismissible bottom-centre navigation hint (session-scoped).
         if self.dialog.is_none() && !self.nav_hint_dismissed {
-            self.nav_hint(ui, rect);
+            self.nav_hint(ui, rect, legend_block);
         }
         // UI-T4: long-op progress card lives over the viewport (top-centre),
         // not in the status bar; errors/warnings surface as a dismissible
@@ -5855,7 +5916,7 @@ impl FettleApp {
         }
     }
 
-    fn viewport_legend_and_scale(&self, ui: &mut Ui, rect: egui::Rect, cam: &Camera) {
+    fn viewport_legend_and_scale(&self, ui: &mut Ui, rect: egui::Rect, cam: &Camera) -> egui::Rect {
         let legend_text = "Bed 200 × 200 mm · Grid 10 mm";
         let galley = ui.painter().layout_no_wrap(
             legend_text.to_string(),
@@ -5940,6 +6001,9 @@ impl FettleApp {
             .selectable(false)
             .sense(Sense::empty()),
         );
+        legend_rect
+            .union(egui::Rect::from_min_size(label_pos, label_size.size()))
+            .union(bar_rect)
     }
 
     fn compass(&mut self, ui: &mut Ui, rect: egui::Rect, cam: &Camera) {
@@ -6056,7 +6120,7 @@ impl FettleApp {
         }
     }
 
-    fn nav_hint(&mut self, ui: &mut Ui, rect: egui::Rect) {
+    fn nav_hint(&mut self, ui: &mut Ui, rect: egui::Rect, avoid: egui::Rect) {
         let text = "Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit.";
         let galley = ui.painter().layout_no_wrap(
             text.to_string(),
@@ -6065,10 +6129,22 @@ impl FettleApp {
         );
         let w = (8.0 + 14.0 + 8.0 + galley.size().x + 8.0 + 24.0 + 8.0).min(rect.width() - 24.0);
         let h = (galley.size().y + 10.0).max(34.0);
-        let area = egui::Rect::from_min_size(
-            egui::pos2(rect.center().x - w * 0.5, rect.bottom() - 12.0 - h),
-            Vec2::new(w, h),
-        );
+        // Keep the hint clear of the bottom-left legend/scale stack: use the
+        // free span to its right when it fits, otherwise stack above it.
+        let free_left = avoid.right() + 12.0;
+        let free_right = rect.right() - 12.0;
+        let (x, bottom) = if free_right - free_left >= w {
+            (
+                free_left + (free_right - free_left - w) * 0.5,
+                rect.bottom() - 12.0,
+            )
+        } else {
+            (
+                (rect.center().x - w * 0.5).clamp(rect.left() + 12.0, rect.right() - 12.0 - w),
+                avoid.top() - 12.0,
+            )
+        };
+        let area = egui::Rect::from_min_size(egui::pos2(x, bottom - h), Vec2::new(w, h));
         let mut child = ui.new_child(
             egui::UiBuilder::new()
                 .max_rect(area)
@@ -7149,15 +7225,18 @@ impl FettleApp {
         if focus_first {
             self.dialog_focus_title = Some(title.clone());
         }
-        if let Some(id) = self.dialog_error_focus.take() {
+        let max_h = (ctx.content_rect().height() * 0.7).clamp(200.0, 520.0);
+        let modal_id = egui::Id::unique("fettle_modal");
+        let layout_key = dialog_layout_key(dlg, ctx.content_rect().height());
+        let layout_changed = self.dialog_layout_key != Some(layout_key);
+        self.dialog_layout_key = Some(layout_key);
+        if !layout_changed && let Some(id) = self.dialog_error_focus.take() {
             ctx.memory_mut(|m| m.request_focus(id));
         }
-        let max_h = (ctx.content_rect().height() * 0.7).clamp(200.0, 520.0);
         let mut keep = true;
         let mut close_after = false;
         let keyboard_shortcuts = matches!(dlg, Dialog::KeyboardShortcuts);
         let repair_report = matches!(dlg, Dialog::RepairReport(_));
-        let modal_id = egui::Id::unique("fettle_modal");
         let mut modal = egui::Modal::new(modal_id).frame(
             egui::Frame::new()
                 .fill(theme::PANEL_BG)
@@ -7169,7 +7248,10 @@ impl FettleApp {
         // Give the Area a first-frame max_rect tall enough for the capped
         // scroll body plus header/footer/padding; otherwise egui's 600x400
         // default clips tall dialogs (e.g. Keyboard shortcuts).
-        modal.area = modal.area.default_size(Vec2::new(width, max_h + 96.0));
+        modal.area = modal
+            .area
+            .default_size(Vec2::new(width, max_h + 96.0))
+            .sizing_pass(layout_changed);
         modal
             .show(ctx, |ui| {
             ui.set_width(inner_w);
@@ -7186,7 +7268,7 @@ impl FettleApp {
             ui.add_space(8.0);
             egui::ScrollArea::vertical()
                 .max_height(max_h.max(120.0))
-                .auto_shrink([false, false])
+                .auto_shrink([false, true])
                 .show(ui, |ui| {
             ui.set_width(inner_w);
             match dlg {
