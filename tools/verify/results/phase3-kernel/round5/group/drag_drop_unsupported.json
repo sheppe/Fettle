@@ -1,0 +1,58 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "drag_drop_unsupported",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f4_unsupported_exact_error_scene_unchanged",
+      "ok": true,
+      "detail": {
+        "digest_same": true,
+        "expected": "Unsupported file: foo.xyz (supported: .stl, .obj, .ply, .3mf, .fettle).",
+        "objects_after": 1,
+        "objects_before": 1,
+        "status": "Unsupported file: foo.xyz (supported: .stl, .obj, .ply, .3mf, .fettle)."
+      }
+    },
+    {
+      "name": "f4_unsupported_multiple_names_first_skips_rest",
+      "ok": true,
+      "detail": {
+        "expected": "Unsupported file: noextension (supported: .stl, .obj, .ply, .3mf, .fettle).",
+        "objects": 1,
+        "status": "Unsupported file: noextension (supported: .stl, .obj, .ply, .3mf, .fettle)."
+      }
+    },
+    {
+      "name": "f4_cap_40_files_32_handled_8_ignored_note",
+      "ok": true,
+      "detail": {
+        "expected_note": "8 more files ignored (32-file drop limit).",
+        "expected_objects": 32,
+        "objects": 32,
+        "status": "Imported \"cap_31\" — 12 tris (stl). 8 more files ignored (32-file drop limit)."
+      }
+    },
+    {
+      "name": "f4_cap_32_files_no_cap_note",
+      "ok": true,
+      "detail": {
+        "objects": 32,
+        "status": "Imported \"cap_31\" — 12 tris (stl)."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 41.5074,
+  "data": {
+    "cap_objects": 32,
+    "cap_status": "Imported \"cap_31\" — 12 tris (stl). 8 more files ignored (32-file drop limit).",
+    "multi_status": "Unsupported file: noextension (supported: .stl, .obj, .ply, .3mf, .fettle).",
+    "objs32": 32,
+    "status32": "Imported \"cap_31\" — 12 tris (stl).",
+    "unsupported_status": "Unsupported file: foo.xyz (supported: .stl, .obj, .ply, .3mf, .fettle)."
+  }
+}

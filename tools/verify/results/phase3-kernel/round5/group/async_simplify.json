@@ -1,0 +1,231 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "async_simplify",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f6_simplify_fixture_imported_120k_tris",
+      "ok": true,
+      "detail": {
+        "import_busy": false,
+        "import_ms": 102.345703,
+        "import_steps": 1,
+        "tris": 120000
+      }
+    },
+    {
+      "name": "f6_simplify_dialog_opens_default_ratio_50",
+      "ok": true,
+      "detail": {
+        "dialog": "Some(Simplify(SimplifyDlg { target_mode: false, ratio: 50.0, ratio_text: \"50\", target_text: \"60000\", error: \"\", current_tris: 120000 }))",
+        "opened": true,
+        "ratio_label_present": true
+      }
+    },
+    {
+      "name": "f6_simplify_dispatches_async_dialog_closes_immediately",
+      "ok": true,
+      "detail": {
+        "busy_after": "Simplified \"bumpy100\" — 120,000 → 59,994 tris (−50.0%), volume change 0.0%.",
+        "busy_first": "Simplifying… 0.0 s",
+        "click_step_ms": 1.714201,
+        "clicked": true,
+        "dialog_closed": true
+      }
+    },
+    {
+      "name": "f6_simplify_busy_text_exact_regex_percent_timer",
+      "ok": true,
+      "detail": {
+        "busy_first": "Simplifying… 0.0 s",
+        "busy_samples": [
+          "Simplifying… 0.0 s",
+          "Simplifying… 0% · 0.0 s",
+          "Simplifying… 5% · 0.0 s",
+          "Simplifying… 5% · 0.1 s",
+          "Simplifying… 10% · 0.1 s",
+          "Simplifying… 15% · 0.1 s",
+          "Simplifying… 20% · 0.1 s",
+          "Simplifying… 25% · 0.1 s",
+          "Simplifying… 30% · 0.1 s",
+          "Simplifying… 35% · 0.1 s",
+          "Simplifying… 40% · 0.1 s",
+          "Simplifying… 45% · 0.1 s",
+          "Simplifying… 50% · 0.1 s",
+          "Simplifying… 55% · 0.1 s",
+          "Simplifying… 60% · 0.1 s",
+          "Simplifying… 60% · 0.2 s",
+          "Simplifying… 75% · 0.2 s",
+          "Simplifying… 100% · 0.2 s"
+        ],
+        "first_percent_sample_index": 1,
+        "format": "^Simplifying… \\d+% · \\d+\\.\\d s$ (transient fallback ^Simplifying… \\d+\\.\\d s$ before first tick per UX §14)",
+        "pct_samples": [
+          0,
+          5,
+          5,
+          10,
+          15,
+          20,
+          25,
+          30,
+          35,
+          40,
+          45,
+          50,
+          55,
+          60,
+          60,
+          75,
+          100
+        ],
+        "percent_monotonic_non_decreasing": true,
+        "prefix_elapsed_fallback_allowed": true
+      }
+    },
+    {
+      "name": "f6_simplify_ui_steps_during_op_no_stall",
+      "ok": true,
+      "detail": {
+        "dispatch_wait_ms": 255.164372,
+        "max_step_ms": 17.727376,
+        "steps_during": 91,
+        "wall_s": 0.255163266
+      }
+    },
+    {
+      "name": "f6_simplify_result_status_and_ratio_triangle_count",
+      "ok": true,
+      "detail": {
+        "check_mesh": {
+          "bbox_diag": 176.37305242282403,
+          "bbox_max": [
+            101.15350341796875,
+            102.98785400390625,
+            101.33570098876953
+          ],
+          "bbox_min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "bytes": 2999784,
+          "closed_manifold": true,
+          "component_triangles": [
+            59994
+          ],
+          "components": [],
+          "connected_components": 1,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "edges": 89991,
+          "euler_characteristic_sum": 0,
+          "format": "binary_stl",
+          "inverted": false,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_finite_triangles": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_consistent": true,
+          "orientation_inconsistent_edges": 0,
+          "parse_errors": [],
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-r5-group/out_async_simplify/async_simplify/result.stl",
+          "self_intersection_pairs": null,
+          "signed_volume": 997951.9353193768,
+          "surface_area": 60838.700726533236,
+          "triangles": 59994,
+          "vertices_welded": 29999,
+          "warnings": [],
+          "watertight": true,
+          "weld_eps": 0.00017637305242282402
+        },
+        "digest_changed": true,
+        "ratio_actual": 0.49995,
+        "result_diag": {
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "diagnostics_watertight": true,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "shells": 1,
+          "strict_watertight": true,
+          "triangles": 59994,
+          "volume": 997951.9353193768
+        },
+        "saved_output": "/home/sheppe/.hermes/cache/scratch/fettle-p37-r5-group/out_async_simplify/async_simplify/result.stl",
+        "status": "Simplified \"bumpy100\" — 120,000 → 59,994 tris (−50.0%), volume change 0.0%.",
+        "tris_after": 59994,
+        "tris_before": 120000
+      }
+    },
+    {
+      "name": "f6_simplify_cancel_operation_wired_no_unavailable",
+      "ok": true,
+      "detail": {
+        "cancel_operation_seen": true,
+        "cancel_unavailable_seen": false,
+        "note": "Phase 3.7 R2: Simplify busy state shows wired Cancel operation button; no Cancel unavailable label"
+      }
+    },
+    {
+      "name": "f6_simplify_one_undo_restores_presimplify",
+      "ok": true,
+      "detail": {
+        "digest_restored": true,
+        "tris_after_simplify": 59994,
+        "tris_after_undo": 120000,
+        "tris_before": 120000,
+        "tris_final_after_undo": 120000,
+        "undo_after": 2,
+        "undo_before": 1
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 1666.9198569999999,
+  "data": {
+    "busy_first": "Simplifying… 0.0 s",
+    "busy_samples": [
+      "Simplifying… 0.0 s",
+      "Simplifying… 0% · 0.0 s",
+      "Simplifying… 5% · 0.0 s",
+      "Simplifying… 5% · 0.1 s",
+      "Simplifying… 10% · 0.1 s",
+      "Simplifying… 15% · 0.1 s",
+      "Simplifying… 20% · 0.1 s",
+      "Simplifying… 25% · 0.1 s",
+      "Simplifying… 30% · 0.1 s",
+      "Simplifying… 35% · 0.1 s",
+      "Simplifying… 40% · 0.1 s",
+      "Simplifying… 45% · 0.1 s",
+      "Simplifying… 50% · 0.1 s",
+      "Simplifying… 55% · 0.1 s",
+      "Simplifying… 60% · 0.1 s",
+      "Simplifying… 60% · 0.2 s",
+      "Simplifying… 75% · 0.2 s",
+      "Simplifying… 100% · 0.2 s"
+    ],
+    "click_step_ms": 1.714201,
+    "dispatch_ms": 255.164372,
+    "grid_n": 100,
+    "import_ms": 102.345703,
+    "import_steps": 1,
+    "max_step_ms": 17.727376,
+    "status": "Simplified \"bumpy100\" — 120,000 → 59,994 tris (−50.0%), volume change 0.0%.",
+    "steps_during": 91,
+    "tris_after": 59994,
+    "tris_after_undo": 120000,
+    "tris_before": 120000,
+    "undo_after": 2,
+    "undo_before": 1,
+    "wall_s": 0.255163266
+  }
+}

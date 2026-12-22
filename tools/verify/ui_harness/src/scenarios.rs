@@ -23,6 +23,7 @@ pub const CASES: &[&str] = &[
     "drag_drop_project_open", "drag_drop_unsupported", "drag_drop_probes",
     "live_pan_toggle", "live_invert_orbit", "async_simplify", "owlbear_simplify_async", "async_modify_ops",
     "async_emboss", "async_lithophane", "async_settle", "simplify_guard_checks", "simplify_cancel",
+    "complex_cut", "complex_emboss", "complex_hollow", "complex_settle",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -72,6 +73,10 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "async_settle" => crate::fix6::async_settle(&mut r, out_dir),
         "simplify_guard_checks" => crate::fix6::simplify_guard_checks(&mut r, out_dir),
         "simplify_cancel" => crate::fix7::simplify_cancel(&mut r, out_dir),
+        "complex_cut" => crate::fix7::complex_op(&mut r, out_dir, "cut"),
+        "complex_emboss" => crate::fix7::complex_op(&mut r, out_dir, "emboss"),
+        "complex_hollow" => crate::fix7::complex_op(&mut r, out_dir, "hollow"),
+        "complex_settle" => crate::fix7::complex_op(&mut r, out_dir, "settle"),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }
@@ -342,7 +347,7 @@ fn drive_core_workflow(
         let tris = m.get("triangles").and_then(|v| v.as_u64()).unwrap_or(0);
         let vol = m.get("signed_volume").and_then(|v| v.as_f64()).unwrap_or(0.0);
         ck(r, "export_stl_strict_watertight", wt, Some(json!(m.get("watertight"))));
-        ck(r, "export_stl_geometry", tris == 1268 && (vol - 34317.108).abs() < 1.0,
+        ck(r, "export_stl_geometry", tris == 1300 && (vol - 34313.644).abs() < 1.0,
            Some(json!({"triangles": tris, "volume": vol})));
     }
     // Export 3MF

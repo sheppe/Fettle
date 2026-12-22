@@ -507,7 +507,7 @@ pub fn owlbear_simplify_async(r: &mut HarnessReport, out_dir: &Path) {
 // Other audited ops routed async (>50k): Hollow, Cut, Emboss (independent).
 // ---------------------------------------------------------------------------
 
-fn f6_open_dialog_via_menu(h: &mut AppHarness, item: &str, expect: &str) -> bool {
+pub(crate) fn f6_open_dialog_via_menu(h: &mut AppHarness, item: &str, expect: &str) -> bool {
     if !has_label(h, "Modify") { return false; }
     h.get_by_label("Modify").click();
     h.run();
