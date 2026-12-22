@@ -25,3 +25,13 @@
 ## Coordinator decisions
 - Descope NOT accepted yet — owner goal is success on valid models; salvage probe (bounded, gated) is the iteration path. If salvage fails its gates, descope recommendation goes to the owner.
 - Baseline json schema note: cell statuses land in `baseline.json` as captured; matrix re-run (G3) after implementation lands.
+
+## Round 2 — @software-engineer → TASK-A PASS, TASK-B LANDED (`0c129a5`, `6e9d2ae`, `5111367`)
+
+**Task A gates (probe, quoted):** owlbear 1,680,604 tris → meshopt 50% → surgical dedupe (839,602 tris: boundary 6, nm_edges 46, nm_verts 16, dup 0) → pinch repair (split 113, fills 7) → **839,626 tris, strict watertight (all diagnostics 0), volume vs original 0.0561%, repair drift 0.0000%, pipeline 4.65–4.72 s** (single-shot). Controls: no-repair fails (387 nm edges / 321 dups); sloppy-decimator + repair rejected by defect budget (watertight false). Generality: noisy grid 0.4→watertight; bumpy 100k, bumpy 60k hi-freq, torus 65k, multi_shell 80k, large_creature all watertight + ≤1% volume. Disclosed boundary: high_genus_100k (0.5 mm walls) & thin_wall_40k reject honestly (walls below meshopt's 1% error scale — volume guard).
+
+**Task B landed:** `0c129a5` MeshoptDecimator (single-shot + chunked locked K=12 slabs, progress, cancel between chunks, `=0.7.0` pin); `6e9d2ae` `crates/repair/src/pinch.rs` (756 ln: dedupe, sliver nudge, degree-4/fan splitting, DP boundary fill, bounded budgets, deterministic, no RNG/unsafe) + simplify pipeline (>50k: meshopt → dedupe → pinch repair → existing guards; ≤50k unchanged); `5111367` progress/cancel through engine/worker/CLI (`--simplify-algorithm auto|tolerance|meshopt`), BusyKind::Simplify now `Simplifying… X% · t s` + working `Cancel operation` → `Cancelled. Scene unchanged.`; other ops unchanged.
+
+**Self-check:** 189 tests (170 + 19), fmt clean, clippy `-D warnings` exit 0, SPDX 82/82. Release smoke: owlbear chunked 1,680,604 → 839,630 tris, −50.04%, volume 0.0557%, watertight, 25 progress calls ending 1.0, simplify 9.259 s; CLI repair --simplify 20.36 s exit 0.
+
+**Coordinator next:** tester R2 independent verification (G1/G2 + remaining baseline cells + harness updates for new percent/cancel copy) + UX R2 (§14/§13 copy updates).
