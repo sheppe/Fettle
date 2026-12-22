@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "unit": "mm",
+ "commands": [
+  {
+   "cmd": "import",
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-p36/Owlbear_01_32mm.stl"
+  },
+  {
+   "cmd": "simplify",
+   "ratio": 0.5
+  }
+ ]
+}

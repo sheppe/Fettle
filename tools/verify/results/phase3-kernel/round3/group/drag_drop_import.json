@@ -1,0 +1,67 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "drag_drop_import",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f4_drop_import_adds_to_existing_scene",
+      "ok": true,
+      "detail": {
+        "digest_after": "49685c9d7d8b781f",
+        "digest_before": "ed22ba59c7cf8113",
+        "existing_box_untouched": true,
+        "names": [
+          "Box 1",
+          "drop_a",
+          "drop_b"
+        ],
+        "objects_after": 3,
+        "objects_before": 1,
+        "status": "Imported \"drop_b\" — 12 tris (obj).",
+        "units_dialog_shown": false
+      }
+    },
+    {
+      "name": "f4_drop_import_no_units_dialog_direct_mm",
+      "ok": true,
+      "detail": {
+        "expected": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "stl_extents_mm": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "units_dialog": false
+      }
+    },
+    {
+      "name": "f4_drop_import_status_never_cleared",
+      "ok": true,
+      "detail": {
+        "status": "Imported \"drop_b\" — 12 tris (obj)."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 13.119563000000001,
+  "data": {
+    "objects": [
+      "Box 1",
+      "drop_a",
+      "drop_b"
+    ],
+    "status": "Imported \"drop_b\" — 12 tris (obj).",
+    "stl_extents": [
+      10.0,
+      10.0,
+      10.0
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "commands": [
+    {
+      "cmd": "import",
+      "index": 1,
+      "object_ids": [
+        1
+      ],
+      "result": "Imported \"Owlbear_01_32mm\" — 1,680,604 tris (stl). Not watertight (run repair).",
+      "status": "ok"
+    },
+    {
+      "cmd": "simplify",
+      "index": 2,
+      "object_ids": [],
+      "result": "Could not simplify: mesh is not watertight — run repair first.",
+      "status": "error"
+    }
+  ],
+  "commands_run": 1,
+  "commands_total": 2,
+  "errors": 1,
+  "failed_command": 2,
+  "outputs": [],
+  "redo_depth": 0,
+  "scene": {
+    "groups": [],
+    "objects": [
+      {
+        "bbox_mm": [
+          -21.529,
+          -32.287,
+          0.0,
+          21.529,
+          32.287,
+          48.0
+        ],
+        "colour": null,
+        "id": 1,
+        "kind": "import",
+        "name": "Owlbear_01_32mm",
+        "parent": null,
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "triangles": 1680604,
+        "visible": true
+      }
+    ]
+  },
+  "schema": "fettle.run-report/1",
+  "script": "tools/verify/results/phase3-kernel/round3/raw_script_identity.json",
+  "status": "operation_failed",
+  "undo_depth": 1,
+  "unit": "mm",
+  "unit_scale_to_mm": 1.0,
+  "version": 1
+}

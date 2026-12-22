@@ -1,0 +1,3 @@
+Found 4 disconnected pieces (warning) — separate shells in one file; may be intentional.
+Left unchanged: 4 disconnected pieces (warning) — removing them could delete intended parts.
+Result: Checked — 1 warning, 0 issues to fix. Mesh is watertight. Reduced: 81,920 → 40,960 triangles (−50.0%) — volume change 0.1%.

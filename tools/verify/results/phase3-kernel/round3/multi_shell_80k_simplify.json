@@ -1,0 +1,125 @@
+{
+  "schema": "fettle.repair-report/1",
+  "file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+  "command": "target/release/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl --simplify 0.5 -o /home/sheppe/.hermes/cache/scratch/fettle-p37-r3/multi_shell_80k.out.stl --json tools/verify/results/phase3-kernel/round3/multi_shell_80k_simplify.json",
+  "combine": null,
+  "notes": [],
+  "input": {
+    "triangles": 81920,
+    "watertight": true,
+    "volume_mm3": 16746.09994605745
+  },
+  "result": {
+    "status": "checked",
+    "triangles": 40960,
+    "watertight": true,
+    "volume_mm3": 16723.202095576962,
+    "issues_found": 0,
+    "issues_fixed": 0,
+    "issues_remaining": 0,
+    "warnings": 1,
+    "simplify": {
+      "after_triangles": 40960,
+      "applied": true,
+      "before_triangles": 81920,
+      "reduction_pct": 50.0,
+      "requested": true,
+      "volume_change_pct": 0.14
+    }
+  },
+  "issues": [
+    {
+      "category": "disconnected_pieces",
+      "severity": "warning",
+      "count": 4,
+      "outcome": "unchanged",
+      "found": "Found 4 disconnected pieces (warning) — separate shells in one file; may be intentional.",
+      "fixed": "Left unchanged: 4 disconnected pieces (warning) — removing them could delete intended parts.",
+      "detail": {
+        "shells": 4
+      }
+    }
+  ],
+  "issues_found": [
+    {
+      "code": "multiple_shells",
+      "count": 4,
+      "message": "Found 4 disconnected pieces (warning) — separate shells in one file; may be intentional."
+    }
+  ],
+  "verdict": "checked",
+  "actions_taken": [],
+  "warnings": [],
+  "triangles_before": 81920,
+  "triangles_after": 40960,
+  "volume_before": 16746.09994605745,
+  "volume_after": 16723.202095576962,
+  "geometry_changed": false,
+  "kernel_valid": true,
+  "kernel_checked": true,
+  "kernel_status": "NoError (volume 16746.099946)",
+  "pre": {
+    "input_vertices": 245760,
+    "vertices": 40968,
+    "triangles": 81920,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      -10.0
+    ],
+    "bbox_max": [
+      60.0,
+      60.0,
+      10.0
+    ],
+    "bbox_diag": 100.99504938362078,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 4,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": false,
+    "watertight": true,
+    "volume": 16746.09994605745,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  },
+  "post": {
+    "input_vertices": 122880,
+    "vertices": 20488,
+    "triangles": 40960,
+    "bbox_min": [
+      -10.0,
+      -10.0,
+      -10.0
+    ],
+    "bbox_max": [
+      60.0,
+      60.0,
+      10.0
+    ],
+    "bbox_diag": 100.99504938362078,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 4,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "watertight": true,
+    "volume": 16723.202095576962,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  }
+}

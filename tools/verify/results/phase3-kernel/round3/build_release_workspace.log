@@ -1,0 +1,30 @@
+   Compiling crossbeam-utils v0.8.23
+   Compiling fettle-repair v0.1.0 (/home/sheppe/projects/fettle/crates/repair)
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling fettle-corpusgen v0.1.0 (/home/sheppe/projects/fettle/crates/corpusgen)
+   Compiling xtask v0.1.0 (/home/sheppe/projects/fettle/xtask)
+   Compiling concurrent-queue v2.5.0
+   Compiling async-channel v2.5.0
+   Compiling async-io v2.6.0
+   Compiling async-executor v1.14.1
+   Compiling blocking v1.7.0
+   Compiling fettle-ops v0.1.0 (/home/sheppe/projects/fettle/crates/ops)
+   Compiling async-signal v0.2.15
+   Compiling async-process v2.6.0
+   Compiling rayon v1.12.0
+   Compiling zbus v5.19.0
+   Compiling fettle-scene v0.1.0 (/home/sheppe/projects/fettle/crates/scene)
+   Compiling fettle-bench v0.1.0 (/home/sheppe/projects/fettle/crates/bench)
+   Compiling fettle-cli v0.1.0 (/home/sheppe/projects/fettle/crates/cli)
+   Compiling atspi-common v0.13.0
+   Compiling atspi-proxies v0.13.0
+   Compiling accesskit_atspi_common v0.21.2
+   Compiling atspi v0.29.0
+   Compiling accesskit_unix v0.24.2
+   Compiling accesskit_winit v0.34.3
+   Compiling egui-winit v0.37.0
+   Compiling eframe v0.37.0
+   Compiling fettle-app v0.1.0 (/home/sheppe/projects/fettle/crates/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 36.99s

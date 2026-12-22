@@ -1,0 +1,134 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "simplify_guard_checks",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f6_guard_raw_owlbear_rejected_up_front",
+      "ok": true,
+      "detail": {
+        "busy_seen": true,
+        "click_ms": 21.298889000000003,
+        "dialog_closed": true,
+        "digest_same": true,
+        "expected": "Could not simplify: mesh is not watertight — run repair first.",
+        "raw_strict_watertight_before": false,
+        "status": "Could not simplify: mesh is not watertight — run repair first.",
+        "steps_during": 666,
+        "tris_after": 1680604,
+        "tris_before": 1680604,
+        "undo_after": 1,
+        "undo_before": 1,
+        "wall_s": 2.086257194
+      }
+    },
+    {
+      "name": "f6_guard_small_sync_simplify_watertight_undo",
+      "ok": true,
+      "detail": {
+        "busy_after_sync": false,
+        "click_step_ms": 278.666633,
+        "diag_after": {
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "diagnostics_watertight": true,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "shells": 1,
+          "strict_watertight": true,
+          "triangles": 2528,
+          "volume": 4163.439663851324
+        },
+        "diag_before": {
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "diagnostics_watertight": true,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "shells": 1,
+          "strict_watertight": true,
+          "triangles": 5120,
+          "volume": 4179.738952167659
+        },
+        "dialog_closed": true,
+        "status": "Simplified \"small_ico\" — 5,120 → 2,528 tris (−50.6%), volume change 0.4%.",
+        "strict_after": true,
+        "strict_before": true,
+        "tris_after": 2528,
+        "tris_before": 5120,
+        "undo_after": 2,
+        "undo_before": 1,
+        "volume_after": 4163.439663851322,
+        "volume_before": 4179.738952167696,
+        "volume_change_pct": 0.38995948079296017
+      }
+    },
+    {
+      "name": "f6_guard_small_sync_simplify_undo_restores",
+      "ok": true,
+      "detail": {
+        "digest_restored": true,
+        "tris_after_undo": 5120,
+        "tris_before": 5120
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 11056.237384999999,
+  "data": {
+    "raw_owl": {
+      "status": "Could not simplify: mesh is not watertight — run repair first.",
+      "tris_before": 1680604,
+      "undo_after": 1,
+      "undo_before": 1
+    },
+    "small_sync": {
+      "diag_after": {
+        "boundary_edges": 0,
+        "degenerate_triangles": 0,
+        "diagnostics_watertight": true,
+        "duplicate_faces": 0,
+        "inconsistent_edges": 0,
+        "inverted_shells": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "shells": 1,
+        "strict_watertight": true,
+        "triangles": 2528,
+        "volume": 4163.439663851324
+      },
+      "diag_before": {
+        "boundary_edges": 0,
+        "degenerate_triangles": 0,
+        "diagnostics_watertight": true,
+        "duplicate_faces": 0,
+        "inconsistent_edges": 0,
+        "inverted_shells": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "shells": 1,
+        "strict_watertight": true,
+        "triangles": 5120,
+        "volume": 4179.738952167659
+      },
+      "file": "/home/sheppe/projects/fettle/tools/verify/results/phase3-kernel/round3/cases/out_simplify_guard_checks/simplify_guard_checks/small_ico.stl",
+      "status": "Simplified \"small_ico\" — 5,120 → 2,528 tris (−50.6%), volume change 0.4%.",
+      "strict_after": true,
+      "strict_before": true,
+      "tris_after": 2528,
+      "tris_before": 5120,
+      "volume_after": 4163.439663851322,
+      "volume_before": 4179.738952167696,
+      "volume_change_pct": 0.38995948079296017
+    }
+  }
+}

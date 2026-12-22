@@ -1,0 +1,2 @@
+Found 134 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.
+Result: Checked — 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Reduced: 1,680,604 → 837,836 triangles (−50.1%) — volume change 0.1%.

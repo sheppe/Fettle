@@ -1,0 +1,44 @@
+{
+  "bbox_diag": 91.25341998340599,
+  "bbox_max": [
+    21.52718162536621,
+    32.28358459472656,
+    48.00000762939453
+  ],
+  "bbox_min": [
+    -21.529329299926758,
+    -32.28670883178711,
+    0.0
+  ],
+  "boundary_edges": 0,
+  "bytes": 41891884,
+  "closed_manifold": true,
+  "component_triangles": [
+    837836
+  ],
+  "components": [],
+  "connected_components": 1,
+  "degenerate_triangles": 0,
+  "duplicate_faces": 0,
+  "edges": 1256754,
+  "euler_characteristic_sum": 0,
+  "format": "binary_stl",
+  "inverted": false,
+  "inverted_shells": 0,
+  "loose_vertices": 0,
+  "non_finite_triangles": 0,
+  "non_manifold_edges": 0,
+  "non_manifold_vertices": 0,
+  "orientation_consistent": true,
+  "orientation_inconsistent_edges": 0,
+  "parse_errors": [],
+  "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-r3/owl_out.stl",
+  "self_intersection_pairs": null,
+  "signed_volume": 40188.713578433126,
+  "surface_area": 11021.413631856294,
+  "triangles": 837836,
+  "vertices_welded": 418808,
+  "warnings": [],
+  "watertight": true,
+  "weld_eps": 3.3568150596932265e-06
+}
