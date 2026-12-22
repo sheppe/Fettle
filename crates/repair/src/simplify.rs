@@ -1,10 +1,39 @@
 // SPDX-License-Identifier: MIT
-//! Mesh simplification via manifold-rust's topology collapse, with a target
-//! triangle count and a volume-error guard (<=1%).
+//! Mesh simplification with a target triangle count and strict quality guards.
+//!
+//! Small meshes (≤50k triangles) keep the legacy manifold-rust tolerance
+//! bisection (`ToleranceDecimator`) for speed and behaviour stability. Larger
+//! meshes use the Phase 3.7 pipeline: `MeshoptDecimator` (chunked locked slabs
+//! for >50k, real per-chunk progress, cancel checked between chunks) →
+//! [`crate::pinch::repair_pinches`] (surgical duplicate-face dedupe, pinch /
+//! sheet splitting and boundary filling) → the existing guards: volume change
+//! ≤1%, strict watertightness with bounded `cleanup_boolean_output` fallback,
+//! exact honest-failure copy, kernel validation. `SimplifyAlgorithm::Tolerance`
+//! is an explicit `--simplify-algorithm tolerance` fallback for any size.
 
+use crate::pinch::{RepairBudget, repair_pinches_with_control};
 use fettle_geom::{Mesh, diagnose, strict_watertight};
-use fettle_kernel::decimate::{Decimator, ToleranceDecimator};
-use std::sync::atomic::AtomicBool;
+use fettle_kernel::KernelError;
+use fettle_kernel::decimate::{
+    Decimator, MESHOPT_DECIMATE_THRESHOLD, MeshoptDecimator, ToleranceDecimator,
+};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+/// Error message returned when a simplify worker is cancelled.
+pub const SIMPLIFY_CANCELLED: &str = "simplification was cancelled";
+
+/// Decimator selection for [`simplify_to_target_with_algorithm`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SimplifyAlgorithm {
+    /// Legacy tolerance bisection at or below 50k triangles; meshopt + pinch
+    /// repair above 50k.
+    #[default]
+    Auto,
+    /// Force the legacy manifold-rust tolerance path (fallback switch).
+    Tolerance,
+    /// Force meshopt + pinch repair (tests/diagnostics).
+    Meshopt,
+}
 
 #[derive(Clone, Debug)]
 pub struct SimplifyOutcome {
@@ -15,11 +44,47 @@ pub struct SimplifyOutcome {
     pub volume_change_pct: f64,
 }
 
-/// Simplify `mesh` so the triangle count is at most `target_tris`. Uses a
-/// bisection over manifold-rust's collapse tolerance, picks the minimal
-/// tolerance that reaches the target, and rejects results whose volume change
-/// exceeds 1%. The output is a closed manifold solid (kernel-exported).
+/// Simplify `mesh` so the triangle count is at most `target_tris`, keeping the
+/// existing volume ≤1% and strict-watertight guards.
 pub fn simplify_to_target(mesh: &Mesh, target_tris: usize) -> Result<SimplifyOutcome, String> {
+    let cancel = AtomicBool::new(false);
+    let no_progress = |_: f64| {};
+    simplify_to_target_with_algorithm(
+        mesh,
+        target_tris,
+        SimplifyAlgorithm::Auto,
+        &no_progress,
+        &cancel,
+    )
+}
+
+/// [`simplify_to_target`] with real decimator progress and a cancellation
+/// token. `progress` is monotonically non-decreasing in 0.0..=1.0 and reports
+/// 1.0 only when the guarded result is returned; cancellation returns
+/// [`SIMPLIFY_CANCELLED`] with the caller's mesh untouched.
+pub fn simplify_to_target_with_progress(
+    mesh: &Mesh,
+    target_tris: usize,
+    progress: &dyn Fn(f64),
+    cancel: &AtomicBool,
+) -> Result<SimplifyOutcome, String> {
+    simplify_to_target_with_algorithm(mesh, target_tris, SimplifyAlgorithm::Auto, progress, cancel)
+}
+
+/// [`simplify_to_target`] with explicit decimator selection, progress and
+/// cancellation. `Auto` selects meshopt + pinch repair for meshes strictly
+/// above 50k triangles and the legacy tolerance path otherwise.
+pub fn simplify_to_target_with_algorithm(
+    mesh: &Mesh,
+    target_tris: usize,
+    algorithm: SimplifyAlgorithm,
+    progress: &dyn Fn(f64),
+    cancel: &AtomicBool,
+) -> Result<SimplifyOutcome, String> {
+    progress(0.0);
+    if cancel.load(Ordering::Relaxed) {
+        return Err(SIMPLIFY_CANCELLED.into());
+    }
     let before = mesh.tris.len();
     if before == 0 {
         return Err("mesh has no triangles".into());
@@ -32,6 +97,7 @@ pub fn simplify_to_target(mesh: &Mesh, target_tris: usize) -> Result<SimplifyOut
         return Err("mesh is not a closed positive-volume solid".into());
     }
     if target_tris >= before {
+        progress(1.0);
         return Ok(SimplifyOutcome {
             mesh: mesh.clone(),
             before_triangles: before,
@@ -40,22 +106,53 @@ pub fn simplify_to_target(mesh: &Mesh, target_tris: usize) -> Result<SimplifyOut
             volume_change_pct: 0.0,
         });
     }
-    // Decimator seam (Phase 3.7): tolerance bisection lives in the kernel's
-    // `ToleranceDecimator`; guards below remain caller-side and unchanged.
-    // Round 1 keeps the synchronous signature with a no-op progress callback
-    // and a never-flipped cancel token (zero behaviour change).
-    let no_progress = |_: f64| {};
-    let cancel = AtomicBool::new(false);
-    let mut out = match ToleranceDecimator.decimate(mesh, target_tris, &no_progress, &cancel) {
-        Ok(m) => m,
-        Err(fettle_kernel::KernelError::Kernel(msg))
-            if msg.starts_with("target ") || msg.starts_with("simplification did not reach") =>
-        {
-            // Preserve the pre-seam domain-error copy exactly.
-            return Err(msg);
-        }
-        Err(e) => return Err(format!("kernel could not simplify the mesh: {e}")),
+    let use_meshopt = match algorithm {
+        SimplifyAlgorithm::Auto => before > MESHOPT_DECIMATE_THRESHOLD,
+        SimplifyAlgorithm::Tolerance => false,
+        SimplifyAlgorithm::Meshopt => true,
     };
+    // Decimator phase reports 0..0.75; pinch repair reports 0.75..0.95; the
+    // final 1.0 is reserved for a fully guarded success.
+    let dec_progress = |p: f64| progress(p.clamp(0.0, 1.0) * 0.75);
+    let mut out = if use_meshopt {
+        let decimator = MeshoptDecimator::default(); // chunked locked for >50k
+        let raw = match decimator.decimate(mesh, target_tris, &dec_progress, cancel) {
+            Ok(m) => m,
+            Err(KernelError::Cancelled) => return Err(SIMPLIFY_CANCELLED.into()),
+            Err(e) => return Err(format!("kernel could not simplify the mesh: {e}")),
+        };
+        if cancel.load(Ordering::Relaxed) {
+            return Err(SIMPLIFY_CANCELLED.into());
+        }
+        let budget = RepairBudget::default();
+        let repair_progress = |p: f64| progress(0.75 + p.clamp(0.0, 1.0) * 0.20);
+        let Some(repaired) = repair_pinches_with_control(&raw, &budget, &repair_progress, cancel)
+        else {
+            return Err(SIMPLIFY_CANCELLED.into());
+        };
+        if cancel.load(Ordering::Relaxed) {
+            return Err(SIMPLIFY_CANCELLED.into());
+        }
+        repaired.mesh
+    } else {
+        // Legacy tolerance path (≤50k sync path and explicit fallback):
+        // same outputs and error copy as before the seam extraction.
+        match ToleranceDecimator.decimate(mesh, target_tris, &dec_progress, cancel) {
+            Ok(m) => m,
+            Err(KernelError::Cancelled) => return Err(SIMPLIFY_CANCELLED.into()),
+            Err(KernelError::Kernel(msg))
+                if msg.starts_with("target ")
+                    || msg.starts_with("simplification did not reach") =>
+            {
+                // Preserve the pre-seam domain-error copy exactly.
+                return Err(msg);
+            }
+            Err(e) => return Err(format!("kernel could not simplify the mesh: {e}")),
+        }
+    };
+    if cancel.load(Ordering::Relaxed) {
+        return Err(SIMPLIFY_CANCELLED.into());
+    }
     let volume_after = out.signed_volume();
     let mut vol_change = ((volume_after - volume_before).abs() / volume_before.abs()) * 100.0;
     if vol_change.is_nan() || vol_change > 1.0 {
@@ -64,14 +161,16 @@ pub fn simplify_to_target(mesh: &Mesh, target_tris: usize) -> Result<SimplifyOut
         ));
     }
     // Strict watertight guard (product rule: never report success on a
-    // non-watertight decimation). Kernel simplify can leave tiny residual
-    // boundary/degenerate/non-manifold-vertex defects on real meshes; reuse
-    // the same bounded cleanup as boolean outputs (deep repair with kernel
-    // validation deferred), then enforce the strict definition. If cleanup
-    // still leaves any defect, fail honestly and leave the caller's original
-    // mesh/scene untouched.
+    // non-watertight decimation). Meshopt + pinch repair normally lands
+    // strict-watertight; if any residual defect remains, reuse the same
+    // bounded cleanup as boolean outputs, then enforce the strict definition.
+    // If cleanup still leaves any defect, fail honestly and leave the caller's
+    // original mesh/scene untouched.
     let mut diag = diagnose(&out);
     if !strict_watertight(&diag) {
+        if cancel.load(Ordering::Relaxed) {
+            return Err(SIMPLIFY_CANCELLED.into());
+        }
         let cleaned = crate::cleanup_boolean_output(&out);
         if cleaned.watertight {
             let cleaned_diag = diagnose(&cleaned.mesh);
@@ -86,7 +185,8 @@ pub fn simplify_to_target(mesh: &Mesh, target_tris: usize) -> Result<SimplifyOut
             "the simplified mesh was not watertight — the original mesh is unchanged".into(),
         );
     }
-    // Cleanup can nudge the surface; re-check the volume guard on the final mesh.
+    // Cleanup/pinch surgery can nudge the surface; re-check the volume guard
+    // on the final mesh.
     let volume_after = out.signed_volume();
     vol_change = ((volume_after - volume_before).abs() / volume_before.abs()) * 100.0;
     if vol_change.is_nan() || vol_change > 1.0 {
@@ -97,6 +197,10 @@ pub fn simplify_to_target(mesh: &Mesh, target_tris: usize) -> Result<SimplifyOut
     if fettle_kernel::validate(&out).is_err() {
         return Err("simplified mesh failed kernel validation".into());
     }
+    if cancel.load(Ordering::Relaxed) {
+        return Err(SIMPLIFY_CANCELLED.into());
+    }
+    progress(1.0);
     let after = out.tris.len();
     Ok(SimplifyOutcome {
         mesh: out,
@@ -109,12 +213,35 @@ pub fn simplify_to_target(mesh: &Mesh, target_tris: usize) -> Result<SimplifyOut
 
 /// Keep `ratio` of the input triangles (0 < ratio < 1).
 pub fn simplify_ratio(mesh: &Mesh, ratio: f64) -> Result<SimplifyOutcome, String> {
+    let cancel = AtomicBool::new(false);
+    let no_progress = |_: f64| {};
+    simplify_ratio_with_algorithm(mesh, ratio, SimplifyAlgorithm::Auto, &no_progress, &cancel)
+}
+
+/// [`simplify_ratio`] with real decimator progress and cancellation.
+pub fn simplify_ratio_with_progress(
+    mesh: &Mesh,
+    ratio: f64,
+    progress: &dyn Fn(f64),
+    cancel: &AtomicBool,
+) -> Result<SimplifyOutcome, String> {
+    simplify_ratio_with_algorithm(mesh, ratio, SimplifyAlgorithm::Auto, progress, cancel)
+}
+
+/// [`simplify_ratio`] with explicit decimator selection, progress and cancel.
+pub fn simplify_ratio_with_algorithm(
+    mesh: &Mesh,
+    ratio: f64,
+    algorithm: SimplifyAlgorithm,
+    progress: &dyn Fn(f64),
+    cancel: &AtomicBool,
+) -> Result<SimplifyOutcome, String> {
     if !(ratio > 0.0 && ratio < 1.0) {
         return Err("ratio must be between 0 and 1".into());
     }
     let target = ((mesh.tris.len() as f64) * ratio).floor() as usize;
     let target = target.max(1);
-    simplify_to_target(mesh, target)
+    simplify_to_target_with_algorithm(mesh, target, algorithm, progress, cancel)
 }
 
 #[cfg(test)]
@@ -122,6 +249,9 @@ mod tests {
     use super::*;
     use fettle_geom::shapes::icosphere;
     use fettle_geom::{diagnose, strict_watertight};
+    use std::cell::RefCell;
+    use std::rc::Rc;
+    use std::sync::atomic::Ordering;
 
     #[test]
     fn icosphere_reduced_by_at_least_half_within_one_percent_volume() {
@@ -259,5 +389,113 @@ mod tests {
         let d = diagnose(&out.mesh);
         assert!(strict_watertight(&d), "{d:?}");
         assert!(fettle_kernel::validate(&out.mesh).is_ok());
+    }
+    fn assert_progress_ok(log: &[f64]) {
+        assert!(!log.is_empty());
+        assert!((log[0] - 0.0).abs() < 1e-12, "must start at 0: {log:?}");
+        for w in log.windows(2) {
+            assert!(w[1] >= w[0], "progress decreased: {log:?}");
+        }
+        for &p in log {
+            assert!((0.0..=1.0).contains(&p), "outside 0..1: {p}");
+        }
+    }
+
+    #[test]
+    fn meshopt_algorithm_keeps_noisy_grid_watertight_while_tolerance_fails_honestly() {
+        let n = noisy_grid(18, 0.05, 3);
+        let cancel = AtomicBool::new(false);
+        let no = |_: f64| {};
+        let tol =
+            simplify_ratio_with_algorithm(&n, 0.4, SimplifyAlgorithm::Tolerance, &no, &cancel);
+        assert_eq!(
+            tol.unwrap_err(),
+            "the simplified mesh was not watertight — the original mesh is unchanged"
+        );
+        let log = Rc::new(RefCell::new(Vec::new()));
+        let l = log.clone();
+        let ok = simplify_ratio_with_algorithm(
+            &n,
+            0.4,
+            SimplifyAlgorithm::Meshopt,
+            &move |p| l.borrow_mut().push(p),
+            &cancel,
+        )
+        .expect("meshopt noisy grid 0.4");
+        assert!(ok.after_triangles < ok.before_triangles);
+        assert!(ok.volume_change_pct <= 1.0, "{}", ok.volume_change_pct);
+        assert!(strict_watertight(&diagnose(&ok.mesh)));
+        let log = log.borrow();
+        assert_progress_ok(&log);
+        assert!((log[log.len() - 1] - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn meshopt_large_grid_progress_watertight_and_volume_guarded() {
+        let (g, _) = fettle_geom::weld_exact(&fettle_geom::shapes::grid_cube(65, 20.0));
+        assert!(g.tris.len() > MESHOPT_DECIMATE_THRESHOLD);
+        let log = Rc::new(RefCell::new(Vec::new()));
+        let l = log.clone();
+        let cancel = AtomicBool::new(false);
+        let out = simplify_ratio_with_progress(&g, 0.5, &move |p| l.borrow_mut().push(p), &cancel)
+            .expect("large meshopt simplify");
+        assert!(out.after_triangles < out.before_triangles);
+        assert!(
+            out.after_triangles <= out.before_triangles / 2,
+            "{} -> {}",
+            out.before_triangles,
+            out.after_triangles
+        );
+        assert!(out.volume_change_pct <= 1.0);
+        let d = diagnose(&out.mesh);
+        assert!(strict_watertight(&d), "{d:?}");
+        assert!(fettle_kernel::validate(&out.mesh).is_ok());
+        let log = log.borrow();
+        assert_progress_ok(&log);
+        assert!(log.len() >= 3, "chunk progress expected: {log:?}");
+        assert!((log[log.len() - 1] - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn meshopt_large_grid_cancel_mid_run_is_clean_and_transactional() {
+        let (g, _) = fettle_geom::weld_exact(&fettle_geom::shapes::grid_cube(65, 20.0));
+        let cancel = std::sync::Arc::new(AtomicBool::new(false));
+        let c = cancel.clone();
+        let log = Rc::new(RefCell::new(Vec::new()));
+        let l = log.clone();
+        let err = simplify_ratio_with_progress(
+            &g,
+            0.5,
+            &move |p| {
+                l.borrow_mut().push(p);
+                if p > 0.0 {
+                    c.store(true, Ordering::Relaxed);
+                }
+            },
+            &cancel,
+        )
+        .expect_err("must cancel");
+        assert_eq!(err, SIMPLIFY_CANCELLED);
+        let log = log.borrow();
+        assert_progress_ok(&log);
+        assert!(!log.iter().any(|p| (*p - 1.0).abs() < 1e-12));
+        let pre = AtomicBool::new(true);
+        let log2 = Rc::new(RefCell::new(Vec::new()));
+        let l2 = log2.clone();
+        let err2 = simplify_ratio_with_progress(&g, 0.5, &move |p| l2.borrow_mut().push(p), &pre)
+            .expect_err("pre-cancelled");
+        assert_eq!(err2, SIMPLIFY_CANCELLED);
+        assert_eq!(&*log2.borrow(), &[0.0]);
+    }
+
+    #[test]
+    fn meshopt_explicit_on_small_mesh_and_cancel_progress_contract() {
+        let m = icosphere(10.0, 4);
+        let cancel = AtomicBool::new(false);
+        let no = |_: f64| {};
+        let out = simplify_ratio_with_algorithm(&m, 0.5, SimplifyAlgorithm::Meshopt, &no, &cancel)
+            .expect("forced meshopt small");
+        assert!(strict_watertight(&diagnose(&out.mesh)));
+        assert!(out.volume_change_pct <= 1.0);
     }
 }

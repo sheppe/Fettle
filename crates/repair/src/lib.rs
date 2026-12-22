@@ -17,10 +17,12 @@
 
 pub mod deep;
 pub mod fill;
+pub mod pinch;
 pub mod simplify;
 pub mod thickness;
 
 pub use deep::{deep_repair, deep_repair_with_options};
+pub use pinch::{PinchRepairOutcome, RepairBudget, dedupe_duplicate_faces, repair_pinches};
 
 use fettle_geom::{
     Diagnostics, FxHashMap, Mesh, boundary_loops, build_edges, diagnose_welded, edge_groups,
