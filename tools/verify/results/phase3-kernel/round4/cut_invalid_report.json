@@ -1,0 +1,80 @@
+{
+  "commands": [
+    {
+      "cmd": "import",
+      "index": 1,
+      "object_ids": [
+        1
+      ],
+      "result": "Imported \"large_creature\" — 5,424 tris (stl).",
+      "status": "ok"
+    },
+    {
+      "cmd": "cut",
+      "index": 2,
+      "object_ids": [],
+      "result": "the plane does not cross the mesh interior.",
+      "status": "error"
+    },
+    {
+      "cmd": "export",
+      "index": 3,
+      "object_ids": [],
+      "result": "",
+      "status": "skipped"
+    }
+  ],
+  "commands_run": 1,
+  "commands_total": 3,
+  "errors": 1,
+  "failed_command": 2,
+  "outputs": [],
+  "redo_depth": 0,
+  "scene": {
+    "groups": [],
+    "objects": [
+      {
+        "bbox_mm": [
+          33.974,
+          -6.471,
+          0.0,
+          84.468,
+          44.023,
+          2.21
+        ],
+        "colour": null,
+        "id": 1,
+        "kind": "import",
+        "name": "large_creature",
+        "parent": null,
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "triangles": 5424,
+        "visible": true
+      }
+    ]
+  },
+  "schema": "fettle.run-report/1",
+  "script": "tools/verify/results/phase3-kernel/round4/cut_invalid_script.json",
+  "status": "operation_failed",
+  "undo_depth": 1,
+  "unit": "mm",
+  "unit_scale_to_mm": 1.0,
+  "version": 1
+}

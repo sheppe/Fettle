@@ -1,7 +1,7 @@
 {
   "phase": "3.7 P0-B",
   "head_baseline": "e052bd7",
-  "head_observed": "04f7fa3",
+  "head_observed": "02f9786",
   "binary": "/home/sheppe/projects/fettle/target/release/fettle",
   "cells": [
     {
@@ -208,7 +208,7 @@
         "sha256": "27029c2b42409ad527600ae5e90054e7e8af34f75da3553b0978449f2e6f6dca"
       },
       "exit_code": 1,
-      "wall_s": 0.032,
+      "wall_s": 0.046,
       "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__emboss/script.json (unit mm, 3 commands).\nImported \"bumpy_noisy_3_888\" \u2014 3,888 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
       "stderr_tail": "error: command 2 (emboss): the target has no planar face at the requested placement.\n",
       "report": {
@@ -816,7 +816,7 @@
         "sha256": "9f080eb7890b48282a4b305f7880c621104dec0429180649f281619f7889378f"
       },
       "exit_code": 1,
-      "wall_s": 0.154,
+      "wall_s": 0.112,
       "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__hollow/script.json (unit mm, 3 commands).\nImported \"high_genus_100k\" \u2014 130,572 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
       "stderr_tail": "error: command 2 (hollow): hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.\n",
       "report": {
@@ -1043,32 +1043,41 @@
         "decision": "scratch (4.7 MB >2 MB rule)",
         "sha256": "9f080eb7890b48282a4b305f7880c621104dec0429180649f281619f7889378f"
       },
-      "exit_code": 1,
-      "wall_s": 11.22,
-      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__simplify/script.json (unit mm, 3 commands).\nImported \"high_genus_100k\" \u2014 130,572 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
-      "stderr_tail": "error: command 2 (simplify): volume change 94.50% exceeds the 1% limit.\n",
+      "exit_code": 0,
+      "wall_s": 1.198,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__simplify/script.json (unit mm, 3 commands).\nImported \"high_genus_100k\" \u2014 130,572 tris (stl).\nSimplified \"high_genus_100k\" \u2014 130,572 \u2192 128,112 tris (\u22121.9%), volume change 0.0%.\nExported \"high_genus_100k\" \u2192 high_genus_100k__simplify/out.stl (128,112 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
       "report": {
-        "status": "operation_failed",
+        "status": "ok",
         "commands_total": 3,
-        "commands_run": 1,
-        "errors": 1,
-        "failed_command": 2,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
         "error": null,
-        "failed": {
-          "cmd": "simplify",
-          "index": 2,
-          "object_ids": [],
-          "result": "volume change 94.50% exceeds the 1% limit.",
-          "status": "error"
-        }
+        "failed": null
       },
-      "output": null,
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__simplify/out.stl",
+        "bytes": 6405684,
+        "triangles": 128112,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 46728.99999999961,
+        "surface_area": 179548.5
+      },
       "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__simplify/out.stl",
-      "classification": "honest_fail",
-      "reason": "volume change 94.50% exceeds the 1% limit.",
+      "classification": "success",
+      "reason": null,
       "input_tris": 130572,
       "input_volume": 46729.0000000006,
-      "volume_change_pct": null
+      "volume_change_pct": -0.0
     },
     {
       "cell_id": "large_creature|cut",
@@ -1342,32 +1351,41 @@
         "decision": "committed tools/verify/corpus/complex/large_creature.stl",
         "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80"
       },
-      "exit_code": 1,
-      "wall_s": 2.838,
-      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__hollow/script.json (unit mm, 3 commands).\nImported \"large_creature\" \u2014 5,424 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
-      "stderr_tail": "error: command 2 (hollow): hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.\n",
+      "exit_code": 0,
+      "wall_s": 11.411,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__hollow/script.json (unit mm, 3 commands).\nImported \"large_creature\" \u2014 5,424 tris (stl).\nHollowed \"large_creature\" \u2014 1 mm wall (method: offset).\nExported \"large_creature\" \u2192 large_creature__hollow/out.stl (9,210 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
       "report": {
-        "status": "operation_failed",
+        "status": "ok",
         "commands_total": 3,
-        "commands_run": 1,
-        "errors": 1,
-        "failed_command": 2,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
         "error": null,
-        "failed": {
-          "cmd": "hollow",
-          "index": 2,
-          "object_ids": [],
-          "result": "hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.",
-          "status": "error"
-        }
+        "failed": null
       },
-      "output": null,
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__hollow/out.stl",
+        "bytes": 460584,
+        "triangles": 9210,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 2,
+        "signed_volume": 4035.4694911202578,
+        "surface_area": 8086.318392639951
+      },
       "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__hollow/out.stl",
-      "classification": "honest_fail",
-      "reason": "hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.",
+      "classification": "success",
+      "reason": null,
       "input_tris": 5424,
       "input_volume": 4423.984010999635,
-      "volume_change_pct": null
+      "volume_change_pct": -8.782
     },
     {
       "cell_id": "large_creature|lithophane",
@@ -2282,32 +2300,41 @@
         "decision": "scratch",
         "sha256": "ce6ab958cd827fb3f103497246246a4f5427cb22d908da2e92e1789da8558d17"
       },
-      "exit_code": 1,
-      "wall_s": 9.592,
-      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__cut/script.json (unit mm, 3 commands).\nImported \"owlbear_repaired\" \u2014 1,680,604 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
-      "stderr_tail": "error: command 2 (cut): plane cut produced a non-watertight part.\n",
+      "exit_code": 0,
+      "wall_s": 13.233,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__cut/script.json (unit mm, 3 commands).\nImported \"owlbear_repaired\" \u2014 1,680,604 tris (stl).\nCut: keep top at z = 24 mm \u2014 \"owlbear_repaired\" \u2192 \"owlbear_repaired top\" (867,834 tris, 22,785.7 mm\u00b3).\nExported \"owlbear_repaired top\" \u2192 owlbear_repaired__cut/out.stl (867,834 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
       "report": {
-        "status": "operation_failed",
+        "status": "ok",
         "commands_total": 3,
-        "commands_run": 1,
-        "errors": 1,
-        "failed_command": 2,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
         "error": null,
-        "failed": {
-          "cmd": "cut",
-          "index": 2,
-          "object_ids": [],
-          "result": "plane cut produced a non-watertight part.",
-          "status": "error"
-        }
+        "failed": null
       },
-      "output": null,
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__cut/out.stl",
+        "bytes": 43391784,
+        "triangles": 867834,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 22785.667316463125,
+        "surface_area": 6411.643382623456
+      },
       "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__cut/out.stl",
-      "classification": "honest_fail",
-      "reason": "plane cut produced a non-watertight part.",
+      "classification": "success",
+      "reason": null,
       "input_tris": 1680604,
       "input_volume": 40210.77669566973,
-      "volume_change_pct": null
+      "volume_change_pct": -43.3344
     },
     {
       "cell_id": "owlbear_repaired|deep_repair",
@@ -2433,32 +2460,41 @@
         "decision": "scratch",
         "sha256": "ce6ab958cd827fb3f103497246246a4f5427cb22d908da2e92e1789da8558d17"
       },
-      "exit_code": 1,
-      "wall_s": 16.183,
-      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__emboss/script.json (unit mm, 3 commands).\nImported \"owlbear_repaired\" \u2014 1,680,604 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
-      "stderr_tail": "error: command 2 (emboss): emboss result is self-intersecting.\n",
+      "exit_code": 0,
+      "wall_s": 18.572,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__emboss/script.json (unit mm, 3 commands).\nImported \"owlbear_repaired\" \u2014 1,680,604 tris (stl).\nEmbossed \"F\" on \"owlbear_repaired\" \u2014 raised 1 mm, 1 glyph.\nExported \"owlbear_repaired\" \u2192 owlbear_repaired__emboss/out.stl (1,680,728 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
       "report": {
-        "status": "operation_failed",
+        "status": "ok",
         "commands_total": 3,
-        "commands_run": 1,
-        "errors": 1,
-        "failed_command": 2,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
         "error": null,
-        "failed": {
-          "cmd": "emboss",
-          "index": 2,
-          "object_ids": [],
-          "result": "emboss result is self-intersecting.",
-          "status": "error"
-        }
+        "failed": null
       },
-      "output": null,
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__emboss/out.stl",
+        "bytes": 84036484,
+        "triangles": 1680728,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 40215.80902298652,
+        "surface_area": 11048.699917061733
+      },
       "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__emboss/out.stl",
-      "classification": "honest_fail",
-      "reason": "emboss result is self-intersecting.",
+      "classification": "success",
+      "reason": null,
       "input_tris": 1680604,
       "input_volume": 40210.77669566973,
-      "volume_change_pct": null
+      "volume_change_pct": 0.0125
     },
     {
       "cell_id": "owlbear_repaired|hollow",
@@ -2499,32 +2535,41 @@
         "decision": "scratch",
         "sha256": "ce6ab958cd827fb3f103497246246a4f5427cb22d908da2e92e1789da8558d17"
       },
-      "exit_code": 1,
-      "wall_s": 11.291,
-      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__hollow/script.json (unit mm, 3 commands).\nImported \"owlbear_repaired\" \u2014 1,680,604 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
-      "stderr_tail": "error: command 2 (hollow): hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.\n",
+      "exit_code": 0,
+      "wall_s": 35.564,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__hollow/script.json (unit mm, 3 commands).\nImported \"owlbear_repaired\" \u2014 1,680,604 tris (stl).\nHollowed \"owlbear_repaired\" \u2014 1 mm wall (method: offset).\nExported \"owlbear_repaired\" \u2192 owlbear_repaired__hollow/out.stl (3,361,208 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
       "report": {
-        "status": "operation_failed",
+        "status": "ok",
         "commands_total": 3,
-        "commands_run": 1,
-        "errors": 1,
-        "failed_command": 2,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
         "error": null,
-        "failed": {
-          "cmd": "hollow",
-          "index": 2,
-          "object_ids": [],
-          "result": "hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.",
-          "status": "error"
-        }
+        "failed": null
       },
-      "output": null,
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__hollow/out.stl",
+        "bytes": 168060484,
+        "triangles": 3361208,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 2,
+        "signed_volume": 10941.702781043237,
+        "surface_area": 111300.42121870277
+      },
       "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__hollow/out.stl",
-      "classification": "honest_fail",
-      "reason": "hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.",
+      "classification": "success",
+      "reason": null,
       "input_tris": 1680604,
       "input_volume": 40210.77669566973,
-      "volume_change_pct": null
+      "volume_change_pct": -72.7891
     },
     {
       "cell_id": "owlbear_repaired|lithophane",
@@ -2728,8 +2773,8 @@
         "sha256": "ce6ab958cd827fb3f103497246246a4f5427cb22d908da2e92e1789da8558d17"
       },
       "exit_code": 0,
-      "wall_s": 14.329,
-      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__simplify/script.json (unit mm, 3 commands).\nImported \"owlbear_repaired\" \u2014 1,680,604 tris (stl).\nSimplified \"owlbear_repaired\" \u2014 1,680,604 \u2192 839,630 tris (\u221250.0%), volume change 0.1%.\nExported \"owlbear_repaired\" \u2192 owlbear_repaired__simplify/out.stl (839,630 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "wall_s": 10.576,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__simplify/script.json (unit mm, 3 commands).\nImported \"owlbear_repaired\" \u2014 1,680,604 tris (stl).\nSimplified \"owlbear_repaired\" \u2014 1,680,604 \u2192 837,836 tris (\u221250.1%), volume change 0.1%.\nExported \"owlbear_repaired\" \u2192 owlbear_repaired__simplify/out.stl (837,836 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
       "stderr_tail": "",
       "report": {
         "status": "ok",
@@ -2742,8 +2787,8 @@
       },
       "output": {
         "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__simplify/out.stl",
-        "bytes": 41981584,
-        "triangles": 839630,
+        "bytes": 41891884,
+        "triangles": 837836,
         "watertight": true,
         "closed_manifold": true,
         "orientation_consistent": true,
@@ -2752,16 +2797,16 @@
         "non_manifold_vertices": 0,
         "orientation_inconsistent_edges": 0,
         "degenerate_triangles": 0,
-        "connected_components": 27,
-        "signed_volume": 40188.37534637368,
-        "surface_area": 11026.731532044503
+        "connected_components": 1,
+        "signed_volume": 40188.713578433126,
+        "surface_area": 11021.413631856294
       },
       "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/owlbear_repaired__simplify/out.stl",
       "classification": "success",
       "reason": null,
       "input_tris": 1680604,
       "input_volume": 40210.77669566973,
-      "volume_change_pct": -0.0557
+      "volume_change_pct": -0.0549
     },
     {
       "cell_id": "merge_owlbear_base",
@@ -3122,7 +3167,7 @@
         "sha256": "8f83c323baff0685141910a1dc4f1b16d72bb6b8dc59448d555c657eac6c1d89"
       },
       "exit_code": 1,
-      "wall_s": 0.155,
+      "wall_s": 0.115,
       "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__hollow/script.json (unit mm, 3 commands).\nImported \"thin_wall_40k\" \u2014 39,996 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
       "stderr_tail": "error: command 2 (hollow): wall thickness 1 mm leaves no cavity in \"thin_wall_40k\". Use a thinner wall.\n",
       "report": {
@@ -3387,8 +3432,8 @@
     }
   ],
   "summary": {
-    "success": 35,
-    "honest_fail": 9,
+    "success": 40,
+    "honest_fail": 4,
     "n_a": 6
   }
 }

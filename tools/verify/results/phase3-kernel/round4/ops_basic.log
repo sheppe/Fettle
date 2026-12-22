@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/ops_basic.rs (target/debug/build/fettle-ops/9bfc12efe4769e06/out/ops_basic-9bfc12efe4769e06)
+
+running 8 tests
+test hollow_box_and_settle_and_relief ... ok
+test emboss_top_centres_on_actual_planar_face_not_bbox_center ... ok
+test booleans_nary_and_cut ... ok
+test cut_cleans_nonwatertight_kernel_output_like_booleans ... ok
+test emboss_raised_and_engraved ... ok
+test primitives_analytic_and_genus ... ok
+test hollow_rejects_no_cavity_and_accepts_thin_cavity ... ok
+test hollow_sdf_fallback_path_is_strict_and_named ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.55s
+

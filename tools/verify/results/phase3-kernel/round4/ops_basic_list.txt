@@ -1,0 +1,13 @@
+   Compiling fettle-ops v0.1.0 (/home/sheppe/projects/fettle/crates/ops)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running tests/ops_basic.rs (target/debug/build/fettle-ops/9bfc12efe4769e06/out/ops_basic-9bfc12efe4769e06)
+booleans_nary_and_cut: test
+cut_cleans_nonwatertight_kernel_output_like_booleans: test
+emboss_raised_and_engraved: test
+emboss_top_centres_on_actual_planar_face_not_bbox_center: test
+hollow_box_and_settle_and_relief: test
+hollow_rejects_no_cavity_and_accepts_thin_cavity: test
+hollow_sdf_fallback_path_is_strict_and_named: test
+primitives_analytic_and_genus: test
+
+8 tests, 0 benchmarks

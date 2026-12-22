@@ -1,0 +1,11 @@
+large_creature|hollow: success 11.411s 
+bumpy_noisy_3_888|emboss: honest_fail 0.046s the target has no planar face at the requested placement.
+bumpy_noisy_3_888|settle: honest_fail 0.034s no planar face was found to settle on.
+thin_wall_40k|hollow: honest_fail 0.115s wall thickness 1 mm leaves no cavity in "thin_wall_40k". Use a thinner wall.
+high_genus_100k|simplify: success 1.198s 
+high_genus_100k|hollow: honest_fail 0.112s hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.
+owlbear_repaired|simplify: success 10.576s 
+owlbear_repaired|hollow: success 35.564s 
+owlbear_repaired|cut: success 13.233s 
+owlbear_repaired|emboss: success 18.572s 
+SUMMARY {'success': 40, 'honest_fail': 4, 'n_a': 6} cells 50

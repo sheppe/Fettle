@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "unit": "mm",
+ "commands": [
+  {
+   "cmd": "import",
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl"
+  },
+  {
+   "cmd": "cut",
+   "plane": {
+    "axis": "z",
+    "offset": 100.0
+   },
+   "keep": "top"
+  },
+  {
+   "cmd": "export",
+   "path": "out.stl"
+  }
+ ]
+}
