@@ -543,9 +543,9 @@ impl Axis3 {
     }
     fn color(self) -> Color32 {
         match self {
-            Axis3::X => Color32::from_rgb(220, 80, 70),
-            Axis3::Y => Color32::from_rgb(90, 190, 90),
-            Axis3::Z => Color32::from_rgb(90, 140, 240),
+            Axis3::X => theme::AXIS_X,
+            Axis3::Y => theme::AXIS_Y,
+            Axis3::Z => theme::AXIS_Z,
         }
     }
 }
@@ -1293,6 +1293,8 @@ pub struct FettleApp {
     nav_drag_anchor: Option<Pos2>,
     nav_last_pos: Option<Pos2>,
     gizmo_hover: bool,
+    /// Object under the cursor (UI-T9 hover outline for unselected objects).
+    hover_object: Option<ObjId>,
 }
 
 #[derive(Clone, Default)]
@@ -1458,14 +1460,7 @@ fn dialog_layout_key(dlg: &Dialog, viewport_h: f32) -> u64 {
         }
         Dialog::Cut(d) => (4u8, d.plane.clone(), d.error.clone()).hash(&mut h),
         Dialog::Hollow(d) => (5u8, d.error.clone()).hash(&mut h),
-        Dialog::Simplify(d) => (
-            6u8,
-            d.target_mode,
-            d.error.clone(),
-            d.target_text.len(),
-            d.current_tris,
-        )
-            .hash(&mut h),
+        Dialog::Simplify(d) => (6u8, d.target_mode, d.error.clone(), d.current_tris).hash(&mut h),
         Dialog::Emboss(d) => (7u8, d.error.clone()).hash(&mut h),
         Dialog::Lithophane(d) => (8u8, d.error.clone()).hash(&mut h),
         Dialog::About => 9u8.hash(&mut h),
@@ -1862,6 +1857,7 @@ impl FettleApp {
             nav_drag_anchor: None,
             nav_last_pos: None,
             gizmo_hover: false,
+            hover_object: None,
         }
     }
 
@@ -4242,7 +4238,7 @@ impl FettleApp {
                     target_mode: false,
                     ratio: 50.0,
                     ratio_text: "50".into(),
-                    target_text: (tris / 2).to_string(),
+                    target_text: (((tris as f64) * 0.5).round() as usize).max(2).to_string(),
                     error: String::new(),
                     current_tris: tris,
                 }));
@@ -4656,71 +4652,117 @@ impl FettleApp {
         let is_selected = self.engine.scene.selection.contains(&id);
         let is_primary = self.engine.scene.selection.first() == Some(&id);
         let renaming = self.rename.as_ref().is_some_and(|(rid, _)| *rid == id);
-        ui.horizontal(|ui| {
-            ui.add_space(depth as f32 * 12.0);
-            // primary accent bar
-            if is_primary {
-                let (rect, _) = ui.allocate_exact_size(Vec2::new(4.0, 18.0), Sense::hover());
-                ui.painter().rect_filled(rect, 1.0, Color32::from_rgb(240, 160, 60));
-            }
-            if renaming {
-                let buf = &mut self.rename.as_mut().unwrap().1;
-                let resp = ui.text_edit_singleline(buf);
-                let acc = format!("Rename {}", obj_name);
-                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, acc.clone()));
-                if resp.lost_focus() || ui.input(|i| i.key_pressed(Key::Enter)) {
-                    let new_name = self.rename.take().unwrap().1;
-                    if ui.input(|i| i.key_pressed(Key::Escape)) {
-                        // handled below by shortcut; restore
-                    } else {
-                        if self
-                            .run_command(Command::Rename {
-                                target: Some(obj_name.clone()),
-                                name: new_name,
-                            })
-                            .is_ok()
-                        {
-                            self.dirty = true;
-                        }
-                    }
-                } else if ui.input(|i| i.key_pressed(Key::Escape)) {
-                    self.rename = None;
+        let row_w = ui.available_width().max(120.0);
+        let (row_rect, _) = ui.allocate_exact_size(Vec2::new(row_w, 28.0), Sense::hover());
+        let row_hovered = ui.rect_contains_pointer(row_rect);
+        let p = ui.painter_at(row_rect);
+        if is_selected {
+            p.rect_filled(
+                row_rect,
+                0.0,
+                Color32::from_rgba_unmultiplied(0x2f, 0xb6, 0xa8, 41),
+            );
+        } else if row_hovered {
+            p.rect_filled(row_rect, 0.0, theme::HOVER);
+        }
+        if is_selected {
+            p.rect_filled(
+                egui::Rect::from_min_size(row_rect.min, Vec2::new(3.0, row_rect.height())),
+                0.0,
+                theme::ACCENT,
+            );
+        }
+        let mut child = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(row_rect)
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+        );
+        child.add_space(depth as f32 * 12.0 + 12.0);
+        if renaming {
+            let buf = &mut self.rename.as_mut().unwrap().1;
+            let resp = child.add(egui::TextEdit::singleline(buf).desired_width(100.0));
+            let acc = format!("Rename {}", obj_name);
+            resp.widget_info(|| {
+                egui::WidgetInfo::labeled(egui::Role::TextInput, true, acc.clone())
+            });
+            if resp.lost_focus() || child.input(|i| i.key_pressed(Key::Enter)) {
+                let new_name = self.rename.take().unwrap().1;
+                if !child.input(|i| i.key_pressed(Key::Escape))
+                    && self
+                        .run_command(Command::Rename {
+                            target: Some(obj_name.clone()),
+                            name: new_name,
+                        })
+                        .is_ok()
+                {
+                    self.dirty = true;
                 }
-                return;
+            } else if child.input(|i| i.key_pressed(Key::Escape)) {
+                self.rename = None;
             }
-            let label = if is_primary {
-                RichText::new(&obj_name).strong()
-            } else if obj_visible {
-                RichText::new(&obj_name)
-            } else {
-                RichText::new(&obj_name).color(theme::TEXT_MUTED)
-            };
-            let resp = ui
-                .selectable_label(is_selected, label)
-                .on_hover_text("Click to select. Ctrl+click to add/remove. The first selected object is the primary (Subtract cuts from it).");
-            if resp.clicked() {
-                let mods = ui.input(|i| i.modifiers);
-                self.click_select_object(id, mods.ctrl || mods.command || mods.shift);
-                if resp.double_clicked() {
-                    self.rename = Some((id, obj_name.clone()));
-                }
-            }
-            if resp.double_clicked() {
-                self.rename = Some((id, obj_name.clone()));
-            }
-            if is_primary {
-                ui.label(RichText::new("primary").small().color(Color32::from_rgb(240, 160, 60)));
-            }
-            let mut vis = obj_visible;
-            let cb = ui.checkbox(&mut vis, "");
-            cb.widget_info(|| egui::WidgetInfo::labeled(egui::Role::CheckBox, true, format!("Show {}", obj_name)));
-            if cb.changed() {
-                let _ = self.run_command(Command::SetVisible {
-                    visible: vis,
-                    targets: Some(vec![obj_name.clone()]),
+            return;
+        }
+        let rich = if is_selected || is_primary {
+            RichText::new(&obj_name)
+                .size(theme::BODY_SIZE)
+                .strong()
+                .color(theme::TEXT_PRIMARY)
+        } else if obj_visible {
+            RichText::new(&obj_name)
+                .size(theme::BODY_SIZE)
+                .color(theme::TEXT_PRIMARY)
+        } else {
+            RichText::new(&obj_name)
+                .size(theme::BODY_SIZE)
+                .color(theme::TEXT_MUTED)
+        };
+        let resp = child
+            .add(
+                egui::Label::new(rich)
+                    .sense(Sense::click())
+                    .selectable(false),
+            )
+            .on_hover_text(
+                "Click to select. Ctrl+click to add/remove. The first selected object is the primary (Subtract cuts from it).",
+            );
+        if resp.clicked() {
+            let mods = child.input(|i| i.modifiers);
+            self.click_select_object(id, mods.ctrl || mods.command || mods.shift);
+        }
+        if resp.double_clicked() {
+            self.rename = Some((id, obj_name.clone()));
+        }
+        if is_primary {
+            egui::Frame::new()
+                .fill(Color32::from_rgba_unmultiplied(240, 165, 60, 31))
+                .stroke(Stroke::new(
+                    1.0,
+                    Color32::from_rgba_unmultiplied(240, 165, 60, 128),
+                ))
+                .corner_radius(egui::CornerRadius::same(4))
+                .inner_margin(egui::Margin::symmetric(3, 1))
+                .show(&mut child, |ui| {
+                    ui.label(
+                        RichText::new("primary")
+                            .size(10.5)
+                            .strong()
+                            .color(theme::WARNING),
+                    );
                 });
-            }
+        }
+        let remain = (child.available_width() - 22.0).max(0.0);
+        child.add_space(remain);
+        let mut vis = obj_visible;
+        let cb = child.checkbox(&mut vis, "");
+        cb.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::Role::CheckBox, true, format!("Show {}", obj_name))
         });
+        if cb.changed() {
+            let _ = self.run_command(Command::SetVisible {
+                visible: vis,
+                targets: Some(vec![obj_name.clone()]),
+            });
+        }
     }
 
     fn click_select_object(&mut self, id: ObjId, additive: bool) {
@@ -5784,11 +5826,7 @@ impl FettleApp {
                 .map(|c| Color32::from_rgb(c.0[0], c.0[1], c.0[2]))
                 .unwrap_or(Color32::from_rgb(170, 185, 205));
             let selected = self.engine.scene.selection.contains(&co.id);
-            let col = if selected {
-                Color32::from_rgb(245, 160, 60)
-            } else {
-                col
-            };
+            let hovered = self.hover_object == Some(co.id) && !selected;
             if let Some(wm) = &co.small_mesh {
                 for t in &wm.tris {
                     let pts: Vec<Pos2> = t
@@ -5799,10 +5837,17 @@ impl FettleApp {
                         })
                         .collect();
                     if pts.len() == 3 {
+                        let stroke = if selected {
+                            Stroke::new(2.5, theme::ACCENT)
+                        } else if hovered {
+                            Stroke::new(1.5, Color32::from_rgba_unmultiplied(0xe7, 0xea, 0xf0, 153))
+                        } else {
+                            Stroke::new(0.6, col)
+                        };
                         p.add(egui::Shape::convex_polygon(
                             pts.clone(),
                             Color32::from_rgba_unmultiplied(col.r(), col.g(), col.b(), 90),
-                            Stroke::new(if selected { 1.5 } else { 0.6 }, col),
+                            stroke,
                         ));
                     }
                 }
@@ -5836,7 +5881,14 @@ impl FettleApp {
                 ];
                 for (a, b) in edges {
                     if let (Some(pa), Some(pb)) = (proj(corners[a]), proj(corners[b])) {
-                        p.line_segment([pa, pb], Stroke::new(1.5, col));
+                        let stroke = if selected {
+                            Stroke::new(2.5, theme::ACCENT)
+                        } else if hovered {
+                            Stroke::new(1.5, Color32::from_rgba_unmultiplied(0xe7, 0xea, 0xf0, 153))
+                        } else {
+                            Stroke::new(1.5, col)
+                        };
+                        p.line_segment([pa, pb], stroke);
                     }
                 }
             }
@@ -5893,6 +5945,73 @@ impl FettleApp {
                 Color32::from_rgba_unmultiplied(col.r(), col.g(), col.b(), 28),
             );
             p.rect_stroke(sr, 0.0, Stroke::new(1.0, col), egui::StrokeKind::Inside);
+        }
+        // UI-T9 selection chip (top-left) and primary amber outline dot.
+        if let Some(sel) = self.ui_cache.as_ref().and_then(|c| c.selection.clone()) {
+            let text = if sel.count == 1 {
+                format!(
+                    "{} — selected · primary · {}",
+                    sel.primary_name, sel.bbox_txt
+                )
+            } else {
+                format!(
+                    "{} selected · primary: {} · {}",
+                    sel.count, sel.primary_name, sel.bbox_txt
+                )
+            };
+            if let Some(bb) = self
+                .ui_cache
+                .as_ref()
+                .and_then(|c| c.objects.iter().find(|o| o.id == sel.primary_id))
+                .map(|o| o.bbox)
+                .filter(|b| !b.is_empty())
+            {
+                let mut best: Option<Pos2> = None;
+                for x in [bb.min.x, bb.max.x] {
+                    for y in [bb.min.y, bb.max.y] {
+                        for z in [bb.min.z, bb.max.z] {
+                            if let Some(p) = cam.project(rect, [x as f32, y as f32, z as f32]) {
+                                let better = match best {
+                                    None => true,
+                                    Some(q) => {
+                                        p.x > q.x + 1e-3 || ((p.x - q.x).abs() <= 1e-3 && p.y < q.y)
+                                    }
+                                };
+                                if better {
+                                    best = Some(p);
+                                }
+                            }
+                        }
+                    }
+                }
+                if let Some(p) = best {
+                    ui.painter_at(rect).circle_filled(p, 3.0, theme::WARNING);
+                }
+            }
+            let mut child = ui.new_child(
+                egui::UiBuilder::new()
+                    .max_rect(egui::Rect::from_min_size(
+                        egui::pos2(rect.left() + 12.0, rect.top() + 12.0),
+                        Vec2::new(360.0, 40.0),
+                    ))
+                    .layout(egui::Layout::left_to_right(egui::Align::Min)),
+            );
+            egui::Frame::new()
+                .fill(theme::CARD_SCRIM)
+                .stroke(Stroke::new(1.0, theme::BORDER))
+                .corner_radius(egui::CornerRadius::same(6))
+                .inner_margin(egui::Margin::symmetric(8, 4))
+                .show(&mut child, |ui| {
+                    ui.set_max_width(344.0);
+                    let label = ui.add(
+                        egui::Label::new(
+                            RichText::new(&text).size(12.0).color(theme::TEXT_PRIMARY),
+                        )
+                        .truncate()
+                        .selectable(false),
+                    );
+                    label.on_hover_text(&text);
+                });
         }
         // Gizmo + selection outline overlay
         if !self.engine.scene.selection.is_empty() {
@@ -6556,35 +6675,178 @@ impl FettleApp {
         let Some(c) = cam.project(rect, o3) else {
             return;
         };
-        let len = 48.0f32;
+        let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+        let hover_hit = pointer.and_then(|pos| self.gizmo_handle_hit(rect, pos));
+        let active_axis = self.gizmo_drag.as_ref().map(|d| (d.axis, d.uniform));
+        if self.gizmo_drag.is_some() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+        } else if hover_hit.is_some() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        }
+        self.gizmo_hover = hover_hit.is_some();
+        let axes_hidden = self.gizmo_mode == GizmoMode::Scale && self.scale_link;
+        let mut dirs: Vec<(Axis3, Vec2)> = Vec::new();
         for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
-            if self.gizmo_mode == GizmoMode::Scale && self.scale_link {
-                continue;
-            }
             let v = ax.vec() * 10.0;
             let tip = [o3[0] + v.x as f32, o3[1] + v.y as f32, o3[2] + v.z as f32];
             let Some(t) = cam.project(rect, tip) else {
                 continue;
             };
-            let dir = (t - c).normalized();
-            let end = c + dir * len;
-            p.line_segment([c, end], Stroke::new(3.0, ax.color()));
-            p.circle_filled(end, 4.5, ax.color());
+            let delta = t - c;
+            if delta.length() > 1e-4 {
+                dirs.push((ax, delta.normalized()));
+            }
+        }
+        let halo = |axis: Axis3| -> bool {
+            matches!(hover_hit, Some(GizmoHandle::Axis(a)) if a == axis)
+                || matches!(active_axis, Some((a, false)) if a == axis)
+        };
+        // Rotate mode: three 120-degree ring arcs at 58 px with small gaps,
+        // coloured by axis sector and 3 px wide.
+        if self.gizmo_mode == GizmoMode::Rotate {
+            let radius = 58.0f32;
+            let segs = 72;
+            let mut prev: Option<Pos2> = None;
+            for i in 0..=segs {
+                let ang = std::f32::consts::TAU * i as f32 / segs as f32;
+                let deg = ang.to_degrees().rem_euclid(360.0);
+                let sector = ((deg / 120.0).floor() as usize).min(2);
+                let near_gap = (deg % 120.0) < 5.0 || (deg % 120.0) > 115.0;
+                let pt = c + Vec2::new(ang.cos(), ang.sin()) * radius;
+                if let Some(q) = prev
+                    && !near_gap
+                {
+                    let ax = [Axis3::X, Axis3::Y, Axis3::Z][sector];
+                    let active = matches!(active_axis, Some((a, false)) if a == ax);
+                    let hov = matches!(hover_hit, Some(GizmoHandle::Axis(a)) if a == ax);
+                    if active {
+                        p.line_segment([q, pt], Stroke::new(5.0, ax.color()));
+                        p.line_segment([q, pt], Stroke::new(2.0, Color32::WHITE));
+                    } else if hov {
+                        p.line_segment([q, pt], Stroke::new(5.0, Color32::WHITE));
+                        p.line_segment([q, pt], Stroke::new(3.0, ax.color()));
+                    } else {
+                        p.line_segment([q, pt], Stroke::new(3.0, ax.color()));
+                    }
+                }
+                prev = Some(pt);
+            }
+            // Origin centre handle is still drawn on top of the ring.
+        }
+        if self.gizmo_mode != GizmoMode::Rotate {
+            for (ax, dir) in &dirs {
+                if axes_hidden {
+                    continue;
+                }
+                let ax = *ax;
+                let dir = *dir;
+                let is_hover = halo(ax);
+                let is_active = matches!(active_axis, Some((a, false)) if a == ax);
+                let len = if is_hover { 44.0 * 1.1 } else { 44.0 };
+                let end = c + dir * len;
+                let perp = Vec2::new(-dir.y, dir.x);
+                let stroke = if is_active {
+                    Stroke::new(4.0, ax.color())
+                } else if is_hover {
+                    Stroke::new(4.5, Color32::WHITE)
+                } else {
+                    Stroke::new(3.0, ax.color())
+                };
+                match self.gizmo_mode {
+                    GizmoMode::Translate => {
+                        let shaft_end = end - dir * 14.0;
+                        p.line_segment([c, shaft_end], stroke);
+                        if is_active {
+                            p.line_segment([c, shaft_end], Stroke::new(1.5, Color32::WHITE));
+                        }
+                        let base = end - dir * 14.0;
+                        let tri = vec![base + perp * 5.0, base - perp * 5.0, end];
+                        p.add(egui::Shape::convex_polygon(
+                            tri,
+                            if is_active {
+                                Color32::WHITE
+                            } else {
+                                ax.color()
+                            },
+                            if is_hover && !is_active {
+                                Stroke::new(2.0, Color32::WHITE)
+                            } else {
+                                Stroke::NONE
+                            },
+                        ));
+                    }
+                    GizmoMode::Scale => {
+                        p.line_segment([c, end], stroke);
+                        if is_active {
+                            p.line_segment([c, end], Stroke::new(1.5, Color32::WHITE));
+                        }
+                        let size = if is_hover { 11.0 } else { 10.0 };
+                        let cube = egui::Rect::from_center_size(end, Vec2::splat(size));
+                        p.rect_filled(
+                            cube,
+                            1.0,
+                            if is_active {
+                                Color32::WHITE
+                            } else {
+                                ax.color()
+                            },
+                        );
+                        if is_hover && !is_active {
+                            p.rect_stroke(
+                                cube.expand(1.0),
+                                1.0,
+                                Stroke::new(2.0, Color32::WHITE),
+                                egui::StrokeKind::Outside,
+                            );
+                        }
+                    }
+                    GizmoMode::Rotate => {}
+                }
+            }
+        }
+        // Letters at the axis tips, drawn last so they stay readable on top.
+        for (ax, dir) in &dirs {
+            let ax = *ax;
+            let pos = c + *dir * 44.0 + *dir * 8.0;
+            let color = if axes_hidden && ax != Axis3::X {
+                dimmed(theme::TEXT_PRIMARY, true)
+            } else {
+                theme::TEXT_PRIMARY
+            };
+            for off in [
+                Vec2::new(-1.0, 0.0),
+                Vec2::new(1.0, 0.0),
+                Vec2::new(0.0, -1.0),
+                Vec2::new(0.0, 1.0),
+            ] {
+                p.text(
+                    pos + off,
+                    Align2::LEFT_CENTER,
+                    ax.label(),
+                    egui::FontId::proportional(11.0),
+                    Color32::from_rgba_unmultiplied(10, 12, 16, 220),
+                );
+            }
             p.text(
-                end + Vec2::new(6.0, -6.0),
+                pos,
                 Align2::LEFT_CENTER,
                 ax.label(),
-                egui::FontId::proportional(12.0),
-                ax.color(),
+                egui::FontId::proportional(11.0),
+                color,
             );
         }
-        if self.gizmo_mode == GizmoMode::Scale {
-            p.circle_filled(c, 6.0, Color32::from_rgb(235, 235, 235));
-            p.circle_stroke(c, 6.0, Stroke::new(1.5, Color32::from_rgb(60, 60, 60)));
+        // Centre uniform handle: 12 px circle, accent 2 px border, soft fill.
+        let centre_hover = matches!(hover_hit, Some(GizmoHandle::Uniform))
+            || matches!(active_axis, Some((_, true)));
+        p.circle_filled(
+            c,
+            6.0,
+            Color32::from_rgba_unmultiplied(0x2f, 0xb6, 0xa8, 41),
+        );
+        p.circle_stroke(c, 6.0, Stroke::new(2.0, theme::ACCENT));
+        if centre_hover {
+            p.circle_stroke(c, 8.0, Stroke::new(2.0, Color32::WHITE));
         }
-        // Gizmo mode now lives in the persistent toolbar segmented control
-        // (UI-T3); no contextual mode strip is drawn over the viewport.
-        self.gizmo_hover = false;
     }
 
     fn gizmo_handle_hit(&self, rect: egui::Rect, pos: Pos2) -> Option<GizmoHandle> {
@@ -6594,8 +6856,15 @@ impl FettleApp {
         if self.gizmo_mode == GizmoMode::Scale && pos.distance(c) <= 9.0 {
             return Some(GizmoHandle::Uniform);
         }
+        if self.gizmo_mode == GizmoMode::Rotate {
+            let d = pos.distance(c);
+            if (d - 58.0).abs() <= 14.0 {
+                let ang = (pos - c).angle().to_degrees().rem_euclid(360.0);
+                let sector = ((ang / 120.0).floor() as usize).min(2);
+                return Some(GizmoHandle::Axis([Axis3::X, Axis3::Y, Axis3::Z][sector]));
+            }
+        }
         let axes_hidden = self.gizmo_mode == GizmoMode::Scale && self.scale_link;
-        let len = 48.0f32;
         let mut best: Option<(f32, Axis3)> = None;
         for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
             if axes_hidden {
@@ -6606,15 +6875,17 @@ impl FettleApp {
             let Some(t) = self.camera.project(rect, tip) else {
                 continue;
             };
-            let dir = (t - c).normalized();
-            let end = c + dir * len;
-            // distance from pos to segment c..end
+            let delta = t - c;
+            if delta.length() < 1e-4 {
+                continue;
+            }
+            let dir = delta.normalized();
+            let end = c + dir * 44.0;
             let seg = end - c;
             let l2 = seg.length_sq().max(1e-6);
             let u = ((pos - c).dot(seg) / l2).clamp(0.0, 1.0);
-            let closest = c + seg * u;
-            let d = pos.distance(closest);
-            if d <= 12.0 && best.is_none_or(|(bd, _)| d < bd) {
+            let d = pos.distance(c + seg * u);
+            if d <= 14.0 && best.is_none_or(|(bd, _)| d < bd) {
                 best = Some((d, ax));
             }
         }
@@ -6635,20 +6906,22 @@ impl FettleApp {
         let Some(c) = self.camera.project(rect, o3) else {
             return false;
         };
-        let len = 48.0f32;
         for ax in [Axis3::X, Axis3::Y, Axis3::Z] {
             let v = ax.vec() * 10.0;
             let tip = [o3[0] + v.x as f32, o3[1] + v.y as f32, o3[2] + v.z as f32];
             let Some(t) = self.camera.project(rect, tip) else {
                 continue;
             };
-            let dir = (t - c).normalized();
-            let end = c + dir * len;
+            let delta = t - c;
+            if delta.length() < 1e-4 {
+                continue;
+            }
+            let dir = delta.normalized();
+            let end = c + dir * 44.0;
             let seg = end - c;
             let l2 = seg.length_sq().max(1e-6);
             let u = ((pos - c).dot(seg) / l2).clamp(0.0, 1.0);
-            let closest = c + seg * u;
-            if pos.distance(closest) <= 12.0 {
+            if pos.distance(c + seg * u) <= 14.0 {
                 return true;
             }
         }
@@ -6666,6 +6939,11 @@ impl FettleApp {
         let hover_pos = ui.ctx().input(|i| i.pointer.hover_pos());
         let mods = ui.ctx().input(|i| i.modifiers);
         let wheel = ui.ctx().input(|i| i.smooth_scroll_delta.y);
+        self.hover_object = if response.hovered() && self.gizmo_drag.is_none() {
+            pointer.and_then(|p| viewport::pick(&self.engine.scene, cam, rect, p))
+        } else {
+            None
+        };
         let mut repaint = false;
 
         // Wheel zoom to cursor (all presets).
@@ -7227,7 +7505,14 @@ impl FettleApp {
         }
         let max_h = (ctx.content_rect().height() * 0.7).clamp(200.0, 520.0);
         let modal_id = egui::Id::unique("fettle_modal");
-        let layout_key = dialog_layout_key(dlg, ctx.content_rect().height());
+        let mut layout_key = dialog_layout_key(dlg, ctx.content_rect().height());
+        if matches!(dlg, Dialog::Preferences) {
+            let idx = NavPreset::ALL
+                .iter()
+                .position(|p| *p == self.navigation_preset)
+                .unwrap_or(0) as u64;
+            layout_key ^= (idx + 1) << 48;
+        }
         let layout_changed = self.dialog_layout_key != Some(layout_key);
         self.dialog_layout_key = Some(layout_key);
         if !layout_changed && let Some(id) = self.dialog_error_focus.take() {
@@ -7599,73 +7884,179 @@ impl FettleApp {
                     let mut simplify_enter = false;
                     let ratio_id = egui::Id::unique("dlg_simplify_ratio");
                     let target_id = egui::Id::unique("dlg_simplify_target");
-                    let target_err = d.error.starts_with("Target");
-                    let ratio_err = !d.error.is_empty() && !target_err;
+                    let ratio_err = d.error == "Ratio must be a number between 1 and 99.";
+                    let target_err =
+                        d.error == "Target triangles must be a whole number of at least 2.";
                     ui.horizontal(|ui| {
-                        ui.radio_value(&mut d.target_mode, false, "Keep ratio");
-                        ui.radio_value(&mut d.target_mode, true, "Set target");
+                        ui.spacing_mut().item_spacing.x = 2.0;
+                        let keep = segmented_button(ui, "Keep ratio", !d.target_mode, 96.0);
+                        let target = segmented_button(ui, "Set target", d.target_mode, 96.0);
+                        let arrows = keep.has_focus() || target.has_focus();
+                        let left = ui.input(|i| i.key_pressed(egui::Key::ArrowLeft));
+                        let right = ui.input(|i| i.key_pressed(egui::Key::ArrowRight));
+                        if keep.clicked() || (arrows && left) {
+                            d.target_mode = false;
+                            d.error.clear();
+                            self.dialog_error_focus = Some(ratio_id);
+                        } else if target.clicked() || (arrows && right) {
+                            d.target_mode = true;
+                            d.error.clear();
+                            self.dialog_error_focus = Some(target_id);
+                        }
                     });
-                    ui.label(format!("Current: {} triangles", fmt_int(d.current_tris)));
-                    ui.add_enabled(!d.target_mode, egui::Slider::new(&mut d.ratio, 1.0..=100.0).text("Ratio (%)"));
-                    ui.horizontal(|ui| {
-                        let l = ui.label("Ratio (%)");
-                        let mut rt = d.ratio_text.clone();
-                        let r = ui.add(
-                            egui::TextEdit::singleline(&mut rt)
-                                .id(ratio_id)
-                                .desired_width(70.0),
+                    ui.label(
+                        RichText::new(format!(
+                            "Current: {} triangles",
+                            fmt_int(d.current_tris)
+                        ))
+                        .size(12.5)
+                        .color(theme::TEXT_SECONDARY),
+                    );
+                    if !d.target_mode {
+                        let ratio_label = ui.label(
+                            RichText::new("Ratio (%)")
+                                .size(theme::BODY_SIZE)
+                                .color(theme::TEXT_SECONDARY),
                         );
-                        let r = r.labelled_by(l.id);
-                        if focus_first {
-                            ui.memory_mut(|m| m.request_focus(r.id));
-                        }
-                        if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                            simplify_enter = true;
-                        }
-                        if ratio_err {
-                            ui.painter().rect_stroke(
-                                r.rect.expand(1.0),
-                                egui::CornerRadius::same(4),
-                                Stroke::new(1.5, theme::ERROR),
-                                egui::StrokeKind::Outside,
+                        ui.horizontal(|ui| {
+                            let mut ratio = d.ratio.clamp(1.0, 99.0);
+                            let slider = ui.add(
+                                egui::Slider::new(&mut ratio, 1.0..=99.0).show_value(false),
                             );
-                        }
-                        if rt != d.ratio_text {
-                            d.ratio_text = rt;
-                            if let Some(v) = parse_f64(&d.ratio_text) {
-                                d.ratio = v.clamp(1.0, 100.0) as f32;
+                            slider.widget_info(|| {
+                                egui::WidgetInfo::labeled(
+                                    egui::Role::Slider,
+                                    true,
+                                    "Ratio slider",
+                                )
+                            });
+                            if slider.changed() {
+                                d.ratio = ratio;
+                                let v = ratio.round();
+                                d.ratio_text = if (ratio - v).abs() < 0.05 {
+                                    format!("{}", v as i32)
+                                } else {
+                                    format!("{ratio:.1}")
+                                };
                             }
-                        }
-                    });
-                    if ratio_err {
-                        dialog_error_label(ui, &d.error);
-                    }
-                    ui.horizontal(|ui| {
-                        let l = ui.label("Target triangles");
-                        let r = ui.add(
-                            egui::TextEdit::singleline(&mut d.target_text)
-                                .id(target_id)
-                                .desired_width(90.0),
-                        );
-                        let r = r.labelled_by(l.id);
-                        if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                            simplify_enter = true;
-                        }
-                        if target_err {
-                            ui.painter().rect_stroke(
-                                r.rect.expand(1.0),
-                                egui::CornerRadius::same(4),
-                                Stroke::new(1.5, theme::ERROR),
-                                egui::StrokeKind::Outside,
+                            let mut rt = d.ratio_text.clone();
+                            let r = ui.add_sized(
+                                Vec2::new(64.0, 32.0),
+                                egui::TextEdit::singleline(&mut rt)
+                                    .id(ratio_id)
+                                    .align(egui::Align2::RIGHT_CENTER),
                             );
+                            let r = r.labelled_by(ratio_label.id);
+                            ui.label("%");
+                            if r.changed()
+                                && let Some(v) = parse_f64(&rt)
+                                && (1.0..=99.0).contains(&v)
+                            {
+                                d.ratio = v as f32;
+                            }
+                            if rt != d.ratio_text {
+                                d.ratio_text = rt;
+                            }
+                            if ratio_err {
+                                ui.painter().rect_stroke(
+                                    r.rect.expand(1.0),
+                                    egui::CornerRadius::same(4),
+                                    Stroke::new(1.5, theme::ERROR),
+                                    egui::StrokeKind::Outside,
+                                );
+                            }
+                            if focus_first {
+                                ui.memory_mut(|m| m.request_focus(r.id));
+                            }
+                            if r.lost_focus()
+                                && ui.input(|i| i.key_pressed(egui::Key::Enter))
+                            {
+                                simplify_enter = true;
+                            }
+                        });
+                        if ratio_err {
+                            dialog_error_label(ui, &d.error);
                         }
-                    });
-                    if target_err {
+                    } else {
+                        let target_label = ui.label(
+                            RichText::new("Target triangles")
+                                .size(theme::BODY_SIZE)
+                                .color(theme::TEXT_SECONDARY),
+                        );
+                        ui.horizontal(|ui| {
+                            let r = ui.add_sized(
+                                Vec2::new(100.0, 32.0),
+                                egui::TextEdit::singleline(&mut d.target_text)
+                                    .id(target_id)
+                                    .align(egui::Align2::RIGHT_CENTER),
+                            );
+                            let r = r.labelled_by(target_label.id);
+                            if target_err {
+                                ui.painter().rect_stroke(
+                                    r.rect.expand(1.0),
+                                    egui::CornerRadius::same(4),
+                                    Stroke::new(1.5, theme::ERROR),
+                                    egui::StrokeKind::Outside,
+                                );
+                            }
+                            if focus_first {
+                                ui.memory_mut(|m| m.request_focus(r.id));
+                            }
+                            if r.lost_focus()
+                                && ui.input(|i| i.key_pressed(egui::Key::Enter))
+                            {
+                                simplify_enter = true;
+                            }
+                        });
+                        // Accessible field label via labelled_by is supplied by
+                        // the visible "Target triangles" label above; the blank
+                        // spacer keeps the field aligned without duplicate text.
+                        let target = d.target_text.trim().parse::<usize>().ok();
+                        let pct = target
+                            .map(|t| {
+                                if d.current_tris == 0 {
+                                    0
+                                } else {
+                                    ((t as f64 / d.current_tris as f64) * 100.0)
+                                        .round()
+                                        .clamp(0.0, 100.0) as i32
+                                }
+                            })
+                            .unwrap_or(0);
+                        ui.label(theme::small_muted(format!("≈ {pct}% of current")));
+                        ui.label(theme::small_muted(format!(
+                            "{} → {} triangles",
+                            fmt_int(d.current_tris),
+                            fmt_int(target.unwrap_or(0))
+                        )));
+                        if target_err {
+                            dialog_error_label(ui, &d.error);
+                        }
+                    }
+                    if !d.error.is_empty() && !ratio_err && !target_err {
                         dialog_error_label(ui, &d.error);
                     }
-                    ui.label("Simplification must stay watertight with volume change at or below 1%.");
+                    ui.allocate_ui_with_layout(
+                        Vec2::new(460.0, 0.0),
+                        egui::Layout::top_down(egui::Align::Min),
+                        |ui| {
+                            ui.set_width(460.0);
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new(
+                                        "Simplification must stay watertight with volume change at or below 1%.",
+                                    )
+                                    .size(theme::SMALL_SIZE)
+                                    .color(theme::TEXT_SECONDARY),
+                                )
+                                .wrap()
+                                .selectable(false),
+                            );
+                        },
+                    );
                     dialog_row(ui, |ui| {
                         if dialog_primary_button(ui, "Simplify", true).clicked() || simplify_enter {
+                            d.error.clear();
                             if d.target_mode {
                                 match d.target_text.trim().parse::<usize>() {
                                     Ok(n) if n >= 2 => {
@@ -7677,7 +8068,7 @@ impl FettleApp {
                                             tris,
                                         ) {
                                             Ok(_) => { self.dialog = None; close_after = true; }
-                                            Err(e) => { d.error = e; self.dialog_error_focus = Some(target_id); }
+                                            Err(e) => { d.error = e; }
                                         }
                                     }
                                     _ => {
@@ -7687,22 +8078,21 @@ impl FettleApp {
                                     }
                                 }
                             } else {
-                                let r = parse_f64(&d.ratio_text).map(|v| v / 100.0).or_else(|| Some(d.ratio as f64 / 100.0));
-                                match r {
-                                    Some(v) if v > 0.0 && v < 1.0 => {
+                                match parse_f64(&d.ratio_text) {
+                                    Some(v) if (1.0..=99.0).contains(&v) => {
                                         let tris = self.selected_primary_tris();
                                         match self.dispatch_command(
-                                            Command::Simplify { spec: SimplifySpec::Ratio(v), target: None },
+                                            Command::Simplify { spec: SimplifySpec::Ratio(v / 100.0), target: None },
                                             BusyKind::Simplify,
                                             "Simplifying",
                                             tris,
                                         ) {
                                             Ok(_) => { self.dialog = None; close_after = true; }
-                                            Err(e) => { d.error = e; self.dialog_error_focus = Some(ratio_id); }
+                                            Err(e) => { d.error = e; }
                                         }
-                                    },
+                                    }
                                     _ => {
-                                        d.error = "Ratio must be between 1 and 99 percent.".into();
+                                        d.error = "Ratio must be a number between 1 and 99.".into();
                                         self.dialog_error_focus = Some(ratio_id);
                                         self.set_status(d.error.clone(), true);
                                     }

@@ -553,8 +553,11 @@ fn fs(in: VOut) -> @location(0) vec4<f32> {
     let light = 0.28 + 0.55 * ndl + 0.17 * ndf;
     var c = in.color * light;
     if (in.flags > 0.5) {
-        let rim = pow(1.0 - abs(dot(n, normalize(vec3<f32>(0.0, 0.0, 1.0)))), 2.0);
-        c = mix(c, vec3<f32>(1.0, 0.56, 0.12), 0.38 + 0.35 * rim);
+        // UI-T9: keep the base material/shading; add only a thin teal rim and
+        // a subtle inner tint (<=8%) instead of replacing the fill with orange.
+        let rim = pow(1.0 - abs(dot(n, normalize(vec3<f32>(0.0, 0.0, 1.0)))), 3.0);
+        let accent = vec3<f32>(0.1843, 0.7137, 0.6588);
+        c = mix(c, accent, 0.06 + 0.80 * rim);
     }
     return vec4<f32>(c, 1.0);
 }
