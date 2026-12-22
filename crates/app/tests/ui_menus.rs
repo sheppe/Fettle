@@ -206,6 +206,28 @@ fn help_menu_and_keyboard_shortcuts_dialog_rows() {
             "missing action label {action}"
         );
     }
+    for (shortcut, action) in [
+        ("Delete / Backspace", "Delete selection"),
+        ("Ctrl+Y / Ctrl+Shift+Z", "Redo"),
+        ("F / F6 / double-click MMB", "Fit all visible objects"),
+    ] {
+        let sr = h
+            .query_all_by_label(shortcut)
+            .next()
+            .unwrap_or_else(|| panic!("missing shortcut {shortcut}"))
+            .rect();
+        let ar = h
+            .query_all_by_label(action)
+            .find(|n| n.accesskit_node().role() == egui::Role::Label)
+            .unwrap_or_else(|| panic!("missing action {action}"))
+            .rect();
+        assert!(
+            ar.left() >= sr.right() + 12.0,
+            "shortcut/action columns crowded: {shortcut} right={} action left={}",
+            sr.right(),
+            ar.left()
+        );
+    }
     let close = h.get_by_label("Close");
     let r = close.rect();
     assert!(

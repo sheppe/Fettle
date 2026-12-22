@@ -1413,7 +1413,7 @@ fn menu_item(
         .widget_info(move || egui::WidgetInfo::labeled(egui::Role::Button, enabled, owned.clone()));
     let response = if !enabled {
         if let Some(t) = disabled_tip {
-            response.on_hover_text(t)
+            response.on_disabled_hover_text(t)
         } else {
             response
         }
@@ -3774,7 +3774,7 @@ impl FettleApp {
                             )
                         });
                         if !has_recent {
-                            recent_resp.on_hover_text("No recent files");
+                            recent_resp.on_disabled_hover_text("No recent files");
                         }
                         menu_separator(ui);
                         if menu_item(ui, "Save", Some("Ctrl+S"), true, None, None) {
@@ -3999,7 +3999,7 @@ impl FettleApp {
                             )
                         });
                         if !one {
-                            settle_resp.on_hover_text("Select one object first.");
+                            settle_resp.on_disabled_hover_text("Select one object first.");
                         }
                         if menu_item(ui, "Image to Lithophane…", None, true, None, None) {
                             ui.close();
@@ -4738,6 +4738,8 @@ impl FettleApp {
                                                             egui::Align::Center,
                                                         ),
                                                         |ui| {
+                                                            ui.visuals_mut().widgets.inactive.bg_stroke =
+                                                                Stroke::new(1.0, theme::BORDER_STRONG);
                                                             ui.checkbox(
                                                                 &mut scale_link,
                                                                 "Lock proportions",
@@ -4773,15 +4775,28 @@ impl FettleApp {
                                                         [ax],
                                                 );
                                                 let id = ui.make_persistent_id(("prop_tf", i));
-                                                let resp = ui.add_sized(
-                                                    Vec2::new(68.0, 28.0),
-                                                    egui::TextEdit::singleline(
-                                                        &mut self.tf_fields[i],
-                                                    )
-                                                    .id(id)
-                                                    .font(egui::TextStyle::Monospace)
-                                                    .align(egui::Align2::RIGHT_CENTER),
-                                                );
+                                                let is_err = tf_error
+                                                    .as_ref()
+                                                    .is_some_and(|(ei, _)| *ei == i);
+                                                let resp = ui
+                                                    .scope(|ui| {
+                                                        if is_err {
+                                                            ui.visuals_mut().selection.stroke =
+                                                                Stroke::new(1.5, theme::ERROR);
+                                                            ui.visuals_mut().widgets.active.bg_stroke =
+                                                                Stroke::new(1.5, theme::ERROR);
+                                                        }
+                                                        ui.add_sized(
+                                                            Vec2::new(68.0, 28.0),
+                                                            egui::TextEdit::singleline(
+                                                                &mut self.tf_fields[i],
+                                                            )
+                                                            .id(id)
+                                                            .font(egui::TextStyle::Monospace)
+                                                            .align(egui::Align2::RIGHT_CENTER),
+                                                        )
+                                                    })
+                                                    .inner;
                                                 let lbl = PROP_TF_LABELS[i];
                                                 resp.widget_info(|| {
                                                     egui::WidgetInfo::labeled(
@@ -4790,18 +4805,16 @@ impl FettleApp {
                                                         lbl,
                                                     )
                                                 });
-                                                if tf_error
-                                                    .as_ref()
-                                                    .is_some_and(|(ei, _)| *ei == i)
-                                                {
+                                                if is_err {
                                                     ui.painter().rect_stroke(
                                                         resp.rect.expand(1.0),
                                                         egui::CornerRadius::same(4),
                                                         Stroke::new(1.5, theme::ERROR),
-                                                        egui::StrokeKind::Inside,
+                                                        egui::StrokeKind::Outside,
                                                     );
                                                     if self.tf_focus == Some(i) {
                                                         focus_next = Some(resp.id);
+                                                        resp.scroll_to_me(Some(egui::Align::Center));
                                                     }
                                                 }
                                                 if resp.lost_focus() {
@@ -4812,12 +4825,14 @@ impl FettleApp {
                                         if let Some((i, msg)) =
                                             tf_error.as_ref().filter(|(ei, _)| ei / 3 == group)
                                         {
-                                            let _ = i;
-                                            ui.label(
+                                            let err = ui.label(
                                                 RichText::new(msg)
-                                                    .size(theme::SMALL_SIZE)
+                                                    .size(12.0)
                                                     .color(theme::ERROR),
                                             );
+                                            if self.tf_focus == Some(*i) {
+                                                err.scroll_to_me(Some(egui::Align::Center));
+                                            }
                                         }
                                     }
                                     if let Some(id) = focus_next {
@@ -7331,8 +7346,9 @@ impl FettleApp {
                 Dialog::KeyboardShortcuts => {
                     ui.set_min_width(480.0);
                     ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 16.0;
                         ui.add_sized(
-                            [130.0, 18.0],
+                            [200.0, 18.0],
                             egui::Label::new(
                                 RichText::new("Shortcut")
                                     .size(12.0)
@@ -7351,8 +7367,9 @@ impl FettleApp {
                     ui.separator();
                     for (shortcut, action) in SHORTCUT_ROWS {
                         ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 16.0;
                             ui.add_sized(
-                                [130.0, 20.0],
+                                [200.0, 20.0],
                                 egui::Label::new(
                                     RichText::new(shortcut)
                                         .size(12.5)
