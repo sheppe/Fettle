@@ -112,8 +112,18 @@ fn offset_inner(mesh: &Mesh, t: f64) -> Option<Mesh> {
     if !strict_watertight(&d) || d.volume <= 0.0 {
         return None;
     }
+    // diagnose checks triangle self-intersections for meshes up to 50k tris;
+    // a folded offset (e.g. thin silhouette features narrower than 2*thickness)
+    // must not be accepted even if it is combinatorially watertight.
+    if d.self_intersections > 0 {
+        return None;
+    }
     let inspect = fettle_kernel::inspect(&inner).ok()?;
-    if inspect.self_intersecting || inspect.volume <= 0.0 {
+    // An input that already reports kernel self-intersections (e.g. a repaired
+    // organic mesh) cannot shed that flag; only reject a new self-intersection
+    // on a clean input.
+    let inherited = input_self_intersecting(mesh);
+    if (inspect.self_intersecting && !inherited) || inspect.volume <= 0.0 {
         return None;
     }
     Some(inner)
@@ -217,26 +227,101 @@ fn sdf_hollow(mesh: &Mesh, t: f64) -> Option<Mesh> {
         return None;
     }
     crate::ensure_positive(&mut shell);
-    let d = diagnose(&shell);
+    let mut d = diagnose(&shell);
+    if !strict_watertight(&d) || d.self_intersections > 0 {
+        // The marching level set can emit a few degenerate / non-manifold
+        // slivers at coarse resolution; reuse the bounded boolean cleanup once.
+        let cleaned = fettle_repair::cleanup_boolean_output(&shell);
+        if cleaned.watertight {
+            shell = cleaned.mesh;
+            d = diagnose(&shell);
+        }
+    }
     if !strict_watertight(&d) || d.self_intersections > 0 {
         return None;
     }
     let inspect = fettle_kernel::inspect(&shell).ok()?;
-    if inspect.self_intersecting {
+    if inspect.self_intersecting && !input_self_intersecting(mesh) {
         return None;
     }
     Some(shell)
 }
 
+fn input_self_intersecting(mesh: &Mesh) -> bool {
+    fettle_kernel::inspect(mesh)
+        .map(|i| i.self_intersecting)
+        .unwrap_or(false)
+}
+
+/// Build the hollow solid directly from an outer shell and an already-valid
+/// inward inner shell: outer triangles keep their winding, inner triangles are
+/// reversed (cavity boundary). Valid when the two closed shells are disjoint
+/// and strict-watertight together; avoids a multi-million-triangle kernel
+/// boolean on large organic targets.
+fn direct_hollow_shell(outer: &Mesh, inner: &Mesh) -> Option<Mesh> {
+    if inner.tris.is_empty() || inner.positions.is_empty() {
+        return None;
+    }
+    let mut positions = outer.positions.clone();
+    let base = positions.len() as u32;
+    positions.extend(inner.positions.iter().copied());
+    let mut tris = outer.tris.clone();
+    tris.reserve(inner.tris.len());
+    for t in &inner.tris {
+        tris.push([base + t[0], base + t[2], base + t[1]]);
+    }
+    let mesh = Mesh { positions, tris };
+    let d = diagnose(&mesh);
+    if !strict_watertight(&d) || d.volume <= 0.0 || d.self_intersections > 0 {
+        return None;
+    }
+    Some(mesh)
+}
+
 fn validate_hollow_result(outer: &Mesh, result: &Mesh) -> bool {
     let d = diagnose(result);
-    if !strict_watertight(&d) || d.volume <= 0.0 || d.volume >= outer.signed_volume() * 0.9999 {
+    if !strict_watertight(&d)
+        || d.volume <= 0.0
+        || d.volume >= outer.signed_volume() * 0.9999
+        || d.self_intersections > 0
+    {
         return false;
     }
+    let inherited = input_self_intersecting(outer);
     match fettle_kernel::inspect(result) {
-        Ok(i) => !i.self_intersecting && i.volume > 0.0,
+        Ok(i) => (!i.self_intersecting || inherited) && i.volume > 0.0,
         Err(_) => false,
     }
+}
+
+/// Convex-erosion fallback for modest meshes (e.g. thin extruded reliefs where
+/// the vertex-plane offset folds and the coarse SDF cannot resolve the thin
+/// cavity). Erodes by a polyhedral ball of radius `thickness` (bounded cost on
+/// <= 20k triangles), builds the direct two-shell hollow solid, and validates.
+fn erosion_hollow(mesh: &Mesh, thickness: f64) -> Option<Mesh> {
+    if mesh.tris.len() > 20_000 || mesh.tris.len() < 4 {
+        return None;
+    }
+    let inner = fettle_kernel::erode_by_ball(mesh, thickness, 8)
+        .ok()
+        .flatten()?;
+    if inner.tris.is_empty() {
+        return None;
+    }
+    let d = diagnose(&inner);
+    if !strict_watertight(&d) || d.volume <= 0.0 || d.self_intersections > 0 {
+        return None;
+    }
+    let outer_vol = mesh.signed_volume();
+    let reduction = (outer_vol - d.volume) / outer_vol;
+    if reduction < 1e-4 || d.volume >= outer_vol * 0.9999 {
+        return None;
+    }
+    let shell = direct_hollow_shell(mesh, &inner)?;
+    if !validate_hollow_result(mesh, &shell) {
+        return None;
+    }
+    Some(shell)
 }
 
 /// True when a wall of `thickness` can geometrically leave an inner cavity:
@@ -275,18 +360,41 @@ pub fn hollow_mesh(mesh: &Mesh, thickness: f64) -> OpResult<HollowOutcome> {
     if let Some(inner) = offset_inner(mesh, thickness) {
         let inner_vol = inner.signed_volume();
         let reduction = (outer_vol - inner_vol) / outer_vol;
-        if inner_vol > 0.0
-            && reduction >= 1e-4
-            && inner_vol < outer_vol * 0.999
-            && let Ok(result) = fettle_kernel::boolean(mesh, &inner, BoolOp::Subtract)
-            && validate_hollow_result(mesh, &result)
-        {
-            let mut out = result;
-            crate::ensure_positive(&mut out);
-            return Ok(HollowOutcome {
-                mesh: out,
-                method: HollowMethod::Offset,
-            });
+        if inner_vol > 0.0 && reduction >= 1e-4 && inner_vol < outer_vol * 0.999 {
+            // For large targets (or inputs whose inherited kernel
+            // self-intersection flag would reject every boolean result) build
+            // the two-shell hollow solid directly; for small clean targets try
+            // the kernel subtract first (preserves the established boolean
+            // topology on simple primitives), then fall back to direct shells.
+            let direct_first = mesh.tris.len() > 50_000 || input_self_intersecting(mesh);
+            if direct_first {
+                if let Some(shell) = direct_hollow_shell(mesh, &inner)
+                    && validate_hollow_result(mesh, &shell)
+                {
+                    return Ok(HollowOutcome {
+                        mesh: shell,
+                        method: HollowMethod::Offset,
+                    });
+                }
+            } else if let Ok(result) = fettle_kernel::boolean(mesh, &inner, BoolOp::Subtract)
+                && validate_hollow_result(mesh, &result)
+            {
+                let mut out = result;
+                crate::ensure_positive(&mut out);
+                return Ok(HollowOutcome {
+                    mesh: out,
+                    method: HollowMethod::Offset,
+                });
+            }
+            if !direct_first
+                && let Some(shell) = direct_hollow_shell(mesh, &inner)
+                && validate_hollow_result(mesh, &shell)
+            {
+                return Ok(HollowOutcome {
+                    mesh: shell,
+                    method: HollowMethod::Offset,
+                });
+            }
         }
     }
     // SDF fallback
@@ -298,6 +406,14 @@ pub fn hollow_mesh(mesh: &Mesh, thickness: f64) -> OpResult<HollowOutcome> {
                 method: HollowMethod::SdfFallback,
             });
         }
+    }
+    // Convex-erosion fallback for modest meshes where vertex-plane offset folds
+    // and coarse SDF cannot resolve a thin cavity (e.g. relief plates).
+    if let Some(shell) = erosion_hollow(mesh, thickness) {
+        return Ok(HollowOutcome {
+            mesh: shell,
+            method: HollowMethod::Offset,
+        });
     }
     Err(OpError::new(
         "hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset",
@@ -338,4 +454,22 @@ pub fn bbox_expanded(bbox: &Aabb, margin: f64) -> (Vec3, Vec3) {
         bbox.min - Vec3::splat(margin),
         bbox.max + Vec3::splat(margin),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use fettle_geom::shapes::box_mesh;
+
+    #[test]
+    fn erosion_fallback_hollows_thin_plate_and_too_thick_stays_honest() {
+        let outer = box_mesh(Vec3::new(-10.0, -10.0, 0.0), Vec3::new(20.0, 20.0, 2.21));
+        let shell = erosion_hollow(&outer, 1.0).expect("erosion hollow");
+        let d = diagnose(&shell);
+        assert!(strict_watertight(&d), "{d:?}");
+        assert!(d.volume > 0.0 && d.volume < outer.signed_volume() * 0.999);
+        assert_eq!(d.shells, 2);
+        let err = hollow_mesh(&outer, 1.5).expect_err("too-thick wall must fail honestly");
+        assert!(err.to_string().contains("no cavity"), "err={err}");
+    }
 }

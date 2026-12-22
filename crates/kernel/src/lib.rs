@@ -218,6 +218,36 @@ pub fn sdf_level_set<F: Fn(Vec3) -> f64 + Sync>(
     Ok(export(&m))
 }
 
+/// Inward offset of a solid by a ball of `radius` (Minkowski erosion):
+/// returns the set of points at distance >= radius from the boundary, or
+/// `None` when the solid vanishes at that radius. Uses manifold-rust's convex
+/// erosion tree for bounded cost on modest meshes; callers should gate the
+/// input triangle count.
+pub fn erode_by_ball(mesh: &Mesh, radius: f64, segments: u32) -> Result<Option<Mesh>, KernelError> {
+    if !radius.is_finite() || radius <= 0.0 {
+        return Err(KernelError::Kernel(
+            "erosion radius must be a positive number".into(),
+        ));
+    }
+    let m = import(mesh)?;
+    let ball = Manifold::sphere(radius, segments.clamp(4, 32) as i32);
+    let Some(inner) = m.try_erode_by_convex(&ball, None, None) else {
+        return Ok(None);
+    };
+    let st = inner.status();
+    if st != MError::NoError {
+        return Err(map_status(st));
+    }
+    if inner.is_empty() {
+        return Ok(None);
+    }
+    let out = export(&inner);
+    if out.tris.is_empty() || out.positions.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(out))
+}
+
 /// Kernel genus if the mesh is a valid closed manifold solid.
 pub fn genus(mesh: &Mesh) -> Result<i32, KernelError> {
     let m = import(mesh)?;
