@@ -3579,39 +3579,63 @@ impl FettleApp {
     // ---- objects panel ----------------------------------------------------
 
     fn objects_panel(&mut self, ui: &mut Ui) {
+        // UI-T1: fixed 240 px in BOTH empty and populated states. The width is
+        // applied before any content branch and the ScrollArea (with the empty
+        // placeholder inside it) stays mounted, so the panel never auto-shrinks
+        // to its content or jumps when the first object appears.
         egui::Panel::left("objects_panel")
-            .default_size(240.0)
+            .exact_size(theme::PANEL_W)
+            .resizable(false)
+            .frame(egui::Frame::new().fill(theme::PANEL_BG))
             .show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.heading("Objects");
-                    ui.label(format!("({})", self.engine.scene.objects.len()));
-                });
-                if self.engine.scene.objects.is_empty() && self.engine.scene.groups.is_empty() {
-                    ui.label(theme::secondary("No objects yet."));
-                    return;
-                }
-                ui.separator();
-                let root_ids: Vec<ObjId> = {
-                    let scene = &self.engine.scene;
-                    let mut ids = Vec::new();
-                    for o in &scene.objects {
-                        if o.parent.is_none() {
-                            ids.push(o.id);
-                        }
-                    }
-                    for g in &scene.groups {
-                        if g.parent.is_none() {
-                            ids.push(g.id);
-                        }
-                    }
-                    // Keep scene object order first, then root groups where they appear.
-                    ids
-                };
-                egui::ScrollArea::vertical().show(ui, |ui| {
-                    for id in root_ids {
-                        self.object_row(ui, id, 0);
-                    }
-                });
+                ui.set_min_width(theme::PANEL_W);
+                ui.set_max_width(theme::PANEL_W);
+                let empty =
+                    self.engine.scene.objects.is_empty() && self.engine.scene.groups.is_empty();
+                egui::Frame::new()
+                    .inner_margin(egui::Margin::symmetric(12, 10))
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(theme::panel_title("Objects"));
+                            ui.label(theme::small_muted(format!(
+                                "({})",
+                                self.engine.scene.objects.len()
+                            )));
+                        });
+                        ui.add_space(6.0);
+                        ui.separator();
+                        ui.add_space(4.0);
+                        egui::ScrollArea::vertical()
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                if empty {
+                                    ui.add_space(8.0);
+                                    ui.label(theme::secondary("No objects yet."));
+                                    ui.label(theme::secondary(
+                                        "Import a model or add a primitive to get started.",
+                                    ));
+                                } else {
+                                    let root_ids: Vec<ObjId> = {
+                                        let scene = &self.engine.scene;
+                                        let mut ids = Vec::new();
+                                        for o in &scene.objects {
+                                            if o.parent.is_none() {
+                                                ids.push(o.id);
+                                            }
+                                        }
+                                        for g in &scene.groups {
+                                            if g.parent.is_none() {
+                                                ids.push(g.id);
+                                            }
+                                        }
+                                        ids
+                                    };
+                                    for id in root_ids {
+                                        self.object_row(ui, id, 0);
+                                    }
+                                }
+                            });
+                    });
             });
     }
 
@@ -4177,18 +4201,24 @@ impl FettleApp {
 
     fn central_viewport(&mut self, ui: &mut Ui) {
         self.ensure_ui_cache();
-        egui::CentralPanel::default().show(ui, |ui| {
-            // Non-modal repair offer banner at the top of the viewport.
-            if let Some(names) = self.repair_offer.clone() {
-                if names.is_empty() {
-                    self.repair_offer = None;
-                } else {
-                    egui::Frame::new()
-                        .fill(Color32::from_rgb(70, 52, 22))
-                        .stroke(Stroke::new(1.0, Color32::from_rgb(200, 150, 60)))
-                        .inner_margin(8.0)
-                        .show(ui, |ui| {
-                            ui.horizontal_wrapped(|ui| {
+        egui::CentralPanel::default()
+            .frame(
+                egui::Frame::new()
+                    .fill(theme::VIEWPORT_BG)
+                    .inner_margin(0.0),
+            )
+            .show(ui, |ui| {
+                // Non-modal repair offer banner at the top of the viewport.
+                if let Some(names) = self.repair_offer.clone() {
+                    if names.is_empty() {
+                        self.repair_offer = None;
+                    } else {
+                        egui::Frame::new()
+                            .fill(Color32::from_rgb(70, 52, 22))
+                            .stroke(Stroke::new(1.0, Color32::from_rgb(200, 150, 60)))
+                            .inner_margin(8.0)
+                            .show(ui, |ui| {
+                                ui.horizontal_wrapped(|ui| {
                                 let text = if names.len() == 1 {
                                     "Not watertight — repair it now?".to_string()
                                 } else {
@@ -4210,63 +4240,64 @@ impl FettleApp {
                                     self.repair_offer = None;
                                 }
                             });
-                        });
+                            });
+                    }
                 }
-            }
-            let avail = ui.available_size();
-            let (rect, response) = ui.allocate_exact_size(avail, Sense::click_and_drag());
-            response
-                .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Canvas, true, "Viewport"));
-            self.viewport_rect = Some(rect);
-            // Render offscreen with wgpu when attached (real window), else paint
-            // headless fallback for kittest.
-            let ppp = ui.ctx().pixels_per_point();
-            let size_px = [
-                (rect.width() * ppp).round().max(1.0) as u32,
-                (rect.height() * ppp).round().max(1.0) as u32,
-            ];
-            self.render_target = size_px;
-            let cam = self.camera.clone();
-            let mut rendered = false;
-            let mut submit_ms = 0.0;
-            if let Some(r) = &mut self.renderer {
-                let t_submit = Instant::now();
-                let tex = r.render(
-                    &self.engine.scene,
-                    &cam,
-                    size_px,
-                    self.smooth_shading,
-                    self.scene_version,
-                );
-                submit_ms = t_submit.elapsed().as_secs_f64() * 1000.0;
-                if let Some(tex) = tex {
-                    ui.painter().image(
-                        tex,
-                        rect,
-                        egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
-                        Color32::WHITE,
+                let avail = ui.available_size();
+                let (rect, response) = ui.allocate_exact_size(avail, Sense::click_and_drag());
+                response.widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::Role::Canvas, true, "Viewport")
+                });
+                self.viewport_rect = Some(rect);
+                // Render offscreen with wgpu when attached (real window), else paint
+                // headless fallback for kittest.
+                let ppp = ui.ctx().pixels_per_point();
+                let size_px = [
+                    (rect.width() * ppp).round().max(1.0) as u32,
+                    (rect.height() * ppp).round().max(1.0) as u32,
+                ];
+                self.render_target = size_px;
+                let cam = self.camera.clone();
+                let mut rendered = false;
+                let mut submit_ms = 0.0;
+                if let Some(r) = &mut self.renderer {
+                    let t_submit = Instant::now();
+                    let tex = r.render(
+                        &self.engine.scene,
+                        &cam,
+                        size_px,
+                        self.smooth_shading,
+                        self.scene_version,
                     );
-                    rendered = true;
+                    submit_ms = t_submit.elapsed().as_secs_f64() * 1000.0;
+                    if let Some(tex) = tex {
+                        ui.painter().image(
+                            tex,
+                            rect,
+                            egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                            Color32::WHITE,
+                        );
+                        rendered = true;
+                    }
                 }
-            }
-            self.current_submit_ms = submit_ms;
-            self.last_render_ok = rendered;
-            if !rendered {
-                self.paint_headless_viewport(ui, rect, &cam);
-            }
-            self.viewport_overlays(ui, rect, &cam);
-            // Suppress the viewport nav-hint tooltip while over the gizmo mode
-            // buttons so their own D2 tooltips can show.
-            let response = if self.gizmo_hover {
-                response
-            } else {
-                response.on_hover_text(self.navigation_preset.hint())
-            };
-            self.viewport_interaction(ui, &response, rect, &cam);
-            if !self.smooth_shading {
-                // default flat shading: wgpu path uses smooth_shading=false; label works
-            }
-        });
+                self.current_submit_ms = submit_ms;
+                self.last_render_ok = rendered;
+                if !rendered {
+                    self.paint_headless_viewport(ui, rect, &cam);
+                }
+                self.viewport_overlays(ui, rect, &cam);
+                // Suppress the viewport nav-hint tooltip while over the gizmo mode
+                // buttons so their own D2 tooltips can show.
+                let response = if self.gizmo_hover {
+                    response
+                } else {
+                    response.on_hover_text(self.navigation_preset.hint())
+                };
+                self.viewport_interaction(ui, &response, rect, &cam);
+                if !self.smooth_shading {
+                    // default flat shading: wgpu path uses smooth_shading=false; label works
+                }
+            });
     }
 
     fn paint_headless_viewport(&self, ui: &Ui, rect: egui::Rect, cam: &Camera) {
