@@ -8,8 +8,8 @@
 |---|---|---|
 | P0-A corpus + fact sheets | ⏳ dispatched | — |
 | P0-B baseline matrix (op × fixture) | ⏳ dispatched | — |
-| P0-C decimation probe (A1/A4 + controls) | ⏳ dispatched | — |
-| P0-D chunking/cancel measurements (A2) | ⏳ folded into P0-C prototype | — |
+| P0-C decimation probe (A1/A4 + controls) | 🟡 **A1 FAIL single-shot** (meshopt 0.7.0: owlbear 50% in 1.5–3 s, volume 0.056%, but 387 nm edges/12 nm verts/321 dups — upstream #699; cleanup+deep-repair can't close; controls all behaved) — **salvage probe dispatched** (targeted pinch repair: 46 deg-4 pinch edges + 6 boundary + 16 nm verts ≈ 0.006% defects) | `RESEARCH.md` `4ac6fc3` |
+| P0-D chunking/cancel measurements (A2) | ✅ timing/cancel design PASS (K=12 slabs: per-chunk 57–162 ms, cancel ≤0.16 s, total 1.04×, quality parity) — reusable once A1-class quality exists | `RESEARCH.md` |
 | G1 simplify succeeds on owlbear within budget | ⏳ | — |
 | G2 cancellation on interruptible ops | ⏳ | — |
 | G3 matrix re-run all valid cells green | ⏳ | — |
