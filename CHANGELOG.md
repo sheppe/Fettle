@@ -4,7 +4,7 @@ All notable changes to Fettle are documented in this file. The format follows [K
 
 ## [Unreleased] — v1.0.0 (draft, unreleased)
 
-The v1.0.0 tag is intentionally held until the human beta field trial closes (50 users; ≥95% crash-free sessions; ≥85% measured repair success; 0 P0 data-loss bugs). Until then the workspace version remains `0.1.0`. See `docs/releases/v1.0.0.md` for the release-notes draft and `docs/phase4/PHASE4_REPORT.md` for what is verified vs. human-owned.
+The v1.0.0 tag is intentionally held until the human beta field trial closes (50 users; ≥95% crash-free sessions; ≥85% measured repair success; 0 P0 data-loss bugs). Until then the workspace version remains `0.2.0`. See `docs/releases/v1.0.0.md` for the release-notes draft and `docs/phase4/PHASE4_REPORT.md` for what is verified vs. human-owned.
 
 ### Added
 
@@ -24,6 +24,7 @@ The v1.0.0 tag is intentionally held until the human beta field trial closes (50
 
 ### Changed
 
+- Workspace version bumped `0.1.0` → `0.2.0` (beta preview): About dialog, `--version` output and packaging metadata (macOS plist/DMG, Flatpak metainfo, release workflow artifact names) now report 0.2.0.
 - Replaced the initial LMB-orbit navigation with the Fusion-360-style default preset (LMB never moves the camera); fixed the Z-up turntable orbit/pitch math and added visible per-preset hover hints.
 - README is now user-first; the deep technical reference moved to `docs/development.md`; a full `docs/user-guide.md` covers every dialog, shortcut, preset and CLI command.
 - Diagnostics no longer averages idle gaps into the frame-rate readout.

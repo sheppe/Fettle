@@ -58,7 +58,7 @@ auto-run by combine when the normal pass leaves blocking issues)
 --op <op>         merge | subtract | intersect (combine)
 --font-dir <dir>  Run only: extra folder to search for bare font file names
 --help, -h        Show help (exit 0); also works per subcommand
---version         Print one line `fettle 0.1.0` (exit 0)
+--version         Print one line `fettle {VERSION}` (exit 0)
 
 EXIT CODES:
 0  all measured gates PASS / all script commands succeeded

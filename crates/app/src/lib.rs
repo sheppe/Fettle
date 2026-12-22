@@ -5764,7 +5764,7 @@ impl FettleApp {
                 }
                 Dialog::About => {
                     ui.label("Fettle");
-                    ui.label("Version 0.1.0");
+                    ui.label(format!("Version {APP_VERSION}"));
                     ui.label("Repair. Reshape. Print.");
                     ui.label("MIT License");
                     ui.label("Open-source software for fixing, combining, and editing 3D-printable models.");

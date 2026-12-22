@@ -2,7 +2,7 @@
 
 Fettle helps you fix, combine, and lightly edit 3D-printable models on your desktop. This guide covers the whole app: every panel, dialog, gesture, shortcut, file format, and the headless CLI. The interface is built around one rule: **never claim success when problems remain** — repairs and exports tell you exactly what was found and what was fixed.
 
-> **Preview status:** version 0.1.0 is the beta preview. v1.0 follows the human beta field trial; see [the v1.0.0 release notes draft](releases/v1.0.0.md) for what changes at release.
+> **Preview status:** version 0.2.0 is the beta preview. v1.0 follows the human beta field trial; see [the v1.0.0 release notes draft](releases/v1.0.0.md) for what changes at release.
 
 ![Fettle workspace with a box and a cylinder on the print bed](images/hero.png)
 
@@ -145,7 +145,7 @@ Big meshes (hundreds of thousands to millions of triangles) work, but expect the
 - Note `Applies immediately.` — there is no OK/Cancel; selecting a preset or toggling the checkbox takes effect at once and the dialog stays open. `Close` or Esc closes it.
 - Choices are remembered between sessions in `~/.config/fettle/settings.json` (or `$XDG_CONFIG_HOME/fettle/settings.json`): `navigation_preset` (`fusion` / `blender` / `solidworks`) and `invert_pan` (`true` default / `false`). A missing or corrupt settings file silently falls back to `Fusion 360` and `invert_pan: true`.
 
-The layout itself is described in the workspace section above; `Help ▸ About` shows `Fettle`, `Version 0.1.0`, `Repair. Reshape. Print.`, `MIT License`, and the one-line description.
+The layout itself is described in the workspace section above; `Help ▸ About` shows `Fettle`, `Version 0.2.0`, `Repair. Reshape. Print.`, `MIT License`, and the one-line description.
 
 ## Keyboard shortcuts
 

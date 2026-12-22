@@ -4,7 +4,7 @@
 
 Fettle is an open-source (MIT) desktop tool for fixing, combining, and making small edits to 3D-printable models — an honest mesh-repair and light-modeling workbench in the spirit of Microsoft 3D Builder. It is a native Rust app (egui + wgpu) with a headless CLI for scripts and benchmarks.
 
-> **Status: 0.1.0 preview (beta).** The app, CLI, and modeling core are feature-complete for the 0.1.0 series. **v1.0** follows the human beta field trial (see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) and [docs/phase4/PHASE4_REPORT.md](docs/phase4/PHASE4_REPORT.md)). No telemetry: Fettle makes no network calls.
+> **Status: 0.2.0 preview (beta).** The app, CLI, and modeling core are feature-complete for the 0.2.0 series. **v1.0** follows the human beta field trial (see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) and [docs/phase4/PHASE4_REPORT.md](docs/phase4/PHASE4_REPORT.md)). No telemetry: Fettle makes no network calls.
 
 ![Fettle desktop app with a box and cylinder on the print bed](docs/images/hero.png)
 
@@ -142,14 +142,14 @@ Deep technical reference — architecture, benchmarks, fuzz targets, corpus scri
 
 ## Status & roadmap
 
-- **Now (0.1.0 preview):** Phase 0–3.1 are complete and independently verified: repair/combine/modeling core, all four formats, the desktop app with navigation presets and Preferences, `--fps-probe`/`--stats`, and the headless CLI. The workspace version stays `0.1.0` until the beta closes.
+- **Now (0.2.0 preview):** Phase 0–3.7 are complete and independently verified: repair/combine/modeling core, all four formats, the desktop app with navigation presets and Preferences, `--fps-probe`/`--stats`, the headless CLI, and complex-model operations (Simplify, Hollow, Cut, Emboss working on 1.68M-tri meshes). The workspace version stays `0.2.0` until the beta closes.
 - **Next (v1.0):** the human beta field trial (crash-free rate, measured repair success, data-loss check), final packaging on GitHub Releases, and the v1.0.0 tag. See [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
 - **Later (post-v1, not committed):** mirror/duplicate/smooth polish, wall-thickness visualization, 3MF production-extension read-through, `.fettle` ↔ CLI scripting, MCP server, web build, translations.
 - **Known limits today:** unsigned macOS build, Windows/macOS binaries produced by CI and not run on the Linux reference machine, integrated-graphics 60 fps unverified on the reference machine, dialog bodies not scrollable, vendor-specific navigation extras not shipped beyond the three presets. Run `fettle-app --fps-probe 600 --stats out.json` to check pacing on your own display.
 
 ## Beta & feedback
 
-The 0.1.0 preview is the beta build. The **v1.0 gate** is a human field trial — 50 users from 3D-printing communities, ≥95% crash-free sessions, ≥85% measured repair success, and 0 P0 data-loss bugs. Fettle has **no telemetry** and makes no network calls; beta data comes only from voluntary issue-form reports (crash yes/no + repair outcome) and optional attached models or report JSON. See the [beta plan](docs/phase4/BETA_PLAN.md) for recruitment, metric definitions, and triage, and use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.yml) / [feature request template](.github/ISSUE_TEMPLATE/feature_request.yml). The v1.0 tag is published only after the beta gate passes.
+The 0.2.0 preview is the beta build. The **v1.0 gate** is a human field trial — 50 users from 3D-printing communities, ≥95% crash-free sessions, ≥85% measured repair success, and 0 P0 data-loss bugs. Fettle has **no telemetry** and makes no network calls; beta data comes only from voluntary issue-form reports (crash yes/no + repair outcome) and optional attached models or report JSON. See the [beta plan](docs/phase4/BETA_PLAN.md) for recruitment, metric definitions, and triage, and use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.yml) / [feature request template](.github/ISSUE_TEMPLATE/feature_request.yml). The v1.0 tag is published only after the beta gate passes.
 
 ## Contributing
 

@@ -47,6 +47,7 @@ fn run(args: &[&str]) -> std::process::Output {
 
 #[test]
 fn help_version_and_errors_contract() {
+    let ver = format!("fettle {}", env!("CARGO_PKG_VERSION"));
     let o = run(&["--help"]);
     assert!(o.status.success());
     assert!(String::from_utf8_lossy(&o.stdout).contains("fettle repair"));
@@ -56,10 +57,10 @@ fn help_version_and_errors_contract() {
         assert!(!o.stdout.is_empty());
         let o = run(&[c, "--version"]);
         assert!(o.status.success());
-        assert_eq!(String::from_utf8_lossy(&o.stdout).trim(), "fettle 0.1.0");
+        assert_eq!(String::from_utf8_lossy(&o.stdout).trim(), ver.as_str());
     }
     let o = run(&["--version"]);
-    assert_eq!(String::from_utf8_lossy(&o.stdout).trim(), "fettle 0.1.0");
+    assert_eq!(String::from_utf8_lossy(&o.stdout).trim(), ver.as_str());
     let o = run(&[]);
     assert_eq!(o.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&o.stderr).contains("USAGE"));

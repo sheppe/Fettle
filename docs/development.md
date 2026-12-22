@@ -6,7 +6,7 @@ Deep technical reference for contributors and maintainers: architecture, build/t
 
 - Scope and non-goals: `BRIEF.md`. Plan: `PLAN.md`. Feature truth for users: [user guide](user-guide.md).
 - Completed phases: [Phase 0 (feasibility)](phase0/PHASE0_REPORT.md) · [Phase 1 (core foundation/CLI)](phase1/PHASE1_REPORT.md) · [Phase 2 (modeling core)](phase2/PHASE2_REPORT.md) · [Phase 3 (desktop UI)](phase3/PHASE3_REPORT.md) · [Phase 3.1 (navigation presets & frame rate)](phase3-fix1/PHASE3_FIX1_REPORT.md).
-- Phase 4 (hardening & release) is complete and independently verified (agent-verified; the human beta field gate is open): see [report](phase4/PHASE4_REPORT.md), [findings](phase4/findings.md), [research](phase4/research.md), [beta plan](phase4/BETA_PLAN.md). Version stays `0.1.0` until the beta gate passes.
+- Phase 4 (hardening & release) is complete and independently verified (agent-verified; the human beta field gate is open): see [report](phase4/PHASE4_REPORT.md), [findings](phase4/findings.md), [research](phase4/research.md), [beta plan](phase4/BETA_PLAN.md). Version stays `0.2.0` until the beta gate passes.
 - Quality bar: honest repair reports (no silent success), strict-watertight export checks, transactional commands/undo-redo, no network code, no telemetry.
 
 ## Architecture & workspace crates

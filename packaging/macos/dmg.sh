@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 for tool in sips iconutil hdiutil; do command -v "$tool" >/dev/null 2>&1 || { echo "dmg: $tool not found (macOS only)" >&2; exit 2; }; done
-VERSION="0.1.0"
+VERSION="0.2.0"
 ARCH="$(uname -m)"
 if [ "${SKIP_BUILD:-0}" != "1" ]; then cargo build --release -p fettle-app -p fettle-cli; fi
 APP="dist/dmg/Fettle.app"

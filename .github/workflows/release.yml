@@ -123,10 +123,10 @@ jobs:
           cp "target/${{ matrix.target }}/release/fettle" target/release/fettle
           bash packaging/macos/dmg.sh
           if [ "$(uname -m)" != "${{ matrix.arch }}" ]; then
-            mv "dist/Fettle-0.1.0-macos-$(uname -m).dmg" "dist/Fettle-0.1.0-macos-${{ matrix.arch }}.dmg"
-            rm -f "dist/Fettle-0.1.0-macos-$(uname -m).dmg.sha256"
+            mv "dist/Fettle-0.2.0-macos-$(uname -m).dmg" "dist/Fettle-0.2.0-macos-${{ matrix.arch }}.dmg"
+            rm -f "dist/Fettle-0.2.0-macos-$(uname -m).dmg.sha256"
           fi
-          ( cd dist && shasum -a 256 "Fettle-0.1.0-macos-${{ matrix.arch }}.dmg" > "Fettle-0.1.0-macos-${{ matrix.arch }}.dmg.sha256" )
+          ( cd dist && shasum -a 256 "Fettle-0.2.0-macos-${{ matrix.arch }}.dmg" > "Fettle-0.2.0-macos-${{ matrix.arch }}.dmg.sha256" )
       - name: Collect macOS artifacts
         run: |
           mkdir -p release-assets

@@ -24,6 +24,11 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-12-22">
+      <description>
+        <p>Complex-model robustness: Simplify, Hollow, Cut and Emboss now work on 1.68M-triangle models; Simplify shows percent progress and can be cancelled.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-17">
       <description>
         <p>Initial release: repair, reshape and print-ready export for 3D-printable models.</p>
