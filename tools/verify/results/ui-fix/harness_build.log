@@ -19,6 +19,12 @@ warning: unused import: `Duration`
 15 | use std::time::{Duration, Instant};
    |                 ^^^^^^^^
 
+warning: unused import: `egui_kittest::kittest::NodeT`
+ --> src/fix9.rs:9:5
+  |
+9 | use egui_kittest::kittest::NodeT;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
 warning: unused import: `NodeT`
  --> src/scenarios.rs:6:29
   |
@@ -26,12 +32,12 @@ warning: unused import: `NodeT`
   |                             ^^^^^
 
 warning: value assigned to `live_c` is never read
-   --> src/fix3.rs:703:22
+   --> src/fix3.rs:702:22
     |
-703 |     let mut live_c = c0;
+702 |     let mut live_c = c0;
     |                      ^^ this value is reassigned later and never used
 ...
-709 |         live_c = f3_local_center_world(&h);
+708 |         live_c = f3_local_center_world(&h);
     |         ---------------------------------- `live_c` is overwritten here before the previous value is read
     |
     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
@@ -45,9 +51,9 @@ warning: unused variable: `vol_before`
     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
 
 warning: variable does not need to be mutable
-   --> src/scenarios.rs:221:9
+   --> src/scenarios.rs:225:9
     |
-221 |     let mut ck = |r: &mut Option<&mut HarnessReport>, name: &str, ok: bool, detail: Option<serde_json::Value>| {
+225 |     let mut ck = |r: &mut Option<&mut HarnessReport>, name: &str, ok: bool, detail: Option<serde_json::Value>| {
     |         ----^^
     |         |
     |         help: remove this `mut`
@@ -55,32 +61,32 @@ warning: variable does not need to be mutable
     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
 warning: unused variable: `dir`
-   --> src/scenarios.rs:635:9
+   --> src/scenarios.rs:642:9
     |
-635 |     let dir = tmp_out(out_dir, "async");
+642 |     let dir = tmp_out(out_dir, "async");
     |         ^^^ help: if this is intentional, prefix it with an underscore: `_dir`
 
 warning: variable `imp_steps` is assigned to, but never used
-    --> src/scenarios.rs:1011:17
+    --> src/scenarios.rs:1018:17
      |
-1011 |             let mut imp_steps = 0usize;
+1018 |             let mut imp_steps = 0usize;
      |                 ^^^^^^^^^^^^^
      |
      = note: consider using `_imp_steps` instead
 
 warning: value assigned to `ok` is never read
-   --> src/scenarios.rs:935:22
+   --> src/scenarios.rs:942:22
     |
-935 |         let mut ok = true;
+942 |         let mut ok = true;
     |                      ^^^^ this value is reassigned later and never used
 ...
-943 |         ok = h.state().digest() == after;
+950 |         ok = h.state().digest() == after;
     |         -------------------------------- `ok` is overwritten here before the previous value is read
 
 warning: value assigned to `imp_steps` is never read
-    --> src/scenarios.rs:1014:17
+    --> src/scenarios.rs:1021:17
      |
-1014 |                 imp_steps += 1;
+1021 |                 imp_steps += 1;
      |                 ^^^^^^^^^^^^^^
      |
      = help: maybe it is overwritten before being read?
@@ -118,13 +124,13 @@ warning: function `f4_shape_contains` is never used
     |    ^^^^^^^^^^^^^^^^^
 
 warning: field `out_fettle` is never read
-   --> src/scenarios.rs:206:5
+   --> src/scenarios.rs:210:5
     |
-203 | struct WorkflowOut {
+207 | struct WorkflowOut {
     |        ----------- field in this struct
 ...
-206 |     out_fettle: PathBuf,
+210 |     out_fettle: PathBuf,
     |     ^^^^^^^^^^
 
-warning: `fettle-ui-harness` (lib) generated 17 warnings (run `cargo fix --lib -p fettle-ui-harness` to apply 7 suggestions)
-    Finished `release` profile [optimized] target(s) in 6.03s
+warning: `fettle-ui-harness` (lib) generated 18 warnings (run `cargo fix --lib -p fettle-ui-harness` to apply 8 suggestions)
+    Finished `release` profile [optimized] target(s) in 6.92s

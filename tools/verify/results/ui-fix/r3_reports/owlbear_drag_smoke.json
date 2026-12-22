@@ -1,0 +1,53 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "owlbear_drag_smoke",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f3_owlbear_imported",
+      "ok": true,
+      "detail": {
+        "bytes": 84030284,
+        "expected": 1680604,
+        "import_ms": 4106.258061,
+        "tris": 1680604
+      }
+    },
+    {
+      "name": "f3_owlbear_drag_30_steps",
+      "ok": true,
+      "detail": {
+        "center_after": [
+          8.0,
+          0.0,
+          24.000003814697266
+        ],
+        "center_before": [
+          0.0,
+          0.0,
+          24.000003814697266
+        ],
+        "drag_s": 0.016296117,
+        "dx": 8.0,
+        "expected_dx": 8.0,
+        "live_changed": true,
+        "mesh_digest_after": 4296387582427315648,
+        "mesh_digest_before": 4296387582427315648,
+        "rebuild_after": 0,
+        "rebuild_before": 0,
+        "rebuild_during": 0,
+        "status": "Moved \"Owlbear_01_32mm_round2\" by (8, 0, 0) mm — origin (8, 0, 0) mm.",
+        "steps": 30,
+        "tris": 1680604,
+        "undo_after": 2,
+        "undo_before": 1
+      }
+    }
+  ],
+  "scene_digest_initial": "86bc368e00befca9",
+  "scene_digest_final": "2f2a5d321fbd3b49",
+  "exports": [],
+  "elapsed_ms": 5519.367826,
+  "data": null
+}

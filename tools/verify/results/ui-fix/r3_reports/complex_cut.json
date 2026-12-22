@@ -1,0 +1,143 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "complex_cut",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f7_complex_cut_fixture_imported",
+      "ok": true,
+      "detail": {
+        "import_busy": false,
+        "import_ms": 86.99271999999999,
+        "import_steps": 1,
+        "tris": 81920
+      }
+    },
+    {
+      "name": "f7_complex_cut_dispatch_busy_result",
+      "ok": true,
+      "detail": {
+        "busy_first": "Cutting… 0.0 s",
+        "busy_regex_seen": true,
+        "busy_samples": [
+          "Cutting… 0.0 s",
+          "Cutting… 0.1 s",
+          "Cutting… 0.2 s",
+          "Cutting… 0.3 s"
+        ],
+        "cancel_operation_seen": false,
+        "cancel_unavailable_seen": true,
+        "click_ms": 2.714893,
+        "clicked": true,
+        "dialog_closed": true,
+        "max_step_ms": 112.463578,
+        "opened": true,
+        "status": "Cut: keep top at z = 0 mm — \"multi_shell_80k\" → \"multi_shell_80k top\" (41,976 tris, 8,373.0 mm³).",
+        "steps_during": 125,
+        "tris_after": 41976,
+        "tris_before": 81920,
+        "undo_after": 2,
+        "undo_before": 1,
+        "wall_s": 0.42386934
+      }
+    },
+    {
+      "name": "f7_complex_cut_output_watertight_check_mesh",
+      "ok": true,
+      "detail": {
+        "check_mesh": {
+          "bbox_diag": 99.498743710662,
+          "bbox_max": [
+            60.0,
+            60.0,
+            10.0
+          ],
+          "bbox_min": [
+            -10.0,
+            -10.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "bytes": 2098884,
+          "closed_manifold": true,
+          "component_triangles": [
+            10494,
+            10494,
+            10494,
+            10494
+          ],
+          "components": [],
+          "connected_components": 4,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "edges": 62964,
+          "euler_characteristic_sum": 0,
+          "format": "binary_stl",
+          "inverted": false,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_finite_triangles": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_consistent": true,
+          "orientation_inconsistent_edges": 0,
+          "parse_errors": [],
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-uifix-r3-out/out_complex_cut/complex_cut/cut_out.stl",
+          "self_intersection_pairs": null,
+          "signed_volume": 8373.049973028714,
+          "surface_area": 3768.759697124429,
+          "triangles": 41976,
+          "vertices_welded": 20996,
+          "warnings": [],
+          "watertight": true,
+          "weld_eps": 0.000099498743710662
+        },
+        "clean_diagnostics": true,
+        "connected_components": 4,
+        "saved": "/home/sheppe/.hermes/cache/scratch/fettle-uifix-r3-out/out_complex_cut/complex_cut/cut_out.stl",
+        "scene_tris": 41976,
+        "signed_volume": 8373.049973028714,
+        "triangles": 41976,
+        "watertight": true
+      }
+    },
+    {
+      "name": "f7_complex_cut_undo_restores",
+      "ok": true,
+      "detail": {
+        "digest_restored": true,
+        "tris_after_undo": 81920,
+        "tris_before": 81920,
+        "undo_after_op": 2,
+        "undo_before": 1,
+        "undo_depth_after_undo": 1
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 1516.9802799999998,
+  "data": {
+    "busy_first": "Cutting… 0.0 s",
+    "busy_samples": [
+      "Cutting… 0.0 s",
+      "Cutting… 0.1 s",
+      "Cutting… 0.2 s",
+      "Cutting… 0.3 s"
+    ],
+    "check_mesh_tris": 41976,
+    "connected_components": 4,
+    "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+    "max_step_ms": 112.463578,
+    "op": "cut",
+    "status": "Cut: keep top at z = 0 mm — \"multi_shell_80k\" → \"multi_shell_80k top\" (41,976 tris, 8,373.0 mm³).",
+    "steps_during": 125,
+    "tris_after": 41976,
+    "tris_before": 81920,
+    "volume": 8373.049973028714,
+    "wall_s": 0.42386934,
+    "watertight": true
+  }
+}

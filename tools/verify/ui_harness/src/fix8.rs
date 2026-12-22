@@ -17,7 +17,7 @@ fn f8_harness(settings: PathBuf, w: f32, h: f32) -> AppHarness {
     f8_harness_open(None, settings, w, h)
 }
 
-fn f8_harness_open(open_path: Option<PathBuf>, settings: PathBuf, w: f32, h: f32) -> AppHarness {
+pub(crate) fn f8_harness_open(open_path: Option<PathBuf>, settings: PathBuf, w: f32, h: f32) -> AppHarness {
     egui_kittest::Harness::builder()
         .with_size(egui::Vec2::new(w, h))
         .build_eframe(move |_cc| {
@@ -29,11 +29,11 @@ fn f8_harness_open(open_path: Option<PathBuf>, settings: PathBuf, w: f32, h: f32
         })
 }
 
-fn f8_node_rect(h: &AppHarness, label: &str) -> Option<egui::Rect> {
+pub(crate) fn f8_node_rect(h: &AppHarness, label: &str) -> Option<egui::Rect> {
     h.query_all_by_label(label).next().map(|n| n.rect())
 }
 
-fn f8_button_rect(h: &AppHarness, label: &str) -> Option<(egui::Rect, bool, String)> {
+pub(crate) fn f8_button_rect(h: &AppHarness, label: &str) -> Option<(egui::Rect, bool, String)> {
     let mut best: Option<(egui::Rect, bool, String)> = None;
     for n in h.query_all_by_label(label) {
         let an = n.accesskit_node();
@@ -52,7 +52,7 @@ fn f8_button_rect(h: &AppHarness, label: &str) -> Option<(egui::Rect, bool, Stri
 
 /// Button lookup scoped to a modal frame so toolbar controls with the same
 /// label (e.g. Export) cannot shadow the dialog's footer action.
-fn f8_button_rect_in(h: &AppHarness, label: &str, area: egui::Rect) -> Option<(egui::Rect, bool, String)> {
+pub(crate) fn f8_button_rect_in(h: &AppHarness, label: &str, area: egui::Rect) -> Option<(egui::Rect, bool, String)> {
     let mut fallback: Option<(egui::Rect, bool, String)> = None;
     for n in h.query_all_by_label(label) {
         let rc = n.rect();
@@ -90,7 +90,7 @@ fn f8_collect(shapes: &[egui::epaint::ClippedShape],
     }
 }
 
-fn f8_texts_rects(h: &AppHarness) -> (Vec<(String, egui::Rect)>, Vec<egui::Rect>) {
+pub(crate) fn f8_texts_rects(h: &AppHarness) -> (Vec<(String, egui::Rect)>, Vec<egui::Rect>) {
     let mut texts = Vec::new();
     let mut rects = Vec::new();
     f8_collect(&h.output().shapes, &mut texts, &mut rects);
@@ -105,7 +105,7 @@ fn f8_any_label_or_text(h: &AppHarness, texts: &[(String, egui::Rect)], needle: 
     has_label(h, needle) || f8_has_visible(texts, needle)
 }
 
-fn f8_viewport(h: &AppHarness) -> egui::Rect {
+pub(crate) fn f8_viewport(h: &AppHarness) -> egui::Rect {
     f8_node_rect(h, "Viewport").unwrap_or(egui::Rect::from_min_size(
         egui::pos2(240.0, 60.0), egui::vec2(h.ctx.content_rect().width() - 480.0, h.ctx.content_rect().height() - 90.0)))
 }

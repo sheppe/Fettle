@@ -1,0 +1,103 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "simplify_cancel",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f7_cancel_fixture_imported_750k",
+      "ok": true,
+      "detail": {
+        "import_busy": true,
+        "import_ms": 681.625248,
+        "import_steps": 1393,
+        "tris": 750000
+      }
+    },
+    {
+      "name": "f7_cancel_dialog_opens",
+      "ok": true,
+      "detail": {
+        "dialog": "Simplify",
+        "ratio": 50
+      }
+    },
+    {
+      "name": "f7_cancel_dispatches_async_dialog_closes",
+      "ok": true,
+      "detail": {
+        "busy_first": "Simplifying… 0% · 0.0 s",
+        "clicked": true,
+        "dialog_closed": true,
+        "dispatch_click_ms": 2.62025
+      }
+    },
+    {
+      "name": "f7_cancel_click_cancels_scene_unchanged",
+      "ok": true,
+      "detail": {
+        "busy_after_cancel": false,
+        "cancel_button_gone": true,
+        "cancel_button_seen": true,
+        "cancel_clicked": true,
+        "cancel_latency_ms": 0.987251,
+        "cancel_steps": 1,
+        "cancel_unavailable_seen": false,
+        "digest_unchanged": true,
+        "max_cancel_step_ms": 0.0,
+        "op_still_busy_at_click": true,
+        "pre_cancel_progress": "Simplifying… 5% · 0.3 s",
+        "pre_cancel_status": "Imported \"bumpy250\" — 750,000 tris (stl).",
+        "progress_pct_before_cancel": 5,
+        "status": "Cancelled. Scene unchanged.",
+        "tris_after_cancel": 750000,
+        "tris_before": 750000,
+        "undo_after_cancel": 1,
+        "undo_before": 1
+      }
+    },
+    {
+      "name": "f7_cancel_stale_result_never_applies",
+      "ok": true,
+      "detail": {
+        "digest_unchanged": true,
+        "stale_changed": false,
+        "stale_max_step_ms": 0.7536529999999999,
+        "stale_status": "Cancelled. Scene unchanged.",
+        "stale_steps": 348,
+        "stale_wait_s": 8.014619628,
+        "tris_before": 750000,
+        "tris_final": 750000,
+        "undo_before": 1,
+        "undo_final": 1
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 9114.804697,
+  "data": {
+    "busy_first": "Simplifying… 0% · 0.0 s",
+    "busy_samples": [
+      "Simplifying… 0% · 0.0 s",
+      "Simplifying… 0% · 0.1 s",
+      "Simplifying… 0% · 0.2 s",
+      "Simplifying… 0% · 0.3 s",
+      "Simplifying… 5% · 0.3 s"
+    ],
+    "cancel_latency_ms": 0.987251,
+    "cancel_steps": 1,
+    "dispatch_click_ms": 2.62025,
+    "grid_n": 250,
+    "import_ms": 681.625248,
+    "import_steps": 1393,
+    "max_step_ms_pre_cancel": 0.7453489999999999,
+    "progress_pct_before_cancel": 5,
+    "stale_result_applied": false,
+    "stale_wait_s": 8.014619628,
+    "status": "Cancelled. Scene unchanged.",
+    "steps_pre_cancel": 113,
+    "tris": 750000
+  }
+}

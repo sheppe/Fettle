@@ -1,0 +1,93 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_dialog_shell",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f8_dialog_shell_width_480_560",
+      "ok": true,
+      "detail": {
+        "dialog": "Some(Export(ExportDlg { file_name: \"model.stl\", format: \"STL\", units: \"mm\", scope_all: true, error: \"\", browse_dir: \"/home/sheppe/projects/fettle/tools/verify/ui_harness/../../../tools/verify/phase3-fix1\" }))",
+        "expected_max": 560.0,
+        "expected_min": 480.0,
+        "frame_rect": [
+          371.0,
+          279.0,
+          909.0,
+          521.0
+        ],
+        "frame_width_px": 538.0,
+        "method": "largest painted modal RectShape containing screen centre (300..700 px pre-filter)",
+        "opened": true,
+        "painted_text_count": 54
+      }
+    },
+    {
+      "name": "f8_dialog_shell_primary_rightmost_footer",
+      "ok": false,
+      "detail": {
+        "cancel_rect": {
+          "disabled": false,
+          "rect": [
+            444.34375,
+            482.0,
+            500.15625,
+            512.0
+          ],
+          "role": "Button"
+        },
+        "export_rect": {
+          "disabled": false,
+          "rect": [
+            380.0,
+            482.0,
+            436.34375,
+            512.0
+          ],
+          "role": "Button"
+        },
+        "primary_right_of_secondary": false,
+        "same_row_tolerance_px": 10.0
+      }
+    },
+    {
+      "name": "f8_dialog_shell_escape_closes",
+      "ok": true,
+      "detail": {
+        "dialog_after_escape": "None",
+        "escape_closed": true,
+        "opened": true
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 20.445134,
+  "data": {
+    "cancel_rect": [
+      444.34375,
+      482.0,
+      500.15625,
+      512.0
+    ],
+    "escape_closed": true,
+    "export_rect": [
+      380.0,
+      482.0,
+      436.34375,
+      512.0
+    ],
+    "frame_rect": [
+      371.0,
+      279.0,
+      909.0,
+      521.0
+    ],
+    "frame_width_px": 538.0,
+    "opened": true,
+    "primary_rightmost": false,
+    "width_ok": true
+  }
+}

@@ -56,6 +56,23 @@ pub fn click_enabled(h: &mut AppHarness, label: &str) -> bool {
     }
 }
 
+/// UI-T5: Properties starts with the `Snapping` section collapsed. Expand it
+/// before querying or clicking snap controls (`Snap mode`, `Snap now`, ...).
+pub fn ensure_snapping_open(h: &mut AppHarness) -> bool {
+    if has_label(h, "Snap now") || has_label_contains(h, "Snap step") {
+        return true;
+    }
+    if has_label(h, "Snapping") {
+        if let Some(nd) = enabled_node(h, "Snapping") {
+            nd.click();
+        } else {
+            let _ = click_enabled(h, "Snapping");
+        }
+        h.run();
+    }
+    has_label(h, "Snap now") || has_label_contains(h, "Snap mode")
+}
+
 /// Add a primitive through the current UI: direct click if the label is
 /// already visible (legacy toolbar/inline path), otherwise open the T3
 /// `+ Add ▾` palette first and click the palette item (`Add Box` etc.).

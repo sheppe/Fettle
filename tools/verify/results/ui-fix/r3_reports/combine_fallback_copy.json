@@ -1,0 +1,25 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "combine_fallback_copy",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f47_voxel_fallback_not_applicable_exact_boolean_passed",
+      "ok": true,
+      "detail": {
+        "exit_ok": true,
+        "merged_exists": true,
+        "not_applicable": true,
+        "notes": [],
+        "reason": "no voxel fallback note; exact boolean succeeded on overlapping boxes",
+        "stdout_tail": "ombine_fallback/a.stl, /home/sheppe/.hermes/cache/scratch/fettle-uifix-r3-out/out_combine_fallback_copy/combine_fallback/b.stl\nResult: Combined — merge; 28 triangles; volume 12,000.0 mm³; watertight.\n"
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 19.672757999999998,
+  "data": null
+}

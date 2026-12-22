@@ -25,6 +25,7 @@ pub const CASES: &[&str] = &[
     "async_emboss", "async_lithophane", "async_settle", "simplify_guard_checks", "simplify_cancel",
     "complex_cut", "complex_emboss", "complex_hollow", "complex_settle",
     "ui_fix_panel_width", "ui_fix_toolbar_960", "ui_fix_onboarding_card", "ui_fix_busy_card", "ui_fix_dialog_shell",
+    "ui_fix_t5_properties", "ui_fix_menus", "ui_fix_shell_fixes",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -83,6 +84,9 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "ui_fix_onboarding_card" => crate::fix8::onboarding_card(&mut r, out_dir),
         "ui_fix_busy_card" => crate::fix8::busy_card(&mut r, out_dir),
         "ui_fix_dialog_shell" => crate::fix8::dialog_shell(&mut r, out_dir),
+        "ui_fix_t5_properties" => crate::fix9::properties(&mut r, out_dir),
+        "ui_fix_menus" => crate::fix9::menus(&mut r, out_dir),
+        "ui_fix_shell_fixes" => crate::fix9::shell_fixes(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }
@@ -134,7 +138,7 @@ fn panels(r: &mut HarnessReport) {
         ("Add", &["Box", "Cylinder", "Sphere", "Cone", "Torus", "Wedge"]),
         ("Combine", &["Merge", "Subtract", "Intersect"]),
         ("Modify", &["Repair", "Cut…", "Hollow…", "Simplify…", "Emboss…", "Settle", "Image to Lithophane…"]),
-        ("Help", &["About"]),
+        ("Help", &["User guide", "Keyboard shortcuts", "Troubleshooting", "Report an issue", "About Fettle"]),
     ];
     let mut menu_missing = Vec::new();
     for (menu, items) in menus {
@@ -613,6 +617,9 @@ fn gizmo_numeric(r: &mut HarnessReport) {
     fill_enter(&mut h, "Position X (mm)", "10.4");
     let cx = h.state().scene().objects[0].world_bbox().center().x;
     chk(r, "numeric_position_x_sets_centre", (cx - 10.4).abs() < 1e-4, Some(json!(cx)));
+    // UI-T5: Snapping is collapsed by default; expand it first.
+    let snapped_open = ensure_snapping_open(&mut h);
+    chk(r, "snapping_section_expands", snapped_open, Some(json!({"snap_now_visible": has_label(&h, "Snap now")})));
     h.get_by_label("Snap now").click(); h.run();
     let cx2 = h.state().scene().objects[0].world_bbox().center().x;
     chk(r, "grid_snap_moves_to_grid", (cx2 - 10.4).abs() > 1e-6, Some(json!({"before": cx, "after": cx2})));
@@ -1609,10 +1616,13 @@ fn camera_nav(r: &mut HarnessReport) {
     for trig in ["f6", "dblmmb", "toolbar", "f"] {
         fit_checks(&mut h, trig, r);
     }
-    // --- check 40 bits: hover hint text + Diagnostics idle + Renderer tooltip
-    let hint_ok = has_label_contains(&h, "Navigate:") || has_label_contains(&h, "RMB") || has_label_contains(&h, "orbit");
-    chk(r, "c40_hover_hint_text_present", hint_ok,
-        Some(json!({"hint": "expected Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit."})));
+    // --- check 40 bits: SHELL-1 removed the viewport hover hint tooltip + Diagnostics idle + Renderer tooltip
+    h.input_mut().events.push(egui::Event::PointerMoved(vr.center()));
+    h.step(); h.run();
+    let hint_ok = !has_label_contains(&h, "Navigate:") && !has_label_contains(&h, "RMB orbit")
+        && !has_label_contains(&h, "MMB/wheel zoom");
+    chk(r, "c40_viewport_hover_hint_removed", hint_ok,
+        Some(json!({"expected": "No 'Navigate:' tooltip on viewport hover (SHELL-1; T7 adds the bottom-centre hint line)"})));
     // fresh empty app diagnostics idle
     let mut he = harness_with_paths(Vec::new());
     he.run();
@@ -1834,9 +1844,9 @@ fn nav_presets(r: &mut HarnessReport) {
     let vr5 = vp_rect(&h5);
     h5.input_mut().events.push(egui::Event::PointerMoved(vr5.center()));
     h5.step(); h5.run();
-    let hint_text_ok = has_label_contains(&h5, "Navigate:") || has_label_contains(&h5, "RMB orbit") || has_label_contains(&h5, "MMB");
-    chk(r, "c39_hint_text_matches_preset", hint_text_ok,
-        Some(json!({"expected": "Fusion hover hint text (Navigate: RMB orbit · MMB/wheel zoom · Shift+drag pan · F6 fit.)"})));
+    let hint_text_ok = !has_label_contains(&h5, "Navigate:") && !has_label_contains(&h5, "RMB orbit");
+    chk(r, "c39_viewport_hover_has_no_navigate_tooltip", hint_text_ok,
+        Some(json!({"expected": "No viewport hover Navigate tooltip (SHELL-1; T7 adds the bottom-centre dismissible hint)"})));
     let _ = hint_b;
     let _ = std::fs::remove_dir_all(&tmp_dir);
 }
