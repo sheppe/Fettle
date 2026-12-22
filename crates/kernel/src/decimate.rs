@@ -142,6 +142,10 @@ const MESHOPT_TARGET_ERROR: f32 = 0.01;
 pub struct MeshoptDecimator {
     pub chunked: bool,
     pub chunks: usize,
+    /// Relative geometric error budget handed to meshopt (1% default,
+    /// matching the P0-C probe/volume guard). Callers may retry with a tighter
+    /// budget when the volume guard trips on thin-feature meshes.
+    pub target_error: f32,
 }
 
 impl Default for MeshoptDecimator {
@@ -149,6 +153,7 @@ impl Default for MeshoptDecimator {
         Self {
             chunked: true,
             chunks: MESHOPT_DEFAULT_CHUNKS,
+            target_error: MESHOPT_TARGET_ERROR,
         }
     }
 }
@@ -158,6 +163,7 @@ impl MeshoptDecimator {
         Self {
             chunked: false,
             chunks: 1,
+            target_error: MESHOPT_TARGET_ERROR,
         }
     }
 
@@ -165,7 +171,17 @@ impl MeshoptDecimator {
         Self {
             chunked: true,
             chunks: chunks.clamp(1, 64),
+            target_error: MESHOPT_TARGET_ERROR,
         }
+    }
+
+    /// Override the relative error budget (must be finite and positive;
+    /// otherwise the 1% default is kept).
+    pub fn with_target_error(mut self, error: f32) -> Self {
+        if error.is_finite() && error > 0.0 {
+            self.target_error = error;
+        }
+        self
     }
 
     fn validate_mesh(mesh: &Mesh) -> Result<(), KernelError> {
@@ -216,7 +232,7 @@ impl MeshoptDecimator {
             indices,
             adapter,
             target_count,
-            MESHOPT_TARGET_ERROR,
+            self.target_error,
             SimplifyOptions::None,
             Some(&mut result_error),
         )
@@ -359,7 +375,7 @@ impl MeshoptDecimator {
                     adapter,
                     &locks,
                     targets[cell].saturating_mul(3),
-                    MESHOPT_TARGET_ERROR,
+                    self.target_error,
                     SimplifyOptions::None,
                     Some(&mut result_error),
                 );
@@ -761,6 +777,49 @@ mod tests {
         let dvol = ((out.signed_volume() - before_vol).abs() / before_vol.abs()) * 100.0;
         assert!(dvol <= 1.0, "volume drift {dvol:.3}%");
         assert_monotonic_0_to_1(&log.borrow(), true);
+    }
+
+    #[test]
+    fn meshopt_target_error_override_tightens_quality() {
+        let mesh = noisy_mesh();
+        let (_log, progress) = progress_log();
+        let cancel = AtomicBool::new(false);
+        let default_out = MeshoptDecimator::single_shot()
+            .decimate(&mesh, 1555, &progress, &cancel)
+            .expect("default error decimation");
+        let log_t = Rc::new(RefCell::new(Vec::new()));
+        let lt = log_t.clone();
+        let tight_out = MeshoptDecimator::single_shot()
+            .with_target_error(0.0005)
+            .decimate(&mesh, 1555, &move |p| lt.borrow_mut().push(p), &cancel)
+            .expect("tight error decimation");
+        assert!(
+            tight_out.tris.len() >= default_out.tris.len(),
+            "tighter error must not be more aggressive: {} vs {}",
+            tight_out.tris.len(),
+            default_out.tris.len()
+        );
+        assert!(strict_watertight(&diagnose(&tight_out)));
+        assert_monotonic_0_to_1(&log_t.borrow(), true);
+        // Invalid overrides fall back to the 1% default.
+        assert_eq!(
+            MeshoptDecimator::default()
+                .with_target_error(-1.0)
+                .target_error,
+            MESHOPT_TARGET_ERROR
+        );
+        assert_eq!(
+            MeshoptDecimator::default()
+                .with_target_error(f32::NAN)
+                .target_error,
+            MESHOPT_TARGET_ERROR
+        );
+        assert_eq!(
+            MeshoptDecimator::default()
+                .with_target_error(0.002)
+                .target_error,
+            0.002
+        );
     }
 
     #[test]
