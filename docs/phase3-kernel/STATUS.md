@@ -12,17 +12,25 @@
 | P0-D chunking/cancel measurements (A2) | ✅ PASS (K=12 slabs, cancel between chunks, percent progress wired) | `RESEARCH.md` + `5111367` |
 | G1 simplify succeeds on owlbear within budget | ✅ **PASS** — final: 1,680,604→**837,836 tris** (−50.1%), **1 component**, watertight all-0, vol 0.0549%, CLI 22.48 s / UI 12.2 s, percent `Simplifying… X% · t s` → `100% · 11.7 s`, undo OK; P1+P2 fixed (`19e9970`,`aab57bd`) and re-verified (`d312de5`) | tester round 3 |
 | G2 cancellation on interruptible ops | ✅ **PASS** — `simplify_cancel` 5/5: cancel at `6% · 0.1 s`, latency **2.00 ms**, `Cancelled. Scene unchanged.`, scene/digest/undo unchanged, 8.0 s stale window inert | tester `b46872a` |
-| G3 matrix re-run all valid cells green | 🟡 **50/50 classified** (success 35, honest_fail 9, n_a 6, not_run 0). **Phase 3 tickets open: cut, emboss, hollow @owlbear; hollow @large_creature+high_genus; simplify vol @high_genus.** Correct honest fails: thin_wall hollow, bumpy emboss/settle | tester `d312de5` |
-| G4 full regression | ✅ **PASS** (pre-ticket state) — 196 tests 0 fail, fmt/clippy/SPDX/license 82/82, check_docs 27/27, harness 44 cases 339/339 checks | tester `d312de5` |
+| G3 matrix re-run all valid cells green | 🟡→✅ **50/50 — 40 success, 4 honest_fail (carve-outs only: bumpy emboss+settle, thin_wall hollow, high_genus hollow proven impossible), 6 n_a** after tickets T3.1–T3.4 verified: cut 867,834 watertight; emboss 1,680,728; hollow 3,361,208 + 9,210; high_genus simplify 128,112 (−1.9%, vol 0.0%) | tester `0dd130a` |
+| G4 full regression | 🟡 at `0dd130a`: 201 tests 0 fail, fmt/clippy/SPDX/license 82/82, check_docs 27/27; harness 45 cases 338/339 — 1 stale golden (`workflow export_stl_geometry`) after intended emboss/cut geometry change; golden update + T4.1 complex UI cases in flight (tester R5) | tester round 4 |
 
 ## Rounds
 
 | Round | Role | Task | Status |
 |---|---|---|---|
-| 1 | @researcher | P0-C/A4 probe: meshopt verify + owlbear prototype + controls + fallbacks; chunk measurements (A2); `RESEARCH.md` | dispatched |
-| 1 | @application-tester | P0-A corpus + P0-B baseline matrix; `baseline.json` + FINDINGS | dispatched |
-| 1 | @software-engineer | Phase 1 groundwork: `Decimator` trait + tolerance impl behind it (zero behaviour change) + hostile-input tests | dispatched |
-| 1 | @ux-designer | (Phase 2/4) percent + cancel copy | not yet dispatched |
+| 1 | @researcher | P0-C/A4 probe: meshopt verify + owlbear prototype + controls + fallbacks; chunk measurements (A2); `RESEARCH.md` | ✅ `4ac6fc3` |
+| 1 | @application-tester | P0-A corpus + P0-B baseline matrix; `baseline.json` + FINDINGS | ✅ `ca5386e` (40/50) |
+| 1 | @software-engineer | Phase 1 groundwork: `Decimator` trait + tolerance impl behind it (zero behaviour change) + hostile-input tests | ✅ `60e223a` |
+| 2 | @software-engineer | Task A salvage probe PASS + Task B meshopt/pinch/progress/cancel landed | ✅ `0c129a5`, `6e9d2ae`, `5111367` |
+| 2 | @ux-designer | §14 percent/cancel spec, checks 63–66, 58/61 amended | ✅ `ee2a3b1` |
+| 2 | @application-tester | G1/G2 verified, matrix 47/50, 2 defects | ✅ `b46872a` |
+| 3 | @software-engineer | P1 input guard + P2 orphan fragments | ✅ `19e9970`, `aab57bd` |
+| 3 | @application-tester | P1/P2 verified, matrix 50/50, P3 ruling (not a defect) | ✅ `d312de5` |
+| 4 | @software-engineer | T3.1–T3.4 tickets (cut/emboss/hollow/simplify) | ✅ `980a00a`,`a0c2692`,`3a02677`,`f0a9e7c` |
+| 4 | @application-tester | Tickets re-verified, matrix 40/4/6, golden drift noted | ✅ `0dd130a` |
+| 5 | @application-tester | Golden update + T4.1 complex UI cases + final harness | 🔄 running |
+| 3 | @ux-designer | Docs for ticket fixes (CHANGELOG/user-guide/release notes) | 🔄 running |
 
 ## Owner rulings
 
