@@ -550,6 +550,64 @@ impl BusyKind {
 /// many triangles run on the background worker (same rule as repair).
 const LONG_OP_TRI_THRESHOLD: usize = 50_000;
 
+/// Primitive palette shared by onboarding chips and the toolbar Add menu.
+fn primitive_catalog() -> [(&'static str, &'static str, PrimSpec); 6] {
+    [
+        (
+            "Box",
+            "Add Box — default 20 × 20 × 20 mm",
+            PrimSpec::Box {
+                size: [20.0, 20.0, 20.0],
+            },
+        ),
+        (
+            "Cylinder",
+            "Add Cylinder — default radius 5 mm, height 10 mm",
+            PrimSpec::Cylinder {
+                radius: 5.0,
+                height: 10.0,
+                segments: 32,
+            },
+        ),
+        (
+            "Sphere",
+            "Add Sphere — default radius 5 mm",
+            PrimSpec::Sphere {
+                radius: 5.0,
+                segments: 32,
+                rings: 16,
+            },
+        ),
+        (
+            "Cone",
+            "Add Cone — default radius 5 mm, height 10 mm",
+            PrimSpec::Cone {
+                radius: 5.0,
+                top_radius: 0.0,
+                height: 10.0,
+                segments: 32,
+            },
+        ),
+        (
+            "Torus",
+            "Add Torus — default major radius 10 mm, minor radius 3 mm",
+            PrimSpec::Torus {
+                major_radius: 10.0,
+                minor_radius: 3.0,
+                segments: 32,
+                tube_segments: 16,
+            },
+        ),
+        (
+            "Wedge",
+            "Add Wedge — default 20 × 20 × 10 mm",
+            PrimSpec::Wedge {
+                size: [20.0, 20.0, 10.0],
+            },
+        ),
+    ]
+}
+
 fn op_needs_async(tris: usize) -> bool {
     tris > LONG_OP_TRI_THRESHOLD
 }
@@ -4416,25 +4474,11 @@ impl FettleApp {
                 Color32::WHITE,
             );
         }
-        // Empty state text + button
-        if self.engine.scene.objects.is_empty() {
-            let mut child =
-                ui.new_child(egui::UiBuilder::new().max_rect(rect.shrink(20.0)).layout(
-                    egui::Layout::centered_and_justified(egui::Direction::TopDown),
-                ));
-            child.vertical_centered(|ui| {
-                ui.add_space(rect.height() * 0.3);
-                ui.label("Drag a model here, or use File ▸ Import…");
-                if ui.button("Import a model…").clicked() {
-                    self.start_import();
-                }
-                ui.label(
-                    RichText::new(
-                        "…or add a primitive: Box, Cylinder, Sphere, Cone, Torus, Wedge.",
-                    )
-                    .weak(),
-                );
-            });
+        // First-run onboarding card (UI-T2): one centred card painted on the
+        // viewport overlay after the grid/axes texture, so the axes never cross
+        // the copy. Replaces the three dim floating labels.
+        if self.engine.scene.objects.is_empty() && self.engine.scene.groups.is_empty() {
+            self.onboarding_card(ui, rect);
             return;
         }
         // Axis indicator buttons (+X +Y +Z) top-right
@@ -4502,6 +4546,82 @@ impl FettleApp {
         if !self.engine.scene.selection.is_empty() {
             self.draw_gizmo(ui, rect, cam);
         }
+    }
+
+    fn onboarding_card(&mut self, ui: &mut Ui, rect: egui::Rect) {
+        let card_w = 440.0f32.min((rect.width() - 32.0).max(280.0));
+        let card_h = 244.0f32.min((rect.height() - 32.0).max(200.0));
+        let card_rect = egui::Rect::from_center_size(rect.center(), Vec2::new(card_w, card_h));
+        let mut child = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(card_rect)
+                .layout(egui::Layout::top_down(egui::Align::Center)),
+        );
+        let inner_w = card_w - 40.0;
+        egui::Frame::new()
+            .fill(Color32::from_rgba_unmultiplied(20, 24, 33, 242))
+            .stroke(Stroke::new(1.0, theme::BORDER))
+            .corner_radius(egui::CornerRadius::same(10))
+            .inner_margin(egui::Margin::symmetric(20, 16))
+            .show(&mut child, |ui| {
+                ui.set_width(inner_w);
+                ui.spacing_mut().item_spacing.y = 4.0;
+                ui.vertical_centered(|ui| {
+                    ui.label(
+                        RichText::new("Fettle")
+                            .size(12.5)
+                            .strong()
+                            .color(theme::ACCENT),
+                    );
+                    ui.label(
+                        RichText::new("Start a model")
+                            .size(20.0)
+                            .strong()
+                            .color(theme::TEXT_PRIMARY),
+                    );
+                    ui.label(theme::secondary("Import a model or drop a file here"));
+                    ui.add_space(8.0);
+                    let import_text = RichText::new("Import a model…")
+                        .size(theme::BUTTON_SIZE)
+                        .strong()
+                        .color(theme::WINDOW_BG);
+                    let import_btn = ui.add(
+                        egui::Button::new(import_text)
+                            .fill(theme::ACCENT)
+                            .stroke(Stroke::new(1.0, theme::ACCENT))
+                            .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8))
+                            .min_size(Vec2::new(220.0, 32.0)),
+                    );
+                    if import_btn
+                        .on_hover_text("Import a model (STL, OBJ, PLY, 3MF)")
+                        .clicked()
+                    {
+                        self.start_import();
+                    }
+                    ui.add_space(8.0);
+                    ui.label(theme::small_muted("Add primitive"));
+                    ui.horizontal(|ui| {
+                        ui.add_space(((inner_w - (6.0 * 52.0 + 5.0 * 6.0)) * 0.5).max(0.0));
+                        for (label, tip, spec) in primitive_catalog() {
+                            let b = ui.add(
+                                egui::Button::new(
+                                    RichText::new(label).size(12.0).color(theme::TEXT_PRIMARY),
+                                )
+                                .min_size(Vec2::new(52.0, 26.0)),
+                            );
+                            if b.on_hover_text(tip).clicked() {
+                                self.act_add(spec);
+                            }
+                        }
+                    });
+                    ui.add_space(8.0);
+                    ui.label(
+                        RichText::new("STL · OBJ · PLY · 3MF · .fettle")
+                            .size(12.0)
+                            .color(theme::TEXT_SECONDARY),
+                    );
+                });
+            });
     }
 
     fn gizmo_origin(&self) -> Option<Vec3> {
