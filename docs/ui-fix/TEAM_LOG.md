@@ -83,3 +83,23 @@
 - Gates: fmt clean, clippy `-D warnings` clean, **218 tests passed**, license 87/87, layers OK. New tests: `ui_properties.rs` (5), `ui_menus.rs` (4), `ui_shell.rs` (6).
 - Changes for tester/UX: Properties width 280 (viewport right edge moved); `Snapping` collapsed by default (expand before Snap mode/Snap step/Snap now — incl. `gizmo_numeric`); menu bar 28 px (toolbar/viewport top shift); Help `About` → `About Fettle`; new inline validation labels duplicate the status copy; new `Keyboard shortcuts` dialog; colour preset labels.
 - Tester R3 + UX R3 dispatched (verify shell fixes + T5/T6 at `481cd16`).
+
+## Round 3 — verification of shell fixes + T5 + T6
+
+**@application-tester → DONE (`d6173c8`) — 54/56 pass.**
+- **SHELL-1 PASS** (`ui_fix_shell_fixes` 6/6: no painted/AccessKit `Navigate:` tooltip on viewport hover at 1280 and 960). **SHELL-2 PASS** (banner right edge 891 vs `viewport.right − 112` = 889, Δ2 px = stroke; top below orientation row). **SHELL-3 PASS** (Diagnostics right edge 1272.219 vs 1272 expected at 1280; 952.219 at 960).
+- **UI-T5 PASS** (`ui_fix_t5_properties` 6/6): empty copy, width 279 px, sections, collapsed `Snapping` default, 960×600 scroll wheel brings Colour/Hex into view.
+- **UI-T6 FAIL 6/7** — new defect **UI-T6-D1 (P2)**: disabled `Settle ▸` parent never shows its `Select one object first.` tooltip (`on_hover_text` on a disabled response never fires → use `on_disabled_hover_text`). Help menu items exact, 17-row Keyboard shortcuts dialog opens/closes, `+ Add ▾` palette exact.
+- T8 preview: `ui_fix_dialog_shell` 2/3 expected footer FAIL. Render re-baseline (D-UI-4): viewport `761×703@240,68`; scene/camera identical; 6/6. 48/48 existing pass.
+
+**@ux-designer → DONE (`75f5a59`) — `UX_R3_REVIEW.md` + 15 `r3-*.png`.**
+- PASS: SHELL-1, SHELL-2, SHELL-3/P0-4 (1280+960; long-name-at-960 not separately captured), T5 empty, T5 selected (P2: `mm`/`°` in row headers instead of per-field suffix), T6 menus, `+ Add ▾` palette; About dialog old (T8 scope). D-UI-3 URLs code-verified (`lib.rs:1301–1304`), D-UI-7 honoured visually.
+- **R3-1 (P1) FAIL** inline validation: invalid field keeps teal focus border, no red border, no inline message under the field (only banner + pill).
+- **R3-3 (P2)** Keyboard shortcuts shortcut column ~130 px too narrow (`Delete / Backspace` ~4 px from Action).
+- R3-2 (Modify gating) **withdrawn on full-res re-check** — dimming correct, code gated at `lib.rs:3921–3952`.
+- P2 notes: Add menu 160 px < 220 min; onboarding button tooltip overlaps chips; unchecked checkbox border low contrast.
+
+## Coordinator rulings — D-UI (cont.)
+
+- **D-UI-11:** R3-1, R3-3, UI-T6-D1 go into engineer R2b together with UI-T7 + UI-T8; cheap P2s optional (Add menu min width, checkbox contrast, per-field suffixes, onboarding tooltip).
+- **R2b dispatched:** @software-engineer — fixes + UI-T7 (orientation kit) + UI-T8 (dialog shell, Preferences, About).
