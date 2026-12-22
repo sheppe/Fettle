@@ -1,0 +1,100 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_onboarding_card",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f8_onboarding_card_copy_complete",
+      "ok": false,
+      "detail": {
+        "duplicate_file_import_line_painted": true,
+        "painted_text_sample": [
+          "File",
+          "Edit",
+          "Add",
+          "Combine",
+          "Modify",
+          "Help",
+          "Import",
+          "Repair",
+          "Undo",
+          "Redo",
+          "Fit view",
+          "Shading: Flat",
+          "Add Box",
+          "Add Cylinder",
+          "Add Sphere",
+          "Add Cone",
+          "Add Torus",
+          "Add Wedge",
+          "Status",
+          "Ready.",
+          "Repair summary",
+          "Repair: none selected",
+          "idle | 0 tris | 0 objects",
+          "Diagnostics",
+          "Objects",
+          "(0)",
+          "No objects yet.",
+          "Properties",
+          "Nothing selected. Click an object in the viewport or list.",
+          "Drag a model here, or use File ▸ Import…"
+        ],
+        "primitive_chips": {
+          "Box": true,
+          "Cone": true,
+          "Cylinder": true,
+          "Sphere": true,
+          "Torus": true,
+          "Wedge": true
+        },
+        "required": {
+          "Add primitive": false,
+          "Import a model or drop a file here": false,
+          "Import a model…": true,
+          "STL · OBJ · PLY · 3MF · .fettle": false,
+          "Start a model": false
+        }
+      }
+    },
+    {
+      "name": "f8_onboarding_card_centred_in_viewport",
+      "ok": false,
+      "detail": {
+        "center_tolerance_px": 110.04374694824219,
+        "title_rect": null,
+        "viewport_rect": [
+          111.0,
+          58.0,
+          1028.03125,
+          767.0
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 4.7595,
+  "data": {
+    "centered": false,
+    "chips": {
+      "Box": true,
+      "Cone": true,
+      "Cylinder": true,
+      "Sphere": true,
+      "Torus": true,
+      "Wedge": true
+    },
+    "duplicate": true,
+    "required": {
+      "Add primitive": false,
+      "Import a model or drop a file here": false,
+      "Import a model…": true,
+      "STL · OBJ · PLY · 3MF · .fettle": false,
+      "Start a model": false
+    },
+    "title_rect": null
+  }
+}

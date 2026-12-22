@@ -1,0 +1,100 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "async_emboss",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f6_emboss_async_dispatch_busy_result",
+      "ok": true,
+      "detail": {
+        "busy_first": "Embossing… 0.0 s",
+        "busy_samples": [
+          "Embossing… 0.0 s",
+          "Embossing… 0.1 s",
+          "Embossing… 0.2 s",
+          "Embossing… 0.3 s",
+          "Embossing… 0.4 s",
+          "Embossing… 0.5 s",
+          "Embossing… 0.6 s",
+          "Embossing… 0.7 s",
+          "Embossing… 0.8 s",
+          "Embossing… 0.9 s",
+          "Embossing… 1.0 s",
+          "Embossing… 1.1 s",
+          "Embossing… 1.2 s",
+          "Embossing… 1.3 s",
+          "Embossing… 1.4 s",
+          "Embossing… 1.5 s",
+          "Embossing… 1.6 s",
+          "Embossing… 1.7 s",
+          "Embossing… 1.8 s",
+          "Embossing… 1.9 s",
+          "Embossing… 2.0 s",
+          "Embossing… 2.1 s",
+          "Embossing… 2.2 s",
+          "Embossing… 2.3 s",
+          "Embossing… 2.4 s"
+        ],
+        "cancel_operation": false,
+        "cancel_unavailable": true,
+        "click_ms": 1.6863110000000001,
+        "dialog_closed": true,
+        "max_step_ms": 24.832575,
+        "status": "Embossed \"Fettle\" on \"grid71\" — raised 1 mm, 6 glyphs.",
+        "steps_during": 916,
+        "tris_after": 61474,
+        "tris_before": 60492,
+        "wall_s": 2.45686524
+      }
+    },
+    {
+      "name": "f6_emboss_one_undo_restores",
+      "ok": true,
+      "detail": {
+        "tris_after_undo": 60492,
+        "tris_before": 60492,
+        "undo_after": 2,
+        "undo_before": 1
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 2567.883352,
+  "data": {
+    "busy_samples": [
+      "Embossing… 0.0 s",
+      "Embossing… 0.1 s",
+      "Embossing… 0.2 s",
+      "Embossing… 0.3 s",
+      "Embossing… 0.4 s",
+      "Embossing… 0.5 s",
+      "Embossing… 0.6 s",
+      "Embossing… 0.7 s",
+      "Embossing… 0.8 s",
+      "Embossing… 0.9 s",
+      "Embossing… 1.0 s",
+      "Embossing… 1.1 s",
+      "Embossing… 1.2 s",
+      "Embossing… 1.3 s",
+      "Embossing… 1.4 s",
+      "Embossing… 1.5 s",
+      "Embossing… 1.6 s",
+      "Embossing… 1.7 s",
+      "Embossing… 1.8 s",
+      "Embossing… 1.9 s",
+      "Embossing… 2.0 s",
+      "Embossing… 2.1 s",
+      "Embossing… 2.2 s",
+      "Embossing… 2.3 s",
+      "Embossing… 2.4 s"
+    ],
+    "status": "Embossed \"Fettle\" on \"grid71\" — raised 1 mm, 6 glyphs.",
+    "steps_during": 916,
+    "tris_after": 61474,
+    "tris_before": 60492,
+    "wall_s": 2.45686524
+  }
+}

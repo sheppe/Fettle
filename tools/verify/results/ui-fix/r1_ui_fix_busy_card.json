@@ -1,0 +1,90 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_busy_card",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f8_busy_card_percent_number_in_viewport_top_centre",
+      "ok": false,
+      "detail": {
+        "busy_samples_first_last": [
+          "Simplifying… 0.0 s",
+          "Simplifying… 5% · 0.3 s"
+        ],
+        "max_step_ms": 0.995461,
+        "method": "painted 'Simplifying…' text rect + AccessKit Cancel rect inside viewport upper half, centre ±35% width",
+        "progress_text": "Simplifying… 5% · 0.3 s",
+        "steps_during": 125,
+        "view_progress_rect": [
+          58.71875,
+          780.5,
+          192.5,
+          795.5
+        ],
+        "viewport_rect": [
+          181.84375,
+          58.0,
+          1027.5,
+          767.0
+        ]
+      }
+    },
+    {
+      "name": "f8_busy_card_real_enabled_cancel_control_32px",
+      "ok": false,
+      "detail": {
+        "cancel_button_rect": [
+          200.5,
+          778.0,
+          314.625,
+          798.0
+        ],
+        "cancel_disabled": false,
+        "cancel_height_px": 20.0,
+        "cancel_role": "Button",
+        "in_viewport_upper_centre": false,
+        "threshold_height_px": 28.0
+      }
+    },
+    {
+      "name": "f8_busy_card_cancel_pinned_copy_scene_unchanged",
+      "ok": true,
+      "detail": {
+        "cancel_clicked": true,
+        "cancel_latency_ms": 1.475325,
+        "cancel_steps": 1,
+        "digest_unchanged": true,
+        "expected_status": "Cancelled. Scene unchanged.",
+        "status": "Cancelled. Scene unchanged.",
+        "tris_after": 750000,
+        "tris_before": 750000,
+        "undo_after": 1,
+        "undo_before": 1
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 1311.224784,
+  "data": {
+    "cancel_latency_ms": 1.475325,
+    "cancel_rect": [
+      200.5,
+      778.0,
+      314.625,
+      798.0
+    ],
+    "max_step_ms": 0.995461,
+    "progress_rect": [
+      58.71875,
+      780.5,
+      192.5,
+      795.5
+    ],
+    "progress_text": "Simplifying… 5% · 0.3 s",
+    "status": "Cancelled. Scene unchanged.",
+    "steps_during": 125
+  }
+}

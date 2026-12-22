@@ -1,0 +1,96 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_toolbar_960",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f8_toolbar_960_controls_present",
+      "ok": false,
+      "detail": {
+        "labels": [
+          "Import",
+          "Export",
+          "Move",
+          "Rotate",
+          "Scale"
+        ],
+        "method": "AccessKit exact label rects at 960x600",
+        "missing": [
+          "Export",
+          "Move",
+          "Rotate",
+          "Scale"
+        ],
+        "rects": {
+          "Import": [
+            8.0,
+            27.0,
+            63.46875,
+            47.0
+          ]
+        },
+        "viewport": [
+          960.0,
+          600.0
+        ]
+      }
+    },
+    {
+      "name": "f8_toolbar_960_no_wrap_single_row",
+      "ok": false,
+      "detail": {
+        "all_present": false,
+        "band_height_px": 20.0,
+        "limit_band_px": 40.0,
+        "limit_center_delta_px": 8.0,
+        "max_bottom": 47.0,
+        "max_center_delta_px": 0.0,
+        "min_top": 27.0,
+        "rects": {
+          "Import": [
+            8.0,
+            27.0,
+            63.46875,
+            47.0
+          ]
+        },
+        "viewport_rect": [
+          111.0,
+          58.0,
+          708.03125,
+          567.0
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 4.478282,
+  "data": {
+    "band_height_px": null,
+    "labels": [
+      "Import",
+      "Export",
+      "Move",
+      "Rotate",
+      "Scale"
+    ],
+    "missing": [
+      "Export",
+      "Move",
+      "Rotate",
+      "Scale"
+    ],
+    "no_wrap": false,
+    "rects": {
+      "Import": [
+        8.0,
+        27.0,
+        63.46875,
+        47.0
+      ]
+    }
+  }
+}

@@ -24,6 +24,7 @@ pub const CASES: &[&str] = &[
     "live_pan_toggle", "live_invert_orbit", "async_simplify", "owlbear_simplify_async", "async_modify_ops",
     "async_emboss", "async_lithophane", "async_settle", "simplify_guard_checks", "simplify_cancel",
     "complex_cut", "complex_emboss", "complex_hollow", "complex_settle",
+    "ui_fix_panel_width", "ui_fix_toolbar_960", "ui_fix_onboarding_card", "ui_fix_busy_card", "ui_fix_dialog_shell",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -77,6 +78,11 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "complex_emboss" => crate::fix7::complex_op(&mut r, out_dir, "emboss"),
         "complex_hollow" => crate::fix7::complex_op(&mut r, out_dir, "hollow"),
         "complex_settle" => crate::fix7::complex_op(&mut r, out_dir, "settle"),
+        "ui_fix_panel_width" => crate::fix8::panel_width(&mut r, out_dir),
+        "ui_fix_toolbar_960" => crate::fix8::toolbar_960(&mut r, out_dir),
+        "ui_fix_onboarding_card" => crate::fix8::onboarding_card(&mut r, out_dir),
+        "ui_fix_busy_card" => crate::fix8::busy_card(&mut r, out_dir),
+        "ui_fix_dialog_shell" => crate::fix8::dialog_shell(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

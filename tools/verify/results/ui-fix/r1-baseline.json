@@ -1,0 +1,632 @@
+{
+  "phase": "UI-1 R1 baseline",
+  "head_observed": "5a280d3",
+  "binary_code_head": "8ac097f (UI-T0 explicit design-system foundation)",
+  "binary_note": "release fettle-app/fettle-cli and release ui_harness built 13:43 before UI-T1/T2 commits; engineer commits e831879 (UI-T1) and 58392c8 (UI-T2) landed during the baseline run and are NOT in these baseline binaries; rerun existing 48 after shell pass in R2.",
+  "commands": [
+    "cargo build --release -p fettle-app -p fettle-cli",
+    "cargo build --release --manifest-path tools/verify/ui_harness/Cargo.toml",
+    "tools/verify/ui_harness/target/release/fettle-ui-harness <case> --out-dir <scratch> --fettle-bin target/release/fettle --app-bin target/release/fettle-app --report tools/verify/results/ui-fix/baseline_reports/<case>.json"
+  ],
+  "counts": {
+    "existing_48": {
+      "total": 48,
+      "passed": 46,
+      "failed": 2,
+      "not_run": 0
+    },
+    "fix8_r1": {
+      "total": 5,
+      "passed": 0,
+      "failed": 4,
+      "not_run": 1
+    }
+  },
+  "notes": [
+    "existing_48 failures at T0 baseline: gizmo_numeric::grid_snap_moves_to_grid (centre stayed 10.4) and render_correctness_regression (camera same; viewport rect 780x709@248,58 -> 772x685@248,74; pixel diff 63355) \u2014 T0 spacing/layout changed chrome geometry; triage/update baseline in R2.",
+    "fix8 R1 cases intentionally fail until UI-T1..T4/T8 land (expected); ui_fix_dialog_shell primary-order check fails while width (538) and Escape pass; ui_fix_busy_card pinned-cancel-copy check passes while card placement/size checks fail.",
+    "fixed onboarding R1 report overwritten after concurrent WIP rebuild; marked not_run honestly; clean ae8cf8a worktree binaries built at ~/.hermes/cache/scratch/fettle-uifix-base for rerun."
+  ],
+  "cases": [
+    {
+      "case": "panels",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 22,
+      "report": "tools/verify/results/ui-fix/baseline_reports/panels.json",
+      "failed_checks": []
+    },
+    {
+      "case": "combine_enable",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 10,
+      "checks_total": 10,
+      "elapsed_ms": 31,
+      "report": "tools/verify/results/ui-fix/baseline_reports/combine_enable.json",
+      "failed_checks": []
+    },
+    {
+      "case": "workflow",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 69,
+      "checks_total": 69,
+      "elapsed_ms": 2029,
+      "report": "tools/verify/results/ui-fix/baseline_reports/workflow.json",
+      "failed_checks": []
+    },
+    {
+      "case": "undo_redo",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 8,
+      "checks_total": 8,
+      "elapsed_ms": 82,
+      "report": "tools/verify/results/ui-fix/baseline_reports/undo_redo.json",
+      "failed_checks": []
+    },
+    {
+      "case": "picking",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 6,
+      "checks_total": 6,
+      "elapsed_ms": 26,
+      "report": "tools/verify/results/ui-fix/baseline_reports/picking.json",
+      "failed_checks": []
+    },
+    {
+      "case": "gizmo_numeric",
+      "group": "existing_48",
+      "status": "fail",
+      "passed": false,
+      "checks_ok": 6,
+      "checks_total": 7,
+      "elapsed_ms": 31,
+      "report": "tools/verify/results/ui-fix/baseline_reports/gizmo_numeric.json",
+      "failed_checks": [
+        "grid_snap_moves_to_grid"
+      ]
+    },
+    {
+      "case": "gizmo_drag",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 33,
+      "report": "tools/verify/results/ui-fix/baseline_reports/gizmo_drag.json",
+      "failed_checks": []
+    },
+    {
+      "case": "camera_nav",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 26,
+      "checks_total": 26,
+      "elapsed_ms": 131,
+      "report": "tools/verify/results/ui-fix/baseline_reports/camera_nav.json",
+      "failed_checks": []
+    },
+    {
+      "case": "nav_presets",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 19,
+      "checks_total": 19,
+      "elapsed_ms": 109,
+      "report": "tools/verify/results/ui-fix/baseline_reports/nav_presets.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_boolean",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 14,
+      "checks_total": 14,
+      "elapsed_ms": 28287,
+      "report": "tools/verify/results/ui-fix/baseline_reports/async_boolean.json",
+      "failed_checks": []
+    },
+    {
+      "case": "stress",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 11,
+      "checks_total": 11,
+      "elapsed_ms": 30032,
+      "report": "tools/verify/results/ui-fix/baseline_reports/stress.json",
+      "failed_checks": []
+    },
+    {
+      "case": "memory",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 1,
+      "checks_total": 1,
+      "elapsed_ms": 63,
+      "report": "tools/verify/results/ui-fix/baseline_reports/memory.json",
+      "failed_checks": []
+    },
+    {
+      "case": "perf_ui",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 693,
+      "report": "tools/verify/results/ui-fix/baseline_reports/perf_ui.json",
+      "failed_checks": []
+    },
+    {
+      "case": "repair_copies",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 37,
+      "report": "tools/verify/results/ui-fix/baseline_reports/repair_copies.json",
+      "failed_checks": []
+    },
+    {
+      "case": "pan_invert_toggle",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 9,
+      "checks_total": 9,
+      "elapsed_ms": 96,
+      "report": "tools/verify/results/ui-fix/baseline_reports/pan_invert_toggle.json",
+      "failed_checks": []
+    },
+    {
+      "case": "gizmo_shortcuts",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 9,
+      "checks_total": 9,
+      "elapsed_ms": 40,
+      "report": "tools/verify/results/ui-fix/baseline_reports/gizmo_shortcuts.json",
+      "failed_checks": []
+    },
+    {
+      "case": "gizmo_live_preview",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 8,
+      "checks_total": 8,
+      "elapsed_ms": 85,
+      "report": "tools/verify/results/ui-fix/baseline_reports/gizmo_live_preview.json",
+      "failed_checks": []
+    },
+    {
+      "case": "scale_axis_locks",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 9,
+      "checks_total": 9,
+      "elapsed_ms": 95,
+      "report": "tools/verify/results/ui-fix/baseline_reports/scale_axis_locks.json",
+      "failed_checks": []
+    },
+    {
+      "case": "busy_indicator",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 1249,
+      "report": "tools/verify/results/ui-fix/baseline_reports/busy_indicator.json",
+      "failed_checks": []
+    },
+    {
+      "case": "deep_repair_offer",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 1820,
+      "report": "tools/verify/results/ui-fix/baseline_reports/deep_repair_offer.json",
+      "failed_checks": []
+    },
+    {
+      "case": "combine_fallback_copy",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 1,
+      "checks_total": 1,
+      "elapsed_ms": 8,
+      "report": "tools/verify/results/ui-fix/baseline_reports/combine_fallback_copy.json",
+      "failed_checks": []
+    },
+    {
+      "case": "fix2_robustness",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 89,
+      "report": "tools/verify/results/ui-fix/baseline_reports/fix2_robustness.json",
+      "failed_checks": []
+    },
+    {
+      "case": "render_baseline",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 13,
+      "report": "tools/verify/results/ui-fix/baseline_reports/render_baseline.json",
+      "failed_checks": []
+    },
+    {
+      "case": "render_correctness_regression",
+      "group": "existing_48",
+      "status": "fail",
+      "passed": false,
+      "checks_ok": 4,
+      "checks_total": 6,
+      "elapsed_ms": 1085,
+      "report": "tools/verify/results/ui-fix/baseline_reports/render_correctness_regression.json",
+      "failed_checks": [
+        "f3_render_state_camera_viewport_match_baseline",
+        "f3_render_viewport_pixels_identical_to_baseline"
+      ]
+    },
+    {
+      "case": "large_mesh_drag_perf",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 933,
+      "report": "tools/verify/results/ui-fix/baseline_reports/large_mesh_drag_perf.json",
+      "failed_checks": []
+    },
+    {
+      "case": "uniform_scale_link",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 9,
+      "checks_total": 9,
+      "elapsed_ms": 87,
+      "report": "tools/verify/results/ui-fix/baseline_reports/uniform_scale_link.json",
+      "failed_checks": []
+    },
+    {
+      "case": "scale_gizmo_linked_centre_only",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 89,
+      "report": "tools/verify/results/ui-fix/baseline_reports/scale_gizmo_linked_centre_only.json",
+      "failed_checks": []
+    },
+    {
+      "case": "owlbear_drag_smoke",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 6110,
+      "report": "tools/verify/results/ui-fix/baseline_reports/owlbear_drag_smoke.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drop_repro_baseline",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 40,
+      "report": "tools/verify/results/ui-fix/baseline_reports/drop_repro_baseline.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drag_drop_import",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 14,
+      "report": "tools/verify/results/ui-fix/baseline_reports/drag_drop_import.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drag_drop_overlay",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 42,
+      "report": "tools/verify/results/ui-fix/baseline_reports/drag_drop_overlay.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drag_drop_project_open",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 6,
+      "checks_total": 6,
+      "elapsed_ms": 64,
+      "report": "tools/verify/results/ui-fix/baseline_reports/drag_drop_project_open.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drag_drop_unsupported",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 50,
+      "report": "tools/verify/results/ui-fix/baseline_reports/drag_drop_unsupported.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drag_drop_probes",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 33,
+      "report": "tools/verify/results/ui-fix/baseline_reports/drag_drop_probes.json",
+      "failed_checks": []
+    },
+    {
+      "case": "live_pan_toggle",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 13,
+      "checks_total": 13,
+      "elapsed_ms": 118,
+      "report": "tools/verify/results/ui-fix/baseline_reports/live_pan_toggle.json",
+      "failed_checks": []
+    },
+    {
+      "case": "live_invert_orbit",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 9,
+      "checks_total": 9,
+      "elapsed_ms": 106,
+      "report": "tools/verify/results/ui-fix/baseline_reports/live_invert_orbit.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_simplify",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 8,
+      "checks_total": 8,
+      "elapsed_ms": 1704,
+      "report": "tools/verify/results/ui-fix/baseline_reports/async_simplify.json",
+      "failed_checks": []
+    },
+    {
+      "case": "owlbear_simplify_async",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 17102,
+      "report": "tools/verify/results/ui-fix/baseline_reports/owlbear_simplify_async.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_modify_ops",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 986,
+      "report": "tools/verify/results/ui-fix/baseline_reports/async_modify_ops.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_emboss",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 2568,
+      "report": "tools/verify/results/ui-fix/baseline_reports/async_emboss.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_lithophane",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 93,
+      "report": "tools/verify/results/ui-fix/baseline_reports/async_lithophane.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_settle",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 8748,
+      "report": "tools/verify/results/ui-fix/baseline_reports/async_settle.json",
+      "failed_checks": []
+    },
+    {
+      "case": "simplify_guard_checks",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 7858,
+      "report": "tools/verify/results/ui-fix/baseline_reports/simplify_guard_checks.json",
+      "failed_checks": []
+    },
+    {
+      "case": "simplify_cancel",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 9321,
+      "report": "tools/verify/results/ui-fix/baseline_reports/simplify_cancel.json",
+      "failed_checks": []
+    },
+    {
+      "case": "complex_cut",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 2389,
+      "report": "tools/verify/results/ui-fix/baseline_reports/complex_cut.json",
+      "failed_checks": []
+    },
+    {
+      "case": "complex_emboss",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 2667,
+      "report": "tools/verify/results/ui-fix/baseline_reports/complex_emboss.json",
+      "failed_checks": []
+    },
+    {
+      "case": "complex_hollow",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 4874,
+      "report": "tools/verify/results/ui-fix/baseline_reports/complex_hollow.json",
+      "failed_checks": []
+    },
+    {
+      "case": "complex_settle",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 7112,
+      "report": "tools/verify/results/ui-fix/baseline_reports/complex_settle.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_panel_width",
+      "group": "fix8_r1",
+      "status": "fail",
+      "passed": false,
+      "checks_ok": 0,
+      "checks_total": 2,
+      "elapsed_ms": 14,
+      "report": "tools/verify/results/ui-fix/baseline_reports/ui_fix_panel_width.json",
+      "failed_checks": [
+        "f8_objects_panel_width_240_empty",
+        "f8_objects_panel_width_240_populated"
+      ]
+    },
+    {
+      "case": "ui_fix_toolbar_960",
+      "group": "fix8_r1",
+      "status": "fail",
+      "passed": false,
+      "checks_ok": 0,
+      "checks_total": 2,
+      "elapsed_ms": 7,
+      "report": "tools/verify/results/ui-fix/baseline_reports/ui_fix_toolbar_960.json",
+      "failed_checks": [
+        "f8_toolbar_960_controls_present",
+        "f8_toolbar_960_no_wrap_single_row"
+      ]
+    },
+    {
+      "case": "ui_fix_onboarding_card",
+      "group": "fix8_r1",
+      "status": "not_run",
+      "passed": null,
+      "checks_ok": 0,
+      "checks_total": 0,
+      "elapsed_ms": 9,
+      "report": null,
+      "failed_checks": [],
+      "note": "R1 baseline report was overwritten by a concurrent engineer-WIP harness rebuild; original failing run not preserved. Clean ae8cf8a worktree binaries built; rerun in R2. Do not count as pass."
+    },
+    {
+      "case": "ui_fix_busy_card",
+      "group": "fix8_r1",
+      "status": "fail",
+      "passed": false,
+      "checks_ok": 1,
+      "checks_total": 3,
+      "elapsed_ms": 1281,
+      "report": "tools/verify/results/ui-fix/baseline_reports/ui_fix_busy_card.json",
+      "failed_checks": [
+        "f8_busy_card_percent_number_in_viewport_top_centre",
+        "f8_busy_card_real_enabled_cancel_control_32px"
+      ]
+    },
+    {
+      "case": "ui_fix_dialog_shell",
+      "group": "fix8_r1",
+      "status": "fail",
+      "passed": false,
+      "checks_ok": 2,
+      "checks_total": 3,
+      "elapsed_ms": 18,
+      "report": "tools/verify/results/ui-fix/baseline_reports/ui_fix_dialog_shell.json",
+      "failed_checks": [
+        "f8_dialog_shell_primary_rightmost_footer"
+      ]
+    }
+  ]
+}

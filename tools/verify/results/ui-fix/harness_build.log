@@ -1,0 +1,131 @@
+   Compiling fettle-app v0.2.0 (/home/sheppe/projects/fettle/crates/app)
+   Compiling fettle-ui-harness v0.1.0 (/home/sheppe/projects/fettle/tools/verify/ui_harness)
+warning: unused import: `Vec3`
+  --> src/fix3.rs:11:25
+   |
+11 | use fettle_geom::{Mesh, Vec3};
+   |                         ^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Duration`
+  --> src/fix3.rs:15:17
+   |
+15 | use std::time::{Duration, Instant};
+   |                 ^^^^^^^^
+
+warning: unused import: `Duration`
+  --> src/fix4.rs:15:17
+   |
+15 | use std::time::{Duration, Instant};
+   |                 ^^^^^^^^
+
+warning: unused import: `NodeT`
+ --> src/scenarios.rs:6:29
+  |
+6 | use egui_kittest::kittest::{NodeT, Queryable};
+  |                             ^^^^^
+
+warning: value assigned to `live_c` is never read
+   --> src/fix3.rs:683:22
+    |
+683 |     let mut live_c = c0;
+    |                      ^^ this value is reassigned later and never used
+...
+689 |         live_c = f3_local_center_world(&h);
+    |         ---------------------------------- `live_c` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `vol_before`
+   --> src/fix6.rs:825:28
+    |
+825 |         let (_, wt_before, vol_before) = h.state().scene().objects.first().map(|o| f6_mesh_diag(&o.mesh))
+    |                            ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_vol_before`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/scenarios.rs:219:9
+    |
+219 |     let mut ck = |r: &mut Option<&mut HarnessReport>, name: &str, ok: bool, detail: Option<serde_json::Value>| {
+    |         ----^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `dir`
+   --> src/scenarios.rs:633:9
+    |
+633 |     let dir = tmp_out(out_dir, "async");
+    |         ^^^ help: if this is intentional, prefix it with an underscore: `_dir`
+
+warning: variable `imp_steps` is assigned to, but never used
+    --> src/scenarios.rs:1009:17
+     |
+1009 |             let mut imp_steps = 0usize;
+     |                 ^^^^^^^^^^^^^
+     |
+     = note: consider using `_imp_steps` instead
+
+warning: value assigned to `ok` is never read
+   --> src/scenarios.rs:933:22
+    |
+933 |         let mut ok = true;
+    |                      ^^^^ this value is reassigned later and never used
+...
+941 |         ok = h.state().digest() == after;
+    |         -------------------------------- `ok` is overwritten here before the previous value is read
+
+warning: value assigned to `imp_steps` is never read
+    --> src/scenarios.rs:1012:17
+     |
+1012 |                 imp_steps += 1;
+     |                 ^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+
+warning: function `f2_pointer_drag` is never used
+  --> src/fix2.rs:43:4
+   |
+43 | fn f2_pointer_drag(
+   |    ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `f3_node_disabled` is never used
+  --> src/fix3.rs:63:4
+   |
+63 | fn f3_node_disabled(h: &AppHarness, label: &str) -> Option<bool> {
+   |    ^^^^^^^^^^^^^^^^
+
+warning: function `f3_cam_target` is never used
+  --> src/fix3.rs:86:4
+   |
+86 | fn f3_cam_target(h: &AppHarness) -> [f32; 3] {
+   |    ^^^^^^^^^^^^^
+
+warning: function `f4_painted_contains` is never used
+   --> src/fix4.rs:154:4
+    |
+154 | fn f4_painted_contains(shapes: &[egui::epaint::ClippedShape], needle: &str) -> bool {
+    |    ^^^^^^^^^^^^^^^^^^^
+
+warning: function `f4_shape_contains` is never used
+   --> src/fix4.rs:158:4
+    |
+158 | fn f4_shape_contains(shape: &Shape, needle: &str) -> bool {
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: field `out_fettle` is never read
+   --> src/scenarios.rs:204:5
+    |
+201 | struct WorkflowOut {
+    |        ----------- field in this struct
+...
+204 |     out_fettle: PathBuf,
+    |     ^^^^^^^^^^
+
+warning: `fettle-ui-harness` (lib) generated 17 warnings (run `cargo fix --lib -p fettle-ui-harness` to apply 7 suggestions)
+    Finished `release` profile [optimized] target(s) in 21.06s
