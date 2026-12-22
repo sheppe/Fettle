@@ -302,6 +302,44 @@ fn cut_cleans_nonwatertight_kernel_output_like_booleans() {
     .expect("cut should clean kernel slivers");
     let top = parts.top.expect("top part");
     let d = diagnose(&top);
-    assert!(strict_watertight(&d), "cut result must be strict watertight: {d:?}");
+    assert!(
+        strict_watertight(&d),
+        "cut result must be strict watertight: {d:?}"
+    );
     assert!(top.signed_volume() > 0.0);
+}
+
+#[test]
+fn emboss_top_centres_on_actual_planar_face_not_bbox_center() {
+    // Stepped solid: the only +z planar face at the top is the small block
+    // (x 30..40, y 5..15, z=10); bbox centre (20,10) is not on it.
+    let base = fettle_geom::shapes::box_mesh(Vec3::ZERO, Vec3::new(40.0, 20.0, 5.0));
+    let upper =
+        fettle_geom::shapes::box_mesh(Vec3::new(30.0, 5.0, 5.0), Vec3::new(10.0, 10.0, 5.0));
+    let stepped = booleans::merge(&[base, upper]).unwrap().unwrap();
+    let v0 = stepped.signed_volume();
+    let (out, glyphs, _) = emboss::emboss_mesh(
+        &stepped,
+        &font(),
+        "F",
+        4.0,
+        1.0,
+        true,
+        &emboss::FacePlacement::Named("top".into()),
+    )
+    .expect("emboss on top face");
+    assert_eq!(glyphs, 1);
+    let d = diagnose(&out);
+    assert!(strict_watertight(&d), "{d:?}");
+    let (ncomp, _) = fettle_geom::vertex_components(&out);
+    assert_eq!(
+        ncomp, 1,
+        "glyph must attach to the real top face, not float"
+    );
+    assert!(
+        out.signed_volume() > v0,
+        "raised emboss must add material ({} -> {})",
+        v0,
+        out.signed_volume()
+    );
 }

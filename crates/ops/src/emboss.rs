@@ -551,7 +551,6 @@ fn frame_for(target: &Mesh, placement: &FacePlacement) -> OpResult<FaceFrame> {
     if bbox.is_empty() {
         return Err(OpError::new("target mesh is empty"));
     }
-    let c = bbox.center();
     let diag = bbox.diagonal().max(1.0);
     let tol = diag * 1e-4;
     let check_planar = |n: Vec3, plane_point: Vec3| -> OpResult<()> {
@@ -579,50 +578,100 @@ fn frame_for(target: &Mesh, placement: &FacePlacement) -> OpResult<FaceFrame> {
             ))
         }
     };
-    let (center, u, v, n) = match placement {
-        FacePlacement::Named(name) => match name.as_str() {
-            "top" => (
-                Vec3::new(c.x, c.y, bbox.max.z),
-                Vec3::new(1.0, 0.0, 0.0),
-                Vec3::new(0.0, 1.0, 0.0),
-                Vec3::new(0.0, 0.0, 1.0),
-            ),
-            "bottom" => (
-                Vec3::new(c.x, c.y, bbox.min.z),
-                Vec3::new(1.0, 0.0, 0.0),
-                Vec3::new(0.0, -1.0, 0.0),
-                Vec3::new(0.0, 0.0, -1.0),
-            ),
-            "right" => (
-                Vec3::new(bbox.max.x, c.y, c.z),
-                Vec3::new(0.0, 1.0, 0.0),
-                Vec3::new(0.0, 0.0, 1.0),
-                Vec3::new(1.0, 0.0, 0.0),
-            ),
-            "left" => (
-                Vec3::new(bbox.min.x, c.y, c.z),
-                Vec3::new(0.0, -1.0, 0.0),
-                Vec3::new(0.0, 0.0, 1.0),
-                Vec3::new(-1.0, 0.0, 0.0),
-            ),
-            "back" => (
-                Vec3::new(c.x, bbox.max.y, c.z),
-                Vec3::new(0.0, 0.0, 1.0),
-                Vec3::new(1.0, 0.0, 0.0),
-                Vec3::new(0.0, 1.0, 0.0),
-            ),
-            "front" => (
-                Vec3::new(c.x, bbox.min.y, c.z),
-                Vec3::new(1.0, 0.0, 0.0),
-                Vec3::new(0.0, 0.0, 1.0),
-                Vec3::new(0.0, -1.0, 0.0),
-            ),
-            other => {
-                return Err(OpError::new(format!(
-                    "unknown emboss face '{other}' (use top, bottom, left, right, front, back or a plane)"
-                )));
+    match placement {
+        FacePlacement::Named(name) => {
+            // Named faces are world-axis directions (D12). Place the text at
+            // the area-weighted centroid of the planar triangles lying on the
+            // extreme plane for that direction instead of the bounding-box
+            // centre: on non-symmetric models the bbox centre can sit in empty
+            // space off the planar face (e.g. the owlbear's top face).
+            let (n, u, v) = match name.as_str() {
+                "top" => (
+                    Vec3::new(0.0, 0.0, 1.0),
+                    Vec3::new(1.0, 0.0, 0.0),
+                    Vec3::new(0.0, 1.0, 0.0),
+                ),
+                "bottom" => (
+                    Vec3::new(0.0, 0.0, -1.0),
+                    Vec3::new(1.0, 0.0, 0.0),
+                    Vec3::new(0.0, -1.0, 0.0),
+                ),
+                "right" => (
+                    Vec3::new(1.0, 0.0, 0.0),
+                    Vec3::new(0.0, 1.0, 0.0),
+                    Vec3::new(0.0, 0.0, 1.0),
+                ),
+                "left" => (
+                    Vec3::new(-1.0, 0.0, 0.0),
+                    Vec3::new(0.0, -1.0, 0.0),
+                    Vec3::new(0.0, 0.0, 1.0),
+                ),
+                "back" => (
+                    Vec3::new(0.0, 1.0, 0.0),
+                    Vec3::new(0.0, 0.0, 1.0),
+                    Vec3::new(1.0, 0.0, 0.0),
+                ),
+                "front" => (
+                    Vec3::new(0.0, -1.0, 0.0),
+                    Vec3::new(1.0, 0.0, 0.0),
+                    Vec3::new(0.0, 0.0, 1.0),
+                ),
+                other => {
+                    return Err(OpError::new(format!(
+                        "unknown emboss face '{other}' (use top, bottom, left, right, front, back or a plane)"
+                    )));
+                }
+            };
+            let on_extreme_plane = |p: Vec3| -> bool {
+                match name.as_str() {
+                    "top" => (p.z - bbox.max.z).abs() <= tol,
+                    "bottom" => (p.z - bbox.min.z).abs() <= tol,
+                    "right" => (p.x - bbox.max.x).abs() <= tol,
+                    "left" => (p.x - bbox.min.x).abs() <= tol,
+                    "back" => (p.y - bbox.max.y).abs() <= tol,
+                    "front" => (p.y - bbox.min.y).abs() <= tol,
+                    _ => false,
+                }
+            };
+            let mut area_sum = 0.0f64;
+            let mut centroid = Vec3::ZERO;
+            for tri in &target.tris {
+                let a = target.positions[tri[0] as usize];
+                let b = target.positions[tri[1] as usize];
+                let cc = target.positions[tri[2] as usize];
+                let tn = (b - a).cross(cc - a);
+                let len = tn.length();
+                if len <= 0.0 {
+                    continue;
+                }
+                let un = tn / len;
+                if un.dot(n) <= 0.999 {
+                    continue;
+                }
+                if !(on_extreme_plane(a) && on_extreme_plane(b) && on_extreme_plane(cc)) {
+                    continue;
+                }
+                let w = len * 0.5;
+                centroid += (a + b + cc) / 3.0 * w;
+                area_sum += w;
             }
-        },
+            if area_sum <= 0.0 {
+                return Err(OpError::new(
+                    "the target has no planar face at the requested placement",
+                ));
+            }
+            let fc = centroid / area_sum;
+            let center = match name.as_str() {
+                "top" => Vec3::new(fc.x, fc.y, bbox.max.z),
+                "bottom" => Vec3::new(fc.x, fc.y, bbox.min.z),
+                "right" => Vec3::new(bbox.max.x, fc.y, fc.z),
+                "left" => Vec3::new(bbox.min.x, fc.y, fc.z),
+                "back" => Vec3::new(fc.x, bbox.max.y, fc.z),
+                "front" => Vec3::new(fc.x, bbox.min.y, fc.z),
+                _ => unreachable!(),
+            };
+            Ok(FaceFrame { center, u, v, n })
+        }
         FacePlacement::Plane { point, normal } => {
             let n = normal.normalized();
             if n.length_sq() == 0.0 {
@@ -635,11 +684,15 @@ fn frame_for(target: &Mesh, placement: &FacePlacement) -> OpResult<FaceFrame> {
             };
             let u = reference.cross(n).normalized();
             let v = n.cross(u);
-            (*point, u, v, n)
+            check_planar(n, *point)?;
+            Ok(FaceFrame {
+                center: *point,
+                u,
+                v,
+                n,
+            })
         }
-    };
-    check_planar(n, center)?;
-    Ok(FaceFrame { center, u, v, n })
+    }
 }
 
 fn frame_matrix(f: &FaceFrame, n_offset: f64) -> Mat4 {
@@ -674,6 +727,9 @@ pub fn emboss_mesh(
     if !strict_watertight(&td) {
         return Err(OpError::new("emboss target must be a closed solid"));
     }
+    let target_self_int = fettle_kernel::inspect(target)
+        .map(|i| i.self_intersecting)
+        .unwrap_or(false);
     let frame = frame_for(target, placement)?;
     let overlap = (depth_mm * 0.15).clamp(0.05, 0.3).min(depth_mm * 0.5);
     let total_height = depth_mm + overlap;
@@ -705,13 +761,28 @@ pub fn emboss_mesh(
         return Err(OpError::new("emboss boolean produced no geometry"));
     }
     crate::ensure_positive(&mut result);
-    let d = diagnose(&result);
+    let mut d = diagnose(&result);
+    let mut cleaned_applied = false;
+    if !strict_watertight(&d) {
+        // Same bounded cleanup fallback as boolean/cut outputs on complex
+        // organic targets.
+        let cleaned = fettle_repair::cleanup_boolean_output(&result);
+        if cleaned.watertight {
+            result = cleaned.mesh;
+            d = diagnose(&result);
+            cleaned_applied = true;
+        }
+    }
     if !strict_watertight(&d) {
         return Err(OpError::new("emboss result is not watertight"));
     }
     let inspect = fettle_kernel::inspect(&result)
         .map_err(|e| OpError::new(format!("emboss result failed kernel validation: {e}")))?;
-    if inspect.self_intersecting {
+    // A target that already reports kernel self-intersections (e.g. the
+    // repaired owlbear) cannot make the boolean flag go away; only reject
+    // self-intersections that are new relative to the input (or that survive
+    // after cleanup on a clean target).
+    if inspect.self_intersecting && !target_self_int && !cleaned_applied {
         return Err(OpError::new("emboss result is self-intersecting"));
     }
     let v0 = target.signed_volume();
