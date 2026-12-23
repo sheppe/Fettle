@@ -161,3 +161,23 @@
 - **P2s:** dialog scrollbars only on overflow with surface-coloured thumb (white line gone; `floating` kept true after a fixed-width-panel regression was caught and reverted); compass triad ~64 px span in the 96 px frame, labels 13 px with halo; onboarding card 408 px at 960 (was 424), centred; Esc dismissing a menu no longer clears selection (`esc_closes_menu_without_clearing_selection`). Not done (optional): per-field `mm`/`°` suffixes; multi-select status wording.
 - Gates: fmt/clippy clean, **239 tests passed** (111 app; ui_t9_t10 6/6), license 91/91, layers OK. No label text changes.
 - **R6 dispatched:** @application-tester (independent pixel probe + R5-2 shortcut checks + full suite at `a17043a`); @ux-designer spot-check R6.
+
+## Round 6 — final verification of R2d (code `a17043a`)
+
+**@ux-designer → DONE (`b10faa7`) — `UX_R6_REVIEW.md` + 9 `r6-*.png`. Open P0/P1: 0.**
+- R5-1 fixed: selected box keeps `#B8C2D4` grey-blue with a teal silhouette rim + amber primary dot; multi-select rims both objects; R5-2 Ctrl+E opens Export; P2s verified (no scrollbar line on Simplify, larger compass triad, onboarding card at 960).
+
+**@application-tester → DONE (`f06092b`) — 66/66 cases, 435/435 checks.**
+- **R5-1 PASS** — independent PIL probe of real 1280×800 captures (`r6_pixels/`): selected interior changed **0 / 25,043** samples (0.0 %), multi **0 / 23,309**; interior colours byte-identical before/after; accent `(47,182,168)` 1,497 px selected / 2,829 px multi; vertical run median 2 px. (R5 defect at `6cfb473`: 3,584 / 4,229 = 84.8 % teal.)
+- **R5-2 PASS** (`ui_fix_r5_2_shortcuts` 4/4): click row → Ctrl+E → Export dialog; click toolbar Fit view → Ctrl+D duplicates; Ctrl+N dirty → `Save changes?` (Cancel/Discard/Save); focus in `Position X (mm)` blocks Ctrl+D/E/N.
+- **P2s PASS** (`ui_fix_p2_polish` 4/4): Simplify scrollbar absent when content fits; compass triad span 65.07 px; onboarding card 409 px at 960 centred (centre err 0.0); Esc on open menu preserves selection.
+- Regression: all earlier cases green in the 66-case run. Render re-baseline (compass triad enlargement only): scene identical; crop sha `deaa0ee6…`.
+
+## Close-out — @ux-designer → DONE (`3c8c0b8`)
+
+- `docs/ux-review/UI_REVIEW.md` +49 lines: resolution note per P0/P1 finding (ticket, commit, verification), deferred P2s marked; `CHANGELOG.md` [Unreleased] bullets; `docs/user-guide.md` +76/−33 to match the shipped UI; check_docs 27/27, links clean.
+- Transparency residuals: Import STL, Repair report, `Save changes?` and Export empty-filename error not UX-photographed (shared T8 shell verified via other dialogs + harness); optional P2s (per-field suffixes, multi-select status wording) deferred.
+
+## Phase status
+
+**UI-1 CLOSED — PASS. Open P0/P1: 0.** Final coordinator gate on the close-out tree (code `a17043a`): fmt clean, clippy clean, 239 tests, license 91/91, layers OK, docs 27/27, harness 66/66 (see `docs/ui-fix/STATUS.md`).
