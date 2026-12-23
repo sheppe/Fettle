@@ -131,3 +131,10 @@
 
 - **D-UI-12:** engineer Round 2c = fixes R3-1-PROPS + T8-D1 + T7-D1, then **UI-T9** (selection feedback + gizmo, UX_SPEC §10) and **UI-T10** (Simplify two-tab dialog, §11). D-UI-10 (AccessKit selected state on segments) optional if cheap.
 - **R2c dispatched:** @software-engineer — fixes + UI-T9 + UI-T10.
+
+## Round 2c — @software-engineer → DONE (`95627ed`, `6cfb473`)
+
+- **`95627ed` fixes:** R3-1-PROPS — invalid Transform fields latch the red 1.5 px stroke + inline error across frames, clear only on valid commit / selection change; T8-D1 — all dialog cards shrink-wrap content (body ScrollArea auto-shrinks up to cap `min(520, 70% window height)`, scrolls beyond; footers stay fixed); T7-D1 — nav hint sits in the free span right of the legend/scale stack at 1280 (centred there) and stacks 12 px above it at 960.
+- **`6cfb473` UI-T9 + UI-T10:** selection keeps base colour/shading; 2.5 px accent rim (+ ≤8 % tint), hover 1.5 px `#E7EAF0` 60 %; objects rows 28 px with `accent.soft` bg + 3 px accent bar + `body_strong` name, primary badge = amber pill; viewport selection chip `{name} — selected · primary · {bbox}` / `{n} selected · primary: {name} · {bbox}` (old bottom-left bbox text gone); gizmo axis colours `#E5534B`/`#57B85C`/`#4A8FE7`, 44 px arrows/cones, 10×10 scale cubes, 58 px ring, 14 px hit radius, 12 px centre handle, 11 px halo `X/Y/Z` letters; Simplify dialog = two-tab `Keep ratio` / `Set target`, `Current: {n} triangles`, only active controls (`Ratio (%)` + slider + `%` field | `Target triangles` + `≈ {pct}% of current` + `{current} → {target} triangles`), inline error `Ratio must be a number between 1 and 99.` / unchanged target copy, hint line unchanged, `Cancel` / `Simplify`.
+- Gates: fmt/clippy clean, **235 tests passed**, license 91/91, layers OK. New `crates/app/tests/ui_t9_t10.rs` (3); `ui_properties` 5, `ui_t8` 9, `ui_viewport` 5.
+- **R5 dispatched:** @application-tester verify R3-1-PROPS + T8-D1 + T7-D1 + T9 + T10 at `6cfb473` (full suite); @ux-designer final visual review R5 (all remaining dialogs, selection/gizmo, Simplify, fixes).
