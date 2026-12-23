@@ -367,3 +367,143 @@ fn simplify_two_tabs_validation_enter_and_esc() {
     assert_eq!(h.state().dialog, None);
     assert_eq!(h.state().status_message(), "Cancelled. Scene unchanged.");
 }
+
+fn polygon_fills(h: &Harness<'static, FettleApp>) -> Vec<egui::Color32> {
+    let mut v: Vec<egui::Color32> = shapes(h)
+        .into_iter()
+        .filter_map(|s| match s {
+            egui::epaint::Shape::Path(p) if p.points.len() >= 3 && p.fill.a() == 90 => Some(p.fill),
+            _ => None,
+        })
+        .collect();
+    v.sort_by_key(|c| (c.r(), c.g(), c.b(), c.a()));
+    v.dedup();
+    v
+}
+
+#[test]
+fn selected_and_multi_interior_pixels_keep_base_colour_with_accent_rim() {
+    let mut h = harness();
+    h.run();
+    common::add_primitive(&mut h, "Box");
+    common::add_primitive(&mut h, "Cylinder");
+    // Clear selection and snapshot unselected base polygon fills.
+    h.key_press(egui::Key::Escape);
+    h.run();
+    let base_fills = polygon_fills(&h);
+    assert!(
+        !base_fills.is_empty(),
+        "headless viewport must paint object fills"
+    );
+    // Single selection: all interior polygon fills stay identical (no teal
+    // replacement) and the 2.5 px accent silhouette rim is painted on top.
+    h.query_all_by_label("Box 1")
+        .find(|n| n.rect().left() < 240.0)
+        .unwrap()
+        .click();
+    h.run();
+    assert_eq!(
+        polygon_fills(&h),
+        base_fills,
+        "selected interior fill must equal the unselected base material"
+    );
+    assert!(
+        has_stroke(&h, theme::ACCENT, 2.5),
+        "selected box must have accent 2.5 px rim"
+    );
+    assert!(
+        !polygon_fills(&h)
+            .iter()
+            .any(|c| *c == egui::Color32::from_rgb(58, 175, 165)
+                || c.g() > 160 && c.b() > 150 && c.r() < 80),
+        "no saturated teal fill is allowed"
+    );
+    // Multi-select: both objects keep their fills and each gets a rim.
+    h.query_all_by_label("Cylinder 1")
+        .find(|n| n.rect().left() < 240.0)
+        .unwrap()
+        .click_modifiers(egui::Modifiers::COMMAND);
+    h.run();
+    assert_eq!(
+        polygon_fills(&h),
+        base_fills,
+        "multi-select interior fills must stay the base material colours"
+    );
+}
+
+#[test]
+fn ctrl_shortcuts_fire_after_clicking_row_and_toolbar() {
+    let mut h = harness();
+    h.run();
+    common::add_primitive(&mut h, "Box");
+    // Click an Objects row first (previously left egui keyboard focus on a
+    // non-text widget and killed every Ctrl shortcut via the old guard).
+    h.query_all_by_label("Box 1")
+        .find(|n| n.rect().left() < 240.0)
+        .unwrap()
+        .click();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::E);
+    h.run();
+    assert!(
+        matches!(h.state().dialog, Some(Dialog::Export(_))),
+        "Ctrl+E after clicking the object row must open Export"
+    );
+    h.key_press(egui::Key::Escape);
+    h.run();
+    assert!(h.state().scene().selection.len() == 1);
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::D);
+    h.run();
+    assert_eq!(
+        h.state().scene().objects.len(),
+        2,
+        "Ctrl+D after row click must duplicate"
+    );
+    // Click a toolbar button too, then Ctrl+N on the dirty scene.
+    h.query_all_by_label("Fit view")
+        .find(|n| n.accesskit_node().role() == egui::Role::Button)
+        .unwrap()
+        .click();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::N);
+    h.run();
+    assert!(
+        matches!(h.state().dialog, Some(Dialog::SaveChanges(_))),
+        "Ctrl+N on a dirty scene after toolbar click must show Save changes?"
+    );
+    h.key_press(egui::Key::Escape);
+    h.run();
+    // Text-edit focus still owns Ctrl keys: Ctrl+E inside a Properties field
+    // must not open the Export dialog.
+    let field = h
+        .query_all_by_label("Position X (mm)")
+        .find(|n| n.accesskit_node().role() == egui::Role::TextInput);
+    if let Some(f) = field {
+        f.click();
+        h.run();
+        h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::E);
+        h.run();
+        assert!(
+            h.state().dialog.is_none(),
+            "Ctrl+E typed in a text field must stay inert"
+        );
+    }
+}
+
+#[test]
+fn esc_closes_menu_without_clearing_selection() {
+    let mut h = harness();
+    h.run();
+    common::add_primitive(&mut h, "Box");
+    let sel = h.state().scene().selection.clone();
+    assert!(!sel.is_empty());
+    h.get_by_label("Edit").click();
+    h.run();
+    h.key_press(egui::Key::Escape);
+    h.run();
+    assert_eq!(
+        h.state().scene().selection,
+        sel,
+        "Esc that dismisses an open menu must not also clear viewport selection"
+    );
+}

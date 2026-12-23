@@ -1440,6 +1440,35 @@ fn menu_item(
     enabled && response.clicked()
 }
 
+/// 2D convex hull (monotone chain) used to draw selection/hover silhouettes
+/// as a screen-space overlay that never alters the shaded base material.
+fn convex_hull_2d(mut pts: Vec<Pos2>) -> Vec<Pos2> {
+    pts.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
+    pts.dedup_by(|a, b| a.distance(*b) < 1e-4);
+    if pts.len() <= 2 {
+        return pts;
+    }
+    let cross = |o: Pos2, a: Pos2, b: Pos2| (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    let mut lower: Vec<Pos2> = Vec::with_capacity(pts.len());
+    for &q in &pts {
+        while lower.len() >= 2 && cross(lower[lower.len() - 2], lower[lower.len() - 1], q) <= 0.0 {
+            lower.pop();
+        }
+        lower.push(q);
+    }
+    let mut upper: Vec<Pos2> = Vec::with_capacity(pts.len());
+    for &q in pts.iter().rev() {
+        while upper.len() >= 2 && cross(upper[upper.len() - 2], upper[upper.len() - 1], q) <= 0.0 {
+            upper.pop();
+        }
+        upper.push(q);
+    }
+    lower.pop();
+    upper.pop();
+    lower.extend(upper);
+    lower
+}
+
 fn dialog_layout_key(dlg: &Dialog, viewport_h: f32) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -3797,6 +3826,11 @@ impl FettleApp {
                 return;
             }
             if !dialog_open {
+                // Let an open menu/popup consume Esc first; don't also clear
+                // the viewport selection in the same key press.
+                if egui::Popup::is_any_open(ctx) {
+                    return;
+                }
                 self.act_clear_selection();
                 return;
             }
@@ -3804,9 +3838,12 @@ impl FettleApp {
         if self.dialog.is_some() {
             return; // modal: shortcuts behind the dialog are disabled
         }
-        // Typing in an inline text field (Properties/Objects) owns the keyboard:
-        // Ctrl+A, Delete/Backspace, letters etc. must not trigger app shortcuts.
-        if ctx.egui_wants_keyboard_input() {
+        // Only an active text edit owns the keyboard (typing Ctrl+A/letters in
+        // Properties/Objects must not fire shortcuts). Clicking the viewport,
+        // an Objects row or a toolbar button leaves keyboard focus on a
+        // non-text widget; egui_wants_keyboard_input() would wrongly block all
+        // Ctrl shortcuts after that click, so check text-edit focus specifically.
+        if ctx.text_edit_focused() {
             return;
         }
         if self.busy.is_some() {
@@ -5825,8 +5862,6 @@ impl FettleApp {
                 .color
                 .map(|c| Color32::from_rgb(c.0[0], c.0[1], c.0[2]))
                 .unwrap_or(Color32::from_rgb(170, 185, 205));
-            let selected = self.engine.scene.selection.contains(&co.id);
-            let hovered = self.hover_object == Some(co.id) && !selected;
             if let Some(wm) = &co.small_mesh {
                 for t in &wm.tris {
                     let pts: Vec<Pos2> = t
@@ -5837,17 +5872,10 @@ impl FettleApp {
                         })
                         .collect();
                     if pts.len() == 3 {
-                        let stroke = if selected {
-                            Stroke::new(2.5, theme::ACCENT)
-                        } else if hovered {
-                            Stroke::new(1.5, Color32::from_rgba_unmultiplied(0xe7, 0xea, 0xf0, 153))
-                        } else {
-                            Stroke::new(0.6, col)
-                        };
                         p.add(egui::Shape::convex_polygon(
                             pts.clone(),
                             Color32::from_rgba_unmultiplied(col.r(), col.g(), col.b(), 90),
-                            stroke,
+                            Stroke::new(0.6, col),
                         ));
                     }
                 }
@@ -5881,16 +5909,61 @@ impl FettleApp {
                 ];
                 for (a, b) in edges {
                     if let (Some(pa), Some(pb)) = (proj(corners[a]), proj(corners[b])) {
-                        let stroke = if selected {
-                            Stroke::new(2.5, theme::ACCENT)
-                        } else if hovered {
-                            Stroke::new(1.5, Color32::from_rgba_unmultiplied(0xe7, 0xea, 0xf0, 153))
-                        } else {
-                            Stroke::new(1.5, col)
-                        };
-                        p.line_segment([pa, pb], stroke);
+                        p.line_segment([pa, pb], Stroke::new(1.5, col));
                     }
                 }
+            }
+        }
+    }
+
+    fn paint_selection_outlines(&self, ui: &mut Ui, rect: egui::Rect, cam: &Camera) {
+        let Some(cache) = &self.ui_cache else { return };
+        let p = ui.painter_at(rect);
+        for co in &cache.objects {
+            if !co.visible {
+                continue;
+            }
+            let selected = self.engine.scene.selection.contains(&co.id);
+            let hovered = self.hover_object == Some(co.id) && !selected;
+            if !selected && !hovered {
+                continue;
+            }
+            let mut pts: Vec<Pos2> = Vec::new();
+            if let Some(wm) = &co.small_mesh {
+                for q in &wm.positions {
+                    if let Some(q) = cam.project(rect, [q.x as f32, q.y as f32, q.z as f32]) {
+                        pts.push(q);
+                    }
+                }
+            } else if !co.bbox.is_empty() {
+                let bb = co.bbox;
+                for x in [bb.min.x, bb.max.x] {
+                    for y in [bb.min.y, bb.max.y] {
+                        for z in [bb.min.z, bb.max.z] {
+                            if let Some(q) = cam.project(rect, [x as f32, y as f32, z as f32]) {
+                                pts.push(q);
+                            }
+                        }
+                    }
+                }
+            }
+            let hull = convex_hull_2d(pts);
+            if hull.len() < 3 {
+                continue;
+            }
+            let mut line = hull.clone();
+            line.push(hull[0]);
+            if selected {
+                p.add(egui::Shape::line(
+                    line.clone(),
+                    Stroke::new(4.5, Color32::from_rgba_unmultiplied(12, 15, 20, 220)),
+                ));
+                p.add(egui::Shape::line(line, Stroke::new(2.5, theme::ACCENT)));
+            } else {
+                p.add(egui::Shape::line(
+                    line,
+                    Stroke::new(1.5, Color32::from_rgba_unmultiplied(0xe7, 0xea, 0xf0, 153)),
+                ));
             }
         }
     }
@@ -5929,6 +6002,8 @@ impl FettleApp {
         }
         // UI-T7 orientation compass replaces the old +X/+Y/+Z pills.
         self.compass(ui, rect, cam);
+        // UI-T9 selection/hover silhouette outlines over the viewport image.
+        self.paint_selection_outlines(ui, rect, cam);
         // Rubber-band box-select rectangle (L→R enclosed = blue, R→L crossing = green).
         if let Some(bs) = &self.box_select {
             let p = ui.painter_at(rect);
@@ -6154,28 +6229,6 @@ impl FettleApp {
             ([0.0f32, 1.0, 0.0], "Y", theme::AXIS_Y),
             ([0.0f32, 0.0, 1.0], "Z", theme::AXIS_Z),
         ];
-        let p = ui.painter_at(frame);
-        for (v, label, col) in axes {
-            let dx = dot(v, r);
-            let dy = -dot(v, u);
-            let dir = Vec2::new(dx, dy);
-            let len = dir.length();
-            let unit = if len > 1e-4 {
-                dir / len
-            } else {
-                Vec2::new(0.0, -1.0)
-            };
-            let tip = center + unit * 22.0;
-            p.line_segment([center, tip], Stroke::new(1.5, col));
-            p.text(
-                tip + unit * 5.0,
-                Align2::CENTER_CENTER,
-                label,
-                egui::FontId::proportional(11.0),
-                col,
-            );
-        }
-        p.circle_filled(center, 3.0, theme::TEXT_SECONDARY);
         // Six canonical view targets around the compass (24x24 each).
         let targets: [(&'static str, f32, f32, Vec2); 6] = [
             (
@@ -6233,6 +6286,43 @@ impl FettleApp {
             resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
             let _ = resp.on_hover_text(label);
         }
+        let p = ui.painter_at(frame);
+        for (v, label, col) in axes {
+            let dx = dot(v, r);
+            let dy = -dot(v, u);
+            let dir = Vec2::new(dx, dy);
+            let len = dir.length();
+            let unit = if len > 1e-4 {
+                dir / len
+            } else {
+                Vec2::new(0.0, -1.0)
+            };
+            let tip = center + unit * 32.0;
+            p.line_segment([center, tip], Stroke::new(2.0, col));
+            // Dark halo under the coloured label keeps it readable over lines.
+            for off in [
+                Vec2::new(-1.0, 0.0),
+                Vec2::new(1.0, 0.0),
+                Vec2::new(0.0, -1.0),
+                Vec2::new(0.0, 1.0),
+            ] {
+                p.text(
+                    tip + unit * 7.0 + off,
+                    Align2::CENTER_CENTER,
+                    label,
+                    egui::FontId::proportional(13.0),
+                    Color32::from_rgba_unmultiplied(10, 12, 16, 220),
+                );
+            }
+            p.text(
+                tip + unit * 7.0,
+                Align2::CENTER_CENTER,
+                label,
+                egui::FontId::proportional(13.0),
+                col,
+            );
+        }
+        p.circle_filled(center, 3.5, theme::TEXT_SECONDARY);
         if let Some((yaw, pitch)) = chosen {
             self.camera.yaw = yaw;
             self.camera.pitch = pitch;
@@ -6544,7 +6634,7 @@ impl FettleApp {
     fn onboarding_card(&mut self, ui: &mut Ui, rect: egui::Rect) {
         // UX_SPEC §3: 440x220 card, centred horizontally and vertically at 46%
         // of the viewport height; 8 px radius, card scrim + subtle border.
-        let card_w = 440.0f32.min((rect.width() - 16.0).max(280.0));
+        let card_w = 440.0f32.min((rect.width() - 32.0).max(280.0));
         let card_h = 220.0f32.min((rect.height() - 16.0).max(180.0));
         let center = egui::pos2(rect.center().x, rect.top() + rect.height() * 0.46);
         let card_rect = egui::Rect::from_center_size(center, Vec2::new(card_w, card_h));
@@ -6573,6 +6663,7 @@ impl FettleApp {
             // empty viewport still work.
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
+                ui.add_space(((inner_w - 54.0) * 0.5).max(0.0));
                 ui.add(
                     egui::Label::new(RichText::new("◆").size(15.0).color(theme::ACCENT))
                         .selectable(false)
@@ -7554,6 +7645,7 @@ impl FettleApp {
             egui::ScrollArea::vertical()
                 .max_height(max_h.max(120.0))
                 .auto_shrink([false, true])
+                .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded)
                 .show(ui, |ui| {
             ui.set_width(inner_w);
             match dlg {

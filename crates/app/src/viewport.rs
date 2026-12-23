@@ -552,13 +552,9 @@ fn fs(in: VOut) -> @location(0) vec4<f32> {
     let ndf = abs(dot(n, fill));
     let light = 0.28 + 0.55 * ndl + 0.17 * ndf;
     var c = in.color * light;
-    if (in.flags > 0.5) {
-        // UI-T9: keep the base material/shading; add only a thin teal rim and
-        // a subtle inner tint (<=8%) instead of replacing the fill with orange.
-        let rim = pow(1.0 - abs(dot(n, normalize(vec3<f32>(0.0, 0.0, 1.0)))), 3.0);
-        let accent = vec3<f32>(0.1843, 0.7137, 0.6588);
-        c = mix(c, accent, 0.06 + 0.80 * rim);
-    }
+    // UI-T9 / R5-1: selection never alters the face material or shading.
+    // The 2.5 px accent silhouette rim and hover outline are painted as a
+    // screen-space overlay after the viewport texture instead.
     return vec4<f32>(c, 1.0);
 }
 "#;
@@ -2218,5 +2214,14 @@ mod phase33_tests {
         ));
         let wm = scene.objects[0].world_mesh();
         assert!(strict_watertight(&diagnose(&wm)));
+    }
+
+    #[test]
+    fn selection_shader_does_not_tint_or_replace_base_material() {
+        // Regression guard for R5-1: selection colour/rim must come from the
+        // screen-space overlay, never from modifying the fragment base colour.
+        assert!(!SHADER.contains("in.flags > 0.5"));
+        assert!(!SHADER.contains("mix(c,"));
+        assert!(!SHADER.contains("0.1843, 0.7137, 0.6588"));
     }
 }

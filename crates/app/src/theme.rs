@@ -92,6 +92,9 @@ fn apply_to_style(style: &mut egui::Style) {
     style.spacing.menu_margin = Margin::same(GRID as i8);
     style.spacing.indent = 16.0;
     style.spacing.scroll.bar_width = 8.0;
+    // Surface-coloured scrollbar handle (no bright foreground line when idle);
+    // keep floating bars so they never steal layout width from fixed panels.
+    style.spacing.scroll.foreground_color = false;
 
     // Dark palette.
     let mut v = egui::Visuals::dark();
