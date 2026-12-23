@@ -73,4 +73,4 @@ Engine/kernel/ops/repair/scene/cli crates were **not touched** — the phase is 
 - Spec: `docs/ui-fix/UX_SPEC.md`; plan `docs/ui-fix/PLAN.md`; verification plan `docs/ui-fix/VERIFICATION.md`; log `docs/ui-fix/TEAM_LOG.md`.
 - Resolution notes per finding: `docs/ux-review/UI_REVIEW.md` (close-out section, `3c8c0b8`).
 
-*Coordinator final harness re-run on the close-out tree: recorded below.*
+*Coordinator final harness re-run on the close-out tree (code `a17043a`, docs `2a1cf71`): 66/66 pass. 65 headless cases pass with no display; `render_correctness_regression` needs `DISPLAY=:20` (windowed smoke) and the pointer parked away from the viewport — with the pointer resting over the compass hover ring the crop differs by 132 px in the 24×24 target, which is a capture-environment artefact, not a render regression (re-run: 6/6 with pointer parked / 6/6 as recorded by tester R6).*
