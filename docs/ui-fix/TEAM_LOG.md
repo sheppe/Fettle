@@ -138,3 +138,18 @@
 - **`6cfb473` UI-T9 + UI-T10:** selection keeps base colour/shading; 2.5 px accent rim (+ ≤8 % tint), hover 1.5 px `#E7EAF0` 60 %; objects rows 28 px with `accent.soft` bg + 3 px accent bar + `body_strong` name, primary badge = amber pill; viewport selection chip `{name} — selected · primary · {bbox}` / `{n} selected · primary: {name} · {bbox}` (old bottom-left bbox text gone); gizmo axis colours `#E5534B`/`#57B85C`/`#4A8FE7`, 44 px arrows/cones, 10×10 scale cubes, 58 px ring, 14 px hit radius, 12 px centre handle, 11 px halo `X/Y/Z` letters; Simplify dialog = two-tab `Keep ratio` / `Set target`, `Current: {n} triangles`, only active controls (`Ratio (%)` + slider + `%` field | `Target triangles` + `≈ {pct}% of current` + `{current} → {target} triangles`), inline error `Ratio must be a number between 1 and 99.` / unchanged target copy, hint line unchanged, `Cancel` / `Simplify`.
 - Gates: fmt/clippy clean, **235 tests passed**, license 91/91, layers OK. New `crates/app/tests/ui_t9_t10.rs` (3); `ui_properties` 5, `ui_t8` 9, `ui_viewport` 5.
 - **R5 dispatched:** @application-tester verify R3-1-PROPS + T8-D1 + T7-D1 + T9 + T10 at `6cfb473` (full suite); @ux-designer final visual review R5 (all remaining dialogs, selection/gizmo, Simplify, fixes).
+
+## Round 5 — final verification (code `6cfb473`)
+
+**@application-tester → DONE (`4fcdc47`) — 64/64 harness cases; R5-1 measured.**
+- **R3-1-PROPS PASS** (frames 0–3 all show inline msg rect + red 1.5 px stroke; clears on valid 12). **T8-D1 PASS** (Preferences 600→335 px, About 600→295, Keyboard shortcuts 670→552, footer gap 13–17 px; tall dialog at 960×480 scrolls to bottom row above fixed footer). **T7-D1 PASS** (1280 gap 95.1 px, 960 stacked with 8.0 px vertical gap).
+- **UI-T9 FAIL — R5-1 (P1):** pixel probe of `r5-t9-unselected.png` vs `r5-t9-selected.png`: 3,584 / 4,229 (84.8 %) changed interior pixels become saturated teal (58,175,165)/(55,172,161) from base (128,135,147)/(103,109,119). Passing parts 7/7 (chip, list row, rim stroke, checkbox…).
+- **UI-T10 PASS 8/8** (tabs, active controls only, two-way 75 %→80 / 25→thumb 0.2449, `≈ 50% of current`, `12 → 6 triangles`, both error copies inline + focus, Esc `Cancelled. Scene unchanged.`, Enter submits → honest volume-limit result).
+- Earlier tickets 48/48 + fix8/fix9 11/11. Render re-baseline for T7-D1 hint move only (scene identical; viewport unchanged; crop sha `bb6aa57d…`).
+
+**@ux-designer → DONE (`925dafe`, `5b405f6`) — `UX_R5_REVIEW.md` + 23 `r5-*.png`.** **Open P0/P1: 1 — R5-1.** New P2s: **R5-2** Ctrl+E shortcut doesn't open Export (menu item works; Ctrl+D→Ctrl+N `Save changes?` path also didn't show — possible shared Ctrl handler issue); Simplify body shows a white scrollbar line when content fits; compass triad small (~25–30 px in 96 px frame); onboarding card 428 px in a 440 px viewport at 960; `mm`/`°` still in row headers; Esc fall-through can clear selection after closing UI.
+
+## Coordinator rulings — D-UI (cont.)
+
+- **D-UI-13:** engineer Round 2d = **R5-1** (selection rim/tint over preserved base shading — hard P1), **R5-2** (Ctrl shortcut handler; hypothesis: `handle_shortcuts` early-returns on `ctx.egui_wants_keyboard_input()` at `lib.rs:3809` while a clicked widget holds keyboard focus, blocking Ctrl+E/D/N — the guard must yield only for real text-edit focus), Simplify scrollbar P2, and cheap P2s (compass triad ≈64 px, onboarding card clamp at narrow widths). Then tester R6 pixel probe + UX spot-check R6.
+- **R2d dispatched:** @software-engineer — R5-1, R5-2, P2 polish.
