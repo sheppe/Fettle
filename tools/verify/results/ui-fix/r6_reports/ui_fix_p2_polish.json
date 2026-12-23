@@ -1,0 +1,263 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_p2_polish",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f12_p2_simplify_dialog_no_scrollbar_when_content_fits",
+      "ok": true,
+      "detail": {
+        "dialog_open": true,
+        "frame_rect": [
+          379.0,
+          264.0,
+          901.0,
+          537.0
+        ],
+        "method": "scan painted rects in dialog right-edge strip (frame.right-22..-3, body y range, width 2..10, height>=20)",
+        "right_strip_rects": []
+      }
+    },
+    {
+      "name": "f12_p2_compass_triad_span_approx_64px_in_96px_frame",
+      "ok": true,
+      "detail": {
+        "compass_bbox": [
+          893.0,
+          80.0,
+          989.0,
+          176.0
+        ],
+        "distinct_label_letters": [
+          "X",
+          "Y",
+          "Z"
+        ],
+        "expected_span_px": 64.0,
+        "label_text_copies": 15,
+        "labels": [
+          {
+            "height_px": 15.0,
+            "rect": [
+              973.9774169921875,
+              129.5705108642578,
+              981.8836669921875,
+              144.5705108642578
+            ],
+            "text": "X"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              975.9774169921875,
+              129.5705108642578,
+              983.8836669921875,
+              144.5705108642578
+            ],
+            "text": "X"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              974.9774169921875,
+              128.5705108642578,
+              982.8836669921875,
+              143.5705108642578
+            ],
+            "text": "X"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              974.9774169921875,
+              130.5705108642578,
+              982.8836669921875,
+              145.5705108642578
+            ],
+            "text": "X"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              974.9774169921875,
+              129.5705108642578,
+              982.8836669921875,
+              144.5705108642578
+            ],
+            "text": "X"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              972.3335571289062,
+              105.58831024169922,
+              979.7398071289062,
+              120.58831024169922
+            ],
+            "text": "Y"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              974.3335571289062,
+              105.58831024169922,
+              981.7398071289062,
+              120.58831024169922
+            ],
+            "text": "Y"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              973.3335571289062,
+              104.58831024169922,
+              980.7398071289062,
+              119.58831024169922
+            ],
+            "text": "Y"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              973.3335571289062,
+              106.58831024169922,
+              980.7398071289062,
+              121.58831024169922
+            ],
+            "text": "Y"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              973.3335571289062,
+              105.58831024169922,
+              980.7398071289062,
+              120.58831024169922
+            ],
+            "text": "Y"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              936.359375,
+              81.5,
+              943.640625,
+              96.5
+            ],
+            "text": "Z"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              938.359375,
+              81.5,
+              945.640625,
+              96.5
+            ],
+            "text": "Z"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              937.359375,
+              80.5,
+              944.640625,
+              95.5
+            ],
+            "text": "Z"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              937.359375,
+              82.5,
+              944.640625,
+              97.5
+            ],
+            "text": "Z"
+          },
+          {
+            "height_px": 15.0,
+            "rect": [
+              937.359375,
+              81.5,
+              944.640625,
+              96.5
+            ],
+            "text": "Z"
+          }
+        ],
+        "span_px": 65.07051086425781,
+        "tolerance_px": 8.0,
+        "triad_bbox": [
+          936.359375,
+          80.5,
+          983.8836669921875,
+          145.5705108642578
+        ],
+        "triad_height_px": 65.07051086425781,
+        "triad_width_px": 47.5242919921875,
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ]
+      }
+    },
+    {
+      "name": "f12_p2_onboarding_card_408px_centred_at_960x600",
+      "ok": true,
+      "detail": {
+        "card_centre_x": 460.5,
+        "card_height_px": 220.0,
+        "card_rect": [
+          256.0,
+          189.3800048828125,
+          665.0,
+          409.3800048828125
+        ],
+        "card_width_px": 409.0,
+        "centre_err_px": 0.0,
+        "expected_height": 220.0,
+        "expected_width": 408.0,
+        "title_rect": [
+          409.515625,
+          241.375,
+          510.859375,
+          261.375
+        ],
+        "tolerance_px": 2.0,
+        "viewport_centre_x": 460.5,
+        "viewport_rect": [
+          240.0,
+          68.0,
+          681.0,
+          571.0
+        ]
+      }
+    },
+    {
+      "name": "f12_p2_escape_closes_menu_preserves_selection",
+      "ok": true,
+      "detail": {
+        "menu_closed_after_escape": true,
+        "menu_open": true,
+        "selection_after": [
+          1
+        ],
+        "selection_before": [
+          1
+        ],
+        "selection_chip_still_present": true,
+        "selection_preserved": true
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 58.232893000000004,
+  "data": null
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_r5_2_shortcuts",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f12_r5_2_ctrl_e_after_row_click_opens_export",
+      "ok": true,
+      "detail": {
+        "dialog_after_ctrl_e": "Some(Export(ExportDlg { file_name: \"model.stl\", format: \"STL\", units: \"mm\", scope_all: false, error: \"\", browse_dir: \"/home/sheppe/projects/fettle\" }))",
+        "esc_closed": true,
+        "expected": "Some(Dialog::Export(_))",
+        "row_clicked": true
+      }
+    },
+    {
+      "name": "f12_r5_2_ctrl_d_after_toolbar_click_duplicates",
+      "ok": true,
+      "detail": {
+        "fit_clicked": true,
+        "objects_after": 2,
+        "objects_before": 1,
+        "status": "Duplicated \"Box 1\" → \"Box 1 copy\"."
+      }
+    },
+    {
+      "name": "f12_r5_2_ctrl_n_dirty_opens_save_changes",
+      "ok": true,
+      "detail": {
+        "buttons_cancel_discard_save_present": true,
+        "dialog_after_ctrl_n": "Some(SaveChanges(SaveChangesDlg { action: New, error: \"\" }))",
+        "escape_cancelled": true,
+        "title_present": true
+      }
+    },
+    {
+      "name": "f12_r5_2_text_field_focus_blocks_ctrl_shortcuts",
+      "ok": true,
+      "detail": {
+        "ctrl_d_blocked": true,
+        "ctrl_e_blocked": true,
+        "ctrl_n_blocked": true,
+        "dialog": "None",
+        "field_focused": true,
+        "field_rect": [
+          1029.0,
+          379.0,
+          1097.0,
+          409.0
+        ],
+        "objects": 2
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 44.750756,
+  "data": null
+}

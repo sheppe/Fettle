@@ -1,0 +1,368 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_r3_fixes",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f10_r3_1_properties_inline_error_and_red_border_clears_on_valid",
+      "ok": true,
+      "detail": {
+        "all_error_strokes": [
+          [
+            1029.0,
+            379.0,
+            1097.0,
+            409.0,
+            1.5
+          ],
+          [
+            1028.0,
+            378.0,
+            1098.0,
+            410.0,
+            1.5
+          ]
+        ],
+        "centre_x_after_valid": 12.0,
+        "expected_centre_x": 12.0,
+        "field_rect_after": [
+          1029.0,
+          379.0,
+          1097.0,
+          409.0
+        ],
+        "field_rect_before": [
+          1029.0,
+          379.0,
+          1097.0,
+          409.0
+        ],
+        "frame_trace": [
+          {
+            "error_strokes": [
+              [
+                1028.0,
+                378.0,
+                1098.0,
+                410.0
+              ]
+            ],
+            "frame": 0,
+            "msg_rects": [
+              [
+                29.0,
+                778.0,
+                238.34375,
+                794.0
+              ],
+              [
+                1013.0,
+                412.75,
+                1199.09375,
+                426.75
+              ],
+              [
+                275.375,
+                132.0,
+                484.71875,
+                148.0
+              ]
+            ],
+            "typed": true
+          },
+          {
+            "error_strokes": [
+              [
+                1029.0,
+                379.0,
+                1097.0,
+                409.0
+              ],
+              [
+                1028.0,
+                378.0,
+                1098.0,
+                410.0
+              ]
+            ],
+            "frame": 1,
+            "msg_rects": [
+              [
+                29.0,
+                778.0,
+                238.34375,
+                794.0
+              ],
+              [
+                1013.0,
+                412.75,
+                1199.09375,
+                426.75
+              ],
+              [
+                275.375,
+                132.0,
+                484.71875,
+                148.0
+              ]
+            ],
+            "typed": true
+          },
+          {
+            "error_strokes": [
+              [
+                1029.0,
+                379.0,
+                1097.0,
+                409.0
+              ],
+              [
+                1028.0,
+                378.0,
+                1098.0,
+                410.0
+              ]
+            ],
+            "frame": 2,
+            "msg_rects": [
+              [
+                29.0,
+                778.0,
+                238.34375,
+                794.0
+              ],
+              [
+                1013.0,
+                412.75,
+                1199.09375,
+                426.75
+              ],
+              [
+                275.375,
+                132.0,
+                484.71875,
+                148.0
+              ]
+            ],
+            "typed": true
+          },
+          {
+            "error_strokes": [
+              [
+                1029.0,
+                379.0,
+                1097.0,
+                409.0
+              ],
+              [
+                1028.0,
+                378.0,
+                1098.0,
+                410.0
+              ]
+            ],
+            "frame": 3,
+            "msg_rects": [
+              [
+                29.0,
+                778.0,
+                238.34375,
+                794.0
+              ],
+              [
+                1013.0,
+                412.75,
+                1199.09375,
+                426.75
+              ],
+              [
+                275.375,
+                132.0,
+                484.71875,
+                148.0
+              ]
+            ],
+            "typed": true
+          }
+        ],
+        "inline_message_rect_in_properties": [
+          1013.0,
+          412.75,
+          1199.09375,
+          426.75
+        ],
+        "invalid_enter": true,
+        "message": "Position X (mm) must be a number.",
+        "message_after_valid": false,
+        "message_also_in_status_or_banner": true,
+        "painted_message_rects": [
+          [
+            29.0,
+            778.0,
+            238.34375,
+            794.0
+          ],
+          [
+            1013.0,
+            412.75,
+            1199.09375,
+            426.75
+          ],
+          [
+            275.375,
+            132.0,
+            484.71875,
+            148.0
+          ]
+        ],
+        "prop_texts_sample": [
+          "Position @ [1013.0, 353.0, 1056.25, 367.0]",
+          "Position X (mm) must be a number. @ [1013.0, 412.75, 1199.0938, 426.75]"
+        ],
+        "red_1_5px_border_on_field": [
+          1029.0,
+          379.0,
+          1.5
+        ],
+        "red_border_after_valid": null,
+        "valid_enter": true
+      }
+    },
+    {
+      "name": "f10_r3_1_dialog_inline_error_and_red_border_clears_on_valid",
+      "ok": true,
+      "detail": {
+        "dialog_closed_after_valid": true,
+        "dialog_frame": [
+          399.0,
+          273.0,
+          881.0,
+          528.0
+        ],
+        "dialog_stays_open_invalid": true,
+        "field_rect": [
+          416.0,
+          362.0,
+          506.0,
+          392.0
+        ],
+        "inline_message_under_field": [
+          416.0,
+          398.0,
+          628.625,
+          411.0
+        ],
+        "invalid_enter": true,
+        "message": "Wall thickness must be a positive number.",
+        "message_after_valid": false,
+        "message_rects": [
+          [
+            29.0,
+            778.0,
+            278.59375,
+            794.0
+          ],
+          [
+            416.0,
+            398.0,
+            628.625,
+            411.0
+          ]
+        ],
+        "opened": true,
+        "red_1_5px_border_on_field": [
+          415.0,
+          361.0,
+          1.5
+        ],
+        "valid_enter": true
+      }
+    },
+    {
+      "name": "f10_r3_3_shortcut_column_gap_not_abutting_action",
+      "ok": true,
+      "detail": {
+        "dialog_opened": true,
+        "min_gap_px": 21.90625,
+        "pairs_measured": 4,
+        "rows": [
+          {
+            "action": "Delete selection",
+            "action_rect": [
+              612.0,
+              421.0,
+              709.59375,
+              437.0
+            ],
+            "gap_px": 48.25,
+            "shortcut": "Delete / Backspace",
+            "shortcut_rect": [
+              428.28125,
+              421.5,
+              563.75,
+              436.5
+            ]
+          },
+          {
+            "action": "Redo",
+            "action_rect": [
+              612.0,
+              245.0,
+              643.46875,
+              261.0
+            ],
+            "gap_px": 36.96875,
+            "shortcut": "Ctrl+Y / Ctrl+Shift+Z",
+            "shortcut_rect": [
+              417.0,
+              245.5,
+              575.03125,
+              260.5
+            ]
+          },
+          {
+            "action": "Fit all visible objects",
+            "action_rect": [
+              612.0,
+              531.0,
+              731.34375,
+              547.0
+            ],
+            "gap_px": 21.90625,
+            "shortcut": "F / F6 / double-click MMB",
+            "shortcut_rect": [
+              401.9375,
+              531.5,
+              590.09375,
+              546.5
+            ]
+          },
+          {
+            "action": "Save As…",
+            "action_rect": [
+              612.0,
+              333.0,
+              670.875,
+              349.0
+            ],
+            "gap_px": 70.84375,
+            "shortcut": "Ctrl+Shift+S",
+            "shortcut_rect": [
+              450.84375,
+              333.5,
+              541.15625,
+              348.5
+            ]
+          }
+        ],
+        "threshold_px": 12.0
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 112.942225,
+  "data": null
+}

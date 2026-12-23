@@ -1,0 +1,38 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "perf_ui",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "perf_mode_exit0",
+      "ok": true,
+      "detail": {
+        "stderr": ""
+      }
+    },
+    {
+      "name": "perf_report_raw_frames_60",
+      "ok": true,
+      "detail": {
+        "adapter": "NVIDIA GeForce RTX 3060 Ti",
+        "samples": 60
+      }
+    },
+    {
+      "name": "perf_report_adapter_recorded",
+      "ok": true,
+      "detail": "NVIDIA GeForce RTX 3060 Ti"
+    },
+    {
+      "name": "full_perf_gate_delegated_to_phase3_perf_check",
+      "ok": true,
+      "detail": "harness perf_ui is a smoke; 2M/600-frame gate validated by tools/verify/phase3_perf_check.py on 3 independent runs"
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 848.724399,
+  "data": null
+}

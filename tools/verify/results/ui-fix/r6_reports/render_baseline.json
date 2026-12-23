@@ -1,0 +1,292 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "render_baseline",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f3_baseline_fixture_exists",
+      "ok": true,
+      "detail": {
+        "path": "/home/sheppe/projects/fettle/tools/verify/ui_harness/../../../tools/verify/phase3-fix3/render_scene.fettle"
+      }
+    },
+    {
+      "name": "f3_baseline_three_objects",
+      "ok": true,
+      "detail": {
+        "names": [
+          "Box A",
+          "Cylinder B",
+          "Sphere C"
+        ],
+        "tris": [
+          12,
+          188,
+          2208
+        ]
+      }
+    },
+    {
+      "name": "f3_baseline_non_identity_transforms",
+      "ok": true,
+      "detail": {
+        "non_identity_objects": 3
+      }
+    },
+    {
+      "name": "f3_baseline_selection_recorded",
+      "ok": true,
+      "detail": {
+        "note": "CLI --open clears selection by design; baseline capture is unselected",
+        "selection": []
+      }
+    },
+    {
+      "name": "f3_baseline_camera_and_viewport_recorded",
+      "ok": true,
+      "detail": {
+        "camera": {
+          "basis_f": [
+            -0.5744643807411194,
+            0.7556709051132202,
+            -0.31456655263900757
+          ],
+          "basis_r": [
+            0.7960838079452515,
+            0.6051864624023438,
+            -0.0
+          ],
+          "basis_u": [
+            -0.19037142395973206,
+            0.25042134523391724,
+            0.9492354393005371
+          ],
+          "distance": 160.1386260986328,
+          "fov_y": 0.7853981852531433,
+          "pitch": 0.3199999928474426,
+          "target": [
+            5.493921279907227,
+            2.61997389793396,
+            26.99065399169922
+          ],
+          "yaw": 0.6499999761581421
+        },
+        "viewport_rect": {
+          "h": 703.0,
+          "w": 761.0,
+          "x": 240.0,
+          "y": 68.0
+        }
+      }
+    }
+  ],
+  "scene_digest_initial": "601843a8366be4d5",
+  "scene_digest_final": "601843a8366be4d5",
+  "exports": [],
+  "elapsed_ms": 18.13724,
+  "data": {
+    "state": {
+      "camera": {
+        "basis_f": [
+          -0.5744643807411194,
+          0.7556709051132202,
+          -0.31456655263900757
+        ],
+        "basis_r": [
+          0.7960838079452515,
+          0.6051864624023438,
+          -0.0
+        ],
+        "basis_u": [
+          -0.19037142395973206,
+          0.25042134523391724,
+          0.9492354393005371
+        ],
+        "distance": 160.1386260986328,
+        "fov_y": 0.7853981852531433,
+        "pitch": 0.3199999928474426,
+        "target": [
+          5.493921279907227,
+          2.61997389793396,
+          26.99065399169922
+        ],
+        "yaw": 0.6499999761581421
+      },
+      "objects": [
+        {
+          "id": 1,
+          "kind": "box",
+          "local_bbox_center": [
+            0.0,
+            0.0,
+            10.0
+          ],
+          "local_bbox_extents": [
+            20.0,
+            20.0,
+            20.0
+          ],
+          "name": "Box A",
+          "transform_m": [
+            [
+              1.3594616805549748,
+              -0.6339273926110491,
+              0.0,
+              12.0
+            ],
+            [
+              0.42261826174069944,
+              0.9063077870366499,
+              0.0,
+              -8.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              10.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "tris": 12,
+          "world_bbox_center": [
+            12.0,
+            -8.0,
+            30.0
+          ],
+          "world_bbox_extents": [
+            39.86778146332048,
+            26.578520975546986,
+            40.0
+          ],
+          "world_mesh_digest": "519d6b17e51f2561"
+        },
+        {
+          "id": 2,
+          "kind": "cylinder",
+          "local_bbox_center": [
+            0.0,
+            0.0,
+            15.0
+          ],
+          "local_bbox_extents": [
+            16.022418512963583,
+            16.022418512963583,
+            30.0
+          ],
+          "name": "Cylinder B",
+          "transform_m": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              35.0
+            ],
+            [
+              0.0,
+              0.8660254037844387,
+              -0.49999999999999994,
+              10.0
+            ],
+            [
+              0.0,
+              0.49999999999999994,
+              0.8660254037844387,
+              15.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "tris": 188,
+          "world_bbox_center": [
+            35.0,
+            2.5,
+            27.99038105676658
+          ],
+          "world_bbox_extents": [
+            16.022418512963583,
+            28.87582146229255,
+            33.99197137001495
+          ],
+          "world_mesh_digest": "a7adebbe3c699e50"
+        },
+        {
+          "id": 3,
+          "kind": "sphere",
+          "local_bbox_center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_bbox_extents": [
+            20.046733055965895,
+            20.046733055965895,
+            20.046733055965895
+          ],
+          "name": "Sphere C",
+          "transform_m": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -22.0
+            ],
+            [
+              0.0,
+              1.25,
+              0.0,
+              14.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.8,
+              12.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "tris": 2208,
+          "world_bbox_center": [
+            -22.0,
+            14.0,
+            12.0
+          ],
+          "world_bbox_extents": [
+            20.04673305596589,
+            25.058416319957367,
+            16.03738644477272
+          ],
+          "world_mesh_digest": "c692f574f9cc34ee"
+        }
+      ],
+      "scene_digest": "601843a8366be4d5",
+      "selection": [],
+      "viewport_rect": {
+        "h": 703.0,
+        "w": 761.0,
+        "x": 240.0,
+        "y": 68.0
+      },
+      "window_logical": [
+        1280.0,
+        800.0
+      ]
+    },
+    "state_path": "/home/sheppe/.hermes/cache/scratch/fettle-uifix-r6-out/out_render_baseline/baseline_capture/baseline_render_state.json"
+  }
+}

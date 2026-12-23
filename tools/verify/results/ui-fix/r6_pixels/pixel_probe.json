@@ -1,0 +1,332 @@
+{
+  "selected": {
+    "viewport_changed_px": 11998,
+    "viewport_px": 520500,
+    "viewport_changed_pct": 2.305,
+    "base_like_samples": 28288,
+    "interior_base_samples_far_from_edges": 25043,
+    "interior_changed": 0,
+    "interior_changed_pct": 0.0,
+    "interior_sample_colors": [
+      [
+        [
+          128,
+          135,
+          147
+        ],
+        6371
+      ],
+      [
+        [
+          103,
+          109,
+          119
+        ],
+        5196
+      ],
+      [
+        [
+          144,
+          152,
+          166
+        ],
+        3398
+      ],
+      [
+        [
+          143,
+          151,
+          165
+        ],
+        1101
+      ],
+      [
+        [
+          141,
+          149,
+          163
+        ],
+        1050
+      ]
+    ],
+    "interior_selected_sample_colors": [
+      [
+        [
+          128,
+          135,
+          147
+        ],
+        6371
+      ],
+      [
+        [
+          103,
+          109,
+          119
+        ],
+        5196
+      ],
+      [
+        [
+          144,
+          152,
+          166
+        ],
+        3398
+      ],
+      [
+        [
+          143,
+          151,
+          165
+        ],
+        1101
+      ],
+      [
+        [
+          141,
+          149,
+          163
+        ],
+        1050
+      ]
+    ],
+    "accent_exact_px": 1497,
+    "accent_ish_px": 2433,
+    "accent_color_top": [
+      [
+        [
+          47,
+          182,
+          168
+        ],
+        1497
+      ]
+    ],
+    "dark_changed_px": 6088,
+    "accent_vertical_run_median": 2,
+    "accent_vertical_run_counts": [
+      [
+        2,
+        322
+      ],
+      [
+        3,
+        268
+      ],
+      [
+        1,
+        45
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        10,
+        2
+      ]
+    ],
+    "accent_exact_run_counts": [
+      [
+        2,
+        336
+      ],
+      [
+        1,
+        248
+      ],
+      [
+        18,
+        6
+      ],
+      [
+        17,
+        6
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        11,
+        2
+      ]
+    ],
+    "changed_bbox": [
+      252,
+      80,
+      915,
+      595
+    ]
+  },
+  "multi": {
+    "viewport_changed_px": 16551,
+    "viewport_px": 520500,
+    "viewport_changed_pct": 3.18,
+    "base_like_samples": 28288,
+    "interior_base_samples_far_from_edges": 23309,
+    "interior_changed": 0,
+    "interior_changed_pct": 0.0,
+    "interior_sample_colors": [
+      [
+        [
+          128,
+          135,
+          147
+        ],
+        6371
+      ],
+      [
+        [
+          103,
+          109,
+          119
+        ],
+        5196
+      ],
+      [
+        [
+          144,
+          152,
+          166
+        ],
+        3056
+      ],
+      [
+        [
+          143,
+          151,
+          165
+        ],
+        1068
+      ],
+      [
+        [
+          141,
+          149,
+          163
+        ],
+        1022
+      ]
+    ],
+    "interior_selected_sample_colors": [
+      [
+        [
+          128,
+          135,
+          147
+        ],
+        6371
+      ],
+      [
+        [
+          103,
+          109,
+          119
+        ],
+        5196
+      ],
+      [
+        [
+          144,
+          152,
+          166
+        ],
+        3056
+      ],
+      [
+        [
+          143,
+          151,
+          165
+        ],
+        1068
+      ],
+      [
+        [
+          141,
+          149,
+          163
+        ],
+        1022
+      ]
+    ],
+    "accent_exact_px": 2829,
+    "accent_ish_px": 4492,
+    "accent_color_top": [
+      [
+        [
+          47,
+          182,
+          168
+        ],
+        2829
+      ]
+    ],
+    "dark_changed_px": 7366,
+    "accent_vertical_run_median": 2.0,
+    "accent_vertical_run_counts": [
+      [
+        2,
+        469
+      ],
+      [
+        3,
+        372
+      ],
+      [
+        1,
+        45
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        7,
+        2
+      ]
+    ],
+    "accent_exact_run_counts": [
+      [
+        2,
+        468
+      ],
+      [
+        1,
+        366
+      ],
+      [
+        19,
+        19
+      ],
+      [
+        3,
+        11
+      ],
+      [
+        18,
+        8
+      ],
+      [
+        5,
+        7
+      ]
+    ],
+    "changed_bbox": [
+      252,
+      80,
+      915,
+      629
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "repair_copies",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "thin_plate_imported",
+      "ok": true,
+      "detail": {
+        "status": "Imported \"thin_plate\" — 12 tris (stl)."
+      }
+    },
+    {
+      "name": "d9_advisory_dialog_copy",
+      "ok": true,
+      "detail": {
+        "dialog": true,
+        "no_already_clean": true,
+        "result_in_dialog": true,
+        "status": "Checked \"thin_plate\" — 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls — thinnest 0.4 mm < 0.8 mm."
+      }
+    },
+    {
+      "name": "d9_advisory_status_copy",
+      "ok": true,
+      "detail": {
+        "after_close": "Result: Checked — 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls — thinnest 0.4 mm < 0.8 mm.",
+        "before_dialog": "Checked \"thin_plate\" — 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls — thinnest 0.4 mm < 0.8 mm."
+      }
+    },
+    {
+      "name": "clean_control_already_clean_copy",
+      "ok": true,
+      "detail": {
+        "dialog_none": true,
+        "status": "Result: Already clean — 0 issues found. Checked 12 triangles; the model was not changed."
+      }
+    },
+    {
+      "name": "corrupt_stl_copy_clean",
+      "ok": true,
+      "detail": "Cannot read /home/sheppe/.hermes/cache/scratch/fettle-uifix-r6-out/out_repair_copies/repair_copies/corrupt.stl: the file is not a valid STL (truncated or corrupt). Try re-downloading it or re-exporting it from your modeling tool."
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 43.365198,
+  "data": null
+}

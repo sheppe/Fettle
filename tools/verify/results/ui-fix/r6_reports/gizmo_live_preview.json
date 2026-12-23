@@ -1,0 +1,208 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "gizmo_live_preview",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f43_live_preview_translate_before_release",
+      "ok": true,
+      "detail": {
+        "before_center": [
+          0.0,
+          0.0,
+          10.0
+        ],
+        "mid_centers": [
+          [
+            3.0,
+            0.0,
+            10.0
+          ],
+          [
+            7.0,
+            0.0,
+            10.0
+          ]
+        ],
+        "mid_digests_differ": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "name": "f43_release_one_undo_step_and_result_copy",
+      "ok": true,
+      "detail": {
+        "center_after": [
+          10.0,
+          0.0,
+          10.0
+        ],
+        "center_before": [
+          0.0,
+          0.0,
+          10.0
+        ],
+        "status": "Moved \"Box 1\" by (10, 0, 0) mm — origin (10, 0, 0) mm.",
+        "undo_after": 2,
+        "undo_before": 1
+      }
+    },
+    {
+      "name": "f43_single_undo_restores_start_pose",
+      "ok": true,
+      "detail": {
+        "digest_restored": true,
+        "undo_depth": 1
+      }
+    },
+    {
+      "name": "f43_redo_restores_final_pose",
+      "ok": true,
+      "detail": {
+        "redo_restored": true
+      }
+    },
+    {
+      "name": "f43_live_preview_rotate_single_undo",
+      "ok": true,
+      "detail": {
+        "live_before_release": true,
+        "restored": true,
+        "status": "Rotated \"Box 1\" 15 deg about x.",
+        "undo_delta": 0
+      }
+    },
+    {
+      "name": "f43_live_preview_scale_single_undo",
+      "ok": true,
+      "detail": {
+        "live_before_release": true,
+        "restored": true,
+        "status": "Scaled \"Box 1\" (x) — factor 1.24.",
+        "undo_depth": 2
+      }
+    },
+    {
+      "name": "f43_escape_cancels_restores_pose_all_modes",
+      "ok": true,
+      "detail": [
+        {
+          "center_restored": true,
+          "changed_before_escape": true,
+          "clicked": true,
+          "mode": "Move",
+          "restored": true,
+          "sel_after": [
+            1
+          ],
+          "sel_before": [
+            1
+          ],
+          "status": "Drag cancelled.",
+          "undo_after": 1,
+          "undo_before": 1,
+          "undo_depth_unchanged": true
+        },
+        {
+          "center_restored": true,
+          "changed_before_escape": true,
+          "clicked": true,
+          "mode": "Rotate",
+          "restored": true,
+          "sel_after": [
+            1
+          ],
+          "sel_before": [
+            1
+          ],
+          "status": "Drag cancelled.",
+          "undo_after": 1,
+          "undo_before": 1,
+          "undo_depth_unchanged": true
+        },
+        {
+          "center_restored": true,
+          "changed_before_escape": true,
+          "clicked": true,
+          "mode": "Scale",
+          "restored": true,
+          "sel_after": [
+            1
+          ],
+          "sel_before": [
+            1
+          ],
+          "status": "Drag cancelled.",
+          "undo_after": 1,
+          "undo_before": 1,
+          "undo_depth_unchanged": true
+        }
+      ]
+    },
+    {
+      "name": "f43_escape_cancel_no_spurious_undo_step",
+      "ok": true,
+      "detail": [
+        {
+          "center_restored": true,
+          "changed_before_escape": true,
+          "clicked": true,
+          "mode": "Move",
+          "restored": true,
+          "sel_after": [
+            1
+          ],
+          "sel_before": [
+            1
+          ],
+          "status": "Drag cancelled.",
+          "undo_after": 1,
+          "undo_before": 1,
+          "undo_depth_unchanged": true
+        },
+        {
+          "center_restored": true,
+          "changed_before_escape": true,
+          "clicked": true,
+          "mode": "Rotate",
+          "restored": true,
+          "sel_after": [
+            1
+          ],
+          "sel_before": [
+            1
+          ],
+          "status": "Drag cancelled.",
+          "undo_after": 1,
+          "undo_before": 1,
+          "undo_depth_unchanged": true
+        },
+        {
+          "center_restored": true,
+          "changed_before_escape": true,
+          "clicked": true,
+          "mode": "Scale",
+          "restored": true,
+          "sel_after": [
+            1
+          ],
+          "sel_before": [
+            1
+          ],
+          "status": "Drag cancelled.",
+          "undo_after": 1,
+          "undo_before": 1,
+          "undo_depth_unchanged": true
+        }
+      ]
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 115.57044499999999,
+  "data": null
+}

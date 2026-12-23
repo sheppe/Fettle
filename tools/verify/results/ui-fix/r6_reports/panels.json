@@ -1,0 +1,39 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "panels",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "panels_labels_present",
+      "ok": true,
+      "detail": {
+        "checked": 24,
+        "missing": []
+      }
+    },
+    {
+      "name": "empty_state_copy",
+      "ok": true
+    },
+    {
+      "name": "empty_status_ready",
+      "ok": true,
+      "detail": "Ready."
+    },
+    {
+      "name": "menu_inventory",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "shading_toggle_present",
+      "ok": true
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 27.312446,
+  "data": null
+}
