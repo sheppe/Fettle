@@ -1,0 +1,190 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "uniform_scale_link",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f3_wb_lock_proportions_toggle_present_default_off",
+      "ok": true,
+      "detail": {
+        "default_toggled": false,
+        "link_present": true,
+        "old_lock_labels_absent": true,
+        "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+      }
+    },
+    {
+      "name": "f3_wb_lock_proportions_tooltip_copy",
+      "ok": true,
+      "detail": {
+        "seen": true
+      }
+    },
+    {
+      "name": "f3_scale_x_2_link_off_gives_2_1_1",
+      "ok": true,
+      "detail": {
+        "scales": [
+          2.0,
+          1.0,
+          1.0
+        ],
+        "status": "Scaled \"Box 1\" (x) — factor 2.00."
+      }
+    },
+    {
+      "name": "f3_uniform_scale_2_1_1_to_4_2_2",
+      "ok": true,
+      "detail": {
+        "after": [
+          4.0,
+          2.0,
+          2.0
+        ],
+        "before": [
+          2.0,
+          1.0,
+          1.0
+        ],
+        "expected": [
+          4.0,
+          2.0,
+          2.0
+        ],
+        "link_on": true,
+        "toggled": true
+      }
+    },
+    {
+      "name": "f3_uniform_scale_status_copy",
+      "ok": true,
+      "detail": {
+        "expected": "Scaled \"Box 1\" (uniform) — factor 2.00.",
+        "status": "Scaled \"Box 1\" (uniform) — factor 2.00."
+      }
+    },
+    {
+      "name": "f3_uniform_scale_4_to_8_gives_8_4_4",
+      "ok": true,
+      "detail": {
+        "after": [
+          8.0,
+          4.0,
+          4.0
+        ],
+        "before": [
+          4.0,
+          2.0,
+          2.0
+        ],
+        "expected": [
+          8.0,
+          4.0,
+          4.0
+        ],
+        "status": "Scaled \"Box 1\" (uniform) — factor 2.00."
+      }
+    },
+    {
+      "name": "f3_link_off_independent_axes",
+      "ok": true,
+      "detail": {
+        "expected_status": "Scaled \"Box 1\" (x) — factor 0.25.",
+        "link_off": true,
+        "scales": [
+          2.0,
+          4.0,
+          4.0
+        ],
+        "status": "Scaled \"Box 1\" (x) — factor 0.25.",
+        "toggled": false
+      }
+    },
+    {
+      "name": "f3_link_session_scoped_not_in_settings",
+      "ok": true,
+      "detail": {
+        "reloaded_toggled": false,
+        "settings": ""
+      }
+    },
+    {
+      "name": "f3_link_validation_rejects_invalid",
+      "ok": true,
+      "detail": {
+        "probes": [
+          {
+            "after": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "before": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "digest_same": true,
+            "input": "0",
+            "ok": true,
+            "status": "Scale factors must be positive numbers."
+          },
+          {
+            "after": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "before": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "digest_same": true,
+            "input": "NaN",
+            "ok": true,
+            "status": "Scale factors must be positive numbers."
+          },
+          {
+            "after": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "before": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "digest_same": true,
+            "input": "-1",
+            "ok": true,
+            "status": "Scale factors must be positive numbers."
+          },
+          {
+            "after": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "before": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "digest_same": true,
+            "input": "inf",
+            "ok": true,
+            "status": "Scale factors must be positive numbers."
+          }
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": "ed22ba59c7cf8113",
+  "scene_digest_final": "ed22ba59c7cf8113",
+  "exports": [],
+  "elapsed_ms": 105.477666,
+  "data": null
+}

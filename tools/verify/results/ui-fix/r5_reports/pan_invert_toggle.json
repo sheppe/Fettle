@@ -1,0 +1,144 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "pan_invert_toggle",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f41_preferences_checkbox_default_checked",
+      "ok": true,
+      "detail": {
+        "applies_copy": true,
+        "checkbox": true,
+        "pref_opened": true,
+        "status": "Opened /home/sheppe/projects/fettle/tools/verify/ui_harness/../../../tools/verify/phase3-fix1/boxcyl.fettle — 2 objects, format version 1.",
+        "toggled": true
+      }
+    },
+    {
+      "name": "f41_default_shift_mmb_down_moves_target_negative_up",
+      "ok": true,
+      "detail": {
+        "after": [
+          13.735001564025879,
+          -2.3906514644622803,
+          14.746734619140625
+        ],
+        "before": [
+          12.681443214416504,
+          -1.0047680139541626,
+          20.0
+        ],
+        "right_dot": 2.9206275939941406e-6,
+        "up_dot": -5.534207820892334
+      }
+    },
+    {
+      "name": "f41_default_shift_rmb_down_moves_target_negative_up",
+      "ok": true,
+      "detail": {
+        "after": [
+          13.466852188110352,
+          -4.7813029289245605,
+          9.49346923828125
+        ],
+        "before": [
+          12.413293838500977,
+          -3.3954195976257324,
+          14.746734619140625
+        ],
+        "right_dot": 2.9802322387695312e-6,
+        "up_dot": -5.534207820892334
+      }
+    },
+    {
+      "name": "f41_uncheck_flips_applies_persists",
+      "ok": true,
+      "detail": {
+        "applies_copy": true,
+        "clicked": true,
+        "dialog_stays_open": true,
+        "file": "{\n  \"navigation_preset\": \"fusion\",\n  \"invert_pan\": false\n}",
+        "toggled": false
+      }
+    },
+    {
+      "name": "f41_dialog_stays_open_on_toggle",
+      "ok": true,
+      "detail": {
+        "dialog": "Some(Preferences)"
+      }
+    },
+    {
+      "name": "f41_unchecked_shift_mmb_down_positive_up",
+      "ok": true,
+      "detail": {
+        "after": [
+          11.091586112976074,
+          -4.4001874923706055,
+          14.746734619140625
+        ],
+        "before": [
+          12.14514446258545,
+          -5.786070823669434,
+          9.49346923828125
+        ],
+        "default_up_dot": -5.534207820892334,
+        "right_dot": -2.9802322387695312e-6,
+        "up_dot": 5.534207820892334
+      }
+    },
+    {
+      "name": "f41_settings_roundtrip_reload_unchecked_positive",
+      "ok": true,
+      "detail": {
+        "after": [
+          11.627884864807129,
+          0.38111573457717896,
+          25.253265380859375
+        ],
+        "before": [
+          12.681443214416504,
+          -1.0047680139541626,
+          20.0
+        ],
+        "reloaded_toggled": false,
+        "right_dot": -2.682209014892578e-6,
+        "up_dot": 5.534207820892334
+      }
+    },
+    {
+      "name": "f41_missing_settings_falls_back_inverted_true",
+      "ok": true,
+      "detail": {
+        "up_dot": -5.534207820892334
+      }
+    },
+    {
+      "name": "f41_corrupt_invert_pan_falls_back_true_silently",
+      "ok": true,
+      "detail": [
+        {
+          "body": "{ not json",
+          "ok": true,
+          "up_dot": -5.534207820892334
+        },
+        {
+          "body": "{\"invert_pan\":\"garbage\"}",
+          "ok": true,
+          "up_dot": -5.534207820892334
+        },
+        {
+          "body": "{\"invert_pan\":123}",
+          "ok": true,
+          "up_dot": -5.534207820892334
+        }
+      ]
+    }
+  ],
+  "scene_digest_initial": "b455a177cafe3eef",
+  "scene_digest_final": "b455a177cafe3eef",
+  "exports": [],
+  "elapsed_ms": 113.26765900000001,
+  "data": null
+}

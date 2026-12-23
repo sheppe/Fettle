@@ -1,0 +1,1001 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_t8_dialogs",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f10_t8_keyboard_shortcuts_close_button_works",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "dialog_after": "None"
+      }
+    },
+    {
+      "name": "f10_t8_all_12_dialog_widths",
+      "ok": true,
+      "detail": {
+        "dialogs": [
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  680.0,
+                  480.0,
+                  768.0,
+                  512.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Import",
+                "rect": [
+                  776.0,
+                  480.0,
+                  864.0,
+                  512.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Cancel",
+              "Import"
+            ],
+            "dialog": "ImportStl",
+            "expected_painted_width": 482.0,
+            "frame_rect": [
+              399.0,
+              275.0,
+              881.0,
+              525.0
+            ],
+            "frame_width_px": 482.0,
+            "missing_buttons": [],
+            "nominal_width": 480.0,
+            "order_ok": true,
+            "state": "Some(ImportStl(ImportStlDlg { paths: [\"/home/sheppe/.hermes/cache/scratch/fettle-uifix-r5-out/out_ui_fix_t8_dialogs/ui_fix_t8_dialogs/tiny.stl\"], units: \"mm\", repair_after: false }))",
+            "width_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  700.0,
+                  503.0,
+                  788.0,
+                  535.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Export",
+                "rect": [
+                  796.0,
+                  503.0,
+                  884.0,
+                  535.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Cancel",
+              "Export"
+            ],
+            "dialog": "Export",
+            "expected_painted_width": 522.0,
+            "frame_rect": [
+              379.0,
+              252.0,
+              901.0,
+              548.0
+            ],
+            "frame_width_px": 522.0,
+            "missing_buttons": [],
+            "nominal_width": 520.0,
+            "order_ok": true,
+            "state": "Some(Export(ExportDlg { file_name: \"model.stl\", format: \"STL\", units: \"mm\", scope_all: true, error: \"\", browse_dir: \"/home/sheppe/projects/fettle/tools/verify/ui_harness/../../../tools/verify/phase3-fix1\" }))",
+            "width_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  700.0,
+                  519.0,
+                  788.0,
+                  551.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Cut",
+                "rect": [
+                  796.0,
+                  519.0,
+                  884.0,
+                  551.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Cancel",
+              "Cut"
+            ],
+            "dialog": "Cut",
+            "expected_painted_width": 522.0,
+            "frame_rect": [
+              379.0,
+              236.0,
+              901.0,
+              564.0
+            ],
+            "frame_width_px": 522.0,
+            "missing_buttons": [],
+            "nominal_width": 520.0,
+            "order_ok": true,
+            "state": "Some(Cut(CutDlg { plane: \"Z\", position: \"10\", nx: \"0\", ny: \"0\", nz: \"1\", px: \"0\", py: \"0\", pz: \"10\", keep: \"Top\", error: \"\" }))",
+            "width_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  680.0,
+                  473.0,
+                  768.0,
+                  505.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Hollow",
+                "rect": [
+                  776.0,
+                  473.0,
+                  864.0,
+                  505.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Cancel",
+              "Hollow"
+            ],
+            "dialog": "Hollow",
+            "expected_painted_width": 482.0,
+            "frame_rect": [
+              399.0,
+              282.0,
+              881.0,
+              518.0
+            ],
+            "frame_width_px": 482.0,
+            "missing_buttons": [],
+            "nominal_width": 480.0,
+            "order_ok": true,
+            "state": "Some(Hollow(HollowDlg { thickness: \"2.0\", error: \"\" }))",
+            "width_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  700.0,
+                  494.0,
+                  788.0,
+                  526.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Simplify",
+                "rect": [
+                  796.0,
+                  494.0,
+                  884.0,
+                  526.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Cancel",
+              "Simplify"
+            ],
+            "dialog": "Simplify",
+            "expected_painted_width": 522.0,
+            "frame_rect": [
+              379.0,
+              264.0,
+              901.0,
+              537.0
+            ],
+            "frame_width_px": 522.0,
+            "missing_buttons": [],
+            "nominal_width": 520.0,
+            "order_ok": true,
+            "state": "Some(Simplify(SimplifyDlg { target_mode: false, ratio: 50.0, ratio_text: \"50\", target_text: \"6\", error: \"\", current_tris: 12 }))",
+            "width_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  720.0,
+                  555.0,
+                  808.0,
+                  587.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Apply",
+                "rect": [
+                  816.0,
+                  555.0,
+                  904.0,
+                  587.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Cancel",
+              "Apply"
+            ],
+            "dialog": "Emboss",
+            "expected_painted_width": 562.0,
+            "frame_rect": [
+              359.0,
+              200.0,
+              921.0,
+              600.0
+            ],
+            "frame_width_px": 562.0,
+            "missing_buttons": [],
+            "nominal_width": 560.0,
+            "order_ok": true,
+            "state": "Some(Emboss(EmbossDlg { text: \"\", font: \"/usr/share/fonts/TTF/DejaVuSans.ttf\", size: \"10\", depth: \"1\", raised: true, face: \"Top\", error: \"\" }))",
+            "width_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  720.0,
+                  562.0,
+                  808.0,
+                  594.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Create",
+                "rect": [
+                  816.0,
+                  562.0,
+                  904.0,
+                  594.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Cancel",
+              "Create"
+            ],
+            "dialog": "Lithophane",
+            "expected_painted_width": 562.0,
+            "frame_rect": [
+              359.0,
+              193.0,
+              921.0,
+              607.0
+            ],
+            "frame_width_px": 562.0,
+            "missing_buttons": [],
+            "nominal_width": 560.0,
+            "order_ok": true,
+            "state": "Some(Lithophane(LithophaneDlg { image: \"\", width: \"50\", height: \"50\", min_t: \"0.8\", max_t: \"3.0\", resolution: \"0.5\", invert: false, error: \"\" }))",
+            "width_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Try deep repair (slower)",
+                "rect": [
+                  652.25,
+                  596.0,
+                  808.0,
+                  628.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Close",
+                "rect": [
+                  816.0,
+                  596.0,
+                  904.0,
+                  628.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Try deep repair (slower)",
+              "Close"
+            ],
+            "dialog": "RepairReport",
+            "expected_painted_width": 562.0,
+            "frame_rect": [
+              359.0,
+              155.0,
+              921.0,
+              645.0
+            ],
+            "frame_width_px": 562.0,
+            "missing_buttons": [],
+            "nominal_width": 560.0,
+            "order_ok": true,
+            "state": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"39160\\\"\", before: \"Before: 24,284 tris, not watertight, volume 105,558.5 mm³\", after: \"After: 23,740 tris, watertight, volume 105,558.5 mm³\", items: [\"Found 1 open hole (blocking) — the mesh is not closed; it cannot be sliced as one solid.\", \"Fixed: closed 1 open hole by welding/cleaning the boundary.\", \"Found 544 degenerate triangles (info) — zero-area or collapsed faces.\", \"Fixed: removed 544 degenerate triangles.\", \"Found 6 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).\", \"Fixed: resolved 6 non-manifold vertices.\", \"Found 1 self-intersection (blocking) — faces pass through each other in the exported mesh.\", \"Could not fix: 1 self-intersection (blocking) — self-intersection(s) remain in the exported mesh after shell merging. Still the mesh is not a clean printable solid. Try: inspect the mesh for self-intersections within a single shell.\"], result: \"Result: Partially repaired — 4 found, 3 fixed, 1 remaining (self-intersection). Mesh is watertight but not cleanly printable.\", target_name: Some(\"39160\"), deep_offer: true }))",
+            "width_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Reset to defaults",
+                "rect": [
+                  396.0,
+                  523.0,
+                  507.125,
+                  555.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Close",
+                "rect": [
+                  796.0,
+                  523.0,
+                  884.0,
+                  555.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Reset to defaults",
+              "Close"
+            ],
+            "dialog": "Preferences",
+            "expected_painted_width": 522.0,
+            "frame_rect": [
+              379.0,
+              233.0,
+              901.0,
+              568.0
+            ],
+            "frame_width_px": 522.0,
+            "missing_buttons": [],
+            "nominal_width": 520.0,
+            "order_ok": true,
+            "state": "Some(Preferences)",
+            "width_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Close",
+                "rect": [
+                  776.0,
+                  503.0,
+                  864.0,
+                  535.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Close"
+            ],
+            "dialog": "About",
+            "expected_painted_width": 482.0,
+            "frame_rect": [
+              399.0,
+              253.0,
+              881.0,
+              548.0
+            ],
+            "frame_width_px": 482.0,
+            "missing_buttons": [],
+            "nominal_width": 480.0,
+            "order_ok": true,
+            "state": "Some(About)",
+            "width_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  584.0,
+                  436.0,
+                  672.0,
+                  468.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Discard",
+                "rect": [
+                  680.0,
+                  436.0,
+                  768.0,
+                  468.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Save",
+                "rect": [
+                  776.0,
+                  436.0,
+                  864.0,
+                  468.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Cancel",
+              "Discard",
+              "Save"
+            ],
+            "dialog": "SaveChanges",
+            "expected_painted_width": 482.0,
+            "frame_rect": [
+              399.0,
+              319.0,
+              881.0,
+              481.0
+            ],
+            "frame_width_px": 482.0,
+            "missing_buttons": [],
+            "nominal_width": 480.0,
+            "order_ok": true,
+            "state": "Some(SaveChanges(SaveChangesDlg { action: New, error: \"\" }))",
+            "width_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Close",
+                "rect": [
+                  796.0,
+                  627.0,
+                  884.0,
+                  659.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "buttons_expected_left_to_right": [
+              "Close"
+            ],
+            "close_click_closed": true,
+            "delete_row_action_rect": [
+              612.0,
+              421.0,
+              709.59375,
+              437.0
+            ],
+            "delete_row_gap_px": 48.25,
+            "delete_row_shortcut_rect": [
+              428.28125,
+              421.5,
+              563.75,
+              436.5
+            ],
+            "dialog": "KeyboardShortcuts",
+            "expected_painted_width": 522.0,
+            "frame_rect": [
+              379.0,
+              124.0,
+              901.0,
+              676.0
+            ],
+            "frame_width_px": 522.0,
+            "missing_buttons": [],
+            "nominal_width": 520.0,
+            "order_ok": true,
+            "state": "Some(KeyboardShortcuts)",
+            "width_ok": true
+          }
+        ],
+        "method": "largest painted modal RectShape containing window centre; expected = nominal + 2 px (outer border), tolerance ±2",
+        "widths_ok": true
+      }
+    },
+    {
+      "name": "f10_t8_all_12_dialog_footer_orders_primary_right",
+      "ok": true,
+      "detail": {
+        "dialogs": [
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  680.0,
+                  480.0,
+                  768.0,
+                  512.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Import",
+                "rect": [
+                  776.0,
+                  480.0,
+                  864.0,
+                  512.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "ImportStl",
+            "expected": [
+              "Cancel",
+              "Import"
+            ],
+            "missing": [],
+            "order_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  700.0,
+                  503.0,
+                  788.0,
+                  535.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Export",
+                "rect": [
+                  796.0,
+                  503.0,
+                  884.0,
+                  535.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "Export",
+            "expected": [
+              "Cancel",
+              "Export"
+            ],
+            "missing": [],
+            "order_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  700.0,
+                  519.0,
+                  788.0,
+                  551.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Cut",
+                "rect": [
+                  796.0,
+                  519.0,
+                  884.0,
+                  551.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "Cut",
+            "expected": [
+              "Cancel",
+              "Cut"
+            ],
+            "missing": [],
+            "order_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  680.0,
+                  473.0,
+                  768.0,
+                  505.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Hollow",
+                "rect": [
+                  776.0,
+                  473.0,
+                  864.0,
+                  505.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "Hollow",
+            "expected": [
+              "Cancel",
+              "Hollow"
+            ],
+            "missing": [],
+            "order_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  700.0,
+                  494.0,
+                  788.0,
+                  526.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Simplify",
+                "rect": [
+                  796.0,
+                  494.0,
+                  884.0,
+                  526.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "Simplify",
+            "expected": [
+              "Cancel",
+              "Simplify"
+            ],
+            "missing": [],
+            "order_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  720.0,
+                  555.0,
+                  808.0,
+                  587.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Apply",
+                "rect": [
+                  816.0,
+                  555.0,
+                  904.0,
+                  587.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "Emboss",
+            "expected": [
+              "Cancel",
+              "Apply"
+            ],
+            "missing": [],
+            "order_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  720.0,
+                  562.0,
+                  808.0,
+                  594.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Create",
+                "rect": [
+                  816.0,
+                  562.0,
+                  904.0,
+                  594.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "Lithophane",
+            "expected": [
+              "Cancel",
+              "Create"
+            ],
+            "missing": [],
+            "order_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Try deep repair (slower)",
+                "rect": [
+                  652.25,
+                  596.0,
+                  808.0,
+                  628.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Close",
+                "rect": [
+                  816.0,
+                  596.0,
+                  904.0,
+                  628.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "RepairReport",
+            "expected": [
+              "Try deep repair (slower)",
+              "Close"
+            ],
+            "missing": [],
+            "order_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Reset to defaults",
+                "rect": [
+                  396.0,
+                  523.0,
+                  507.125,
+                  555.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Close",
+                "rect": [
+                  796.0,
+                  523.0,
+                  884.0,
+                  555.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "Preferences",
+            "expected": [
+              "Reset to defaults",
+              "Close"
+            ],
+            "missing": [],
+            "order_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Close",
+                "rect": [
+                  776.0,
+                  503.0,
+                  864.0,
+                  535.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "About",
+            "expected": [
+              "Close"
+            ],
+            "missing": [],
+            "order_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Cancel",
+                "rect": [
+                  584.0,
+                  436.0,
+                  672.0,
+                  468.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Discard",
+                "rect": [
+                  680.0,
+                  436.0,
+                  768.0,
+                  468.0
+                ],
+                "role": "Button"
+              },
+              {
+                "disabled": false,
+                "label": "Save",
+                "rect": [
+                  776.0,
+                  436.0,
+                  864.0,
+                  468.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "SaveChanges",
+            "expected": [
+              "Cancel",
+              "Discard",
+              "Save"
+            ],
+            "missing": [],
+            "order_ok": true
+          },
+          {
+            "buttons": [
+              {
+                "disabled": false,
+                "label": "Close",
+                "rect": [
+                  796.0,
+                  627.0,
+                  884.0,
+                  659.0
+                ],
+                "role": "Button"
+              }
+            ],
+            "dialog": "KeyboardShortcuts",
+            "expected": [
+              "Close"
+            ],
+            "missing": [],
+            "order_ok": true
+          }
+        ],
+        "orders_ok": true
+      }
+    },
+    {
+      "name": "f10_t8_preferences_labels_and_reset_to_defaults",
+      "ok": true,
+      "detail": {
+        "after_reset_invert": true,
+        "after_reset_preset": "Fusion 360",
+        "after_reset_status": "Preferences reset to defaults.",
+        "blender_clicked": true,
+        "changed_invert": false,
+        "changed_preset": "Blender",
+        "close_clicked": true,
+        "combo_clicked": true,
+        "default_invert": true,
+        "default_preset": "Fusion 360",
+        "dialog_after_close": "None",
+        "dialog_still_open": true,
+        "missing_labels": [],
+        "opened": true,
+        "reset_clicked": true,
+        "toggle_clicked": true
+      }
+    },
+    {
+      "name": "f10_t8_about_labels_version_and_escape",
+      "ok": true,
+      "detail": {
+        "dialog_after_escape": "None",
+        "missing_labels": [],
+        "old_exact_Version_0_2_0_present": false,
+        "opened": true,
+        "version_accesskit_label": true,
+        "version_format_ok": true,
+        "version_text": "Version 0.2.0 (commit 925dafe)"
+      }
+    },
+    {
+      "name": "f10_t8_enter_submits_primary_escape_cancels",
+      "ok": true,
+      "detail": {
+        "dialog_after_escape": "None",
+        "enter_closed_dialog": true,
+        "esc_closed": true,
+        "hollow_dialog_open": true,
+        "preferences_opened": true,
+        "status_after_enter": "Hollowed \"Box 1\" — 2 mm wall (method: offset)."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 1390.373395,
+  "data": null
+}

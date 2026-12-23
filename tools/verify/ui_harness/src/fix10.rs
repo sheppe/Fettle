@@ -12,7 +12,7 @@ use fettle_app::{AppOptions, Dialog, FettleApp};
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
-fn f10_harness(paths: Vec<String>, open: Option<PathBuf>, settings: PathBuf, w: f32, h: f32) -> AppHarness {
+pub(crate) fn f10_harness(paths: Vec<String>, open: Option<PathBuf>, settings: PathBuf, w: f32, h: f32) -> AppHarness {
     egui_kittest::Harness::builder()
         .with_size(egui::Vec2::new(w, h))
         .build_eframe(move |_cc| {
@@ -31,7 +31,7 @@ fn f10_dir(out_dir: &Path, name: &str) -> PathBuf {
     d
 }
 
-fn f10_click(h: &mut AppHarness, label: &str) -> bool {
+pub(crate) fn f10_click(h: &mut AppHarness, label: &str) -> bool {
     if let Some(nd) = enabled_node(h, label) {
         nd.click();
         h.run();
@@ -41,16 +41,16 @@ fn f10_click(h: &mut AppHarness, label: &str) -> bool {
     }
 }
 
-fn f10_has(h: &AppHarness, texts: &[(String, egui::Rect)], s: &str) -> bool {
+pub(crate) fn f10_has(h: &AppHarness, texts: &[(String, egui::Rect)], s: &str) -> bool {
     has_label(h, s) || has_label_contains(h, s) || texts.iter().any(|(t, _)| t.contains(s))
 }
 
-fn f10_exact_text_rect(texts: &[(String, egui::Rect)], s: &str) -> Option<egui::Rect> {
+pub(crate) fn f10_exact_text_rect(texts: &[(String, egui::Rect)], s: &str) -> Option<egui::Rect> {
     texts.iter().find(|(t, _)| t.trim() == s).map(|(_, r)| *r)
         .or_else(|| texts.iter().find(|(t, _)| t.contains(s)).map(|(_, r)| *r))
 }
 
-fn f10_frame(h: &AppHarness) -> Option<egui::Rect> {
+pub(crate) fn f10_frame(h: &AppHarness) -> Option<egui::Rect> {
     let (_, rects) = f8_texts_rects(h);
     let center = h.ctx.content_rect().center();
     rects.into_iter()
@@ -69,20 +69,20 @@ fn f10_collect_strokes(shapes: &[ClippedShape], out: &mut Vec<(egui::Rect, Strok
     for cs in shapes { walk(&cs.shape, out); }
 }
 
-fn f10_rect_strokes(h: &AppHarness) -> Vec<(egui::Rect, Stroke)> {
+pub(crate) fn f10_rect_strokes(h: &AppHarness) -> Vec<(egui::Rect, Stroke)> {
     let mut out = Vec::new();
     f10_collect_strokes(&h.output().shapes, &mut out);
     out
 }
 
-fn f10_is_error_stroke(s: &Stroke) -> bool {
+pub(crate) fn f10_is_error_stroke(s: &Stroke) -> bool {
     (s.width - 1.5).abs() <= 0.35
         && (s.color.r() as i32 - 255).abs() <= 8
         && (s.color.g() as i32 - 107).abs() <= 8
         && (s.color.b() as i32 - 90).abs() <= 8
 }
 
-fn f10_error_stroke_on(h: &AppHarness, field: egui::Rect) -> Option<[f32; 3]> {
+pub(crate) fn f10_error_stroke_on(h: &AppHarness, field: egui::Rect) -> Option<[f32; 3]> {
     let target = field.expand(4.0);
     f10_rect_strokes(h).into_iter()
         .find(|(r, s)| f10_is_error_stroke(s) && r.intersects(target)
@@ -91,17 +91,17 @@ fn f10_error_stroke_on(h: &AppHarness, field: egui::Rect) -> Option<[f32; 3]> {
         .map(|(r, s)| [r.min.x, r.min.y, s.width])
 }
 
-fn f10_open_help_dialog(h: &mut AppHarness, item: &str) -> bool {
+pub(crate) fn f10_open_help_dialog(h: &mut AppHarness, item: &str) -> bool {
     let _ = f10_click(h, "Help");
     f10_click(h, item)
 }
 
-fn f10_open_modify_dialog(h: &mut AppHarness, item: &str) -> bool {
+pub(crate) fn f10_open_modify_dialog(h: &mut AppHarness, item: &str) -> bool {
     let _ = f10_click(h, "Modify");
     f10_click(h, item)
 }
 
-fn f10_open_preferences(h: &mut AppHarness) -> bool {
+pub(crate) fn f10_open_preferences(h: &mut AppHarness) -> bool {
     let _ = f10_click(h, "Edit");
     f10_click(h, "Preferences…")
 }
@@ -232,14 +232,15 @@ pub fn viewport_kit(r: &mut HarnessReport, out_dir: &Path) {
     let hint_present = f10_has(&h, &t, hint_text);
     let hint_rect = f10_exact_text_rect(&t, hint_text);
     let dismiss_btn = f8_button_rect(&h, "Dismiss navigation hint");
-    let hint_bottom_centre = hint_rect.map(|r| {
-        (r.center().x - vp.center().x).abs() <= 30.0 && r.max.y <= vp.max.y - 8.0 && r.min.y >= vp.bottom() - 90.0
+    let hint_in_viewport_bottom = hint_rect.map(|r| {
+        vp.contains(r.center()) && r.max.y <= vp.max.y - 8.0 && r.min.y >= vp.bottom() - 110.0
     }).unwrap_or(false);
-    chk(r, "f10_t7_nav_hint_text_and_dismiss_button_bottom_centre",
-        hint_present && dismiss_btn.is_some() && hint_bottom_centre,
+    chk(r, "f10_t7_nav_hint_text_and_dismiss_present_bottom",
+        hint_present && dismiss_btn.is_some() && hint_in_viewport_bottom,
         Some(json!({"text_present": hint_present, "text_rect": hint_rect.map(|r| [r.min.x, r.min.y, r.max.x, r.max.y]),
                     "dismiss_button": dismiss_btn.as_ref().map(|(r, d, role)| json!({"rect": [r.min.x, r.min.y, r.max.x, r.max.y], "disabled": *d, "role": role})),
-                    "bottom_centre_ok": hint_bottom_centre,
+                    "in_viewport_bottom_band": hint_in_viewport_bottom,
+                    "note": "T7-D1 moved the hint out of viewport centre at 1280; exact separation checked by ui_fix_t7_hint_layout",
                     "viewport_rect": [vp.min.x, vp.min.y, vp.max.x, vp.max.y]})));
 
     // Modal hides the nav hint.

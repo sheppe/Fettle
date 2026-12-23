@@ -1,4 +1,3 @@
-   Compiling fettle-app v0.2.0 (/home/sheppe/projects/fettle/crates/app)
    Compiling fettle-ui-harness v0.1.0 (/home/sheppe/projects/fettle/tools/verify/ui_harness)
 warning: unused import: `Vec3`
   --> src/fix3.rs:11:25
@@ -58,15 +57,15 @@ warning: unused variable: `vol_before`
     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
 
 warning: unused variable: `hollow_field`
-   --> src/fix10.rs:656:9
+   --> src/fix10.rs:657:9
     |
-656 |     let hollow_field = f8_node_rect(&hd, "Wall thickness (mm)");
+657 |     let hollow_field = f8_node_rect(&hd, "Wall thickness (mm)");
     |         ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_hollow_field`
 
 warning: variable does not need to be mutable
-   --> src/scenarios.rs:229:9
+   --> src/scenarios.rs:236:9
     |
-229 |     let mut ck = |r: &mut Option<&mut HarnessReport>, name: &str, ok: bool, detail: Option<serde_json::Value>| {
+236 |     let mut ck = |r: &mut Option<&mut HarnessReport>, name: &str, ok: bool, detail: Option<serde_json::Value>| {
     |         ----^^
     |         |
     |         help: remove this `mut`
@@ -74,32 +73,32 @@ warning: variable does not need to be mutable
     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
 warning: unused variable: `dir`
-   --> src/scenarios.rs:646:9
+   --> src/scenarios.rs:653:9
     |
-646 |     let dir = tmp_out(out_dir, "async");
+653 |     let dir = tmp_out(out_dir, "async");
     |         ^^^ help: if this is intentional, prefix it with an underscore: `_dir`
 
 warning: variable `imp_steps` is assigned to, but never used
-    --> src/scenarios.rs:1022:17
+    --> src/scenarios.rs:1029:17
      |
-1022 |             let mut imp_steps = 0usize;
+1029 |             let mut imp_steps = 0usize;
      |                 ^^^^^^^^^^^^^
      |
      = note: consider using `_imp_steps` instead
 
 warning: value assigned to `ok` is never read
-   --> src/scenarios.rs:946:22
+   --> src/scenarios.rs:953:22
     |
-946 |         let mut ok = true;
+953 |         let mut ok = true;
     |                      ^^^^ this value is reassigned later and never used
 ...
-954 |         ok = h.state().digest() == after;
+961 |         ok = h.state().digest() == after;
     |         -------------------------------- `ok` is overwritten here before the previous value is read
 
 warning: value assigned to `imp_steps` is never read
-    --> src/scenarios.rs:1025:17
+    --> src/scenarios.rs:1032:17
      |
-1025 |                 imp_steps += 1;
+1032 |                 imp_steps += 1;
      |                 ^^^^^^^^^^^^^^
      |
      = help: maybe it is overwritten before being read?
@@ -137,13 +136,13 @@ warning: function `f4_shape_contains` is never used
     |    ^^^^^^^^^^^^^^^^^
 
 warning: field `out_fettle` is never read
-   --> src/scenarios.rs:214:5
+   --> src/scenarios.rs:221:5
     |
-211 | struct WorkflowOut {
+218 | struct WorkflowOut {
     |        ----------- field in this struct
 ...
-214 |     out_fettle: PathBuf,
+221 |     out_fettle: PathBuf,
     |     ^^^^^^^^^^
 
 warning: `fettle-ui-harness` (lib) generated 20 warnings (run `cargo fix --lib -p fettle-ui-harness` to apply 10 suggestions)
-    Finished `release` profile [optimized] target(s) in 10.18s
+    Finished `release` profile [optimized] target(s) in 7.95s

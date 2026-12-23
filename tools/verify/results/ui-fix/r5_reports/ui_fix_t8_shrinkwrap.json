@@ -1,0 +1,121 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_t8_shrinkwrap",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f11_t8_d1_shrinkwrap_bottom_hugs_footer_three_dialogs",
+      "ok": true,
+      "detail": [
+        {
+          "bottom_gap_below_footer_px": 13.0,
+          "close_rect": [
+            796.0,
+            523.0,
+            884.0,
+            555.0
+          ],
+          "dialog": "Preferences",
+          "frame_height_px": 335.0,
+          "frame_rect": [
+            379.0,
+            233.0,
+            901.0,
+            568.0
+          ],
+          "max_gap_px": 28.0,
+          "ok": true,
+          "opened": true
+        },
+        {
+          "bottom_gap_below_footer_px": 13.0,
+          "close_rect": [
+            776.0,
+            503.0,
+            864.0,
+            535.0
+          ],
+          "dialog": "About",
+          "frame_height_px": 295.0,
+          "frame_rect": [
+            399.0,
+            253.0,
+            881.0,
+            548.0
+          ],
+          "max_gap_px": 28.0,
+          "ok": true,
+          "opened": true
+        },
+        {
+          "bottom_gap_below_footer_px": 17.0,
+          "close_rect": [
+            796.0,
+            627.0,
+            884.0,
+            659.0
+          ],
+          "dialog": "KeyboardShortcuts",
+          "frame_height_px": 552.0,
+          "frame_rect": [
+            379.0,
+            124.0,
+            901.0,
+            676.0
+          ],
+          "max_gap_px": 28.0,
+          "ok": true,
+          "opened": true
+        }
+      ]
+    },
+    {
+      "name": "f11_t8_d1_tall_dialog_scrolls_with_fixed_footer",
+      "ok": true,
+      "detail": {
+        "close_fixed": true,
+        "close_rect": [
+          636.0,
+          434.0,
+          724.0,
+          466.0
+        ],
+        "frame_height_px": 486.0,
+        "frame_rect": [
+          219.0,
+          -3.0,
+          741.0,
+          483.0
+        ],
+        "opened": true,
+        "row_after": [
+          452.0,
+          382.0,
+          652.6875,
+          398.0
+        ],
+        "row_before": null,
+        "row_text": "Trigger the primary dialog button",
+        "row_visible_above_footer": true,
+        "scroll_trace": [
+          {
+            "row_rect": [
+              452.0,
+              382.0,
+              652.6875,
+              398.0
+            ],
+            "step": 0,
+            "visible_above_footer": true
+          }
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 61.788664,
+  "data": null
+}

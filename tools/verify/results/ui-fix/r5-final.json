@@ -1,0 +1,1009 @@
+{
+  "phase": "UI-1 R5 \u2014 final verification (R3-1-PROPS, T8-D1, T7-D1, UI-T9, UI-T10)",
+  "head_at_round_start": "5e1d1e63c3165cc14d8145b997b61c5cb8073512",
+  "code_commit": "6cfb473",
+  "notes_head": "Docs-only commits landed during the run (30f39ed, 925dafe, 5b405f6); code verified unchanged at 6cfb473. Release fettle-app/fettle-cli and ui_harness rebuilt at this tree.",
+  "counts": {
+    "existing_48": {
+      "total": 48,
+      "passed": 48,
+      "failed": 0,
+      "not_run": 0
+    },
+    "fix8_fix9": {
+      "total": 11,
+      "passed": 11,
+      "failed": 0,
+      "not_run": 0
+    },
+    "r5_new": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "not_run": 0
+    },
+    "all_cases": 64,
+    "cases_passed": 64,
+    "cases_failed": 0,
+    "checks_passed": 427,
+    "checks_total": 427
+  },
+  "tickets": {
+    "R3-1-PROPS": "PASS",
+    "T8-D1": "PASS",
+    "T7-D1": "PASS",
+    "UI-T9": "FAIL \u2014 R5-1 selection fill replaces base material colour with saturated teal (P1); chip/rows/gizmo/hover geometry checks PASS",
+    "UI-T10": "PASS",
+    "regressions_earlier_tickets": "none \u2014 48/48 existing + 11/11 fix8/fix9 pass"
+  },
+  "defects": [
+    {
+      "id": "R5-1",
+      "severity": "P1",
+      "ticket": "UI-T9",
+      "summary": "Selected objects replace their base material colour with saturated teal fill instead of keeping base shading + 2.5 px accent rim (\u22648% tint).",
+      "evidence": "Independent PIL probe of docs/ui-fix/shots/r5-t9-unselected.png vs r5-t9-selected.png (1280x800): 4229 changed sampled interior pixels; base top colours (128,135,147) 1883 px and (103,109,119) 1637 px become selected (58,175,165) 1897 px and (55,172,161) 1576 px; 3584/4229 changed pixels are saturated teal. Static shader check: crates/app/src/viewport.rs mixes c with accent by 0.06 + 0.80*rim where rim = pow(1-|dot(n,+Z)|,3) -> near-1 on side faces. No orange fill, and 2.5px accent rim stroke exists in paint list, but base colour is not preserved.",
+      "harness_note": "f11_t9_selection_rim_accent_2_5px_no_orange_fill_paint_probe only scans egui paint-list shapes; kittest does not render the wgpu viewport. Pixel probe uses UX-captured real-window PNGs.",
+      "fix_direction": "Draw selection as screen-space silhouette/edge rim (2.5 px accent) + optional \u22648% accent tint over the original shaded material; verify selected vs unselected object pixel values for flat/smooth and multi-select."
+    }
+  ],
+  "baseline_changes": {
+    "render_correctness_regression": {
+      "old_crop_sha256": "4f0d6e418b61792fe559da328ce46681feb55b3e6fe88c934ff602999913826f",
+      "new_crop_sha256": "bb6aa57d50c6f2c685f880e4abb0b5fdd3dd3fe30523246443d9c619bbfd4354",
+      "scene_digest": "601843a8366be4d5",
+      "selection": "[]",
+      "objects_identical": true,
+      "camera_identical": true,
+      "camera": {
+        "yaw": 0.6499999761581421,
+        "pitch": 0.3199999928474426,
+        "distance": 160.1386260986328
+      },
+      "viewport_identical": true,
+      "viewport": {
+        "x": 240.0,
+        "y": 68.0,
+        "w": 761.0,
+        "h": 703.0
+      },
+      "reason": "T7-D1 nav hint relocated at 1280 (layout-only); normal run 6/6."
+    }
+  },
+  "evidence": {
+    "R3-1-PROPS": {
+      "frames_0_to_3_inline_rect": [
+        1013.0,
+        412.75,
+        1199.09375,
+        426.75
+      ],
+      "red_strokes": [
+        [
+          1028.0,
+          378.0,
+          1.5
+        ],
+        [
+          1029.0,
+          379.0,
+          1.5
+        ],
+        [
+          1029.0,
+          379.0,
+          1.5
+        ],
+        [
+          1029.0,
+          379.0,
+          1.5
+        ]
+      ],
+      "stable_after_run": true,
+      "cleared_on_valid_12": true,
+      "valid_centre_x": 12.0
+    },
+    "T8-D1": {
+      "old_heights": {
+        "Preferences": 600,
+        "About": 600,
+        "KeyboardShortcuts": 670
+      },
+      "new_heights": {
+        "Preferences": 335,
+        "About": 295,
+        "KeyboardShortcuts": 552
+      },
+      "footer_bottom_gap_px": {
+        "Preferences": 13,
+        "About": 13,
+        "KeyboardShortcuts": 17
+      },
+      "tall_scroll_960x480": {
+        "row_before": null,
+        "row_after": [
+          452.0,
+          382.0,
+          652.6875,
+          398.0
+        ],
+        "close_fixed": true,
+        "row_visible_above_footer": true
+      }
+    },
+    "T7-D1": {
+      "1280x800": {
+        "stack_rect": [
+          252.0,
+          714.0,
+          421.4375,
+          759.0
+        ],
+        "hint_pill_rect": [
+          516.5625,
+          725.0,
+          913.875,
+          767.0
+        ],
+        "gap_px": 95.125,
+        "free_span": [
+          421.4375,
+          989.0
+        ],
+        "hint_center_x": 715.21875,
+        "free_center_x": 705.21875,
+        "centre_err_px": 10.0
+      },
+      "960x600": {
+        "stack_rect": [
+          252.0,
+          514.0,
+          421.4375,
+          559.0
+        ],
+        "hint_pill_rect": [
+          262.84375,
+          464.0,
+          660.15625,
+          506.0
+        ],
+        "vertical_gap_px": 8.0
+      }
+    },
+    "UI-T9": {
+      "chip_single": "Box 1 \u2014 selected \u00b7 primary \u00b7 20 \u00d7 20 \u00d7 20 mm",
+      "chip_rect": [
+        261.0,
+        85.0,
+        500.03125,
+        99.0
+      ],
+      "multi_chip": "2 selected \u00b7 primary: Box 1 \u00b7 20 \u00d7 20 \u00d7 20 mm",
+      "row_height_px": 28.0,
+      "accent_bar_rect": [
+        12.0,
+        140.0,
+        15.0,
+        168.0
+      ],
+      "old_bottom_left_bbox_absent": true,
+      "rim_2_5px_accent_paint_present": true,
+      "old_orange_paint_absent": true,
+      "hover_outline_1_5px_white60_present": true,
+      "translate": {
+        "shaft_len_px": 30.0,
+        "cone_tip_px": 44.0,
+        "cone_base_width_px": 10.0,
+        "labels_ok": true
+      },
+      "scale": {
+        "cubes_10x10_axis_counts": [
+          1,
+          1,
+          1
+        ],
+        "centre_handle_radius6_accent2": true
+      },
+      "rotate": {
+        "ring_segments_radius58_width3": 67
+      },
+      "R5_1_pixel_probe": {
+        "base_top_colors": [
+          [
+            128,
+            135,
+            147
+          ],
+          [
+            103,
+            109,
+            119
+          ]
+        ],
+        "selected_top_colors": [
+          [
+            58,
+            175,
+            165
+          ],
+          [
+            55,
+            172,
+            161
+          ]
+        ],
+        "teal_changed_pixels": 3584,
+        "changed_sampled": 4229
+      }
+    },
+    "UI-T10": {
+      "summary": "Current: 12 triangles",
+      "tabs": [
+        "Keep ratio",
+        "Set target"
+      ],
+      "ratio_field_rect": [
+        504.0,
+        409.0,
+        568.0,
+        441.0
+      ],
+      "ratio_default": "50",
+      "target_default": "6",
+      "helper": "\u2248 50% of current",
+      "preview": "12 \u2192 6 triangles",
+      "two_way": {
+        "slider_track_click_75pct_field": "80",
+        "field_typed_25": "25",
+        "thumb_fraction_after_25": 0.24489796
+      },
+      "ratio_error": {
+        "copy": "Ratio must be a number between 1 and 99.",
+        "inline_rect": [
+          396.0,
+          437.0,
+          615.71875,
+          450.0
+        ],
+        "red_stroke": [
+          503.0,
+          398.0,
+          1.5
+        ],
+        "focus_returned": true,
+        "dialog_stays_open": true
+      },
+      "target_error": {
+        "copy": "Target triangles must be a whole number of at least 2.",
+        "inline_rect": [
+          396.0,
+          456.0,
+          671.75,
+          469.0
+        ],
+        "red_stroke": [
+          395.0,
+          379.0,
+          1.5
+        ],
+        "focus_returned": true,
+        "dialog_stays_open": true
+      },
+      "escape": "Cancelled. Scene unchanged., digest unchanged",
+      "enter_submitted_status": "Could not simplify: volume change 100.00% exceeds the 1% limit."
+    }
+  },
+  "notes": [
+    "All 64 cases (48 existing + 11 fix8/fix9 + 5 new fix11) executed at code commit 6cfb473; harness reports 64/64 pass and 427/427 checks. Ticket verdict UI-T9 is FAIL on R5-1 because the kittest paint-list probe does not render the wgpu viewport fill; independent PIL probe of real-window captures shows saturated teal fill replacing base colour.",
+    "T8-D1 tall scroll measured at 960x480 window (cap 70% = 336): bottom row Trigger the primary dialog button absent before scroll and visible at y382..398 above fixed footer Close y434..466 after one wheel step; close rect unchanged. At 960x600 Keyboard shortcuts content fits (no scroll needed).",
+    "Baseline render re-baselined for T7-D1 hint relocation only: scene digest, selection, objects, camera yaw/pitch/distance and viewport identical; crop sha 4f0d6e41\u2026 -> bb6aa57d\u2026; normal run 6/6.",
+    "R3-3 and UI-T6-D1 from R4 remain PASS in ui_fix_r3_fixes (3/3) and ui_fix_menus (7/7)."
+  ],
+  "cases": [
+    {
+      "case": "panels",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 27,
+      "report": "tools/verify/results/ui-fix/r5_reports/panels.json",
+      "failed_checks": []
+    },
+    {
+      "case": "combine_enable",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 10,
+      "checks_total": 10,
+      "elapsed_ms": 44,
+      "report": "tools/verify/results/ui-fix/r5_reports/combine_enable.json",
+      "failed_checks": []
+    },
+    {
+      "case": "workflow",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 69,
+      "checks_total": 69,
+      "elapsed_ms": 2163,
+      "report": "tools/verify/results/ui-fix/r5_reports/workflow.json",
+      "failed_checks": []
+    },
+    {
+      "case": "undo_redo",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 8,
+      "checks_total": 8,
+      "elapsed_ms": 86,
+      "report": "tools/verify/results/ui-fix/r5_reports/undo_redo.json",
+      "failed_checks": []
+    },
+    {
+      "case": "picking",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 6,
+      "checks_total": 6,
+      "elapsed_ms": 38,
+      "report": "tools/verify/results/ui-fix/r5_reports/picking.json",
+      "failed_checks": []
+    },
+    {
+      "case": "gizmo_numeric",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 8,
+      "checks_total": 8,
+      "elapsed_ms": 43,
+      "report": "tools/verify/results/ui-fix/r5_reports/gizmo_numeric.json",
+      "failed_checks": []
+    },
+    {
+      "case": "gizmo_drag",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 58,
+      "report": "tools/verify/results/ui-fix/r5_reports/gizmo_drag.json",
+      "failed_checks": []
+    },
+    {
+      "case": "camera_nav",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 26,
+      "checks_total": 26,
+      "elapsed_ms": 131,
+      "report": "tools/verify/results/ui-fix/r5_reports/camera_nav.json",
+      "failed_checks": []
+    },
+    {
+      "case": "nav_presets",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 19,
+      "checks_total": 19,
+      "elapsed_ms": 114,
+      "report": "tools/verify/results/ui-fix/r5_reports/nav_presets.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_boolean",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 14,
+      "checks_total": 14,
+      "elapsed_ms": 25289,
+      "report": "tools/verify/results/ui-fix/r5_reports/async_boolean.json",
+      "failed_checks": []
+    },
+    {
+      "case": "stress",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 11,
+      "checks_total": 11,
+      "elapsed_ms": 28587,
+      "report": "tools/verify/results/ui-fix/r5_reports/stress.json",
+      "failed_checks": []
+    },
+    {
+      "case": "memory",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 1,
+      "checks_total": 1,
+      "elapsed_ms": 178,
+      "report": "tools/verify/results/ui-fix/r5_reports/memory.json",
+      "failed_checks": []
+    },
+    {
+      "case": "perf_ui",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 808,
+      "report": "tools/verify/results/ui-fix/r5_reports/perf_ui.json",
+      "failed_checks": []
+    },
+    {
+      "case": "repair_copies",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 44,
+      "report": "tools/verify/results/ui-fix/r5_reports/repair_copies.json",
+      "failed_checks": []
+    },
+    {
+      "case": "pan_invert_toggle",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 9,
+      "checks_total": 9,
+      "elapsed_ms": 113,
+      "report": "tools/verify/results/ui-fix/r5_reports/pan_invert_toggle.json",
+      "failed_checks": []
+    },
+    {
+      "case": "gizmo_shortcuts",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 9,
+      "checks_total": 9,
+      "elapsed_ms": 51,
+      "report": "tools/verify/results/ui-fix/r5_reports/gizmo_shortcuts.json",
+      "failed_checks": []
+    },
+    {
+      "case": "gizmo_live_preview",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 8,
+      "checks_total": 8,
+      "elapsed_ms": 122,
+      "report": "tools/verify/results/ui-fix/r5_reports/gizmo_live_preview.json",
+      "failed_checks": []
+    },
+    {
+      "case": "scale_axis_locks",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 9,
+      "checks_total": 9,
+      "elapsed_ms": 118,
+      "report": "tools/verify/results/ui-fix/r5_reports/scale_axis_locks.json",
+      "failed_checks": []
+    },
+    {
+      "case": "busy_indicator",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 1281,
+      "report": "tools/verify/results/ui-fix/r5_reports/busy_indicator.json",
+      "failed_checks": []
+    },
+    {
+      "case": "deep_repair_offer",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 1934,
+      "report": "tools/verify/results/ui-fix/r5_reports/deep_repair_offer.json",
+      "failed_checks": []
+    },
+    {
+      "case": "combine_fallback_copy",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 1,
+      "checks_total": 1,
+      "elapsed_ms": 21,
+      "report": "tools/verify/results/ui-fix/r5_reports/combine_fallback_copy.json",
+      "failed_checks": []
+    },
+    {
+      "case": "fix2_robustness",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 140,
+      "report": "tools/verify/results/ui-fix/r5_reports/fix2_robustness.json",
+      "failed_checks": []
+    },
+    {
+      "case": "render_baseline",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 12,
+      "report": "tools/verify/results/ui-fix/r5_reports/render_baseline.json",
+      "failed_checks": []
+    },
+    {
+      "case": "render_correctness_regression",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 6,
+      "checks_total": 6,
+      "elapsed_ms": 998,
+      "report": "tools/verify/results/ui-fix/r5_reports/render_correctness_regression.json",
+      "failed_checks": []
+    },
+    {
+      "case": "large_mesh_drag_perf",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 1158,
+      "report": "tools/verify/results/ui-fix/r5_reports/large_mesh_drag_perf.json",
+      "failed_checks": []
+    },
+    {
+      "case": "uniform_scale_link",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 9,
+      "checks_total": 9,
+      "elapsed_ms": 105,
+      "report": "tools/verify/results/ui-fix/r5_reports/uniform_scale_link.json",
+      "failed_checks": []
+    },
+    {
+      "case": "scale_gizmo_linked_centre_only",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 94,
+      "report": "tools/verify/results/ui-fix/r5_reports/scale_gizmo_linked_centre_only.json",
+      "failed_checks": []
+    },
+    {
+      "case": "owlbear_drag_smoke",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 7736,
+      "report": "tools/verify/results/ui-fix/r5_reports/owlbear_drag_smoke.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drop_repro_baseline",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 65,
+      "report": "tools/verify/results/ui-fix/r5_reports/drop_repro_baseline.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drag_drop_import",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 21,
+      "report": "tools/verify/results/ui-fix/r5_reports/drag_drop_import.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drag_drop_overlay",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 64,
+      "report": "tools/verify/results/ui-fix/r5_reports/drag_drop_overlay.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drag_drop_project_open",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 6,
+      "checks_total": 6,
+      "elapsed_ms": 87,
+      "report": "tools/verify/results/ui-fix/r5_reports/drag_drop_project_open.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drag_drop_unsupported",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 76,
+      "report": "tools/verify/results/ui-fix/r5_reports/drag_drop_unsupported.json",
+      "failed_checks": []
+    },
+    {
+      "case": "drag_drop_probes",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 49,
+      "report": "tools/verify/results/ui-fix/r5_reports/drag_drop_probes.json",
+      "failed_checks": []
+    },
+    {
+      "case": "live_pan_toggle",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 13,
+      "checks_total": 13,
+      "elapsed_ms": 161,
+      "report": "tools/verify/results/ui-fix/r5_reports/live_pan_toggle.json",
+      "failed_checks": []
+    },
+    {
+      "case": "live_invert_orbit",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 9,
+      "checks_total": 9,
+      "elapsed_ms": 145,
+      "report": "tools/verify/results/ui-fix/r5_reports/live_invert_orbit.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_simplify",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 8,
+      "checks_total": 8,
+      "elapsed_ms": 1839,
+      "report": "tools/verify/results/ui-fix/r5_reports/async_simplify.json",
+      "failed_checks": []
+    },
+    {
+      "case": "owlbear_simplify_async",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 19024,
+      "report": "tools/verify/results/ui-fix/r5_reports/owlbear_simplify_async.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_modify_ops",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 843,
+      "report": "tools/verify/results/ui-fix/r5_reports/async_modify_ops.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_emboss",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 2302,
+      "report": "tools/verify/results/ui-fix/r5_reports/async_emboss.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_lithophane",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 103,
+      "report": "tools/verify/results/ui-fix/r5_reports/async_lithophane.json",
+      "failed_checks": []
+    },
+    {
+      "case": "async_settle",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 9355,
+      "report": "tools/verify/results/ui-fix/r5_reports/async_settle.json",
+      "failed_checks": []
+    },
+    {
+      "case": "simplify_guard_checks",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 8404,
+      "report": "tools/verify/results/ui-fix/r5_reports/simplify_guard_checks.json",
+      "failed_checks": []
+    },
+    {
+      "case": "simplify_cancel",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 5,
+      "checks_total": 5,
+      "elapsed_ms": 9438,
+      "report": "tools/verify/results/ui-fix/r5_reports/simplify_cancel.json",
+      "failed_checks": []
+    },
+    {
+      "case": "complex_cut",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 1517,
+      "report": "tools/verify/results/ui-fix/r5_reports/complex_cut.json",
+      "failed_checks": []
+    },
+    {
+      "case": "complex_emboss",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 2362,
+      "report": "tools/verify/results/ui-fix/r5_reports/complex_emboss.json",
+      "failed_checks": []
+    },
+    {
+      "case": "complex_hollow",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 4425,
+      "report": "tools/verify/results/ui-fix/r5_reports/complex_hollow.json",
+      "failed_checks": []
+    },
+    {
+      "case": "complex_settle",
+      "group": "existing_48",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 4,
+      "checks_total": 4,
+      "elapsed_ms": 5575,
+      "report": "tools/verify/results/ui-fix/r5_reports/complex_settle.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_panel_width",
+      "group": "fix8_fix9",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 18,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_panel_width.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_toolbar_960",
+      "group": "fix8_fix9",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 8,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_toolbar_960.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_onboarding_card",
+      "group": "fix8_fix9",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 8,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_onboarding_card.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_busy_card",
+      "group": "fix8_fix9",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 1384,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_busy_card.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_dialog_shell",
+      "group": "fix8_fix9",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 24,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_dialog_shell.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_t5_properties",
+      "group": "fix8_fix9",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 6,
+      "checks_total": 6,
+      "elapsed_ms": 45,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_t5_properties.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_menus",
+      "group": "fix8_fix9",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 7,
+      "checks_total": 7,
+      "elapsed_ms": 45,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_menus.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_shell_fixes",
+      "group": "fix8_fix9",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 6,
+      "checks_total": 6,
+      "elapsed_ms": 52,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_shell_fixes.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_t7_viewport",
+      "group": "fix8_fix9",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 11,
+      "checks_total": 11,
+      "elapsed_ms": 54,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_t7_viewport.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_t8_dialogs",
+      "group": "fix8_fix9",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 6,
+      "checks_total": 6,
+      "elapsed_ms": 1390,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_t8_dialogs.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_r3_fixes",
+      "group": "fix8_fix9",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 3,
+      "checks_total": 3,
+      "elapsed_ms": 109,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_r3_fixes.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_r3_props",
+      "group": "r5_new",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 1,
+      "checks_total": 1,
+      "elapsed_ms": 39,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_r3_props.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_t8_shrinkwrap",
+      "group": "r5_new",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 62,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_t8_shrinkwrap.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_t7_hint_layout",
+      "group": "r5_new",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 2,
+      "checks_total": 2,
+      "elapsed_ms": 16,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_t7_hint_layout.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_t9_selection",
+      "group": "r5_new",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 7,
+      "checks_total": 7,
+      "elapsed_ms": 72,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_t9_selection.json",
+      "failed_checks": []
+    },
+    {
+      "case": "ui_fix_t10_simplify",
+      "group": "r5_new",
+      "status": "pass",
+      "passed": true,
+      "checks_ok": 8,
+      "checks_total": 8,
+      "elapsed_ms": 118,
+      "report": "tools/verify/results/ui-fix/r5_reports/ui_fix_t10_simplify.json",
+      "failed_checks": []
+    }
+  ]
+}

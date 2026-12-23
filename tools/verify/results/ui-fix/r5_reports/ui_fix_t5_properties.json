@@ -1,0 +1,160 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_t5_properties",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f9_t5_empty_copy_exact",
+      "ok": true,
+      "detail": {
+        "copy": {
+          "M Move · R Rotate · S Scale · Ctrl+D Duplicate": true,
+          "Nothing selected": true,
+          "Select an object in the viewport or list to edit its properties.": true
+        },
+        "method": "AccessKit label/painted text contains, empty scene 1280x800",
+        "no_section_headers_when_nothing_selected": true
+      }
+    },
+    {
+      "name": "f9_t5_properties_width_280_empty",
+      "ok": true,
+      "detail": {
+        "expected": 280.0,
+        "method": "1280 - Viewport node rect.right() = Properties panel width",
+        "properties_width_px": 279.0,
+        "tolerance_px": 2.0,
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ]
+      }
+    },
+    {
+      "name": "f9_t5_sections_defaults",
+      "ok": true,
+      "detail": {
+        "fields": {
+          "Hex colour": true,
+          "Lock proportions": true,
+          "Position X (mm)": true,
+          "Position Y (mm)": true,
+          "Position Z (mm)": true,
+          "Rotation X (deg)": true,
+          "Scale X": true,
+          "Scale Z": true
+        },
+        "sections": {
+          "Colour": true,
+          "Object": true,
+          "Snapping": true,
+          "Transform": true
+        },
+        "snap_mode_visible": false,
+        "snap_now_visible": false,
+        "snapping_collapsed_default": true
+      }
+    },
+    {
+      "name": "f9_t5_properties_width_280_populated",
+      "ok": true,
+      "detail": {
+        "expected": 280.0,
+        "method": "1280 - Viewport node rect.right() = Properties panel width",
+        "properties_width_px": 279.0,
+        "tolerance_px": 2.0,
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ]
+      }
+    },
+    {
+      "name": "f9_t5_snapping_expand_collapse",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "collapsed_again_hides_snap_now": true,
+        "snap_now_visible_after_collapse": false,
+        "when_expanded": {
+          "snap_mode": true,
+          "snap_now": true,
+          "snap_step": true,
+          "snap_to_object": true
+        }
+      }
+    },
+    {
+      "name": "f9_t5_properties_960x600_width_and_scroll",
+      "ok": true,
+      "detail": {
+        "colour_after": [
+          693.0,
+          485.25,
+          949.0,
+          517.25
+        ],
+        "colour_before": [
+          693.0,
+          591.25,
+          949.0,
+          623.25
+        ],
+        "colour_visible_after": true,
+        "hex_after": [
+          792.0625,
+          529.25,
+          888.0625,
+          559.25
+        ],
+        "hex_before": [
+          792.0625,
+          635.25,
+          888.0625,
+          665.25
+        ],
+        "hex_visible_after": true,
+        "method": "Viewport.right() width check; wheel over Properties at 960x600",
+        "position_x_rect": [
+          709.0,
+          379.0,
+          777.0,
+          409.0
+        ],
+        "properties_width_px": 279.0,
+        "scale_x_rect": [
+          709.0,
+          514.5,
+          777.0,
+          544.5
+        ],
+        "scroll_trace": [
+          {
+            "colour_y_after": 485.25,
+            "colour_y_before": 591.25,
+            "hex_y_after": 529.25,
+            "step": 0
+          }
+        ],
+        "scrolled_up": true,
+        "top_fields_visible": true,
+        "viewport_rect": [
+          240.0,
+          68.0,
+          681.0,
+          571.0
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 44.743483,
+  "data": null
+}

@@ -1,0 +1,148 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "complex_emboss",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f7_complex_emboss_fixture_imported",
+      "ok": true,
+      "detail": {
+        "import_busy": false,
+        "import_ms": 86.60198299999999,
+        "import_steps": 1,
+        "tris": 81920
+      }
+    },
+    {
+      "name": "f7_complex_emboss_dispatch_busy_result",
+      "ok": true,
+      "detail": {
+        "busy_first": "Embossing… 0.0 s",
+        "busy_regex_seen": true,
+        "busy_samples": [
+          "Embossing… 0.0 s",
+          "Embossing… 0.1 s",
+          "Embossing… 0.2 s",
+          "Embossing… 0.3 s",
+          "Embossing… 0.4 s",
+          "Embossing… 0.5 s"
+        ],
+        "cancel_operation_seen": false,
+        "cancel_unavailable_seen": true,
+        "click_ms": 10.575139,
+        "clicked": true,
+        "dialog_closed": true,
+        "max_step_ms": 23.219605,
+        "opened": true,
+        "status": "Embossed \"F\" on \"multi_shell_80k\" — raised 1 mm, 1 glyph.",
+        "steps_during": 121,
+        "tris_after": 81956,
+        "tris_before": 81920,
+        "undo_after": 2,
+        "undo_before": 1,
+        "wall_s": 0.520547232
+      }
+    },
+    {
+      "name": "f7_complex_emboss_output_watertight_check_mesh",
+      "ok": true,
+      "detail": {
+        "check_mesh": {
+          "bbox_diag": 101.19782606360673,
+          "bbox_max": [
+            60.0,
+            60.0,
+            11.0
+          ],
+          "bbox_min": [
+            -10.0,
+            -10.0,
+            -10.0
+          ],
+          "boundary_edges": 0,
+          "bytes": 4097884,
+          "closed_manifold": true,
+          "component_triangles": [
+            20480,
+            20480,
+            20480,
+            20480,
+            36
+          ],
+          "components": [],
+          "connected_components": 5,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "edges": 122934,
+          "euler_characteristic_sum": 0,
+          "format": "binary_stl",
+          "inverted": false,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_finite_triangles": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_consistent": true,
+          "orientation_inconsistent_edges": 0,
+          "parse_errors": [],
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-uifix-r5-out/out_complex_emboss/complex_emboss/emboss_out.stl",
+          "self_intersection_pairs": null,
+          "signed_volume": 16760.185894028553,
+          "surface_area": 5082.593975786014,
+          "triangles": 81956,
+          "vertices_welded": 40988,
+          "warnings": [],
+          "watertight": true,
+          "weld_eps": 0.00010119782606360672
+        },
+        "clean_diagnostics": true,
+        "connected_components": 5,
+        "saved": "/home/sheppe/.hermes/cache/scratch/fettle-uifix-r5-out/out_complex_emboss/complex_emboss/emboss_out.stl",
+        "scene_tris": 81956,
+        "signed_volume": 16760.185894028553,
+        "triangles": 81956,
+        "watertight": true
+      }
+    },
+    {
+      "name": "f7_complex_emboss_undo_restores",
+      "ok": true,
+      "detail": {
+        "digest_restored": true,
+        "tris_after_undo": 81920,
+        "tris_before": 81920,
+        "undo_after_op": 2,
+        "undo_before": 1,
+        "undo_depth_after_undo": 1
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 2362.1097139999997,
+  "data": {
+    "busy_first": "Embossing… 0.0 s",
+    "busy_samples": [
+      "Embossing… 0.0 s",
+      "Embossing… 0.1 s",
+      "Embossing… 0.2 s",
+      "Embossing… 0.3 s",
+      "Embossing… 0.4 s",
+      "Embossing… 0.5 s"
+    ],
+    "check_mesh_tris": 81956,
+    "connected_components": 5,
+    "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+    "max_step_ms": 23.219605,
+    "op": "emboss",
+    "status": "Embossed \"F\" on \"multi_shell_80k\" — raised 1 mm, 1 glyph.",
+    "steps_during": 121,
+    "tris_after": 81956,
+    "tris_before": 81920,
+    "volume": 16760.185894028553,
+    "wall_s": 0.520547232,
+    "watertight": true
+  }
+}

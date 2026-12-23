@@ -27,6 +27,8 @@ pub const CASES: &[&str] = &[
     "ui_fix_panel_width", "ui_fix_toolbar_960", "ui_fix_onboarding_card", "ui_fix_busy_card", "ui_fix_dialog_shell",
     "ui_fix_t5_properties", "ui_fix_menus", "ui_fix_shell_fixes",
     "ui_fix_t7_viewport", "ui_fix_t8_dialogs", "ui_fix_r3_fixes",
+    "ui_fix_r3_props", "ui_fix_t8_shrinkwrap", "ui_fix_t7_hint_layout",
+    "ui_fix_t9_selection", "ui_fix_t10_simplify",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -91,6 +93,11 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "ui_fix_t7_viewport" => crate::fix10::viewport_kit(&mut r, out_dir),
         "ui_fix_t8_dialogs" => crate::fix10::dialogs(&mut r, out_dir),
         "ui_fix_r3_fixes" => crate::fix10::r3_fixes(&mut r, out_dir),
+        "ui_fix_r3_props" => crate::fix11::r3_props_persist(&mut r, out_dir),
+        "ui_fix_t8_shrinkwrap" => crate::fix11::t8_shrinkwrap(&mut r, out_dir),
+        "ui_fix_t7_hint_layout" => crate::fix11::t7_hint_layout(&mut r, out_dir),
+        "ui_fix_t9_selection" => crate::fix11::t9_selection(&mut r, out_dir),
+        "ui_fix_t10_simplify" => crate::fix11::t10_simplify(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

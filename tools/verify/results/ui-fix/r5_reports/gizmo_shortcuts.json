@@ -1,0 +1,113 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "gizmo_shortcuts",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f42_toolbar_labels_present",
+      "ok": true,
+      "detail": {
+        "labels": [
+          "Move",
+          "Rotate",
+          "Scale"
+        ]
+      }
+    },
+    {
+      "name": "f42_toolbar_tooltips_exact",
+      "ok": true,
+      "detail": {
+        "tooltips": [
+          {
+            "label": "Move",
+            "seen": true,
+            "tooltip": "Move — M"
+          },
+          {
+            "label": "Rotate",
+            "seen": true,
+            "tooltip": "Rotate — R"
+          },
+          {
+            "label": "Scale",
+            "seen": true,
+            "tooltip": "Scale — S"
+          }
+        ]
+      }
+    },
+    {
+      "name": "f42_R_sets_rotate_mode_status",
+      "ok": true,
+      "detail": {
+        "note": "toolbar segmented buttons expose no AccessKit selected state; exact status is authoritative",
+        "rotate_selected": true,
+        "status": "Rotate mode."
+      }
+    },
+    {
+      "name": "f42_S_sets_scale_mode_status",
+      "ok": true,
+      "detail": {
+        "scale_selected": true,
+        "status": "Scale mode."
+      }
+    },
+    {
+      "name": "f42_M_sets_move_mode_status",
+      "ok": true,
+      "detail": {
+        "move_selected": true,
+        "status": "Move mode."
+      }
+    },
+    {
+      "name": "f42_toolbar_rotate_button_still_switches",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "gizmo_mode": "Rotate",
+        "selected": true,
+        "status": "Move mode."
+      }
+    },
+    {
+      "name": "f42_typing_s_in_focused_field_does_not_change_mode",
+      "ok": true,
+      "detail": {
+        "focused": true,
+        "move_selected": true,
+        "scale_selected": false,
+        "status_after": "Move mode.",
+        "status_before": "Move mode."
+      }
+    },
+    {
+      "name": "f42_shortcuts_inert_when_dialog_open",
+      "ok": true,
+      "detail": {
+        "dialog_still": true,
+        "opened": true,
+        "rotate": false,
+        "scale": false,
+        "status_after": "Move mode.",
+        "status_before": "Move mode."
+      }
+    },
+    {
+      "name": "f42_ctrl_s_still_saves",
+      "ok": true,
+      "detail": {
+        "file_exists": true,
+        "status": "Saved scene: 1 object → /home/sheppe/.hermes/cache/scratch/fettle-uifix-r5-out/out_gizmo_shortcuts/gizmo_shortcuts/shortcut_save.fettle."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 50.567948,
+  "data": null
+}
