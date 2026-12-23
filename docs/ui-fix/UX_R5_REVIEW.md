@@ -96,4 +96,22 @@ Not captured in this pass: T10 `Set target` tab, T10 validation error, T10 at 96
 
 **Open P0/P1: 1 — R5-1 (UI-T9 selection fill replaces base colour with saturated teal; base `#B8C2D4` not preserved, needs rim-only/tinted selection).**
 
-All R4 P0/P1 items are closed: T7-D1 PASS, T8-D1 PASS, R3-1 PASS; T8 dialogs inspected (Preferences, About, Keyboard shortcuts, Export, Simplify-Keep ratio, Cut, Hollow, Emboss, Image to Lithophane) PASS; T9 list row, selection chips, multi-select and Move/Rotate/Scale gizmos PASS except the R5-1 fill. T10 Keep ratio PASS. Remaining unverified states (T10 Set target/validation/960, Import STL, Repair report, Save changes?, dialog inline error) are listed in §1/§2 and will be appended if captured in the follow-up batch.
+All R4 P0/P1 items are closed: T7-D1 PASS, T8-D1 PASS, R3-1 PASS; T8 dialogs inspected (Preferences, About, Keyboard shortcuts, Export, Simplify-Keep ratio, Cut, Hollow, Emboss, Image to Lithophane) PASS; T9 list row, selection chips, multi-select and Move/Rotate/Scale gizmos PASS except the R5-1 fill. T10 Keep ratio PASS. Remaining unverified states (Import STL, Repair report, Save changes?, Export empty-name error) are listed in §7.
+
+---
+
+## 7. Follow-up captures (appended after the first commit)
+
+Additional screenshots: [`r5-t10-target.png`](shots/r5-t10-target.png), [`r5-t10-error.png`](shots/r5-t10-error.png), [`r5-t10-960.png`](shots/r5-t10-960.png), [`r5-savechanges.png`](shots/r5-savechanges.png), [`r5-ctrle-test.png`](shots/r5-ctrle-test.png).
+
+| Item | Verdict | Evidence |
+|---|---|---|
+| **UI-T10 — Set target tab** | **PASS** | `r5-t10-target.png`: `Set target` active (teal segment), `Current: 12 triangles`, `Target triangles` field `6` (teal focus ring, autofocus), helper `≈ 50% of current`, preview `12 → 6 triangles`, hint line exact, footer `Cancel` + `Simplify` primary; ratio controls absent as required; card shrink-wrapped. |
+| **UI-T10 — validation error** | **PASS** | `r5-t10-error.png`: `Keep ratio` active, Ratio value `150`, field gets 1.5 px red border, inline red message **`Ratio must be a number between 1 and 99.`** directly beneath the field; hint moves down cleanly, dialog stays open, status bar red pill repeats the copy; `Cancel`/`Simplify` intact. |
+| **UI-T10 — 960×600** | **PASS** | `r5-t10-960.png`: Simplify dialog fits fully inside 960×600, readable tabs/controls/hint/footer; no clipping; `Cancel` / `Simplify` primary right. |
+| **Ctrl+E shortcut (Export)** | **FAIL — R5-2 (P2)** | `r5-ctrle-test.png`: **no Export dialog appears.** Exact repro: launch `./target/release/fettle-app --open tools/verify/phase3-fix1/boxcyl.fettle`; click the box in the viewport (status shows `Selected "box".`, Objects row selected, window active); press `Ctrl+E` → nothing. Same result after selecting via the Objects row; File ▸ Export… opens the dialog normally. The shortcut is advertised in the File menu (`Ctrl+E`) and Keyboard shortcuts table (`Ctrl+E` → `Export`). Recorded as **R5-2 (P2)** — check the Ctrl-key handler wiring for `Key::E` (compare with working `Ctrl+A`/`Ctrl+D` paths) and add a regression test; mouse path unaffected. |
+| **`Save changes?` dialog** | **NOT VERIFIED** | `r5-savechanges.png`: after selecting the box, pressing `Ctrl+D` then `Ctrl+N`, no `Save changes?` dialog was on screen in the capture (viewport still shows the scene). Not claimed PASS/FAIL — verify the Duplicate shortcut/dirty flag and New prompt together with R5-2 (possible shared Ctrl-shortcut issue or timing/focus); footer order `Cancel` / `Discard` / `Save` remains unchecked. |
+| **Simplify scrollbar line (P2)** | **P2 note** | `r5-t10-target.png` and `r5-t10-error.png`: a bright white 2 px vertical scrollbar line runs the full body height on the right edge of the Simplify dialog even though content fits; theme the scrollbar thumb (`surface.raised`) and hide it when content does not overflow (Keep ratio state shows it faintly too). |
+| **Import STL / Repair report / Export empty-name error** | **NOT CAPTURED** | Still not photographed (needs `--open <file>.stl` launch and a broken-STL repair flow); shell components are covered by the nine dialogs inspected above, but widths 480/560 and the Repair report footer (`Try deep repair (slower)` secondary left of `Close`) remain visually unverified. |
+
+**Final closing verdict (unchanged): Open P0/P1: 1 — R5-1 (UI-T9 selection fill replaces base colour with saturated teal).** New follow-up finding R5-2 (Ctrl+E shortcut does not open Export) is **P2**; T10 Set target, T10 validation and T10 960×600 are PASS; `Save changes?`, Import STL, Repair report and a dialog other than Simplify for inline-error presentation remain unverified.
