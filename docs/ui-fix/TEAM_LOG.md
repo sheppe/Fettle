@@ -153,3 +153,11 @@
 
 - **D-UI-13:** engineer Round 2d = **R5-1** (selection rim/tint over preserved base shading — hard P1), **R5-2** (Ctrl shortcut handler; hypothesis: `handle_shortcuts` early-returns on `ctx.egui_wants_keyboard_input()` at `lib.rs:3809` while a clicked widget holds keyboard focus, blocking Ctrl+E/D/N — the guard must yield only for real text-edit focus), Simplify scrollbar P2, and cheap P2s (compass triad ≈64 px, onboarding card clamp at narrow widths). Then tester R6 pixel probe + UX spot-check R6.
 - **R2d dispatched:** @software-engineer — R5-1, R5-2, P2 polish.
+
+## Round 2d — @software-engineer → DONE (`a17043a`) (run interrupted once by a host session cut; WIP recovered and finished)
+
+- **R5-1:** selection tint removed from the viewport fragment shader; selection now painted as a screen-space **2.5 px `accent` silhouette hull rim** (+ 4.5 px dark outer contrast) after the viewport image, before chip/gizmo/primary dot; hover 1.5 px `#E7EAF0` 60 % hull outline; multi-select rims every selected object; interior pixels unchanged (headless samples match unselected base exactly).
+- **R5-2:** `handle_shortcuts` guard changed from `ctx.egui_wants_keyboard_input()` to `ctx.text_edit_focused()` — Ctrl+E/D/N work after clicking a row/toolbar/viewport; text-field typing still blocks shortcuts. New kittest `ctrl_shortcuts_fire_after_clicking_row_and_toolbar`.
+- **P2s:** dialog scrollbars only on overflow with surface-coloured thumb (white line gone; `floating` kept true after a fixed-width-panel regression was caught and reverted); compass triad ~64 px span in the 96 px frame, labels 13 px with halo; onboarding card 408 px at 960 (was 424), centred; Esc dismissing a menu no longer clears selection (`esc_closes_menu_without_clearing_selection`). Not done (optional): per-field `mm`/`°` suffixes; multi-select status wording.
+- Gates: fmt/clippy clean, **239 tests passed** (111 app; ui_t9_t10 6/6), license 91/91, layers OK. No label text changes.
+- **R6 dispatched:** @application-tester (independent pixel probe + R5-2 shortcut checks + full suite at `a17043a`); @ux-designer spot-check R6.
