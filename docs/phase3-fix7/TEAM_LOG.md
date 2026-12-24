@@ -92,3 +92,9 @@
 - Fresh app on `:20` (no Import dialog first → true card-first ordering), real pointer clicks via xdotool, 30 fps captures: **67 PASS** (card opaque and visible above the dialog; rects/px checks), **68 PASS** (Cancel round 1 at 2.22 s and round 2 at 12.56 s: card gone ≤ 0.12 s, status exact, dialog preserved pixel-identical, retry re-enabled, no stale result), **71 PASS** (bar 0 → 19.9 % → 39.5 % = (round−1)/5; never full; no `%`; success report honest `Repaired — 7 found, 7 fixed, 0 remaining. Mesh is watertight.` + thin-wall warning), **72 PASS** (retry disabled & inert; Close keeps the card + Cancel works; repeat Repair clean). Dialog-first spot check PASS, R2-F2/F3 unchanged, no new P0/P1/P2 findings.
 - **Coordinator close-out:** `docs/phase3-fix7/STATUS.md` written; final coordinator gate re-run (fmt/clippy/test/SPDX/layers/docs); close-out docs by @technical-writer (`docs/user-guide.md`, `CHANGELOG.md`); phase PASS.
 
+## Close-out (2026-12-24)
+
+- **@technical-writer** (`540fd55`): `docs/user-guide.md` (8 passages: busy card above dialogs, Repair/DeepRepair/Import cancellation, `(round−1)/max` bar, retry-disabled/Close rule, deep-repair residual-defect sentence + CLI `--max-time` mid-round note, FAQ answer) and `CHANGELOG.md` `[Unreleased]` (+1 Added bullet **Phase 3.8**, +1 Fixed bullet busy card/cancel). check_docs 27/27.
+- **Coordinator final gate at HEAD** (after all code commits, docs-only commits after): `cargo fmt --all --check` clean; `cargo clippy --workspace --all-targets -- -D warnings` clean; `cargo test --workspace` exit 0; `scripts/check-license-headers.py` 93/93; `cargo xtask layers` OK; `check_docs.py` 27/27. Tester R3 evidence at code `c0cdb1f` (same code as HEAD): gate PASS 7/7, harness 64/67 cases / 450/453 checks, `ui_fix13_cancel_repair` 23/23.
+- **Phase 3.8 = PASS, 0 open P0/P1.** STATUS: `docs/phase3-fix7/STATUS.md`. Pending push: 27 commits `50f53db..HEAD`.
+
