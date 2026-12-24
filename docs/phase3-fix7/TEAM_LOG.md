@@ -9,3 +9,6 @@
   - **Not a timeout** (80 s of 600 s budget; stopped on the no-progress condition). Real gaps: time budget only checked between rounds; no cancel token in repair/deep loop; `BusyKind::Repair`/`DeepRepair` appear in neither `cancellable()` nor `shows_cancel_unavailable()` → busy card shows no Cancel at all; worker cancel only checked before start.
 - **Plan written:** `docs/phase3-fix7/PLAN.md` (DR-T1…DR-T5, invariants, definition of done, owned paths).
 - **R1 dispatched (parallel):** researcher (root cause memo), software-engineer (DR-T2 repair completeness + DR-T3 cancellation), application-tester (baseline + verification plan), ux-designer (DR-T4 busy-card/deep-repair UX contract).
+
+- **Owner update (2026-12-24):** the owner added an agent virtual screen for testing changes (instead of loading them in the owner's UI). Verified: XFCE on `DISPLAY=:20`, 1440×900, Xauthority `~/.hermes/bot-desktop/Xauthority` (fresh 11:32). Helper `~/.hermes/cache/scratch/fettle-deep-repair/desk.sh` (auto-detects Xauthority, wraps xdotool + ImageMagick import). All R1 briefs include the virtual-desktop recipe.
+- Agent session ids (resume): researcher `local-448afa34…3508`, software-engineer `local-9364f79b…e7b2`, application-tester `local-cdb5c17f…3b92`, ux-designer `local-d1e73720…c48fd0`.
