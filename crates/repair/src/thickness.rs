@@ -26,12 +26,33 @@ pub struct ThicknessReport {
 /// Check wall thickness. Returns `flagged: false` when no inward ray found a
 /// hit below `threshold_mm` (e.g. thick solids, open meshes, or tiny samples).
 pub fn check_wall_thickness(mesh: &Mesh, threshold_mm: f64) -> ThicknessReport {
+    let always = || true;
+    check_wall_thickness_with_control(mesh, threshold_mm, &always).unwrap_or_else(|| {
+        ThicknessReport {
+            threshold_mm,
+            ..ThicknessReport::default()
+        }
+    })
+}
+
+/// [`check_wall_thickness`] with a cooperative poll (`should_continue` is
+/// called before building the BVH and every 64 raycast samples). Returns
+/// `None` when the poll returns false so callers can stop promptly on cancel
+/// or a deep-repair time budget.
+pub(crate) fn check_wall_thickness_with_control(
+    mesh: &Mesh,
+    threshold_mm: f64,
+    should_continue: &dyn Fn() -> bool,
+) -> Option<ThicknessReport> {
     let mut rep = ThicknessReport {
         threshold_mm,
         ..ThicknessReport::default()
     };
     if threshold_mm.is_nan() || threshold_mm <= 0.0 || mesh.tris.is_empty() {
-        return rep;
+        return Some(rep);
+    }
+    if !should_continue() {
+        return None;
     }
     let verts: Vec<Vector> = mesh
         .positions
@@ -39,8 +60,11 @@ pub fn check_wall_thickness(mesh: &Mesh, threshold_mm: f64) -> ThicknessReport {
         .map(|p| Vector::new(p.x, p.y, p.z))
         .collect();
     let Ok(trimesh) = TriMesh::new(verts, mesh.tris.clone()) else {
-        return rep;
+        return Some(rep);
     };
+    if !should_continue() {
+        return None;
+    }
     let n = mesh.tris.len();
     let max_samples = 4000usize;
     let stride = n.div_ceil(max_samples).max(1);
@@ -52,6 +76,9 @@ pub fn check_wall_thickness(mesh: &Mesh, threshold_mm: f64) -> ThicknessReport {
 
     let mut idx = 0usize;
     while idx < n {
+        if sampled.is_multiple_of(64) && !should_continue() {
+            return None;
+        }
         let idx_before = idx;
         let t = mesh.tris[idx];
         idx += stride;
@@ -126,7 +153,7 @@ pub fn check_wall_thickness(mesh: &Mesh, threshold_mm: f64) -> ThicknessReport {
     rep.thin_areas = roots.len();
     rep.min_thickness_mm = min_t;
     rep.flagged = thin_faces > 0;
-    rep
+    Some(rep)
 }
 
 #[cfg(test)]
@@ -163,5 +190,13 @@ mod tests {
             let r = check_wall_thickness(&m, 0.8);
             assert!(!r.flagged, "false thin-wall warning: {r:?}");
         }
+        // Cooperative control: a false poll stops before sampling; a true
+        // poll matches the plain report.
+        assert!(check_wall_thickness_with_control(&cube, 0.8, &|| false).is_none());
+        let gated = check_wall_thickness_with_control(&cube, 0.8, &|| true).unwrap();
+        assert_eq!(
+            serde_json::to_value(gated).unwrap(),
+            serde_json::to_value(check_wall_thickness(&cube, 0.8)).unwrap()
+        );
     }
 }

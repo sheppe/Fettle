@@ -7,7 +7,7 @@
 //! corpus (holes are small); planar CDT keeps existing boundary vertices only,
 //! so a flat hole is restored exactly and a curved hole gets a flat-ish patch.
 
-use fettle_geom::{Mesh, Vec3, build_edges, edge_groups};
+use fettle_geom::{FxHashMap, Mesh, Vec3};
 use spade::{ConstrainedDelaunayTriangulation, Point2, Triangulation};
 use std::collections::HashSet;
 
@@ -16,25 +16,52 @@ fn edge_pair(a: u32, b: u32) -> (u32, u32) {
     if a < b { (a, b) } else { (b, a) }
 }
 
-/// Existing manifold/mesh edges between non-consecutive loop vertices must not
-/// be used as fill diagonals: adding a triangle on such an edge recreates a
-/// non-manifold edge (e.g. a 4-face edge in a pinched hole).
+#[inline]
+fn edge_key(a: u32, b: u32) -> u64 {
+    let (lo, hi) = edge_pair(a, b);
+    ((lo as u64) << 32) | hi as u64
+}
+
+/// Undirected edge -> incident face count for the current mesh. Shared by the
+/// repair fill loop so each hole does not rebuild the full mesh edge table.
+pub(crate) fn edge_counts(mesh: &Mesh) -> FxHashMap<u64, u32> {
+    let mut counts: FxHashMap<u64, u32> = FxHashMap::default();
+    for t in &mesh.tris {
+        if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
+            continue;
+        }
+        for k in 0..3 {
+            *counts.entry(edge_key(t[k], t[(k + 1) % 3])).or_insert(0) += 1;
+        }
+    }
+    counts
+}
+
+/// Existing mesh edges between non-consecutive loop vertices must not be used
+/// as fill diagonals: adding the two triangles of a fill patch on such an edge
+/// recreates a non-manifold edge (3 faces for a boundary edge, 4 for an
+/// interior edge in a pinched hole). Uses the shared edge-count map instead of
+/// rebuilding the mesh edge table per loop.
 fn forbidden_loop_diagonals(
-    mesh: &Mesh,
     loop_verts: &[u32],
     consecutive: &HashSet<(u32, u32)>,
+    edge_counts: &FxHashMap<u64, u32>,
 ) -> HashSet<(u32, u32)> {
-    let loop_set: HashSet<u32> = loop_verts.iter().copied().collect();
+    let n = loop_verts.len();
     let mut forbidden = HashSet::new();
-    for g in edge_groups(&build_edges(mesh)) {
-        if g.len() >= 2 {
-            let a = g[0].a;
-            let b = g[0].b;
-            if loop_set.contains(&a) && loop_set.contains(&b) {
-                let p = edge_pair(a, b);
-                if !consecutive.contains(&p) {
-                    forbidden.insert(p);
-                }
+    for i in 0..n {
+        for j in (i + 1)..n {
+            let p = edge_pair(loop_verts[i], loop_verts[j]);
+            if consecutive.contains(&p) {
+                continue;
+            }
+            if edge_counts
+                .get(&edge_key(loop_verts[i], loop_verts[j]))
+                .copied()
+                .unwrap_or(0)
+                >= 1
+            {
+                forbidden.insert(p);
             }
         }
     }
@@ -125,6 +152,35 @@ fn min_area_fill(
     if out.is_empty() { None } else { Some(out) }
 }
 
+/// Combinatorial sanity check for a triangulation of a simple loop: every
+/// loop edge must be used exactly once, no edge more than twice, and the
+/// triangle count must be `n - 2`. Spade's `inner_faces()` covers the convex
+/// hull of the projected loop, so a non-convex or near-degenerate projection
+/// can include triangles outside the polygon or covering a loop vertex
+/// internally; reject those and fall back to the index-order DP triangulation.
+fn patch_is_loop_triangulation(tris: &[[u32; 3]], loop_verts: &[u32]) -> bool {
+    let n = loop_verts.len();
+    if n < 3 || tris.len() != n - 2 {
+        return false;
+    }
+    let mut counts: std::collections::HashMap<(u32, u32), u32> = std::collections::HashMap::new();
+    for t in tris {
+        if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
+            return false;
+        }
+        for k in 0..3 {
+            *counts.entry(edge_pair(t[k], t[(k + 1) % 3])).or_insert(0) += 1;
+        }
+    }
+    for i in 0..n {
+        let p = edge_pair(loop_verts[i], loop_verts[(i + 1) % n]);
+        if counts.get(&p).copied() != Some(1) {
+            return false;
+        }
+    }
+    counts.values().all(|&c| c <= 2)
+}
+
 /// Simple fan triangulation fallback for loops where planar CDT fails.
 pub fn fan_fill(loop_verts: &[u32]) -> Vec<[u32; 3]> {
     let n = loop_verts.len();
@@ -140,8 +196,20 @@ pub fn fan_fill(loop_verts: &[u32]) -> Vec<[u32; 3]> {
 
 /// Fill one boundary loop (vertices in the direction fill triangles must
 /// traverse them). Returns `None` if the loop cannot be projected or
-/// triangulated; callers fall back to `fan_fill`.
+/// triangulated. Builds the mesh edge-count map for callers filling a single
+/// loop; the repair pipeline uses [`fill_loop_with_counts`] with a shared map.
 pub fn fill_loop(mesh: &Mesh, loop_verts: &[u32]) -> Option<Vec<[u32; 3]>> {
+    let counts = edge_counts(mesh);
+    fill_loop_with_counts(mesh, loop_verts, &counts)
+}
+
+/// [`fill_loop`] with a precomputed (and maintained) undirected edge face-count
+/// map, so filling many holes does not rebuild the full edge table per loop.
+pub(crate) fn fill_loop_with_counts(
+    mesh: &Mesh,
+    loop_verts: &[u32],
+    edge_counts: &FxHashMap<u64, u32>,
+) -> Option<Vec<[u32; 3]>> {
     let n = loop_verts.len();
     if n < 3 {
         return None;
@@ -188,23 +256,26 @@ pub fn fill_loop(mesh: &Mesh, loop_verts: &[u32]) -> Option<Vec<[u32; 3]>> {
     let consecutive: HashSet<(u32, u32)> = (0..n)
         .map(|i| edge_pair(loop_verts[i], loop_verts[(i + 1) % n]))
         .collect();
-    let forbidden = forbidden_loop_diagonals(mesh, loop_verts, &consecutive);
+    let forbidden = forbidden_loop_diagonals(loop_verts, &consecutive, edge_counts);
     // Spade's coordinate bounds are huge (2^201); our coordinates are mm.
     let edges: Vec<[usize; 2]> = (0..n).map(|i| [i, (i + 1) % n]).collect();
     // `bulk_load_cdt` panics when projected loop constraints intersect (e.g. a
     // non-planar / pinched hole seen from the best-fit plane; found by
     // fuzz_repair). Use the non-panicking loader, reject any conflict or
-    // duplicate-point collapse, and let the caller fall back to fan_fill.
+    // duplicate-point collapse, and fall back to the minimum-area DP
+    // triangulation (which also avoids already-existing mesh chords) before
+    // giving up. A blind fan fallback here could reuse an existing interior
+    // edge and recreate a non-manifold edge.
     let mut conflicted = false;
     let cdt = ConstrainedDelaunayTriangulation::<Point2<f64>>::try_bulk_load_cdt(
         pts2.clone(),
         edges,
         |_| conflicted = true,
     )
-    .ok()?;
-    if conflicted || cdt.num_vertices() != n {
-        return None;
-    }
+    .ok();
+    let Some(cdt) = cdt.filter(|c| !conflicted && c.num_vertices() == n) else {
+        return min_area_fill(&pts2, loop_verts, &forbidden);
+    };
     let mut tris: Vec<[u32; 3]> = Vec::new();
     for face in cdt.inner_faces() {
         let vs = face.vertices();
@@ -214,7 +285,7 @@ pub fn fill_loop(mesh: &Mesh, loop_verts: &[u32]) -> Option<Vec<[u32; 3]>> {
             vs[2].fix().index(),
         ];
         if idx.iter().any(|&i| i >= n) {
-            return None;
+            return min_area_fill(&pts2, loop_verts, &forbidden);
         }
         let a = pts2[idx[0]];
         let b = pts2[idx[1]];
@@ -240,7 +311,13 @@ pub fn fill_loop(mesh: &Mesh, loop_verts: &[u32]) -> Option<Vec<[u32; 3]>> {
         tris.push(t);
     }
     if tris.is_empty() {
-        return None;
+        return min_area_fill(&pts2, loop_verts, &forbidden);
+    }
+    // Spade triangulates the convex hull of the projected points; a non-convex
+    // or near-degenerate projection can yield triangles outside the loop or a
+    // vertex covered internally. Only accept a real triangulation of the loop.
+    if !patch_is_loop_triangulation(&tris, loop_verts) {
+        return min_area_fill(&pts2, loop_verts, &forbidden);
     }
     let uses_forbidden = tris.iter().any(|t| {
         (0..3).any(|k| {
@@ -254,4 +331,82 @@ pub fn fill_loop(mesh: &Mesh, loop_verts: &[u32]) -> Option<Vec<[u32; 3]>> {
         return min_area_fill(&pts2, loop_verts, &forbidden);
     }
     Some(tris)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use fettle_geom::{Mesh, Vec3, triangle_area};
+
+    /// Concave L-shaped hole: Spade's inner_faces covers the convex hull, so
+    /// the old CDT path could return triangles outside the polygon. The fill
+    /// must be a real triangulation of the loop (n-2 triangles, total area
+    /// equal to the polygon area).
+    #[test]
+    fn concave_hole_triangulates_inside_polygon() {
+        let pts = [
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(2.0, 0.0, 0.0),
+            Vec3::new(2.0, 1.0, 0.0),
+            Vec3::new(1.2, 1.0, 0.0),
+            Vec3::new(1.2, 2.0, 0.0),
+            Vec3::new(0.0, 2.0, 0.0),
+        ];
+        let mesh = Mesh {
+            positions: pts.to_vec(),
+            tris: Vec::new(),
+        };
+        let tris = fill_loop(&mesh, &[0, 1, 2, 3, 4, 5]).expect("concave loop must fill");
+        assert_eq!(
+            tris.len(),
+            4,
+            "simple hexagon must triangulate into 4 triangles"
+        );
+        let mut area = 0.0;
+        for t in &tris {
+            let a = pts[t[0] as usize];
+            let b = pts[t[1] as usize];
+            let c = pts[t[2] as usize];
+            area += triangle_area(a, b, c);
+        }
+        assert!(
+            (area - 3.2).abs() < 1e-9,
+            "triangulation covers {area}, polygon area is 3.2"
+        );
+        assert!(patch_is_loop_triangulation(&tris, &[0, 1, 2, 3, 4, 5]));
+    }
+
+    #[test]
+    fn fill_avoids_existing_interior_chords() {
+        // Square loop with an existing interior diagonal (0,2) between two
+        // opposite loop vertices: the fill must use the other diagonal.
+        let pts = [
+            Vec3::new(0.0, 0.0, 0.0),
+            Vec3::new(1.0, 0.0, 0.0),
+            Vec3::new(1.0, 1.0, 0.0),
+            Vec3::new(0.0, 1.0, 0.0),
+        ];
+        let mesh = Mesh {
+            positions: pts.to_vec(),
+            tris: vec![[0, 2, 3], [0, 1, 2]],
+        };
+        let tris = fill_loop(&mesh, &[0, 1, 2, 3]).expect("square loop must fill");
+        assert_eq!(tris.len(), 2);
+        assert!(
+            tris.iter().all(|t| {
+                let mut k = *t;
+                k.sort_unstable();
+                k != [0, 1, 2] && k != [0, 2, 3]
+            }),
+            "fill must not duplicate existing faces: {tris:?}"
+        );
+        // Existing interior edge (0,2) must not be used as a diagonal.
+        let uses_02 = tris.iter().any(|t| {
+            (0..3).any(|k| {
+                let (a, b) = (t[k], t[(k + 1) % 3]);
+                (a == 0 && b == 2) || (a == 2 && b == 0)
+            })
+        });
+        assert!(!uses_02, "fill reused existing interior edge: {tris:?}");
+    }
 }

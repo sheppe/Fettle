@@ -50,9 +50,10 @@
 //! product guards (volume ≤1%, strict watertightness, cleanup fallback).
 
 use fettle_geom::{
-    Mesh, boundary_loops, diagnose, strict_watertight, vertex_components, weld_exact,
+    EdgeRec, Mesh, boundary_loops, build_edges, diagnose, edge_groups, strict_watertight,
+    vertex_components, weld_exact,
 };
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
@@ -164,6 +165,220 @@ fn fan_inward_dir(mesh: &Mesh, faces: &[u32], v: u32) -> fettle_geom::Vec3 {
     } else {
         fettle_geom::Vec3::new(1.0, 1.0, 1.0).normalized()
     }
+}
+
+fn pos_bits(p: fettle_geom::Vec3) -> [u64; 3] {
+    let f = |x: f64| if x == 0.0 { 0 } else { x.to_bits() };
+    [f(p.x), f(p.y), f(p.z)]
+}
+
+/// All edge records sharing the undirected edge `(a, b)` in a sorted edge
+/// table (`build_edges` order). Empty when the edge does not exist.
+fn edge_group_for(edges: &[EdgeRec], a: u32, b: u32) -> &[EdgeRec] {
+    let (lo, hi) = if a < b { (a, b) } else { (b, a) };
+    let key = ((lo as u64) << 32) | hi as u64;
+    let start = edges.partition_point(|r| (((r.a as u64) << 32) | r.b as u64) < key);
+    if start >= edges.len() {
+        return &[];
+    }
+    let first = edges[start];
+    if first.a != lo || first.b != hi {
+        return &[];
+    }
+    let mut end = start + 1;
+    while end < edges.len() && edges[end].a == lo && edges[end].b == hi {
+        end += 1;
+    }
+    &edges[start..end]
+}
+
+/// Split vertices at winding-balanced non-manifold edges into one vertex copy
+/// per edge-connected face fan across edges with exactly two incident faces.
+///
+/// Unlike bowtie splitting (which connects faces through every shared edge), a
+/// degree-4 pinch edge does not join its two sheets, so each endpoint splits
+/// into two fans and the shared edge becomes two independent manifold edges.
+/// Only endpoints of balanced non-manifold edges (even degree, equal forward
+/// and backward windings) are considered; unbalanced fins are left to the
+/// fin-removal pass. Copies are offset toward their fan interior by
+/// `1e-4 * bbox_diagonal` (same durable offset as [`repair_pinches`]), varied
+/// deterministically on collision. Bounded by `max_passes`/`max_splits`;
+/// `should_continue` is polled between passes and per candidate vertex; an
+/// abort never applies a partial pass. Deterministic; no RNG.
+pub fn split_pinch_vertices(
+    mesh: &mut Mesh,
+    max_passes: usize,
+    max_splits: usize,
+    should_continue: &dyn Fn() -> bool,
+) -> usize {
+    if max_passes == 0 || max_splits == 0 {
+        return 0;
+    }
+    let diag = mesh.bbox().diagonal();
+    if !diag.is_finite() || diag <= 0.0 {
+        return 0;
+    }
+    let eps = diag * 1e-4;
+    let mut total_splits = 0usize;
+    for _pass in 0..max_passes {
+        if total_splits >= max_splits || !should_continue() {
+            break;
+        }
+        let edges = build_edges(mesh);
+        if !should_continue() {
+            break;
+        }
+        let mut candidates: BTreeSet<u32> = BTreeSet::new();
+        for g in edge_groups(&edges) {
+            if g.len() < 4 || !g.len().is_multiple_of(2) {
+                continue;
+            }
+            let forward = g.iter().filter(|r| r.dir).count();
+            if forward * 2 != g.len() {
+                continue;
+            }
+            for r in g {
+                candidates.insert(r.a);
+                candidates.insert(r.b);
+            }
+        }
+        if candidates.is_empty() {
+            break;
+        }
+        let n_verts = mesh.positions.len();
+        let mut vfaces: HashMap<u32, Vec<u32>> = HashMap::with_capacity(candidates.len());
+        for (fi, t) in mesh.tris.iter().enumerate() {
+            if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
+                continue;
+            }
+            for &v in t {
+                if (v as usize) < n_verts && candidates.contains(&v) {
+                    vfaces.entry(v).or_default().push(fi as u32);
+                }
+            }
+        }
+        let mut pos_set: HashSet<[u64; 3]> = mesh.positions.iter().map(|p| pos_bits(*p)).collect();
+        struct Plan {
+            old_v: u32,
+            faces: Vec<u32>,
+            new_pos: fettle_geom::Vec3,
+        }
+        let mut plans: Vec<Plan> = Vec::new();
+        let mut aborted = false;
+        for &v in &candidates {
+            if !should_continue() {
+                aborted = true;
+                break;
+            }
+            let Some(fs) = vfaces.get(&v) else { continue };
+            if fs.len() < 2 {
+                continue;
+            }
+            // vfaces was filled in face order, so fs is sorted for binary_search.
+            let mut visited = vec![false; fs.len()];
+            let mut comps: Vec<Vec<u32>> = Vec::new();
+            for start in 0..fs.len() {
+                if visited[start] {
+                    continue;
+                }
+                visited[start] = true;
+                let mut q = VecDeque::new();
+                q.push_back(start);
+                let mut comp: Vec<u32> = Vec::new();
+                while let Some(idx) = q.pop_front() {
+                    let f = fs[idx];
+                    comp.push(f);
+                    let t = mesh.tris[f as usize];
+                    for s in 0..3 {
+                        let a = t[s];
+                        let b = t[(s + 1) % 3];
+                        if a != v && b != v {
+                            continue;
+                        }
+                        let group = edge_group_for(&edges, a, b);
+                        if group.len() != 2 {
+                            continue;
+                        }
+                        let g = if group[0].face == f {
+                            group[1].face
+                        } else if group[1].face == f {
+                            group[0].face
+                        } else {
+                            continue;
+                        };
+                        if let Ok(pos) = fs.binary_search(&g)
+                            && !visited[pos]
+                        {
+                            visited[pos] = true;
+                            q.push_back(pos);
+                        }
+                    }
+                }
+                comp.sort_unstable();
+                comps.push(comp);
+            }
+            if comps.len() <= 1 {
+                continue;
+            }
+            comps.sort_by_key(|c| c[0]);
+            for comp in comps.into_iter().skip(1) {
+                let dir = fan_inward_dir(mesh, &comp, v);
+                let base = mesh.positions[v as usize];
+                let mut new_pos = base + dir * eps;
+                let mut attempt = 0usize;
+                while !new_pos.is_finite() || !pos_set.insert(pos_bits(new_pos)) {
+                    attempt += 1;
+                    if attempt > 64 {
+                        aborted = true;
+                        break;
+                    }
+                    let scale = eps
+                        * (1.0
+                            + 0.37 * attempt as f64
+                            + 0.013 * (total_splits + plans.len()) as f64);
+                    new_pos = base + dir * scale;
+                }
+                if aborted {
+                    break;
+                }
+                plans.push(Plan {
+                    old_v: v,
+                    faces: comp,
+                    new_pos,
+                });
+            }
+            if aborted {
+                break;
+            }
+        }
+        if aborted || plans.is_empty() {
+            break;
+        }
+        if total_splits + plans.len() > max_splits {
+            // Refuse a partial split so both endpoint fans stay consistent;
+            // the caller's diagnose reports any residual honestly.
+            break;
+        }
+        let mut assignments: Vec<(usize, u32, u32)> = Vec::new();
+        for plan in &plans {
+            let new_v = mesh.positions.len() as u32;
+            mesh.positions.push(plan.new_pos);
+            for &f in &plan.faces {
+                assignments.push((f as usize, plan.old_v, new_v));
+            }
+            total_splits += 1;
+        }
+        for (f, old_v, new_v) in assignments {
+            if let Some(t) = mesh.tris.get_mut(f) {
+                for slot in t.iter_mut() {
+                    if *slot == old_v {
+                        *slot = new_v;
+                    }
+                }
+            }
+        }
+    }
+    total_splits
 }
 
 /// Minimal-area DP triangulation of a boundary loop. `lp` is ordered in the
@@ -749,6 +964,24 @@ mod tests {
         let out2 = repair_pinches(&mesh, &RepairBudget::default());
         assert_eq!(out.mesh.tris, out2.mesh.tris);
         assert_eq!(out.mesh.positions, out2.mesh.positions);
+    }
+
+    #[test]
+    fn split_pinch_vertices_separates_pinch_endpoints() {
+        let mut mesh = two_tetra_pinch();
+        let splits = split_pinch_vertices(&mut mesh, 8, 4096, &|| true);
+        assert!(splits >= 2, "expected both endpoints split, got {splits}");
+        let d = diagnose(&mesh);
+        assert!(
+            strict_watertight(&d),
+            "pinch split must leave a strict manifold: {d:?}"
+        );
+        assert_eq!(d.non_manifold_edges, 0);
+        assert_eq!(d.boundary_edges, 0);
+        // Aborting before work never mutates the mesh.
+        let mut untouched = two_tetra_pinch();
+        assert_eq!(split_pinch_vertices(&mut untouched, 8, 4096, &|| false), 0);
+        assert_eq!(untouched.tris, two_tetra_pinch().tris);
     }
 
     #[test]

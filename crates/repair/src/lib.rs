@@ -20,20 +20,85 @@ pub mod fill;
 pub mod pinch;
 pub mod simplify;
 pub mod thickness;
+mod topology;
 
-pub use deep::{deep_repair, deep_repair_with_options};
+pub use deep::{deep_repair, deep_repair_with_control, deep_repair_with_options};
 pub use pinch::{
     PinchRepairOutcome, RepairBudget, dedupe_duplicate_faces, drop_orphan_components,
-    repair_pinches,
+    repair_pinches, split_pinch_vertices,
 };
 
 use fettle_geom::{
-    Diagnostics, FxHashMap, Mesh, boundary_loops, build_edges, diagnose_welded, edge_groups,
-    face_components, find_intersecting_pairs, normalize_shell_orientation, orient_consistent,
-    split_nonmanifold_vertices, weld_exact, weld_tolerance,
+    Diagnostics, FxHashMap, FxHashSet, Mesh, boundary_loops, build_edges, diagnose_welded,
+    edge_groups, face_components, find_intersecting_pairs, normalize_shell_orientation,
+    orient_consistent, weld_exact, weld_tolerance,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Instant;
+
+/// Why a cancellable repair stopped before producing a result (internal; the
+/// public cancellable entry points return `None` for cancellation).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum RepairStop {
+    Cancelled,
+    TimedOut,
+}
+
+/// Cooperative control for long repair passes: a cancellation token plus an
+/// optional wall-clock deadline (used by the deep-repair time budget to stop a
+/// pathological round between passes rather than only between rounds).
+#[derive(Clone, Copy)]
+pub(crate) struct RepairControl<'a> {
+    cancel: &'a AtomicBool,
+    deadline: Option<Instant>,
+}
+
+impl<'a> RepairControl<'a> {
+    pub(crate) fn new(cancel: &'a AtomicBool) -> Self {
+        Self {
+            cancel,
+            deadline: None,
+        }
+    }
+
+    pub(crate) fn with_deadline(cancel: &'a AtomicBool, deadline: Instant) -> Self {
+        Self {
+            cancel,
+            deadline: Some(deadline),
+        }
+    }
+
+    /// True when neither cancellation nor the deadline has fired.
+    pub(crate) fn running(&self) -> bool {
+        self.should_stop().is_none()
+    }
+
+    pub(crate) fn should_stop(&self) -> Option<RepairStop> {
+        if self.cancel.load(Ordering::Relaxed) {
+            Some(RepairStop::Cancelled)
+        } else if self.deadline.is_some_and(|d| Instant::now() >= d) {
+            Some(RepairStop::TimedOut)
+        } else {
+            None
+        }
+    }
+
+    /// Poll at pass boundaries and inside long inner loops.
+    pub(crate) fn poll(&self) -> Result<(), RepairStop> {
+        match self.should_stop() {
+            Some(stop) => Err(stop),
+            None => Ok(()),
+        }
+    }
+}
+
+#[inline]
+fn edge_key_u64(a: u32, b: u32) -> u64 {
+    let (lo, hi) = if a < b { (a, b) } else { (b, a) };
+    ((lo as u64) << 32) | hi as u64
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RepairItem {
@@ -325,16 +390,73 @@ pub fn repair(input: &Mesh) -> RepairOutcome {
 }
 
 pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome {
+    let cancel = AtomicBool::new(false);
+    let ctl = RepairControl::new(&cancel);
+    let mut noop = |_: &str| {};
+    match repair_with_control_impl(input, opts, &mut noop, &ctl) {
+        Ok(outcome) => outcome,
+        Err(_) => {
+            // RepairControl::new never cancels and has no deadline.
+            unreachable!("non-cancellable repair cannot stop")
+        }
+    }
+}
+
+/// Repair with a cancellation token (same cooperative model as simplify and
+/// pinch repair). Returns `None` when `cancel` is set; that is distinct from a
+/// failed repair, which returns `Some` with an honest `could_not_repair` /
+/// `partially_repaired` report and no partial mesh applied by callers.
+/// `progress` receives pass names at pass boundaries.
+pub fn repair_with_control(
+    input: &Mesh,
+    opts: &RepairOptions,
+    progress: &mut dyn FnMut(&str),
+    cancel: &AtomicBool,
+) -> Option<RepairOutcome> {
+    if cancel.load(Ordering::Relaxed) {
+        return None;
+    }
+    let ctl = RepairControl::new(cancel);
+    repair_with_control_impl(input, opts, progress, &ctl).ok()
+}
+
+/// Repair with both a cancellation token and a wall-clock deadline (the deep
+/// loop uses this to honour its time budget inside a round).
+pub(crate) fn repair_with_deadline(
+    input: &Mesh,
+    opts: &RepairOptions,
+    progress: &mut dyn FnMut(&str),
+    cancel: &AtomicBool,
+    deadline: Instant,
+) -> Result<RepairOutcome, RepairStop> {
+    let ctl = RepairControl::with_deadline(cancel, deadline);
+    repair_with_control_impl(input, opts, progress, &ctl)
+}
+
+fn repair_with_control_impl(
+    input: &Mesh,
+    opts: &RepairOptions,
+    progress: &mut dyn FnMut(&str),
+    ctl: &RepairControl<'_>,
+) -> Result<RepairOutcome, RepairStop> {
+    ctl.poll()?;
     if input.tris.is_empty() || input.positions.is_empty() {
-        return empty_report(input);
+        return Ok(empty_report(input));
     }
     // Weld once; pre-repair diagnostics run on the welded indexed mesh.
+    progress("weld");
     let (mut mesh, wstats) = weld_exact(input);
-    let mut pre = diagnose_welded(&mesh);
+    ctl.poll()?;
+    progress("diagnose");
+    let mut pre = topology::diagnose_welded_polled(&mesh, ctl)?;
+    ctl.poll()?;
     pre.input_vertices = input.positions.len();
     pre.loose_vertices = wstats.loose_input_vertices;
     let pre_holes = if pre.boundary_edges > 0 {
-        boundary_loops(&mesh).len()
+        ctl.poll()?;
+        let n = boundary_loops(&mesh).len();
+        ctl.poll()?;
+        n
     } else {
         0
     };
@@ -363,7 +485,9 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         let diag = mesh.bbox().diagonal();
         let eps = diag * opts.weld_rel_tol;
         if eps > 0.0 {
+            progress("weld_tolerance");
             let (m2, merged) = weld_tolerance(&mesh, eps);
+            ctl.poll()?;
             if merged > 0 {
                 mesh = m2;
                 tolerance_merged = merged;
@@ -377,12 +501,16 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
     }
 
     // ---- 2. degenerate + duplicate faces ----
+    progress("dedupe");
     let diag = mesh.bbox().diagonal();
     let area_eps = diag * diag * opts.degenerate_rel_area;
     let before_degen = mesh.tris.len();
     let positions_len = mesh.positions.len();
     let mut kept_tris: Vec<[u32; 3]> = Vec::with_capacity(mesh.tris.len());
-    for t in &mesh.tris {
+    for (i, t) in mesh.tris.iter().enumerate() {
+        if i & 0x3fff == 0 {
+            ctl.poll()?;
+        }
         let valid = t[0] != t[1]
             && t[1] != t[2]
             && t[0] != t[2]
@@ -425,7 +553,10 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         let before_dup = mesh.tris.len();
         let mut seen: FxHashMap<[u32; 3], ()> = FxHashMap::default();
         let mut kept: Vec<[u32; 3]> = Vec::with_capacity(mesh.tris.len());
-        for t in &mesh.tris {
+        for (i, t) in mesh.tris.iter().enumerate() {
+            if i & 0x3fff == 0 {
+                ctl.poll()?;
+            }
             let mut k = *t;
             k.sort_unstable();
             if seen.insert(k, ()).is_none() {
@@ -444,8 +575,9 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
     }
 
     // ---- 3. non-manifold fins / excess faces ----
+    progress("nonmanifold");
     let removed_nm = if pre.non_manifold_edges > 0 || tolerance_merged > 0 {
-        remove_non_manifold_faces(&mut mesh)
+        remove_non_manifold_faces(&mut mesh, ctl)?
     } else {
         0
     };
@@ -465,9 +597,12 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
     let winding_ref = mesh.tris.clone();
 
     // ---- 4. consistent orientation ----
+    progress("orient");
     let topology_removed = removed_degen > 0 || removed_dup > 0 || tolerance_merged > 0;
     let orient = if pre.inconsistent_edges > 0 || removed_nm > 0 || topology_removed {
-        orient_consistent(&mut mesh)
+        let s = orient_consistent(&mut mesh);
+        ctl.poll()?;
+        s
     } else {
         fettle_geom::OrientStats::default()
     };
@@ -482,14 +617,54 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         ));
     }
 
-    // ---- 5. hole filling ----
-    let fill_relevant = pre.boundary_edges > 0
+    // ---- 4b. dangling single-triangle flakes ----
+    // A face whose three edges are all boundary is an isolated zero-volume
+    // flake (typical STL dust, or the last face of an opposite-winding
+    // duplicate pair after dedupe). Hole filling would close it with a
+    // duplicate opposite face, recreating the defect on every round, so drop
+    // it instead. Closed shells of any size are untouched. Skip the edge-table
+    // pass on a clean single-shell mesh with no topology signals.
+    let dangling_relevant = pre.boundary_edges > 0
+        || pre.duplicate_faces > 0
+        || pre.non_manifold_edges > 0
+        || pre.non_manifold_vertices > 0
+        || pre.inconsistent_edges > 0
+        || pre.degenerate_triangles > 0
+        || pre.shells > 1
         || removed_degen > 0
         || removed_dup > 0
         || removed_nm > 0
         || tolerance_merged > 0;
+    progress("dangling");
+    let removed_dangling = if dangling_relevant {
+        remove_dangling_faces(&mut mesh, ctl)?
+    } else {
+        0
+    };
+    if removed_dangling > 0 {
+        actions.push(item(
+            "remove_dangling_faces",
+            removed_dangling,
+            format!(
+                "Removed {} isolated flake or zero-volume duplicate fragment(s).",
+                removed_dangling
+            ),
+        ));
+    }
+
+    // ---- 5. hole filling ----
+    progress("fill");
+    let fill_relevant = pre.boundary_edges > 0
+        || removed_degen > 0
+        || removed_dup > 0
+        || removed_nm > 0
+        || removed_dangling > 0
+        || tolerance_merged > 0;
     let loops = if fill_relevant {
-        boundary_loops(&mesh)
+        ctl.poll()?;
+        let l = boundary_loops(&mesh);
+        ctl.poll()?;
+        l
     } else {
         Vec::new()
     };
@@ -499,19 +674,38 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         let mut filled = 0usize;
         let mut added = 0usize;
         let mut failed = 0usize;
+        // Precompute edge face counts and face keys once, then update them as
+        // patches are stitched so every loop sees the same topology as a fresh
+        // edge build (and the fill guard can reject patches that would create
+        // duplicate faces or >2-face edges).
+        let mut edge_counts = fill::edge_counts(&mesh);
+        let mut face_keys = face_key_set(&mesh);
         for lp in &loops {
-            let tris = match fill::fill_loop(&mesh, lp) {
+            ctl.poll()?;
+            let tris = match fill::fill_loop_with_counts(&mesh, lp, &edge_counts) {
                 Some(t) => t,
                 None => fill::fan_fill(lp),
             };
             if tris.is_empty() {
                 failed += 1;
-            } else {
-                filled += 1;
-                added += tris.len();
-                mesh.tris.extend(tris);
+                continue;
             }
+            if !fill_patch_is_valid(&tris, &edge_counts, &face_keys) {
+                failed += 1;
+                continue;
+            }
+            for t in &tris {
+                face_keys.insert(sorted_tri(*t));
+                for k in 0..3 {
+                    let key = edge_key_u64(t[k], t[(k + 1) % 3]);
+                    *edge_counts.entry(key).or_insert(0) += 1;
+                }
+            }
+            filled += 1;
+            added += tris.len();
+            mesh.tris.extend(tris);
         }
+        ctl.poll()?;
         filled_loops = filled;
         filled_tris_added = added;
         if filled > 0 {
@@ -529,15 +723,17 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         }
     }
 
-    // ---- 6. bowtie vertices ----
+    // ---- 6. bowtie vertices + pinch edges ----
+    progress("bowtie");
     let faces_changed = removed_degen > 0
         || removed_dup > 0
         || removed_nm > 0
+        || removed_dangling > 0
         || tolerance_merged > 0
         || filled_loops > 0
         || orient.faces_flipped > 0;
     let split = if pre.non_manifold_vertices > 0 || faces_changed {
-        split_nonmanifold_vertices(&mut mesh)
+        topology::split_nonmanifold_vertices_polled(&mut mesh, ctl)?
     } else {
         0
     };
@@ -552,9 +748,52 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         ));
     }
 
+    // Winding-balanced non-manifold edges (two surface sheets sharing an edge,
+    // e.g. a pinched hole fill or a self-touching wall) are separated by
+    // splitting each endpoint into one vertex per fan across degree-2 edges.
+    // Unlike bowtie splitting, faces are not connected through non-manifold
+    // edges, so the two sheets become independent manifold edges.
+    progress("pinch");
+    let pinch_splits = if pre.non_manifold_edges > 0 || removed_nm > 0 || faces_changed || split > 0
+    {
+        let should_continue = || ctl.running();
+        let s = split_pinch_vertices(&mut mesh, 8, 4096, &should_continue);
+        ctl.poll()?;
+        s
+    } else {
+        0
+    };
+    if pinch_splits > 0 {
+        actions.push(item(
+            "split_pinch_vertices",
+            pinch_splits,
+            format!(
+                "Separated {} pinch-edge vertex fan(s) so non-manifold edges became independent surface sheets.",
+                pinch_splits
+            ),
+        ));
+        // Splitting can expose inconsistent windings inside the newly separate
+        // sheets; make winding consistent again before shell orientation.
+        let orient2 = orient_consistent(&mut mesh);
+        ctl.poll()?;
+        if orient2.faces_flipped > 0 {
+            actions.push(item(
+                "reorient_faces",
+                orient2.faces_flipped,
+                format!(
+                    "Reoriented {} faces after pinch separation so shared edges run in opposite directions.",
+                    orient2.faces_flipped
+                ),
+            ));
+        }
+    }
+
     // ---- 7. shell orientation by signed volume ----
-    let norm = if pre.inverted_shells > 0 || faces_changed || split > 0 {
-        normalize_shell_orientation(&mut mesh)
+    progress("orient_shells");
+    let norm = if pre.inverted_shells > 0 || faces_changed || split > 0 || pinch_splits > 0 {
+        let s = normalize_shell_orientation(&mut mesh);
+        ctl.poll()?;
+        s
     } else {
         fettle_geom::NormalizeStats::default()
     };
@@ -570,16 +809,22 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
     }
 
     // ---- 8. merge overlapping shells via kernel union ----
+    progress("merge");
     let overlap_relevant = pre.shells > 1
         || split > 0
+        || pinch_splits > 0
         || (pre.self_intersections_checked && pre.self_intersections > 0)
         || pre.non_manifold_edges > 0;
     if overlap_relevant {
+        ctl.poll()?;
         merge_overlapping_shells(&mut mesh, opts, &mut actions, &mut warnings);
+        ctl.poll()?;
     }
 
     // ---- 9. validate + report ----
-    let mut post = diagnose_welded(&mesh);
+    progress("validate");
+    let mut post = topology::diagnose_welded_polled(&mesh, ctl)?;
+    ctl.poll()?;
     post.input_vertices = mesh.positions.len();
     post.loose_vertices = 0;
 
@@ -588,6 +833,7 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
     let mut kernel_status;
     if opts.validate_with_kernel && mesh.tris.len() <= opts.kernel_validate_max_tris {
         kernel_checked = true;
+        ctl.poll()?;
         match fettle_kernel::validate_with_volume(&mesh) {
             Ok(v) => {
                 kernel_valid = true;
@@ -599,6 +845,7 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                 warnings.push(format!("Kernel rejected repaired mesh: {e}"));
             }
         }
+        ctl.poll()?;
     } else {
         kernel_status = "skipped (mesh above validation limit)".to_string();
     }
@@ -1036,6 +1283,19 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
             let shells_before = pre.shells;
             let shells_after = post.shells;
             if shells_after < shells_before && shells_after > 0 {
+                let mut cleanup: Vec<&str> = Vec::new();
+                if merge_groups > 0 {
+                    cleanup.push("merged overlapping shells via boolean union");
+                }
+                if removed_dangling > 0 {
+                    cleanup.push("removed isolated single-triangle flakes");
+                }
+                if pinch_splits > 0 {
+                    cleanup.push("separated pinched sheets");
+                }
+                if cleanup.is_empty() {
+                    cleanup.push("cleaned up shell fragments");
+                }
                 push(
                     "disconnected_pieces",
                     "warning",
@@ -1050,7 +1310,8 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
                         )
                     ),
                     Some(format!(
-                        "Fixed: merged overlapping shells via boolean union; {} remain.",
+                        "Fixed: {}; {} remain.",
+                        cleanup.join(" and "),
                         plural(shells_after, "shell", "shells")
                     )),
                     &[
@@ -1137,7 +1398,14 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         && post.self_intersections == 0
         && strict_watertight(&post)
     {
-        let tr = thickness::check_wall_thickness(&mesh, threshold_mm);
+        progress("thickness");
+        ctl.poll()?;
+        let Some(tr) =
+            thickness::check_wall_thickness_with_control(&mesh, threshold_mm, &|| ctl.running())
+        else {
+            return Err(ctl.should_stop().unwrap_or(RepairStop::Cancelled));
+        };
+        ctl.poll()?;
         if tr.flagged {
             let areas = tr.thin_areas.max(1);
             let min = tr.min_thickness_mm.unwrap_or(0.0);
@@ -1259,17 +1527,132 @@ pub fn repair_with_options(input: &Mesh, opts: &RepairOptions) -> RepairOutcome 
         post,
         deep: None,
     };
-    RepairOutcome { mesh, report }
+    ctl.poll()?;
+    Ok(RepairOutcome { mesh, report })
+}
+
+/// Face keys (sorted vertex triples) for the current mesh.
+fn face_key_set(mesh: &Mesh) -> FxHashSet<[u32; 3]> {
+    mesh.tris.iter().map(|t| sorted_tri(*t)).collect()
+}
+
+/// Reject a hole-fill patch that would recreate a defect: a duplicate face
+/// (same sorted vertex triple), or any edge that would end up with more than
+/// two incident faces, except the winding-balanced degree-4 pinch (an existing
+/// interior edge used by two opposite-winding fill triangles) which the pinch
+/// split pass immediately separates into two sheets. A blind rejection here
+/// would leave tiny holes open forever when no chord-free triangulation exists.
+fn fill_patch_is_valid(
+    tris: &[[u32; 3]],
+    edge_counts: &FxHashMap<u64, u32>,
+    face_keys: &FxHashSet<[u32; 3]>,
+) -> bool {
+    let mut used: FxHashMap<u64, u32> = FxHashMap::default();
+    for t in tris {
+        if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
+            return false;
+        }
+        if face_keys.contains(&sorted_tri(*t)) {
+            return false;
+        }
+        for k in 0..3 {
+            let key = edge_key_u64(t[k], t[(k + 1) % 3]);
+            let add = used.entry(key).or_insert(0);
+            *add += 1;
+            if *add > 2 {
+                return false;
+            }
+        }
+    }
+    for (key, add) in used {
+        let existing = edge_counts.get(&key).copied().unwrap_or(0);
+        let total = existing + add;
+        // A closed fill patch gives every touched edge exactly two incident
+        // faces: loop boundary edge (1 existing + 1 fill) or new interior
+        // diagonal (0 + 2). The only allowed exception is a winding-balanced
+        // degree-4 pinch on an existing interior edge (2 + 2), separated by
+        // the pinch-split pass. Fewer than 2 leaves an open boundary; 3 is
+        // non-manifold; both are rejected.
+        let balanced_pinch = existing == 2 && add == 2;
+        if total != 2 && !balanced_pinch {
+            return false;
+        }
+    }
+    true
+}
+
+/// Remove zero-volume dangling fragments: isolated single-triangle flakes
+/// (all three edges boundary) and closed two-face duplicate "pillows" (two
+/// faces sharing all three edges, enclosing no volume). Such fragments enclose
+/// no solid; leaving a flake makes hole filling close it with an
+/// opposite-winding duplicate face, and a pillow is a duplicated surface pair
+/// with no interior. Bounded single pass, deterministic.
+fn remove_dangling_faces(mesh: &mut Mesh, ctl: &RepairControl<'_>) -> Result<usize, RepairStop> {
+    ctl.poll()?;
+    let edges = build_edges(mesh);
+    ctl.poll()?;
+    let n = mesh.tris.len();
+    let mut boundary_edges = vec![0u8; n];
+    let mut edges_seen = vec![0u8; n];
+    let mut partner = vec![u32::MAX; n];
+    let mut partner_consistent = vec![true; n];
+    for g in edge_groups(&edges) {
+        match g.len() {
+            1 => boundary_edges[g[0].face as usize] += 1,
+            2 => {
+                let (f0, f1) = (g[0].face, g[1].face);
+                if f0 == f1 {
+                    continue;
+                }
+                for (f, other) in [(f0, f1), (f1, f0)] {
+                    let fi = f as usize;
+                    if edges_seen[fi] == 0 {
+                        partner[fi] = other;
+                    } else if partner[fi] != other {
+                        partner_consistent[fi] = false;
+                    }
+                    edges_seen[fi] += 1;
+                }
+            }
+            _ => {}
+        }
+    }
+    let before = n;
+    let mut remove = vec![false; n];
+    for fi in 0..n {
+        let isolated_flake = boundary_edges[fi] == 3;
+        let p = partner[fi];
+        let two_face_pillow = edges_seen[fi] == 3
+            && boundary_edges[fi] == 0
+            && partner_consistent[fi]
+            && p != u32::MAX
+            && (p as usize) < n
+            && sorted_tri(mesh.tris[fi]) == sorted_tri(mesh.tris[p as usize]);
+        remove[fi] = isolated_flake || two_face_pillow;
+    }
+    let mut i = 0usize;
+    mesh.tris.retain(|_| {
+        let keep = !remove[i];
+        i += 1;
+        keep
+    });
+    ctl.poll()?;
+    Ok(before - mesh.tris.len())
 }
 
 /// Remove faces on non-manifold edges (edges with >2 incident faces).
 /// First pass removes fin triangles (faces with >=2 boundary edges hanging off
 /// a non-manifold edge); if that cannot resolve an edge, keep the best
 /// opposite-winding pair and drop the rest.
-fn remove_non_manifold_faces(mesh: &mut Mesh) -> usize {
+fn remove_non_manifold_faces(
+    mesh: &mut Mesh,
+    ctl: &RepairControl<'_>,
+) -> Result<usize, RepairStop> {
     let mut total_removed = 0usize;
     for _round in 0..16 {
+        ctl.poll()?;
         let edges = build_edges(mesh);
+        ctl.poll()?;
         let mut any_nm = false;
         for g in edge_groups(&edges) {
             if g.len() > 2 {
@@ -1350,8 +1733,9 @@ fn remove_non_manifold_faces(mesh: &mut Mesh) -> usize {
             break;
         }
         total_removed += removed;
+        ctl.poll()?;
     }
-    total_removed
+    Ok(total_removed)
 }
 
 fn submesh_for_faces(mesh: &Mesh, faces: &[u32]) -> Mesh {

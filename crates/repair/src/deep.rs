@@ -6,22 +6,27 @@
 //! nearly-collinear boundary loops so the residuals can actually clear.
 
 use crate::{
-    DeepRepairOptions, DeepRepairOutcome, DeepRepairSummary, RepairItem, RepairOptions,
-    RepairReport, ReportIssue, item, plural,
+    DeepRepairOptions, DeepRepairOutcome, DeepRepairSummary, RepairControl, RepairItem,
+    RepairOptions, RepairReport, RepairStop, ReportInput, ReportIssue, ReportResult, item, plural,
 };
-use fettle_geom::{
-    Diagnostics, Mesh, diagnose_welded, strict_watertight, triangle_area, weld_exact,
-};
+use fettle_geom::{Diagnostics, Mesh, strict_watertight, triangle_area, weld_exact};
 use std::collections::BTreeMap;
-use std::time::Instant;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 /// Collapse near-degenerate (sliver) triangles by merging the endpoints of
 /// their shortest edge to the midpoint. Only edges at most `3e-4 * bbox_diag`
 /// are collapsed; returns the number of collapses performed. Bounded (64
 /// iterations per call), deterministic, and safe on hostile/degenerate input.
-pub(crate) fn collapse_sliver_triangles(mesh: &mut Mesh) -> usize {
+/// Polls `ctl` between iterations and inside the scan so cancellation and the
+/// wall-clock deadline stop it promptly.
+pub(crate) fn collapse_sliver_triangles(
+    mesh: &mut Mesh,
+    ctl: &RepairControl<'_>,
+) -> Result<usize, RepairStop> {
     let mut total = 0usize;
     for _ in 0..64 {
+        ctl.poll()?;
         let diag = mesh.bbox().diagonal();
         if !diag.is_finite() || diag <= 0.0 {
             break;
@@ -30,6 +35,9 @@ pub(crate) fn collapse_sliver_triangles(mesh: &mut Mesh) -> usize {
         let max_edge = diag * 3e-4;
         let mut found: Option<(usize, [u32; 3])> = None;
         for (fi, t) in mesh.tris.iter().enumerate() {
+            if fi & 0x3fff == 0 {
+                ctl.poll()?;
+            }
             let n = mesh.positions.len();
             let in_range = (t[0] as usize) < n && (t[1] as usize) < n && (t[2] as usize) < n;
             if !in_range {
@@ -80,7 +88,10 @@ pub(crate) fn collapse_sliver_triangles(mesh: &mut Mesh) -> usize {
         let b = t[best.1];
         let mid = (pts[best.0] + pts[best.1]) * 0.5;
         mesh.positions[a as usize] = mid;
-        for tri in mesh.tris.iter_mut() {
+        for (ti, tri) in mesh.tris.iter_mut().enumerate() {
+            if ti & 0x3fff == 0 {
+                ctl.poll()?;
+            }
             for v in tri.iter_mut() {
                 if *v == b {
                     *v = a;
@@ -92,13 +103,27 @@ pub(crate) fn collapse_sliver_triangles(mesh: &mut Mesh) -> usize {
         total += 1;
     }
     if total > 0 {
+        ctl.poll()?;
         // Compact unused vertices and merge any exact duplicates created by
         // moving collapsed vertices onto the midpoint.
         let (m, _) = weld_exact(mesh);
+        ctl.poll()?;
         *mesh = m;
     }
-    total
+    Ok(total)
 }
+
+type DeepSignature = (
+    usize,
+    usize,
+    usize,
+    usize,
+    usize,
+    usize,
+    usize,
+    usize,
+    usize,
+);
 
 fn residual_for(category: &str, post: &Diagnostics) -> Option<usize> {
     match category {
@@ -285,6 +310,36 @@ pub fn deep_repair_with_options(
     deep: &DeepRepairOptions,
     progress: &mut dyn FnMut(&str, usize, usize, usize),
 ) -> DeepRepairOutcome {
+    let cancel = AtomicBool::new(false);
+    deep_repair_with_control(input, opts, deep, progress, &cancel)
+        .expect("non-cancellable deep repair cannot be cancelled")
+}
+
+/// [`deep_repair_with_options`] with a cancellation token. Returns `None`
+/// when the token flips: the active round stops at the next pass boundary or
+/// inner-loop poll and no partial report is produced (distinct from a failed
+/// repair, which returns `Some` with an honest report). The wall-clock budget
+/// is also honoured inside a round, not only between rounds.
+pub fn deep_repair_with_control(
+    input: &Mesh,
+    opts: &RepairOptions,
+    deep: &DeepRepairOptions,
+    progress: &mut dyn FnMut(&str, usize, usize, usize),
+    cancel: &AtomicBool,
+) -> Option<DeepRepairOutcome> {
+    if cancel.load(Ordering::Relaxed) {
+        return None;
+    }
+    deep_repair_impl(input, opts, deep, progress, cancel).ok()
+}
+
+fn deep_repair_impl(
+    input: &Mesh,
+    opts: &RepairOptions,
+    deep: &DeepRepairOptions,
+    progress: &mut dyn FnMut(&str, usize, usize, usize),
+    cancel: &AtomicBool,
+) -> Result<DeepRepairOutcome, RepairStop> {
     let start = Instant::now();
     let max_rounds = deep.max_rounds.max(1);
     let max_time = if deep.max_time_s.is_finite() && deep.max_time_s > 0.0 {
@@ -292,21 +347,51 @@ pub fn deep_repair_with_options(
     } else {
         DeepRepairOptions::default().max_time_s
     };
+    // Clamp so a hostile/huge --max-time can never overflow Instant.
+    let deadline = start + Duration::from_secs_f64(max_time.clamp(1e-9, 1e9));
     let mut first_report: Option<RepairReport> = None;
     let mut last_warnings: Vec<String> = Vec::new();
     let mut actions_all: Vec<RepairItem> = Vec::new();
     let mut current: Option<Mesh> = None;
     let mut rounds = 0usize;
-    let mut prev_sig: Option<(usize, usize, usize, usize, usize, usize, usize)> = None;
+    let mut stopped_by_time = false;
+    let mut prev_sig: Option<DeepSignature> = None;
+    // Intermediate rounds only need topology/geometry clearing: kernel
+    // validation and wall-thickness checks are advisory and run once on the
+    // final mesh below (skipping them per round keeps a pathological round
+    // bounded and the cancellation poll gap short).
+    let round_opts = RepairOptions {
+        validate_with_kernel: false,
+        wall_thickness_mm: None,
+        ..opts.clone()
+    };
 
     for round in 1..=max_rounds {
-        if round > 1 && start.elapsed().as_secs_f64() >= max_time {
+        if round > 1 && (Instant::now() >= deadline || cancel.load(Ordering::Relaxed)) {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(RepairStop::Cancelled);
+            }
+            stopped_by_time = true;
             break;
         }
         progress("repair", round, round, max_rounds);
-        let out = match &current {
-            Some(m) => crate::repair_with_options(m, opts),
-            None => crate::repair_with_options(input, opts),
+        let ctl = RepairControl::with_deadline(cancel, deadline);
+        let mut pass_noop = |_: &str| {};
+        let repaired = match &current {
+            Some(m) => {
+                crate::repair_with_deadline(m, &round_opts, &mut pass_noop, cancel, deadline)
+            }
+            None => {
+                crate::repair_with_deadline(input, &round_opts, &mut pass_noop, cancel, deadline)
+            }
+        };
+        let out = match repaired {
+            Ok(out) => out,
+            Err(RepairStop::Cancelled) => return Err(RepairStop::Cancelled),
+            Err(RepairStop::TimedOut) => {
+                stopped_by_time = true;
+                break;
+            }
         };
         let mut mesh = out.mesh;
         let report = out.report;
@@ -318,7 +403,15 @@ pub fn deep_repair_with_options(
         rounds = round;
 
         progress("clean", round, round, max_rounds);
-        let collapsed = collapse_sliver_triangles(&mut mesh);
+        let collapsed = match collapse_sliver_triangles(&mut mesh, &ctl) {
+            Ok(c) => c,
+            Err(RepairStop::Cancelled) => return Err(RepairStop::Cancelled),
+            Err(RepairStop::TimedOut) => {
+                current = Some(mesh);
+                stopped_by_time = true;
+                break;
+            }
+        };
         if collapsed > 0 {
             actions_all.push(item(
                 "collapse_sliver_triangles",
@@ -330,7 +423,21 @@ pub fn deep_repair_with_options(
             ));
         }
         progress("diagnose", round, round, max_rounds);
-        let diag = diagnose_welded(&mesh);
+        if ctl.should_stop() == Some(RepairStop::Cancelled) {
+            return Err(RepairStop::Cancelled);
+        }
+        let diag = match crate::topology::diagnose_welded_polled(&mesh, &ctl) {
+            Ok(d) => d,
+            Err(RepairStop::Cancelled) => return Err(RepairStop::Cancelled),
+            Err(RepairStop::TimedOut) => {
+                current = Some(mesh);
+                stopped_by_time = true;
+                break;
+            }
+        };
+        if cancel.load(Ordering::Relaxed) {
+            return Err(RepairStop::Cancelled);
+        }
         let sig = (
             diag.boundary_edges,
             diag.non_manifold_edges,
@@ -339,9 +446,15 @@ pub fn deep_repair_with_options(
             diag.degenerate_triangles,
             diag.duplicate_faces,
             diag.triangles,
+            diag.inverted_shells,
+            diag.shells,
         );
         current = Some(mesh);
         if strict_watertight(&diag) {
+            break;
+        }
+        if Instant::now() >= deadline {
+            stopped_by_time = true;
             break;
         }
         if prev_sig == Some(sig) && collapsed == 0 {
@@ -350,24 +463,57 @@ pub fn deep_repair_with_options(
         prev_sig = Some(sig);
     }
 
+    // Finalisation: kernel validation and thickness are monolithic calls, so
+    // poll cancellation around them and before mutating any report state.
+    if cancel.load(Ordering::Relaxed) {
+        return Err(RepairStop::Cancelled);
+    }
     let elapsed_s = start.elapsed().as_secs_f64();
     let final_mesh = current.unwrap_or_else(|| input.clone());
-    let final_diag = diagnose_welded(&final_mesh);
+    let have_round = first_report.is_some();
+    let final_ctl = RepairControl::new(cancel);
+    let final_diag = if have_round {
+        crate::topology::diagnose_welded_polled(&final_mesh, &final_ctl)
+            .map_err(|_| RepairStop::Cancelled)?
+    } else {
+        let welded = weld_exact(&final_mesh).0;
+        if cancel.load(Ordering::Relaxed) {
+            return Err(RepairStop::Cancelled);
+        }
+        crate::topology::diagnose_welded_polled(&welded, &final_ctl)
+            .map_err(|_| RepairStop::Cancelled)?
+    };
     let strict_post = strict_watertight(&final_diag);
-    let mut report = first_report.unwrap_or_else(|| crate::repair_with_options(input, opts).report);
+    let mut report = match first_report {
+        Some(report) => report,
+        None => timeout_report(input, &final_diag, opts, max_time, elapsed_s),
+    };
 
     // Update the report to describe original input -> final deep result.
     report.actions_taken = actions_all;
     report.issues = patch_issues(std::mem::take(&mut report.issues), &final_diag);
 
     // Advisory wall-thickness check on the final strictly-watertight mesh.
-    if let Some(threshold_mm) = opts.wall_thickness_mm
+    if have_round
+        && let Some(threshold_mm) = opts.wall_thickness_mm
         && !final_diag.scale_warning
         && final_diag.self_intersections == 0
         && strict_post
     {
+        if cancel.load(Ordering::Relaxed) {
+            return Err(RepairStop::Cancelled);
+        }
         report.issues.retain(|i| i.category != "thin_walls");
-        let tr = crate::thickness::check_wall_thickness(&final_mesh, threshold_mm);
+        let Some(tr) =
+            crate::thickness::check_wall_thickness_with_control(&final_mesh, threshold_mm, &|| {
+                !cancel.load(Ordering::Relaxed)
+            })
+        else {
+            return Err(RepairStop::Cancelled);
+        };
+        if cancel.load(Ordering::Relaxed) {
+            return Err(RepairStop::Cancelled);
+        }
         if tr.flagged {
             let areas = tr.thin_areas.max(1);
             let min = tr.min_thickness_mm.unwrap_or(0.0);
@@ -400,14 +546,27 @@ pub fn deep_repair_with_options(
     // Kernel validation reflects the final mesh, not an intermediate round.
     let mut warnings = if strict_post {
         Vec::new()
-    } else {
+    } else if have_round {
         last_warnings
+    } else {
+        report.warnings.clone()
     };
+    if stopped_by_time && have_round {
+        warnings.push(format!(
+            "Deep repair stopped at the time budget ({max_time:.1} s) after {rounds} round(s)."
+        ));
+    }
     let mut kernel_valid = false;
     let mut kernel_checked = false;
     let kernel_status;
-    if opts.validate_with_kernel && final_mesh.tris.len() <= opts.kernel_validate_max_tris {
+    if have_round
+        && opts.validate_with_kernel
+        && final_mesh.tris.len() <= opts.kernel_validate_max_tris
+    {
         kernel_checked = true;
+        if cancel.load(Ordering::Relaxed) {
+            return Err(RepairStop::Cancelled);
+        }
         match fettle_kernel::validate_with_volume(&final_mesh) {
             Ok(v) => {
                 kernel_valid = true;
@@ -419,6 +578,11 @@ pub fn deep_repair_with_options(
                 warnings.push(format!("Kernel rejected repaired mesh: {e}"));
             }
         }
+        if cancel.load(Ordering::Relaxed) {
+            return Err(RepairStop::Cancelled);
+        }
+    } else if !have_round {
+        kernel_status = "skipped (time budget reached)".to_string();
     } else {
         kernel_status = "skipped (mesh above validation limit)".to_string();
     }
@@ -494,11 +658,74 @@ pub fn deep_repair_with_options(
         elapsed_s: (elapsed_s * 1000.0).round() / 1000.0,
     };
     report.deep = Some(summary.clone());
-    DeepRepairOutcome {
+    Ok(DeepRepairOutcome {
         outcome: crate::RepairOutcome {
             mesh: final_mesh,
             report,
         },
         deep: summary,
+    })
+}
+
+/// Honest report when the time budget fires before the first round finishes:
+/// the mesh is unchanged and the status never claims a repair happened.
+fn timeout_report(
+    input: &Mesh,
+    diag: &Diagnostics,
+    opts: &RepairOptions,
+    max_time: f64,
+    elapsed_s: f64,
+) -> RepairReport {
+    let strict = strict_watertight(diag);
+    let status = if strict { "clean" } else { "could_not_repair" }.to_string();
+    let warnings = vec![format!(
+        "Deep repair stopped at the time budget ({max_time:.1} s) before the first round completed; the mesh was left unchanged."
+    )];
+    RepairReport {
+        schema: "fettle.repair-report/1".to_string(),
+        file: None,
+        command: None,
+        combine: None,
+        notes: Vec::new(),
+        input: ReportInput {
+            triangles: input.tris.len(),
+            watertight: strict,
+            volume_mm3: diag.volume,
+        },
+        result: ReportResult {
+            status: status.clone(),
+            triangles: diag.triangles,
+            watertight: strict,
+            volume_mm3: diag.volume,
+            issues_found: 0,
+            issues_fixed: 0,
+            issues_remaining: 0,
+            warnings: 0,
+            simplify: None,
+        },
+        issues: Vec::new(),
+        issues_found: Vec::new(),
+        verdict: status,
+        actions_taken: Vec::new(),
+        warnings,
+        triangles_before: input.tris.len(),
+        triangles_after: diag.triangles,
+        volume_before: diag.volume,
+        volume_after: diag.volume,
+        geometry_changed: false,
+        kernel_valid: false,
+        kernel_checked: false,
+        kernel_status: if opts.validate_with_kernel {
+            "skipped (time budget reached)".to_string()
+        } else {
+            "skipped".to_string()
+        },
+        pre: diag.clone(),
+        post: diag.clone(),
+        deep: Some(DeepRepairSummary {
+            rounds: 0,
+            watertight: strict,
+            elapsed_s: (elapsed_s * 1000.0).round() / 1000.0,
+        }),
     }
 }
