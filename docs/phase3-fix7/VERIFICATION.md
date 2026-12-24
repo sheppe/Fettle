@@ -1,6 +1,6 @@
 # Phase 3.8 (phase3-fix7) — Independent verification plan (DR-T5)
 
-**Owner:** @application-tester · **Ticket:** DR-T5 · **Round:** R1 plan + baseline; **R2 executed 2026-12-24** on code `cc56fdd` @ HEAD `79c9e6c` — results in §10, evidence `tools/verify/results/phase3-fix7/round2/` (§0). **R2 verdict: FAIL — 1 open P1 (R2-F1 / F-0: busy card under the report dialog in the canonical owner flow); fix round R3 required.**
+**Owner:** @application-tester · **Ticket:** DR-T5 · **Round:** R1 plan + baseline; **R2 executed 2026-12-24** on code `cc56fdd` @ HEAD `79c9e6c` — results in §10, evidence `tools/verify/results/phase3-fix7/round2/` (§0), **verdict FAIL — 1 open P1 (R2-F1 / F-0)**; **R3 executed 2026-12-24** on the fix `c0cdb1f` @ HEAD `2bf3ad5` — results in §11, evidence `tools/verify/results/phase3-fix7/round3/`, **final verdict PASS — F-0 CLOSED, 0 open P0/P1.**
 **Code baseline:** `50f53db` (docs HEAD at capture `fa3ce67`; code identical) · **Baseline release binary:** `target/release/fettle` sha256 `c09193678b22c334e0bebcf71f8e5f962ca48c34315d2ff4a5ac9850a6f372c2` (built 2026-12-24 11:35 from `50f53db`; copy pinned at `~/.hermes/cache/scratch/fettle-deep-repair/fettle-baseline-50f53db`)
 **Owner file:** `~/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl` — 79,993,634 B, sha256 `36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df`, 1,599,871 tris (never committed; never write `~/.hermes/attachments`)
 **Owner goal:** deep repair succeeds on the owner file ("repair anything"); Cancel is available and clear.
@@ -212,7 +212,7 @@ The pilot run of `gate.py` was validated against the baseline binary on a deep-r
 
 ---
 
-## 10. R2 executed results — verdict PASS (evidence: `tools/verify/results/phase3-fix7/round2/`)
+## 10. R2 executed results — verdict FAIL (superseded by R3, §11) (evidence: `tools/verify/results/phase3-fix7/round2/`)
 
 Run date 2026-12-24 · HEAD `79c9e6c` (code = `cc56fdd`; `crates/cli` untouched) · release binaries at this tree: `fettle` sha256 `60abee58…`, `fettle-app` sha256 `6a25fa58…`, `ui_harness` sha256 `1ea7189d…` (`round2/logs/binaries.sha256`, `round2/manifest.json`). Detailed findings + evidence paths: `round2/FINDINGS.md`.
 
@@ -240,3 +240,42 @@ Run date 2026-12-24 · HEAD `79c9e6c` (code = `cc56fdd`; `crates/cli` untouched)
 P3 findings: `F-1` gate target/rounds check alignment (tester tooling, fixed) · `F-2` static-audit `#[cfg(test)]`/comment false positives (tester tooling, pre-existing, fixed; hostile self-test FAILs as required) · `F-3` simplify leaves 3 micro-shells inside-out (pre-existing: baseline binary byte-identical; `fettle repair` fixes) · `F-4` hollow cavity shell is expected (amendment in §3) · `F-5` `--max-time 1` wall is I/O-dominated (budget 1.004 s; fixed CLI I/O 3.2–4.2 s; 2.0 s target unreachable, 5.0 s limit marginal) · `F-6` `deep.stopped` not in JSON · `F-7` CLI SIGINT shape B · `F-8` 3 harness fixtures pruned.
 
 **Verdict:** DR-T2 (deep repair, V-T2.1–V-T2.8), DR-T3 CLI/engine (V-T3.1–V-T3.2), V-T3.3–V-T3.6, V-T3.9–V-T3.11 and gates V-R1–V-R8 are green; **R2 is FAIL — 1 open P1 (F-0 / R2-F1): V-T3.7 and V-T3.8 fail in the canonical owner flow (busy card occluded by the report dialog, Cancel unreachable).** **Fix round R3 required:** engineer raises the card layer above the modal every frame while busy; tester re-runs `ui_fix13_cancel_repair` (must be 23/23) + gate; UX re-reviews checks 67/68/71/72 on `:20`. Suggested follow-ups (not blocking): F-3 simplify micro-shell orientation, F-5 CLI output rewrite on a 0-round budget stop, F-8 harness fixture handling, optional F-6 `deep.stopped` field.
+
+---
+
+## 11. R3 executed results — **verdict PASS** (evidence: `tools/verify/results/phase3-fix7/round3/`)
+
+Run date 2026-12-24 · HEAD `2bf3ad54c9b53b7e1a21c18e9f8989bd34ddb181` — fix `c0cdb1f` (`fix(app): keep busy card layer above the report modal every frame (R2-F1/F-0)`; only `crates/app/src/lib.rs` +88/−1 since R2's `cc56fdd`) · release binaries at this tree: `fettle` sha256 `60abee58…` (unchanged — CLI untouched), `fettle-app` sha256 `efaf3bb7…` (rebuilt with the fix), `ui_harness` sha256 `792ad7f6…` (recompiled `fettle-app` + harness from source; hash not rebuild-stable) (`round3/logs/binaries.sha256`, `round3/manifest.json`). Detailed findings + evidence paths: `round3/FINDINGS.md`.
+
+### 11.1 The fix (code review)
+
+- `show_busy_card_layer` now calls `ctx.move_to_top(egui::LayerId::new(egui::Order::Foreground, card_id))` after showing the card **every frame while busy** → the card layer outranks the modal layer in every creation order (card-first, dialog-first, same-frame click).
+- New unit test `phase38_cancel_tests::busy_card_layer_is_above_modal_in_every_creation_order` asserts card layer index > modal layer index in both creation orders; passes in `cargo test --workspace`.
+- Hostile scan of the 88 added lines: no `owlbear`/`1599871`/`sha256`/filename/`env::var`/`include_*`/`unsafe`/`rand`/path references; no special-casing; no changes in `crates/{repair,scene,cli}`.
+
+### 11.2 Gate (`phase3_fix7_gate.py --out …/round3`) — **GATE PASS 7/7**
+
+| Step | Result | Measured |
+|---|---|---|
+| `deep_owner` | PASS | exit 0, wall 31.27 s, `deep = {rounds 3, watertight true, elapsed_s 22.942}`, `repaired`, issues_remaining 0, 1,600,010 tris; check_mesh strict (all zero counts, volume 4378.0515, 4 shells); re-diagnose `checked`, kernel_valid true; STL sha256 `80fcf813…` (**byte-identical to R2**) |
+| `deep_owner_repeat` | PASS | byte-identical STL (`80fcf813…` both), same report digest, same check_mesh fields |
+| `deep_max_time_1` | PASS | exit 1, wall **4.069 s** (limit ≤ 5.0; target 2.0 missed, recorded in `targets`, F-5), `deep = {rounds 0, elapsed_s 1.003}` (+0.3 % over the 1 s budget), honest 0-round report, budget named in stdout |
+| `sigint_cancel` | PASS (shape B) | returncode −2 (shell exit 130) 0.006 s after SIGINT at t = 2.0 s; no JSON, no output STL |
+| `matrix` | PASS | 41 cells: 32 success / 4 honest_fail / 5 n_a; 0 drift vs `phase3-kernel/baseline.json`; honest_fail set unchanged |
+| `owner_ops` | PASS | simplify / hollow / cut / settle / emboss("F", face bottom) / repair / deep_repair all exit 0; outputs core-watertight; `repair`/`deep_repair` clean no-ops; same two recorded exceptions as R2 (simplify `inverted_shells 3` F-3; hollow `inverted_shells 1` cavity F-4) |
+| `checks` | PASS | fmt, clippy -D warnings, layers, license, SPDX 93/0, docs **27/27**, `cargo test --workspace` **258 passed / 0 failed / 0 ignored** (R2: 257; +1 = new layer-order unit test), static audit PASS (0 violations) |
+
+### 11.3 Harness (`phase3_fix7_harness_run.py --out …/round3/harness`) — **64/67 cases, 450/453 checks**
+
+- **`ui_fix13_cancel_repair`: 23/23 checks, case PASS** (149.99 s) — **F-0 repro `f13_canonical_busy_card_above_dialog_cancel_clickable` now PASS**: first busy `Deep repairing… 1/5 rounds · 0.0 s`, `Cancel operation` Button 112 × 32 enabled rect `[684.5, 92.0, 796.5, 124.0]`, retry disabled during run, **pointer click latency 1.71 ms**, **worker stop 0.02 ms**, status exact `Cancelled. Scene unchanged.`, dialog `RepairReport` unaffected with retry re-enabled, digest/tris/undo unchanged, 1.53 s stale window (36 steps) inert. A standalone `--only ui_fix13_cancel_repair` confirmation run before the gate was also 23/23 (144.77 s; latency 2.76 ms, worker stop 61.07 ms).
+- All 23 checks green (21 dialog-first + `f13_canonical_repair_card_first_opens_report_dialog` + `f13_canonical_busy_card_above_dialog_cancel_clickable`); repair cancel 1.12 ms / worker stop 124.94 ms; deep cancel 2.20 ms / 0.02 ms; import cancel 1.36 ms / 210.29 ms; Close-then-cancel OK; final in-app deep repair 30.68 s → `Result: Repaired — 7 found, 7 fixed, 0 remaining. Mesh is watertight.`, saved STL strict, 1,600,010 tris.
+- 63 other runnable cases PASS (incl. `render_correctness_regression` 6/6, `render_baseline` 5/5, `stress` 11/11, `async_boolean` 14/14, `ui_fix_t8_dialogs` 6/6, `ui_fix_busy_card` 3/3, `ui_fix_r5_2_shortcuts` 4/4, `ui_fix_p2_polish` 4/4).
+- 3 cases fail only their fixture-present precheck (F-8, unchanged): `owlbear_drag_smoke`, `owlbear_simplify_async`, `simplify_guard_checks`.
+
+### 11.4 Findings status and final verdict
+
+- **F-0 / R2-F1 — CLOSED** (P1 → fixed at `c0cdb1f`, verified in the canonical owner flow; V-T3.7/V-T3.8 PASS).
+- All other R2 verdicts and findings stand: F-1, F-2 closed in R2 (tester tooling); F-3, F-4, F-5, F-6, F-7, F-8 unchanged P3 notes/follow-ups. No new findings in R3.
+- **Open P0/P1 count: 0.**
+
+**Final verdict: PASS.** DR-T2 (V-T2.1–V-T2.8), DR-T3 (V-T3.1–V-T3.11, including V-T3.7/V-T3.8 in the canonical owner flow) and all regression gates V-R1–V-R9 (with the 3 pre-existing F-8 fixture-absent cases recorded) are green on code `c0cdb1f` @ HEAD `2bf3ad5`. Suggested follow-ups (not blocking): F-3 simplify micro-shell orientation, F-5 CLI output rewrite on a 0-round budget stop, F-8 harness fixture handling, optional F-6 `deep.stopped` field.

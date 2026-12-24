@@ -1,0 +1,107 @@
+{
+  "schema": "fettle.repair-report/1",
+  "file": "/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl",
+  "command": "/home/sheppe/projects/fettle/target/release/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl --deep --max-time 1 --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix7/round3/deep_max_time_1.json -o /home/sheppe/.hermes/cache/scratch/fettle-p38-gate/deep_max_time_1_out.stl",
+  "combine": null,
+  "notes": [],
+  "input": {
+    "triangles": 1599871,
+    "watertight": false,
+    "volume_mm3": 4378.087446251696
+  },
+  "result": {
+    "status": "could_not_repair",
+    "triangles": 1599871,
+    "watertight": false,
+    "volume_mm3": 4378.087446251696,
+    "issues_found": 0,
+    "issues_fixed": 0,
+    "issues_remaining": 0,
+    "warnings": 0,
+    "simplify": null
+  },
+  "issues": [],
+  "issues_found": [],
+  "verdict": "could_not_repair",
+  "actions_taken": [],
+  "warnings": [
+    "Deep repair stopped at the time budget (1.0 s) before the first round completed; the mesh was left unchanged."
+  ],
+  "triangles_before": 1599871,
+  "triangles_after": 1599871,
+  "volume_before": 4378.087446251696,
+  "volume_after": 4378.087446251696,
+  "geometry_changed": false,
+  "kernel_valid": false,
+  "kernel_checked": false,
+  "kernel_status": "skipped (time budget reached)",
+  "pre": {
+    "input_vertices": 799901,
+    "vertices": 799901,
+    "triangles": 1599871,
+    "bbox_min": [
+      -65.02545166015625,
+      -25.25112533569336,
+      0.0
+    ],
+    "bbox_max": [
+      -40.40559005737305,
+      -2.438992500305176,
+      22.863048553466797
+    ],
+    "bbox_diag": 40.61095885346435,
+    "boundary_edges": 430,
+    "non_manifold_edges": 13,
+    "non_manifold_vertices": 24,
+    "inconsistent_edges": 8,
+    "degenerate_triangles": 1,
+    "duplicate_faces": 4,
+    "shells": 14,
+    "inverted_shells": 5,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": false,
+    "watertight": false,
+    "volume": 4378.087446251696,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  },
+  "post": {
+    "input_vertices": 4799613,
+    "vertices": 799901,
+    "triangles": 1599871,
+    "bbox_min": [
+      -65.02545166015625,
+      -25.25112533569336,
+      0.0
+    ],
+    "bbox_max": [
+      -40.40559005737305,
+      -2.438992500305176,
+      22.863048553466797
+    ],
+    "bbox_diag": 40.61095885346435,
+    "boundary_edges": 430,
+    "non_manifold_edges": 13,
+    "non_manifold_vertices": 24,
+    "inconsistent_edges": 8,
+    "degenerate_triangles": 1,
+    "duplicate_faces": 4,
+    "shells": 14,
+    "inverted_shells": 5,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": false,
+    "watertight": false,
+    "volume": 4378.087446251696,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  },
+  "deep": {
+    "rounds": 0,
+    "watertight": false,
+    "elapsed_s": 1.003
+  }
+}

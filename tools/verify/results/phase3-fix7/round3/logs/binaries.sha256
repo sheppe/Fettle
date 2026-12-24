@@ -1,0 +1,3 @@
+60abee58e63f473d54e3bb1b43c31bcdd854febeeff28695aaa38a128208a91a  target/release/fettle
+efaf3bb7930a678f5994dcdb2d642c21a67106571538fd2f191012aa12e575a4  target/release/fettle-app
+792ad7f6fbf0a5d46f50ec43064f1f02843f31b2553772ca38c1c408842ccbe1  tools/verify/ui_harness/target/release/fettle-ui-harness

@@ -1,0 +1,20 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "simplify_guard_checks",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f6_guard_raw_owl_present",
+      "ok": false,
+      "detail": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p36/Owlbear_01_32mm.stl"
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 0.446917,
+  "data": null
+}

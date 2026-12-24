@@ -1,0 +1,103 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_menus",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f9_t6_help_menu_items",
+      "ok": true,
+      "detail": {
+        "items": {
+          "About Fettle": true,
+          "Keyboard shortcuts": true,
+          "Report an issue": true,
+          "Troubleshooting": true,
+          "User guide": true
+        },
+        "old_About_exact_label_present": false
+      }
+    },
+    {
+      "name": "f9_t6_keyboard_shortcuts_dialog_rows",
+      "ok": true,
+      "detail": {
+        "close_present": true,
+        "dialog": "Some(KeyboardShortcuts)",
+        "dialog_open": true,
+        "menu_click": true,
+        "missing_actions": [],
+        "missing_keys": [],
+        "painted_text_count": 89,
+        "rows_expected": 17,
+        "title_painted_or_label": true
+      }
+    },
+    {
+      "name": "f9_t6_keyboard_shortcuts_close_button",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "dialog_after": "None"
+      }
+    },
+    {
+      "name": "f9_t6_keyboard_shortcuts_escape_closes",
+      "ok": true,
+      "detail": {
+        "dialog_after_escape": "None",
+        "reopened": true
+      }
+    },
+    {
+      "name": "f9_t6_file_menu_plain_labels_and_hints",
+      "ok": true,
+      "detail": {
+        "hints": {
+          "Ctrl+E": true,
+          "Ctrl+I": true,
+          "Ctrl+N": true,
+          "Ctrl+O": true,
+          "Ctrl+Q": true,
+          "Ctrl+S": true,
+          "Ctrl+Shift+S": true
+        },
+        "open_recent_arrow_in_accesskit_label": false,
+        "plain_items": true
+      }
+    },
+    {
+      "name": "f9_t6_settle_disabled_zero_selection_with_tooltip",
+      "ok": true,
+      "detail": {
+        "settle_arrow_accesskit_label": false,
+        "settle_disabled_zero_selection": true,
+        "settle_node_rect": [
+          188.0,
+          168.0,
+          408.0,
+          198.0
+        ],
+        "settle_plain_label": true,
+        "settle_visual_arrow_painted": true,
+        "sibling_disabled_cut_tooltip_visible": false,
+        "tooltip_accesskit_label": true,
+        "tooltip_painted": true,
+        "tooltip_select_one_object_first_visible": true
+      }
+    },
+    {
+      "name": "f9_t6_settle_enabled_one_selection",
+      "ok": true,
+      "detail": {
+        "selection_len": 1,
+        "settle_disabled_one_selection": false
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 48.391607,
+  "data": null
+}

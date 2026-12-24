@@ -1,0 +1,25 @@
+{
+ "schema": "fettle.verify.phase3_fix7_harness/1",
+ "harness": "/home/sheppe/projects/fettle/tools/verify/ui_harness/target/release/fettle-ui-harness",
+ "cases_total_in_binary": 67,
+ "cases": [
+  {
+   "case": "ui_fix13_cancel_repair",
+   "passed": true,
+   "exit": 0,
+   "timed_out": false,
+   "checks_ok": 23,
+   "checks_total": 23,
+   "failed_checks": [],
+   "elapsed_ms": 144746.754239,
+   "wall_s": 144.77,
+   "report": "/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/r3_quick/cases/ui_fix13_cancel_repair.json"
+  }
+ ],
+ "started": "2026-12-24T15:46:27-0700",
+ "cases_passed": 1,
+ "cases_failed": 0,
+ "checks_passed": 23,
+ "checks_total": 23,
+ "passed": true
+}

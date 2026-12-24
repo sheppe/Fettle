@@ -8,6 +8,8 @@
 
 **VERDICT: FAIL — 1 open P1 (F-0 / R2-F1).** DR-T2: 8/8 green (V-T2.1–V-T2.8). DR-T3: CLI/engine green (V-T3.1–V-T3.2); cancel mechanics, copy and reports green in the dialog-first ordering exercised by the harness (21/21 checks) — **but the canonical owner flow fails: the busy card is painted under the open report dialog during deep repair and `Cancel operation` is unreachable (F-0, P1; V-T3.7/V-T3.8 FAIL).** Fix round (R3) required. Regression gates V-R1–V-R8 green; V-R9 harness 67 cases: **63 pass / 4 fail** (3 fixture-absent F-8 + `ui_fix13_cancel_repair` on its 1 failing canonical-ordering check of 23). Eight further P3 observations/findings in §5 (none blocks close-out); two tester-owned tool fixes (F-1, F-2) were required and re-validated (hostile + baseline self-tests), and the harness gained the canonical-ordering stage that reproduces F-0.
 
+> **R3 addendum (2026-12-24): F-0 / R2-F1 is CLOSED.** Fixed at `c0cdb1f`; re-verification in [`../round3/FINDINGS.md`](../round3/FINDINGS.md): gate PASS 7/7, harness 64/67 cases (450/453 checks), `ui_fix13_cancel_repair` **23/23** including `f13_canonical_busy_card_above_dialog_cancel_clickable` (latency 1.71 ms, worker stop 0.02 ms, `Cancelled. Scene unchanged.`, dialog unchanged). Final verdict PASS, 0 open P0/P1. The R2 verdict and all other R2 findings stand as recorded below.
+
 ---
 
 ## 1. Tree and binaries

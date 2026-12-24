@@ -1,0 +1,424 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "live_pan_toggle",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f5_prefs_default_checked_true",
+      "ok": true,
+      "detail": {
+        "applies_copy": true,
+        "checked": true,
+        "opened": true
+      }
+    },
+    {
+      "name": "f5_fusion_default_shift_rmb_pan_negative_up",
+      "ok": true,
+      "detail": {
+        "after": [
+          -0.36543190479278564,
+          -3.25791597366333,
+          2.8409910202026367
+        ],
+        "before": [
+          -1.8011878728866577,
+          -1.369270920753479,
+          10.0
+        ],
+        "delta": [
+          1.435755968093872,
+          -1.888645052909851,
+          -7.159008979797363
+        ],
+        "delta_norm": 7.541869163513184,
+        "right_dot": -2.384185791015625e-7,
+        "up_dot": -7.541869163513184
+      }
+    },
+    {
+      "name": "f5_fusion_default_shift_mmb_pan_negative_up",
+      "ok": true,
+      "detail": {
+        "after": [
+          -0.7308639287948608,
+          -6.51583194732666,
+          -4.318017959594727
+        ],
+        "before": [
+          -2.1666197776794434,
+          -4.6271867752075195,
+          2.8409910202026367
+        ],
+        "delta": [
+          1.4357558488845825,
+          -1.8886451721191406,
+          -7.159008979797363
+        ],
+        "delta_norm": 7.541869163513184,
+        "right_dot": -3.5762786865234375e-7,
+        "up_dot": -7.541869163513184
+      }
+    },
+    {
+      "name": "f5_plain_rmb_is_orbit_target_unchanged",
+      "ok": true,
+      "detail": {
+        "d_pitch": 0.3200000524520874,
+        "d_yaw": 0.0,
+        "pitch_after": 0.64000004529953,
+        "pitch_before": 0.3199999928474426,
+        "target_after": [
+          -0.7308639287948608,
+          -6.51583194732666,
+          -4.318017959594727
+        ],
+        "target_before": [
+          -0.7308639287948608,
+          -6.51583194732666,
+          -4.318017959594727
+        ],
+        "target_delta_norm": 0.0,
+        "yaw_after": 0.6499999761581421,
+        "yaw_before": 0.6499999761581421
+      }
+    },
+    {
+      "name": "f5_live_checkbox_click_off_closes_prefs",
+      "ok": true,
+      "detail": {
+        "applies_copy": true,
+        "checked_after": false,
+        "closed": true,
+        "dialog_state": "None",
+        "settings_file": "{\n  \"navigation_preset\": \"fusion\",\n  \"invert_pan\": false\n}",
+        "toggled": true
+      }
+    },
+    {
+      "name": "f5_live_toggle_off_flips_shift_rmb_immediate",
+      "ok": true,
+      "detail": {
+        "detail": {
+          "after": [
+            -5.25779390335083,
+            -4.29956579208374,
+            1.7312825918197632
+          ],
+          "before": [
+            -2.5320515632629395,
+            -7.88510274887085,
+            -4.318017959594727
+          ],
+          "delta": [
+            -2.7257423400878906,
+            3.5855369567871094,
+            6.049300670623779
+          ],
+          "delta_norm": 7.541869163513184,
+          "right_dot": -9.5367431640625e-7,
+          "up_dot": 7.541868209838867
+        },
+        "up_dot_off": 7.541868209838867,
+        "up_dot_on": -7.541869163513184
+      }
+    },
+    {
+      "name": "f5_live_toggle_off_flips_shift_mmb_immediate",
+      "ok": true,
+      "detail": {
+        "detail": {
+          "after": [
+            -9.784721374511719,
+            -2.0832996368408203,
+            7.780583381652832
+          ],
+          "before": [
+            -7.058981895446777,
+            -5.66883659362793,
+            1.7312825918197632
+          ],
+          "delta": [
+            -2.7257394790649414,
+            3.5855369567871094,
+            6.049300670623779
+          ],
+          "delta_norm": 7.541867733001709,
+          "right_dot": 1.430511474609375e-6,
+          "up_dot": 7.541867256164551
+        },
+        "up_dot_off": 7.541867256164551,
+        "up_dot_on": -7.541869163513184
+      }
+    },
+    {
+      "name": "f5_plain_rmb_orbit_vertical_flips_with_toggle",
+      "ok": true,
+      "detail": {
+        "orbit_after_toggle_off": {
+          "d_pitch": -0.31999996304512024,
+          "d_yaw": 0.0,
+          "pitch_after": 0.3200000822544098,
+          "pitch_before": 0.64000004529953,
+          "target_after": [
+            -9.784721374511719,
+            -2.0832996368408203,
+            7.780583381652832
+          ],
+          "target_before": [
+            -9.784721374511719,
+            -2.0832996368408203,
+            7.780583381652832
+          ],
+          "target_delta_norm": 0.0,
+          "yaw_after": 0.6499999761581421,
+          "yaw_before": 0.6499999761581421
+        },
+        "orbit_default": {
+          "d_pitch": 0.3200000524520874,
+          "d_yaw": 0.0,
+          "pitch_after": 0.64000004529953,
+          "pitch_before": 0.3199999928474426,
+          "target_after": [
+            -0.7308639287948608,
+            -6.51583194732666,
+            -4.318017959594727
+          ],
+          "target_before": [
+            -0.7308639287948608,
+            -6.51583194732666,
+            -4.318017959594727
+          ],
+          "target_delta_norm": 0.0,
+          "yaw_after": 0.6499999761581421,
+          "yaw_before": 0.6499999761581421
+        }
+      }
+    },
+    {
+      "name": "f5_re_toggle_on_flips_back_immediate",
+      "ok": true,
+      "detail": {
+        "checked_after": true,
+        "clicked": true,
+        "closed": true,
+        "mmb_up_dot_off": 7.541867256164551,
+        "mmb_up_dot_on2": -7.541868209838867,
+        "rmb_up_dot_off": 7.541868209838867,
+        "rmb_up_dot_on2": -7.541867733001709
+      }
+    },
+    {
+      "name": "f5_missing_settings_falls_back_inverted_true",
+      "ok": true,
+      "detail": {
+        "after": [
+          -0.36543190479278564,
+          -3.25791597366333,
+          2.8409910202026367
+        ],
+        "before": [
+          -1.8011878728866577,
+          -1.369270920753479,
+          10.0
+        ],
+        "delta": [
+          1.435755968093872,
+          -1.888645052909851,
+          -7.159008979797363
+        ],
+        "delta_norm": 7.541869163513184,
+        "right_dot": -2.384185791015625e-7,
+        "up_dot": -7.541869163513184
+      }
+    },
+    {
+      "name": "f5_corrupt_settings_fall_back_inverted_true",
+      "ok": true,
+      "detail": [
+        {
+          "body": "{ not json",
+          "ok": true,
+          "up_dot": -7.541869163513184
+        },
+        {
+          "body": "{\"invert_pan\":\"garbage\"}",
+          "ok": true,
+          "up_dot": -7.541869163513184
+        },
+        {
+          "body": "{\"invert_pan\":123}",
+          "ok": true,
+          "up_dot": -7.541869163513184
+        }
+      ]
+    },
+    {
+      "name": "f5_blender_shift_mmb_pan_respects_live_toggle",
+      "ok": true,
+      "detail": {
+        "checked_after": false,
+        "closed": true,
+        "detail_off": {
+          "after": [
+            -3.6023755073547363,
+            -2.738542079925537,
+            10.0
+          ],
+          "before": [
+            -2.5255589485168457,
+            -4.155025005340576,
+            4.630744934082031
+          ],
+          "delta": [
+            -1.0768165588378906,
+            1.416482925415039,
+            5.369255065917969
+          ],
+          "delta_norm": 5.656399726867676,
+          "right_dot": 0.0,
+          "up_dot": 5.656399726867676
+        },
+        "detail_on": {
+          "after": [
+            -0.7243710160255432,
+            -2.7857542037963867,
+            4.630744934082031
+          ],
+          "before": [
+            -1.8011878728866577,
+            -1.369270920753479,
+            10.0
+          ],
+          "delta": [
+            1.0768167972564697,
+            -1.4164832830429077,
+            -5.369255065917969
+          ],
+          "delta_norm": 5.656399726867676,
+          "right_dot": 0.0,
+          "up_dot": -5.656400203704834
+        },
+        "gesture": "Shift+MMB",
+        "preset": "blender",
+        "toggled": true,
+        "up_dot_off": 5.656399726867676,
+        "up_dot_on": -5.656400203704834
+      }
+    },
+    {
+      "name": "f5_solidworks_ctrl_mmb_pan_respects_live_toggle",
+      "ok": true,
+      "detail": {
+        "checked_after": false,
+        "closed": true,
+        "detail_off": {
+          "after": [
+            -3.6023755073547363,
+            -2.738542079925537,
+            10.0
+          ],
+          "before": [
+            -2.5255589485168457,
+            -4.155025005340576,
+            4.630744934082031
+          ],
+          "delta": [
+            -1.0768165588378906,
+            1.416482925415039,
+            5.369255065917969
+          ],
+          "delta_norm": 5.656399726867676,
+          "right_dot": 0.0,
+          "up_dot": 5.656399726867676
+        },
+        "detail_on": {
+          "after": [
+            -0.7243710160255432,
+            -2.7857542037963867,
+            4.630744934082031
+          ],
+          "before": [
+            -1.8011878728866577,
+            -1.369270920753479,
+            10.0
+          ],
+          "delta": [
+            1.0768167972564697,
+            -1.4164832830429077,
+            -5.369255065917969
+          ],
+          "delta_norm": 5.656399726867676,
+          "right_dot": 0.0,
+          "up_dot": -5.656400203704834
+        },
+        "gesture": "Ctrl+MMB",
+        "preset": "solidworks",
+        "toggled": true,
+        "up_dot_off": 5.656399726867676,
+        "up_dot_on": -5.656400203704834
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 169.552503,
+  "data": {
+    "blender": {
+      "up_dot_off": 5.656399726867676,
+      "up_dot_on": -5.656400203704834
+    },
+    "fusion": {
+      "orbit_after_off": {
+        "d_pitch": -0.31999996304512024,
+        "d_yaw": 0.0,
+        "pitch_after": 0.3200000822544098,
+        "pitch_before": 0.64000004529953,
+        "target_after": [
+          -9.784721374511719,
+          -2.0832996368408203,
+          7.780583381652832
+        ],
+        "target_before": [
+          -9.784721374511719,
+          -2.0832996368408203,
+          7.780583381652832
+        ],
+        "target_delta_norm": 0.0,
+        "yaw_after": 0.6499999761581421,
+        "yaw_before": 0.6499999761581421
+      },
+      "orbit_default": {
+        "d_pitch": 0.3200000524520874,
+        "d_yaw": 0.0,
+        "pitch_after": 0.64000004529953,
+        "pitch_before": 0.3199999928474426,
+        "target_after": [
+          -0.7308639287948608,
+          -6.51583194732666,
+          -4.318017959594727
+        ],
+        "target_before": [
+          -0.7308639287948608,
+          -6.51583194732666,
+          -4.318017959594727
+        ],
+        "target_delta_norm": 0.0,
+        "yaw_after": 0.6499999761581421,
+        "yaw_before": 0.6499999761581421
+      },
+      "up_dot_default_mmb": -7.541869163513184,
+      "up_dot_default_rmb": -7.541869163513184,
+      "up_dot_off_mmb": 7.541867256164551,
+      "up_dot_off_rmb": 7.541868209838867,
+      "up_dot_on2_mmb": -7.541868209838867,
+      "up_dot_on2_rmb": -7.541867733001709
+    },
+    "solidworks": {
+      "up_dot_off": 5.656399726867676,
+      "up_dot_on": -5.656400203704834
+    }
+  }
+}

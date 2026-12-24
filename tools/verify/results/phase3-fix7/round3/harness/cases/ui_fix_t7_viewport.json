@@ -1,0 +1,266 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_t7_viewport",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f10_t7_default_camera_yaw_0_65_pitch_0_32",
+      "ok": true,
+      "detail": {
+        "expected_pitch": 0.32,
+        "expected_yaw": 0.65,
+        "pitch": 0.3199999928474426,
+        "tolerance": 0.005,
+        "yaw": 0.6499999761581421
+      }
+    },
+    {
+      "name": "f10_t7_compass_96x96_top_right_12px_six_targets",
+      "ok": true,
+      "detail": {
+        "compass_bbox": [
+          893.0,
+          80.0,
+          989.0,
+          176.0
+        ],
+        "expected_bbox": [
+          893.0,
+          80.0,
+          989.0,
+          176.0
+        ],
+        "height": 96.0,
+        "old_plus_pills_present": false,
+        "targets_missing": [],
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ],
+        "width": 96.0
+      }
+    },
+    {
+      "name": "f10_t7_compass_background_tooltip_copy",
+      "ok": true,
+      "detail": {
+        "expected": "View orientation — click a face to snap the camera",
+        "seen": true
+      }
+    },
+    {
+      "name": "f10_t7_compass_click_six_canonical_views",
+      "ok": true,
+      "detail": [
+        {
+          "clicked": true,
+          "label": "View from right (+X)",
+          "ok": true,
+          "pitch": 0.0,
+          "want_pitch": 0.0,
+          "want_yaw": 1.5707963705062866,
+          "yaw": 1.5707963705062866
+        },
+        {
+          "clicked": true,
+          "label": "View from left (−X)",
+          "ok": true,
+          "pitch": 0.0,
+          "want_pitch": 0.0,
+          "want_yaw": -1.5707963705062866,
+          "yaw": -1.5707963705062866
+        },
+        {
+          "clicked": true,
+          "label": "View from front (+Y)",
+          "ok": true,
+          "pitch": 1.5517897605895996,
+          "want_pitch": 1.5517897605895996,
+          "want_yaw": 0.0,
+          "yaw": 0.0
+        },
+        {
+          "clicked": true,
+          "label": "View from back (−Y)",
+          "ok": true,
+          "pitch": 1.5517897605895996,
+          "want_pitch": 1.5517897605895996,
+          "want_yaw": 3.1415927410125732,
+          "yaw": 3.1415927410125732
+        },
+        {
+          "clicked": true,
+          "label": "View from top (+Z)",
+          "ok": true,
+          "pitch": 1.2000000476837158,
+          "want_pitch": 1.2000000476837158,
+          "want_yaw": 0.0,
+          "yaw": 0.0
+        },
+        {
+          "clicked": true,
+          "label": "View from bottom (−Z)",
+          "ok": true,
+          "pitch": -1.2000000476837158,
+          "want_pitch": -1.2000000476837158,
+          "want_yaw": 0.0,
+          "yaw": 0.0
+        }
+      ]
+    },
+    {
+      "name": "f10_t7_legend_and_50mm_scale_bar_bottom_left",
+      "ok": true,
+      "detail": {
+        "bar_len_px": 160.0,
+        "bar_len_range": [
+          32.0,
+          160.0
+        ],
+        "bar_rect": [
+          252.0,
+          755.0,
+          412.0,
+          759.0
+        ],
+        "legend_rect": [
+          258.0,
+          714.0,
+          421.4375,
+          727.0
+        ],
+        "legend_text": true,
+        "lower_left_checks": [
+          true,
+          true
+        ],
+        "scale_label_present": true,
+        "scale_label_rect": [
+          252.0,
+          739.0,
+          285.90625,
+          752.0
+        ],
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ]
+      }
+    },
+    {
+      "name": "f10_t7_nav_hint_text_and_dismiss_present_bottom",
+      "ok": true,
+      "detail": {
+        "dismiss_button": {
+          "disabled": false,
+          "rect": [
+            880.875,
+            731.0,
+            904.875,
+            761.0
+          ],
+          "role": "Button"
+        },
+        "in_viewport_bottom_band": true,
+        "note": "T7-D1 moved the hint out of viewport centre at 1280; exact separation checked by ui_fix_t7_hint_layout",
+        "text_present": true,
+        "text_rect": [
+          547.5625,
+          739.5,
+          872.875,
+          752.5
+        ],
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ]
+      }
+    },
+    {
+      "name": "f10_t7_nav_hint_hidden_while_modal_open",
+      "ok": true,
+      "detail": {
+        "hidden_with_modal": true,
+        "preferences_opened": true,
+        "visible_after_escape": true
+      }
+    },
+    {
+      "name": "f10_t7_dismiss_button_tooltip_hide_navigation_hint",
+      "ok": true,
+      "detail": {
+        "expected": "Hide navigation hint",
+        "seen": true
+      }
+    },
+    {
+      "name": "f10_t7_nav_hint_dismiss_session_only_not_persisted",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "hidden_after_click": true,
+        "settings_mentions_hint": false,
+        "settings_tail": "",
+        "visible_fresh_launch": true
+      }
+    },
+    {
+      "name": "f10_t7_default_fit_70pct_at_bbox_centre",
+      "ok": true,
+      "detail": {
+        "bbox_centre": [
+          14.003150939941406,
+          0.0,
+          20.0
+        ],
+        "camera_target": [
+          14.003150939941406,
+          0.0,
+          20.0
+        ],
+        "expected_ratio": 0.7,
+        "extent_px": 492.4465637207031,
+        "ratio": 0.7004929782655805,
+        "target_err": 0.0,
+        "tolerance": 0.05,
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ]
+      }
+    },
+    {
+      "name": "f10_t7_fit_view_f6_70pct_preserves_yaw_pitch",
+      "ok": true,
+      "detail": {
+        "extent_px": 492.446533203125,
+        "pitch_after": 0.3199999928474426,
+        "pitch_before": 0.3199999928474426,
+        "ratio": 0.7004929348550853,
+        "target_err": 0.0,
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ],
+        "yaw_after": 0.6499999761581421,
+        "yaw_before": 0.6499999761581421
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 54.135532,
+  "data": null
+}

@@ -1,0 +1,10 @@
+PASS deep_owner (87.8s)
+PASS deep_owner_repeat (75.61s)
+PASS deep_max_time_1 (48.83s)
+  NOTE deep_max_time_1: target missed: wall_s=4.069 > target 2.0 (rounds=0)
+PASS sigint_cancel (2.01s)
+PASS matrix (91.19s)
+PASS owner_ops (453.77s)
+  NOTE owner_ops: recorded non-strict outputs: simplify:inverted_shells_recorded(inverted_shells=3); hollow:cavity_shells_expected(inverted_shells=1)
+PASS checks (207.75s)
+GATE PASS -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix7/round3/gate.json

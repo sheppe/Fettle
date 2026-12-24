@@ -1,0 +1,260 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_t9_selection",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f11_t9_single_chip_copy_top_left_rows_28px_accent_bar",
+      "ok": true,
+      "detail": {
+        "accent_bar_rect": [
+          12.0,
+          140.0,
+          15.0,
+          168.0
+        ],
+        "accent_bar_width_px": 3.0,
+        "bottom_left_bbox_candidates": [],
+        "chip_rect": [
+          261.0,
+          85.0,
+          500.03125,
+          99.0
+        ],
+        "chip_text": "Box 1 — selected · primary · 20 × 20 × 20 mm",
+        "chip_top_left_inset_ok": true,
+        "old_bottom_left_bbox_text_present": false,
+        "primary_badge_present": true,
+        "selected_row_height_px": 28.0,
+        "selected_row_soft_bg_rect": [
+          12.0,
+          140.0,
+          228.0,
+          168.0
+        ],
+        "show_checkbox_rect": [
+          206.0,
+          140.0,
+          236.0,
+          170.0
+        ]
+      }
+    },
+    {
+      "name": "f11_t9_selection_rim_accent_2_5px_no_orange_fill_paint_probe",
+      "ok": true,
+      "detail": {
+        "accent_2_5px_rim_stroke_present": true,
+        "accent_rgb": [
+          47,
+          182,
+          168
+        ],
+        "method": "egui paint-list probe: stroke/fill colour scan of real FettleApp output shapes (viewport GPU shader not pixel-read by kittest)",
+        "old_orange_rgb_255_143_31_present": false,
+        "orange_rgb": [
+          255,
+          143,
+          31
+        ]
+      }
+    },
+    {
+      "name": "f11_t9_hover_outline_1_5px_white_60pct",
+      "ok": true,
+      "detail": {
+        "expected_rgba": [
+          231,
+          234,
+          240,
+          153
+        ],
+        "hover_stroke_present": true,
+        "width": 1.5
+      }
+    },
+    {
+      "name": "f11_t9_multi_chip_copy",
+      "ok": true,
+      "detail": {
+        "chip_rect": [
+          261.0,
+          85.0,
+          497.8125,
+          99.0
+        ],
+        "chip_texts": [
+          {
+            "rect": [
+              782.71875,
+              779.0,
+              984.15625,
+              793.0
+            ],
+            "text": "Repair: 2 of 2 selected objects watertight"
+          },
+          {
+            "rect": [
+              261.0,
+              85.0,
+              497.8125,
+              99.0
+            ],
+            "text": "2 selected · primary: Box 1 · 20 × 20 × 20 mm"
+          }
+        ],
+        "expected_chip": "2 selected · primary: Box 1 · 20 × 20 × 20 mm",
+        "primary_name": "Box 1",
+        "selection_len": 2,
+        "single_format_present": false
+      }
+    },
+    {
+      "name": "f11_t9_gizmo_translate_44px_arrows_14x10_cones_3px_axis_shafts_xyz_labels",
+      "ok": true,
+      "detail": {
+        "all_axes_ok": true,
+        "axes": [
+          {
+            "axis": "X",
+            "cone_base_width_px": 9.999998092651367,
+            "cone_tip_dist_px": 44.00001907348633,
+            "shaft": {
+              "a": [
+                620.5,
+                419.5
+              ],
+              "b": [
+                649.6773681640625,
+                426.477294921875
+              ],
+              "len": 30.000024795532227
+            }
+          },
+          {
+            "axis": "Y",
+            "cone_base_width_px": 9.999992370605469,
+            "cone_tip_dist_px": 43.9999885559082,
+            "shaft": {
+              "a": [
+                620.5,
+                419.5
+              ],
+              "b": [
+                648.2205200195312,
+                408.0294494628906
+              ],
+              "len": 30.00001335144043
+            }
+          },
+          {
+            "axis": "Z",
+            "cone_base_width_px": 10.0,
+            "cone_tip_dist_px": 44.0,
+            "shaft": {
+              "a": [
+                620.5,
+                419.5
+              ],
+              "b": [
+                620.5,
+                389.5
+              ],
+              "len": 30.0
+            }
+          }
+        ],
+        "axis_expect": {
+          "X": [
+            229,
+            83,
+            75
+          ],
+          "Y": [
+            87,
+            184,
+            92
+          ],
+          "Z": [
+            74,
+            143,
+            231
+          ]
+        },
+        "expected_cone_base_width_px": 10.0,
+        "expected_cone_tip_px": 44.0,
+        "expected_shaft_px": 30.0,
+        "labels": [
+          {
+            "dist_from_origin_px": 54.28225326538086,
+            "height_px": 13.0,
+            "letter": "X",
+            "ok": true,
+            "rect": [
+              670.0740966796875,
+              425.093994140625,
+              676.7615966796875,
+              438.093994140625
+            ]
+          },
+          {
+            "dist_from_origin_px": 53.96965408325195,
+            "height_px": 13.0,
+            "letter": "Y",
+            "ok": true,
+            "rect": [
+              667.5488891601562,
+              393.11773681640625,
+              673.7988891601562,
+              406.11773681640625
+            ]
+          },
+          {
+            "dist_from_origin_px": 52.041507720947266,
+            "height_px": 13.0,
+            "letter": "Z",
+            "ok": true,
+            "rect": [
+              619.5,
+              361.0,
+              625.65625,
+              374.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "f11_t9_gizmo_scale_10px_cubes_12px_centre_handle",
+      "ok": true,
+      "detail": {
+        "centre_circle_radius_6_accent_2px": true,
+        "cube_counts_10x10_axis_colors": [
+          1,
+          1,
+          1
+        ],
+        "gizmo_mode": "Scale",
+        "scale_click": true,
+        "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+      }
+    },
+    {
+      "name": "f11_t9_gizmo_rotate_ring_radius_58px_3px_axis_strokes",
+      "ok": true,
+      "detail": {
+        "expected": "3 axis-colour arcs, 3 px stroke, radius 58 px",
+        "gizmo_mode": "Rotate",
+        "ring_segments_at_radius_58_px": 67,
+        "rotate_click": true,
+        "status": "Added Box \"Box 1\" — 20 × 20 × 20 mm."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 91.205059,
+  "data": null
+}

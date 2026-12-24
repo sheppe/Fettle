@@ -1,0 +1,3592 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix13_cancel_repair",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f13_owner_fixture_present",
+      "ok": true,
+      "detail": {
+        "bytes": 79993634,
+        "expected_tris": 1599871,
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl"
+      }
+    },
+    {
+      "name": "f13_import_async_busy_state_shown",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "dispatch_ms": 1.505192,
+        "import_opened": true,
+        "probe": {
+          "busy_samples": [
+            "Importing… 0.0 s",
+            "Importing… 0.1 s",
+            "Importing… 2%",
+            "Importing… 5%",
+            "Importing… 8%",
+            "Importing… 12%",
+            "Importing… 14%",
+            "Importing… 17%",
+            "Importing… 20%",
+            "Importing… 23%",
+            "Importing… 26%",
+            "Importing… 29%",
+            "Importing… 33%",
+            "Importing… 36%",
+            "Importing… 39%",
+            "Importing… 42%",
+            "Importing… 45%",
+            "Importing… 48%",
+            "Importing… 51%",
+            "Importing… 54%",
+            "Importing… 57%",
+            "Importing… 60%",
+            "Importing… 63%",
+            "Importing… 66%",
+            "Importing… 69%",
+            "Importing… 72%",
+            "Importing… 75%",
+            "Importing… 78%",
+            "Importing… 81%",
+            "Importing… 83%"
+          ],
+          "cancel_disabled": false,
+          "cancel_h": 32.0,
+          "cancel_in_viewport_upper": true,
+          "cancel_rect": [
+            684.5,
+            92.0,
+            796.5,
+            124.0
+          ],
+          "cancel_role": "Button",
+          "cancel_seen": true,
+          "cancel_unavailable_seen": false,
+          "cancel_w": 112.0,
+          "card_label_seen": true,
+          "deep_bar_samples": [],
+          "deep_rounds": [],
+          "first_busy": "Importing… 0.0 s",
+          "format_ok": true,
+          "max_step_ms": 0.973599,
+          "op_ended_during_probe": false,
+          "probe_wall_s": 0.151473473,
+          "steps": 56,
+          "threads_busy_max": 2,
+          "threads_idle": 1
+        },
+        "units_dialog": true
+      }
+    },
+    {
+      "name": "f13_import_cancel_click_cancels_scene_unchanged",
+      "ok": true,
+      "detail": {
+        "objects_after": 0,
+        "outcome": {
+          "busy_after": false,
+          "cancel_button_gone": true,
+          "clicked": true,
+          "dialog_after": "None",
+          "digest_unchanged": true,
+          "latency_ms": 1.394181,
+          "max_step_ms": 0.0,
+          "stale_busy": false,
+          "stale_dialog_same": true,
+          "stale_ok": true,
+          "stale_status": "Cancelled. Scene unchanged.",
+          "stale_steps": 279,
+          "stale_window_s": 1.5044924640000001,
+          "status": "Cancelled. Scene unchanged.",
+          "steps_after_click": 1,
+          "target_ms": 1000.0,
+          "threads_after_stop": 1,
+          "tris_unchanged": true,
+          "undo_unchanged": true,
+          "worker_stop_ms": 27.642642
+        }
+      }
+    },
+    {
+      "name": "f13_owner_imported_1599871_tris",
+      "ok": true,
+      "detail": {
+        "expected": 1599871,
+        "import_cancel": {
+          "busy_after": false,
+          "cancel_button_gone": true,
+          "clicked": true,
+          "dialog_after": "None",
+          "digest_unchanged": true,
+          "latency_ms": 1.394181,
+          "max_step_ms": 0.0,
+          "stale_busy": false,
+          "stale_dialog_same": true,
+          "stale_ok": true,
+          "stale_status": "Cancelled. Scene unchanged.",
+          "stale_steps": 279,
+          "stale_window_s": 1.5044924640000001,
+          "status": "Cancelled. Scene unchanged.",
+          "steps_after_click": 1,
+          "target_ms": 1000.0,
+          "threads_after_stop": 1,
+          "tris_unchanged": true,
+          "undo_unchanged": true,
+          "worker_stop_ms": 27.642642
+        },
+        "import_cancelled_first": true,
+        "import_steps": 738,
+        "import_wall_s": 4.692105672,
+        "objects": 1,
+        "tris": 1599871
+      }
+    },
+    {
+      "name": "f13_repair_busy_card_cancel_operation_32px_button",
+      "ok": true,
+      "detail": {
+        "menu_opened": true,
+        "probe": {
+          "busy_samples": [
+            "Repairing… 0.0 s",
+            "Repairing… 0.1 s",
+            "Repairing… 0.2 s",
+            "Repairing… 0.3 s"
+          ],
+          "cancel_disabled": false,
+          "cancel_h": 32.0,
+          "cancel_in_viewport_upper": true,
+          "cancel_rect": [
+            684.5,
+            146.0,
+            796.5,
+            178.0
+          ],
+          "cancel_role": "Button",
+          "cancel_seen": true,
+          "cancel_unavailable_seen": false,
+          "cancel_w": 112.0,
+          "card_label_seen": true,
+          "deep_bar_samples": [],
+          "deep_rounds": [],
+          "first_busy": "Repairing… 0.0 s",
+          "format_ok": true,
+          "max_step_ms": 0.964585,
+          "op_ended_during_probe": false,
+          "probe_wall_s": 0.301329358,
+          "steps": 109,
+          "threads_busy_max": 2,
+          "threads_idle": 1
+        }
+      }
+    },
+    {
+      "name": "f13_repair_busy_no_cancel_unavailable",
+      "ok": true,
+      "detail": {
+        "busy_samples": [
+          "Repairing… 0.0 s",
+          "Repairing… 0.1 s",
+          "Repairing… 0.2 s",
+          "Repairing… 0.3 s"
+        ],
+        "cancel_unavailable_seen": false,
+        "first_busy": "Repairing… 0.0 s"
+      }
+    },
+    {
+      "name": "f13_repair_cancel_outcome_pinned_status_scene_unchanged",
+      "ok": true,
+      "detail": {
+        "busy_after": false,
+        "cancel_button_gone": true,
+        "clicked": true,
+        "dialog_after": "None",
+        "digest_unchanged": true,
+        "latency_ms": 1.1082699999999999,
+        "max_step_ms": 0.0,
+        "stale_busy": false,
+        "stale_dialog_same": true,
+        "stale_ok": true,
+        "stale_status": "Cancelled. Scene unchanged.",
+        "stale_steps": 53,
+        "stale_window_s": 6.044810129,
+        "status": "Cancelled. Scene unchanged.",
+        "steps_after_click": 1,
+        "target_ms": 1000.0,
+        "threads_after_stop": 1,
+        "tris_unchanged": true,
+        "undo_unchanged": true,
+        "worker_stop_ms": 98.278422
+      }
+    },
+    {
+      "name": "f13_repair_cancel_latency_and_worker_stop_within_1s",
+      "ok": true,
+      "detail": {
+        "latency_ms": 1.1082699999999999,
+        "note": "latency = click -> busy cleared + status; worker stop = /proc/self/task back to idle",
+        "target_ms": 1000.0,
+        "threads_after_stop": 1,
+        "threads_idle": 1,
+        "worker_stop_ms": 98.278422
+      }
+    },
+    {
+      "name": "f13_repair_cancel_stale_result_never_applies",
+      "ok": true,
+      "detail": {
+        "digest_unchanged": true,
+        "stale_busy": false,
+        "stale_dialog_same": true,
+        "stale_ok": true,
+        "stale_status": "Cancelled. Scene unchanged.",
+        "stale_steps": 53,
+        "stale_window_s": 6.044810129,
+        "tris": 1599871,
+        "tris_expected": 1599871,
+        "undo": 1,
+        "undo_expected": 1
+      }
+    },
+    {
+      "name": "f13_repair_cancel_repeat_start_healthy",
+      "ok": true,
+      "detail": {
+        "menu_opened": true,
+        "probe": {
+          "busy_samples": [
+            "Repairing… 0.0 s",
+            "Repairing… 0.1 s",
+            "Repairing… 0.2 s"
+          ],
+          "cancel_disabled": false,
+          "cancel_h": 32.0,
+          "cancel_in_viewport_upper": true,
+          "cancel_rect": [
+            684.5,
+            146.0,
+            796.5,
+            178.0
+          ],
+          "cancel_role": "Button",
+          "cancel_seen": true,
+          "cancel_unavailable_seen": false,
+          "cancel_w": 112.0,
+          "card_label_seen": true,
+          "deep_bar_samples": [],
+          "deep_rounds": [],
+          "first_busy": "Repairing… 0.0 s",
+          "format_ok": true,
+          "max_step_ms": 0.747972,
+          "op_ended_during_probe": false,
+          "probe_wall_s": 0.20165754,
+          "steps": 74,
+          "threads_busy_max": 2,
+          "threads_idle": 1
+        },
+        "second_cancel": {
+          "busy_after": false,
+          "cancel_button_gone": true,
+          "clicked": true,
+          "dialog_after": "None",
+          "digest_unchanged": true,
+          "latency_ms": 1.4265160000000001,
+          "max_step_ms": 0.0,
+          "stale_busy": false,
+          "stale_dialog_same": true,
+          "stale_ok": true,
+          "stale_status": "Cancelled. Scene unchanged.",
+          "stale_steps": 14,
+          "stale_window_s": 1.579860442,
+          "status": "Cancelled. Scene unchanged.",
+          "steps_after_click": 1,
+          "target_ms": 1000.0,
+          "threads_after_stop": 1,
+          "tris_unchanged": true,
+          "undo_unchanged": true,
+          "worker_stop_ms": 0.022520000000000002
+        }
+      }
+    },
+    {
+      "name": "f13_repair_completes_to_report_dialog_with_deep_offer",
+      "ok": true,
+      "detail": {
+        "deep_button_offered": true,
+        "dialog": {
+          "after": "After: 1,600,004 tris, not watertight, volume 4,378.1 mm³",
+          "deep_offer": true,
+          "items_len": 14,
+          "result": "Result: Could not repair — 7 found, 6 fixed, 1 remaining. Mesh is NOT watertight.",
+          "title": "Repair report — \"owlbear_cub\""
+        },
+        "repair_complete_no_offer": false,
+        "repair_run": [
+          true,
+          13.213717407,
+          4515,
+          120
+        ],
+        "repeat_samples": [
+          "Repairing… 0.0 s",
+          "Repairing… 0.1 s",
+          "Repairing… 0.2 s"
+        ],
+        "status": "Result: Could not repair — 7 found, 6 fixed, 1 remaining. Mesh is NOT watertight."
+      }
+    },
+    {
+      "name": "f13_deep_busy_card_visible_with_cancel_operation",
+      "ok": true,
+      "detail": {
+        "bar_fraction_ok": true,
+        "bar_fraction_rule": "fill == (round - 1) / max_rounds (+-0.03), < 0.999 while running",
+        "bar_max_abs_err": 0.0,
+        "bar_samples_present": true,
+        "deep_button_clicked": true,
+        "deep_rounds_ok": true,
+        "no_percent_in_busy_text": true,
+        "probe": {
+          "busy_samples": [
+            "Deep repairing… 1/5 rounds · 0.0 s",
+            "Deep repairing… 1/5 rounds · 0.1 s",
+            "Deep repairing… 1/5 rounds · 0.2 s",
+            "Deep repairing… 1/5 rounds · 0.3 s",
+            "Deep repairing… 1/5 rounds · 0.4 s"
+          ],
+          "cancel_disabled": false,
+          "cancel_h": 32.0,
+          "cancel_in_viewport_upper": true,
+          "cancel_rect": [
+            684.5,
+            146.0,
+            796.5,
+            178.0
+          ],
+          "cancel_role": "Button",
+          "cancel_seen": true,
+          "cancel_unavailable_seen": false,
+          "cancel_w": 112.0,
+          "card_label_seen": true,
+          "deep_bar_samples": [
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ]
+          ],
+          "deep_rounds": [
+            [
+              1,
+              5
+            ]
+          ],
+          "first_busy": "Deep repairing… 1/5 rounds · 0.0 s",
+          "format_ok": true,
+          "max_step_ms": 1.560099,
+          "op_ended_during_probe": false,
+          "probe_wall_s": 0.40133979,
+          "steps": 132,
+          "threads_busy_max": 2,
+          "threads_idle": 1
+        },
+        "retry_disabled_during_run": true,
+        "route": "owner",
+        "status_bar_has_no_busy_text": true
+      }
+    },
+    {
+      "name": "f13_deep_busy_no_cancel_unavailable",
+      "ok": true,
+      "detail": {
+        "cancel_unavailable": false,
+        "first_busy": "Deep repairing… 1/5 rounds · 0.0 s",
+        "samples": [
+          "Deep repairing… 1/5 rounds · 0.0 s",
+          "Deep repairing… 1/5 rounds · 0.1 s",
+          "Deep repairing… 1/5 rounds · 0.2 s",
+          "Deep repairing… 1/5 rounds · 0.3 s",
+          "Deep repairing… 1/5 rounds · 0.4 s"
+        ]
+      }
+    },
+    {
+      "name": "f13_deep_cancel_outcome_pinned_status_scene_unchanged",
+      "ok": true,
+      "detail": {
+        "busy_after": false,
+        "cancel_button_gone": true,
+        "clicked": true,
+        "dialog_after": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"owlbear_cub\\\"\", before: \"Before: 1,599,871 tris, not watertight, volume 4,378.1 mm³\", after: \"After: 1,600,004 tris, not watertight, volume 4,378.1 mm³\", items: [\"Found 115 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.\", \"Could not fix: 115 open holes (blocking) — 116 hole(s) filled (174 triangles added), 8 boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.\", \"Found 64 flipped faces (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.\", \"Fixed: reoriented 64 faces.\", \"Found 4 duplicate faces (warning) — the same surface appears more than once.\", \"Fixed: removed 4 duplicate faces.\", \"Found 1 degenerate triangle (info) — zero-area or collapsed faces.\", \"Fixed: removed 1 degenerate triangle.\", \"Found 13 non-manifold edges (blocking) — more than two faces meet at the same edge.\", \"Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).\", \"Found 24 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).\", \"Fixed: separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\", \"Found 14 overlapping/disconnected pieces (warning) — separate shells in one file; may be intentional.\", \"Fixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain.\"], result: \"Result: Could not repair — 7 found, 6 fixed, 1 remaining. Mesh is NOT watertight.\", target_name: Some(\"owlbear_cub\"), deep_offer: true }))",
+        "digest_unchanged": true,
+        "latency_ms": 1.61611,
+        "max_step_ms": 0.0,
+        "stale_busy": false,
+        "stale_dialog_same": true,
+        "stale_ok": true,
+        "stale_status": "Cancelled. Scene unchanged.",
+        "stale_steps": 141,
+        "stale_window_s": 6.019671162,
+        "status": "Cancelled. Scene unchanged.",
+        "steps_after_click": 1,
+        "target_ms": 1000.0,
+        "threads_after_stop": 1,
+        "tris_unchanged": true,
+        "undo_unchanged": true,
+        "worker_stop_ms": 0.023465
+      }
+    },
+    {
+      "name": "f13_deep_cancel_latency_and_worker_stop_within_1s",
+      "ok": true,
+      "detail": {
+        "latency_ms": 1.61611,
+        "note": "latency = click -> busy cleared + status; worker stop = /proc/self/task back to idle",
+        "target_ms": 1000.0,
+        "threads_after_stop": 1,
+        "threads_idle": 1,
+        "worker_stop_ms": 0.023465
+      }
+    },
+    {
+      "name": "f13_deep_cancel_report_dialog_unaffected_retry_offered",
+      "ok": true,
+      "detail": {
+        "deep_offer": true,
+        "dialog_after_cancel": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"owlbear_cub\\\"\", before: \"Before: 1,599,871 tris, not watertight, volume 4,378.1 mm³\", after: \"After: 1,600,004 tris, not watertight, volume 4,378.1 mm³\", items: [\"Found 115 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.\", \"Could not fix: 115 open holes (blocking) — 116 hole(s) filled (174 triangles added), 8 boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.\", \"Found 64 flipped faces (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.\", \"Fixed: reoriented 64 faces.\", \"Found 4 duplicate faces (warning) — the same surface appears more than once.\", \"Fixed: removed 4 duplicate faces.\", \"Found 1 degenerate triangle (info) — zero-area or collapsed faces.\", \"Fixed: removed 1 degenerate triangle.\", \"Found 13 non-manifold edges (blocking) — more than two faces meet at the same edge.\", \"Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).\", \"Found 24 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).\", \"Fixed: separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\", \"Found 14 overlapping/disconnected pieces (warning) — separate shells in one file; may be intentional.\", \"Fixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain.\"], result: \"Result: Could not repair — 7 found, 6 fixed, 1 remaining. Mesh is NOT watertight.\", target_name: Some(\"owlbear_cub\"), deep_offer: true }))",
+        "retry_button_enabled": true,
+        "retry_button_present": true
+      }
+    },
+    {
+      "name": "f13_deep_cancel_stale_result_never_applies",
+      "ok": true,
+      "detail": {
+        "digest_unchanged": true,
+        "stale_busy": false,
+        "stale_dialog_same": true,
+        "stale_ok": true,
+        "stale_status": "Cancelled. Scene unchanged.",
+        "stale_steps": 141,
+        "stale_window_s": 6.019671162,
+        "tris": 1599871,
+        "tris_expected": 1599871,
+        "undo": 1,
+        "undo_expected": 1
+      }
+    },
+    {
+      "name": "f13_modal_close_keeps_card_and_cancel_cancels",
+      "ok": true,
+      "detail": {
+        "cancel_after_close": {
+          "busy_after": false,
+          "cancel_button_gone": true,
+          "clicked": true,
+          "dialog_after": "None",
+          "digest_unchanged": true,
+          "latency_ms": 1.191188,
+          "max_step_ms": 0.0,
+          "stale_busy": false,
+          "stale_dialog_same": true,
+          "stale_ok": true,
+          "stale_status": "Cancelled. Scene unchanged.",
+          "stale_steps": 14,
+          "stale_window_s": 1.5033026120000001,
+          "status": "Cancelled. Scene unchanged.",
+          "steps_after_click": 1,
+          "target_ms": 1000.0,
+          "threads_after_stop": 1,
+          "tris_unchanged": true,
+          "undo_unchanged": true,
+          "worker_stop_ms": 107.648288
+        },
+        "cancel_button_present_after_close": true,
+        "card_visible_after_close": true,
+        "close_clicked": true,
+        "dialog_closed_after_close": true,
+        "retry_disabled_during_run": true,
+        "second_cycle": {
+          "busy_samples": [
+            "Deep repairing… 1/5 rounds · 0.0 s",
+            "Deep repairing… 1/5 rounds · 0.1 s",
+            "Deep repairing… 1/5 rounds · 0.2 s"
+          ],
+          "cancel_disabled": false,
+          "cancel_h": 32.0,
+          "cancel_in_viewport_upper": true,
+          "cancel_rect": [
+            684.5,
+            146.0,
+            796.5,
+            178.0
+          ],
+          "cancel_role": "Button",
+          "cancel_seen": true,
+          "cancel_unavailable_seen": false,
+          "cancel_w": 112.0,
+          "card_label_seen": true,
+          "deep_bar_samples": [
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ]
+          ],
+          "deep_rounds": [
+            [
+              1,
+              5
+            ]
+          ],
+          "first_busy": "Deep repairing… 1/5 rounds · 0.0 s",
+          "format_ok": true,
+          "max_step_ms": 1.743104,
+          "op_ended_during_probe": false,
+          "probe_wall_s": 0.200172932,
+          "steps": 66,
+          "threads_busy_max": 2,
+          "threads_idle": 1
+        },
+        "still_busy_after_close": true
+      }
+    },
+    {
+      "name": "f13_repair_again_offers_deep_after_cancels",
+      "ok": true,
+      "detail": {
+        "dialog": {
+          "after": "After: 1,600,004 tris, not watertight, volume 4,378.1 mm³",
+          "deep_offer": true,
+          "result": "Result: Could not repair — 7 found, 6 fixed, 1 remaining. Mesh is NOT watertight."
+        },
+        "repair_opened": true,
+        "repair_wall_s": 12.946243955,
+        "retry_button_present": true
+      }
+    },
+    {
+      "name": "f13_owner_deep_repair_app_report_honest_complete",
+      "ok": true,
+      "detail": {
+        "app_report_ok": true,
+        "max_step_ms": 1236.3696,
+        "report": {
+          "after": "After: 1,600,010 tris, watertight, volume 4,378.1 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 115 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: closed 115 open holes during deep repair.",
+            "Found 64 flipped faces (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.",
+            "Fixed: reoriented 64 faces.",
+            "Found 4 duplicate faces (warning) — the same surface appears more than once.",
+            "Fixed: removed 4 duplicate faces.",
+            "Found 1 degenerate triangle (info) — zero-area or collapsed faces.",
+            "Fixed: removed 1 degenerate triangle.",
+            "Found 13 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+            "Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).",
+            "Found 24 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+            "Fixed: separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+            "Found 14 overlapping/disconnected pieces (warning) — separate shells in one file; may be intentional.",
+            "Fixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain.",
+            "Found 223 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          ],
+          "result": "Result: Repaired — 7 found, 7 fixed, 0 remaining. Mesh is watertight.",
+          "title": "Repair report — \"owlbear_cub\""
+        },
+        "route": "owner",
+        "samples": [
+          "Deep repairing… 1/5 rounds · 0.0 s",
+          "Deep repairing… 1/5 rounds · 0.1 s",
+          "Deep repairing… 1/5 rounds · 0.2 s",
+          "Deep repairing… 1/5 rounds · 0.3 s",
+          "Deep repairing… 1/5 rounds · 0.4 s",
+          "Deep repairing… 1/5 rounds · 0.5 s",
+          "Deep repairing… 1/5 rounds · 0.6 s",
+          "Deep repairing… 1/5 rounds · 0.7 s",
+          "Deep repairing… 1/5 rounds · 0.8 s",
+          "Deep repairing… 1/5 rounds · 0.9 s",
+          "Deep repairing… 1/5 rounds · 1.0 s",
+          "Deep repairing… 1/5 rounds · 1.1 s",
+          "Deep repairing… 1/5 rounds · 1.2 s",
+          "Deep repairing… 1/5 rounds · 1.3 s",
+          "Deep repairing… 1/5 rounds · 1.4 s",
+          "Deep repairing… 1/5 rounds · 1.5 s",
+          "Deep repairing… 1/5 rounds · 1.6 s",
+          "Deep repairing… 1/5 rounds · 1.7 s",
+          "Deep repairing… 1/5 rounds · 1.8 s",
+          "Deep repairing… 1/5 rounds · 1.9 s",
+          "Deep repairing… 1/5 rounds · 2.0 s",
+          "Deep repairing… 1/5 rounds · 2.1 s",
+          "Deep repairing… 1/5 rounds · 2.2 s",
+          "Deep repairing… 1/5 rounds · 2.3 s",
+          "Deep repairing… 1/5 rounds · 2.4 s",
+          "Deep repairing… 1/5 rounds · 2.5 s",
+          "Deep repairing… 1/5 rounds · 2.6 s",
+          "Deep repairing… 1/5 rounds · 2.7 s",
+          "Deep repairing… 1/5 rounds · 2.8 s",
+          "Deep repairing… 1/5 rounds · 2.9 s",
+          "Deep repairing… 1/5 rounds · 3.0 s",
+          "Deep repairing… 1/5 rounds · 3.1 s",
+          "Deep repairing… 1/5 rounds · 3.2 s",
+          "Deep repairing… 1/5 rounds · 3.3 s",
+          "Deep repairing… 1/5 rounds · 3.4 s",
+          "Deep repairing… 1/5 rounds · 3.5 s",
+          "Deep repairing… 1/5 rounds · 3.6 s",
+          "Deep repairing… 1/5 rounds · 3.7 s",
+          "Deep repairing… 1/5 rounds · 3.8 s",
+          "Deep repairing… 1/5 rounds · 3.9 s",
+          "Deep repairing… 1/5 rounds · 4.0 s",
+          "Deep repairing… 1/5 rounds · 4.1 s",
+          "Deep repairing… 1/5 rounds · 4.2 s",
+          "Deep repairing… 1/5 rounds · 4.3 s",
+          "Deep repairing… 1/5 rounds · 4.4 s",
+          "Deep repairing… 1/5 rounds · 4.5 s",
+          "Deep repairing… 1/5 rounds · 4.6 s",
+          "Deep repairing… 1/5 rounds · 4.7 s",
+          "Deep repairing… 1/5 rounds · 4.8 s",
+          "Deep repairing… 1/5 rounds · 4.9 s",
+          "Deep repairing… 1/5 rounds · 5.0 s",
+          "Deep repairing… 1/5 rounds · 5.1 s",
+          "Deep repairing… 1/5 rounds · 5.2 s",
+          "Deep repairing… 1/5 rounds · 5.3 s",
+          "Deep repairing… 1/5 rounds · 5.4 s",
+          "Deep repairing… 1/5 rounds · 5.5 s",
+          "Deep repairing… 1/5 rounds · 5.6 s",
+          "Deep repairing… 1/5 rounds · 5.7 s",
+          "Deep repairing… 1/5 rounds · 5.8 s",
+          "Deep repairing… 1/5 rounds · 5.9 s",
+          "Deep repairing… 1/5 rounds · 6.0 s",
+          "Deep repairing… 1/5 rounds · 6.1 s",
+          "Deep repairing… 1/5 rounds · 6.2 s",
+          "Deep repairing… 1/5 rounds · 6.3 s",
+          "Deep repairing… 1/5 rounds · 6.4 s",
+          "Deep repairing… 1/5 rounds · 6.5 s",
+          "Deep repairing… 1/5 rounds · 6.6 s",
+          "Deep repairing… 1/5 rounds · 6.7 s",
+          "Deep repairing… 1/5 rounds · 6.8 s",
+          "Deep repairing… 1/5 rounds · 6.9 s",
+          "Deep repairing… 1/5 rounds · 7.0 s",
+          "Deep repairing… 1/5 rounds · 7.1 s",
+          "Deep repairing… 1/5 rounds · 7.2 s",
+          "Deep repairing… 1/5 rounds · 7.3 s",
+          "Deep repairing… 1/5 rounds · 7.4 s",
+          "Deep repairing… 1/5 rounds · 7.5 s",
+          "Deep repairing… 1/5 rounds · 7.6 s",
+          "Deep repairing… 1/5 rounds · 7.7 s",
+          "Deep repairing… 1/5 rounds · 7.8 s",
+          "Deep repairing… 1/5 rounds · 7.9 s",
+          "Deep repairing… 1/5 rounds · 8.0 s",
+          "Deep repairing… 1/5 rounds · 8.1 s",
+          "Deep repairing… 1/5 rounds · 8.2 s",
+          "Deep repairing… 1/5 rounds · 8.3 s",
+          "Deep repairing… 1/5 rounds · 8.4 s",
+          "Deep repairing… 1/5 rounds · 8.5 s",
+          "Deep repairing… 1/5 rounds · 8.6 s",
+          "Deep repairing… 1/5 rounds · 8.7 s",
+          "Deep repairing… 1/5 rounds · 8.8 s",
+          "Deep repairing… 2/5 rounds · 8.8 s",
+          "Deep repairing… 2/5 rounds · 8.9 s",
+          "Deep repairing… 2/5 rounds · 9.0 s",
+          "Deep repairing… 2/5 rounds · 9.1 s",
+          "Deep repairing… 2/5 rounds · 9.2 s",
+          "Deep repairing… 2/5 rounds · 9.3 s",
+          "Deep repairing… 2/5 rounds · 9.4 s",
+          "Deep repairing… 2/5 rounds · 9.5 s",
+          "Deep repairing… 2/5 rounds · 9.6 s",
+          "Deep repairing… 2/5 rounds · 9.7 s",
+          "Deep repairing… 2/5 rounds · 9.8 s",
+          "Deep repairing… 2/5 rounds · 9.9 s",
+          "Deep repairing… 2/5 rounds · 10.0 s",
+          "Deep repairing… 2/5 rounds · 10.1 s",
+          "Deep repairing… 2/5 rounds · 10.2 s",
+          "Deep repairing… 2/5 rounds · 10.3 s",
+          "Deep repairing… 2/5 rounds · 10.4 s",
+          "Deep repairing… 2/5 rounds · 10.5 s",
+          "Deep repairing… 2/5 rounds · 10.6 s",
+          "Deep repairing… 2/5 rounds · 10.7 s",
+          "Deep repairing… 2/5 rounds · 10.8 s",
+          "Deep repairing… 2/5 rounds · 10.9 s",
+          "Deep repairing… 2/5 rounds · 11.0 s",
+          "Deep repairing… 2/5 rounds · 11.1 s",
+          "Deep repairing… 2/5 rounds · 11.2 s",
+          "Deep repairing… 2/5 rounds · 11.3 s",
+          "Deep repairing… 2/5 rounds · 11.4 s",
+          "Deep repairing… 2/5 rounds · 11.5 s",
+          "Deep repairing… 2/5 rounds · 11.6 s",
+          "Deep repairing… 2/5 rounds · 11.7 s",
+          "Deep repairing… 2/5 rounds · 11.8 s",
+          "Deep repairing… 2/5 rounds · 11.9 s",
+          "Deep repairing… 2/5 rounds · 12.0 s",
+          "Deep repairing… 2/5 rounds · 12.1 s",
+          "Deep repairing… 2/5 rounds · 12.2 s",
+          "Deep repairing… 2/5 rounds · 12.3 s",
+          "Deep repairing… 2/5 rounds · 12.4 s",
+          "Deep repairing… 2/5 rounds · 12.5 s",
+          "Deep repairing… 2/5 rounds · 12.6 s",
+          "Deep repairing… 2/5 rounds · 12.7 s",
+          "Deep repairing… 2/5 rounds · 12.8 s",
+          "Deep repairing… 2/5 rounds · 12.9 s",
+          "Deep repairing… 2/5 rounds · 13.0 s",
+          "Deep repairing… 2/5 rounds · 13.1 s",
+          "Deep repairing… 2/5 rounds · 13.2 s",
+          "Deep repairing… 2/5 rounds · 13.3 s",
+          "Deep repairing… 2/5 rounds · 13.4 s",
+          "Deep repairing… 2/5 rounds · 13.5 s",
+          "Deep repairing… 2/5 rounds · 13.6 s",
+          "Deep repairing… 2/5 rounds · 13.7 s",
+          "Deep repairing… 2/5 rounds · 13.8 s",
+          "Deep repairing… 2/5 rounds · 13.9 s",
+          "Deep repairing… 2/5 rounds · 14.0 s",
+          "Deep repairing… 2/5 rounds · 14.1 s",
+          "Deep repairing… 2/5 rounds · 14.2 s",
+          "Deep repairing… 2/5 rounds · 14.3 s",
+          "Deep repairing… 2/5 rounds · 14.4 s",
+          "Deep repairing… 2/5 rounds · 14.5 s",
+          "Deep repairing… 2/5 rounds · 14.6 s",
+          "Deep repairing… 2/5 rounds · 14.7 s",
+          "Deep repairing… 2/5 rounds · 14.8 s",
+          "Deep repairing… 2/5 rounds · 14.9 s",
+          "Deep repairing… 2/5 rounds · 15.0 s",
+          "Deep repairing… 2/5 rounds · 15.1 s",
+          "Deep repairing… 2/5 rounds · 15.2 s",
+          "Deep repairing… 2/5 rounds · 15.3 s",
+          "Deep repairing… 2/5 rounds · 15.4 s",
+          "Deep repairing… 2/5 rounds · 15.5 s",
+          "Deep repairing… 3/5 rounds · 15.5 s",
+          "Deep repairing… 3/5 rounds · 15.6 s",
+          "Deep repairing… 3/5 rounds · 15.7 s",
+          "Deep repairing… 3/5 rounds · 15.8 s",
+          "Deep repairing… 3/5 rounds · 15.9 s",
+          "Deep repairing… 3/5 rounds · 16.0 s",
+          "Deep repairing… 3/5 rounds · 16.1 s",
+          "Deep repairing… 3/5 rounds · 16.2 s",
+          "Deep repairing… 3/5 rounds · 16.3 s",
+          "Deep repairing… 3/5 rounds · 16.4 s",
+          "Deep repairing… 3/5 rounds · 16.5 s",
+          "Deep repairing… 3/5 rounds · 16.6 s",
+          "Deep repairing… 3/5 rounds · 16.7 s",
+          "Deep repairing… 3/5 rounds · 16.8 s",
+          "Deep repairing… 3/5 rounds · 16.9 s",
+          "Deep repairing… 3/5 rounds · 17.0 s",
+          "Deep repairing… 3/5 rounds · 17.1 s",
+          "Deep repairing… 3/5 rounds · 17.2 s",
+          "Deep repairing… 3/5 rounds · 17.3 s",
+          "Deep repairing… 3/5 rounds · 17.4 s",
+          "Deep repairing… 3/5 rounds · 17.5 s",
+          "Deep repairing… 3/5 rounds · 17.6 s",
+          "Deep repairing… 3/5 rounds · 17.7 s",
+          "Deep repairing… 3/5 rounds · 17.8 s",
+          "Deep repairing… 3/5 rounds · 17.9 s",
+          "Deep repairing… 3/5 rounds · 18.0 s",
+          "Deep repairing… 3/5 rounds · 18.1 s",
+          "Deep repairing… 3/5 rounds · 18.2 s",
+          "Deep repairing… 3/5 rounds · 18.3 s",
+          "Deep repairing… 3/5 rounds · 18.4 s",
+          "Deep repairing… 3/5 rounds · 18.5 s",
+          "Deep repairing… 3/5 rounds · 18.6 s",
+          "Deep repairing… 3/5 rounds · 18.7 s",
+          "Deep repairing… 3/5 rounds · 18.8 s",
+          "Deep repairing… 3/5 rounds · 18.9 s",
+          "Deep repairing… 3/5 rounds · 19.0 s",
+          "Deep repairing… 3/5 rounds · 19.1 s",
+          "Deep repairing… 3/5 rounds · 19.2 s",
+          "Deep repairing… 3/5 rounds · 19.3 s",
+          "Deep repairing… 3/5 rounds · 19.4 s",
+          "Deep repairing… 3/5 rounds · 19.5 s",
+          "Deep repairing… 3/5 rounds · 19.6 s",
+          "Deep repairing… 3/5 rounds · 19.7 s",
+          "Deep repairing… 3/5 rounds · 19.8 s",
+          "Deep repairing… 3/5 rounds · 19.9 s",
+          "Deep repairing… 3/5 rounds · 20.0 s",
+          "Deep repairing… 3/5 rounds · 20.1 s",
+          "Deep repairing… 3/5 rounds · 20.2 s",
+          "Deep repairing… 3/5 rounds · 20.3 s",
+          "Deep repairing… 3/5 rounds · 20.4 s",
+          "Deep repairing… 3/5 rounds · 20.5 s",
+          "Deep repairing… 3/5 rounds · 20.6 s",
+          "Deep repairing… 3/5 rounds · 20.7 s",
+          "Deep repairing… 3/5 rounds · 20.8 s",
+          "Deep repairing… 3/5 rounds · 20.9 s",
+          "Deep repairing… 3/5 rounds · 21.0 s",
+          "Deep repairing… 3/5 rounds · 21.1 s",
+          "Deep repairing… 3/5 rounds · 21.2 s",
+          "Deep repairing… 3/5 rounds · 21.3 s",
+          "Deep repairing… 3/5 rounds · 21.4 s",
+          "Deep repairing… 3/5 rounds · 21.5 s",
+          "Deep repairing… 3/5 rounds · 21.6 s",
+          "Deep repairing… 3/5 rounds · 21.7 s",
+          "Deep repairing… 3/5 rounds · 21.8 s",
+          "Deep repairing… 3/5 rounds · 21.9 s",
+          "Deep repairing… 3/5 rounds · 22.0 s",
+          "Deep repairing… 3/5 rounds · 22.1 s",
+          "Deep repairing… 3/5 rounds · 22.2 s",
+          "Deep repairing… 3/5 rounds · 22.3 s",
+          "Deep repairing… 3/5 rounds · 22.4 s",
+          "Deep repairing… 3/5 rounds · 22.5 s",
+          "Deep repairing… 3/5 rounds · 22.6 s",
+          "Deep repairing… 3/5 rounds · 22.7 s",
+          "Deep repairing… 3/5 rounds · 22.8 s",
+          "Deep repairing… 3/5 rounds · 22.9 s",
+          "Deep repairing… 3/5 rounds · 23.0 s",
+          "Deep repairing… 3/5 rounds · 23.1 s",
+          "Deep repairing… 3/5 rounds · 23.2 s",
+          "Deep repairing… 3/5 rounds · 23.3 s",
+          "Deep repairing… 3/5 rounds · 23.4 s",
+          "Deep repairing… 3/5 rounds · 23.5 s",
+          "Deep repairing… 3/5 rounds · 23.6 s",
+          "Deep repairing… 3/5 rounds · 23.7 s",
+          "Deep repairing… 3/5 rounds · 23.8 s",
+          "Deep repairing… 3/5 rounds · 23.9 s",
+          "Deep repairing… 3/5 rounds · 24.0 s",
+          "Deep repairing… 3/5 rounds · 24.1 s",
+          "Deep repairing… 3/5 rounds · 24.2 s",
+          "Deep repairing… 3/5 rounds · 24.3 s",
+          "Deep repairing… 3/5 rounds · 24.4 s",
+          "Deep repairing… 3/5 rounds · 24.5 s",
+          "Deep repairing… 3/5 rounds · 24.6 s",
+          "Deep repairing… 3/5 rounds · 24.7 s",
+          "Deep repairing… 3/5 rounds · 24.8 s",
+          "Deep repairing… 3/5 rounds · 24.9 s",
+          "Deep repairing… 3/5 rounds · 25.0 s",
+          "Deep repairing… 3/5 rounds · 25.1 s",
+          "Deep repairing… 3/5 rounds · 25.2 s",
+          "Deep repairing… 3/5 rounds · 25.3 s",
+          "Deep repairing… 3/5 rounds · 25.4 s",
+          "Deep repairing… 3/5 rounds · 25.5 s",
+          "Deep repairing… 3/5 rounds · 25.6 s",
+          "Deep repairing… 3/5 rounds · 25.7 s",
+          "Deep repairing… 3/5 rounds · 25.8 s",
+          "Deep repairing… 3/5 rounds · 25.9 s",
+          "Deep repairing… 3/5 rounds · 26.0 s",
+          "Deep repairing… 3/5 rounds · 26.1 s",
+          "Deep repairing… 3/5 rounds · 26.2 s",
+          "Deep repairing… 3/5 rounds · 26.3 s",
+          "Deep repairing… 3/5 rounds · 26.4 s",
+          "Deep repairing… 3/5 rounds · 26.5 s",
+          "Deep repairing… 3/5 rounds · 26.6 s",
+          "Deep repairing… 3/5 rounds · 26.7 s",
+          "Deep repairing… 3/5 rounds · 26.8 s",
+          "Deep repairing… 3/5 rounds · 26.9 s",
+          "Deep repairing… 3/5 rounds · 27.0 s",
+          "Deep repairing… 3/5 rounds · 27.1 s",
+          "Deep repairing… 3/5 rounds · 27.2 s",
+          "Deep repairing… 3/5 rounds · 27.3 s",
+          "Deep repairing… 3/5 rounds · 27.4 s",
+          "Deep repairing… 3/5 rounds · 27.5 s",
+          "Deep repairing… 3/5 rounds · 27.6 s",
+          "Deep repairing… 3/5 rounds · 27.7 s",
+          "Deep repairing… 3/5 rounds · 27.8 s",
+          "Deep repairing… 3/5 rounds · 27.9 s",
+          "Deep repairing… 3/5 rounds · 28.0 s",
+          "Deep repairing… 3/5 rounds · 28.1 s",
+          "Deep repairing… 3/5 rounds · 28.2 s",
+          "Deep repairing… 3/5 rounds · 28.3 s",
+          "Deep repairing… 3/5 rounds · 28.4 s"
+        ],
+        "status": "Repaired \"owlbear_cub\" — 7 found, 7 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0 mm < 0.8 mm.",
+        "steps": 9838,
+        "timed_out": false,
+        "wall_s": 29.633020612
+      }
+    },
+    {
+      "name": "f13_owner_deep_repair_app_result_strict_watertight",
+      "ok": true,
+      "detail": {
+        "check_mesh": {
+          "bbox_diag": 40.61095885346435,
+          "bbox_max": [
+            -40.40559005737305,
+            -2.438992500305176,
+            22.863048553466797
+          ],
+          "bbox_min": [
+            -65.02545166015625,
+            -25.25112533569336,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "bytes": 80000584,
+          "closed_manifold": true,
+          "component_triangles": [
+            1599948,
+            38,
+            14,
+            10
+          ],
+          "components": [],
+          "connected_components": 4,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "edges": 2400015,
+          "euler_characteristic_sum": 0,
+          "format": "binary_stl",
+          "inverted": false,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_finite_triangles": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_consistent": true,
+          "orientation_inconsistent_edges": 0,
+          "parse_errors": [],
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix13_cancel_repair/ui_fix13_cancel_repair/owner_deep_in_app.stl",
+          "self_intersection_pairs": null,
+          "signed_volume": 4378.051473729198,
+          "surface_area": 2243.102301797024,
+          "triangles": 1600010,
+          "vertices_welded": 799883,
+          "warnings": [],
+          "watertight": true,
+          "weld_eps": 2.7175409410519553e-6
+        },
+        "check_mesh_strict": true,
+        "digest_after": "35648997fb5c5f4c",
+        "digest_before": "6946d2ac8f91de80",
+        "digest_changed": true,
+        "route": "owner",
+        "saved": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix13_cancel_repair/ui_fix13_cancel_repair/owner_deep_in_app.stl",
+        "scene_diag": {
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "diagnostics_watertight": true,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "shells": 4,
+          "strict_watertight": true,
+          "triangles": 1600010,
+          "volume": 4378.051473729799
+        },
+        "strict_scene": true,
+        "tris_final": 1600010,
+        "undo_after": 2,
+        "undo_before": 1
+      }
+    },
+    {
+      "name": "f13_canonical_repair_card_first_opens_report_dialog",
+      "ok": true,
+      "detail": {
+        "dialog": {
+          "after": "After: 1,600,004 tris, not watertight, volume 4,378.1 mm³",
+          "deep_offer": true,
+          "result": "Result: Could not repair — 7 found, 6 fixed, 1 remaining. Mesh is NOT watertight.",
+          "title": "Repair report — \"owlbear_cub\""
+        },
+        "expected_tris": 1599871,
+        "opened": true,
+        "repair_probe": {
+          "busy_samples": [
+            "Repairing… 0.0 s",
+            "Repairing… 0.1 s",
+            "Repairing… 0.2 s"
+          ],
+          "cancel_disabled": false,
+          "cancel_h": 32.0,
+          "cancel_in_viewport_upper": true,
+          "cancel_rect": [
+            684.5,
+            92.0,
+            796.5,
+            124.0
+          ],
+          "cancel_role": "Button",
+          "cancel_seen": true,
+          "cancel_unavailable_seen": false,
+          "cancel_w": 112.0,
+          "card_label_seen": true,
+          "deep_bar_samples": [],
+          "deep_rounds": [],
+          "first_busy": "Repairing… 0.0 s",
+          "format_ok": true,
+          "max_step_ms": 0.931809,
+          "op_ended_during_probe": false,
+          "probe_wall_s": 0.201429135,
+          "steps": 73,
+          "threads_busy_max": 2,
+          "threads_idle": 1
+        },
+        "repair_wall_s": 12.987413627,
+        "timed_out": false,
+        "tris": 1599871
+      }
+    },
+    {
+      "name": "f13_canonical_busy_card_above_dialog_cancel_clickable",
+      "ok": true,
+      "detail": {
+        "cancel_by_pointer_click": {
+          "busy_after": false,
+          "cancel_button_gone": true,
+          "clicked": true,
+          "dialog_after": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"owlbear_cub\\\"\", before: \"Before: 1,599,871 tris, not watertight, volume 4,378.1 mm³\", after: \"After: 1,600,004 tris, not watertight, volume 4,378.1 mm³\", items: [\"Found 115 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.\", \"Could not fix: 115 open holes (blocking) — 116 hole(s) filled (174 triangles added), 8 boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.\", \"Found 64 flipped faces (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.\", \"Fixed: reoriented 64 faces.\", \"Found 4 duplicate faces (warning) — the same surface appears more than once.\", \"Fixed: removed 4 duplicate faces.\", \"Found 1 degenerate triangle (info) — zero-area or collapsed faces.\", \"Fixed: removed 1 degenerate triangle.\", \"Found 13 non-manifold edges (blocking) — more than two faces meet at the same edge.\", \"Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).\", \"Found 24 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).\", \"Fixed: separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\", \"Found 14 overlapping/disconnected pieces (warning) — separate shells in one file; may be intentional.\", \"Fixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain.\"], result: \"Result: Could not repair — 7 found, 6 fixed, 1 remaining. Mesh is NOT watertight.\", target_name: Some(\"owlbear_cub\"), deep_offer: true }))",
+          "digest_unchanged": true,
+          "latency_ms": 2.762217,
+          "max_step_ms": 0.0,
+          "stale_busy": false,
+          "stale_dialog_same": true,
+          "stale_ok": true,
+          "stale_status": "Cancelled. Scene unchanged.",
+          "stale_steps": 35,
+          "stale_window_s": 1.519844153,
+          "status": "Cancelled. Scene unchanged.",
+          "steps_after_click": 1,
+          "target_ms": 1000.0,
+          "threads_after_stop": 1,
+          "tris_unchanged": true,
+          "undo_unchanged": true,
+          "worker_stop_ms": 61.068933
+        },
+        "cancelled_within_1s": true,
+        "deep_button_clicked": true,
+        "deep_probe": {
+          "busy_samples": [
+            "Deep repairing… 1/5 rounds · 0.0 s",
+            "Deep repairing… 1/5 rounds · 0.1 s",
+            "Deep repairing… 1/5 rounds · 0.2 s",
+            "Deep repairing… 1/5 rounds · 0.3 s",
+            "Deep repairing… 1/5 rounds · 0.4 s"
+          ],
+          "cancel_disabled": false,
+          "cancel_h": 32.0,
+          "cancel_in_viewport_upper": true,
+          "cancel_rect": [
+            684.5,
+            92.0,
+            796.5,
+            124.0
+          ],
+          "cancel_role": "Button",
+          "cancel_seen": true,
+          "cancel_unavailable_seen": false,
+          "cancel_w": 112.0,
+          "card_label_seen": true,
+          "deep_bar_samples": [
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ],
+            [
+              1,
+              5,
+              0.0
+            ]
+          ],
+          "deep_rounds": [
+            [
+              1,
+              5
+            ]
+          ],
+          "first_busy": "Deep repairing… 1/5 rounds · 0.0 s",
+          "format_ok": true,
+          "max_step_ms": 1.5869090000000001,
+          "op_ended_during_probe": false,
+          "probe_wall_s": 0.401579981,
+          "steps": 128,
+          "threads_busy_max": 2,
+          "threads_idle": 1
+        },
+        "note": "canonical owner ordering: busy card first, report dialog modal after; a pointer click at Cancel operation must clear busy within 1 s",
+        "retry_disabled_during_run": true
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 144746.754239,
+  "data": {
+    "canonical_ordering": {
+      "dialog_after": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"owlbear_cub\\\"\", be",
+      "objects": 1,
+      "project": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix13_cancel_repair/ui_fix13_cancel_repair/owner_project.fettle",
+      "project_tris": 1599871,
+      "selected": true,
+      "status_after": "Cancelled. Scene unchanged.",
+      "tris": 1599871
+    },
+    "close_cycle": {
+      "card_visible_after_close": true,
+      "dialog_closed_after_close": true,
+      "still_busy_after_close": true
+    },
+    "deep_cancel": {
+      "busy_after": false,
+      "cancel_button_gone": true,
+      "clicked": true,
+      "dialog_after": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"owlbear_cub\\\"\", before: \"Before: 1,599,871 tris, not watertight, volume 4,378.1 mm³\", after: \"After: 1,600,004 tris, not watertight, volume 4,378.1 mm³\", items: [\"Found 115 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.\", \"Could not fix: 115 open holes (blocking) — 116 hole(s) filled (174 triangles added), 8 boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.\", \"Found 64 flipped faces (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.\", \"Fixed: reoriented 64 faces.\", \"Found 4 duplicate faces (warning) — the same surface appears more than once.\", \"Fixed: removed 4 duplicate faces.\", \"Found 1 degenerate triangle (info) — zero-area or collapsed faces.\", \"Fixed: removed 1 degenerate triangle.\", \"Found 13 non-manifold edges (blocking) — more than two faces meet at the same edge.\", \"Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).\", \"Found 24 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).\", \"Fixed: separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\", \"Found 14 overlapping/disconnected pieces (warning) — separate shells in one file; may be intentional.\", \"Fixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain.\"], result: \"Result: Could not repair — 7 found, 6 fixed, 1 remaining. Mesh is NOT watertight.\", target_name: Some(\"owlbear_cub\"), deep_offer: true }))",
+      "digest_unchanged": true,
+      "latency_ms": 1.61611,
+      "max_step_ms": 0.0,
+      "stale_busy": false,
+      "stale_dialog_same": true,
+      "stale_ok": true,
+      "stale_status": "Cancelled. Scene unchanged.",
+      "stale_steps": 141,
+      "stale_window_s": 6.019671162,
+      "status": "Cancelled. Scene unchanged.",
+      "steps_after_click": 1,
+      "target_ms": 1000.0,
+      "threads_after_stop": 1,
+      "tris_unchanged": true,
+      "undo_unchanged": true,
+      "worker_stop_ms": 0.023465
+    },
+    "deep_final_check_mesh": {
+      "bbox_diag": 40.61095885346435,
+      "bbox_max": [
+        -40.40559005737305,
+        -2.438992500305176,
+        22.863048553466797
+      ],
+      "bbox_min": [
+        -65.02545166015625,
+        -25.25112533569336,
+        0.0
+      ],
+      "boundary_edges": 0,
+      "bytes": 80000584,
+      "closed_manifold": true,
+      "component_triangles": [
+        1599948,
+        38,
+        14,
+        10
+      ],
+      "components": [],
+      "connected_components": 4,
+      "degenerate_triangles": 0,
+      "duplicate_faces": 0,
+      "edges": 2400015,
+      "euler_characteristic_sum": 0,
+      "format": "binary_stl",
+      "inverted": false,
+      "inverted_shells": 0,
+      "loose_vertices": 0,
+      "non_finite_triangles": 0,
+      "non_manifold_edges": 0,
+      "non_manifold_vertices": 0,
+      "orientation_consistent": true,
+      "orientation_inconsistent_edges": 0,
+      "parse_errors": [],
+      "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix13_cancel_repair/ui_fix13_cancel_repair/owner_deep_in_app.stl",
+      "self_intersection_pairs": null,
+      "signed_volume": 4378.051473729198,
+      "surface_area": 2243.102301797024,
+      "triangles": 1600010,
+      "vertices_welded": 799883,
+      "warnings": [],
+      "watertight": true,
+      "weld_eps": 2.7175409410519553e-6
+    },
+    "deep_final_report": {
+      "after": "After: 1,600,010 tris, watertight, volume 4,378.1 mm³",
+      "deep_offer": false,
+      "result": "Result: Repaired — 7 found, 7 fixed, 0 remaining. Mesh is watertight."
+    },
+    "deep_final_strict": true,
+    "deep_final_tris": 1600010,
+    "deep_final_wall_s": 29.633020612,
+    "deep_probe": {
+      "busy_samples": [
+        "Deep repairing… 1/5 rounds · 0.0 s",
+        "Deep repairing… 1/5 rounds · 0.1 s",
+        "Deep repairing… 1/5 rounds · 0.2 s",
+        "Deep repairing… 1/5 rounds · 0.3 s",
+        "Deep repairing… 1/5 rounds · 0.4 s"
+      ],
+      "cancel_disabled": false,
+      "cancel_h": 32.0,
+      "cancel_in_viewport_upper": true,
+      "cancel_rect": [
+        684.5,
+        146.0,
+        796.5,
+        178.0
+      ],
+      "cancel_role": "Button",
+      "cancel_seen": true,
+      "cancel_unavailable_seen": false,
+      "cancel_w": 112.0,
+      "card_label_seen": true,
+      "deep_bar_samples": [
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ],
+        [
+          1,
+          5,
+          0.0
+        ]
+      ],
+      "deep_rounds": [
+        [
+          1,
+          5
+        ]
+      ],
+      "first_busy": "Deep repairing… 1/5 rounds · 0.0 s",
+      "format_ok": true,
+      "max_step_ms": 1.560099,
+      "op_ended_during_probe": false,
+      "probe_wall_s": 0.40133979,
+      "steps": 132,
+      "threads_busy_max": 2,
+      "threads_idle": 1
+    },
+    "deep_route": "owner",
+    "import_cancel": {
+      "busy_after": false,
+      "cancel_button_gone": true,
+      "clicked": true,
+      "dialog_after": "None",
+      "digest_unchanged": true,
+      "latency_ms": 1.394181,
+      "max_step_ms": 0.0,
+      "stale_busy": false,
+      "stale_dialog_same": true,
+      "stale_ok": true,
+      "stale_status": "Cancelled. Scene unchanged.",
+      "stale_steps": 279,
+      "stale_window_s": 1.5044924640000001,
+      "status": "Cancelled. Scene unchanged.",
+      "steps_after_click": 1,
+      "target_ms": 1000.0,
+      "threads_after_stop": 1,
+      "tris_unchanged": true,
+      "undo_unchanged": true,
+      "worker_stop_ms": 27.642642
+    },
+    "import_cancelled_first": true,
+    "import_wall_s": 4.692105672,
+    "owner": "/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl",
+    "owner_bytes": 79993634,
+    "repair_cancel": {
+      "busy_after": false,
+      "cancel_button_gone": true,
+      "clicked": true,
+      "dialog_after": "None",
+      "digest_unchanged": true,
+      "latency_ms": 1.1082699999999999,
+      "max_step_ms": 0.0,
+      "stale_busy": false,
+      "stale_dialog_same": true,
+      "stale_ok": true,
+      "stale_status": "Cancelled. Scene unchanged.",
+      "stale_steps": 53,
+      "stale_window_s": 6.044810129,
+      "status": "Cancelled. Scene unchanged.",
+      "steps_after_click": 1,
+      "target_ms": 1000.0,
+      "threads_after_stop": 1,
+      "tris_unchanged": true,
+      "undo_unchanged": true,
+      "worker_stop_ms": 98.278422
+    },
+    "repair_probe": {
+      "busy_samples": [
+        "Repairing… 0.0 s",
+        "Repairing… 0.1 s",
+        "Repairing… 0.2 s",
+        "Repairing… 0.3 s"
+      ],
+      "cancel_disabled": false,
+      "cancel_h": 32.0,
+      "cancel_in_viewport_upper": true,
+      "cancel_rect": [
+        684.5,
+        146.0,
+        796.5,
+        178.0
+      ],
+      "cancel_role": "Button",
+      "cancel_seen": true,
+      "cancel_unavailable_seen": false,
+      "cancel_w": 112.0,
+      "card_label_seen": true,
+      "deep_bar_samples": [],
+      "deep_rounds": [],
+      "first_busy": "Repairing… 0.0 s",
+      "format_ok": true,
+      "max_step_ms": 0.964585,
+      "op_ended_during_probe": false,
+      "probe_wall_s": 0.301329358,
+      "steps": 109,
+      "threads_busy_max": 2,
+      "threads_idle": 1
+    },
+    "tris_imported": 1599871
+  }
+}

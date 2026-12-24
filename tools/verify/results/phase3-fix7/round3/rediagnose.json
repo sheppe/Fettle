@@ -1,0 +1,136 @@
+{
+  "schema": "fettle.repair-report/1",
+  "file": "/home/sheppe/.hermes/cache/scratch/fettle-p38-gate/deep_out.stl",
+  "command": "/home/sheppe/projects/fettle/target/release/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-p38-gate/deep_out.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix7/round3/rediagnose.json",
+  "combine": null,
+  "notes": [],
+  "input": {
+    "triangles": 1600010,
+    "watertight": true,
+    "volume_mm3": 4378.051473729198
+  },
+  "result": {
+    "status": "checked",
+    "triangles": 1600010,
+    "watertight": true,
+    "volume_mm3": 4378.051473729198,
+    "issues_found": 0,
+    "issues_fixed": 0,
+    "issues_remaining": 0,
+    "warnings": 2,
+    "simplify": null
+  },
+  "issues": [
+    {
+      "category": "disconnected_pieces",
+      "severity": "warning",
+      "count": 4,
+      "outcome": "unchanged",
+      "found": "Found 4 disconnected pieces (warning) — separate shells in one file; may be intentional.",
+      "fixed": "Left unchanged: 4 disconnected pieces (warning) — removing them could delete intended parts.",
+      "detail": {
+        "shells": 4
+      }
+    },
+    {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 223,
+      "outcome": "unchanged",
+      "found": "Found 223 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+        "areas": 223,
+        "min_thickness_mm": 0.008,
+        "threshold_mm": 0.8
+      }
+    }
+  ],
+  "issues_found": [
+    {
+      "code": "multiple_shells",
+      "count": 4,
+      "message": "Found 4 disconnected pieces (warning) — separate shells in one file; may be intentional."
+    },
+    {
+      "code": "issue",
+      "count": 223,
+      "message": "Found 223 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+    }
+  ],
+  "verdict": "checked",
+  "actions_taken": [],
+  "warnings": [],
+  "triangles_before": 1600010,
+  "triangles_after": 1600010,
+  "volume_before": 4378.051473729198,
+  "volume_after": 4378.051473729198,
+  "geometry_changed": false,
+  "kernel_valid": true,
+  "kernel_checked": true,
+  "kernel_status": "NoError (volume 4378.051474)",
+  "pre": {
+    "input_vertices": 4800030,
+    "vertices": 799883,
+    "triangles": 1600010,
+    "bbox_min": [
+      -65.02545166015625,
+      -25.25112533569336,
+      0.0
+    ],
+    "bbox_max": [
+      -40.40559005737305,
+      -2.438992500305176,
+      22.863048553466797
+    ],
+    "bbox_diag": 40.61095885346435,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 4,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": false,
+    "watertight": true,
+    "volume": 4378.051473729198,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  },
+  "post": {
+    "input_vertices": 4800030,
+    "vertices": 799883,
+    "triangles": 1600010,
+    "bbox_min": [
+      -65.02545166015625,
+      -25.25112533569336,
+      0.0
+    ],
+    "bbox_max": [
+      -40.40559005737305,
+      -2.438992500305176,
+      22.863048553466797
+    ],
+    "bbox_diag": 40.61095885346435,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "shells": 4,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": false,
+    "watertight": true,
+    "volume": 4378.051473729198,
+    "scale_warning": false,
+    "unit_warning": null,
+    "warnings": []
+  }
+}

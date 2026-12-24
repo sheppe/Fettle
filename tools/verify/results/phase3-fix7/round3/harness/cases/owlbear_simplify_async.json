@@ -1,0 +1,20 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "owlbear_simplify_async",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f6_owl_fixture_present",
+      "ok": false,
+      "detail": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p36/Owlbear_fixed.stl"
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 0.11837500000000001,
+  "data": null
+}

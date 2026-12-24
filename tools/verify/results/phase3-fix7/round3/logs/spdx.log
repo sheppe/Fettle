@@ -1,0 +1,14 @@
+$ python3 tools/verify/phase4/check_spdx.py --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix7/round3/logs/check_spdx.json
+exit=0 wall_s=0.066
+--- stdout ---
+PASS directory_exists:crates 
+PASS directory_exists:xtask 
+PASS directory_exists:fuzz 
+PASS spdx_header_all_rs_first_2_lines 
+PASS workspace_package_license_mit 
+PASS license_file_exists 
+PASS license_contains_MIT_License 
+SPDX CHECK: PASS — 93 rs files, 0 missing headers
+
+--- stderr ---
+
