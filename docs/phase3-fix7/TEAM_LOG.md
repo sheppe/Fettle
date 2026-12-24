@@ -81,3 +81,9 @@
 - Engineer local evidence: `ui_fix13_cancel_repair` **23/23** incl. `f13_canonical_busy_card_above_dialog_cancel_clickable` (first_busy `Deep repairing… 1/5 rounds · 0.0 s`, cancel rect [684.5, 92.0, 796.5, 124.0] 112×32 enabled, retry disabled, pointer latency 3.137 ms, worker stop 18.146 ms, status exact, dialog unchanged, stale_ok); neighbours 27/27; gates clean; no P3 work.
 - **R3 re-verification dispatched:** tester (full gate + 67-case harness incl. 23/23 canonical case, `round3/` + update VERIFICATION) and UX (checks 67/68/71/72 on the canonical owner flow on :20, `UX_R3_REVIEW.md` + `shots/r3-*.png`) pinned to `c0cdb1f`.
 
+## R3 — tester re-verification (`7eaa947`, `tools/verify/results/phase3-fix7/round3/`, FINDINGS + VERIFICATION §11) — **PASS, 0 open P0/P1**
+
+- Verified on HEAD `2bf3ad5` (fix `c0cdb1f`, only `crates/app/src/lib.rs` +88/−1 since R2's `cc56fdd`). Gate run: **PASS 7/7**. Harness: **64/67 cases / 450/453 checks**, `ui_fix13_cancel_repair` **23/23** — `f13_canonical_busy_card_above_dialog_cancel_clickable` now PASS: pointer latency 1.71 ms, worker stop 0.02 ms, status `Cancelled. Scene unchanged.`, busy_after false, button gone, dialog_after Report unchanged, retry re-enabled, digest/tris/undo unchanged, stale inert (vs R2: not cancelled, busy_after true, deep completed 23.9 s later); repair cancel 1.12 ms / 124.94 ms; import cancel 1.36 ms / 210.29 ms; Close-then-cancel OK; final in-app deep repair 30.68 s → `Result: Repaired — 7 found, 7 fixed, 0 remaining. Mesh is watertight.`, strict saved STL 1,600,010 tris. Other 63 runnable cases PASS (render regressions ok; the 3 fixture-absent F-8 cases remain).
+- F-1..F-8 verdicts unchanged; no new findings. R3 round artefacts: `round3/manifest.json`, `round3/FINDINGS.md`; VERIFICATION §11 added, header updated; check_docs 27/27.
+- Remaining close-out item: UX R3 real-window re-review (67/68/71/72) on :20.
+
