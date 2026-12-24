@@ -87,3 +87,8 @@
 - F-1..F-8 verdicts unchanged; no new findings. R3 round artefacts: `round3/manifest.json`, `round3/FINDINGS.md`; VERIFICATION §11 added, header updated; check_docs 27/27.
 - Remaining close-out item: UX R3 real-window re-review (67/68/71/72) on :20.
 
+## R3 — UX re-review (`14a4580`, `docs/phase3-fix7/UX_R3_REVIEW.md` + `shots/r3-*.png` 19 shots) — **PASS, R2-F1 CLOSED, 0 open P0/P1**
+
+- Fresh app on `:20` (no Import dialog first → true card-first ordering), real pointer clicks via xdotool, 30 fps captures: **67 PASS** (card opaque and visible above the dialog; rects/px checks), **68 PASS** (Cancel round 1 at 2.22 s and round 2 at 12.56 s: card gone ≤ 0.12 s, status exact, dialog preserved pixel-identical, retry re-enabled, no stale result), **71 PASS** (bar 0 → 19.9 % → 39.5 % = (round−1)/5; never full; no `%`; success report honest `Repaired — 7 found, 7 fixed, 0 remaining. Mesh is watertight.` + thin-wall warning), **72 PASS** (retry disabled & inert; Close keeps the card + Cancel works; repeat Repair clean). Dialog-first spot check PASS, R2-F2/F3 unchanged, no new P0/P1/P2 findings.
+- **Coordinator close-out:** `docs/phase3-fix7/STATUS.md` written; final coordinator gate re-run (fmt/clippy/test/SPDX/layers/docs); close-out docs by @technical-writer (`docs/user-guide.md`, `CHANGELOG.md`); phase PASS.
+
