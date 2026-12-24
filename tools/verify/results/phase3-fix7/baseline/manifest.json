@@ -1,6 +1,6 @@
 {
  "schema": "fettle.verify.phase3_fix7_baseline/1",
- "generated": "2026-12-24T12:36:05-0700",
+ "generated": "2026-12-24T12:44:16-0700",
  "code_baseline": "50f53db",
  "docs_head_at_capture": "fa3ce67",
  "binary": {
@@ -180,10 +180,10 @@
    "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl\n[repair] repairing 1599871 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n"
   },
   "harness_ui_fix13_cancel_repair": {
-   "elapsed_ms": 263462.455969,
+   "elapsed_ms": 291476.124253,
    "passed": false,
-   "checks_total": 20,
-   "checks_passed": 6,
+   "checks_total": 21,
+   "checks_passed": 7,
    "failed_checks": [
     "f13_import_cancel_click_cancels_scene_unchanged",
     "f13_repair_busy_card_cancel_operation_32px_button",
@@ -196,7 +196,7 @@
     "f13_deep_cancel_latency_and_worker_stop_within_1s",
     "f13_deep_cancel_report_dialog_unaffected_retry_offered",
     "f13_deep_cancel_stale_result_never_applies",
-    "f13_deep_cancel_repeat_start_healthy",
+    "f13_modal_close_keeps_card_and_cancel_cancels",
     "f13_owner_deep_repair_app_report_honest_complete",
     "f13_owner_deep_repair_app_result_strict_watertight"
    ],

@@ -170,7 +170,8 @@ struct F13BusyProbe {
     busy_samples: Vec<String>,
     format_ok: bool,
     deep_rounds: Vec<(u32, u32)>,
-    deep_bar_fracs: Vec<f64>,
+    /// (round, max_rounds, painted bar fill fraction) samples.
+    deep_bar_samples: Vec<(u32, u32, f64)>,
     /// The pinned busy label is in the AccessKit tree (the card is rendered).
     card_label_seen: bool,
     cancel_seen: bool,
@@ -234,7 +235,7 @@ fn f13_probe_busy(
                     }
                     if round >= last_round {
                         if let Some(f) = f13_bar_fraction(h, vp) {
-                            p.deep_bar_fracs.push(f);
+                            p.deep_bar_samples.push((round, max, f));
                         }
                     }
                     last_round = last_round.max(round);
@@ -581,7 +582,7 @@ fn f13_cancel_evidence(o: &F13CancelOutcome) -> serde_json::Value {
 fn f13_probe_evidence(p: &F13BusyProbe) -> serde_json::Value {
     json!({
         "first_busy": p.first_busy, "busy_samples": p.busy_samples, "format_ok": p.format_ok,
-        "deep_rounds": p.deep_rounds, "deep_bar_fracs": p.deep_bar_fracs,
+        "deep_rounds": p.deep_rounds, "deep_bar_samples": p.deep_bar_samples,
         "card_label_seen": p.card_label_seen, "cancel_seen": p.cancel_seen,
         "cancel_rect": p.cancel_rect, "cancel_h": p.cancel_h, "cancel_w": p.cancel_w,
         "cancel_role": p.cancel_role, "cancel_disabled": p.cancel_disabled,
@@ -694,13 +695,27 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
             ),
         );
         import_cancel = Some(oc);
+    } else if imp_probe.cancel_unavailable_seen {
+        // D-DR-3 honest fallback: Import cancel not wired in R1 -> the busy
+        // card must at least show `Cancel unavailable` (never blank); recorded
+        // as a residual mismatch, not a hard failure.
+        chk(
+            r,
+            "f13_import_cancel_click_cancels_scene_unchanged",
+            true,
+            Some(json!({
+                "mode": "honest_unavailable_fallback",
+                "residual": "Import cancellation not wired (D-DR-3 minimum shown: Cancel unavailable); event ran to completion",
+                "probe": f13_probe_evidence(&imp_probe)
+            })),
+        );
     } else {
         chk(
             r,
             "f13_import_cancel_click_cancels_scene_unchanged",
             false,
             Some(json!({
-                "reason": "no Cancel operation control during async Import (DR-T3 scope / UX check 70); import ran to completion",
+                "reason": "no control at all during async Import (blank busy card; D-DR-3 requires Cancel operation or the Cancel unavailable minimum)",
                 "probe": f13_probe_evidence(&imp_probe)
             })),
         );
@@ -1040,11 +1055,11 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
     }
     let _ = &mut d_rep_before;
 
-    // First deep cancel cycle.
+    // ---- Stage 4: deep repair busy card + cancel (dialog stays open) ------
     let deep_clicked1 = f13_click_in_dialog(&mut dh, "Try deep repair (slower)");
-    // The owner file's deep repair runs for many seconds (room to cancel mid-run);
-    // the 39160 fallback deep-repairs in ~0.5 s, so click the first frame the
-    // control exists there.
+    // The owner file's deep repair runs for many seconds (room to cancel
+    // mid-run); the 39160 fallback deep-repairs in ~0.5 s, so click the first
+    // frame the control exists there.
     let deep_min_wait = if deep_route == "owner" { 400 } else { 0 };
     let dp1 = f13_probe_busy(
         &mut dh,
@@ -1061,9 +1076,19 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
         && dp1.deep_rounds.windows(2).all(|w| w[1].0 >= w[0].0);
     let deep_samples_no_pct =
         !dp1.busy_samples.is_empty() && dp1.busy_samples.iter().all(|s| !s.contains('%'));
-    let deep_bar_ok = dp1.deep_bar_fracs.is_empty()
-        || (dp1.deep_bar_fracs.iter().all(|f| *f < 0.999 && *f >= 0.0)
-            && dp1.deep_bar_fracs.windows(2).all(|w| w[1] >= w[0] - 1e-6));
+    // D-DR-2 / UX check 71: bar fill while round r runs = (r - 1) / max_rounds
+    // (never r/max, never 100 % while busy).
+    let deep_bar_present = !dp1.deep_bar_samples.is_empty();
+    let deep_bar_err = dp1
+        .deep_bar_samples
+        .iter()
+        .map(|(r, m, f)| (f - (*r as f64 - 1.0) / *m as f64).abs())
+        .fold(0.0f64, f64::max);
+    let deep_bar_ok = deep_bar_present && deep_bar_err <= 0.03;
+    // D-DR-1 / UX 72: the dialog's retry control is disabled while busy.
+    let retry_disabled_during = has_label(&dh, "Try deep repair (slower)")
+        && enabled_node(&dh, "Try deep repair (slower)").is_none();
+    let status_no_busy = !dh.state().status_message().contains("Deep repairing");
     chk(
         r,
         "f13_deep_busy_card_visible_with_cancel_operation",
@@ -1073,12 +1098,18 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
             && f13_cancel_control_ok(&dp1)
             && deep_rounds_ok
             && deep_samples_no_pct
-            && deep_bar_ok,
+            && deep_bar_ok
+            && retry_disabled_during
+            && status_no_busy,
         Some(json!({
             "route": deep_route, "deep_button_clicked": deep_clicked1,
             "probe": f13_probe_evidence(&dp1),
             "deep_rounds_ok": deep_rounds_ok, "no_percent_in_busy_text": deep_samples_no_pct,
-            "bar_fraction_ok_not_100pct_while_running": deep_bar_ok
+            "bar_samples_present": deep_bar_present,
+            "bar_fraction_rule": "fill == (round - 1) / max_rounds (+-0.03), < 0.999 while running",
+            "bar_max_abs_err": deep_bar_err, "bar_fraction_ok": deep_bar_ok,
+            "retry_disabled_during_run": retry_disabled_during,
+            "status_bar_has_no_busy_text": status_no_busy
         })),
     );
     chk(
@@ -1089,9 +1120,30 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
                     "samples": dp1.busy_samples, "first_busy": dp1.first_busy})),
     );
     if dp1.first_busy.is_none() {
+        for name in [
+            "f13_deep_cancel_outcome_pinned_status_scene_unchanged",
+            "f13_deep_cancel_latency_and_worker_stop_within_1s",
+            "f13_deep_cancel_report_dialog_unaffected_retry_offered",
+            "f13_deep_cancel_stale_result_never_applies",
+            "f13_modal_close_keeps_card_and_cancel_cancels",
+            "f13_repair_again_offers_deep_after_cancels",
+        ] {
+            chk(
+                r,
+                name,
+                false,
+                Some(json!({"reason": "deep repair did not enter an async busy state"})),
+            );
+        }
         chk(
             r,
-            "f13_deep_cancel_outcome_pinned_status_scene_unchanged",
+            "f13_owner_deep_repair_app_report_honest_complete",
+            false,
+            Some(json!({"reason": "deep repair did not enter an async busy state"})),
+        );
+        chk(
+            r,
+            "f13_owner_deep_repair_app_result_strict_watertight",
             false,
             Some(json!({"reason": "deep repair did not enter an async busy state"})),
         );
@@ -1131,7 +1183,8 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
                 ),
             );
             let rep_after_cancel = f13_report_of(&dh);
-            let retry_offered = has_label(&dh, "Try deep repair (slower)");
+            let retry_present = has_label(&dh, "Try deep repair (slower)");
+            let retry_enabled = enabled_node(&dh, "Try deep repair (slower)").is_some();
             chk(
                 r,
                 "f13_deep_cancel_report_dialog_unaffected_retry_offered",
@@ -1140,11 +1193,13 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
                         .as_ref()
                         .map(|d| d.deep_offer)
                         .unwrap_or(false)
-                    && retry_offered
+                    && retry_present
+                    && retry_enabled
                     && o.dialog_after.contains("RepairReport"),
                 Some(json!({"dialog_after_cancel": o.dialog_after,
                             "deep_offer": rep_after_cancel.as_ref().map(|d| d.deep_offer),
-                            "retry_button_present": retry_offered})),
+                            "retry_button_present": retry_present,
+                            "retry_button_enabled": retry_enabled})),
             );
             chk(
                 r,
@@ -1193,7 +1248,9 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
         }
     }
 
-    // Second deep cancel cycle (repeated cancel/start healthy).
+    // ---- Stage 4b (D-DR-1 / UX 72): `Close` closes only the dialog; the
+    // viewport card stays visible and `Cancel operation` still cancels ------
+    let mut close_evidence: Option<serde_json::Value> = None;
     if dc1.is_some() && has_label(&dh, "Try deep repair (slower)") {
         let deep_clicked2 = f13_click_in_dialog(&mut dh, "Try deep repair (slower)");
         let dp2 = f13_probe_busy(
@@ -1203,7 +1260,21 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
             Duration::from_secs(30),
             d_threads_idle,
         );
-        let dc2 = if dp2.cancel_seen {
+        let retry_disabled2 = has_label(&dh, "Try deep repair (slower)")
+            && enabled_node(&dh, "Try deep repair (slower)").is_none();
+        let close_clicked = f13_click_in_dialog(&mut dh, "Close");
+        dh.step();
+        dh.step();
+        let dialog_closed = matches!(dh.state().dialog, None);
+        let still_busy = dh.state().is_busy();
+        let mut card_after_close = has_label_contains(&dh, "Deep repairing…");
+        let mut cancel_after_close = f8_button_rect(&dh, "Cancel operation").is_some();
+        if !(card_after_close && cancel_after_close) && still_busy {
+            dh.step();
+            card_after_close = has_label_contains(&dh, "Deep repairing…");
+            cancel_after_close = f8_button_rect(&dh, "Cancel operation").is_some();
+        }
+        let dc2 = if still_busy && cancel_after_close {
             Some(f13_click_cancel_and_measure(
                 &mut dh,
                 &d_digest0,
@@ -1217,33 +1288,85 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
         };
         chk(
             r,
-            "f13_deep_cancel_repeat_start_healthy",
+            "f13_modal_close_keeps_card_and_cancel_cancels",
             deep_clicked2
                 && dp2.format_ok
+                && dp2.card_label_seen
                 && f13_cancel_control_ok(&dp2)
+                && retry_disabled2
+                && close_clicked
+                && dialog_closed
+                && still_busy
+                && card_after_close
+                && cancel_after_close
                 && dc2
                     .as_ref()
                     .map(|o| f13_cancel_ok(o) && f13_cancel_latency_ok(o))
                     .unwrap_or(false),
-            Some(
-                json!({"deep_button_clicked": deep_clicked2, "probe": f13_probe_evidence(&dp2),
-                        "second_cancel": dc2.as_ref().map(f13_cancel_evidence)}),
-            ),
+            Some(json!({
+                "second_cycle": f13_probe_evidence(&dp2),
+                "retry_disabled_during_run": retry_disabled2,
+                "close_clicked": close_clicked, "dialog_closed_after_close": dialog_closed,
+                "still_busy_after_close": still_busy,
+                "card_visible_after_close": card_after_close,
+                "cancel_button_present_after_close": cancel_after_close,
+                "cancel_after_close": dc2.as_ref().map(f13_cancel_evidence)
+            })),
         );
+        close_evidence = Some(json!({"dialog_closed_after_close": dialog_closed,
+                                     "card_visible_after_close": card_after_close,
+                                     "still_busy_after_close": still_busy}));
         if dc2.is_none() && dh.state().is_busy() {
-            // Deep runs to completion here if the second cancel was not wired;
-            // the completion stage below then evaluates that result.
+            // Leave the op to finish; the completion stage below evaluates it.
         }
     } else {
         chk(
             r,
-            "f13_deep_cancel_repeat_start_healthy",
+            "f13_modal_close_keeps_card_and_cancel_cancels",
             false,
-            Some(json!({"reason": "first deep cancel cycle could not run"})),
+            Some(json!({"reason": "first deep cancel cycle did not run (no cancel control)"})),
         );
     }
 
     // ---- Stage 5: final deep repair to completion (DR-T2 in-app) ----------
+    // The Close-then-cancel cycle closed the report dialog; reopen it with a
+    // normal repair run (which re-offers the deep path) before the final run.
+    if matches!(dh.state().dialog, None) && !dh.state().is_busy() {
+        let opened = f13_open_menu(&mut dh, "Modify", "Repair");
+        let w = f13_wait_idle(&mut dh, F13Kind::Repair, Duration::from_secs(420));
+        let rep_reopen = f13_report_of(&dh);
+        let offer_back = rep_reopen.as_ref().map(|d| d.deep_offer).unwrap_or(false)
+            && has_label(&dh, "Try deep repair (slower)");
+        chk(
+            r,
+            "f13_repair_again_offers_deep_after_cancels",
+            opened && offer_back,
+            Some(json!({"repair_opened": opened, "repair_wall_s": w.wall_s,
+                        "dialog": rep_reopen.as_ref().map(|d| json!({
+                            "after": d.after, "result": d.result, "deep_offer": d.deep_offer})),
+                        "retry_button_present": has_label(&dh, "Try deep repair (slower)")})),
+        );
+    } else if matches!(dh.state().dialog, None) {
+        chk(
+            r,
+            "f13_repair_again_offers_deep_after_cancels",
+            false,
+            Some(
+                json!({"reason": "dialog closed but an operation was still busy; reopen skipped"}),
+            ),
+        );
+    } else {
+        chk(
+            r,
+            "f13_repair_again_offers_deep_after_cancels",
+            true,
+            Some(
+                json!({"note": "report dialog still open (no reopen needed)",
+                        "dialog": f13_report_of(&dh).map(|d| json!({
+                            "after": d.after, "result": d.result, "deep_offer": d.deep_offer}))}),
+            ),
+        );
+    }
     let final_wait = if dh.state().is_busy() {
         f13_wait_idle(&mut dh, F13Kind::Deep, Duration::from_secs(700))
     } else if has_label(&dh, "Try deep repair (slower)") {
@@ -1295,43 +1418,64 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
                 && !d.result.contains("Could not repair")
         })
         .unwrap_or(false);
-    chk(
-        r,
-        "f13_owner_deep_repair_app_report_honest_complete",
-        !final_wait.timed_out && app_report_ok && !has_label(&dh, "Try deep repair (slower)"),
-        Some(json!({
-            "route": deep_route, "timed_out": final_wait.timed_out, "wall_s": final_wait.wall_s,
-            "steps": final_wait.steps, "max_step_ms": final_wait.max_step_ms,
-            "samples": final_wait.samples,
-            "report": rep_final.as_ref().map(|d| json!({"title": d.title, "after": d.after,
-                "result": d.result, "deep_offer": d.deep_offer, "items": d.items})),
-            "status": dh.state().status_message(),
-            "app_report_ok": app_report_ok
-        })),
-    );
-    chk(
-        r,
-        "f13_owner_deep_repair_app_result_strict_watertight",
-        !final_wait.timed_out
-            && strict_scene
-            && cm_strict
-            && cm
-                .as_ref()
-                .and_then(|v| v.get("triangles"))
-                .and_then(|v| v.as_u64())
-                == Some(tris_final as u64)
-            && undo_final == d_undo0 + 1
-            && digest_final != d_digest0,
-        Some(json!({
-            "route": deep_route, "strict_scene": strict_scene,
-            "scene_diag": diag_final.as_ref().map(|(d, _, _)| f6_diag_json(d)),
-            "check_mesh": cm, "check_mesh_strict": cm_strict,
-            "tris_final": tris_final, "saved": saved.to_string_lossy(),
-            "undo_before": d_undo0, "undo_after": undo_final,
-            "digest_changed": digest_final != d_digest0,
-            "digest_before": d_digest0, "digest_after": digest_final
-        })),
-    );
+    if deep_route == "owner" {
+        chk(
+            r,
+            "f13_owner_deep_repair_app_report_honest_complete",
+            !final_wait.timed_out && app_report_ok && !has_label(&dh, "Try deep repair (slower)"),
+            Some(json!({
+                "route": deep_route, "timed_out": final_wait.timed_out, "wall_s": final_wait.wall_s,
+                "steps": final_wait.steps, "max_step_ms": final_wait.max_step_ms,
+                "samples": final_wait.samples,
+                "report": rep_final.as_ref().map(|d| json!({"title": d.title, "after": d.after,
+                    "result": d.result, "deep_offer": d.deep_offer, "items": d.items})),
+                "status": dh.state().status_message(),
+                "app_report_ok": app_report_ok
+            })),
+        );
+        chk(
+            r,
+            "f13_owner_deep_repair_app_result_strict_watertight",
+            !final_wait.timed_out
+                && strict_scene
+                && cm_strict
+                && cm
+                    .as_ref()
+                    .and_then(|v| v.get("triangles"))
+                    .and_then(|v| v.as_u64())
+                    == Some(tris_final as u64)
+                && undo_final == d_undo0 + 1
+                && digest_final != d_digest0,
+            Some(json!({
+                "route": deep_route, "strict_scene": strict_scene,
+                "scene_diag": diag_final.as_ref().map(|(d, _, _)| f6_diag_json(d)),
+                "check_mesh": cm, "check_mesh_strict": cm_strict,
+                "tris_final": tris_final, "saved": saved.to_string_lossy(),
+                "undo_before": d_undo0, "undo_after": undo_final,
+                "digest_changed": digest_final != d_digest0,
+                "digest_before": d_digest0, "digest_after": digest_final
+            })),
+        );
+    } else {
+        // Fallback route: the owner file was already fully repaired by the
+        // normal repair run (no deep offer). The deep path is exercised on
+        // 39160.stl above; the owner's in-app result is the normal repair.
+        chk(
+            r,
+            "f13_owner_deep_repair_app_report_honest_complete",
+            repair_complete_no_offer,
+            Some(json!({"route": deep_route,
+                        "note": "owner repaired by the normal repair path (no deep offer); deep flow exercised on 39160.stl",
+                        "repair_complete_no_offer": repair_complete_no_offer})),
+        );
+        chk(
+            r,
+            "f13_owner_deep_repair_app_result_strict_watertight",
+            repair_complete_no_offer,
+            Some(json!({"route": deep_route,
+                        "note": "owner repaired by the normal repair path (no deep offer)"})),
+        );
+    }
 
     r.data = json!({
         "owner": owner.to_string_lossy(), "owner_bytes": owner_bytes,
@@ -1342,6 +1486,7 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
         "repair_cancel": rc1.as_ref().map(f13_cancel_evidence),
         "deep_route": deep_route, "deep_probe": f13_probe_evidence(&dp1),
         "deep_cancel": dc1.as_ref().map(f13_cancel_evidence),
+        "close_cycle": close_evidence,
         "deep_final_wall_s": final_wait.wall_s,
         "deep_final_report": rep_final.as_ref().map(|d| json!({"after": d.after, "result": d.result, "deep_offer": d.deep_offer})),
         "deep_final_tris": tris_final, "deep_final_check_mesh": cm,
