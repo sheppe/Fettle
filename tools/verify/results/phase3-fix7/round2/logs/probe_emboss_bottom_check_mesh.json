@@ -1,0 +1,47 @@
+{
+  "bbox_diag": 41.182230101157806,
+  "bbox_max": [
+    -40.40559005737305,
+    -2.438992500305176,
+    22.863048553466797
+  ],
+  "bbox_min": [
+    -65.02545166015625,
+    -25.25112533569336,
+    -1.0
+  ],
+  "boundary_edges": 0,
+  "bytes": 80010284,
+  "closed_manifold": true,
+  "component_triangles": [
+    1600142,
+    38,
+    14,
+    10
+  ],
+  "components": [],
+  "connected_components": 4,
+  "degenerate_triangles": 0,
+  "duplicate_faces": 0,
+  "edges": 2400306,
+  "euler_characteristic_sum": 0,
+  "format": "binary_stl",
+  "inverted": false,
+  "inverted_shells": 0,
+  "loose_vertices": 0,
+  "non_finite_triangles": 0,
+  "non_manifold_edges": 0,
+  "non_manifold_vertices": 0,
+  "orientation_consistent": true,
+  "orientation_inconsistent_edges": 0,
+  "parse_errors": [],
+  "path": "r2ops/emboss_probe/bottom/out.stl",
+  "self_intersection_pairs": null,
+  "signed_volume": 4382.824776112915,
+  "surface_area": 2266.4141648922364,
+  "triangles": 1600204,
+  "vertices_welded": 799980,
+  "warnings": [],
+  "watertight": true,
+  "weld_eps": 2.5533138715816133e-07
+}

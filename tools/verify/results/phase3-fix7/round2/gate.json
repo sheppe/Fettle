@@ -1,0 +1,548 @@
+{
+ "schema": "fettle.verify.phase3_fix7_gate/1",
+ "started": "2026-12-24T14:24:12-0700",
+ "head": "79c9e6c",
+ "fettle_sha256": "60abee58e63f473d54e3bb1b43c31bcdd854febeeff28695aaa38a128208a91a",
+ "owner_sha256": "36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df",
+ "owner_bytes": 79993634,
+ "steps": {
+  "deep_owner": {
+   "ok": true,
+   "checks": {
+    "exit_zero": true,
+    "not_timeout": true,
+    "verdict_repaired": true,
+    "result_status_repaired": true,
+    "result_watertight": true,
+    "issues_remaining_zero": true,
+    "deep_watertight": true,
+    "deep_rounds_le_5": true,
+    "deep_elapsed_le_600": true,
+    "triangles_positive": true,
+    "stdout_no_NOT_watertight": true,
+    "stdout_no_blocking_could_not_fix": true,
+    "stl_written": true,
+    "check_mesh_strict": true,
+    "check_mesh_triangles_match": true,
+    "honesty_reported_eq_independent": true,
+    "stdout_no_success_lie": true,
+    "rediagnose_exit_zero": true,
+    "rediagnose_verdict_clean": true,
+    "rediagnose_watertight": true,
+    "rediagnose_issues_remaining_zero": true,
+    "rediagnose_kernel_valid": true,
+    "rediagnose_no_blocking_or_unfixed": true
+   },
+   "wall_s": 35.968,
+   "exit": 0,
+   "verdict": "repaired",
+   "deep": {
+    "rounds": 3,
+    "watertight": true,
+    "elapsed_s": 26.298
+   },
+   "result": {
+    "status": "repaired",
+    "triangles": 1600010,
+    "watertight": true,
+    "volume_mm3": 4378.051473729198,
+    "issues_found": 7,
+    "issues_fixed": 7,
+    "issues_remaining": 0,
+    "warnings": 1
+   },
+   "issues": [
+    {
+     "category": "open_holes",
+     "severity": "blocking",
+     "outcome": "fixed",
+     "count": 115
+    },
+    {
+     "category": "flipped_normals",
+     "severity": "warning",
+     "outcome": "fixed",
+     "count": 64
+    },
+    {
+     "category": "duplicate_shells",
+     "severity": "warning",
+     "outcome": "fixed",
+     "count": 4
+    },
+    {
+     "category": "degenerate_triangles",
+     "severity": "info",
+     "outcome": "fixed",
+     "count": 1
+    },
+    {
+     "category": "nonmanifold_edges",
+     "severity": "blocking",
+     "outcome": "fixed",
+     "count": 13
+    },
+    {
+     "category": "nonmanifold_vertices",
+     "severity": "blocking",
+     "outcome": "fixed",
+     "count": 24
+    },
+    {
+     "category": "disconnected_pieces",
+     "severity": "warning",
+     "outcome": "fixed",
+     "count": 10
+    },
+    {
+     "category": "thin_walls",
+     "severity": "warning",
+     "outcome": "unchanged",
+     "count": 223
+    }
+   ],
+   "check_mesh": {
+    "bbox_diag": 40.61095885346435,
+    "bbox_max": [
+     -40.40559005737305,
+     -2.438992500305176,
+     22.863048553466797
+    ],
+    "bbox_min": [
+     -65.02545166015625,
+     -25.25112533569336,
+     0.0
+    ],
+    "boundary_edges": 0,
+    "bytes": 80000584,
+    "closed_manifold": true,
+    "component_triangles": [
+     1599948,
+     38,
+     14,
+     10
+    ],
+    "components": [],
+    "connected_components": 4,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "edges": 2400015,
+    "euler_characteristic_sum": 0,
+    "format": "binary_stl",
+    "inverted": false,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "non_finite_triangles": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_consistent": true,
+    "orientation_inconsistent_edges": 0,
+    "parse_errors": [],
+    "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-gate/deep_out.stl",
+    "self_intersection_pairs": null,
+    "signed_volume": 4378.051473729198,
+    "surface_area": 2243.102301797024,
+    "triangles": 1600010,
+    "vertices_welded": 799883,
+    "warnings": [],
+    "watertight": true,
+    "weld_eps": 2.7175409410519553e-06,
+    "_check_mesh_exit": 0,
+    "_check_mesh_wall_s": 65.093
+   },
+   "rediagnose": {
+    "exit": 0,
+    "verdict": "checked",
+    "watertight": true,
+    "issues_remaining": 0,
+    "kernel_valid": true,
+    "issues": [
+     {
+      "category": "disconnected_pieces",
+      "severity": "warning",
+      "outcome": "unchanged",
+      "count": 4
+     },
+     {
+      "category": "thin_walls",
+      "severity": "warning",
+      "outcome": "unchanged",
+      "count": 223
+     }
+    ],
+    "wall_s": 12.42
+   },
+   "stl_sha256": "80fcf813e61d8d48dd7029ea1a20b784df254ec9adcc225402a7b5e1e4fa5598",
+   "stdout_tail": "Found 115 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid.\nFixed: closed 115 open holes during deep repair.\nFound 64 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong.\nFixed: reoriented 64 faces.\nFound 4 duplicate faces (warning) \u2014 the same surface appears more than once.\nFixed: removed 4 duplicate faces.\nFound 1 degenerate triangle (info) \u2014 zero-area or collapsed faces.\nFixed: removed 1 degenerate triangle.\nFound 13 non-manifold edges (blocking) \u2014 more than two faces meet at the same edge.\nFixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).\nFound 24 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\nFound 14 overlapping/disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nFixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain.\nFound 223 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Repaired \u2014 7 found, 7 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl\n[repair] repairing 1599871 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n[repair] deep round 2/5\n[repair] deep round 3/5\n[repair] deep repair finished: 3 round(s), 26.3 s, watertight=true\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p38-gate/deep_out.stl\n",
+   "elapsed_s": 113.69
+  },
+  "deep_owner_repeat": {
+   "ok": true,
+   "checks": {
+    "exit_zero": true,
+    "byte_identical_output": true,
+    "same_report_digest": true,
+    "same_check_mesh_fields": true,
+    "deterministic": true
+   },
+   "wall_s": 37.222,
+   "exit": 0,
+   "sha256_run1": "80fcf813e61d8d48dd7029ea1a20b784df254ec9adcc225402a7b5e1e4fa5598",
+   "sha256_run2": "80fcf813e61d8d48dd7029ea1a20b784df254ec9adcc225402a7b5e1e4fa5598",
+   "report_digest_run1": "5b6a3f043f82fd159cb6d7399baa2c1249c2c5b06ef769c1aab1eda77452bb46",
+   "report_digest_run2": "5b6a3f043f82fd159cb6d7399baa2c1249c2c5b06ef769c1aab1eda77452bb46",
+   "deep_run1": {
+    "rounds": 3,
+    "watertight": true,
+    "elapsed_s": 26.298
+   },
+   "deep_run2": {
+    "rounds": 3,
+    "watertight": true,
+    "elapsed_s": 25.62
+   },
+   "check_mesh_run2": {
+    "triangles": 1600010,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "connected_components": 4,
+    "signed_volume": 4378.051473729198,
+    "surface_area": 2243.102301797024
+   },
+   "elapsed_s": 102.74
+  },
+  "deep_max_time_1": {
+   "ok": true,
+   "checks": {
+    "wall_le_5s": true,
+    "deep_elapsed_le_5s": true,
+    "not_timeout": true,
+    "exit_honest": true,
+    "honesty_reported_eq_independent": true,
+    "budget_stop_named": true,
+    "stdout_no_already_clean": true,
+    "zero_round_report_honest": true,
+    "json_written": true,
+    "stdout_no_hang_truncation": true
+   },
+   "targets": {
+    "wall_le_target_2s": false,
+    "wall_s": 4.948,
+    "target_wall_s": 2.0,
+    "rounds": 0
+   },
+   "wall_s": 4.948,
+   "exit": 1,
+   "deep": {
+    "rounds": 0,
+    "watertight": false,
+    "elapsed_s": 1.004
+   },
+   "deep_stopped": null,
+   "verdict": "could_not_repair",
+   "issues_remaining": 0,
+   "genuinely_repaired": false,
+   "check_mesh": {
+    "watertight": false,
+    "boundary_edges": 430,
+    "non_manifold_edges": 13,
+    "duplicate_faces": 4,
+    "triangles": 1599871,
+    "signed_volume": null
+   },
+   "stdout_tail": "Warning: Deep repair stopped at the time budget (1.0 s) before the first round completed; the mesh was left unchanged.\nResult: Could not repair \u2014 0 found, 0 fixed, 0 remaining (issues). Mesh is NOT watertight.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl\n[repair] repairing 1599871 triangles\n[repair] deep repair (max 5 rounds, 1 s)\n[repair] deep round 1/5\n[repair] deep repair finished: 0 round(s), 1.0 s, watertight=false\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p38-gate/deep_max_time_1_out.stl\n",
+   "elapsed_s": 68.32
+  },
+  "sigint_cancel": {
+   "ok": true,
+   "checks": {
+    "alive_at_signal": true,
+    "exits_within_5s_of_signal": true,
+    "exit_status_130_or_cancel_named": true,
+    "cancelled_distinguishable": true,
+    "exit_nonzero_unless_repaired": true,
+    "honesty_reported_eq_independent": true,
+    "no_output_artifact_without_report": true,
+    "stdout_no_already_clean": true
+   },
+   "returncode": -2,
+   "shell_exit": 130,
+   "killed_by_signal": true,
+   "shape": "B_default_sigint",
+   "post_signal_s": 0.008,
+   "wall_before_signal_s": 2.001,
+   "cancel_hits": [],
+   "deep_stopped": null,
+   "cancel_copy": false,
+   "verdict": null,
+   "issues_remaining": null,
+   "genuinely_repaired": false,
+   "json_written": false,
+   "output_written": false,
+   "check_mesh": {
+    "watertight": null,
+    "boundary_edges": null,
+    "non_manifold_edges": null,
+    "triangles": null,
+    "signed_volume": null
+   },
+   "stdout_tail": "",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl\n[repair] repairing 1599871 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n",
+   "elapsed_s": 2.02
+  },
+  "matrix": {
+   "ok": true,
+   "checks": {
+    "matrix_written": true,
+    "ran_all_expected_cells": true,
+    "no_classification_drift": true,
+    "honest_fails_unchanged": true,
+    "no_timeouts": true,
+    "no_errors": true
+   },
+   "wall_s": 114.294,
+   "exit": 0,
+   "summary": {
+    "success": 32,
+    "honest_fail": 4,
+    "n_a": 5
+   },
+   "reference_summary": {
+    "success": 40,
+    "honest_fail": 4,
+    "n_a": 6
+   },
+   "cells_new": 41,
+   "cells_reference": 50,
+   "skipped_expected": [
+    "merge_owlbear_base",
+    "owlbear_repaired|cut",
+    "owlbear_repaired|deep_repair",
+    "owlbear_repaired|emboss",
+    "owlbear_repaired|hollow",
+    "owlbear_repaired|lithophane",
+    "owlbear_repaired|repair",
+    "owlbear_repaired|settle",
+    "owlbear_repaired|simplify"
+   ],
+   "diffs": [],
+   "honest_fail_cells": [
+    "bumpy_noisy_3_888|emboss",
+    "bumpy_noisy_3_888|settle",
+    "high_genus_100k|hollow",
+    "thin_wall_40k|hollow"
+   ],
+   "corpus_notes": [
+    "owlbear_repaired present=False (Phase 3.7 fixture came from the retired Owlbear_01_32mm.stl; not reproducible)"
+   ],
+   "matrix_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix7/round2/matrix.json",
+   "elapsed_s": 114.38
+  },
+  "owner_ops": {
+   "ok": true,
+   "checks": {
+    "input_strict_watertight": true,
+    "all_run_ops_success": true,
+    "all_run_ops_core_strict": true,
+    "repair_clean_noop": true,
+    "deep_repair_clean_noop": true,
+    "emboss_success_strict": true
+   },
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-p38-gate/deep_out.stl",
+   "input_shells": 4,
+   "input_check_mesh": {
+    "triangles": 1600010,
+    "watertight": true,
+    "signed_volume": 4378.051473729198,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0
+   },
+   "strict_exceptions": [
+    {
+     "op": "simplify",
+     "inverted_shells": 3,
+     "kind": "inverted_shells_recorded",
+     "note": "not strict per VERIFICATION \u00a71.2 (inverted_shells=3); see round2/FINDINGS.md"
+    },
+    {
+     "op": "hollow",
+     "inverted_shells": 1,
+     "kind": "cavity_shells_expected",
+     "note": "hollow solid: inner cavity shell(s) negative by construction (input shells=4)"
+    }
+   ],
+   "emboss_attempts": [
+    {
+     "face": "bottom",
+     "exit": 0,
+     "reason": null
+    }
+   ],
+   "ops": {
+    "simplify": {
+     "exit": 0,
+     "wall_s": 14.523,
+     "classification": "success",
+     "strict": false,
+     "core_strict": true,
+     "inverted_shells": 3,
+     "core_failures": [],
+     "watertight": true,
+     "triangles": 799244,
+     "signed_volume": 4375.966723639222,
+     "reason": null
+    },
+    "hollow": {
+     "exit": 0,
+     "wall_s": 44.879,
+     "classification": "success",
+     "strict": false,
+     "core_strict": true,
+     "inverted_shells": 1,
+     "core_failures": [],
+     "watertight": true,
+     "triangles": 3200020,
+     "signed_volume": 2442.6620322935864,
+     "reason": null
+    },
+    "settle": {
+     "exit": 0,
+     "wall_s": 8.188,
+     "classification": "success",
+     "strict": true,
+     "core_strict": true,
+     "inverted_shells": 0,
+     "core_failures": [],
+     "watertight": true,
+     "triangles": 1600010,
+     "signed_volume": 4378.0514521596715,
+     "reason": null
+    },
+    "cut": {
+     "exit": 0,
+     "wall_s": 12.362,
+     "classification": "success",
+     "strict": true,
+     "core_strict": true,
+     "inverted_shells": 0,
+     "core_failures": [],
+     "watertight": true,
+     "triangles": 613558,
+     "signed_volume": 1549.795482829552,
+     "reason": null
+    },
+    "emboss": {
+     "exit": 0,
+     "wall_s": 21.178,
+     "classification": "success",
+     "strict": true,
+     "core_strict": true,
+     "inverted_shells": 0,
+     "core_failures": [],
+     "watertight": true,
+     "triangles": 1600204,
+     "signed_volume": 4382.824776112915,
+     "reason": null,
+     "placement_face": "bottom"
+    },
+    "repair": {
+     "exit": 0,
+     "wall_s": 12.103,
+     "classification": "success",
+     "verdict": "checked",
+     "watertight": true,
+     "issues_remaining": 0,
+     "strict_out": true,
+     "deep": null
+    },
+    "deep_repair": {
+     "exit": 0,
+     "wall_s": 14.906,
+     "classification": "success",
+     "verdict": "checked",
+     "watertight": true,
+     "issues_remaining": 0,
+     "strict_out": true,
+     "deep": {
+      "rounds": 1,
+      "watertight": true,
+      "elapsed_s": 4.68
+     }
+    }
+   },
+   "elapsed_s": 659.89
+  },
+  "checks": {
+   "ok": true,
+   "checks": {
+    "fmt": true,
+    "clippy": true,
+    "layers": true,
+    "license": true,
+    "spdx_pass": true,
+    "docs_pass": true,
+    "docs_27": true,
+    "workspace_tests": true,
+    "static_audit": true
+   },
+   "docs_summary": "27/27",
+   "spdx_files_checked": 93,
+   "spdx_missing": 0,
+   "items": {
+    "fmt": {
+     "exit": 0,
+     "wall_s": 1.122,
+     "tail": ""
+    },
+    "clippy": {
+     "exit": 0,
+     "wall_s": 0.647,
+     "tail": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s\n"
+    },
+    "layers": {
+     "exit": 0,
+     "wall_s": 0.575,
+     "tail": "xtask layers: OK \u2014 10 core crate(s) checked, no UI dependencies (fettle-bench, fettle-cli, fettle-corpusgen, fettle-geom, fettle-io, fettle-kernel, fettle-ops, fettle-repair, fettle-scene, xtask).\n  rule: core crates must not depend on egui/eframe/wgpu/winit or UI shell crates\n"
+    },
+    "license": {
+     "exit": 0,
+     "wall_s": 0.119,
+     "tail": "license-headers: scanned 93 Rust files under crates, xtask, fuzz/ (target/ excluded)\nPASS Cargo.toml [workspace.package] license = \"MIT\"\nPASS LICENSE contains 'MIT License'\nRESULT: PASS \u2014 93/93 files with SPDX, 0 missing\n"
+    },
+    "spdx": {
+     "exit": 0,
+     "wall_s": 0.094,
+     "tail": "PASS directory_exists:crates \nPASS directory_exists:xtask \nPASS directory_exists:fuzz \nPASS spdx_header_all_rs_first_2_lines \nPASS workspace_package_license_mit \nPASS license_file_exists \nPASS license_contains_MIT_License \nSPDX CHECK: PASS \u2014 93 rs files, 0 missing headers\n"
+    },
+    "docs": {
+     "exit": 0,
+     "wall_s": 0.136,
+     "tail": "late_exists:.github/ISSUE_TEMPLATE/config.yml \nPASS bug_report_yaml_parses \nPASS bug_report_has_crash_yes_no_field \nPASS bug_report_has_repair_outcome_field \nPASS issue_config_yaml_parses \nPASS changelog_has_unreleased \nPASS changelog_has_0_1_0 \nPASS readme_hero_image_exists_nonempty \nPASS doc_exists:docs/phase4/BETA_PLAN.md \nPASS doc_exists:docs/RELEASE_CHECKLIST.md \nPASS doc_exists:docs/releases/v1.0.0.md \nPASS beta_plan_states_95pct_crash_free \nPASS beta_plan_states_85pct_repair_success \nPASS beta_plan_states_P0_data_loss \nPASS beta_plan_states_no_telemetry \nDOCS CHECK: PASS \u2014 27/27 checks\n"
+    },
+    "test": {
+     "exit": 0,
+     "wall_s": 170.53,
+     "tail": "uild/fettle-scene/7e392684a25c694e/out/proptest_scene-7e392684a25c694e)\n     Running tests/repair_cancel.rs (target/debug/build/fettle-scene/1991e53ab5cc8919/out/repair_cancel-1991e53ab5cc8919)\n     Running tests/simplify_guard.rs (target/debug/build/fettle-scene/1a15284da08fd9ce/out/simplify_guard-1a15284da08fd9ce)\n     Running unittests src/main.rs (target/debug/build/xtask/92f4ee82a1cb3d8e/out/xtask-92f4ee82a1cb3d8e)\n   Doc-tests fettle_app\n   Doc-tests fettle_geom\n   Doc-tests fettle_io\n   Doc-tests fettle_kernel\n   Doc-tests fettle_ops\n   Doc-tests fettle_repair\n   Doc-tests fettle_scene\n"
+    },
+    "static_audit": {
+     "exit": 0,
+     "wall_s": 0.176,
+     "tail": "module fixture; not GUI)\n  ALLOWED viewport.rs:2205 scene.objects.push(Object::new( \u2014 test-only code (#[cfg(test)] module fixture; not GUI)\n  ALLOWED lib.rs:887 /// `fettle_ops::relief::lithophane` grid clamp + `heightfield_mesh` layout). \u2014 doc/comment reference (not a call)\n  ALLOWED viewport.rs:1566 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings) \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n  ALLOWED viewport.rs:1685 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings).unwrap(); \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n"
+    }
+   },
+   "elapsed_s": 173.4
+  }
+ },
+ "git_status_at_start": " M tools/verify/phase3_fix7_gate.py\n M tools/verify/phase3_static_audit.py\n?? docs/phase3-fix7/shots/r2-repair-report.png\n?? tools/verify/results/phase3-fix7/round2/\n",
+ "finished": "2026-12-24T14:44:46-0700",
+ "passed": true
+}

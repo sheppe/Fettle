@@ -1,0 +1,2808 @@
+{
+  "phase": "3.7 P0-B",
+  "head_baseline": "e052bd7",
+  "head_observed": "79c9e6c",
+  "binary": "/home/sheppe/projects/fettle/target/release/fettle",
+  "cells": [
+    {
+      "cell_id": "bumpy_noisy_3_888|cut",
+      "fixture": "bumpy_noisy_3_888",
+      "op": "cut",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__cut/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__cut",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__cut/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl"
+          },
+          {
+            "cmd": "cut",
+            "plane": {
+              "axis": "z",
+              "offset": 9.000519
+            },
+            "keep": "top"
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__cut",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl",
+        "decision": "committed tools/verify/corpus/complex/bumpy_noisy_3_888.stl",
+        "sha256": "27029c2b42409ad527600ae5e90054e7e8af34f75da3553b0978449f2e6f6dca"
+      },
+      "exit_code": 0,
+      "wall_s": 0.045,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__cut/script.json (unit mm, 3 commands).\nImported \"bumpy_noisy_3_888\" \u2014 3,888 tris (stl).\nCut: keep top at z = 9 mm \u2014 \"bumpy_noisy_3_888\" \u2192 \"bumpy_noisy_3_888 top\" (2,158 tris, 2,910.9 mm\u00b3).\nExported \"bumpy_noisy_3_888 top\" \u2192 bumpy_noisy_3_888__cut/out.stl (2,158 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__cut/out.stl",
+        "bytes": 107984,
+        "triangles": 2158,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 2910.918186934529,
+        "surface_area": 1426.8669704669596
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__cut/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 3888,
+      "input_volume": 5825.312070894293,
+      "volume_change_pct": -50.0298
+    },
+    {
+      "cell_id": "bumpy_noisy_3_888|deep_repair",
+      "fixture": "bumpy_noisy_3_888",
+      "op": "deep_repair",
+      "kind": "repair_cli",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "repair",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl",
+        "--deep",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__deep_repair/out.stl",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__deep_repair/repair.json"
+      ],
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__deep_repair",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl",
+        "decision": "committed tools/verify/corpus/complex/bumpy_noisy_3_888.stl",
+        "sha256": "27029c2b42409ad527600ae5e90054e7e8af34f75da3553b0978449f2e6f6dca"
+      },
+      "exit_code": 0,
+      "wall_s": 0.096,
+      "stdout_tail": "Found 23 thin-wall areas (warning) \u2014 thinnest wall 0.33 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.33 mm < 0.8 mm.\n",
+      "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl\n[repair] repairing 3888 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n[repair] deep repair finished: 1 round(s), 0.0 s, watertight=true\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__deep_repair/out.stl\n",
+      "report": {
+        "status": null,
+        "commands_total": null,
+        "commands_run": null,
+        "errors": null,
+        "failed_command": null,
+        "error": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__deep_repair/out.stl",
+        "bytes": 194484,
+        "triangles": 3888,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 5825.312070894293,
+        "surface_area": 2215.011964486697
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__deep_repair/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 3888,
+      "input_volume": 5825.312070894293,
+      "volume_change_pct": 0.0,
+      "repair_report": {
+        "status": null,
+        "watertight": null,
+        "issues_found": [
+          {
+            "code": "issue",
+            "count": 23,
+            "message": "Found 23 thin-wall areas (warning) \u2014 thinnest wall 0.33 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          }
+        ],
+        "issues_fixed": null,
+        "issues_remaining": null,
+        "triangles": null,
+        "volume_mm3": null,
+        "deep": {
+          "rounds": 1,
+          "watertight": true,
+          "elapsed_s": 0.049
+        },
+        "notes": []
+      }
+    },
+    {
+      "cell_id": "bumpy_noisy_3_888|emboss",
+      "fixture": "bumpy_noisy_3_888",
+      "op": "emboss",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__emboss/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__emboss",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__emboss/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl"
+          },
+          {
+            "cmd": "emboss",
+            "text": "F",
+            "font": "/usr/share/fonts/TTF/DejaVuSans.ttf",
+            "size": 6.0,
+            "depth": 1.0,
+            "mode": "raised",
+            "placement": {
+              "face": "top"
+            }
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__emboss",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl",
+        "decision": "committed tools/verify/corpus/complex/bumpy_noisy_3_888.stl",
+        "sha256": "27029c2b42409ad527600ae5e90054e7e8af34f75da3553b0978449f2e6f6dca"
+      },
+      "exit_code": 1,
+      "wall_s": 0.051,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__emboss/script.json (unit mm, 3 commands).\nImported \"bumpy_noisy_3_888\" \u2014 3,888 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
+      "stderr_tail": "error: command 2 (emboss): the target has no planar face at the requested placement.\n",
+      "report": {
+        "status": "operation_failed",
+        "commands_total": 3,
+        "commands_run": 1,
+        "errors": 1,
+        "failed_command": 2,
+        "error": null,
+        "failed": {
+          "cmd": "emboss",
+          "index": 2,
+          "object_ids": [],
+          "result": "the target has no planar face at the requested placement.",
+          "status": "error"
+        }
+      },
+      "output": null,
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__emboss/out.stl",
+      "classification": "honest_fail",
+      "reason": "the target has no planar face at the requested placement.",
+      "input_tris": 3888,
+      "input_volume": 5825.312070894293,
+      "volume_change_pct": null
+    },
+    {
+      "cell_id": "bumpy_noisy_3_888|hollow",
+      "fixture": "bumpy_noisy_3_888",
+      "op": "hollow",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__hollow/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__hollow",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__hollow/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl"
+          },
+          {
+            "cmd": "hollow",
+            "thickness": 1.0
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__hollow",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl",
+        "decision": "committed tools/verify/corpus/complex/bumpy_noisy_3_888.stl",
+        "sha256": "27029c2b42409ad527600ae5e90054e7e8af34f75da3553b0978449f2e6f6dca"
+      },
+      "exit_code": 0,
+      "wall_s": 9.381,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__hollow/script.json (unit mm, 3 commands).\nImported \"bumpy_noisy_3_888\" \u2014 3,888 tris (stl).\nHollowed \"bumpy_noisy_3_888\" \u2014 1 mm wall (method: sdf_fallback).\nExported \"bumpy_noisy_3_888\" \u2192 bumpy_noisy_3_888__hollow/out.stl (34,318 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__hollow/out.stl",
+        "bytes": 1715984,
+        "triangles": 34318,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 2,
+        "signed_volume": 1894.2206227030524,
+        "surface_area": 3604.5202561299616
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__hollow/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 3888,
+      "input_volume": 5825.312070894293,
+      "volume_change_pct": -67.4829
+    },
+    {
+      "cell_id": "bumpy_noisy_3_888|lithophane",
+      "fixture": "bumpy_noisy_3_888",
+      "op": "lithophane",
+      "kind": "n_a",
+      "classification": "n_a",
+      "reason": "lithophane consumes an image, not an input mesh (N/A for every input fixture)",
+      "wall_s": 0.0,
+      "output": null,
+      "volume_change_pct": null,
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl",
+        "sha256": "27029c2b42409ad527600ae5e90054e7e8af34f75da3553b0978449f2e6f6dca"
+      }
+    },
+    {
+      "cell_id": "bumpy_noisy_3_888|repair",
+      "fixture": "bumpy_noisy_3_888",
+      "op": "repair",
+      "kind": "repair_cli",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "repair",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__repair/out.stl",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__repair/repair.json"
+      ],
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__repair",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl",
+        "decision": "committed tools/verify/corpus/complex/bumpy_noisy_3_888.stl",
+        "sha256": "27029c2b42409ad527600ae5e90054e7e8af34f75da3553b0978449f2e6f6dca"
+      },
+      "exit_code": 0,
+      "wall_s": 0.06,
+      "stdout_tail": "Found 23 thin-wall areas (warning) \u2014 thinnest wall 0.33 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.33 mm < 0.8 mm.\n",
+      "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl\n[repair] repairing 3888 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__repair/out.stl\n",
+      "report": {
+        "status": null,
+        "commands_total": null,
+        "commands_run": null,
+        "errors": null,
+        "failed_command": null,
+        "error": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__repair/out.stl",
+        "bytes": 194484,
+        "triangles": 3888,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 5825.312070894293,
+        "surface_area": 2215.011964486697
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__repair/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 3888,
+      "input_volume": 5825.312070894293,
+      "volume_change_pct": 0.0,
+      "repair_report": {
+        "status": null,
+        "watertight": null,
+        "issues_found": [
+          {
+            "code": "issue",
+            "count": 23,
+            "message": "Found 23 thin-wall areas (warning) \u2014 thinnest wall 0.33 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          }
+        ],
+        "issues_fixed": null,
+        "issues_remaining": null,
+        "triangles": null,
+        "volume_mm3": null,
+        "deep": null,
+        "notes": []
+      }
+    },
+    {
+      "cell_id": "bumpy_noisy_3_888|settle",
+      "fixture": "bumpy_noisy_3_888",
+      "op": "settle",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__settle/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__settle",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__settle/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl"
+          },
+          {
+            "cmd": "settle"
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__settle",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl",
+        "decision": "committed tools/verify/corpus/complex/bumpy_noisy_3_888.stl",
+        "sha256": "27029c2b42409ad527600ae5e90054e7e8af34f75da3553b0978449f2e6f6dca"
+      },
+      "exit_code": 1,
+      "wall_s": 0.039,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__settle/script.json (unit mm, 3 commands).\nImported \"bumpy_noisy_3_888\" \u2014 3,888 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
+      "stderr_tail": "error: command 2 (settle): no planar face was found to settle on.\n",
+      "report": {
+        "status": "operation_failed",
+        "commands_total": 3,
+        "commands_run": 1,
+        "errors": 1,
+        "failed_command": 2,
+        "error": null,
+        "failed": {
+          "cmd": "settle",
+          "index": 2,
+          "object_ids": [],
+          "result": "no planar face was found to settle on.",
+          "status": "error"
+        }
+      },
+      "output": null,
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__settle/out.stl",
+      "classification": "honest_fail",
+      "reason": "no planar face was found to settle on.",
+      "input_tris": 3888,
+      "input_volume": 5825.312070894293,
+      "volume_change_pct": null
+    },
+    {
+      "cell_id": "bumpy_noisy_3_888|simplify",
+      "fixture": "bumpy_noisy_3_888",
+      "op": "simplify",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__simplify/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__simplify",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__simplify/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl"
+          },
+          {
+            "cmd": "simplify",
+            "ratio": 0.5
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__simplify",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/bumpy_noisy_3_888.stl",
+        "decision": "committed tools/verify/corpus/complex/bumpy_noisy_3_888.stl",
+        "sha256": "27029c2b42409ad527600ae5e90054e7e8af34f75da3553b0978449f2e6f6dca"
+      },
+      "exit_code": 0,
+      "wall_s": 0.257,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__simplify/script.json (unit mm, 3 commands).\nImported \"bumpy_noisy_3_888\" \u2014 3,888 tris (stl).\nSimplified \"bumpy_noisy_3_888\" \u2014 3,888 \u2192 1,940 tris (\u221250.1%), volume change 0.9%.\nExported \"bumpy_noisy_3_888\" \u2192 bumpy_noisy_3_888__simplify/out.stl (1,940 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__simplify/out.stl",
+        "bytes": 97084,
+        "triangles": 1940,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 5774.895676602774,
+        "surface_area": 2169.0842365866765
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/bumpy_noisy_3_888__simplify/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 3888,
+      "input_volume": 5825.312070894293,
+      "volume_change_pct": -0.8655
+    },
+    {
+      "cell_id": "high_genus_100k|cut",
+      "fixture": "high_genus_100k",
+      "op": "cut",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__cut/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__cut",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__cut/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl"
+          },
+          {
+            "cmd": "cut",
+            "plane": {
+              "axis": "z",
+              "offset": 2.0
+            },
+            "keep": "top"
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__cut",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl",
+        "decision": "scratch (4.7 MB >2 MB rule)",
+        "sha256": "9f080eb7890b48282a4b305f7880c621104dec0429180649f281619f7889378f"
+      },
+      "exit_code": 0,
+      "wall_s": 4.115,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__cut/script.json (unit mm, 3 commands).\nImported \"high_genus_100k\" \u2014 130,572 tris (stl).\nCut: keep top at z = 2 mm \u2014 \"high_genus_100k\" \u2192 \"high_genus_100k top\" (129,292 tris, 23,364.5 mm\u00b3).\nExported \"high_genus_100k top\" \u2192 high_genus_100k__cut/out.stl (129,292 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__cut/out.stl",
+        "bytes": 6464684,
+        "triangles": 129292,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 23364.500000016833,
+        "surface_area": 101456.5
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__cut/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 130572,
+      "input_volume": 46729.0000000006,
+      "volume_change_pct": -50.0
+    },
+    {
+      "cell_id": "high_genus_100k|deep_repair",
+      "fixture": "high_genus_100k",
+      "op": "deep_repair",
+      "kind": "repair_cli",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "repair",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl",
+        "--deep",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__deep_repair/out.stl",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__deep_repair/repair.json"
+      ],
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__deep_repair",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl",
+        "decision": "scratch (4.7 MB >2 MB rule)",
+        "sha256": "9f080eb7890b48282a4b305f7880c621104dec0429180649f281619f7889378f"
+      },
+      "exit_code": 0,
+      "wall_s": 0.394,
+      "stdout_tail": "Found 1528 thin-wall areas (warning) \u2014 thinnest wall 0.50 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.5 mm < 0.8 mm.\n",
+      "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl\n[repair] repairing 130572 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n[repair] deep repair finished: 1 round(s), 0.1 s, watertight=true\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__deep_repair/out.stl\n",
+      "report": {
+        "status": null,
+        "commands_total": null,
+        "commands_run": null,
+        "errors": null,
+        "failed_command": null,
+        "error": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__deep_repair/out.stl",
+        "bytes": 6528684,
+        "triangles": 130572,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 46729.0000000006,
+        "surface_area": 179548.5
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__deep_repair/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 130572,
+      "input_volume": 46729.0000000006,
+      "volume_change_pct": 0.0,
+      "repair_report": {
+        "status": null,
+        "watertight": null,
+        "issues_found": [
+          {
+            "code": "issue",
+            "count": 1528,
+            "message": "Found 1528 thin-wall areas (warning) \u2014 thinnest wall 0.50 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          }
+        ],
+        "issues_fixed": null,
+        "issues_remaining": null,
+        "triangles": null,
+        "volume_mm3": null,
+        "deep": {
+          "rounds": 1,
+          "watertight": true,
+          "elapsed_s": 0.122
+        },
+        "notes": []
+      }
+    },
+    {
+      "cell_id": "high_genus_100k|emboss",
+      "fixture": "high_genus_100k",
+      "op": "emboss",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__emboss/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__emboss",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__emboss/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl"
+          },
+          {
+            "cmd": "emboss",
+            "text": "F",
+            "font": "/usr/share/fonts/TTF/DejaVuSans.ttf",
+            "size": 6.0,
+            "depth": 1.0,
+            "mode": "raised",
+            "placement": {
+              "face": "top"
+            }
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__emboss",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl",
+        "decision": "scratch (4.7 MB >2 MB rule)",
+        "sha256": "9f080eb7890b48282a4b305f7880c621104dec0429180649f281619f7889378f"
+      },
+      "exit_code": 0,
+      "wall_s": 3.804,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__emboss/script.json (unit mm, 3 commands).\nImported \"high_genus_100k\" \u2014 130,572 tris (stl).\nEmbossed \"F\" on \"high_genus_100k\" \u2014 raised 1 mm, 1 glyph.\nExported \"high_genus_100k\" \u2192 high_genus_100k__emboss/out.stl (130,668 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__emboss/out.stl",
+        "bytes": 6533484,
+        "triangles": 130668,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 46733.71660207702,
+        "surface_area": 179570.320202225
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__emboss/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 130572,
+      "input_volume": 46729.0000000006,
+      "volume_change_pct": 0.0101
+    },
+    {
+      "cell_id": "high_genus_100k|hollow",
+      "fixture": "high_genus_100k",
+      "op": "hollow",
+      "kind": "run_script",
+      "timeout_s": 240,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__hollow/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__hollow",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__hollow/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl"
+          },
+          {
+            "cmd": "hollow",
+            "thickness": 1.0
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__hollow",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl",
+        "decision": "scratch (4.7 MB >2 MB rule)",
+        "sha256": "9f080eb7890b48282a4b305f7880c621104dec0429180649f281619f7889378f"
+      },
+      "exit_code": 1,
+      "wall_s": 0.146,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__hollow/script.json (unit mm, 3 commands).\nImported \"high_genus_100k\" \u2014 130,572 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
+      "stderr_tail": "error: command 2 (hollow): hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.\n",
+      "report": {
+        "status": "operation_failed",
+        "commands_total": 3,
+        "commands_run": 1,
+        "errors": 1,
+        "failed_command": 2,
+        "error": null,
+        "failed": {
+          "cmd": "hollow",
+          "index": 2,
+          "object_ids": [],
+          "result": "hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.",
+          "status": "error"
+        }
+      },
+      "output": null,
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__hollow/out.stl",
+      "classification": "honest_fail",
+      "reason": "hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.",
+      "input_tris": 130572,
+      "input_volume": 46729.0000000006,
+      "volume_change_pct": null
+    },
+    {
+      "cell_id": "high_genus_100k|lithophane",
+      "fixture": "high_genus_100k",
+      "op": "lithophane",
+      "kind": "n_a",
+      "classification": "n_a",
+      "reason": "lithophane consumes an image, not an input mesh (N/A for every input fixture)",
+      "wall_s": 0.0,
+      "output": null,
+      "volume_change_pct": null,
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl",
+        "sha256": "9f080eb7890b48282a4b305f7880c621104dec0429180649f281619f7889378f"
+      }
+    },
+    {
+      "cell_id": "high_genus_100k|repair",
+      "fixture": "high_genus_100k",
+      "op": "repair",
+      "kind": "repair_cli",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "repair",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__repair/out.stl",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__repair/repair.json"
+      ],
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__repair",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl",
+        "decision": "scratch (4.7 MB >2 MB rule)",
+        "sha256": "9f080eb7890b48282a4b305f7880c621104dec0429180649f281619f7889378f"
+      },
+      "exit_code": 0,
+      "wall_s": 0.326,
+      "stdout_tail": "Found 1528 thin-wall areas (warning) \u2014 thinnest wall 0.50 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.5 mm < 0.8 mm.\n",
+      "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl\n[repair] repairing 130572 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__repair/out.stl\n",
+      "report": {
+        "status": null,
+        "commands_total": null,
+        "commands_run": null,
+        "errors": null,
+        "failed_command": null,
+        "error": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__repair/out.stl",
+        "bytes": 6528684,
+        "triangles": 130572,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 46729.0000000006,
+        "surface_area": 179548.5
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__repair/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 130572,
+      "input_volume": 46729.0000000006,
+      "volume_change_pct": 0.0,
+      "repair_report": {
+        "status": null,
+        "watertight": null,
+        "issues_found": [
+          {
+            "code": "issue",
+            "count": 1528,
+            "message": "Found 1528 thin-wall areas (warning) \u2014 thinnest wall 0.50 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          }
+        ],
+        "issues_fixed": null,
+        "issues_remaining": null,
+        "triangles": null,
+        "volume_mm3": null,
+        "deep": null,
+        "notes": []
+      }
+    },
+    {
+      "cell_id": "high_genus_100k|settle",
+      "fixture": "high_genus_100k",
+      "op": "settle",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__settle/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__settle",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__settle/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl"
+          },
+          {
+            "cmd": "settle"
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__settle",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl",
+        "decision": "scratch (4.7 MB >2 MB rule)",
+        "sha256": "9f080eb7890b48282a4b305f7880c621104dec0429180649f281619f7889378f"
+      },
+      "exit_code": 0,
+      "wall_s": 5.569,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__settle/script.json (unit mm, 3 commands).\nImported \"high_genus_100k\" \u2014 130,572 tris (stl).\nSettled \"high_genus_100k\" on face 0 \u2014 height 4 mm, grounded at z = 0.\nExported \"high_genus_100k\" \u2192 high_genus_100k__settle/out.stl (130,572 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__settle/out.stl",
+        "bytes": 6528684,
+        "triangles": 130572,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 46729.00000000054,
+        "surface_area": 179548.49999999962
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__settle/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 130572,
+      "input_volume": 46729.0000000006,
+      "volume_change_pct": -0.0
+    },
+    {
+      "cell_id": "high_genus_100k|simplify",
+      "fixture": "high_genus_100k",
+      "op": "simplify",
+      "kind": "run_script",
+      "timeout_s": 300,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__simplify/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__simplify",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__simplify/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl"
+          },
+          {
+            "cmd": "simplify",
+            "ratio": 0.5
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__simplify",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/high_genus_100k.stl",
+        "decision": "scratch (4.7 MB >2 MB rule)",
+        "sha256": "9f080eb7890b48282a4b305f7880c621104dec0429180649f281619f7889378f"
+      },
+      "exit_code": 0,
+      "wall_s": 1.577,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__simplify/script.json (unit mm, 3 commands).\nImported \"high_genus_100k\" \u2014 130,572 tris (stl).\nSimplified \"high_genus_100k\" \u2014 130,572 \u2192 128,112 tris (\u22121.9%), volume change 0.0%.\nExported \"high_genus_100k\" \u2192 high_genus_100k__simplify/out.stl (128,112 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__simplify/out.stl",
+        "bytes": 6405684,
+        "triangles": 128112,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 46728.99999999961,
+        "surface_area": 179548.5
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/high_genus_100k__simplify/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 130572,
+      "input_volume": 46729.0000000006,
+      "volume_change_pct": -0.0
+    },
+    {
+      "cell_id": "large_creature|cut",
+      "fixture": "large_creature",
+      "op": "cut",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__cut/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__cut",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__cut/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl"
+          },
+          {
+            "cmd": "cut",
+            "plane": {
+              "axis": "z",
+              "offset": 1.105
+            },
+            "keep": "top"
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__cut",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+        "decision": "committed tools/verify/corpus/complex/large_creature.stl",
+        "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80"
+      },
+      "exit_code": 0,
+      "wall_s": 0.087,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__cut/script.json (unit mm, 3 commands).\nImported \"large_creature\" \u2014 5,424 tris (stl).\nCut: keep top at z = 1.1 mm \u2014 \"large_creature\" \u2192 \"large_creature top\" (2,846 tris, 2,212.0 mm\u00b3).\nExported \"large_creature top\" \u2192 large_creature__cut/out.stl (2,846 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__cut/out.stl",
+        "bytes": 142384,
+        "triangles": 2846,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 2211.9920054998174,
+        "surface_area": 4178.881006386431
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__cut/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 5424,
+      "input_volume": 4423.984010999635,
+      "volume_change_pct": -50.0
+    },
+    {
+      "cell_id": "large_creature|deep_repair",
+      "fixture": "large_creature",
+      "op": "deep_repair",
+      "kind": "repair_cli",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "repair",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+        "--deep",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__deep_repair/out.stl",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__deep_repair/repair.json"
+      ],
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__deep_repair",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+        "decision": "committed tools/verify/corpus/complex/large_creature.stl",
+        "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80"
+      },
+      "exit_code": 0,
+      "wall_s": 0.135,
+      "stdout_tail": "Result: Already clean \u2014 0 issues found. Checked 5,424 triangles; the model was not changed.\n",
+      "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl\n[repair] repairing 5424 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n[repair] deep repair finished: 1 round(s), 0.1 s, watertight=true\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__deep_repair/out.stl\n",
+      "report": {
+        "status": null,
+        "commands_total": null,
+        "commands_run": null,
+        "errors": null,
+        "failed_command": null,
+        "error": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__deep_repair/out.stl",
+        "bytes": 271284,
+        "triangles": 5424,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 4423.984010999635,
+        "surface_area": 4354.156642060724
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__deep_repair/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 5424,
+      "input_volume": 4423.984010999635,
+      "volume_change_pct": 0.0,
+      "repair_report": {
+        "status": null,
+        "watertight": null,
+        "issues_found": [],
+        "issues_fixed": null,
+        "issues_remaining": null,
+        "triangles": null,
+        "volume_mm3": null,
+        "deep": {
+          "rounds": 1,
+          "watertight": true,
+          "elapsed_s": 0.073
+        },
+        "notes": []
+      }
+    },
+    {
+      "cell_id": "large_creature|emboss",
+      "fixture": "large_creature",
+      "op": "emboss",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__emboss/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__emboss",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__emboss/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl"
+          },
+          {
+            "cmd": "emboss",
+            "text": "F",
+            "font": "/usr/share/fonts/TTF/DejaVuSans.ttf",
+            "size": 6.0,
+            "depth": 1.0,
+            "mode": "raised",
+            "placement": {
+              "face": "top"
+            }
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__emboss",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+        "decision": "committed tools/verify/corpus/complex/large_creature.stl",
+        "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80"
+      },
+      "exit_code": 0,
+      "wall_s": 0.168,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__emboss/script.json (unit mm, 3 commands).\nImported \"large_creature\" \u2014 5,424 tris (stl).\nEmbossed \"F\" on \"large_creature\" \u2014 raised 1 mm, 1 glyph.\nExported \"large_creature\" \u2192 large_creature__emboss/out.stl (5,462 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__emboss/out.stl",
+        "bytes": 273184,
+        "triangles": 5462,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 4428.39352424226,
+        "surface_area": 4371.400778871769
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__emboss/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 5424,
+      "input_volume": 4423.984010999635,
+      "volume_change_pct": 0.0997
+    },
+    {
+      "cell_id": "large_creature|hollow",
+      "fixture": "large_creature",
+      "op": "hollow",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__hollow/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__hollow",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__hollow/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl"
+          },
+          {
+            "cmd": "hollow",
+            "thickness": 1.0
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__hollow",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+        "decision": "committed tools/verify/corpus/complex/large_creature.stl",
+        "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80"
+      },
+      "exit_code": 0,
+      "wall_s": 12.853,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__hollow/script.json (unit mm, 3 commands).\nImported \"large_creature\" \u2014 5,424 tris (stl).\nHollowed \"large_creature\" \u2014 1 mm wall (method: offset).\nExported \"large_creature\" \u2192 large_creature__hollow/out.stl (9,210 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__hollow/out.stl",
+        "bytes": 460584,
+        "triangles": 9210,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 2,
+        "signed_volume": 4035.4694911202578,
+        "surface_area": 8086.318392639951
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__hollow/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 5424,
+      "input_volume": 4423.984010999635,
+      "volume_change_pct": -8.782
+    },
+    {
+      "cell_id": "large_creature|lithophane",
+      "fixture": "large_creature",
+      "op": "lithophane",
+      "kind": "n_a",
+      "classification": "n_a",
+      "reason": "lithophane consumes an image, not an input mesh (N/A for every input fixture)",
+      "wall_s": 0.0,
+      "output": null,
+      "volume_change_pct": null,
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+        "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80"
+      }
+    },
+    {
+      "cell_id": "large_creature|repair",
+      "fixture": "large_creature",
+      "op": "repair",
+      "kind": "repair_cli",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "repair",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__repair/out.stl",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__repair/repair.json"
+      ],
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__repair",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+        "decision": "committed tools/verify/corpus/complex/large_creature.stl",
+        "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80"
+      },
+      "exit_code": 0,
+      "wall_s": 0.091,
+      "stdout_tail": "Result: Already clean \u2014 0 issues found. Checked 5,424 triangles; the model was not changed.\n",
+      "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl\n[repair] repairing 5424 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__repair/out.stl\n",
+      "report": {
+        "status": null,
+        "commands_total": null,
+        "commands_run": null,
+        "errors": null,
+        "failed_command": null,
+        "error": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__repair/out.stl",
+        "bytes": 271284,
+        "triangles": 5424,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 4423.984010999635,
+        "surface_area": 4354.156642060724
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__repair/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 5424,
+      "input_volume": 4423.984010999635,
+      "volume_change_pct": 0.0,
+      "repair_report": {
+        "status": null,
+        "watertight": null,
+        "issues_found": [],
+        "issues_fixed": null,
+        "issues_remaining": null,
+        "triangles": null,
+        "volume_mm3": null,
+        "deep": null,
+        "notes": []
+      }
+    },
+    {
+      "cell_id": "large_creature|settle",
+      "fixture": "large_creature",
+      "op": "settle",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__settle/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__settle",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__settle/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl"
+          },
+          {
+            "cmd": "settle"
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__settle",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+        "decision": "committed tools/verify/corpus/complex/large_creature.stl",
+        "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80"
+      },
+      "exit_code": 0,
+      "wall_s": 0.073,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__settle/script.json (unit mm, 3 commands).\nImported \"large_creature\" \u2014 5,424 tris (stl).\nSettled \"large_creature\" on face 0 \u2014 height 2.2 mm, grounded at z = 0.\nExported \"large_creature\" \u2192 large_creature__settle/out.stl (5,424 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__settle/out.stl",
+        "bytes": 271284,
+        "triangles": 5424,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 4423.984010999635,
+        "surface_area": 4354.156642060724
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__settle/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 5424,
+      "input_volume": 4423.984010999635,
+      "volume_change_pct": 0.0
+    },
+    {
+      "cell_id": "large_creature|simplify",
+      "fixture": "large_creature",
+      "op": "simplify",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__simplify/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__simplify",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__simplify/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl"
+          },
+          {
+            "cmd": "simplify",
+            "ratio": 0.5
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__simplify",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+        "decision": "committed tools/verify/corpus/complex/large_creature.stl",
+        "sha256": "9a56573d032dc31c005a74e0f551cf1fdfac8c4a1dd52ba511b39d6f78ccaa80"
+      },
+      "exit_code": 0,
+      "wall_s": 0.355,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__simplify/script.json (unit mm, 3 commands).\nImported \"large_creature\" \u2014 5,424 tris (stl).\nSimplified \"large_creature\" \u2014 5,424 \u2192 508 tris (\u221290.6%), volume change 0.0%.\nExported \"large_creature\" \u2192 large_creature__simplify/out.stl (508 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__simplify/out.stl",
+        "bytes": 25484,
+        "triangles": 508,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 4423.9840109996285,
+        "surface_area": 4354.156642060724
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/large_creature__simplify/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 5424,
+      "input_volume": 4423.984010999635,
+      "volume_change_pct": -0.0
+    },
+    {
+      "cell_id": "merge_large_creature_base",
+      "fixture": "large_creature+cylinder(base)",
+      "op": "merge",
+      "kind": "merge_script",
+      "timeout_s": 300,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/merge_large_creature_base/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/merge_large_creature_base",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/merge_large_creature_base/report.json"
+      ],
+      "script": [
+        {
+          "cmd": "import",
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+          "name": "large_creature"
+        },
+        {
+          "cmd": "add",
+          "kind": "cylinder",
+          "radius": 32.0,
+          "height": 2.0,
+          "segments": 48,
+          "at": [
+            59.2,
+            18.8,
+            -1.0
+          ],
+          "name": "base"
+        },
+        {
+          "cmd": "boolean",
+          "op": "merge",
+          "targets": [
+            "large_creature",
+            "base"
+          ]
+        },
+        {
+          "cmd": "export",
+          "path": "out.stl"
+        }
+      ],
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/merge_large_creature_base",
+      "input": {
+        "paths": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/large_creature.stl",
+        "volume_sum": 10857.965765551531
+      },
+      "exit_code": 0,
+      "wall_s": 0.178,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/merge_large_creature_base/script.json (unit mm, 4 commands).\nImported \"large_creature\" \u2014 5,424 tris (stl).\nAdded Cylinder \"base\" \u2014 radius 32 mm, height 2 mm, 48 segments.\nBoolean: Merge (2 operands) \u2014 \"large_creature\" + \"base\" \u2192 \"large_creature\" (1 object, 3,294 tris).\nExported \"large_creature\" \u2192 merge_large_creature_base/out.stl (3,294 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 4,
+        "commands_run": 4,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/merge_large_creature_base/out.stl",
+        "bytes": 164784,
+        "triangles": 3294,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 8855.79602169653,
+        "surface_area": 7027.945351258253
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/merge_large_creature_base/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 5616,
+      "input_volume": 10857.965765551531,
+      "volume_change_pct": -18.4396
+    },
+    {
+      "cell_id": "multi_shell_80k|cut",
+      "fixture": "multi_shell_80k",
+      "op": "cut",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__cut/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__cut",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__cut/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl"
+          },
+          {
+            "cmd": "cut",
+            "plane": {
+              "axis": "z",
+              "offset": 0.0
+            },
+            "keep": "top"
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__cut",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+        "decision": "scratch (4.0 MB >2 MB rule)",
+        "sha256": "48013d5b0bb6bc276ffe59a50ada0783c6e1f6bcdbc808922abd38dbe1a6e352"
+      },
+      "exit_code": 0,
+      "wall_s": 0.413,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__cut/script.json (unit mm, 3 commands).\nImported \"multi_shell_80k\" \u2014 81,920 tris (stl).\nCut: keep top at z = 0 mm \u2014 \"multi_shell_80k\" \u2192 \"multi_shell_80k top\" (41,976 tris, 8,373.0 mm\u00b3).\nExported \"multi_shell_80k top\" \u2192 multi_shell_80k__cut/out.stl (41,976 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__cut/out.stl",
+        "bytes": 2098884,
+        "triangles": 41976,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 4,
+        "signed_volume": 8373.049973028714,
+        "surface_area": 3768.759697124429
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__cut/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 81920,
+      "input_volume": 16746.09994605745,
+      "volume_change_pct": -50.0
+    },
+    {
+      "cell_id": "multi_shell_80k|deep_repair",
+      "fixture": "multi_shell_80k",
+      "op": "deep_repair",
+      "kind": "repair_cli",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "repair",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+        "--deep",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__deep_repair/out.stl",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__deep_repair/repair.json"
+      ],
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__deep_repair",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+        "decision": "scratch (4.0 MB >2 MB rule)",
+        "sha256": "48013d5b0bb6bc276ffe59a50ada0783c6e1f6bcdbc808922abd38dbe1a6e352"
+      },
+      "exit_code": 0,
+      "wall_s": 0.524,
+      "stdout_tail": "Found 4 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nLeft unchanged: 4 disconnected pieces (warning) \u2014 removing them could delete intended parts.\nResult: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight.\n",
+      "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl\n[repair] repairing 81920 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n[repair] deep repair finished: 1 round(s), 0.3 s, watertight=true\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__deep_repair/out.stl\n",
+      "report": {
+        "status": null,
+        "commands_total": null,
+        "commands_run": null,
+        "errors": null,
+        "failed_command": null,
+        "error": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__deep_repair/out.stl",
+        "bytes": 4096084,
+        "triangles": 81920,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 4,
+        "signed_volume": 16746.09994605745,
+        "surface_area": 5025.045417046088
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__deep_repair/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 81920,
+      "input_volume": 16746.09994605745,
+      "volume_change_pct": 0.0,
+      "repair_report": {
+        "status": null,
+        "watertight": null,
+        "issues_found": [
+          {
+            "code": "multiple_shells",
+            "count": 4,
+            "message": "Found 4 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional."
+          }
+        ],
+        "issues_fixed": null,
+        "issues_remaining": null,
+        "triangles": null,
+        "volume_mm3": null,
+        "deep": {
+          "rounds": 1,
+          "watertight": true,
+          "elapsed_s": 0.327
+        },
+        "notes": []
+      }
+    },
+    {
+      "cell_id": "multi_shell_80k|emboss",
+      "fixture": "multi_shell_80k",
+      "op": "emboss",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__emboss/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__emboss",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__emboss/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl"
+          },
+          {
+            "cmd": "emboss",
+            "text": "F",
+            "font": "/usr/share/fonts/TTF/DejaVuSans.ttf",
+            "size": 6.0,
+            "depth": 1.0,
+            "mode": "raised",
+            "placement": {
+              "face": "top"
+            }
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__emboss",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+        "decision": "scratch (4.0 MB >2 MB rule)",
+        "sha256": "48013d5b0bb6bc276ffe59a50ada0783c6e1f6bcdbc808922abd38dbe1a6e352"
+      },
+      "exit_code": 0,
+      "wall_s": 0.613,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__emboss/script.json (unit mm, 3 commands).\nImported \"multi_shell_80k\" \u2014 81,920 tris (stl).\nEmbossed \"F\" on \"multi_shell_80k\" \u2014 raised 1 mm, 1 glyph.\nExported \"multi_shell_80k\" \u2192 multi_shell_80k__emboss/out.stl (81,956 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__emboss/out.stl",
+        "bytes": 4097884,
+        "triangles": 81956,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 5,
+        "signed_volume": 16751.17088604057,
+        "surface_area": 5053.695192396884
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__emboss/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 81920,
+      "input_volume": 16746.09994605745,
+      "volume_change_pct": 0.0303
+    },
+    {
+      "cell_id": "multi_shell_80k|hollow",
+      "fixture": "multi_shell_80k",
+      "op": "hollow",
+      "kind": "run_script",
+      "timeout_s": 240,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__hollow/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__hollow",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__hollow/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl"
+          },
+          {
+            "cmd": "hollow",
+            "thickness": 1.0
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__hollow",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+        "decision": "scratch (4.0 MB >2 MB rule)",
+        "sha256": "48013d5b0bb6bc276ffe59a50ada0783c6e1f6bcdbc808922abd38dbe1a6e352"
+      },
+      "exit_code": 0,
+      "wall_s": 1.014,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__hollow/script.json (unit mm, 3 commands).\nImported \"multi_shell_80k\" \u2014 81,920 tris (stl).\nHollowed \"multi_shell_80k\" \u2014 1 mm wall (method: offset).\nExported \"multi_shell_80k\" \u2192 multi_shell_80k__hollow/out.stl (163,840 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__hollow/out.stl",
+        "bytes": 8192084,
+        "triangles": 163840,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 8,
+        "signed_volume": 4539.177622618224,
+        "surface_area": 9095.113462940368
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__hollow/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 81920,
+      "input_volume": 16746.09994605745,
+      "volume_change_pct": -72.8941
+    },
+    {
+      "cell_id": "multi_shell_80k|lithophane",
+      "fixture": "multi_shell_80k",
+      "op": "lithophane",
+      "kind": "n_a",
+      "classification": "n_a",
+      "reason": "lithophane consumes an image, not an input mesh (N/A for every input fixture)",
+      "wall_s": 0.0,
+      "output": null,
+      "volume_change_pct": null,
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+        "sha256": "48013d5b0bb6bc276ffe59a50ada0783c6e1f6bcdbc808922abd38dbe1a6e352"
+      }
+    },
+    {
+      "cell_id": "multi_shell_80k|repair",
+      "fixture": "multi_shell_80k",
+      "op": "repair",
+      "kind": "repair_cli",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "repair",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__repair/out.stl",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__repair/repair.json"
+      ],
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__repair",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+        "decision": "scratch (4.0 MB >2 MB rule)",
+        "sha256": "48013d5b0bb6bc276ffe59a50ada0783c6e1f6bcdbc808922abd38dbe1a6e352"
+      },
+      "exit_code": 0,
+      "wall_s": 0.459,
+      "stdout_tail": "Found 4 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nLeft unchanged: 4 disconnected pieces (warning) \u2014 removing them could delete intended parts.\nResult: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight.\n",
+      "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl\n[repair] repairing 81920 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__repair/out.stl\n",
+      "report": {
+        "status": null,
+        "commands_total": null,
+        "commands_run": null,
+        "errors": null,
+        "failed_command": null,
+        "error": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__repair/out.stl",
+        "bytes": 4096084,
+        "triangles": 81920,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 4,
+        "signed_volume": 16746.09994605745,
+        "surface_area": 5025.045417046088
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__repair/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 81920,
+      "input_volume": 16746.09994605745,
+      "volume_change_pct": 0.0,
+      "repair_report": {
+        "status": null,
+        "watertight": null,
+        "issues_found": [
+          {
+            "code": "multiple_shells",
+            "count": 4,
+            "message": "Found 4 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional."
+          }
+        ],
+        "issues_fixed": null,
+        "issues_remaining": null,
+        "triangles": null,
+        "volume_mm3": null,
+        "deep": null,
+        "notes": []
+      }
+    },
+    {
+      "cell_id": "multi_shell_80k|settle",
+      "fixture": "multi_shell_80k",
+      "op": "settle",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__settle/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__settle",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__settle/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl"
+          },
+          {
+            "cmd": "settle"
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__settle",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+        "decision": "scratch (4.0 MB >2 MB rule)",
+        "sha256": "48013d5b0bb6bc276ffe59a50ada0783c6e1f6bcdbc808922abd38dbe1a6e352"
+      },
+      "exit_code": 0,
+      "wall_s": 5.376,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__settle/script.json (unit mm, 3 commands).\nImported \"multi_shell_80k\" \u2014 81,920 tris (stl).\nSettled \"multi_shell_80k\" on face 9775 \u2014 height 37.8 mm, grounded at z = 0.\nExported \"multi_shell_80k\" \u2192 multi_shell_80k__settle/out.stl (81,920 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__settle/out.stl",
+        "bytes": 4096084,
+        "triangles": 81920,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 4,
+        "signed_volume": 16746.099944426023,
+        "surface_area": 5025.045416815097
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__settle/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 81920,
+      "input_volume": 16746.09994605745,
+      "volume_change_pct": -0.0
+    },
+    {
+      "cell_id": "multi_shell_80k|simplify",
+      "fixture": "multi_shell_80k",
+      "op": "simplify",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__simplify/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__simplify",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__simplify/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl"
+          },
+          {
+            "cmd": "simplify",
+            "ratio": 0.5
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__simplify",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl",
+        "decision": "scratch (4.0 MB >2 MB rule)",
+        "sha256": "48013d5b0bb6bc276ffe59a50ada0783c6e1f6bcdbc808922abd38dbe1a6e352"
+      },
+      "exit_code": 0,
+      "wall_s": 0.464,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__simplify/script.json (unit mm, 3 commands).\nImported \"multi_shell_80k\" \u2014 81,920 tris (stl).\nSimplified \"multi_shell_80k\" \u2014 81,920 \u2192 40,960 tris (\u221250.0%), volume change 0.1%.\nExported \"multi_shell_80k\" \u2192 multi_shell_80k__simplify/out.stl (40,960 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__simplify/out.stl",
+        "bytes": 2048084,
+        "triangles": 40960,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 4,
+        "signed_volume": 16723.202095576962,
+        "surface_area": 5022.970330372781
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/multi_shell_80k__simplify/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 81920,
+      "input_volume": 16746.09994605745,
+      "volume_change_pct": -0.1367
+    },
+    {
+      "cell_id": "thin_wall_40k|cut",
+      "fixture": "thin_wall_40k",
+      "op": "cut",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__cut/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__cut",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__cut/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl"
+          },
+          {
+            "cmd": "cut",
+            "plane": {
+              "axis": "z",
+              "offset": 0.2
+            },
+            "keep": "top"
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__cut",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl",
+        "decision": "scratch (1.91 MB; kept scratch for uniform regeneration)",
+        "sha256": "8f83c323baff0685141910a1dc4f1b16d72bb6b8dc59448d555c657eac6c1d89"
+      },
+      "exit_code": 0,
+      "wall_s": 0.728,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__cut/script.json (unit mm, 3 commands).\nImported \"thin_wall_40k\" \u2014 39,996 tris (stl).\nCut: keep top at z = 0.2 mm \u2014 \"thin_wall_40k\" \u2192 \"thin_wall_40k top\" (20,004 tris, 720.0 mm\u00b3).\nExported \"thin_wall_40k top\" \u2192 thin_wall_40k__cut/out.stl (20,004 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__cut/out.stl",
+        "bytes": 1000284,
+        "triangles": 20004,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 720.0000107288436,
+        "surface_area": 7248.000000715256
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__cut/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 39996,
+      "input_volume": 1440.0000214577383,
+      "volume_change_pct": -50.0
+    },
+    {
+      "cell_id": "thin_wall_40k|deep_repair",
+      "fixture": "thin_wall_40k",
+      "op": "deep_repair",
+      "kind": "repair_cli",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "repair",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl",
+        "--deep",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__deep_repair/out.stl",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__deep_repair/repair.json"
+      ],
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__deep_repair",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl",
+        "decision": "scratch (1.91 MB; kept scratch for uniform regeneration)",
+        "sha256": "8f83c323baff0685141910a1dc4f1b16d72bb6b8dc59448d555c657eac6c1d89"
+      },
+      "exit_code": 0,
+      "wall_s": 0.647,
+      "stdout_tail": "Found 79 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.4 mm < 0.8 mm.\n",
+      "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl\n[repair] repairing 39996 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n[repair] deep repair finished: 1 round(s), 0.3 s, watertight=true\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__deep_repair/out.stl\n",
+      "report": {
+        "status": null,
+        "commands_total": null,
+        "commands_run": null,
+        "errors": null,
+        "failed_command": null,
+        "error": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__deep_repair/out.stl",
+        "bytes": 1999884,
+        "triangles": 39996,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 1440.0000214577383,
+        "surface_area": 7296.0000014305115
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__deep_repair/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 39996,
+      "input_volume": 1440.0000214577383,
+      "volume_change_pct": 0.0,
+      "repair_report": {
+        "status": null,
+        "watertight": null,
+        "issues_found": [
+          {
+            "code": "issue",
+            "count": 79,
+            "message": "Found 79 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          }
+        ],
+        "issues_fixed": null,
+        "issues_remaining": null,
+        "triangles": null,
+        "volume_mm3": null,
+        "deep": {
+          "rounds": 1,
+          "watertight": true,
+          "elapsed_s": 0.349
+        },
+        "notes": []
+      }
+    },
+    {
+      "cell_id": "thin_wall_40k|emboss",
+      "fixture": "thin_wall_40k",
+      "op": "emboss",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__emboss/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__emboss",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__emboss/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl"
+          },
+          {
+            "cmd": "emboss",
+            "text": "F",
+            "font": "/usr/share/fonts/TTF/DejaVuSans.ttf",
+            "size": 6.0,
+            "depth": 1.0,
+            "mode": "raised",
+            "placement": {
+              "face": "top"
+            }
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__emboss",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl",
+        "decision": "scratch (1.91 MB; kept scratch for uniform regeneration)",
+        "sha256": "8f83c323baff0685141910a1dc4f1b16d72bb6b8dc59448d555c657eac6c1d89"
+      },
+      "exit_code": 0,
+      "wall_s": 1.835,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__emboss/script.json (unit mm, 3 commands).\nImported \"thin_wall_40k\" \u2014 39,996 tris (stl).\nEmbossed \"F\" on \"thin_wall_40k\" \u2014 raised 1 mm, 1 glyph.\nExported \"thin_wall_40k\" \u2192 thin_wall_40k__emboss/out.stl (40,008 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__emboss/out.stl",
+        "bytes": 2000484,
+        "triangles": 40008,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 1444.4095361361947,
+        "surface_area": 7313.244133912972
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__emboss/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 39996,
+      "input_volume": 1440.0000214577383,
+      "volume_change_pct": 0.3062
+    },
+    {
+      "cell_id": "thin_wall_40k|hollow",
+      "fixture": "thin_wall_40k",
+      "op": "hollow",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__hollow/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__hollow",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__hollow/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl"
+          },
+          {
+            "cmd": "hollow",
+            "thickness": 1.0
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__hollow",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl",
+        "decision": "scratch (1.91 MB; kept scratch for uniform regeneration)",
+        "sha256": "8f83c323baff0685141910a1dc4f1b16d72bb6b8dc59448d555c657eac6c1d89"
+      },
+      "exit_code": 1,
+      "wall_s": 0.129,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__hollow/script.json (unit mm, 3 commands).\nImported \"thin_wall_40k\" \u2014 39,996 tris (stl).\nScript stopped at command 2 of 3 \u2014 1 command run, 1 error.\n",
+      "stderr_tail": "error: command 2 (hollow): wall thickness 1 mm leaves no cavity in \"thin_wall_40k\". Use a thinner wall.\n",
+      "report": {
+        "status": "operation_failed",
+        "commands_total": 3,
+        "commands_run": 1,
+        "errors": 1,
+        "failed_command": 2,
+        "error": null,
+        "failed": {
+          "cmd": "hollow",
+          "index": 2,
+          "object_ids": [],
+          "result": "wall thickness 1 mm leaves no cavity in \"thin_wall_40k\". Use a thinner wall.",
+          "status": "error"
+        }
+      },
+      "output": null,
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__hollow/out.stl",
+      "classification": "honest_fail",
+      "reason": "wall thickness 1 mm leaves no cavity in \"thin_wall_40k\". Use a thinner wall.",
+      "input_tris": 39996,
+      "input_volume": 1440.0000214577383,
+      "volume_change_pct": null
+    },
+    {
+      "cell_id": "thin_wall_40k|lithophane",
+      "fixture": "thin_wall_40k",
+      "op": "lithophane",
+      "kind": "n_a",
+      "classification": "n_a",
+      "reason": "lithophane consumes an image, not an input mesh (N/A for every input fixture)",
+      "wall_s": 0.0,
+      "output": null,
+      "volume_change_pct": null,
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl",
+        "sha256": "8f83c323baff0685141910a1dc4f1b16d72bb6b8dc59448d555c657eac6c1d89"
+      }
+    },
+    {
+      "cell_id": "thin_wall_40k|repair",
+      "fixture": "thin_wall_40k",
+      "op": "repair",
+      "kind": "repair_cli",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "repair",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__repair/out.stl",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__repair/repair.json"
+      ],
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__repair",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl",
+        "decision": "scratch (1.91 MB; kept scratch for uniform regeneration)",
+        "sha256": "8f83c323baff0685141910a1dc4f1b16d72bb6b8dc59448d555c657eac6c1d89"
+      },
+      "exit_code": 0,
+      "wall_s": 0.442,
+      "stdout_tail": "Found 79 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.4 mm < 0.8 mm.\n",
+      "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl\n[repair] repairing 39996 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__repair/out.stl\n",
+      "report": {
+        "status": null,
+        "commands_total": null,
+        "commands_run": null,
+        "errors": null,
+        "failed_command": null,
+        "error": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__repair/out.stl",
+        "bytes": 1999884,
+        "triangles": 39996,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 1440.0000214577383,
+        "surface_area": 7296.0000014305115
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__repair/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 39996,
+      "input_volume": 1440.0000214577383,
+      "volume_change_pct": 0.0,
+      "repair_report": {
+        "status": null,
+        "watertight": null,
+        "issues_found": [
+          {
+            "code": "issue",
+            "count": 79,
+            "message": "Found 79 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          }
+        ],
+        "issues_fixed": null,
+        "issues_remaining": null,
+        "triangles": null,
+        "volume_mm3": null,
+        "deep": null,
+        "notes": []
+      }
+    },
+    {
+      "cell_id": "thin_wall_40k|settle",
+      "fixture": "thin_wall_40k",
+      "op": "settle",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__settle/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__settle",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__settle/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl"
+          },
+          {
+            "cmd": "settle"
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__settle",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl",
+        "decision": "scratch (1.91 MB; kept scratch for uniform regeneration)",
+        "sha256": "8f83c323baff0685141910a1dc4f1b16d72bb6b8dc59448d555c657eac6c1d89"
+      },
+      "exit_code": 0,
+      "wall_s": 1.221,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__settle/script.json (unit mm, 3 commands).\nImported \"thin_wall_40k\" \u2014 39,996 tris (stl).\nSettled \"thin_wall_40k\" on face 0 \u2014 height 0.4 mm, grounded at z = 0.\nExported \"thin_wall_40k\" \u2192 thin_wall_40k__settle/out.stl (39,996 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__settle/out.stl",
+        "bytes": 1999884,
+        "triangles": 39996,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 1440.0000214577376,
+        "surface_area": 7296.000001430511
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__settle/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 39996,
+      "input_volume": 1440.0000214577383,
+      "volume_change_pct": -0.0
+    },
+    {
+      "cell_id": "thin_wall_40k|simplify",
+      "fixture": "thin_wall_40k",
+      "op": "simplify",
+      "kind": "run_script",
+      "timeout_s": 120,
+      "command": [
+        "/home/sheppe/projects/fettle/target/release/fettle",
+        "run",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__simplify/script.json",
+        "-o",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__simplify",
+        "--json",
+        "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__simplify/report.json"
+      ],
+      "script": {
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+          {
+            "cmd": "import",
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl"
+          },
+          {
+            "cmd": "simplify",
+            "ratio": 0.5
+          },
+          {
+            "cmd": "export",
+            "path": "out.stl"
+          }
+        ]
+      },
+      "working_dir": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__simplify",
+      "input": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/thin_wall_40k.stl",
+        "decision": "scratch (1.91 MB; kept scratch for uniform regeneration)",
+        "sha256": "8f83c323baff0685141910a1dc4f1b16d72bb6b8dc59448d555c657eac6c1d89"
+      },
+      "exit_code": 0,
+      "wall_s": 3.534,
+      "stdout_tail": "fettle run \u2014 /home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__simplify/script.json (unit mm, 3 commands).\nImported \"thin_wall_40k\" \u2014 39,996 tris (stl).\nSimplified \"thin_wall_40k\" \u2014 39,996 \u2192 12 tris (\u2212100.0%), volume change 0.0%.\nExported \"thin_wall_40k\" \u2192 thin_wall_40k__simplify/out.stl (12 tris).\nScript finished \u2014 3 commands, 0 errors.\n",
+      "stderr_tail": "",
+      "report": {
+        "status": "ok",
+        "commands_total": 3,
+        "commands_run": 3,
+        "errors": 0,
+        "failed_command": null,
+        "error": null,
+        "failed": null
+      },
+      "output": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__simplify/out.stl",
+        "bytes": 684,
+        "triangles": 12,
+        "watertight": true,
+        "closed_manifold": true,
+        "orientation_consistent": true,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "non_manifold_vertices": 0,
+        "orientation_inconsistent_edges": 0,
+        "degenerate_triangles": 0,
+        "connected_components": 1,
+        "signed_volume": 1440.0000214576721,
+        "surface_area": 7296.0000014305115
+      },
+      "output_file": "/home/sheppe/.hermes/cache/scratch/fettle-p37-matrix/thin_wall_40k__simplify/out.stl",
+      "classification": "success",
+      "reason": null,
+      "input_tris": 39996,
+      "input_volume": 1440.0000214577383,
+      "volume_change_pct": -0.0
+    }
+  ],
+  "summary": {
+    "success": 32,
+    "honest_fail": 4,
+    "n_a": 5
+  }
+}

@@ -1,0 +1,56 @@
+{
+ "schema": "fettle.verify.phase3_fix7_gate/1",
+ "started": "2026-12-24T14:54:08-0700",
+ "head": "66d9508",
+ "fettle_sha256": "c09193678b22c334e0bebcf71f8e5f962ca48c34315d2ff4a5ac9850a6f372c2",
+ "owner_sha256": "36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df",
+ "owner_bytes": 79993634,
+ "steps": {
+  "deep_max_time_1": {
+   "ok": false,
+   "checks": {
+    "wall_le_5s": false,
+    "deep_elapsed_le_5s": false,
+    "not_timeout": true,
+    "exit_honest": true,
+    "honesty_reported_eq_independent": true,
+    "budget_stop_named": false,
+    "stdout_no_already_clean": true,
+    "zero_round_report_honest": true,
+    "json_written": true,
+    "stdout_no_hang_truncation": true
+   },
+   "targets": {
+    "wall_le_target_2s": false,
+    "wall_s": 55.698,
+    "target_wall_s": 2.0,
+    "rounds": 1
+   },
+   "wall_s": 55.698,
+   "exit": 1,
+   "deep": {
+    "rounds": 1,
+    "watertight": false,
+    "elapsed_s": 50.161
+   },
+   "deep_stopped": null,
+   "verdict": "partially_repaired",
+   "issues_remaining": 4,
+   "genuinely_repaired": false,
+   "check_mesh": {
+    "watertight": false,
+    "boundary_edges": 5,
+    "non_manifold_edges": 25,
+    "duplicate_faces": 17,
+    "triangles": 1600053,
+    "signed_volume": null
+   },
+   "stdout_tail": "repair.\nFound 4 duplicate faces (warning) \u2014 the same surface appears more than once.\nCould not fix: 4 duplicate faces (warning) \u2014 17 remain after deep repair. Still duplicate surfaces may break slicing.\nFound 1 degenerate triangle (info) \u2014 zero-area or collapsed faces.\nFixed: removed 1 degenerate triangle.\nFound 13 non-manifold edges (blocking) \u2014 more than two faces meet at the same edge.\nCould not fix: 13 non-manifold edges (blocking) \u2014 25 remain after deep repair. Still the mesh is not watertight.\nFound 24 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 23 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\nFound 14 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nLeft unchanged: 14 disconnected pieces (warning) \u2014 removing them could delete intended parts.\nWarning: Kernel rejected repaired mesh: mesh is not closed and manifold\nWarning: Kernel rejected repaired mesh: mesh is not closed and manifold\nResult: Partially repaired \u2014 6 found, 2 fixed, 4 remaining (open holes, flipped normals, duplicate shells, non-manifold edges). Mesh is NOT watertight.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl\n[repair] repairing 1599871 triangles\n[repair] deep repair (max 5 rounds, 1 s)\n[repair] deep round 1/5\n[repair] deep repair finished: 1 round(s), 50.2 s, watertight=false\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p38-gate/deep_max_time_1_out.stl\n",
+   "elapsed_s": 119.62
+  }
+ },
+ "git_status_at_start": " M docs/phase3-fix7/VERIFICATION.md\n M tools/verify/phase3_fix7_gate.py\n M tools/verify/phase3_static_audit.py\n?? tools/verify/results/phase3-fix7/round2/\n",
+ "finished": "2026-12-24T14:56:08-0700",
+ "passed": false
+}

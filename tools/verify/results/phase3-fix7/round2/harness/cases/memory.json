@@ -1,0 +1,41 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "memory",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "memory_cycles_30_completed",
+      "ok": true,
+      "detail": {
+        "objects_after": 0,
+        "rss_after_kb": 15724,
+        "rss_before_kb": 13584
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [
+    "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/memory/memory/memory.json"
+  ],
+  "elapsed_ms": 224.40887800000002,
+  "data": {
+    "cycles": 30,
+    "method": "in-process kittest harness driving real FettleApp widgets: Add Box + Delete x30 cycles; /proc/self/status VmRSS",
+    "objects_after": 0,
+    "rss_after_kb": 15724,
+    "rss_before_kb": 13584,
+    "rss_samples_kb": [
+      13584,
+      15392,
+      15640,
+      15680,
+      15692,
+      15692,
+      15692,
+      15724
+    ],
+    "schema": "fettle.verify.phase3_memory/1"
+  }
+}

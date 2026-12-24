@@ -1,0 +1,8 @@
+PASS deep_owner (88.09s)
+PASS deep_owner_repeat (76.65s)
+FAIL deep_max_time_1 (51.02s) failed=['wall_le_target_2s', 'report_rounds_ge_1']
+PASS sigint_cancel (2.02s)
+PASS matrix (93.68s)
+FAIL owner_ops (450.88s) failed=['all_run_ops_strict', 'emboss_success_strict']
+FAIL checks (304.14s) failed=['static_audit']
+GATE FAIL -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix7/round2/gate.json

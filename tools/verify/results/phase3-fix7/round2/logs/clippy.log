@@ -1,0 +1,7 @@
+$ cargo clippy --workspace --all-targets -- -D warnings
+exit=0 wall_s=0.647
+--- stdout ---
+
+--- stderr ---
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s
+

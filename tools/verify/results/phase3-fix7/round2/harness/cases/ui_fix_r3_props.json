@@ -1,0 +1,102 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_r3_props",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f11_r3_1_props_inline_error_persists_across_frames_and_clears_on_valid",
+      "ok": true,
+      "detail": {
+        "centre_x_after_valid": 12.0,
+        "frames": [
+          {
+            "frame": 0,
+            "inline_rect": [
+              1013.0,
+              412.75,
+              1199.09375,
+              426.75
+            ],
+            "ok": true,
+            "red_stroke": [
+              1028.0,
+              378.0,
+              1.5
+            ]
+          },
+          {
+            "frame": 1,
+            "inline_rect": [
+              1013.0,
+              412.75,
+              1199.09375,
+              426.75
+            ],
+            "ok": true,
+            "red_stroke": [
+              1029.0,
+              379.0,
+              1.5
+            ]
+          },
+          {
+            "frame": 2,
+            "inline_rect": [
+              1013.0,
+              412.75,
+              1199.09375,
+              426.75
+            ],
+            "ok": true,
+            "red_stroke": [
+              1029.0,
+              379.0,
+              1.5
+            ]
+          },
+          {
+            "frame": 3,
+            "inline_rect": [
+              1013.0,
+              412.75,
+              1199.09375,
+              426.75
+            ],
+            "ok": true,
+            "red_stroke": [
+              1029.0,
+              379.0,
+              1.5
+            ]
+          }
+        ],
+        "frames_checked": 4,
+        "message": "Position X (mm) must be a number.",
+        "message_after_valid": false,
+        "min_persistence_frames": 4,
+        "red_after_valid": null,
+        "stable_after_run": {
+          "inline_rect": [
+            1013.0,
+            412.75,
+            1199.09375,
+            426.75
+          ],
+          "red_stroke": [
+            1029.0,
+            379.0,
+            1.5
+          ]
+        },
+        "typed": true,
+        "valid_enter": true
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 49.276617,
+  "data": null
+}

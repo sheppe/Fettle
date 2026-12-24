@@ -1,0 +1,22 @@
+$ python3 tools/verify/phase3_static_audit.py --out /home/sheppe/projects/fettle/tools/verify/results/phase3-fix7/round2/logs/static_audit.json
+exit=0 wall_s=0.176
+--- stdout ---
+STATIC AUDIT: PASS — files=5 command_sites=64 execute_or_run_command=30 mutation_hits=12 mutation_violations=0 ops_hits=3 ops_violations=0
+  ALLOWED lib.rs:9353 app.engine.scene.objects.clear(); — test-only code (#[cfg(test)] module fixture; not GUI)
+  ALLOWED lib.rs:9367 app.engine.scene.selection = vec![id_big]; — test-only code (#[cfg(test)] module fixture; not GUI)
+  ALLOWED lib.rs:9371 app.engine.scene.selection = vec![id_small, id_big]; — test-only code (#[cfg(test)] module fixture; not GUI)
+  ALLOWED lib.rs:9498 app.engine.scene.objects.clear(); — test-only code (#[cfg(test)] module fixture; not GUI)
+  ALLOWED lib.rs:9502 app.engine.scene.objects.push(Object::new( — test-only code (#[cfg(test)] module fixture; not GUI)
+  ALLOWED lib.rs:9512 app.engine.scene.selection = vec![id]; — test-only code (#[cfg(test)] module fixture; not GUI)
+  ALLOWED viewport.rs:1688 scene.objects.push(fettle_scene::model::Object::new( — perf-only temporary scene construction (run_perf/perf_scene)
+  ALLOWED viewport.rs:1698 scene.selection = vec![id]; — perf-only temporary scene construction (run_perf/perf_scene)
+  ALLOWED viewport.rs:1802 scene.objects.push(Object::new( — test-only code (#[cfg(test)] module fixture; not GUI)
+  ALLOWED viewport.rs:2132 scene.objects.push(box_obj(Mat4::IDENTITY)); — test-only code (#[cfg(test)] module fixture; not GUI)
+  ALLOWED viewport.rs:2142 scene.selection = vec![id]; — test-only code (#[cfg(test)] module fixture; not GUI)
+  ALLOWED viewport.rs:2205 scene.objects.push(Object::new( — test-only code (#[cfg(test)] module fixture; not GUI)
+  ALLOWED lib.rs:887 /// `fettle_ops::relief::lithophane` grid clamp + `heightfield_mesh` layout). — doc/comment reference (not a call)
+  ALLOWED viewport.rs:1566 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings) — perf fixture sphere mesh generation only (run_perf/perf_scene)
+  ALLOWED viewport.rs:1685 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings).unwrap(); — perf fixture sphere mesh generation only (run_perf/perf_scene)
+
+--- stderr ---
+

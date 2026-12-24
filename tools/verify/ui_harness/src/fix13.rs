@@ -475,6 +475,48 @@ fn f13_click_in_dialog(h: &mut AppHarness, label: &str) -> bool {
     }
 }
 
+/// Click a button scoped to the modal dialog frame with press + release in
+/// the SAME frame (how a fast real click at an idle/low-fps app lands). This
+/// is the timing under which egui moves both the clicked modal area and the
+/// just-shown busy card to the top in one pass — the stable sort keeps the
+/// modal above a card that was first shown before it (R2-F1).
+fn f13_click_in_dialog_one_frame(h: &mut AppHarness, label: &str) -> bool {
+    let Some(frame) = f10_frame(h) else {
+        return false;
+    };
+    let pos = h
+        .query_all_by_label(label)
+        .find(|n| {
+            let r = n.rect();
+            let an = n.accesskit_node();
+            !an.is_disabled()
+                && an.role() == egui::Role::Button
+                && frame.expand(4.0).contains(r.center())
+        })
+        .map(|n| n.rect().center());
+    let Some(pos) = pos else {
+        return false;
+    };
+    {
+        let inp = h.input_mut();
+        inp.events.push(egui::Event::PointerMoved(pos));
+        inp.events.push(egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed: true,
+            modifiers: egui::Modifiers::default(),
+        });
+        inp.events.push(egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed: false,
+            modifiers: egui::Modifiers::default(),
+        });
+    }
+    h.step();
+    true
+}
+
 /// Open `menu` and click `item` with explicit `step()` frames (never `run()`,
 /// which panics when a busy spinner requests continuous repaints).
 fn f13_open_menu(h: &mut AppHarness, menu: &str, item: &str) -> bool {
@@ -1492,6 +1534,206 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
         "deep_final_tris": tris_final, "deep_final_check_mesh": cm,
         "deep_final_strict": strict_scene && cm_strict
     });
+    // R2-F1 canonical-ordering stage: the stages above open the Import dialog
+    // before any busy card (dialog-first layer ordering, which lets the card
+    // sit above the modal). The owner's own flow is the opposite — Repair
+    // shows the busy card first and the report dialog is created afterwards —
+    // so it is exercised separately in a fresh harness opened from a project
+    // (no dialog at startup).
+    f13_canonical_ordering(r, out_dir);
+}
+
+/// Canonical owner ordering (R2-F1): busy card layer first shown by a toolbar
+/// Repair, report dialog (modal layer) created afterwards. egui orders
+/// same-`Order` layers by first-show index, so a card that is not explicitly
+/// raised above the modal layer is painted under it and pointer clicks on
+/// `Cancel operation` are intercepted by the modal layer.
+fn f13_canonical_ordering(r: &mut HarnessReport, out_dir: &Path) {
+    let dir = f6_abs(out_dir, "ui_fix13_cancel_repair");
+    let owner = PathBuf::from(F13_OWNER);
+    let proj = dir.join("owner_project.fettle");
+    let mut evidence = json!({"project": proj.to_string_lossy()});
+    if !proj.is_file() {
+        match f13_build_project(&owner, &proj) {
+            Ok(n) => evidence["project_tris"] = json!(n),
+            Err(e) => {
+                chk(
+                    r,
+                    "f13_canonical_repair_card_first_opens_report_dialog",
+                    false,
+                    Some(json!({"reason": "could not build the project fixture", "error": e})),
+                );
+                chk(
+                    r,
+                    "f13_canonical_busy_card_above_dialog_cancel_clickable",
+                    false,
+                    Some(json!({"reason": "project fixture missing"})),
+                );
+                f13_merge_canonical_data(r, evidence);
+                return;
+            }
+        }
+    }
+    let mut h = f8_harness_open(
+        Some(proj.clone()),
+        dir.join("canon_settings.json"),
+        1280.0,
+        800.0,
+    );
+    h.step();
+    h.step();
+    h.step();
+    h.step();
+    let tris = f6_scene_tris(&h);
+    let objects = h.state().scene().objects.len();
+    if h.state().scene().selection.is_empty() {
+        if let Some(name) = h.state().scene().objects.first().map(|o| o.name.clone()) {
+            if let Some(nd) = enabled_node(&h, &name) {
+                nd.click();
+                h.step();
+                h.step();
+            }
+        }
+    }
+    let selected = !h.state().scene().selection.is_empty();
+    let digest0 = h.state().scene_digest();
+    let undo0 = h.state().engine().undo_depth();
+    let threads_idle = f13_threads();
+    evidence["tris"] = json!(tris);
+    evidence["objects"] = json!(objects);
+    evidence["selected"] = json!(selected);
+
+    // 1) Repair via the menu — the busy card layer is created here, before any
+    //    modal layer exists. Let it complete → report dialog (modal) opens.
+    let opened = f13_open_menu(&mut h, "Modify", "Repair");
+    let rp = f13_probe_busy(
+        &mut h,
+        F13Kind::Repair,
+        Duration::from_millis(200),
+        Duration::from_secs(30),
+        threads_idle,
+    );
+    let w = f13_wait_idle(&mut h, F13Kind::Repair, Duration::from_secs(420));
+    let rep = f13_report_of(&h);
+    let offer = rep.as_ref().map(|d| d.deep_offer).unwrap_or(false)
+        && has_label(&h, "Try deep repair (slower)");
+    chk(
+        r,
+        "f13_canonical_repair_card_first_opens_report_dialog",
+        tris == F13_OWNER_TRIS
+            && opened
+            && rp.first_busy.is_some()
+            && rp.card_label_seen
+            && !w.timed_out
+            && rep.is_some()
+            && offer,
+        Some(json!({
+            "tris": tris, "expected_tris": F13_OWNER_TRIS, "opened": opened,
+            "repair_probe": f13_probe_evidence(&rp), "repair_wall_s": w.wall_s,
+            "timed_out": w.timed_out,
+            "dialog": rep.as_ref().map(|d| json!({"title": d.title, "after": d.after, "result": d.result, "deep_offer": d.deep_offer}))
+        })),
+    );
+    if !offer {
+        f13_merge_canonical_data(r, evidence);
+        return;
+    }
+
+    // 2) `Try deep repair (slower)` from the report dialog → busy card while
+    //    the dialog is open in the card-first ordering. Click with press +
+    //    release in one frame (the real fast-click timing) — see R2-F1.
+    let clicked = f13_click_in_dialog_one_frame(&mut h, "Try deep repair (slower)");
+    let dp = f13_probe_busy(
+        &mut h,
+        F13Kind::Deep,
+        Duration::from_millis(400),
+        Duration::from_secs(30),
+        threads_idle,
+    );
+    let retry_disabled = has_label(&h, "Try deep repair (slower)")
+        && enabled_node(&h, "Try deep repair (slower)").is_none();
+    // 3) Pointer click on `Cancel operation` at the button's screen rect
+    //    (kittest `Node::click` sends real PointerMoved/PointerButton events at
+    //    the node centre, so this is a pointer hit-test over the open dialog).
+    let dc = if dp.cancel_seen {
+        Some(f13_click_cancel_and_measure(
+            &mut h,
+            &digest0,
+            undo0,
+            tris,
+            threads_idle,
+            Duration::from_millis(1500),
+        ))
+    } else {
+        None
+    };
+    let cancelled = dc
+        .as_ref()
+        .map(|o| f13_cancel_ok(o) && f13_cancel_latency_ok(o))
+        .unwrap_or(false);
+    chk(
+        r,
+        "f13_canonical_busy_card_above_dialog_cancel_clickable",
+        clicked
+            && dp.format_ok
+            && dp.card_label_seen
+            && f13_cancel_control_ok(&dp)
+            && retry_disabled
+            && cancelled,
+        Some(json!({
+            "deep_button_clicked": clicked,
+            "deep_probe": f13_probe_evidence(&dp),
+            "retry_disabled_during_run": retry_disabled,
+            "cancel_by_pointer_click": dc.as_ref().map(f13_cancel_evidence),
+            "cancelled_within_1s": cancelled,
+            "note": "canonical owner ordering: busy card first, report dialog modal after; a pointer click at Cancel operation must clear busy within 1 s"
+        })),
+    );
+    // If the pointer click did not cancel (occluded card), let the deep run
+    // finish so the process exits cleanly and the outcome is recorded.
+    if !cancelled && h.state().is_busy() {
+        let w2 = f13_wait_idle(&mut h, F13Kind::Deep, Duration::from_secs(420));
+        evidence["deep_ran_to_completion_s"] = json!(w2.wall_s);
+        evidence["deep_timed_out"] = json!(w2.timed_out);
+    }
+    h.step();
+    h.step();
+    evidence["dialog_after"] = json!(format!("{:?}", h.state().dialog)
+        .chars()
+        .take(80)
+        .collect::<String>());
+    evidence["status_after"] = json!(h.state().status_message());
+    f13_merge_canonical_data(r, evidence);
+}
+
+fn f13_merge_canonical_data(r: &mut HarnessReport, evidence: serde_json::Value) {
+    if let Some(obj) = r.data.as_object_mut() {
+        obj.insert("canonical_ordering".into(), evidence);
+    } else {
+        r.data = json!({"canonical_ordering": evidence});
+    }
+}
+
+/// Build a `.fettle` project from the owner STL (one welded object named
+/// `owlbear_cub`) so a fresh harness can open the mesh with no dialog.
+fn f13_build_project(stl: &Path, proj: &Path) -> Result<usize, String> {
+    let rm = fettle_io::read_mesh_ex(stl).map_err(|e| format!("read owner STL: {e:?}"))?;
+    let (wmesh, _) = fettle_geom::weld_exact(&rm.mesh);
+    let n = wmesh.tris.len();
+    let mut scene = fettle_scene::model::Scene::default();
+    let id = scene.alloc_id();
+    scene.objects.push(fettle_scene::model::Object::new(
+        id,
+        "owlbear_cub",
+        "stl",
+        None,
+        wmesh,
+        fettle_geom::Mat4::IDENTITY,
+        None,
+        true,
+    ));
+    fettle_scene::project::save_scene(proj, &proj.to_string_lossy(), &scene)?;
+    Ok(n)
 }
 
 fn d13_stale_ok(o: &F13CancelOutcome) -> bool {

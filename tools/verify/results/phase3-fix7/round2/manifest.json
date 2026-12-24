@@ -1,0 +1,432 @@
+{
+ "schema": "fettle.verify.phase3_fix7_round2/1",
+ "generated": "2026-12-24T15:21:17-0700",
+ "head": "79c9e6c5fc9a8f1ada835c9d7bc50e3036c7904f",
+ "git_status_at_start": "?? tools/verify/results/phase3-fix7/round2/",
+ "binaries": {
+  "target/release/fettle": {
+   "sha256": "60abee58e63f473d54e3bb1b43c31bcdd854febeeff28695aaa38a128208a91a",
+   "bytes": 65020992
+  },
+  "target/release/fettle-app": {
+   "sha256": "6a25fa58122756715ce465e87ecc57c102ae41253d3c39f347385902cda9108b",
+   "bytes": 234055016
+  },
+  "tools/verify/ui_harness/target/release/fettle-ui-harness": {
+   "sha256": "a92a916c5a49bd610d409bc8f741f5c798d2746b533635f0a8007e9205a9645d",
+   "bytes": 21224496
+  }
+ },
+ "owner": {
+  "path": "/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl",
+  "sha256": "36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df",
+  "bytes": 79993634
+ },
+ "gate": {
+  "passed": true,
+  "started": "2026-12-24T14:24:12-0700",
+  "finished": "2026-12-24T14:44:46-0700",
+  "steps": {
+   "deep_owner": {
+    "ok": true,
+    "elapsed_s": 113.69,
+    "failed_checks": []
+   },
+   "deep_owner_repeat": {
+    "ok": true,
+    "elapsed_s": 102.74,
+    "failed_checks": []
+   },
+   "deep_max_time_1": {
+    "ok": true,
+    "elapsed_s": 68.32,
+    "failed_checks": []
+   },
+   "sigint_cancel": {
+    "ok": true,
+    "elapsed_s": 2.02,
+    "failed_checks": []
+   },
+   "matrix": {
+    "ok": true,
+    "elapsed_s": 114.38,
+    "failed_checks": []
+   },
+   "owner_ops": {
+    "ok": true,
+    "elapsed_s": 659.89,
+    "failed_checks": []
+   },
+   "checks": {
+    "ok": true,
+    "elapsed_s": 173.4,
+    "failed_checks": []
+   }
+  }
+ },
+ "deep": {
+  "exit": 0,
+  "wall_s": 35.968,
+  "verdict": "repaired",
+  "deep": {
+   "rounds": 3,
+   "watertight": true,
+   "elapsed_s": 26.298
+  },
+  "result": {
+   "status": "repaired",
+   "triangles": 1600010,
+   "watertight": true,
+   "volume_mm3": 4378.051473729198,
+   "issues_found": 7,
+   "issues_fixed": 7,
+   "issues_remaining": 0,
+   "warnings": 1
+  },
+  "stl_sha256": "80fcf813e61d8d48dd7029ea1a20b784df254ec9adcc225402a7b5e1e4fa5598",
+  "check_mesh": {
+   "triangles": 1600010,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "degenerate_triangles": 0,
+   "orientation_inconsistent_edges": 0,
+   "duplicate_faces": 0,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "signed_volume": 4378.051473729198
+  },
+  "rediagnose": {
+   "exit": 0,
+   "verdict": "checked",
+   "watertight": true,
+   "issues_remaining": 0,
+   "kernel_valid": true,
+   "issues": [
+    {
+     "category": "disconnected_pieces",
+     "severity": "warning",
+     "outcome": "unchanged",
+     "count": 4
+    },
+    {
+     "category": "thin_walls",
+     "severity": "warning",
+     "outcome": "unchanged",
+     "count": 223
+    }
+   ],
+   "wall_s": 12.42
+  },
+  "deterministic": true,
+  "run1_sha256": "80fcf813e61d8d48dd7029ea1a20b784df254ec9adcc225402a7b5e1e4fa5598",
+  "run2_sha256": "80fcf813e61d8d48dd7029ea1a20b784df254ec9adcc225402a7b5e1e4fa5598",
+  "repeat_wall_s": 37.222
+ },
+ "deep_max_time_1": {
+  "exit": 1,
+  "wall_s": 4.948,
+  "deep": {
+   "rounds": 0,
+   "watertight": false,
+   "elapsed_s": 1.004
+  },
+  "targets": {
+   "wall_le_target_2s": false,
+   "wall_s": 4.948,
+   "target_wall_s": 2.0,
+   "rounds": 0
+  },
+  "verdict": "could_not_repair",
+  "checks": {
+   "wall_le_5s": true,
+   "deep_elapsed_le_5s": true,
+   "not_timeout": true,
+   "exit_honest": true,
+   "honesty_reported_eq_independent": true,
+   "budget_stop_named": true,
+   "stdout_no_already_clean": true,
+   "zero_round_report_honest": true,
+   "json_written": true,
+   "stdout_no_hang_truncation": true
+  }
+ },
+ "sigint_cancel": {
+  "shape": "B_default_sigint",
+  "returncode": -2,
+  "shell_exit": 130,
+  "post_signal_s": 0.008,
+  "json_written": false,
+  "output_written": false
+ },
+ "matrix": {
+  "cells_new": 41,
+  "cells_reference": 50,
+  "summary": {
+   "success": 32,
+   "honest_fail": 4,
+   "n_a": 5
+  },
+  "diffs": [],
+  "honest_fail_cells": [
+   "bumpy_noisy_3_888|emboss",
+   "bumpy_noisy_3_888|settle",
+   "high_genus_100k|hollow",
+   "thin_wall_40k|hollow"
+  ],
+  "skipped_expected": [
+   "merge_owlbear_base",
+   "owlbear_repaired|cut",
+   "owlbear_repaired|deep_repair",
+   "owlbear_repaired|emboss",
+   "owlbear_repaired|hollow",
+   "owlbear_repaired|lithophane",
+   "owlbear_repaired|repair",
+   "owlbear_repaired|settle",
+   "owlbear_repaired|simplify"
+  ]
+ },
+ "owner_ops": {
+  "ok": true,
+  "checks": {
+   "input_strict_watertight": true,
+   "all_run_ops_success": true,
+   "all_run_ops_core_strict": true,
+   "repair_clean_noop": true,
+   "deep_repair_clean_noop": true,
+   "emboss_success_strict": true
+  },
+  "strict_exceptions": [
+   {
+    "op": "simplify",
+    "inverted_shells": 3,
+    "kind": "inverted_shells_recorded",
+    "note": "not strict per VERIFICATION \u00a71.2 (inverted_shells=3); see round2/FINDINGS.md"
+   },
+   {
+    "op": "hollow",
+    "inverted_shells": 1,
+    "kind": "cavity_shells_expected",
+    "note": "hollow solid: inner cavity shell(s) negative by construction (input shells=4)"
+   }
+  ],
+  "emboss_attempts": [
+   {
+    "face": "bottom",
+    "exit": 0,
+    "reason": null
+   }
+  ],
+  "ops": {
+   "simplify": {
+    "exit": 0,
+    "wall_s": 14.523,
+    "strict": false,
+    "core_strict": true,
+    "inverted_shells": 3,
+    "watertight": true,
+    "triangles": 799244
+   },
+   "hollow": {
+    "exit": 0,
+    "wall_s": 44.879,
+    "strict": false,
+    "core_strict": true,
+    "inverted_shells": 1,
+    "watertight": true,
+    "triangles": 3200020
+   },
+   "settle": {
+    "exit": 0,
+    "wall_s": 8.188,
+    "strict": true,
+    "core_strict": true,
+    "inverted_shells": 0,
+    "watertight": true,
+    "triangles": 1600010
+   },
+   "cut": {
+    "exit": 0,
+    "wall_s": 12.362,
+    "strict": true,
+    "core_strict": true,
+    "inverted_shells": 0,
+    "watertight": true,
+    "triangles": 613558
+   },
+   "emboss": {
+    "exit": 0,
+    "wall_s": 21.178,
+    "strict": true,
+    "core_strict": true,
+    "inverted_shells": 0,
+    "watertight": true,
+    "triangles": 1600204,
+    "placement_face": "bottom"
+   },
+   "repair": {
+    "exit": 0,
+    "wall_s": 12.103,
+    "verdict": "checked",
+    "watertight": true,
+    "issues_remaining": 0,
+    "deep": null
+   },
+   "deep_repair": {
+    "exit": 0,
+    "wall_s": 14.906,
+    "verdict": "checked",
+    "watertight": true,
+    "issues_remaining": 0,
+    "deep": {
+     "rounds": 1,
+     "watertight": true,
+     "elapsed_s": 4.68
+    }
+   }
+  }
+ },
+ "checks": {
+  "ok": true,
+  "checks": {
+   "fmt": true,
+   "clippy": true,
+   "layers": true,
+   "license": true,
+   "spdx_pass": true,
+   "docs_pass": true,
+   "docs_27": true,
+   "workspace_tests": true,
+   "static_audit": true
+  },
+  "docs_summary": "27/27",
+  "spdx_files_checked": 93,
+  "spdx_missing": 0
+ },
+ "harness": {
+  "cases_total_in_binary": 67,
+  "cases_passed": 63,
+  "cases_failed": 4,
+  "checks_passed": 449,
+  "checks_total": 453,
+  "passed": false,
+  "failed_cases": [
+   "owlbear_drag_smoke",
+   "owlbear_simplify_async",
+   "simplify_guard_checks",
+   "ui_fix13_cancel_repair"
+  ],
+  "ui_fix13_cancel_repair": {
+   "passed": false,
+   "checks_ok": 22,
+   "checks_total": 23,
+   "failed_checks": [
+    "f13_canonical_busy_card_above_dialog_cancel_clickable"
+   ],
+   "checks": {
+    "f13_owner_fixture_present": true,
+    "f13_import_async_busy_state_shown": true,
+    "f13_import_cancel_click_cancels_scene_unchanged": true,
+    "f13_owner_imported_1599871_tris": true,
+    "f13_repair_busy_card_cancel_operation_32px_button": true,
+    "f13_repair_busy_no_cancel_unavailable": true,
+    "f13_repair_cancel_outcome_pinned_status_scene_unchanged": true,
+    "f13_repair_cancel_latency_and_worker_stop_within_1s": true,
+    "f13_repair_cancel_stale_result_never_applies": true,
+    "f13_repair_cancel_repeat_start_healthy": true,
+    "f13_repair_completes_to_report_dialog_with_deep_offer": true,
+    "f13_deep_busy_card_visible_with_cancel_operation": true,
+    "f13_deep_busy_no_cancel_unavailable": true,
+    "f13_deep_cancel_outcome_pinned_status_scene_unchanged": true,
+    "f13_deep_cancel_latency_and_worker_stop_within_1s": true,
+    "f13_deep_cancel_report_dialog_unaffected_retry_offered": true,
+    "f13_deep_cancel_stale_result_never_applies": true,
+    "f13_modal_close_keeps_card_and_cancel_cancels": true,
+    "f13_repair_again_offers_deep_after_cancels": true,
+    "f13_owner_deep_repair_app_report_honest_complete": true,
+    "f13_owner_deep_repair_app_result_strict_watertight": true,
+    "f13_canonical_repair_card_first_opens_report_dialog": true,
+    "f13_canonical_busy_card_above_dialog_cancel_clickable": false
+   },
+   "repair_cancel": {
+    "busy_after": false,
+    "cancel_button_gone": true,
+    "clicked": true,
+    "dialog_after": "None",
+    "digest_unchanged": true,
+    "latency_ms": 1.399897,
+    "max_step_ms": 0.0,
+    "stale_busy": false,
+    "stale_dialog_same": true,
+    "stale_ok": true,
+    "stale_status": "Cancelled. Scene unchanged.",
+    "stale_steps": 40,
+    "stale_window_s": 6.116808517,
+    "status": "Cancelled. Scene unchanged.",
+    "steps_after_click": 1,
+    "target_ms": 1000.0,
+    "threads_after_stop": 1,
+    "tris_unchanged": true,
+    "undo_unchanged": true,
+    "worker_stop_ms": 0.025478
+   },
+   "deep_cancel": {
+    "busy_after": false,
+    "cancel_button_gone": true,
+    "clicked": true,
+    "dialog_after": "Some(RepairReport(RepairReportDlg { title: \"Repair report \u2014 \\\"owlbear_cub\\\"\", before: \"Before: 1,599,871 tris, not watertight, volume 4,378.1 mm\u00b3\", after: \"After: 1,600,004 tris, not watertight, volume 4,378.1 mm\u00b3\", items: [\"Found 115 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid.\", \"Could not fix: 115 open holes (blocking) \u2014 116 hole(s) filled (174 triangles added), 8 boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.\", \"Found 64 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong.\", \"Fixed: reoriented 64 faces.\", \"Found 4 duplicate faces (warning) \u2014 the same surface appears more than once.\", \"Fixed: removed 4 duplicate faces.\", \"Found 1 degenerate triangle (info) \u2014 zero-area or collapsed faces.\", \"Fixed: removed 1 degenerate triangle.\", \"Found 13 non-manifold edges (blocking) \u2014 more than two faces meet at the same edge.\", \"Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).\", \"Found 24 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\", \"Fixed: separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\", \"Found 14 overlapping/disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\", \"Fixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain.\"], result: \"Result: Could not repair \u2014 7 found, 6 fixed, 1 remaining. Mesh is NOT watertight.\", target_name: Some(\"owlbear_cub\"), deep_offer: true }))",
+    "digest_unchanged": true,
+    "latency_ms": 3.150819,
+    "max_step_ms": 0.0,
+    "stale_busy": false,
+    "stale_dialog_same": true,
+    "stale_ok": true,
+    "stale_status": "Cancelled. Scene unchanged.",
+    "stale_steps": 137,
+    "stale_window_s": 6.039692335,
+    "status": "Cancelled. Scene unchanged.",
+    "steps_after_click": 1,
+    "target_ms": 1000.0,
+    "threads_after_stop": 1,
+    "tris_unchanged": true,
+    "undo_unchanged": true,
+    "worker_stop_ms": 93.074756
+   },
+   "import_cancel": {
+    "busy_after": false,
+    "cancel_button_gone": true,
+    "clicked": true,
+    "dialog_after": "None",
+    "digest_unchanged": true,
+    "latency_ms": 1.427818,
+    "max_step_ms": 0.0,
+    "stale_busy": false,
+    "stale_dialog_same": true,
+    "stale_ok": true,
+    "stale_status": "Cancelled. Scene unchanged.",
+    "stale_steps": 274,
+    "stale_window_s": 1.505229923,
+    "status": "Cancelled. Scene unchanged.",
+    "steps_after_click": 1,
+    "target_ms": 1000.0,
+    "threads_after_stop": 1,
+    "tris_unchanged": true,
+    "undo_unchanged": true,
+    "worker_stop_ms": 320.490575
+   },
+   "close_cycle": {
+    "card_visible_after_close": true,
+    "dialog_closed_after_close": true,
+    "still_busy_after_close": true
+   },
+   "deep_final_wall_s": 40.712086163,
+   "deep_final_report": {
+    "after": "After: 1,600,010 tris, watertight, volume 4,378.1 mm\u00b3",
+    "deep_offer": false,
+    "result": "Result: Repaired \u2014 7 found, 7 fixed, 0 remaining. Mesh is watertight."
+   },
+   "deep_final_strict": true
+  }
+ }
+}

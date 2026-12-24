@@ -1,0 +1,51 @@
+{
+  "bbox_diag": 43.93214071605916,
+  "bbox_max": [
+    -39.22404098510742,
+    -2.3818697929382324,
+    24.178730010986328
+  ],
+  "bbox_min": [
+    -66.24935150146484,
+    -25.424175262451172,
+    -1.6808472871780396
+  ],
+  "boundary_edges": 0,
+  "bytes": 160001084,
+  "closed_manifold": true,
+  "component_triangles": [
+    1599948,
+    1599948,
+    38,
+    38,
+    14,
+    14,
+    10,
+    10
+  ],
+  "components": [],
+  "connected_components": 8,
+  "degenerate_triangles": 0,
+  "duplicate_faces": 0,
+  "edges": 4800030,
+  "euler_characteristic_sum": 0,
+  "format": "binary_stl",
+  "inverted": false,
+  "inverted_shells": 1,
+  "loose_vertices": 0,
+  "non_finite_triangles": 0,
+  "non_manifold_edges": 0,
+  "non_manifold_vertices": 0,
+  "orientation_consistent": true,
+  "orientation_inconsistent_edges": 0,
+  "parse_errors": [],
+  "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-gate/owner_ops/hollow/out.stl",
+  "self_intersection_pairs": null,
+  "signed_volume": 2442.6620322935864,
+  "surface_area": 87951.27844319615,
+  "triangles": 3200020,
+  "vertices_welded": 1599766,
+  "warnings": [],
+  "watertight": true,
+  "weld_eps": 1.0848045349121093e-06
+}

@@ -1,0 +1,10 @@
+$ python3 scripts/check-license-headers.py
+exit=0 wall_s=0.119
+--- stdout ---
+license-headers: scanned 93 Rust files under crates, xtask, fuzz/ (target/ excluded)
+PASS Cargo.toml [workspace.package] license = "MIT"
+PASS LICENSE contains 'MIT License'
+RESULT: PASS — 93/93 files with SPDX, 0 missing
+
+--- stderr ---
+

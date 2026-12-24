@@ -1,0 +1,183 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_t10_simplify",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f11_t10_ratio_tab_default_controls_and_footer",
+      "ok": true,
+      "detail": {
+        "default_50": true,
+        "footer_cancel_left_simplify_right": true,
+        "frame_rect": [
+          379.0,
+          264.0,
+          901.0,
+          537.0
+        ],
+        "opened": true,
+        "ratio_field_rect": [
+          504.0,
+          409.0,
+          568.0,
+          441.0
+        ],
+        "ratio_field_value": "50",
+        "ratio_label": true,
+        "ratio_slider_rect": [
+          396.0,
+          409.0,
+          496.0,
+          439.0
+        ],
+        "summary_ok": true,
+        "tabs": true,
+        "target_controls_absent": true
+      }
+    },
+    {
+      "name": "f11_t10_two_way_slider_field_binding",
+      "ok": true,
+      "detail": {
+        "expected_thumb_fraction": 0.24489795918367346,
+        "field_typed_25_value": "25",
+        "slider_rect": [
+          396.0,
+          409.0,
+          496.0,
+          439.0
+        ],
+        "slider_thumb_fraction_after_25": 0.2448979616165161,
+        "slider_track_click_75pct_field_value": "80",
+        "tolerance": 0.12
+      }
+    },
+    {
+      "name": "f11_t10_set_target_tab_active_controls_only",
+      "ok": true,
+      "detail": {
+        "expected_default": 6,
+        "helper_approx_50pct": true,
+        "painted_texts_sample": [
+          "Current: 12 triangles",
+          "Target triangles",
+          "≈ 50% of current",
+          "12 → 6 triangles"
+        ],
+        "preview_12_to_6": true,
+        "ratio_controls_absent": true,
+        "tab_clicked": true,
+        "target_field_rect": [
+          396.0,
+          390.0,
+          496.0,
+          422.0
+        ],
+        "target_field_value": "6"
+      }
+    },
+    {
+      "name": "f11_t10_mode_switch_keeps_last_values",
+      "ok": true,
+      "detail": {
+        "expected": "25",
+        "ratio_field_value_after_switch": "25",
+        "switched_back": true
+      }
+    },
+    {
+      "name": "f11_t10_ratio_validation_copy_inline_red_border_focus_stays_open",
+      "ok": true,
+      "detail": {
+        "dialog_still_open": true,
+        "entered": "0",
+        "field_focused": true,
+        "field_rect": [
+          504.0,
+          399.0,
+          568.0,
+          431.0
+        ],
+        "inline_under_field": [
+          396.0,
+          437.0,
+          615.71875,
+          450.0
+        ],
+        "message": "Ratio must be a number between 1 and 99.",
+        "painted_rects": [
+          [
+            29.0,
+            778.0,
+            286.9375,
+            794.0
+          ],
+          [
+            396.0,
+            437.0,
+            615.71875,
+            450.0
+          ]
+        ],
+        "red_1_5px_border": [
+          503.0,
+          398.0,
+          1.5
+        ]
+      }
+    },
+    {
+      "name": "f11_t10_target_validation_copy_inline_red_border_focus_stays_open",
+      "ok": true,
+      "detail": {
+        "dialog_still_open": true,
+        "entered": "1",
+        "field_focused": true,
+        "field_rect": [
+          396.0,
+          380.0,
+          496.0,
+          412.0
+        ],
+        "inline_under_field": [
+          396.0,
+          456.0,
+          671.75,
+          469.0
+        ],
+        "message": "Target triangles must be a whole number of at least 2.",
+        "red_1_5px_border": [
+          395.0,
+          379.0,
+          1.5
+        ]
+      }
+    },
+    {
+      "name": "f11_t10_escape_cancels_pinned_copy_scene_unchanged",
+      "ok": true,
+      "detail": {
+        "dialog_after": "None",
+        "scene_digest_unchanged": true,
+        "status": "Cancelled. Scene unchanged."
+      }
+    },
+    {
+      "name": "f11_t10_enter_submits_from_ratio_field",
+      "ok": true,
+      "detail": {
+        "dialog_closed": false,
+        "dialog_opened": true,
+        "note": "valid ratio 50 on a 12-tri Box dispatches simplify; honest result/error or close counts as submitted",
+        "status_after_enter": "Could not simplify: volume change 100.00% exceeds the 1% limit.",
+        "submission_evidenced": true
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 179.92425500000002,
+  "data": null
+}

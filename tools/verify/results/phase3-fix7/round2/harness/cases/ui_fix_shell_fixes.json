@@ -1,0 +1,183 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_shell_fixes",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f9_shell3_status_diagnostics_right_edge_1280x800",
+      "ok": true,
+      "detail": {
+        "delta_px": 0.21875,
+        "diagnostics_label": true,
+        "diagnostics_text": [
+          "idle | 0 tris | 0 objects"
+        ],
+        "diagnostics_value_rect": [
+          1092.0,
+          779.0,
+          1272.21875,
+          793.0
+        ],
+        "expected_right_edge": 1272.0,
+        "method": "rightmost painted status text containing 'tris |' vs window width - 8",
+        "repair_summary_label": true,
+        "tolerance_px": 6.0,
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ],
+        "window": [
+          1280.0,
+          800.0
+        ]
+      }
+    },
+    {
+      "name": "f9_shell1_no_viewport_hover_navigate_tooltip_1280x800",
+      "ok": true,
+      "detail": {
+        "after": 1,
+        "central_tooltip_rects": [],
+        "hover_pos": [
+          620.5,
+          419.5
+        ],
+        "method": "PointerMoved over viewport centre; painted Navigate/RMB orbit rects compared before/after; persistent bottom-centre hint exempt",
+        "navigate_text_count_before": 1,
+        "persistent_hint_accesskit_label_present": true,
+        "rects_after": [
+          [
+            547.5625,
+            739.5,
+            872.875,
+            752.5
+          ]
+        ],
+        "unchanged_by_hover": true
+      }
+    },
+    {
+      "name": "f9_shell2_error_banner_right_inset_1280x800",
+      "ok": true,
+      "detail": {
+        "banner_rect": [
+          252.0,
+          116.0,
+          891.0,
+          164.0
+        ],
+        "banner_right_inset_ok": true,
+        "banner_right_px": 891.0,
+        "banner_top_ok": true,
+        "dismiss_button": {
+          "disabled": false,
+          "rect": [
+            852.0,
+            125.0,
+            880.0,
+            155.0
+          ],
+          "role": "Button"
+        },
+        "expected_right_px": 889.0,
+        "invalid_enter": true,
+        "method": "largest painted banner RectShape containing AccessKit Dismiss button; right = viewport.right - 112",
+        "status": "Position X (mm) must be a number.",
+        "tolerance_px": 2.0
+      }
+    },
+    {
+      "name": "f9_shell3_status_diagnostics_right_edge_960x600",
+      "ok": true,
+      "detail": {
+        "delta_px": 0.21875,
+        "diagnostics_label": true,
+        "diagnostics_text": [
+          "idle | 0 tris | 0 objects"
+        ],
+        "diagnostics_value_rect": [
+          772.0,
+          579.0,
+          952.21875,
+          593.0
+        ],
+        "expected_right_edge": 952.0,
+        "method": "rightmost painted status text containing 'tris |' vs window width - 8",
+        "repair_summary_label": true,
+        "tolerance_px": 6.0,
+        "viewport_rect": [
+          240.0,
+          68.0,
+          681.0,
+          571.0
+        ],
+        "window": [
+          960.0,
+          600.0
+        ]
+      }
+    },
+    {
+      "name": "f9_shell1_no_viewport_hover_navigate_tooltip_960x600",
+      "ok": true,
+      "detail": {
+        "after": 1,
+        "central_tooltip_rects": [],
+        "hover_pos": [
+          460.5,
+          319.5
+        ],
+        "method": "PointerMoved over viewport centre; painted Navigate/RMB orbit rects compared before/after; persistent bottom-centre hint exempt",
+        "navigate_text_count_before": 1,
+        "persistent_hint_accesskit_label_present": true,
+        "rects_after": [
+          [
+            293.84375,
+            478.5,
+            619.15625,
+            491.5
+          ]
+        ],
+        "unchanged_by_hover": true
+      }
+    },
+    {
+      "name": "f9_shell2_error_banner_right_inset_960x600",
+      "ok": true,
+      "detail": {
+        "banner_rect": [
+          252.0,
+          116.0,
+          571.0,
+          164.0
+        ],
+        "banner_right_inset_ok": true,
+        "banner_right_px": 571.0,
+        "banner_top_ok": true,
+        "dismiss_button": {
+          "disabled": false,
+          "rect": [
+            532.0,
+            125.0,
+            560.0,
+            155.0
+          ],
+          "role": "Button"
+        },
+        "expected_right_px": 569.0,
+        "invalid_enter": true,
+        "method": "largest painted banner RectShape containing AccessKit Dismiss button; right = viewport.right - 112",
+        "status": "Position X (mm) must be a number.",
+        "tolerance_px": 2.0
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 70.107445,
+  "data": null
+}

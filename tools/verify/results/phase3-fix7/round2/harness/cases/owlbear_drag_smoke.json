@@ -1,0 +1,20 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "owlbear_drag_smoke",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f3_owlbear_fixture_present",
+      "ok": false,
+      "detail": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-ui2/Owlbear_01_32mm_round2.stl"
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 0.27756200000000003,
+  "data": null
+}

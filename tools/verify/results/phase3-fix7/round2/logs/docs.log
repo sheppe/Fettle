@@ -1,0 +1,34 @@
+$ python3 tools/verify/phase4/check_docs.py --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix7/round2/logs/check_docs.json
+exit=0 wall_s=0.136
+--- stdout ---
+PASS required_docs_exist 
+PASS relative_markdown_links_resolve 
+PASS make_targets_in_docs_exist 
+PASS referenced_files_exist 
+PASS no_TODO_TBD_FIXME_in_docs 
+PASS community_file_exists:CONTRIBUTING.md 
+PASS community_file_exists:CODE_OF_CONDUCT.md 
+PASS community_file_exists:SECURITY.md 
+PASS community_file_exists:.github/PULL_REQUEST_TEMPLATE.md 
+PASS code_of_conduct_mentions_Contributor_Covenant 
+PASS issue_template_exists:.github/ISSUE_TEMPLATE/bug_report.yml 
+PASS issue_template_exists:.github/ISSUE_TEMPLATE/feature_request.yml 
+PASS issue_template_exists:.github/ISSUE_TEMPLATE/config.yml 
+PASS bug_report_yaml_parses 
+PASS bug_report_has_crash_yes_no_field 
+PASS bug_report_has_repair_outcome_field 
+PASS issue_config_yaml_parses 
+PASS changelog_has_unreleased 
+PASS changelog_has_0_1_0 
+PASS readme_hero_image_exists_nonempty 
+PASS doc_exists:docs/phase4/BETA_PLAN.md 
+PASS doc_exists:docs/RELEASE_CHECKLIST.md 
+PASS doc_exists:docs/releases/v1.0.0.md 
+PASS beta_plan_states_95pct_crash_free 
+PASS beta_plan_states_85pct_repair_success 
+PASS beta_plan_states_P0_data_loss 
+PASS beta_plan_states_no_telemetry 
+DOCS CHECK: PASS — 27/27 checks
+
+--- stderr ---
+

@@ -1,0 +1,137 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix_t7_hint_layout",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f11_t7_d1_hint_separated_from_legend_scale_1280x800",
+      "ok": true,
+      "detail": {
+        "bar_rect": [
+          252.0,
+          755.0,
+          412.0,
+          759.0
+        ],
+        "dismiss_rect": [
+          880.875,
+          731.0,
+          904.875,
+          761.0
+        ],
+        "extra": {
+          "centre_err_px": 10.0,
+          "free_center_x": 705.21875,
+          "free_span": [
+            421.4375,
+            989.0
+          ],
+          "hint_center_x": 715.21875
+        },
+        "gap_px": 95.125,
+        "hint_pill_rect": [
+          516.5625,
+          725.0,
+          913.875,
+          767.0
+        ],
+        "hint_text_rect": [
+          547.5625,
+          739.5,
+          872.875,
+          752.5
+        ],
+        "legend_rect": [
+          258.0,
+          714.0,
+          421.4375,
+          727.0
+        ],
+        "min_gap_px": 8.0,
+        "scale_rect": [
+          252.0,
+          739.0,
+          285.90625,
+          752.0
+        ],
+        "stack_rect": [
+          252.0,
+          714.0,
+          421.4375,
+          759.0
+        ],
+        "viewport_rect": [
+          240.0,
+          68.0,
+          1001.0,
+          771.0
+        ]
+      }
+    },
+    {
+      "name": "f11_t7_d1_hint_separated_from_legend_scale_960x600",
+      "ok": true,
+      "detail": {
+        "bar_rect": [
+          252.0,
+          555.0,
+          412.0,
+          559.0
+        ],
+        "dismiss_rect": [
+          627.15625,
+          470.0,
+          651.15625,
+          500.0
+        ],
+        "extra": {
+          "expected": "hint stacked ~12 px above legend/scale stack"
+        },
+        "gap_px": 8.0,
+        "hint_pill_rect": [
+          262.84375,
+          464.0,
+          660.15625,
+          506.0
+        ],
+        "hint_text_rect": [
+          293.84375,
+          478.5,
+          619.15625,
+          491.5
+        ],
+        "legend_rect": [
+          258.0,
+          514.0,
+          421.4375,
+          527.0
+        ],
+        "min_gap_px": 8.0,
+        "scale_rect": [
+          252.0,
+          539.0,
+          285.90625,
+          552.0
+        ],
+        "stack_rect": [
+          252.0,
+          514.0,
+          421.4375,
+          559.0
+        ],
+        "viewport_rect": [
+          240.0,
+          68.0,
+          681.0,
+          571.0
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 19.931883000000003,
+  "data": null
+}

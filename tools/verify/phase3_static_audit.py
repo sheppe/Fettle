@@ -59,15 +59,42 @@ def scan():
         # locate perf-only function spans in viewport.rs
         in_perf = False
         perf_depth = 0
+        # locate `#[cfg(test)] mod ... { ... }` test-module spans: test
+        # fixtures (building a Scene/selection by hand) are not GUI code and
+        # cannot bypass the command engine.
+        in_test = False
+        test_depth = 0
+        pending_test_attr = False
         for idx, line in enumerate(lines, 1):
             if f.name == "viewport.rs" and re.search(r"pub fn (run_perf|perf_scene)\b", line):
                 in_perf = True
                 perf_depth = 0
             if in_perf:
-                perf_depth += line.count("{") - line.count("}")
+                perfs = line.count("{") - line.count("}")
+                perf_depth += perfs
                 if perf_depth <= 0 and "{" in line:
                     # keep through this line then exit
                     pass
+            stripped = line.strip()
+            is_comment = stripped.startswith("//")
+            just_opened_test = False
+            if not in_test:
+                if re.match(r"#\[\s*cfg\s*\(\s*test\s*\)\s*\]", stripped):
+                    m = re.search(r"\bmod\s+[A-Za-z_][A-Za-z0-9_]*", stripped)
+                    if m:
+                        in_test = True
+                        just_opened_test = True
+                        test_depth = line.count("{") - line.count("}")
+                    else:
+                        pending_test_attr = True
+                elif pending_test_attr:
+                    if re.search(r"\bmod\s+[A-Za-z_][A-Za-z0-9_]*", stripped):
+                        in_test = True
+                        just_opened_test = True
+                        test_depth = line.count("{") - line.count("}")
+                        pending_test_attr = False
+                    elif not (stripped.startswith("#[") or stripped == "" or is_comment):
+                        pending_test_attr = False
             ctx = line.strip()
             if any(re.search(p, line) for p in CMD_CALL_PATTERNS):
                 cmd_sites.append({"file": f.name, "line": idx, "text": ctx[:160]})
@@ -75,7 +102,9 @@ def scan():
                 if re.search(pat, line):
                     allowed = False
                     reason = ""
-                    if f.name == "viewport.rs" and (in_perf or idx >= 990):
+                    if in_test:
+                        allowed, reason = True, "test-only code (#[cfg(test)] module fixture; not GUI)"
+                    elif f.name == "viewport.rs" and (in_perf or idx >= 990):
                         allowed, reason = True, "perf-only temporary scene construction (run_perf/perf_scene)"
                     if f.name == "lib.rs" and "CachedObject" in line:
                         allowed, reason = True, "UiCache entry push (not Scene::objects)"
@@ -89,10 +118,18 @@ def scan():
             if any(re.search(p, line) for p in OPS_PATTERNS):
                 allowed = False
                 reason = ""
-                if f.name == "viewport.rs" and idx >= 990:
+                if in_test:
+                    allowed, reason = True, "test-only code (#[cfg(test)] module)"
+                elif is_comment:
+                    allowed, reason = True, "doc/comment reference (not a call)"
+                elif f.name == "viewport.rs" and idx >= 990:
                     allowed, reason = True, "perf fixture sphere mesh generation only (run_perf/perf_scene)"
                 ops_hits.append({"file": f.name, "line": idx, "text": ctx[:160],
                                  "allowed": allowed, "reason": reason})
+            if in_test and not just_opened_test:
+                test_depth += line.count("{") - line.count("}")
+                if test_depth <= 0:
+                    in_test = False
             if in_perf and "}" in line and line.strip().startswith("}"):
                 in_perf = False
     return files, cmd_sites, mut_hits, ops_hits

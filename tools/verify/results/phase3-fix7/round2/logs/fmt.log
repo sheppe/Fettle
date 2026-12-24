@@ -1,0 +1,6 @@
+$ cargo fmt --all --check
+exit=0 wall_s=1.122
+--- stdout ---
+
+--- stderr ---
+

@@ -1,0 +1,47 @@
+{
+  "bbox_diag": 40.60732206790866,
+  "bbox_max": [
+    -40.40789794921875,
+    -2.440603256225586,
+    22.863048553466797
+  ],
+  "bbox_min": [
+    -65.02410125732422,
+    -25.25020980834961,
+    0.0
+  ],
+  "boundary_edges": 0,
+  "bytes": 39962284,
+  "closed_manifold": true,
+  "component_triangles": [
+    798230,
+    842,
+    122,
+    50
+  ],
+  "components": [],
+  "connected_components": 4,
+  "degenerate_triangles": 0,
+  "duplicate_faces": 0,
+  "edges": 1198866,
+  "euler_characteristic_sum": 0,
+  "format": "binary_stl",
+  "inverted": false,
+  "inverted_shells": 3,
+  "loose_vertices": 0,
+  "non_finite_triangles": 0,
+  "non_manifold_edges": 0,
+  "non_manifold_vertices": 0,
+  "orientation_consistent": true,
+  "orientation_inconsistent_edges": 0,
+  "parse_errors": [],
+  "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-gate/owner_ops/simplify/out.stl",
+  "self_intersection_pairs": null,
+  "signed_volume": 4375.966723639222,
+  "surface_area": 2243.6304887375763,
+  "triangles": 799244,
+  "vertices_welded": 399606,
+  "warnings": [],
+  "watertight": true,
+  "weld_eps": 4.81189888350598e-06
+}
