@@ -1,0 +1,17 @@
+Found 115 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.
+Could not fix: 115 open holes (blocking) — 5 boundary edges remain after deep repair. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.
+Found 76 flipped faces (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.
+Could not fix: 76 flipped faces (warning) — orientation repair left 6 conflicting edge(s) and 6 inside-out shell(s) after deep repair. Still inside/outside is wrong. Try: inspect non-orientable connections and re-run repair.
+Found 4 duplicate faces (warning) — the same surface appears more than once.
+Could not fix: 4 duplicate faces (warning) — 17 remain after deep repair. Still duplicate surfaces may break slicing.
+Found 1 degenerate triangle (info) — zero-area or collapsed faces.
+Fixed: removed 1 degenerate triangle.
+Found 13 non-manifold edges (blocking) — more than two faces meet at the same edge.
+Could not fix: 13 non-manifold edges (blocking) — 25 remain after deep repair. Still the mesh is not watertight.
+Found 24 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).
+Fixed: separated 23 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).
+Found 14 disconnected pieces (warning) — separate shells in one file; may be intentional.
+Left unchanged: 14 disconnected pieces (warning) — removing them could delete intended parts.
+Warning: Kernel rejected repaired mesh: mesh is not closed and manifold
+Warning: Kernel rejected repaired mesh: mesh is not closed and manifold
+Result: Partially repaired — 6 found, 2 fixed, 4 remaining (open holes, flipped normals, duplicate shells, non-manifold edges). Mesh is NOT watertight.

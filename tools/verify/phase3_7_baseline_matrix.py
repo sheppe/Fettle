@@ -283,15 +283,21 @@ def run_merge_cell(cell, corpus):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--only', action='append', default=[])
+    ap.add_argument('--skip', action='append', default=[],
+                    help='skip a cell_id (e.g. owlbear_repaired) or an op name')
     ap.add_argument('--skip-merge', action='store_true')
+    ap.add_argument('--out', default=RES,
+                    help='baseline JSON path (default: the committed Phase 3.7 baseline)')
     ap.add_argument('--list', action='store_true')
     args = ap.parse_args()
+    res_path = args.out
+    os.makedirs(os.path.dirname(os.path.abspath(res_path)), exist_ok=True)
     corpus = load_corpus()
     baseline = {'phase': '3.7 P0-B', 'head_baseline': 'e052bd7', 'head_observed': None,
                 'binary': os.path.join(ROOT, 'target/release/fettle'), 'cells': []}
-    if os.path.exists(RES):
+    if os.path.exists(res_path):
         try:
-            baseline = json.load(open(RES))
+            baseline = json.load(open(res_path))
         except Exception:
             pass
     baseline['head_observed'] = subprocess.check_output(['git', '-C', ROOT, 'rev-parse', '--short', 'HEAD'], text=True).strip()
@@ -301,6 +307,8 @@ def main():
         for op in OPS:
             cells.append((f, op))
     def want(cid):
+        if any(cid == s or cid.startswith(s + '|') or cid.split('|')[-1] == s for s in args.skip):
+            return False
         return (not args.only) or any(cid == o or cid.startswith(o + '|') or cid.split('|')[-1] == o for o in args.only)
     if args.list:
         for f in FIXTURES:
@@ -310,9 +318,9 @@ def main():
             print(m['cell_id'])
         return
     def save():
-        tmp = RES + '.tmp'
+        tmp = res_path + '.tmp'
         json.dump(baseline, open(tmp, 'w'), indent=2)
-        os.replace(tmp, RES)
+        os.replace(tmp, res_path)
     for f, op in cells:
         cid = f'{f}|{op}'
         if not want(cid) or cid in done:

@@ -1,0 +1,3 @@
+[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl
+[repair] repairing 1599871 triangles
+[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/baseline_repair_out.stl

@@ -1,0 +1,9 @@
+[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl
+[repair] repairing 1599871 triangles
+[repair] deep repair (max 5 rounds, 600 s)
+[repair] deep round 1/5
+[repair] deep round 2/5
+[repair] deep round 3/5
+[repair] deep round 4/5
+[repair] deep repair finished: 4 round(s), 147.4 s, watertight=false
+[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/baseline_deep_out.stl

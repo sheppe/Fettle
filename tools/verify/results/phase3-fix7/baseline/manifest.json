@@ -1,0 +1,236 @@
+{
+ "schema": "fettle.verify.phase3_fix7_baseline/1",
+ "generated": "2026-12-24T12:28:08-0700",
+ "code_baseline": "50f53db",
+ "docs_head_at_capture": "fa3ce67",
+ "binary": {
+  "path": "/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/fettle-baseline-50f53db",
+  "sha256": "c09193678b22c334e0bebcf71f8e5f962ca48c34315d2ff4a5ac9850a6f372c2",
+  "built": "2026-12-24T11:35:05-0700 (from 50f53db; target/release/fettle at capture)"
+ },
+ "owner": {
+  "path": "/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl",
+  "bytes": 79993634,
+  "sha256": "36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df",
+  "triangles": 1599871
+ },
+ "runs": {
+  "repair": {
+   "time": "exit=1 wall=44.53",
+   "verdict": "partially_repaired",
+   "result": {
+    "status": "partially_repaired",
+    "triangles": 1600053,
+    "watertight": false,
+    "issues_found": 6,
+    "issues_fixed": 2,
+    "issues_remaining": 4,
+    "warnings": 1
+   },
+   "issues": [
+    {
+     "category": "open_holes",
+     "severity": "blocking",
+     "outcome": "partial",
+     "count": 115
+    },
+    {
+     "category": "flipped_normals",
+     "severity": "warning",
+     "outcome": "partial",
+     "count": 76
+    },
+    {
+     "category": "duplicate_shells",
+     "severity": "warning",
+     "outcome": "partial",
+     "count": 4
+    },
+    {
+     "category": "degenerate_triangles",
+     "severity": "info",
+     "outcome": "fixed",
+     "count": 1
+    },
+    {
+     "category": "nonmanifold_edges",
+     "severity": "blocking",
+     "outcome": "partial",
+     "count": 13
+    },
+    {
+     "category": "nonmanifold_vertices",
+     "severity": "blocking",
+     "outcome": "fixed",
+     "count": 24
+    },
+    {
+     "category": "disconnected_pieces",
+     "severity": "warning",
+     "outcome": "unchanged",
+     "count": 14
+    }
+   ]
+  },
+  "deep": {
+   "time": "exit=1 wall=163.58",
+   "verdict": "partially_repaired",
+   "deep": {
+    "rounds": 4,
+    "watertight": false,
+    "elapsed_s": 147.402
+   },
+   "result": {
+    "status": "partially_repaired",
+    "triangles": 1600040,
+    "watertight": false,
+    "volume_mm3": 4378.051480517615,
+    "issues_found": 6,
+    "issues_fixed": 3,
+    "issues_remaining": 3,
+    "warnings": 1
+   },
+   "kernel_valid": true,
+   "kernel_status": "NoError (volume 4378.051481)",
+   "issues": [
+    {
+     "category": "open_holes",
+     "severity": "blocking",
+     "outcome": "fixed",
+     "count": 115
+    },
+    {
+     "category": "flipped_normals",
+     "severity": "warning",
+     "outcome": "partial",
+     "count": 76
+    },
+    {
+     "category": "duplicate_shells",
+     "severity": "warning",
+     "outcome": "partial",
+     "count": 4
+    },
+    {
+     "category": "degenerate_triangles",
+     "severity": "info",
+     "outcome": "fixed",
+     "count": 1
+    },
+    {
+     "category": "nonmanifold_edges",
+     "severity": "blocking",
+     "outcome": "partial",
+     "count": 13
+    },
+    {
+     "category": "nonmanifold_vertices",
+     "severity": "blocking",
+     "outcome": "fixed",
+     "count": 24
+    },
+    {
+     "category": "disconnected_pieces",
+     "severity": "warning",
+     "outcome": "unchanged",
+     "count": 14
+    }
+   ],
+   "output_check_mesh": {
+    "triangles": 1600040,
+    "watertight": false,
+    "boundary_edges": 0,
+    "non_manifold_edges": 3,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "duplicate_faces": 15,
+    "inverted_shells": 5,
+    "loose_vertices": 0,
+    "connected_components": 19,
+    "signed_volume": null,
+    "surface_area": 2243.1122964955057
+   },
+   "output_sha256": "fe9e8c7bcf15d1d983a7c1e3287b422b97fdf7d5fa15745efb9b0be2cb65c5b8"
+  },
+  "deep_max_time_1": {
+   "time": "exit=1 wall=60.90",
+   "verdict": "partially_repaired",
+   "deep": {
+    "rounds": 1,
+    "watertight": false,
+    "elapsed_s": 55.236
+   },
+   "issues_remaining": 4,
+   "watertight": false
+  },
+  "sigint": {
+   "binary": "/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/fettle-baseline-50f53db",
+   "binary_sha256": "c09193678b22c334e0bebcf71f8e5f962ca48c34315d2ff4a5ac9850a6f372c2",
+   "signal": "SIGINT at t=2.0 s",
+   "alive_at_signal": true,
+   "exited": true,
+   "returncode": -2,
+   "killed_by_signal": true,
+   "post_signal_s": 0.308,
+   "json_written": false,
+   "output_file_written": false,
+   "stdout_tail": "",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl\n[repair] repairing 1599871 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n"
+  },
+  "harness_ui_fix13_cancel_repair": {
+   "elapsed_ms": 296143.51242,
+   "passed": false,
+   "checks_total": 20,
+   "checks_passed": 6,
+   "failed_checks": [
+    "f13_import_cancel_click_cancels_scene_unchanged",
+    "f13_repair_busy_card_cancel_operation_32px_button",
+    "f13_repair_cancel_outcome_pinned_status_scene_unchanged",
+    "f13_repair_cancel_latency_and_worker_stop_within_1s",
+    "f13_repair_cancel_stale_result_never_applies",
+    "f13_repair_cancel_repeat_start_healthy",
+    "f13_deep_busy_card_visible_with_cancel_operation",
+    "f13_deep_cancel_outcome_pinned_status_scene_unchanged",
+    "f13_deep_cancel_latency_and_worker_stop_within_1s",
+    "f13_deep_cancel_report_dialog_unaffected_retry_offered",
+    "f13_deep_cancel_stale_result_never_applies",
+    "f13_deep_cancel_repeat_start_healthy",
+    "f13_owner_deep_repair_app_report_honest_complete",
+    "f13_owner_deep_repair_app_result_strict_watertight"
+   ],
+   "probe": {
+    "repair_card_label_seen": true,
+    "repair_cancel_seen": false,
+    "repair_cancel_unavailable_seen": false,
+    "deep_card_label_seen": false,
+    "deep_cancel_seen": false,
+    "threads_idle": 1,
+    "threads_busy_max": 2,
+    "deep_final_report": {
+     "after": "After: 1,600,040 tris, not watertight, volume 4,378.1 mm\u00b3",
+     "deep_offer": true,
+     "result": "Result: Could not repair \u2014 6 found, 3 fixed, 3 remaining. Mesh is NOT watertight."
+    },
+    "deep_final_strict": false,
+    "deep_final_check_mesh": {
+     "triangles": 1599871,
+     "watertight": false,
+     "boundary_edges": 430,
+     "non_manifold_edges": 13,
+     "non_manifold_vertices": 24,
+     "orientation_inconsistent_edges": 8,
+     "degenerate_triangles": 1,
+     "non_finite_triangles": 0,
+     "duplicate_faces": 4,
+     "inverted_shells": 5,
+     "loose_vertices": 0,
+     "connected_components": 14,
+     "signed_volume": null,
+     "surface_area": 2243.087205223237
+    }
+   }
+  }
+ }
+}

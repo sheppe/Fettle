@@ -1,0 +1,14 @@
+{
+ "binary": "/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/fettle-baseline-50f53db",
+ "binary_sha256": "c09193678b22c334e0bebcf71f8e5f962ca48c34315d2ff4a5ac9850a6f372c2",
+ "signal": "SIGINT at t=2.0 s",
+ "alive_at_signal": true,
+ "exited": true,
+ "returncode": -2,
+ "killed_by_signal": true,
+ "post_signal_s": 0.308,
+ "json_written": false,
+ "output_file_written": false,
+ "stdout_tail": "",
+ "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl\n[repair] repairing 1599871 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n"
+}
