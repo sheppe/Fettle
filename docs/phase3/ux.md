@@ -511,3 +511,54 @@ Owner ruling D10 (2026-12-21): aim for the owlbear-scale simplify within **≤60
 - **Checks 51–56 (drop / menus):** drop overlay copy unchanged; existing menu-label tests using `About` update to `About Fettle`; Help has new items; disabled `Settle` parent now gated; shortcut-hint text is visual and accessible names of items stay the item labels.
 - **Checks 58–66 (Simplify/async/CLI):** Simplify dialog labels/result/threshold strings unchanged; ratio field is now a single control (no duplicate ratio field, target controls only in `Set target` mode); new ratio error `Ratio must be a number between 1 and 99.`; target error unchanged; dialog closes at dispatch/async behaviour unchanged.
 - **T0/T1/T2/T4/T7/T9 acceptance:** new checks should cover tokens/contrast, panel width 240 empty+populated, onboarding card copy/placement over grid/axes, status 3 zones + tooltip display-name rule, progress card copy/Cancel, orientation compass six labels + legend + 50 mm scale bar + dismissible nav hint, selection rim/colour preservation + selection chip, dialog shell width/button order/focus/Enter/Esc + About version line, and Full screenshot checklist in `UX_SPEC.md` Appendix B.
+
+---
+
+## 16. Phase 3.8 — cancellable Repair/DeepRepair busy card (DR-T4)
+
+**Source of truth:** [`docs/phase3-fix7/UX_DELTA.md`](../phase3-fix7/UX_DELTA.md). Baseline at `50f53db`: `BusyKind::Repair` and `BusyKind::DeepRepair` are in neither `cancellable()` nor `shows_cancel_unavailable()`, so the viewport progress card shows **no cancel control at all** — owner-reported defect. This section adds the contract; **no existing pinned string is changed or renamed** (checks 58–66 semantics otherwise stand; see amendments below).
+
+### Busy card during Repair / DeepRepair
+
+- **Control:** interactive **`Cancel operation`** button on the viewport top-centre progress card (same as async Boolean/Simplify): accessible/visible label exactly `Cancel operation`, 32 px high, min width 112 px, secondary style (`surface.raised` fill, 1 px `accent` border, `text.primary`, hover `accent.soft`), keyboard reachable; **no tooltip** (do not add one; `This operation cannot be cancelled.` stays exclusively on the `Cancel unavailable` label for Hollow/Cut/Emboss/Image to Lithophane/Settle). Visible and enabled for the whole run.
+- **Click + cancelling moment:** sets the repair/deep-repair worker's cancellation token; pipeline/passes/deep loop poll it at bounded intervals with **≤ 1 s acknowledgement** target. If acknowledgement is not immediate, the button disables and reads `Cancelling…` (same 32 px box, transient, not a status message); otherwise go straight to post-cancel.
+- **Post-cancel:** progress card disappears; status bar left reads exactly **`Cancelled. Scene unchanged.`** (normal styling, not error); scene/mesh digest/selection/undo depth/repair summary unchanged; no partial mesh or undo entry; no report opened or modified by the cancelled run; stale worker result discarded by the generation guard. The report dialog's `Try deep repair (slower)`/`Repair now` controls are unchanged and available on the next report/presentation.
+- **Pinned copy (unchanged):** `Repairing… {elapsed:.1} s`; `Deep repairing… {round}/{max} rounds · {elapsed:.1} s` (e.g. `Deep repairing… 2/5 rounds · 12.4 s`); `Cancelled. Scene unchanged.`
+
+### Deep-repair progress (honest round progress)
+
+- Text stays exactly `Deep repairing… {round}/{max} rounds · {elapsed:.1} s` — **no `%` number appended**, no fake percent. The deep loop is round-capped (max 5 default) and may stop early (clean, fixed point/no-progress, cancel).
+- Progress bar = **completed rounds / max rounds** (determinate round-budget fill; optionally 5 segments); it advances only when a round completes, never shows 100 %/percent claim while work is running, and on early stop/failure the card closes into the report at the actual round count. No sub-round indicator in R1. Normal Repair (`Repairing… {elapsed:.1} s`) has no percentage available — spinner + indeterminate/empty bar, never fake.
+- If a later phase adds deterministic sub-round progress ticks, apply the usual percent-first rule (`… {pct}% · {elapsed:.1} s`) then.
+
+### Still-failing deep repair (existing honest copy stands)
+
+- No new "failed" wording: keep `Partially repaired` / `partially_repaired` reporting with remaining issue categories/counts and `Could not fix:` lines (never `Already clean`, never success while `watertight` is false, no timeout claim unless the budget actually fired). `Try deep repair (slower)` remains offered next to `Close` while blocking issues remain for one-click retry. Card closes into the report / report re-renders in place.
+
+### Busy-card control table (R1 target)
+
+| Operation | Busy text (pinned) | Control shown | Why |
+|---|---|---|---|
+| Repair | `Repairing… {elapsed:.1} s` | **`Cancel operation`** | DR-T3 token through repair pipeline/passes; ≤ 1 s cancel; no fake %. |
+| Deep repair | `Deep repairing… {round}/{max} rounds · {elapsed:.1} s` | **`Cancel operation`** | DR-T3 token through deep loop + passes incl. mid-round checks; round-budget bar. |
+| Boolean (Merge/Subtract/Intersect) | `Merging…`/`Subtracting…`/`Intersecting… {elapsed:.1} s` | **`Cancel operation`** | Existing wired cancel, unchanged. |
+| Simplify | `Simplifying… {pct}% · {elapsed:.1} s` | **`Cancel operation`** | Existing wired chunked decimator, unchanged. |
+| Import | `Importing… {pct}%` / `Importing… {elapsed:.1} s` | **`Cancel operation`** (per DR-T3) | DR-T3 includes Import in cancellation (chunked STL token); if not wired in R1, report mismatch — do not leave blank. |
+| Hollow | `Hollowing… {elapsed:.1} s` | `Cancel unavailable` + tooltip `This operation cannot be cancelled.` | Monolithic kernel, no token. |
+| Cut | `Cutting… {elapsed:.1} s` | `Cancel unavailable` + same tooltip | Same. |
+| Emboss | `Embossing… {elapsed:.1} s` | `Cancel unavailable` + same tooltip | Same. |
+| Image to Lithophane | `Creating lithophane… {elapsed:.1} s` | `Cancel unavailable` + same tooltip | Same. |
+| Settle | `Settling… {elapsed:.1} s` | `Cancel unavailable` + same tooltip | Same. |
+| Non-mesh dialogs | none | none (no card) | Instant UI/validation only. |
+
+**Invariant:** every busy state shows exactly one control — `Cancel operation` when the token is genuinely polled, `Cancel unavailable` + `This operation cannot be cancelled.` when it is not; never a busy card with neither. Status bar left never carries busy text or Cancel.
+
+### Phase 3.8 acceptance checks (67–71; 58–66 amended, no renumbering)
+
+- **Check 58/60 amendment:** busy-state rows for Repair/DeepRepair/Import per the table above (Repair/DeepRepair/Import show `Cancel operation`; other five unchanged).
+- **Check 61 amendment:** cancel-state check also covers Repair/DeepRepair (button present → click cancels to `Cancelled. Scene unchanged.`, scene unchanged) and Import per DR-T3.
+- **67. Repair/DeepRepair busy card control + copy:** during normal Repair and separately Deep Repair on >threshold/owner fixture: top-centre card shows pinned text (`^Repairing… \d+\.\d s$`; `^Deep repairing… \d+/5 rounds · \d+\.\d s$`) + interactive 32 px `Cancel operation` (accessible name exact, no tooltip), never `Cancel unavailable`; status bar left has no busy text/Cancel; spinner animates/repaints. Verify harness widget tree + regex.
+- **68. Cancel deep repair mid-run:** start deep repair on owner fixture; while `Deep repairing… {round}/5 rounds · {elapsed:.1} s` visible record scene digest, selection, undo depth; click `Cancel operation`: within ≤ 1 s card disappears, status exactly `Cancelled. Scene unchanged.`, digest/selection/undo unchanged, no partial mesh/undo entry/report mutation; late worker result discarded when stepping past normal completion; retry report still offers `Try deep repair (slower)`. Verify harness + digest/undo/late-poll.
+- **69. Cancel normal Repair mid-run:** same as 68 with `Repairing… {elapsed:.1} s`: button present, cancel ≤ 1 s, `Cancelled. Scene unchanged.`, scene/digest/selection/undo unchanged, stale result discarded, retry works.
+- **70. Import cancel (DR-T3):** async import > 8 MB shows `Cancel operation` (not unavailable/blank); click cancels ≤ 1 s, status `Cancelled. Scene unchanged.`, no partial object, existing scene/undo unchanged; if not wired in R1 this fails and mismatch is reported.
+- **71. Deep-repair progress honesty:** while `Deep repairing… {round}/5 rounds · {elapsed:.1} s` visible, bar fill equals completed rounds/max only; no `%` text, never 100 % while running, advances only on round completion; completion closes card into report; still-failing report keeps `Partially repaired`/remaining counts (no `Already clean`/success) and keeps `Try deep repair (slower)` offered. Verify bar fraction vs round samples + report copy.
