@@ -8,7 +8,8 @@ use crate::project;
 use fettle_geom::{Mat4, Mesh, Vec3, diagnose, strict_watertight};
 use fettle_ops::{booleans, cut, emboss, hollow, primitives, relief, settle, transforms};
 use fettle_repair::{
-    DeepRepairOptions, ReportIssue, deep_repair_with_options, simplify as repair_simplify,
+    DeepRepairOptions, ReportIssue, deep_repair_with_control, deep_repair_with_options,
+    simplify as repair_simplify,
 };
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -98,6 +99,15 @@ pub struct RepairMeta {
     pub remaining_category: Option<String>,
     pub item_lines: Vec<String>,
     pub result_line: String,
+}
+
+/// Result of a cancellable UI repair run. Cancellation is explicitly distinct
+/// from a failed repair (which returns `Err`), so a cancelled run is never
+/// reported as a partial repair and never applied to the scene.
+#[derive(Clone, Debug)]
+pub enum RepairUiOutcome {
+    Done(Box<Outcome>),
+    Cancelled,
 }
 
 #[derive(Clone, Debug)]
@@ -692,7 +702,7 @@ impl Engine {
             Command::Repair {
                 targets,
                 thickness_mm,
-            } => self.exec_repair(targets.as_ref(), *thickness_mm),
+            } => self.exec_repair(targets.as_ref(), *thickness_mm, cancel),
             Command::Duplicate { targets } => self.exec_duplicate(targets.as_ref()),
             Command::Delete { targets } => self.exec_delete(targets.as_ref()),
             Command::Select { targets } => self.exec_select(targets),
@@ -782,7 +792,10 @@ impl Engine {
         path: &std::path::Path,
         name: Option<&str>,
     ) -> Result<Outcome, ExecError> {
-        self.exec_import_inner(path_display, path, name, &mut |_, _| {})
+        match self.exec_import_inner(path_display, path, name, &mut |_, _| {}, None)? {
+            Some(out) => Ok(out),
+            None => Err(ExecError::op("command was cancelled")),
+        }
     }
 
     /// Execute an Import with a coarse `(done, total)` progress callback
@@ -797,8 +810,8 @@ impl Engine {
     ) -> Result<Outcome, ExecError> {
         let before_scene = self.scene.clone();
         let before_last = self.last_ref;
-        match self.exec_import_inner(path_display, path, name, progress) {
-            Ok(mut out) => {
+        match self.exec_import_inner(path_display, path, name, progress, None) {
+            Ok(Some(mut out)) => {
                 let title = out.title.clone().unwrap_or_else(|| "Command".to_string());
                 self.undo.push(HistoryEntry {
                     title: title.clone(),
@@ -809,6 +822,52 @@ impl Engine {
                 out.title = Some(title);
                 out.undoable = true;
                 Ok(out)
+            }
+            Ok(None) => Err(ExecError::op("command was cancelled")),
+            Err(e) => {
+                self.scene = before_scene;
+                self.last_ref = before_last;
+                Err(e)
+            }
+        }
+    }
+
+    /// [`Engine::execute_import_with_progress`] with a cancellation token.
+    /// The token is checked at import start, inside the parser progress
+    /// callback, and before any scene mutation; cancellation returns `Ok(None)`
+    /// with scene/selection/undo/history untouched.
+    pub fn execute_import_with_progress_cancel(
+        &mut self,
+        path_display: &str,
+        path: &std::path::Path,
+        name: Option<&str>,
+        progress: &mut dyn FnMut(usize, usize),
+        cancel: &AtomicBool,
+    ) -> Result<Option<Outcome>, ExecError> {
+        let before_scene = self.scene.clone();
+        let before_last = self.last_ref;
+        match self.exec_import_inner(path_display, path, name, progress, Some(cancel)) {
+            Ok(Some(mut out)) => {
+                if cancel.load(Ordering::Relaxed) {
+                    self.scene = before_scene;
+                    self.last_ref = before_last;
+                    return Ok(None);
+                }
+                let title = out.title.clone().unwrap_or_else(|| "Command".to_string());
+                self.undo.push(HistoryEntry {
+                    title: title.clone(),
+                    scene: before_scene,
+                    last_ref: before_last,
+                });
+                self.redo.clear();
+                out.title = Some(title);
+                out.undoable = true;
+                Ok(Some(out))
+            }
+            Ok(None) => {
+                self.scene = before_scene;
+                self.last_ref = before_last;
+                Ok(None)
             }
             Err(e) => {
                 self.scene = before_scene;
@@ -824,8 +883,19 @@ impl Engine {
         path: &std::path::Path,
         name: Option<&str>,
         progress: &mut dyn FnMut(usize, usize),
-    ) -> Result<Outcome, ExecError> {
-        let rm = fettle_io::read_mesh_ex_progress(path, progress).map_err(|e| {
+        cancel: Option<&AtomicBool>,
+    ) -> Result<Option<Outcome>, ExecError> {
+        if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) {
+            return Ok(None);
+        }
+        let mut aborted = false;
+        let rm = fettle_io::read_mesh_ex_progress(path, &mut |done, total| {
+            if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) {
+                aborted = true;
+            }
+            progress(done, total);
+        })
+        .map_err(|e| {
             let msg = match e {
                 fettle_io::IoError::Io(ioe) => match ioe.kind() {
                     std::io::ErrorKind::NotFound => format!(
@@ -859,6 +929,9 @@ impl Engine {
             };
             ExecError::fatal(msg)
         })?;
+        if aborted || cancel.is_some_and(|c| c.load(Ordering::Relaxed)) {
+            return Ok(None);
+        }
         if rm.mesh.tris.is_empty() {
             return Err(ExecError::fatal(format!(
                 "cannot read {path_display}: the mesh has 0 triangles. Check that you exported the model and not only the build plate."
@@ -888,8 +961,14 @@ impl Engine {
         // STL readers return a triangle soup; weld exact duplicates so the
         // stored scene object is an indexed manifold mesh usable by the kernel.
         let (wmesh, _) = fettle_geom::weld_exact(&rm.mesh);
+        if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) {
+            return Ok(None);
+        }
         let d = diagnose(&wmesh);
         let strict = strict_watertight(&d);
+        if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) {
+            return Ok(None);
+        }
         let id = self.scene.alloc_id();
         let tris = wmesh.tris.len();
         let color = rm.colors.as_ref().and_then(|cols| {
@@ -924,7 +1003,7 @@ impl Engine {
             .map(|n| format!("  {}", n.message))
             .collect();
         out.title = Some("Import".to_string());
-        Ok(out)
+        Ok(Some(out))
     }
 
     fn exec_add(
@@ -1056,6 +1135,7 @@ impl Engine {
         &mut self,
         targets: Option<&Vec<String>>,
         thickness_mm: f64,
+        cancel: &AtomicBool,
     ) -> Result<Outcome, ExecError> {
         let id = self.single_object(targets, None)?;
         let world = self.scene.object(id).unwrap().world_mesh();
@@ -1063,7 +1143,11 @@ impl Engine {
             wall_thickness_mm: Some(thickness_mm),
             ..Default::default()
         };
-        let outcome = fettle_repair::repair_with_options(&world, &opts);
+        let mut noop = |_: &str| {};
+        let Some(outcome) = fettle_repair::repair_with_control(&world, &opts, &mut noop, cancel)
+        else {
+            return Err(ExecError::op("command was cancelled"));
+        };
         let report = outcome.report;
         if report.result.issues_remaining > 0 || !report.result.watertight {
             return Err(ExecError::op(format!(
@@ -1191,12 +1275,8 @@ impl Engine {
         Ok(out)
     }
 
-    /// Repair (or deep-repair) one object for the UI. Unlike `Command::Repair`
-    /// (which fails transactionally and leaves the scene unchanged when issues
-    /// remain, per the script/CLI contract), this always returns an Outcome
-    /// carrying `RepairMeta` so the Repair report dialog can show the honest
-    /// partial result and offer deep repair. The scene is mutated and exactly
-    /// one undo checkpoint is pushed only when the repair succeeds.
+    /// Non-cancellable wrapper around [`Engine::repair_for_ui_with_cancel`] for
+    /// synchronous UI paths (a cancel token that is never set).
     #[allow(clippy::too_many_arguments)]
     pub fn repair_for_ui(
         &mut self,
@@ -1207,10 +1287,49 @@ impl Engine {
         max_time_s: f64,
         progress: &mut dyn FnMut(&str, usize, usize, usize),
     ) -> Result<Outcome, ExecError> {
+        let cancel = AtomicBool::new(false);
+        match self.repair_for_ui_with_cancel(
+            target,
+            thickness_mm,
+            deep,
+            max_rounds,
+            max_time_s,
+            progress,
+            &cancel,
+        )? {
+            RepairUiOutcome::Done(out) => Ok(*out),
+            // The local token is never set.
+            RepairUiOutcome::Cancelled => Err(ExecError::op("repair was cancelled")),
+        }
+    }
+
+    /// Repair (or deep-repair) one object for the UI. Unlike `Command::Repair`
+    /// (which fails transactionally and leaves the scene unchanged when issues
+    /// remain, per the script/CLI contract), a completed run returns an Outcome
+    /// carrying `RepairMeta` so the Repair report dialog can show the honest
+    /// partial result and offer deep repair. The scene is mutated and exactly
+    /// one undo checkpoint is pushed only when the repair succeeds. A
+    /// cancelled run returns `Cancelled` and leaves the scene, selection and
+    /// undo history untouched (never reported as a partial repair).
+    #[allow(clippy::too_many_arguments)]
+    pub fn repair_for_ui_with_cancel(
+        &mut self,
+        target: Option<&str>,
+        thickness_mm: f64,
+        deep: bool,
+        max_rounds: usize,
+        max_time_s: f64,
+        progress: &mut dyn FnMut(&str, usize, usize, usize),
+        cancel: &AtomicBool,
+    ) -> Result<RepairUiOutcome, ExecError> {
         let refs = target.map(|t| vec![t.to_string()]);
         let id = self.single_object(refs.as_ref(), None)?;
         let world = self.scene.object(id).unwrap().world_mesh();
+        // The UI reports strict watertightness / issue counts, not the kernel
+        // status; skipping the monolithic kernel validation keeps the tail of
+        // a large repair cancellable within the latency target.
         let opts = fettle_repair::RepairOptions {
+            validate_with_kernel: false,
             wall_thickness_mm: Some(thickness_mm),
             ..Default::default()
         };
@@ -1219,10 +1338,20 @@ impl Engine {
                 max_rounds,
                 max_time_s,
             };
-            deep_repair_with_options(&world, &opts, &d, progress).outcome
+            match deep_repair_with_control(&world, &opts, &d, progress, cancel) {
+                Some(out) => out.outcome,
+                None => return Ok(RepairUiOutcome::Cancelled),
+            }
         } else {
-            fettle_repair::repair_with_options(&world, &opts)
+            let mut pass_progress = |phase: &str| progress(phase, 1, 1, 1);
+            match fettle_repair::repair_with_control(&world, &opts, &mut pass_progress, cancel) {
+                Some(out) => out,
+                None => return Ok(RepairUiOutcome::Cancelled),
+            }
         };
+        if cancel.load(Ordering::Relaxed) {
+            return Ok(RepairUiOutcome::Cancelled);
+        }
         let fettle_repair::RepairOutcome {
             mesh: after_mesh,
             mut report,
@@ -1348,7 +1477,7 @@ impl Engine {
                     after_watertight,
                 ),
             });
-            Ok(out)
+            Ok(RepairUiOutcome::Done(Box::new(out)))
         } else {
             let mut out = Outcome::ok(line, vec![id]);
             out.title = Some(if deep { "Deep repair" } else { "Repair" }.into());
@@ -1377,7 +1506,7 @@ impl Engine {
                     after_watertight,
                 ),
             });
-            Ok(out)
+            Ok(RepairUiOutcome::Done(Box::new(out)))
         }
     }
 

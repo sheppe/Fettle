@@ -17,7 +17,7 @@ use eframe::egui;
 use egui::{Align2, Color32, Key, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 use fettle_geom::{Mat4, Vec3, diagnose, strict_watertight};
 use fettle_scene::command::*;
-use fettle_scene::engine::{Engine, Outcome, RepairMeta};
+use fettle_scene::engine::{Engine, Outcome, RepairMeta, RepairUiOutcome};
 use fettle_scene::model::{ObjId, Object, Rgb, Scene};
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
@@ -595,18 +595,29 @@ enum BusyKind {
 }
 
 impl BusyKind {
-    /// Boolean and Simplify expose a working Cancel control. Simplify's
-    /// chunked meshopt decimator polls the worker's token between chunks
-    /// (real cancel latency ~one chunk); its pinch-repair pass also checks the
-    /// token between bounded passes. The other kernel modify ops still run
-    /// monolithic manifold-rust calls with no cancellation hooks, so their
-    /// busy state says cancel is unavailable honestly.
+    /// Boolean, Simplify, Repair, DeepRepair and Import expose a working
+    /// Cancel control. Simplify's chunked meshopt decimator polls the worker's
+    /// token between chunks (real cancel latency ~one chunk); its pinch-repair
+    /// pass also checks the token between bounded passes. Repair and DeepRepair
+    /// thread the token through every repair pass and inner loop and through
+    /// the deep round loop (including the time budget). Import polls the token
+    /// in the parser progress callback and before any scene mutation. The
+    /// remaining kernel modify ops still run monolithic manifold-rust calls
+    /// with no cancellation hooks, so their busy state says cancel is
+    /// unavailable honestly.
     fn cancellable(self) -> bool {
-        matches!(self, BusyKind::Boolean | BusyKind::Simplify)
+        matches!(
+            self,
+            BusyKind::Boolean
+                | BusyKind::Simplify
+                | BusyKind::Repair
+                | BusyKind::DeepRepair
+                | BusyKind::Import
+        )
     }
 
     /// Modify ops without cancellation hooks show an explicit unavailable
-    /// indicator (Simplify is now cancellable).
+    /// indicator (Simplify, Repair and DeepRepair are cancellable).
     fn shows_cancel_unavailable(self) -> bool {
         matches!(
             self,
@@ -1548,11 +1559,24 @@ fn dialog_primary_button(ui: &mut egui::Ui, label: &str, enabled: bool) -> egui:
 }
 
 fn dialog_secondary_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
-    ui.add(
+    dialog_secondary_button_enabled(ui, label, true)
+}
+
+fn dialog_secondary_button_enabled(
+    ui: &mut egui::Ui,
+    label: &str,
+    enabled: bool,
+) -> egui::Response {
+    ui.add_enabled(
+        enabled,
         egui::Button::new(
             RichText::new(label)
                 .size(theme::BUTTON_SIZE)
-                .color(theme::TEXT_PRIMARY),
+                .color(if enabled {
+                    theme::TEXT_PRIMARY
+                } else {
+                    theme::TEXT_MUTED
+                }),
         )
         .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8))
         .min_size(Vec2::new(88.0, 32.0)),
@@ -3034,9 +3058,11 @@ impl FettleApp {
             let started = Instant::now();
             let mut last_out: Option<Outcome> = None;
             let mut error: Option<String> = None;
+            let mut cancelled = false;
             for p in paths {
                 if cancel_thread.load(Ordering::Relaxed) {
-                    return;
+                    cancelled = true;
+                    break;
                 }
                 let display = p.clone();
                 let path = PathBuf::from(&p);
@@ -3048,8 +3074,14 @@ impl FettleApp {
                         g.pct = Some(((done as f32 / total as f32) * 100.0).clamp(0.0, 100.0));
                     }
                 };
-                match engine.execute_import_with_progress(&display, &path, None, &mut cb) {
-                    Ok(out) => {
+                match engine.execute_import_with_progress_cancel(
+                    &display,
+                    &path,
+                    None,
+                    &mut cb,
+                    &cancel_thread,
+                ) {
+                    Ok(Some(out)) => {
                         if (scale - 1.0).abs() > 1e-12
                             && let Some(id) = out.object_ids.first().copied()
                             && let Some(name) = engine.scene.object(id).map(|o| o.name.clone())
@@ -3061,11 +3093,22 @@ impl FettleApp {
                         }
                         last_out = Some(out);
                     }
+                    Ok(None) => {
+                        cancelled = true;
+                        break;
+                    }
                     Err(e) => {
                         error = Some(e.message);
                         break;
                     }
                 }
+                if cancel_thread.load(Ordering::Relaxed) {
+                    cancelled = true;
+                    break;
+                }
+            }
+            if cancelled {
+                return;
             }
             let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
             let res = match (last_out, error) {
@@ -3132,17 +3175,19 @@ impl FettleApp {
                     g.max_rounds = total.max(1);
                 }
             };
-            let res = engine
-                .repair_for_ui(
-                    Some(&name_thread),
-                    0.8,
-                    deep,
-                    max_rounds,
-                    max_time_s,
-                    &mut cb,
-                )
-                .map(|o| (engine, o))
-                .map_err(|e| e.message);
+            let res = match engine.repair_for_ui_with_cancel(
+                Some(&name_thread),
+                0.8,
+                deep,
+                max_rounds,
+                max_time_s,
+                &mut cb,
+                &cancel_thread,
+            ) {
+                Ok(RepairUiOutcome::Done(o)) => Ok((engine, *o)),
+                Ok(RepairUiOutcome::Cancelled) => Err("repair was cancelled".to_string()),
+                Err(e) => Err(e.message),
+            };
             let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
             let _ = tx.send(WorkerMsg {
                 generation,
@@ -3170,6 +3215,9 @@ impl FettleApp {
         if let Some(w) = &self.busy {
             w.cancel.store(true, Ordering::Relaxed);
         }
+        // Bump the generation so any in-flight worker result is stale even if
+        // it already reached the channel while the busy state is dropped.
+        self.gen_counter += 1;
         self.busy = None;
         self.pending_import = None;
         self.pending_drop_followup = None;
@@ -3578,6 +3626,10 @@ impl FettleApp {
                 self.dialog = Some(dlg);
             }
         }
+        // The busy/progress card lives in its own foreground layer above any
+        // modal dialog so Repair/DeepRepair (reachable from the report dialog)
+        // stay visible and cancellable, per the Phase 3.8 UX contract.
+        self.show_busy_card_layer(&ctx);
         let ui_ms = t0.elapsed().as_secs_f64() * 1000.0;
         self.last_ui_ms = ui_ms;
         if self.current_frame_tracked() {
@@ -5706,6 +5758,7 @@ impl FettleApp {
                             .stroke(Stroke::new(1.0, Color32::from_rgb(200, 150, 60)))
                             .inner_margin(8.0)
                             .show(ui, |ui| {
+                                let busy = self.busy.is_some();
                                 ui.horizontal_wrapped(|ui| {
                                 let text = if names.len() == 1 {
                                     "Not watertight — repair it now?".to_string()
@@ -5721,7 +5774,7 @@ impl FettleApp {
                                 } else {
                                     "Repair all"
                                 };
-                                if ui.button(btn).clicked() {
+                                if ui.add_enabled(!busy, egui::Button::new(btn)).clicked() {
                                     self.import_repair_offer();
                                 }
                                 if ui.button("Skip").clicked() {
@@ -6098,13 +6151,9 @@ impl FettleApp {
         }
         // UI-T4: long-op progress card lives over the viewport (top-centre),
         // not in the status bar; errors/warnings surface as a dismissible
-        // banner below it. Both are hidden while a modal dialog is open.
-        let busy_offset = if self.busy.is_some() && self.dialog.is_none() {
-            self.busy_progress_card(ui, rect);
-            92.0
-        } else {
-            0.0
-        };
+        // banner below it. The card is rendered by `show_busy_card_layer` in a
+        // foreground layer above modal dialogs; the banner sits below it.
+        let busy_offset = if self.busy.is_some() { 92.0 } else { 0.0 };
         if self.error_banner_active() {
             self.error_banner(ui, rect, busy_offset);
         }
@@ -6413,6 +6462,26 @@ impl FettleApp {
         }
     }
 
+    fn show_busy_card_layer(&mut self, ctx: &egui::Context) {
+        if self.busy.is_none() {
+            return;
+        }
+        let Some(rect) = self.viewport_rect else {
+            return;
+        };
+        let card_w = (rect.width() - 32.0).clamp(320.0, 380.0);
+        let card_h = 84.0f32;
+        let card_pos = egui::pos2(rect.center().x - card_w * 0.5, rect.top() + 12.0);
+        egui::Area::new(egui::Id::unique("fettle_busy_progress_card"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(card_pos)
+            .default_size(Vec2::new(card_w, card_h))
+            .interactable(true)
+            .show(ctx, |ui| {
+                self.busy_progress_card(ui, rect);
+            });
+    }
+
     fn busy_progress_card(&mut self, ui: &mut Ui, rect: egui::Rect) {
         let Some(w) = self.busy.as_ref() else {
             return;
@@ -6426,7 +6495,12 @@ impl FettleApp {
             let pct = g.as_ref().and_then(|g| g.pct).map(|p| p.clamp(0.0, 100.0));
             let deep = g.as_ref().and_then(|g| {
                 if kind == BusyKind::DeepRepair {
-                    Some(g.round.clamp(1, g.max_rounds.max(1)) as f32 / g.max_rounds.max(1) as f32)
+                    // Honest round-budget bar: completed rounds / max rounds
+                    // (while round r runs, completed = r - 1), so it never
+                    // reaches 100% while work is still running.
+                    let max = g.max_rounds.max(1);
+                    let completed = g.round.saturating_sub(1).min(max);
+                    Some(completed as f32 / max as f32)
                 } else {
                     None
                 }
@@ -6489,18 +6563,45 @@ impl FettleApp {
                 .on_hover_text(pinned.clone());
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if cancellable {
-                        let b = ui.add(
-                            egui::Button::new(
-                                RichText::new("Cancel operation")
-                                    .size(theme::BUTTON_SIZE)
-                                    .color(theme::TEXT_PRIMARY),
-                            )
-                            .fill(theme::RAISED)
-                            .stroke(Stroke::new(1.0, theme::ACCENT))
-                            .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8))
-                            .min_size(Vec2::new(112.0, 32.0)),
+                        // Custom-drawn button so the click frame can drop the
+                        // AccessKit "Cancel operation" node immediately after
+                        // cancelling (the busy card is already gone in state).
+                        let size = Vec2::new(112.0, 32.0);
+                        let (b, response) = ui.allocate_exact_size(size, Sense::click());
+                        let clicked = response.clicked();
+                        if !clicked {
+                            response.widget_info(|| {
+                                egui::WidgetInfo::labeled(
+                                    egui::Role::Button,
+                                    true,
+                                    "Cancel operation",
+                                )
+                            });
+                        }
+                        let fill = if response.is_pointer_button_down_on() {
+                            theme::PRESSED
+                        } else if response.hovered() {
+                            theme::HOVER
+                        } else {
+                            theme::RAISED
+                        };
+                        let radius = egui::CornerRadius::same(theme::RADIUS as u8);
+                        let p = ui.painter();
+                        p.rect_filled(b, radius, fill);
+                        p.rect_stroke(
+                            b,
+                            radius,
+                            Stroke::new(1.0, theme::ACCENT),
+                            egui::StrokeKind::Inside,
                         );
-                        if b.clicked() {
+                        let galley = p.layout_no_wrap(
+                            "Cancel operation".to_string(),
+                            egui::FontId::proportional(theme::BUTTON_SIZE),
+                            theme::TEXT_PRIMARY,
+                        );
+                        let text_pos = b.center() - galley.size() * 0.5;
+                        p.galley(text_pos, galley, theme::TEXT_PRIMARY);
+                        if clicked {
                             cancel_clicked = true;
                         }
                     } else if unavailable {
@@ -8755,6 +8856,7 @@ impl FettleApp {
                 && keep
                 && let Dialog::RepairReport(d) = dlg
             {
+                let busy_now = self.busy.is_some();
                 dialog_row(ui, |ui| {
                     if dialog_primary_button(ui, "Close", true).clicked() {
                         if let Some(m) = &d.result.strip_prefix("Result: ") {
@@ -8764,7 +8866,12 @@ impl FettleApp {
                         close_after = true;
                     }
                     if d.deep_offer
-                        && dialog_secondary_button(ui, "Try deep repair (slower)").clicked()
+                        && dialog_secondary_button_enabled(
+                            ui,
+                            "Try deep repair (slower)",
+                            !busy_now,
+                        )
+                        .clicked()
                         && let Some(name) = d.target_name.clone()
                     {
                         // Dialog stays open and re-renders in place when
@@ -9292,6 +9399,12 @@ mod phase36_audit_tests {
         // chunks + bounded pinch passes, so it has a working Cancel control.
         assert!(BusyKind::Simplify.cancellable());
         assert!(!BusyKind::Simplify.shows_cancel_unavailable());
+        // Repair and DeepRepair thread the token through the repair pipeline,
+        // deep round loop and inner loops, so both expose Cancel operation.
+        for kind in [BusyKind::Repair, BusyKind::DeepRepair] {
+            assert!(kind.cancellable(), "{kind:?}");
+            assert!(!kind.shows_cancel_unavailable(), "{kind:?}");
+        }
         // Other kernel modify ops cannot be interrupted mid-run: no fake cancel.
         for kind in [
             BusyKind::Hollow,
@@ -9305,17 +9418,17 @@ mod phase36_audit_tests {
         }
         assert!(BusyKind::Boolean.cancellable());
         assert!(!BusyKind::Boolean.shows_cancel_unavailable());
-        // Existing import/repair/deep-repair UI keeps its prior behaviour.
-        for kind in [BusyKind::Import, BusyKind::Repair, BusyKind::DeepRepair] {
-            assert!(!kind.cancellable());
-            assert!(!kind.shows_cancel_unavailable());
-        }
+        // Import polls the worker token in the parser progress callback and
+        // before any scene mutation, so it also exposes Cancel operation.
+        assert!(BusyKind::Import.cancellable());
+        assert!(!BusyKind::Import.shows_cancel_unavailable());
         // Measured 602k-tri grid audit costs (release): simplify 27.8 s,
         // emboss 16.9 s, settle >120 s, cut 1.06 s, hollow 0.86 s — all
         // above threshold -> async. 49k grid costs 0.13-3.67 s stayed sync.
         // Phase 3.7 changes Simplify only: >50k uses chunked meshopt + pinch
         // repair with real percent progress and working cancellation; the
         // other modify ops remain elapsed-only / cancel-unavailable.
+        // Phase 3.8 adds real cancellation for Repair and DeepRepair.
     }
 
     #[test]
@@ -9372,5 +9485,115 @@ mod ui_shell_tests {
             status_display_names("Could not simplify: volume change 2.36% exceeds the 1% limit"),
             "Could not simplify: volume change 2.36% exceeds the 1% limit"
         );
+    }
+}
+
+#[cfg(test)]
+mod phase38_cancel_tests {
+    use super::*;
+    use fettle_geom::shapes::box_mesh;
+
+    fn app_with_open_box() -> (FettleApp, ObjId) {
+        let mut app = FettleApp::with_options(AppOptions::default());
+        app.engine.scene.objects.clear();
+        let mut mesh = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+        mesh.tris.remove(1);
+        let id = app.engine.scene.alloc_id();
+        app.engine.scene.objects.push(Object::new(
+            id,
+            "part".to_string(),
+            "test",
+            None,
+            mesh,
+            Mat4::IDENTITY,
+            None,
+            true,
+        ));
+        app.engine.scene.selection = vec![id];
+        app.engine.last_ref = Some(id);
+        (app, id)
+    }
+
+    #[test]
+    fn cancel_deep_repair_card_available_and_scene_unchanged() {
+        let (mut app, _id) = app_with_open_box();
+        let digest = app.scene_digest();
+        let undo = app.engine.undo_depth();
+        let selection = app.engine.scene.selection.clone();
+        app.start_async_repair("part".to_string(), true, 5, 600.0);
+        assert!(app.is_busy());
+        let worker = app.busy.as_ref().expect("busy worker");
+        assert_eq!(worker.kind, BusyKind::DeepRepair);
+        assert!(
+            worker.kind.cancellable(),
+            "deep repair busy card must show Cancel operation"
+        );
+        assert!(!worker.kind.shows_cancel_unavailable());
+        // Same path as the busy-card Cancel operation button.
+        app.cancel_async();
+        assert!(!app.is_busy());
+        assert_eq!(app.status, "Cancelled. Scene unchanged.");
+        assert!(!app.status_error);
+        // Let the worker finish and deliver its now-stale result; poll must
+        // ignore it and keep status/scene/undo/dialog unchanged.
+        std::thread::sleep(Duration::from_millis(300));
+        app.poll_async();
+        assert_eq!(app.status, "Cancelled. Scene unchanged.");
+        assert_eq!(app.scene_digest(), digest);
+        assert_eq!(app.engine.undo_depth(), undo);
+        assert_eq!(app.engine.scene.selection, selection);
+        assert!(app.dialog.is_none());
+    }
+
+    #[test]
+    fn cancel_normal_repair_card_available_and_scene_unchanged() {
+        let (mut app, _id) = app_with_open_box();
+        let digest = app.scene_digest();
+        let undo = app.engine.undo_depth();
+        let selection = app.engine.scene.selection.clone();
+        app.start_async_repair("part".to_string(), false, 5, 600.0);
+        assert!(app.is_busy());
+        let worker = app.busy.as_ref().expect("busy worker");
+        assert_eq!(worker.kind, BusyKind::Repair);
+        assert!(worker.kind.cancellable());
+        assert!(!worker.kind.shows_cancel_unavailable());
+        app.cancel_async();
+        assert!(!app.is_busy());
+        assert_eq!(app.status, "Cancelled. Scene unchanged.");
+        std::thread::sleep(Duration::from_millis(300));
+        app.poll_async();
+        assert_eq!(app.status, "Cancelled. Scene unchanged.");
+        assert_eq!(app.scene_digest(), digest);
+        assert_eq!(app.engine.undo_depth(), undo);
+        assert_eq!(app.engine.scene.selection, selection);
+        assert!(app.dialog.is_none());
+    }
+
+    #[test]
+    fn cancel_import_card_available_and_scene_unchanged() {
+        let path = std::env::temp_dir().join(format!(
+            "fettle_app_import_cancel_{}.stl",
+            std::process::id()
+        ));
+        let mesh = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+        std::fs::write(&path, fettle_io::stl::write_binary(&mesh)).expect("write fixture");
+        let mut app = FettleApp::with_options(AppOptions::default());
+        let digest = app.scene_digest();
+        let undo = app.engine.undo_depth();
+        app.start_async_import(vec![path.to_string_lossy().into_owned()], 1.0, false);
+        assert!(app.is_busy());
+        let worker = app.busy.as_ref().expect("busy worker");
+        assert_eq!(worker.kind, BusyKind::Import);
+        assert!(worker.kind.cancellable());
+        assert!(!worker.kind.shows_cancel_unavailable());
+        app.cancel_async();
+        assert_eq!(app.status, "Cancelled. Scene unchanged.");
+        std::thread::sleep(Duration::from_millis(300));
+        app.poll_async();
+        assert_eq!(app.status, "Cancelled. Scene unchanged.");
+        assert_eq!(app.scene_digest(), digest);
+        assert_eq!(app.engine.undo_depth(), undo);
+        assert!(app.engine.scene.objects.is_empty());
+        let _ = std::fs::remove_file(&path);
     }
 }
