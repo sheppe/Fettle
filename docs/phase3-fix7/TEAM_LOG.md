@@ -49,3 +49,11 @@
 - Also recorded: `Repair now` re-entrancy needs the dialog's retry buttons disabled while busy; `--max-time` mid-round is a P2/DR-T3 clause; R2 command: `python3 tools/verify/phase3_fix7_gate.py --out tools/verify/results/phase3-fix7/round2` + `tools/verify/phase3_fix7_harness_run.py --out …`.
 - Next: engineer folds D-DR-1..3 + R-3 into DR-T3; then tester R2 gate + 67-case harness; UX R2 re-review.
 
+## R1 — engineer DONE: `d3426c6` (repair convergence + cancellable passes), `cc56fdd` (app cancel + busy card above report modal)
+
+- Scope: only `crates/repair/**`, `crates/scene/**`, `crates/app/**` (10 files, +2397/−150); clean tree.
+- **Coordinator spot-check (release rebuild at `cc56fdd`):** `fettle repair <owlbear_cub> --deep` → **exit 0, 28.4 s wall / `deep.elapsed_s` 20.268, rounds 3, `repaired`, watertight true, issues_remaining 0, tris 1,600,010**; post boundary/NM edges/NM verts/inconsistent/degenerate/duplicate/inverted all 0, shells 4; 223 thin-wall advisory warnings (thinnest 0.01 mm). Engineer measured deterministic STL SHA-256 `80fcf813…fa5598`.
+- Engineer evidence: `--deep --max-time 1` → honest exit 1, 0 rounds, 1.0 s; harness `ui_fix13_cancel_repair` 21/21; UI ack ~1.1–1.8 ms, worker stop 51–91 ms; deep bar (round−1)/max; retry disabled while busy; Import now `Cancel operation`; public API additions only (`repair_with_control`, `deep_repair_with_control`, `split_pinch_vertices`, `RepairUiOutcome`, `repair_for_ui_with_cancel`, `execute_import_with_progress_cancel`); report additions: action codes `remove_dangling_faces`, `split_pinch_vertices`; `disconnected_pieces` "Fixed: …" copy; gates clean (fmt/clippy/tests 54 suites/SPDX 93/93/layers).
+- Caveats: `fettle_io` parse not abortable mid-parse (Import cancel latency = remaining parse); monolithic kernel validation on CLI deep path can overshoot cancel if cancel lands inside it (app skips kernel validation); geom orientation epsilon mismatch outside owned paths (no longer observable after dropping zero-volume shells).
+- **R2 dispatched:** @application-tester (gate + 67-case harness + FINDINGS) and @ux-designer (checks 67–72 review on the virtual desktop) pinned to `cc56fdd`, release binaries rebuilt.
+
