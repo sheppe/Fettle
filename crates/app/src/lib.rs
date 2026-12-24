@@ -6472,7 +6472,8 @@ impl FettleApp {
         let card_w = (rect.width() - 32.0).clamp(320.0, 380.0);
         let card_h = 84.0f32;
         let card_pos = egui::pos2(rect.center().x - card_w * 0.5, rect.top() + 12.0);
-        egui::Area::new(egui::Id::unique("fettle_busy_progress_card"))
+        let card_id = egui::Id::unique("fettle_busy_progress_card");
+        egui::Area::new(card_id)
             .order(egui::Order::Foreground)
             .fixed_pos(card_pos)
             .default_size(Vec2::new(card_w, card_h))
@@ -6480,6 +6481,12 @@ impl FettleApp {
             .show(ctx, |ui| {
                 self.busy_progress_card(ui, rect);
             });
+        // egui resolves same-Order layers by the order in which they were
+        // first shown, so a report modal opened after the card would paint
+        // over it and intercept its pointer input. Re-assert top foreground
+        // order every frame while busy so the card stays above the top modal
+        // in every ordering (card-first, dialog-first, same-frame click).
+        ctx.move_to_top(egui::LayerId::new(egui::Order::Foreground, card_id));
     }
 
     fn busy_progress_card(&mut self, ui: &mut Ui, rect: egui::Rect) {
@@ -9567,6 +9574,86 @@ mod phase38_cancel_tests {
         assert_eq!(app.engine.undo_depth(), undo);
         assert_eq!(app.engine.scene.selection, selection);
         assert!(app.dialog.is_none());
+    }
+
+    fn fake_busy_worker() -> (Worker, std::sync::mpsc::Sender<WorkerMsg>) {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let handle = std::thread::spawn(|| std::thread::sleep(Duration::from_millis(50)));
+        (
+            Worker {
+                rx,
+                started: Instant::now(),
+                label: "Deep repairing".to_string(),
+                cancel: Arc::new(AtomicBool::new(false)),
+                kind: BusyKind::DeepRepair,
+                progress: Arc::new(Mutex::new(BusyProgress {
+                    pct: None,
+                    round: 1,
+                    max_rounds: 5,
+                })),
+                err_cmd: Command::Repair {
+                    targets: None,
+                    thickness_mm: 0.8,
+                },
+                _thread: handle,
+            },
+            tx,
+        )
+    }
+
+    /// Same-Order foreground layers are ordered by first-show index in egui;
+    /// the busy card must outrank the report modal regardless of which layer
+    /// existed first (R2-F1/F-0).
+    #[test]
+    fn busy_card_layer_is_above_modal_in_every_creation_order() {
+        let card_layer = egui::LayerId::new(
+            egui::Order::Foreground,
+            egui::Id::unique("fettle_busy_progress_card"),
+        );
+        let modal_layer =
+            egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("fettle_modal"));
+        for card_first in [true, false] {
+            let (mut app, _id) = app_with_open_box();
+            let ctx = egui::Context::default();
+            let tx: Option<std::sync::mpsc::Sender<WorkerMsg>>;
+            if card_first {
+                let (w, t) = fake_busy_worker();
+                app.busy = Some(w);
+                tx = Some(t);
+                ctx.run_pass(Default::default(), |ctx| app.ui(ctx))
+                    .drop_without_applying_deltas();
+                app.dialog = Some(Dialog::About);
+                ctx.run_pass(Default::default(), |ctx| app.ui(ctx))
+                    .drop_without_applying_deltas();
+            } else {
+                app.dialog = Some(Dialog::About);
+                ctx.run_pass(Default::default(), |ctx| app.ui(ctx))
+                    .drop_without_applying_deltas();
+                let (w, t) = fake_busy_worker();
+                app.busy = Some(w);
+                tx = Some(t);
+                ctx.run_pass(Default::default(), |ctx| app.ui(ctx))
+                    .drop_without_applying_deltas();
+            }
+            for _ in 0..2 {
+                ctx.run_pass(Default::default(), |ctx| app.ui(ctx))
+                    .drop_without_applying_deltas();
+            }
+            let layers: Vec<_> = ctx.memory(|m| m.layer_ids().collect());
+            let ci = layers
+                .iter()
+                .position(|l| *l == card_layer)
+                .unwrap_or_else(|| panic!("card layer missing (card_first={card_first})"));
+            let mi = layers
+                .iter()
+                .position(|l| *l == modal_layer)
+                .unwrap_or_else(|| panic!("modal layer missing (card_first={card_first})"));
+            assert!(
+                ci > mi,
+                "busy card layer must be above modal (card_first={card_first}, layers={layers:?})"
+            );
+            drop(tx);
+        }
     }
 
     #[test]
