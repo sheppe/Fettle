@@ -1,5 +1,7 @@
 # Phase 3.8 (phase3-fix7) — UX R2 review: fixed busy card + cancel flows (checks 67–72)
 
+> **R3 update (2026-12-24, `c0cdb1f`):** re-reviewed on the virtual desktop — **R2-F1 is CLOSED**; checks 67/68/71/72 now **PASS** on the canonical owner flow with a real pointer (card above the dialog, Cancel in rounds 1 and 2, honest success/failing reports, Close/repeat). See [`UX_R3_REVIEW.md`](UX_R3_REVIEW.md) + `shots/r3-*.png`. The R2 findings and verdict below are kept as the historical record.
+
 **Reviewer:** @ux-designer · **Ticket:** DR-T4 · **Code:** `cc56fdd` (code tree at docs HEAD `79c9e6c`; `cargo build --release -p fettle-app` rebuilt at 13:47:27 — binary mtime after `cc56fdd`) · **Owner fixture:** `/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl` (1,599,871 tris, 77 MB, never committed) · **Desktop:** virtual display `:20` (XFCE 1440×900; Fettle window 1280×800; pointer parked off overlays for captures; `desk.sh` helpers) · **Contract:** [`UX_DELTA.md`](UX_DELTA.md) + `docs/phase3/ux.md` §16 (checks 67–72), with two R2 reality corrections noted below.
 
 **Method.** The owner STL was wrapped in a scratch `.fettle` project (`fettle run` import + save; never committed) and opened with `--open`; the mesh was selected (Objects row; `Ctrl+A` also selects). Menus/buttons were driven with xdotool on `:20`; frame sequences were recorded with `ffmpeg -f x11grab`. Two small synthetic fixtures were built in scratch to reach dialogs without a prior busy card and to get an honest failing deep repair: `long_sliver_box_ascii.stl` (14 tris, deep → `could_not_repair`) and `grid_sliver_49k_ascii.stl` (49,154 tris, ≤50k so normal Repair is synchronous, deep fails honestly in 2 rounds). Native Import was tested with the virtual desktop's own session env (`~/.hermes/bot-desktop/env`, including `DBUS_SESSION_BUS_ADDRESS` — without it rfd's native picker goes to the host's portal on `:0` and blocks the app on `:20`).
@@ -133,3 +135,5 @@ Native picker (portal dialog titled `Import`, file filter `3D models`; Ctrl+L pa
 4. No pinned string changes are needed; the only doc corrections are `Repair now` surface wording (R2-F2).
 
 **R2 verdict: PARTIAL / FAIL on the deep-repair-over-dialog requirement (R2-F1, P1); all other 67–72 mechanics PASS.** No other P0/P1 findings.
+
+**Superseded by R3 (`c0cdb1f`):** R2-F1 is closed — checks 67/68/71/72 PASS on the canonical owner flow with a real pointer; see [`UX_R3_REVIEW.md`](UX_R3_REVIEW.md).
