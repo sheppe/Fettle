@@ -75,3 +75,9 @@
 - **P3s (non-blocking):** F-3 simplify on deep_out leaves 3 micro-shells inside-out (pre-existing, baseline byte-identical, engine repair fixes it); F-4 hollow's inverted shell = cavity (amendment recorded); F-5 max-time wall I/O dominance; F-6 no `deep.stopped` field; F-7 CLI SIGINT default; F-8 3 old harness fixtures were scratch-pruned (gate on availability).
 - **Ruling:** R3 fix round — engineer: make the busy card layer top-most above the modal every frame while busy (`ctx.move_to_top(card_layer)` or equivalent) so `f13_canonical_busy_card_above_dialog_cancel_clickable` passes and `ui_fix13_cancel_repair` = 23/23; then UX R3 re-review (owner flow 67/68/71/72) + tester re-verification. P3s carried as documented follow-ups (not this phase) unless free.
 
+## R3 — engineer fix (`c0cdb1f`, `crates/app/src/lib.rs` only +88/−1)
+
+- `show_busy_card_layer` now calls `ctx.move_to_top(egui::LayerId::new(egui::Order::Foreground, card_id))` every frame while busy → the card layer compares above the top modal layer in every ordering (card-first, dialog-first, same-frame click). New unit test `phase38_cancel_tests::busy_card_layer_is_above_modal_in_every_creation_order` (both creation paths).
+- Engineer local evidence: `ui_fix13_cancel_repair` **23/23** incl. `f13_canonical_busy_card_above_dialog_cancel_clickable` (first_busy `Deep repairing… 1/5 rounds · 0.0 s`, cancel rect [684.5, 92.0, 796.5, 124.0] 112×32 enabled, retry disabled, pointer latency 3.137 ms, worker stop 18.146 ms, status exact, dialog unchanged, stale_ok); neighbours 27/27; gates clean; no P3 work.
+- **R3 re-verification dispatched:** tester (full gate + 67-case harness incl. 23/23 canonical case, `round3/` + update VERIFICATION) and UX (checks 67/68/71/72 on the canonical owner flow on :20, `UX_R3_REVIEW.md` + `shots/r3-*.png`) pinned to `c0cdb1f`.
+
