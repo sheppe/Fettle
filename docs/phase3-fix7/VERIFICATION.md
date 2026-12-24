@@ -34,7 +34,7 @@ Verdict rule: **PASS only if every case in §3–§5 is green** on the final tre
 
 ## 2. Baseline at `50f53db` — what fails today (measured)
 
-Evidence: `tools/verify/results/phase3-fix7/baseline/` (`deep.json`, `deep_stdout.txt`, `deep_stderr.txt`, `deep.time`, `deep_max_time_1.*`, `repair.json`, `repair_stdout.txt`, `repair_stderr.txt`, `repair.time`, `sigint.json`, `ui_fix13_cancel_repair.{json,stdout}`, `manifest.json`).
+Evidence: `tools/verify/results/phase3-fix7/baseline/` (`deep.json`, `deep_stdout.txt`, `deep_stderr.txt`, `deep.time`, `deep_max_time_1.*`, `repair.json`, `repair_stdout.txt`, `repair_stderr.txt`, `repair.time`, `sigint.json`, `ui_fix13_cancel_repair.json`, `manifest.json`).
 
 ### 2.1 CLI (release binary `c0919367…`)
 
@@ -57,12 +57,12 @@ Evidence: `tools/verify/results/phase3-fix7/baseline/` (`deep.json`, `deep_stdou
 
 ### 2.3 Harness baseline (`ui_fix13_cancel_repair` at `50f53db`)
 
-Baseline run: `tools/verify/results/phase3-fix7/baseline/ui_fix13_cancel_repair.json` (harness built from a `fa3ce67` archive of the tree at `~/.hermes/cache/scratch/fettle-baseline-src`; 296 s wall; **20 checks, 6 PASS / 14 FAIL** — every failure is an expected DR-T2/DR-T3 gap, no harness defects):
+Baseline run: `tools/verify/results/phase3-fix7/baseline/ui_fix13_cancel_repair.json` (harness built from a `fa3ce67` archive of the tree at `~/.hermes/cache/scratch/fettle-baseline-src`; 263 s wall; **20 checks, 6 PASS / 14 FAIL** — every failure is an expected DR-T2/DR-T3 gap, no harness defects):
 
 - **Import** (owner copy through the real dialog): `f13_import_async_busy_state_shown` PASS (`Importing…` busy, dispatch < 500 ms); `f13_import_cancel_click_cancels_scene_unchanged` FAIL — no `Cancel operation` control during the async import; import ran to completion; `f13_owner_imported_1599871_tris` PASS.
 - **Repair**: `Repairing… 0.0 s … 30.0 s` with the pinned label rendered (`card_label_seen = true`, 8,856 steps in 30 s, max step small) but **`cancel_seen = false` and `cancel_unavailable_seen = false`** → the busy card shows no control at all (R-1 confirmed); `f13_repair_busy_card_cancel_operation_32px_button` FAIL, the three repair-cancel checks and `f13_repair_cancel_repeat_start_healthy` FAIL (nothing to click). After ~45 s the report dialog opens: `After: 1,600,040 tris, not watertight, volume 4,378.1 mm³`, `Result: Could not repair — 6 found, 3 fixed, 3 remaining. Mesh is NOT watertight.`, `deep_offer = true`, `Try deep repair (slower)` present → `f13_repair_completes_to_report_dialog_with_deep_offer` PASS.
 - **Deep repair** (from the report dialog): `async_progress()` gives `Deep repairing… 1/5 rounds · 0.0 s … 30.0 s` but **there is no `Deep repairing…` label in the widget tree (`card_label_seen = false`) — the busy card is not rendered at all while the dialog is open** (R-2 confirmed empirically); `cancel_seen = false` → `f13_deep_busy_card_visible_with_cancel_operation` FAIL, `f13_deep_cancel_*` / `f13_deep_cancel_repeat_start_healthy` FAIL.
-- **Final in-app deep repair** (144.0 s): dialog `After: 1,600,040 tris, not watertight, volume 4,378.1 mm³`, `Result: Could not repair — 6 found, 3 fixed, 3 remaining. Mesh is NOT watertight.`, `deep_offer = true`; scene unchanged (1,599,871 tris, digest unchanged, no undo entry — the honest-failure path; the saved scene STL check_mesh: 430 boundary edges, 13 non-manifold edges, 4 duplicate faces, 5 inverted shells, 14 components) → `f13_owner_deep_repair_app_report_honest_complete` and `f13_owner_deep_repair_app_result_strict_watertight` FAIL.
+- **Final in-app deep repair** (101.6 s): dialog `After: 1,600,040 tris, not watertight, volume 4,378.1 mm³`, `Result: Could not repair — 6 found, 3 fixed, 3 remaining. Mesh is NOT watertight.`, `deep_offer = true`; scene unchanged (1,599,871 tris, digest unchanged, no undo entry — the honest-failure path; the saved scene STL check_mesh: 430 boundary edges, 13 non-manifold edges, 4 duplicate faces, 5 inverted shells, 14 components) → `f13_owner_deep_repair_app_report_honest_complete` and `f13_owner_deep_repair_app_result_strict_watertight` FAIL.
 - **Worker-thread probe**: `threads_idle = 1` (main thread only), `threads_busy_max = 2` during every op → the spawned worker thread is observable via `/proc/self/task`, so the R2 worker-stop latency measurement is meaningful.
 
 ---
@@ -176,7 +176,7 @@ Notes:
 | `deep.json` / `deep_stdout.txt` / `deep_stderr.txt` / `deep.time` / `deep_check_mesh.json` | = V-T2.1/V-T2.2/V-T2.3 measured at `50f53db`: exit 1, 163.58 s wall, 4 rounds / 147.402 s deep, `verdict partially_repaired`, 3 remaining; check_mesh: 3 nm edges, 15 dup faces, 5 inverted shells, 19 components, watertight false |
 | `deep_max_time_1.json` / `_stdout` / `_stderr` / `.time` | = V-T3.1 measured: exit 1, 60.90 s wall, 1 round / 55.236 s deep for a 1 s budget |
 | `sigint.json` | = V-T3.2 measured: SIGINT at t = 2.0 s → killed by signal (returncode −2), 0.308 s, no JSON, no output, no message |
-| `ui_fix13_cancel_repair.json` / `.stdout` | full harness baseline (§2.3): 20 checks, 6 PASS / 14 FAIL, 296 s wall |
+| `ui_fix13_cancel_repair.json` | full harness baseline (§2.3): 20 checks, 6 PASS / 14 FAIL, 263 s wall (rerun with the committed harness source; identical check outcomes) |
 
 The pilot run of `gate.py` was validated against the baseline binary on a deep-repairable synthetic (`corpus/generated/cases/deleted_faces_001.stl`): `deep_owner` + `deep_owner_repeat` all checks green (verdict `repaired`, check_mesh strict, re-diagnose clean, byte-identical repeat) — so the gate's positive path is proven before R2. Negative self-test on the owner with the baseline binary: `deep_max_time_1` FAIL (wall ≈ 61–75 s > 5 s, no budget wording; `deep.stopped` absent) and `sigint_cancel` = shape B (killed by SIGINT, shell exit 130, no JSON/artifact → acceptable per V-T3.2, recorded as the baseline shape), matching §2.1.
 

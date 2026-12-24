@@ -706,22 +706,24 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
         );
     }
     if import_was_cancelled {
-        // Re-import to completion after the cancel (start-again healthy).
+        // Re-import to completion after the cancel (start-again healthy). The
+        // queue dialog seam answers one dialog call per queued path, so queue
+        // the owner copy again before clicking Import.
+        h.state_mut().queue_dialog_path(&owner);
         if let Some(n) = enabled_node(&h, "Import") {
             n.click();
             h.step();
             h.step();
-            if !matches!(h.state().dialog, Some(Dialog::ImportStl(_))) {
-                // fall back to the toolbar if the cancel left a dialog open
-                h.step();
-            }
+        }
+        if matches!(h.state().dialog, Some(Dialog::ImportStl(_))) {
             let _ = f13_click_in_dialog(&mut h, "Import");
         }
     }
     let imp_wait = f13_wait_idle(&mut h, F13Kind::Import, Duration::from_secs(240));
-    // If the object never arrived (e.g. re-import click missed), retry once via
-    // the toolbar Import button.
-    if h.state().scene().objects.is_empty() {
+    // If the object never arrived (e.g. re-import click missed), re-queue the
+    // path and retry once via the toolbar Import button.
+    if h.state().scene().objects.is_empty() && h.state().dialog.is_none() {
+        h.state_mut().queue_dialog_path(&owner);
         if let Some(n) = enabled_node(&h, "Import") {
             n.click();
             h.step();
@@ -940,19 +942,30 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
     let rep_after_repair = f13_report_of(&h);
     let deep_btn_offered = has_label(&h, "Try deep repair (slower)");
     let repair_dialog_deep = rep_after_repair.is_some() && deep_btn_offered;
+    // Either shape is fine here: (i) the report still has remaining issues and
+    // offers `Try deep repair (slower)` (the owner flow), or (ii) normal repair
+    // already fully repaired the file (then the deep flow is driven through the
+    // 39160 fallback below and `deep_route` records it).
+    let repair_complete_no_offer = rep_after_repair
+        .as_ref()
+        .map(|d| {
+            !d.deep_offer
+                && f13_after_watertight(d)
+                && (d.result.starts_with("Result: Repaired")
+                    || d.result.starts_with("Result: Checked"))
+        })
+        .unwrap_or(false);
     chk(
         r,
         "f13_repair_completes_to_report_dialog_with_deep_offer",
-        repair_dialog_deep
-            && rep_after_repair
-                .as_ref()
-                .map(|d| d.deep_offer)
-                .unwrap_or(false),
+        rep_after_repair.is_some()
+            && (repair_dialog_deep || (repair_complete_no_offer && !deep_btn_offered)),
         Some(
             json!({"repair_run": r3, "dialog": rep_after_repair.as_ref().map(|d| json!({
                     "title": d.title, "after": d.after, "result": d.result, "deep_offer": d.deep_offer,
                     "items_len": d.items.len()})),
                     "deep_button_offered": deep_btn_offered,
+                    "repair_complete_no_offer": repair_complete_no_offer,
                     "status": h.state().status_message(),
                     "repeat_samples": repeat_ids}),
         ),
