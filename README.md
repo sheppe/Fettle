@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-lockup-dark.png">
+  <img src="assets/brand/logo-lockup-light.png" alt="Fettle" width="360" height="96">
+</picture>
+
 # Fettle
 
 **Repair. Reshape. Print.**
