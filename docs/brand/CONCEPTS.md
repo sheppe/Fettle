@@ -18,9 +18,10 @@ Brief: a simple, distinctive mark for a local, honest 3D-printing repair tool; a
 - **One system, not a badge plus an unrelated icon:** the same mark is the standalone mark, the wordmark's partner and the `#12595A` app tile (coherent replacement of the old amber-`F` + wireframe icon, which had two competing symbols and could not hold the stitches).
 - **Production-simple:** six SVG paths plus three strokes (seven shapes total), no gradients, no fonts in the files, pure geometry on a 60° grid; the same construction produces the one-colour cut, tile and favicons; palettes and contrast are computed in [LOGO.md](LOGO.md).
 
-## Open questions for the owner (R1 → R2)
+## Owner decision (2026-12-25)
 
-- Seam voice: three stitches (current) vs two bolder stitches; lift amount 24 units vs slightly tighter 20.
-- Custom `tt` ligature: keep the fused crossbar, or set plain tight `tt` (easier to type/read for new users)?
-- App-tile replacement: confirm replacing the old amber-`F` icon with the mended cube on `#12595A` (same files/sizes; About dialog re-checked), or keep the old icon as the app tile and use the mark only in docs.
-- Wordmark weight: Cantarell Bold (current) vs a heavier cut; and whether the README lockup at 360 px is the right scale.
+**Approved as proposed** — no R2 tuning:
+- app tile: the mended cube on `#12595A` replaces the old amber-`F` icon (`assets/icon.svg`, `icon-256/512/1024.png`, About dialog);
+- seam voice: three stitches, lift 24 units (0.122 R) — as in the committed files;
+- wordmark: fused `tt` crossbar kept;
+- Cantarell Bold outlines, README lockup at 360 × 96 — as committed.
