@@ -1,0 +1,5 @@
+run1 exit=0 wall=3.209
+run2 exit=0 wall=3.265
+b972c440c25065b5b0e9883454afc664bda6da28f638bbfcb064694b85c3e3d0  /home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/after_det_1.stl
+b972c440c25065b5b0e9883454afc664bda6da28f638bbfcb064694b85c3e3d0  /home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/after_det_2.stl
+byte_identical=true

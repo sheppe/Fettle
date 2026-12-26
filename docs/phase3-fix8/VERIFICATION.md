@@ -114,24 +114,148 @@ Outcome at baseline: 7 old cases made runnable + 3 new cases (2 fail on the repo
 
 ---
 
-## 4. Post-fix verification (DR8-T2/T3)
+## 4. Post-fix verification (DR8-T2/T3 — commits `bbe66b8`, `b45440c`, `64be05d`; HEAD `56486b9`)
 
-pending
+**Pin:** code = `64be05d970320a9378195e1448af56f956696b49` (`fix(app): share repair result sentence and use kernel_rejected flag (D-F8-8/11)`) stacked on `b45440c` (app) and `bbe66b8` (repair); HEAD at the final gate run = `56486b9` (tester/verify test commits only; `git status --porcelain` at gate start showed only `?? tools/verify/results/phase3-fix8/after/`).
+**Diff scope:** `git diff --stat 362807b..64be05d -- crates` = 12 files, +1539/−339 (`fill.rs`, `lib.rs`, `deep.rs`, `pinch.rs`, `app/src/lib.rs`, `scene/src/engine.rs`, `cli/src/main.rs` + new tests `repair_integrity.rs`, `phase38.rs`, `repair_meta.rs`, `pipeline.rs`). Hostile scan of all added `crates/` lines for `dragon|owlbear|16f71859|500037|1599871|sha256sum|env::var|include_bytes|include_str|unsafe|rand::|filename` → **0 hits** (only two test comments name the "dragon-head class"). No file special-casing (D-F8-4).
+**Binaries rebuilt at `64be05d`** (`after/logs/release_build.log`, `harness_build.log`, `binaries.sha256`): `target/release/fettle` sha256 `d577cdd4c88f46c314c52b6bb6cac03346a74568222d626603c066724b9047ea`; `target/release/fettle-app` `791d2ae8115840be5bed6168c6654feca4b46c99b0c9f2ba35026d4b8fcc1122`; `ui_harness` `69c584f7d22eaece294ae8fe7962d5c6c0659f7f1b868513631a4b58998ef961`.
+
+### 4.1 `phase3_fix8_gate.py --out tools/verify/results/phase3-fix8/after` — **GATE PASS 6/6** (`after/gate.json`, `after/logs/gate_run.log`)
+
+| Step | Result | Measured |
+|---|---|---|
+| `dragon_repair` | PASS | exit **0**, wall 12.211 s in this gate run (transient leftover load ~44 right after a host-load episode; see clean-host rerun 3.209 s / 3.265 s below), `verdict=repaired`, `status=repaired`, `triangles=500040`, `watertight=true`, `kernel_valid=true` (`NoError (volume 352046.595020)`), `issues_found=4, issues_fixed=4, issues_remaining=0`, `warnings=1` thin-wall; stdout **no** `NOT watertight`, no blocking `Could not fix`; output STL strict via `check_mesh.py` (boundary/nm edges/nm verts/orientation/duplicate/inverted/loose all 0, signed_volume 352046.59502, 1 component); sha256 `b972c440c25065b5b0e9883454afc664bda6da28f638bbfcb064694b85c3e3d0`; output `Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+| `dragon_deep` | PASS | exit **0**, wall 15.582 s in this gate run; `deep={rounds: 1, watertight: true, elapsed_s: 8.068}`, `repaired`, `issues_remaining=0`, strict output, same sha256 `b972c440…` |
+| `owlbear` | PASS | attachment copied to scratch, sha `36a599da…`; **normal**: exit 1, wall 38.672 s (load-inflated; 14.666 s in the 09:29 run), `partially_repaired`, 7 found / 6 fixed / **1 remaining (open holes)**, 1,600,004 tris, honest (`remaining>0`, `watertight=false`, check_mesh matches) — identical to baseline/fix7 R3, no regression; **deep**: exit 0, wall 74.488 s (32.143 s in the 09:29 run), `repaired`, 7/7/0, `watertight=true`, 1,600,010 tris, volume 4378.05147, `deep={rounds: 2, watertight: true, elapsed_s: 57.265}`, strict output sha256 `b4a92c1e…` |
+| `corpus_sweep` | PASS | 200/200 `corpus/real` STLs attempted (real dir has 201 entries: 200 STL + `manifest.json`), 0 timeouts/errors; after == baseline exactly: **checked 111 / clean 77 / repaired 11 / partially_repaired 1**; 0 status regressions, 0 new errors, 0 zero-remaining-non-watertight, `kernel_valid` true for 200/200 |
+| `harness` | PASS | **70/70 cases, 491/491 checks, 0 failed, 0 skipped** (262.29 s); fixture-generated cases all green; D-F8-11 CLI vs dialog result line **converged=true** |
+| `checks` | PASS | fmt ✓, clippy `-D warnings` ✓, layers ✓, license ✓, SPDX 96 files / 0 missing ✓, docs **27/27** ✓, `cargo test --workspace` ✓ (271 passed / 0 failed / 0 ignored across 57 binaries — standalone log `after/logs/workspace_test_j2.log`), static audit ✓ (122.43 s warm) |
+
+Clean-host CLI rerun at `64be05d` (`after/dragon_normal_timing.txt`, `after/dragon_normal_direct.json`, `/tmp`-free): `run1 exit=0 wall=3.209 s`, `run2 exit=0 wall=3.265 s` (≤ 6 s DoD #1 target), outputs **byte-identical** (`b972c440…` both, `cmp` equal), `repaired / watertight true / 0 remaining / kernel_valid true / post.inconsistent_edges 0`.
+
+**Gate negative self-test:** the same gate invoked with the pinned baseline CLI (`tester/pin/fettle-362807b`) and `--skip harness --skip checks` (`baseline/gate_negative_selftest.json`) → **GATE FAIL**: `dragon_repair` FAIL on exactly `exit_zero, verdict_repaired, result_status_repaired, result_watertight, kernel_valid, stdout_no_NOT_watertight, check_mesh_strict, honest_accounting_no_zero_remaining_nonwatertight` (dragon wall 6.263 s baseline); `dragon_deep`, `owlbear`, `corpus_sweep` PASS. The gate therefore detects the reported baseline bug and the DoD #3 violation.
+
+### 4.2 Harness — `70/70` cases, `491/491` checks, `0` skipped (`after/harness/summary.json`, `after/harness/cases/*.json`)
+
+- New acceptance cases: `ui_fix14_repair_dialog_states` **21/21**, `ui_fix14_recovery_deep` **4/4**, `ui_fix14_dragon_repair` **5/5**.
+- Busy/cancel regression (D-DR-1): `ui_fix13_cancel_repair` **23/23** (192.81 s in the 09:29 run): canonical card-first ordering `f13_canonical_busy_card_above_dialog_cancel_clickable` PASS — `Cancel operation` rendered/clickable above the report modal while deep busy, click latency **1.69 ms**, worker stop **116.28 ms**, status exactly `Cancelled. Scene unchanged.`, retry disabled during run, dialog unaffected with retry re-enabled; final in-app deep repair 33.15 s → `Result: Repaired — 7 found, 7 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.`, `deep_offer=false`, strict scene + `check_mesh.py`.
+- F-8 cases runnable and green (renamed checks): `owlbear_drag_smoke` **3/3** (`f3_large_drag_fixture_present`, `f3_large_drag_fixture_imported`, `f3_large_drag_30_steps`), `owlbear_simplify_async` **4/4** (`f6_large_simplify_*`), `simplify_guard_checks` **4/4** (`f6_guard_raw_open_*`), `complex_cut/emboss/hollow/settle` **4/4 each** (`f7_complex_*_fixture_imported`).
+- All other 56 cases green including `render_correctness_regression` 6/6, `render_baseline` 5/5, `async_boolean` 14/14, `stress` 11/11, `ui_fix_t8_dialogs` 6/6, pinned-copy cases.
+
+### 4.3 Dialog state matrix — observed post-fix (real widgets, `after/harness/cases/ui_fix14_repair_dialog_states.json`)
+
+| State | Observed post-fix (`64be05d`) | Result |
+|---|---|---|
+| (i) repaired small (`f14_damaged_cube.stl`) | report dialog, `After: 768 tris, watertight, volume 512.0 mm³`, `Result: Repaired — … Mesh is watertight.`, `deep_offer=false`, no `Try deep repair (slower)` in tree | PASS 3/3 |
+| (ii) residue small (`f14_open_squares.stl`, volume 0) | `Result: Partially repaired — 2 found, 1 fixed, 1 remaining (flipped faces). Mesh is NOT watertight.` (items name the flipped face + `Could not fix: 1 flipped face (blocking) — the repaired mesh is inside-out or empty.`), `deep_offer=true`, button present + enabled, `clean=false` matches independent strict diagnostics | PASS 4/4 |
+| (iii-sync) `Err` (stale banner name after delete → `Repair now`) | `act_repair` → `repair_for_ui` `Err("unknown object \"f14_err_small\"")`; dialog opens: title `Repair report — "f14_err_small"`, items `["Unknown object \"f14_err_small\"."]` (label visible inside modal frame), `before=""`/`after=""` → **no `Before:`/`After:` labels**, `Result: Could not repair — Unknown object "f14_err_small".`, `deep_offer=true`, button present+enabled, no invented numbers, scene unchanged; clicking `Try deep repair (slower)` from the error dialog runs and re-renders the same honest error dialog with the offer enabled again | PASS 11/11 error checks |
+| (iii-async) `Err` after `Repair all` with remaining 76,798-tri object | async branch exercised (`busy_seen=true`, `large_tris=76,798`), same dialog / sentence / result / no-metrics / offer / scene-unchanged (1 object, 76,798 tris, digest & undo unchanged) | PASS 8/8 |
+| (iv) busy | `ui_fix13_cancel_repair` 23/23 above: card above modal, `Cancel operation` clickable, `Try deep repair (slower)` disabled during run | PASS |
+
+Zero-remaining class (`D-F8-3`): at baseline `f14_open_squares` and dragon were `0 remaining` + NOT watertight; post-fix both are now honestly counted as `1 remaining (flipped faces)` and `repaired` respectively, and the 0-counter-but-non-clean predicate branch is covered by `crates/scene/tests/repair_meta.rs::…` (`meta("partially_repaired", 0, false, false).deep_offer()`, `meta("repaired", 0, true, true).deep_offer()` etc.) passing in `checks`. No report in the matrix, dragon CLI, owlbear, or the 200-file corpus shows `0 remaining` with a non-watertight/kernel-rejected result.
+
+### 4.4 Dragon-head in-app flow + recovery (`after/harness/cases/ui_fix14_dragon_repair.json`, `ui_fix14_recovery_deep.json`)
+
+- **Dragon copy in-app (async >50k, 5/5 checks):** import 500,037 tris through the real Import dialog from the pinned scratch copy (sha `16f71859…`, 25,001,934 B); `Modify ▸ Repair` async (`busy_seen=true`, wall 4.56 s); report dialog: `After: 500,040 tris, watertight, volume 352,046.6 mm³`, `Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.`, **`deep_offer=false` and `Try deep repair (slower)` absent (correct: repaired, no recovery needed — recorded)**, scene updated to 500,040 tris, strict scene + `check_mesh.py` strict; `checks 5/5 PASS`.
+- **D-F8-11 convergence:** `df8_11_dialog_result` == `df8_11_cli_result_line` exactly: `Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` (`gate.json` `harness.df8_11_result_line_converged=true`).
+- **Recovery path (4/4 checks):** generated partial fixture (`f14_recovery.stl`, 4,721 tris): normal repair → `Result: Partially repaired — 3 found, 2 fixed, 1 remaining (open holes). Mesh is NOT watertight.` `After: 4,806 tris`, `deep_offer=true`, `Try deep repair (slower)` present+enabled → click → async deep completes: `After: 4,812 tris, watertight, volume 8,001.0 mm³`, `Result: Repaired — …`, `deep_offer=false`, no deep button, undo depth +1, digest changed, scene strict + `check_mesh.py` strict.
+- **Coordinator Q2 note (verified independently):** at `64be05d` the recovery fixture **still requires deep repair** (normal repair leaves 1 remaining open hole with 8 boundary edges; `deep_offer=true`); it did not become a one-pass repair, so no fixture swap was needed and `ui_fix14_recovery_deep` genuinely exercises offer→deep→repaired.
+
+### 4.5 Corpus sweep before/after (`baseline/corpus_sweep.json` vs `after/corpus_sweep.json`)
+
+`python3 tools/verify/phase3_fix8_corpus_sweep.py` over `corpus/real` (200 STL files; the directory also holds `manifest.json`; per-file timeout 60 s, no `-o`, nothing skipped silently):
+
+| Run | CLI sha16 | attempted | timeouts | errors | status histogram | zero-remaining non-watertight | post inconsistent > 0 |
+|---|---|---|---|---|---|---|---|
+| baseline (`362807b`) | `60abee58…` | 200/200 | 0 | 0 | checked 111 · clean 77 · repaired 11 · partially_repaired 1 | 0 | 0 |
+| after (`64be05d`) | `d577cdd4…` | 200/200 | 0 | 0 | checked 111 · clean 77 · repaired 11 · partially_repaired 1 | 0 | 0 |
+
+No status regression, no new `Err`/crash/exit 2/timeout; `kernel_valid=true` for all 200 in both runs; the single `partially_repaired` file is `39160.stl` (unfixed self-intersection, baseline identical).
+
+### 4.6 Owlbear regression + notes
+
+- Normal `fettle repair --json` on the owner cub copy (attachment sha `36a599da…`): exit 1, `partially_repaired`, 7 found / 6 fixed / **1 remaining (open holes: 115 partial)**, 1,600,004 tris, `watertight=false`, `kernel_valid=false`, wall 14.666 s (09:29 run) / 38.672 s (10:15 run under load). **Identical to the pinned baseline** (measured separately in scratch: exit 1, `partially_repaired`, 7/6/1, 1,600,004 tris; the coordinator Q1 ruling confirms the brief's "normal repair repaired" expectation was wrong; fix7 R3 recorded the same partial). Not a regression; honest accounting holds (`remaining>0`).
+- `--deep --json`: exit 0, `repaired`, 7/7/0, 1,600,010 tris, volume 4378.05147, `watertight=true`, kernel `NoError`, `deep={rounds: 2, watertight: true, elapsed_s: 20.56}` (09:37 run) / 57.265 s (10:15 load run), wall 32.143 s / 74.488 s; output strict per `check_mesh.py`, sha `b4a92c1e…`. Observations vs fix7 R3: rounds 3 → 2 (the normal-pass orientation fix resolves the 64 flipped faces earlier) and byte sha differs, while tri count, volume (4 decimals), strictness and repaired status are unchanged — consistent with the DR8-T2 mechanism, no regression.
+- Dragon normal output (500,040 tris, volume 352,046.595) is byte-identical across two clean runs (`b972c440…`) and matches the CLI deep output; it is not byte-identical to the baseline deep output (`2b541efe…`) because fill-patch orientation/order changed — `check_mesh` fields and volume are identical.
+
+### 4.7 Phase 3.7 gate re-run (existing `phase3_fix7_gate.py`) — **GATE PASS 7/7** (`after/fix7_gate/gate.json`, `after/logs/fix7_gate_run.log`)
+
+Run at the same tree (`head 56486b9`, CLI `d577cdd4…`, owner copy sha `36a599da…`):
+
+| Step | Result | Measured |
+|---|---|---|
+| `deep_owner` | PASS | exit 0, wall 22.413 s, `deep={rounds: 2, watertight: true, elapsed_s: 14.336}`, `repaired`, 7/7/0, 1,600,010 tris, volume 4378.05147, sha256 `b4a92c1e…`, strict; re-diagnose `checked`, watertight, 0 remaining, `kernel_valid=true` |
+| `deep_owner_repeat` | PASS | byte-identical output (`b4a92c1e…` both), same report digest, 2 rounds |
+| `deep_max_time_1` | PASS (F-5 target note) | exit 1, wall **4.893 s** (limit ≤5; target 2 s missed as known F-5), `deep={rounds: 0, watertight: false, elapsed_s: 1.005}`, `could_not_repair`, honest 0-round report, budget named |
+| `sigint_cancel` | PASS (shape B) | returncode −2, post-signal 0.012 s, no JSON / no output STL |
+| `matrix` | PASS | 41 cells: **32 success / 4 honest_fail / 5 n_a**, no classification drift (`diffs []`), honest_fail set unchanged, no timeout/error; 9 expected skips (`owlbear_repaired|*`, `merge_owlbear_base`, retired source) |
+| `owner_ops` | PASS | simplify 799,246 tris (`inverted_shells 3` — pre-existing F-3), hollow 3,200,020 (`inverted_shells 1` = cavity, F-4), cut 613,558 strict, settle 1,600,010 strict, emboss "F" 1,600,204 strict, repair & deep_repair clean no-ops (issues_remaining 0); all 7 exit 0 |
+| `checks` | PASS | fmt, clippy `-D warnings`, layers, license, SPDX 96/0, docs **27/27**, `cargo test --workspace` ✓, static audit ✓ (123.42 s) |
+
+No regression from the phase3-fix7 baseline: same cell classifications, same F-3/F-4 exceptions, deep output equivalent (2 rounds vs R3's 3 — see O-2).
 
 ---
 
-## 5. Traceability
+## 5. Traceability (PLAN DoD → verification)
 
-pending
+| PLAN DoD / ruling | Cases | Result |
+|---|---|---|
+| DoD #1 dragon normal repair exit 0, repaired, watertight, kernel_valid, 0 remaining, ≤ 6 s target | V-F8-1 `gate:dragon_repair`; clean rerun timing 3.209/3.265 s | PASS (4.825 s in 09:29 gate run; 12.211 s in 10:04 gate run during transient host load; clean rerun 3.209 s) |
+| DoD #2 partial/unrepaired/error dialog with working deep offer, sync + async, error path | V-F8-4 `ui_fix14_repair_dialog_states` 21/21; V-F8-5/6/7 `ui_fix14_dragon_repair` 5/5, `ui_fix14_recovery_deep` 4/4, `ui_fix13_cancel_repair` 23/23 | PASS |
+| DoD #3 never `0 remaining` with non-watertight/kernel-rejected | V-F8-3 dragon CLI + matrix (open squares) + owlbear + 200-file corpus sweep | PASS (0 occurrences; predicate unit tests in `crates/scene/tests/repair_meta.rs`) |
+| DoD #4 fmt/clippy/tests/license/layers/docs 27/27/gate/harness 0 skipped/corpus no regression | `gate:checks`, `gate:harness` (70/70, 491/491), `gate:corpus_sweep`, `after/fix7_gate` (§4.7) | PASS |
+| D-F8-4 general fix, no file special-casing | hostile scan of `git diff 362807b..64be05d -- crates` (0 file/name/hash hits) + `gate:corpus_sweep` | PASS |
+| D-F8-5 harness fully runnable 0 skipped | 7 formerly fixture-absent cases generated in-process; 70/70 cases | PASS |
+| D-F8-6 fresh input / every gating branch | dragon (fresh) + corpus 200 + state matrix (clean / partial / error sync / error async / busy) | PASS |
+| D-F8-8 kernel arm / D-F8-10 UX copy / D-F8-11 one result line | `gate:harness df8_11_result_line_converged=true`; error dialog no Before/After; offer predicate unit tests; error/partial copies match UX_DELTA | PASS |
+| No regression: owlbear + corpus | V-F8-10 `gate:owlbear`, `gate:corpus_sweep`, `after/fix7_gate` | PASS (normal owlbear identical honest partial; deep repaired strict; corpus histograms identical) |
 
 ---
 
 ## 6. Findings
 
-pending
+### Baseline findings — all closed by the verified commits
+
+| ID | Sev | Symptom (measured at `362807b`) | Repro / evidence | Status |
+|---|---|---|---|---|
+| **F8-1** | P1 | Dragon normal repair exit 1, `partially_repaired`, 4/4/**0** remaining, `watertight=false`, kernel rejected, `post.inconsistent_edges=6` (pre 0) | `baseline/repair.json` + `baseline/new_cases/ui_fix14_dragon_repair.json` | **CLOSED** at `bbe66b8`; `gate:dragon_repair` PASS; negative self-test FAILs the same gate on baseline |
+| **F8-2** | P1 | D-F8-1: report dialog on partial/0-remaining residue hid `Try deep repair (slower)` (`deep_offer=false`; only `Close`) — the owner's "deep repair buttons are gone" | `baseline/new_cases/ui_fix14_dragon_repair.json` (FAIL `deep_offer_rule`), `ui_fix14_repair_dialog_states` (FAIL partial offer) | **CLOSED** at `b45440c`; matrix 21/21, dragon in-app repaired/no-offer, recovery 4/4 |
+| **F8-3** | P1 | D-F8-2: repair `Err` dead-ended on sync and async (`Unknown object "…".` status only, no dialog, no offer) | `baseline/new_cases/ui_fix14_repair_dialog_states.json` (both error blocks FAIL) | **CLOSED** at `b45440c`; sync+async dialog, sentence item, result line, empty Before/After, offer enabled, deep retry re-renders honestly |
+| **F8-4** | P1 | D-F8-3: `0 remaining` alongside `NOT watertight` (dragon + `f14_open_squares`) | `baseline/repair.out`, baseline states case | **CLOSED** at `bbe66b8`/`64be05d`; open squares now `1 remaining (flipped faces)`; no zero-remaining non-watertight in dragon/owlbear/corpus |
+| **F8-5** | P2 | D-F8-5: 7/67 harness cases fixture-absent at baseline (3 known F-8 + 4 `complex_*` whose scratch corpus was pruned) | `baseline/harness/summary.json` | **CLOSED**; generated in-process fixtures; 70/70 tests, 0 skipped |
+
+### Tester tooling notes (self-found, closed; not app defects)
+
+| ID | Sev | Note | Status |
+|---|---|---|---|
+| **T-1** | P3 | `phase3_fix8_gate.py` initially looked up `f7_complex_*_fixture_present` (no such check; the case has `_fixture_imported`) → first post-fix gate run failed only that tool check while the harness itself was 70/70, 491/491 | fixed in `56486b9`; gate4 PASS |
+| **T-2** | P3 | First post-fix gate `checks` step hit the 1800 s `cargo test` timeout under host load-avg ~160 while 12 parallel rust-lld link jobs thrashed 15 GB swap; orphaned build processes were cleaned and `cargo test --workspace` was pre-warmed with `CARGO_BUILD_JOBS=2` (271 passed / 0 failed / 0 ignored, `after/logs/workspace_test_j2.log`); gate4 `checks` then PASSed in 122.43 s | environment-only; closed |
+
+### Open findings
+
+**None (0 P0, 0 P1, 0 P2).** Observations (P3/informational, no action required):
+- **O-1 (Q2 premise):** at `64be05d` the recovery fixture `f14_recovery.stl` still needs deep repair (normal repair = partial, 1 remaining open hole, offer present); no fixture swap was required.
+- **O-2:** owlbear `--deep` now converges in 2 rounds (fix7 R3: 3) and its output sha differs from R3 (`b4a92c1e…` vs `80fcf813…`); tri count (1,600,010), volume (4378.05147), strictness and `repaired` are unchanged — expected consequence of restoring winding earlier.
+- **O-3:** dragon normal/deep output sha `b972c440…` differs from the baseline `--deep` output sha `2b541efe…`; `check_mesh` field set and volume are identical (fill patch winding/order changed).
+- **O-4:** `corpus/real` has 201 entries = 200 STL + `manifest.json` (the brief's "201 STLs" is 200 STLs + manifest); sweep covered all 200 STLs.
+- **O-5:** host load varies wildly (load-avg 1.6 → 160 during this verification); timing-based targets are recorded with the load context (dragon clean rerun 3.209/3.265 s ≤ 6 s; gate4 12.211 s during a transient load tail).
 
 ---
 
 ## 7. Evidence index
 
-pending
+| Path | Contents |
+|---|---|
+| `baseline/manifest.json` | machine-readable baseline summary (pin, binaries, dragon CLI, corpus sweep, old harness inventory, new-case baseline results) |
+| `baseline/repair.{json,out,err,time}`, `baseline/deep.{json,out,err,time}`, `baseline/deep_check_mesh.json` | dragon CLI baseline (`362807b`): exit 1 6.263 s / exit 0 12.223 s, strict deep output |
+| `baseline/harness/{summary.json,cases/*}` | 67-case old harness inventory at baseline: 60 pass, 7 fixture-absent, 434/441 checks; `ui_fix13_cancel_repair` 23/23 |
+| `baseline/new_cases/*.json` | baseline runs of the new/fixed harness cases (states 6/21 FAIL, recovery 4/4 PASS, dragon 3/5 FAIL, 7 F-8 replacements PASS) |
+| `baseline/corpus_sweep.json` + `.log` | 200-file baseline sweep (checked 111/clean 77/repaired 11/partial 1; 0 timeouts/errors) |
+| `baseline/gate_negative_selftest.json` | fix8 gate run against baseline CLI: FAIL dragon_repair on the reported bug, other steps PASS |
+| `after/gate.json` + `after/logs/gate_run.log` | final full fix8 gate at HEAD `56486b9` (code `64be05d`): **PASS 6/6**, all step checks, timings, CLI/dialog result-line convergence |
+| `after/dragon_normal_timing.txt`, `after/dragon_normal_direct.{json,out}`, `after/dragon_{repair,deep}.json`, `after/owlbear_{repair,deep}.json`, `after/corpus_sweep.json` | after-fix CLI outputs (clean-host 3.209/3.265 s byte-identical runs; corpus after sweep) |
+| `after/harness/{summary.json,cases/*}` | full 70-case harness after fix: 70/70 cases, 491/491 checks, 0 skipped; includes `ui_fix14_*` and `ui_fix13_cancel_repair` evidence |
+| `after/logs/{binaries.sha256,release_build.log,harness_build.log,workspace_test_j2.log,fmt,clippy,layers,license,spdx,docs,test,static_audit}` | binary pins, build logs, repo checks logs |
+| `after/fix7_gate/` + `after/logs/fix7_gate_run.log` | existing phase3_fix7_gate.py re-run at the same tree (§4.7) |
+| `tools/verify/phase3_fix8_gate.py`, `tools/verify/phase3_fix8_corpus_sweep.py` | tester gate + sweep tooling (committed) |
+| `tools/verify/ui_harness/src/{fix14,fix13,fix3,fix6,fix7,lib,scenarios}.rs` | acceptance harness code (committed) |

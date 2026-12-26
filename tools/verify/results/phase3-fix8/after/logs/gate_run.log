@@ -1,0 +1,9 @@
+PASS dragon_repair (52.88s)
+  NOTE dragon_repair: target missed: wall_s=12.211 > target 6.0
+PASS dragon_deep (57.71s)
+  NOTE dragon_deep: target missed: wall_s=15.582 > target 15.0
+PASS owlbear (299.54s)
+PASS corpus_sweep (20.2s)
+PASS harness (262.29s)
+PASS checks (122.43s)
+GATE PASS -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix8/after/gate.json

@@ -1,0 +1,296 @@
+{
+ "schema": "fettle.verify.phase3_fix8_gate/1",
+ "started": "2026-12-26T08:17:40-0700",
+ "head": "6fec63b",
+ "fettle_sha256": "60abee58e63f473d54e3bb1b43c31bcdd854febeeff28695aaa38a128208a91a",
+ "app_sha256": "47dc9f01fa06b6c0ba392a0153925bd5e68a79139f293c090bb1a83d84973481",
+ "dragon_sha256": "16f71859270dcfb87d82ef3e49bfe604fd0b1e639f0263f55801a115f2fcb253",
+ "git_status_at_start": " M tools/verify/phase3_fix8_gate.py\n M tools/verify/ui_harness/src/fix14.rs\n?? docs/phase3-fix8/UX_DELTA.md\n?? docs/phase3-fix8/UX_R1_REVIEW.md\n?? docs/phase3-fix8/shots/\n",
+ "steps": {
+  "dragon_repair": {
+   "ok": false,
+   "checks": {
+    "exit_zero": false,
+    "not_timeout": true,
+    "verdict_repaired": false,
+    "result_status_repaired": false,
+    "result_watertight": false,
+    "kernel_valid": false,
+    "issues_remaining_zero": true,
+    "triangles_positive": true,
+    "stdout_no_NOT_watertight": false,
+    "stdout_no_blocking_could_not_fix": true,
+    "stl_written": true,
+    "check_mesh_strict": false,
+    "check_mesh_triangles_match": true,
+    "honesty_reported_eq_independent": true,
+    "honest_accounting_no_zero_remaining_nonwatertight": false,
+    "wall_within_limit": true
+   },
+   "wall_s": 4.084,
+   "exit": 1,
+   "timeout": false,
+   "targets": {
+    "wall_target_s": 6.0,
+    "wall_le_target": true
+   },
+   "result": {
+    "status": "partially_repaired",
+    "triangles": 500040,
+    "watertight": false,
+    "volume_mm3": 352046.9277377454,
+    "issues_found": 4,
+    "issues_fixed": 4,
+    "issues_remaining": 0,
+    "warnings": 0
+   },
+   "deep": null,
+   "kernel_status": "mesh is not closed and manifold; mesh is edge-watertight but kernel-invalid",
+   "check_mesh": {
+    "triangles": 500040,
+    "watertight": false,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 6,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "signed_volume": 352046.9277377454,
+    "connected_components": 1
+   },
+   "stl_sha256": "cdb810eeb2e940bd5d300bc087cf41f60edfd2f603ec37c8b7034a0007f56a9d",
+   "stdout_tail": "Found 5 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid.\nFixed: filled 7 open holes (13 triangles).\nFound 3 duplicate faces (warning) \u2014 the same surface appears more than once.\nFixed: removed 3 duplicate faces.\nFound 7 non-manifold edges (blocking) \u2014 more than two faces meet at the same edge.\nFixed: resolved 7 non-manifold edges (removed 7 fin/excess triangles, filled 7 holes).\nFound 5 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 7 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\nWarning: Kernel rejected repaired mesh: mesh is not closed and manifold\nResult: Partially repaired \u2014 4 found, 4 fixed, 0 remaining (issues). Mesh is NOT watertight.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-dragon/dragon_head_1.stl\n[repair] repairing 500037 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p38f-gate/dragon_repair_out.stl\n",
+   "input_sha256": "16f71859270dcfb87d82ef3e49bfe604fd0b1e639f0263f55801a115f2fcb253",
+   "input_sha_ok": true,
+   "elapsed_s": 28.53
+  },
+  "dragon_deep": {
+   "ok": true,
+   "checks": {
+    "exit_zero": true,
+    "not_timeout": true,
+    "verdict_repaired": true,
+    "result_status_repaired": true,
+    "result_watertight": true,
+    "kernel_valid": true,
+    "issues_remaining_zero": true,
+    "triangles_positive": true,
+    "stdout_no_NOT_watertight": true,
+    "stdout_no_blocking_could_not_fix": true,
+    "stl_written": true,
+    "check_mesh_strict": true,
+    "check_mesh_triangles_match": true,
+    "honesty_reported_eq_independent": true,
+    "honest_accounting_no_zero_remaining_nonwatertight": true,
+    "wall_within_limit": true,
+    "deep_watertight": true,
+    "deep_rounds_1_to_5": true
+   },
+   "wall_s": 8.817,
+   "exit": 0,
+   "timeout": false,
+   "targets": {
+    "wall_target_s": 15.0,
+    "wall_le_target": true
+   },
+   "result": {
+    "status": "repaired",
+    "triangles": 500040,
+    "watertight": true,
+    "volume_mm3": 352046.59502020566,
+    "issues_found": 4,
+    "issues_fixed": 4,
+    "issues_remaining": 0,
+    "warnings": 1
+   },
+   "deep": {
+    "rounds": 2,
+    "watertight": true,
+    "elapsed_s": 5.694
+   },
+   "kernel_status": "NoError (volume 352046.595020)",
+   "check_mesh": {
+    "triangles": 500040,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "signed_volume": 352046.59502020566,
+    "connected_components": 1
+   },
+   "stl_sha256": "2b541efe0e769aec1a7500d25e202e25766b43de5412d865870aadcdfdf9093d",
+   "stdout_tail": "Found 5 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid.\nFixed: filled 7 open holes (13 triangles).\nFound 3 duplicate faces (warning) \u2014 the same surface appears more than once.\nFixed: removed 3 duplicate faces.\nFound 7 non-manifold edges (blocking) \u2014 more than two faces meet at the same edge.\nFixed: resolved 7 non-manifold edges (removed 7 fin/excess triangles, filled 7 holes).\nFound 5 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 7 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\nFound 19 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Repaired \u2014 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-dragon/dragon_head_1.stl\n[repair] repairing 500037 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n[repair] deep round 2/5\n[repair] deep repair finished: 2 round(s), 5.7 s, watertight=true\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-p38f-gate/dragon_deep_out.stl\n",
+   "elapsed_s": 33.98
+  },
+  "owlbear": {
+   "ok": true,
+   "checks": {
+    "input_copy_sha": true,
+    "normal_no_crash_or_timeout": true,
+    "normal_honest": true,
+    "normal_no_zero_remaining_nonwatertight": true,
+    "deep_ok": true
+   },
+   "input_sha256": "36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df",
+   "normal_repaired": false,
+   "normal_partial_honest": true,
+   "normal": {
+    "ok": false,
+    "checks": {
+     "exit_zero": false,
+     "not_timeout": true,
+     "verdict_repaired": false,
+     "result_status_repaired": false,
+     "result_watertight": false,
+     "kernel_valid": false,
+     "issues_remaining_zero": false,
+     "triangles_positive": true,
+     "stdout_no_NOT_watertight": false,
+     "stdout_no_blocking_could_not_fix": false,
+     "stl_written": true,
+     "check_mesh_strict": false,
+     "check_mesh_triangles_match": true,
+     "honesty_reported_eq_independent": true,
+     "honest_accounting_no_zero_remaining_nonwatertight": true,
+     "wall_within_limit": true
+    },
+    "wall_s": 16.08,
+    "exit": 1,
+    "result": {
+     "status": "partially_repaired",
+     "triangles": 1600004,
+     "watertight": false,
+     "volume_mm3": 4378.051490087987,
+     "issues_found": 7,
+     "issues_fixed": 6,
+     "issues_remaining": 1,
+     "warnings": 0
+    },
+    "deep": null
+   },
+   "deep": {
+    "ok": true,
+    "checks": {
+     "exit_zero": true,
+     "not_timeout": true,
+     "verdict_repaired": true,
+     "result_status_repaired": true,
+     "result_watertight": true,
+     "kernel_valid": true,
+     "issues_remaining_zero": true,
+     "triangles_positive": true,
+     "stdout_no_NOT_watertight": true,
+     "stdout_no_blocking_could_not_fix": true,
+     "stl_written": true,
+     "check_mesh_strict": true,
+     "check_mesh_triangles_match": true,
+     "honesty_reported_eq_independent": true,
+     "honest_accounting_no_zero_remaining_nonwatertight": true,
+     "wall_within_limit": true,
+     "deep_watertight": true,
+     "deep_rounds_1_to_5": true
+    },
+    "wall_s": 44.01,
+    "exit": 0,
+    "result": {
+     "status": "repaired",
+     "triangles": 1600010,
+     "watertight": true,
+     "volume_mm3": 4378.051473729198,
+     "issues_found": 7,
+     "issues_fixed": 7,
+     "issues_remaining": 0,
+     "warnings": 1
+    },
+    "deep": {
+     "rounds": 3,
+     "watertight": true,
+     "elapsed_s": 31.741
+    }
+   },
+   "normal_stl_sha256": "172b3063023d5c2f4c769f8b7320495f07603c9b1a37770e98fcd068c5e2c109",
+   "deep_stl_sha256": "80fcf813e61d8d48dd7029ea1a20b784df254ec9adcc225402a7b5e1e4fa5598",
+   "elapsed_s": 216.59
+  },
+  "corpus_sweep": {
+   "ok": true,
+   "checks": {
+    "sweep_exit_zero": true,
+    "baseline_sweep_present": true,
+    "all_files_attempted": true,
+    "no_missing_files": true,
+    "no_status_regression": true,
+    "no_new_errors_or_timeouts": true,
+    "no_zero_remaining_nonwatertight": true
+   },
+   "wall_s": 25.012,
+   "exit": 0,
+   "baseline": {
+    "label": "baseline-362807b",
+    "fettle_sha256": "60abee58e63f473d54e3bb1b43c31bcdd854febeeff28695aaa38a128208a91a",
+    "corpus_files": 200,
+    "attempted": 200,
+    "status_histogram": {
+     "checked": 111,
+     "clean": 77,
+     "partially_repaired": 1,
+     "repaired": 11
+    },
+    "verdict_histogram": {
+     "checked": 111,
+     "clean": 77,
+     "partially_repaired": 1,
+     "repaired": 11
+    },
+    "exit_histogram": {
+     "0": 199,
+     "1": 1
+    },
+    "timeouts": [],
+    "errors": [],
+    "zero_remaining_nonwatertight_or_kernel_invalid": []
+   },
+   "after": {
+    "label": "after",
+    "fettle_sha256": "60abee58e63f473d54e3bb1b43c31bcdd854febeeff28695aaa38a128208a91a",
+    "corpus_files": 200,
+    "attempted": 200,
+    "status_histogram": {
+     "checked": 111,
+     "clean": 77,
+     "partially_repaired": 1,
+     "repaired": 11
+    },
+    "verdict_histogram": {
+     "checked": 111,
+     "clean": 77,
+     "partially_repaired": 1,
+     "repaired": 11
+    },
+    "exit_histogram": {
+     "0": 199,
+     "1": 1
+    },
+    "kernel_valid_histogram": {
+     "True": 200
+    },
+    "timeouts": [],
+    "errors": [],
+    "zero_remaining_nonwatertight_or_kernel_invalid": []
+   },
+   "regressions": [],
+   "new_errors": [],
+   "missing_after": [],
+   "elapsed_s": 25.02
+  }
+ },
+ "finished": "2026-12-26T08:22:45-0700",
+ "passed": false
+}
