@@ -93,6 +93,7 @@ fn all_dialogs() -> Vec<(Dialog, f32)> {
                 result: "Result: ok".into(),
                 target_name: None,
                 deep_offer: false,
+                error: false,
             }),
             560.0,
         ),
@@ -563,6 +564,7 @@ fn short_dialogs_shrink_wrap_footer_and_tall_repair_scrolls() {
         result: "Result: Repaired.".into(),
         target_name: None,
         deep_offer: false,
+        error: false,
     }));
     h.run();
     let card = card_rect(&h, 560.0);

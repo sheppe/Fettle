@@ -99,6 +99,41 @@ pub struct RepairMeta {
     pub remaining_category: Option<String>,
     pub item_lines: Vec<String>,
     pub result_line: String,
+    /// Kernel validation outcome when it ran; `None` when validation was
+    /// skipped (the UI repair path skips the monolithic kernel check).
+    pub kernel_ok: Option<bool>,
+}
+
+impl RepairMeta {
+    /// D-F8-1: offer `Try deep repair (slower)` whenever the repair did not
+    /// reach a clean, watertight, kernel-valid outcome. Never gate the offer
+    /// on `remaining` alone — a partial or kernel-rejected result can carry a
+    /// zero issue counter and must not dead-end.
+    pub fn deep_offer(&self) -> bool {
+        self.remaining > 0
+            || !self.after_watertight
+            || !matches!(
+                self.status.as_str(),
+                "clean" | "checked" | "repaired" | "flagged"
+            )
+            || self.kernel_ok == Some(false)
+    }
+}
+
+/// Kernel outcome for a repair report: `None` when kernel validation did not
+/// run, so an unknown result never masquerades as accepted or rejected.
+fn report_kernel_ok(report: &fettle_repair::RepairReport) -> Option<bool> {
+    if report.kernel_checked {
+        Some(report.kernel_valid)
+    } else if report
+        .warnings
+        .iter()
+        .any(|w| w.contains("Kernel rejected repaired mesh"))
+    {
+        Some(false)
+    } else {
+        None
+    }
 }
 
 /// Result of a cancellable UI repair run. Cancellation is explicitly distinct
@@ -203,7 +238,32 @@ fn partial_result_line(
     warnings: usize,
     after_watertight: bool,
 ) -> String {
-    if remaining == 0 && after_watertight {
+    let kernel_rejected = report.kernel_checked && !report.kernel_valid
+        || report
+            .warnings
+            .iter()
+            .any(|w| w.contains("Kernel rejected repaired mesh"));
+    let residue_line = || {
+        let prefix = if fixed > 0 {
+            "Partially repaired"
+        } else {
+            "Could not repair"
+        };
+        let residue = if kernel_rejected {
+            "kernel rejected the repaired mesh"
+        } else if report.post.inconsistent_edges > 0 || report.post.inverted_shells > 0 {
+            "flipped normals remain"
+        } else {
+            "the mesh is still not watertight"
+        };
+        let closing = if after_watertight && !kernel_rejected {
+            "Mesh is watertight but not cleanly printable."
+        } else {
+            "Mesh is NOT watertight."
+        };
+        format!("{prefix} — {found} found, {fixed} fixed; {residue}. {closing}")
+    };
+    if remaining == 0 && after_watertight && !kernel_rejected {
         if found == 0 && warnings == 0 {
             return format!(
                 "Already clean — 0 issues found. Checked {} triangles; the model was not changed.",
@@ -239,6 +299,9 @@ fn partial_result_line(
             "Repaired — {found} found, {fixed} fixed, 0 remaining. Mesh is watertight."
         );
     }
+    if remaining == 0 {
+        return residue_line();
+    }
     let category = report
         .issues
         .iter()
@@ -257,9 +320,13 @@ fn partial_result_line(
             other => other,
         })
         .unwrap_or("issues");
-    if after_watertight {
+    if after_watertight && !kernel_rejected {
         format!(
             "Partially repaired — {found} found, {fixed} fixed, {remaining} remaining ({category}). Mesh is watertight but not cleanly printable."
+        )
+    } else if fixed > 0 {
+        format!(
+            "Partially repaired — {found} found, {fixed} fixed, {remaining} remaining ({category}). Mesh is NOT watertight."
         )
     } else {
         format!(
@@ -331,14 +398,20 @@ fn add_export_self_intersection_issue(report: &mut fettle_repair::RepairReport, 
     report.result.issues_remaining = remaining;
     report.result.issues_found = fixed + remaining + flagged;
     report.result.warnings = warnings;
-    let status = if remaining > 0 {
+    let status = if remaining > 0 || !report.result.watertight {
         if fixed > 0 {
             "partially_repaired"
         } else {
             "could_not_repair"
         }
-    } else {
+    } else if fixed > 0 {
         "repaired"
+    } else if flagged > 0 {
+        "flagged"
+    } else if warnings > 0 {
+        "checked"
+    } else {
+        "clean"
     };
     report.result.status = status.to_string();
     report.verdict = status.to_string();
@@ -1271,6 +1344,7 @@ impl Engine {
             remaining_category,
             item_lines: extra,
             result_line,
+            kernel_ok: report_kernel_ok(&report),
         });
         Ok(out)
     }
@@ -1476,6 +1550,7 @@ impl Engine {
                     warnings,
                     after_watertight,
                 ),
+                kernel_ok: report_kernel_ok(&report),
             });
             Ok(RepairUiOutcome::Done(Box::new(out)))
         } else {
@@ -1505,6 +1580,7 @@ impl Engine {
                     warnings,
                     after_watertight,
                 ),
+                kernel_ok: report_kernel_ok(&report),
             });
             Ok(RepairUiOutcome::Done(Box::new(out)))
         }

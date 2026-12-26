@@ -234,6 +234,11 @@ fn sentence(mut s: String) -> String {
     s
 }
 
+/// Plain house-style sentence for a repair error item / Result line.
+fn repair_error_sentence(raw: &str) -> String {
+    capitalize(&sentence(raw.to_string()))
+}
+
 fn parse_f64(s: &str) -> Option<f64> {
     let v: f64 = s.trim().parse().ok()?;
     v.is_finite().then_some(v)
@@ -426,13 +431,18 @@ pub struct ImportStlDlg {
 #[derive(Clone, Debug, PartialEq)]
 pub struct RepairReportDlg {
     pub title: String,
+    /// Empty when metrics are unknown (repair error path); rendered omitted.
     pub before: String,
+    /// Empty when metrics are unknown (repair error path); rendered omitted.
     pub after: String,
     pub items: Vec<String>,
     pub result: String,
     pub target_name: Option<String>,
-    /// Blocking issues remain -> D4 offers the iterative deep repair pass.
+    /// D-F8-1: the repair did not reach a clean, watertight, kernel-valid
+    /// outcome; offer the iterative deep repair pass.
     pub deep_offer: bool,
+    /// Repair returned `Err` (D-F8-2): keep the status bar error styling.
+    pub error: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -924,6 +934,8 @@ struct Worker {
     kind: BusyKind,
     progress: Arc<Mutex<BusyProgress>>,
     err_cmd: Command,
+    /// Target object name for repair/deep-repair workers (D-F8-2 error dialog).
+    repair_target: Option<String>,
     _thread: std::thread::JoinHandle<()>,
 }
 
@@ -1490,6 +1502,7 @@ fn dialog_layout_key(dlg: &Dialog, viewport_h: f32) -> u64 {
             2u8,
             d.items.len(),
             d.deep_offer,
+            d.error,
             d.before.len(),
             d.after.len(),
             d.title.len(),
@@ -2547,7 +2560,7 @@ impl FettleApp {
                 Ok(out) => {
                     any |= out.undoable;
                     if let Some(meta) = &out.repair
-                        && (meta.found > 0 || meta.warnings > 0)
+                        && (meta.found > 0 || meta.warnings > 0 || meta.deep_offer())
                     {
                         self.set_status(out.result.clone(), false);
                         last_report = Some(self.report_dialog(name, meta));
@@ -2558,8 +2571,9 @@ impl FettleApp {
                     }
                 }
                 Err(e) => {
-                    let msg = capitalize(&sentence(e.message));
-                    self.set_status(msg, true);
+                    let msg = repair_error_sentence(&e.message);
+                    self.set_status(msg.clone(), true);
+                    last_report = Some(self.repair_error_dialog(name, &msg));
                 }
             }
         }
@@ -2598,7 +2612,25 @@ impl FettleApp {
             items: meta.item_lines.clone(),
             result: format!("Result: {}", meta.result_line),
             target_name: Some(name.to_string()),
-            deep_offer: meta.remaining > 0,
+            deep_offer: meta.deep_offer(),
+            error: false,
+        }
+    }
+
+    /// D-F8-2: a repair that fails opens the report dialog for that object
+    /// instead of dead-ending on a red status line. Metrics are unknown, so
+    /// `before`/`after` stay empty (the renderer omits them), the plain error
+    /// sentence is the item line, and deep repair remains offerable.
+    fn repair_error_dialog(&self, name: &str, msg: &str) -> RepairReportDlg {
+        RepairReportDlg {
+            title: format!("Repair report — \"{name}\""),
+            before: String::new(),
+            after: String::new(),
+            items: vec![msg.to_string()],
+            result: format!("Result: Could not repair — {msg}"),
+            target_name: Some(name.to_string()),
+            deep_offer: true,
+            error: true,
         }
     }
 
@@ -2985,6 +3017,7 @@ impl FettleApp {
             kind,
             progress,
             err_cmd,
+            repair_target: None,
             _thread: thread,
         });
     }
@@ -3130,6 +3163,7 @@ impl FettleApp {
             kind: BusyKind::Import,
             progress,
             err_cmd,
+            repair_target: None,
             _thread: thread,
         });
     }
@@ -3196,7 +3230,7 @@ impl FettleApp {
             });
         });
         let err_cmd = Command::Repair {
-            targets: Some(vec![name]),
+            targets: Some(vec![name.clone()]),
             thickness_mm: 0.8,
         };
         self.busy = Some(Worker {
@@ -3207,6 +3241,7 @@ impl FettleApp {
             kind,
             progress,
             err_cmd,
+            repair_target: Some(name),
             _thread: thread,
         });
     }
@@ -3234,6 +3269,7 @@ impl FettleApp {
                     w.cancel.load(Ordering::Relaxed) || msg.generation != self.gen_counter;
                 let kind = w.kind;
                 let err_cmd = w.err_cmd.clone();
+                let repair_target = w.repair_target.clone();
                 self.busy = None;
                 if cancelled {
                     self.pending_import = None;
@@ -3251,7 +3287,11 @@ impl FettleApp {
                                 .and_then(|id| self.engine.scene.object(*id))
                                 .map(|o| o.name.clone())
                                 .unwrap_or_else(|| "object".to_string());
-                            if kind == BusyKind::DeepRepair || meta.found > 0 || meta.warnings > 0 {
+                            if kind == BusyKind::DeepRepair
+                                || meta.found > 0
+                                || meta.warnings > 0
+                                || meta.deep_offer()
+                            {
                                 open_report = Some(self.report_dialog(&name, meta));
                             }
                         }
@@ -3350,8 +3390,22 @@ impl FettleApp {
                             },
                             _ => err_cmd,
                         };
-                        let msg = self.map_engine_error(&cmd, &raw);
-                        self.set_status(msg, true);
+                        let is_repair = matches!(kind, BusyKind::Repair | BusyKind::DeepRepair);
+                        if is_repair && raw == "repair was cancelled" {
+                            // Defensive: cancellation is not an error report.
+                            return;
+                        }
+                        let msg = if is_repair {
+                            repair_error_sentence(&raw)
+                        } else {
+                            self.map_engine_error(&cmd, &raw)
+                        };
+                        self.set_status(msg.clone(), true);
+                        if is_repair {
+                            let name = repair_target.unwrap_or_else(|| "object".to_string());
+                            self.dialog =
+                                Some(Dialog::RepairReport(self.repair_error_dialog(&name, &msg)));
+                        }
                     }
                 }
             }
@@ -7788,9 +7842,15 @@ impl FettleApp {
                     }
                 }
                 Dialog::RepairReport(d) => {
-                    ui.label(&d.before);
-                    ui.label(&d.after);
-                    ui.separator();
+                    if !d.before.is_empty() || !d.after.is_empty() {
+                        if !d.before.is_empty() {
+                            ui.label(&d.before);
+                        }
+                        if !d.after.is_empty() {
+                            ui.label(&d.after);
+                        }
+                        ui.separator();
+                    }
                     for line in &d.items {
                         ui.label(line);
                     }
@@ -8866,7 +8926,11 @@ impl FettleApp {
                 let busy_now = self.busy.is_some();
                 dialog_row(ui, |ui| {
                     if dialog_primary_button(ui, "Close", true).clicked() {
-                        if let Some(m) = &d.result.strip_prefix("Result: ") {
+                        if d.error {
+                            if let Some(s) = d.items.first() {
+                                self.set_status(s.clone(), true);
+                            }
+                        } else if let Some(m) = &d.result.strip_prefix("Result: ") {
                             self.set_status(format!("Result: {}", m), false);
                         }
                         self.dialog = None;
@@ -9496,6 +9560,183 @@ mod ui_shell_tests {
 }
 
 #[cfg(test)]
+mod phase38_report_tests {
+    use super::*;
+    use fettle_geom::shapes::box_mesh;
+
+    fn meta(
+        status: &str,
+        remaining: usize,
+        after_watertight: bool,
+        kernel_ok: Option<bool>,
+    ) -> RepairMeta {
+        RepairMeta {
+            before_tris: 12,
+            before_watertight: false,
+            before_volume: 1_000.0,
+            after_tris: 12,
+            after_watertight,
+            after_volume: 1_000.0,
+            status: status.to_string(),
+            found: 1,
+            fixed: 1,
+            remaining,
+            warnings: 0,
+            remaining_category: None,
+            item_lines: vec!["Found 1 open hole (blocking).".to_string()],
+            result_line: "Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight."
+                .to_string(),
+            kernel_ok,
+        }
+    }
+
+    #[test]
+    fn report_dialog_offer_matches_repair_outcome_states() {
+        let app = FettleApp::with_options(AppOptions::default());
+        let cases = [
+            ("clean", 0, true, Some(true), false),
+            ("checked", 0, true, None, false),
+            ("repaired", 0, true, Some(true), false),
+            ("flagged", 0, true, Some(true), false),
+            ("partially_repaired", 1, true, Some(true), true),
+            // dragon-head class: zero remaining counter but partial/non-watertight.
+            ("partially_repaired", 0, false, None, true),
+            ("could_not_repair", 0, false, None, true),
+            ("repaired", 0, true, Some(false), true),
+        ];
+        for (status, remaining, wt, kernel, want_offer) in cases {
+            let dlg = app.report_dialog("part", &meta(status, remaining, wt, kernel));
+            assert_eq!(
+                dlg.deep_offer, want_offer,
+                "status={status} remaining={remaining} watertight={wt} kernel={kernel:?}"
+            );
+            assert_eq!(dlg.title, "Repair report — \"part\"");
+            assert_eq!(dlg.target_name.as_deref(), Some("part"));
+            assert!(dlg.before.starts_with("Before: "));
+            assert!(dlg.after.starts_with("After: "));
+        }
+    }
+
+    #[test]
+    fn sync_repair_error_opens_error_report_dialog_with_deep_offer() {
+        let mut app = FettleApp::with_options(AppOptions::default());
+        let digest = app.scene_digest();
+        let undo = app.engine.undo_depth();
+        app.act_repair(Some(vec!["missing".to_string()]));
+        let dlg = match &app.dialog {
+            Some(Dialog::RepairReport(d)) => d.clone(),
+            other => panic!("expected repair report dialog, got {other:?}"),
+        };
+        assert_eq!(dlg.title, "Repair report — \"missing\"");
+        assert!(
+            dlg.before.is_empty(),
+            "no invented metrics: {:?}",
+            dlg.before
+        );
+        assert!(dlg.after.is_empty(), "no invented metrics: {:?}", dlg.after);
+        assert_eq!(dlg.items, vec!["Unknown object \"missing\".".to_string()]);
+        assert_eq!(
+            dlg.result,
+            "Result: Could not repair — Unknown object \"missing\"."
+        );
+        assert_eq!(dlg.target_name.as_deref(), Some("missing"));
+        assert!(dlg.deep_offer);
+        assert!(app.status_error);
+        assert_eq!(app.status, "Unknown object \"missing\".");
+        assert_eq!(app.scene_digest(), digest);
+        assert_eq!(app.engine.undo_depth(), undo);
+    }
+
+    #[test]
+    fn async_repair_worker_error_opens_error_report_dialog() {
+        let mut app = FettleApp::with_options(AppOptions::default());
+        app.engine.scene.objects.clear();
+        let id = app.engine.scene.alloc_id();
+        app.engine.scene.objects.push(Object::new(
+            id,
+            "part".to_string(),
+            "test",
+            None,
+            box_mesh(Vec3::ZERO, Vec3::splat(10.0)),
+            Mat4::IDENTITY,
+            None,
+            true,
+        ));
+        app.engine.scene.selection = vec![id];
+        let digest = app.scene_digest();
+        app.start_async_repair("missing".to_string(), false, 5, 600.0);
+        assert!(app.is_busy());
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while app.is_busy() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(5));
+            app.poll_async();
+        }
+        assert!(!app.is_busy(), "worker did not finish");
+        let dlg = match &app.dialog {
+            Some(Dialog::RepairReport(d)) => d.clone(),
+            other => panic!("expected repair report dialog, got {other:?}"),
+        };
+        assert_eq!(dlg.title, "Repair report — \"missing\"");
+        assert!(dlg.before.is_empty());
+        assert!(dlg.after.is_empty());
+        assert_eq!(dlg.items, vec!["Unknown object \"missing\".".to_string()]);
+        assert_eq!(
+            dlg.result,
+            "Result: Could not repair — Unknown object \"missing\"."
+        );
+        assert_eq!(dlg.target_name.as_deref(), Some("missing"));
+        assert!(dlg.deep_offer);
+        assert!(app.status_error);
+        assert_eq!(app.status, "Unknown object \"missing\".");
+        assert_eq!(app.scene_digest(), digest);
+    }
+
+    #[test]
+    fn deep_repair_can_be_started_from_error_report_dialog_state() {
+        let mut app = FettleApp::with_options(AppOptions::default());
+        app.engine.scene.objects.clear();
+        let id = app.engine.scene.alloc_id();
+        app.engine.scene.objects.push(Object::new(
+            id,
+            "part".to_string(),
+            "test",
+            None,
+            box_mesh(Vec3::ZERO, Vec3::splat(10.0)),
+            Mat4::IDENTITY,
+            None,
+            true,
+        ));
+        app.engine.scene.selection = vec![id];
+        // An error-state dialog still names its target so deep repair is usable.
+        let dlg = app.repair_error_dialog("part", "Unknown object \"part\".");
+        assert_eq!(dlg.target_name.as_deref(), Some("part"));
+        assert!(dlg.deep_offer);
+        app.start_async_repair(dlg.target_name.clone().expect("target"), true, 5, 600.0);
+        assert!(app.is_busy());
+        assert_eq!(
+            app.busy.as_ref().map(|w| w.kind),
+            Some(BusyKind::DeepRepair)
+        );
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while app.is_busy() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(5));
+            app.poll_async();
+        }
+        assert!(!app.is_busy());
+        match &app.dialog {
+            Some(Dialog::RepairReport(d)) => {
+                assert_eq!(d.title, "Repair report — \"part\"");
+                assert!(
+                    !d.result
+                        .starts_with("Result: Could not repair — Unknown object")
+                );
+            }
+            other => panic!("expected replacement report dialog, got {other:?}"),
+        }
+    }
+}
+
+#[cfg(test)]
 mod phase38_cancel_tests {
     use super::*;
     use fettle_geom::shapes::box_mesh;
@@ -9595,6 +9836,7 @@ mod phase38_cancel_tests {
                     targets: None,
                     thickness_mm: 0.8,
                 },
+                repair_target: None,
                 _thread: handle,
             },
             tx,
