@@ -686,11 +686,10 @@ fn repair_with_control_impl(
                 Some(t) => t,
                 None => fill::fan_fill(lp),
             };
-            if tris.is_empty() {
-                failed += 1;
-                continue;
-            }
-            if !fill_patch_is_valid(&tris, &edge_counts, &face_keys) {
+            if tris.is_empty()
+                || !fill::patch_is_loop_triangulation(&tris, lp)
+                || !fill_patch_is_valid(&tris, &edge_counts, &face_keys)
+            {
                 failed += 1;
                 continue;
             }
@@ -772,25 +771,44 @@ fn repair_with_control_impl(
                 pinch_splits
             ),
         ));
-        // Splitting can expose inconsistent windings inside the newly separate
-        // sheets; make winding consistent again before shell orientation.
-        let orient2 = orient_consistent(&mut mesh);
+    }
+
+    // ---- 6b. restore winding consistency after topology repair ----
+    // Hole filling and vertex splits change face adjacency; re-propagate
+    // orientation before shell normalization and diagnostics so a patch cannot
+    // leave conflicting winding behind.
+    progress("orient_after");
+    let topology_touched = filled_loops > 0
+        || removed_dangling > 0
+        || split > 0
+        || pinch_splits > 0
+        || orient.faces_flipped > 0;
+    let orient_after = if topology_touched {
+        let s = orient_consistent(&mut mesh);
         ctl.poll()?;
-        if orient2.faces_flipped > 0 {
-            actions.push(item(
-                "reorient_faces",
-                orient2.faces_flipped,
-                format!(
-                    "Reoriented {} faces after pinch separation so shared edges run in opposite directions.",
-                    orient2.faces_flipped
-                ),
-            ));
-        }
+        s
+    } else {
+        fettle_geom::OrientStats::default()
+    };
+    if orient_after.faces_flipped > 0 {
+        actions.push(item(
+            "reorient_faces",
+            orient_after.faces_flipped,
+            format!(
+                "Reoriented {} faces after topology repair so shared edges run in opposite directions.",
+                orient_after.faces_flipped
+            ),
+        ));
     }
 
     // ---- 7. shell orientation by signed volume ----
     progress("orient_shells");
-    let norm = if pre.inverted_shells > 0 || faces_changed || split > 0 || pinch_splits > 0 {
+    let norm = if pre.inverted_shells > 0
+        || faces_changed
+        || split > 0
+        || pinch_splits > 0
+        || orient_after.faces_flipped > 0
+    {
         let s = normalize_shell_orientation(&mut mesh);
         ctl.poll()?;
         s
@@ -815,10 +833,40 @@ fn repair_with_control_impl(
         || pinch_splits > 0
         || (pre.self_intersections_checked && pre.self_intersections > 0)
         || pre.non_manifold_edges > 0;
+    let mut merge_groups = 0usize;
     if overlap_relevant {
         ctl.poll()?;
-        merge_overlapping_shells(&mut mesh, opts, &mut actions, &mut warnings);
+        merge_groups = merge_overlapping_shells(&mut mesh, opts, &mut actions, &mut warnings);
         ctl.poll()?;
+    }
+    let mut merge_orient = fettle_geom::OrientStats::default();
+    let mut merge_norm = fettle_geom::NormalizeStats::default();
+    if merge_groups > 0 {
+        progress("orient_merge");
+        merge_orient = orient_consistent(&mut mesh);
+        ctl.poll()?;
+        if merge_orient.faces_flipped > 0 {
+            actions.push(item(
+                "reorient_faces",
+                merge_orient.faces_flipped,
+                format!(
+                    "Reoriented {} faces after shell merge so shared edges run in opposite directions.",
+                    merge_orient.faces_flipped
+                ),
+            ));
+        }
+        merge_norm = normalize_shell_orientation(&mut mesh);
+        ctl.poll()?;
+        if merge_norm.shells_flipped > 0 {
+            actions.push(item(
+                "flip_shells",
+                merge_norm.shells_flipped,
+                format!(
+                    "Flipped {} inside-out shell(s) after shell merge so their faces point outward.",
+                    merge_norm.shells_flipped
+                ),
+            ));
+        }
     }
 
     // ---- 9. validate + report ----
@@ -827,6 +875,7 @@ fn repair_with_control_impl(
     ctl.poll()?;
     post.input_vertices = mesh.positions.len();
     post.loose_vertices = 0;
+    let strict_post = strict_watertight(&post);
 
     let mut kernel_valid = false;
     let mut kernel_checked = false;
@@ -846,6 +895,8 @@ fn repair_with_control_impl(
             }
         }
         ctl.poll()?;
+    } else if !opts.validate_with_kernel {
+        kernel_status = "skipped (kernel validation disabled)".to_string();
     } else {
         kernel_status = "skipped (mesh above validation limit)".to_string();
     }
@@ -854,11 +905,6 @@ fn repair_with_control_impl(
     }
 
     let geometry_changed = !actions.is_empty();
-    let merge_groups = actions
-        .iter()
-        .find(|a| a.code == "merge_overlapping_shells")
-        .map(|a| a.count)
-        .unwrap_or(0);
 
     // ---- build UX repair-report issues (fettle.repair-report/1) ----
     let mut issues: Vec<ReportIssue> = Vec::new();
@@ -938,18 +984,30 @@ fn repair_with_control_impl(
             );
         }
 
-        if pre.inconsistent_edges > 0 || pre.inverted_shells > 0 {
+        let pre_orient = pre.inconsistent_edges > 0 || pre.inverted_shells > 0;
+        let post_orient = post.inconsistent_edges > 0 || post.inverted_shells > 0;
+        if pre_orient || post_orient {
             let flipped_faces = count_winding_changes(&winding_ref, &mesh.tris);
-            let remaining = post.inconsistent_edges > 0 || post.inverted_shells > 0;
-            let count = if flipped_faces > 0 {
+            let post_faces = if post_orient {
+                count_unoriented_faces(&mesh, &post)
+            } else {
+                0
+            };
+            let count = if post_orient {
+                post_faces.max(1)
+            } else if flipped_faces > 0 {
                 flipped_faces
-            } else if remaining {
-                pre.inconsistent_edges + pre.inverted_shells
             } else {
                 1
             };
             let face_phrase = plural(count, "flipped face", "flipped faces");
-            let (outcome, fixed) = if !remaining {
+            let severity = if post_orient { "blocking" } else { "warning" };
+            let progressed = orient.faces_flipped > 0
+                || orient_after.faces_flipped > 0
+                || norm.faces_flipped > 0
+                || merge_orient.faces_flipped > 0
+                || merge_norm.faces_flipped > 0;
+            let (outcome, fixed) = if !post_orient {
                 (
                     "fixed",
                     Some(format!(
@@ -957,11 +1015,11 @@ fn repair_with_control_impl(
                         plural(count, "face", "faces")
                     )),
                 )
-            } else if orient.faces_flipped > 0 || norm.faces_flipped > 0 {
+            } else if progressed {
                 (
                     "partial",
                     Some(format!(
-                        "Could not fix: {face_phrase} (warning) — orientation repair left {} conflicting edge(s) and {} inside-out shell(s). Still inside/outside is wrong. Try: inspect non-orientable connections and re-run repair.",
+                        "Could not fix: {face_phrase} (blocking) — orientation repair left {} conflicting edge(s) and {} inside-out shell(s). Still inside/outside is wrong. Try: run deep repair or inspect non-orientable connections.",
                         post.inconsistent_edges, post.inverted_shells
                     )),
                 )
@@ -969,18 +1027,26 @@ fn repair_with_control_impl(
                 (
                     "unfixed",
                     Some(format!(
-                        "Could not fix: {face_phrase} (warning) — winding repair made no progress. Still inside/outside is wrong. Try: inspect face adjacency for non-orientable connections."
+                        "Could not fix: {face_phrase} (blocking) — winding repair made no progress; {} conflicting edge(s) and {} inside-out shell(s) remain. Still inside/outside is wrong. Try: run deep repair or inspect non-orientable connections.",
+                        post.inconsistent_edges, post.inverted_shells
                     )),
+                )
+            };
+            let found = if post_orient {
+                format!(
+                    "Found {face_phrase} (blocking) — faces point inward or have conflicting winding, so inside and outside are wrong."
+                )
+            } else {
+                format!(
+                    "Found {face_phrase} (warning) — faces point inward or have conflicting winding, so inside and outside are wrong."
                 )
             };
             push(
                 "flipped_normals",
-                "warning",
+                severity,
                 count,
                 outcome,
-                format!(
-                    "Found {face_phrase} (warning) — faces point inward or have conflicting winding, so inside and outside are wrong."
-                ),
+                found,
                 fixed,
                 &[
                     (
@@ -988,6 +1054,14 @@ fn repair_with_control_impl(
                         serde_json::json!(pre.inconsistent_edges),
                     ),
                     ("inverted_shells", serde_json::json!(pre.inverted_shells)),
+                    (
+                        "remaining_inconsistent_edges",
+                        serde_json::json!(post.inconsistent_edges),
+                    ),
+                    (
+                        "remaining_inverted_shells",
+                        serde_json::json!(post.inverted_shells),
+                    ),
                     ("faces_flipped", serde_json::json!(flipped_faces)),
                 ],
             );
@@ -1435,6 +1509,20 @@ fn repair_with_control_impl(
         }
     }
 
+    // D-F8-3 invariant: never report `issues_remaining == 0` with a
+    // non-watertight mesh. The pre-conditioned issue blocks above cover every
+    // pre-existing defect; this guard catches any residue introduced by a
+    // repair pass (e.g. a new boundary, non-manifold edge or degenerate face)
+    // that has no pre-repair counterpart to attach an issue to.
+    if !strict_post
+        && !issues
+            .iter()
+            .any(|i| i.outcome == "partial" || i.outcome == "unfixed")
+        && let Some(issue) = residual_post_issue(&mesh, &post)
+    {
+        issues.push(issue);
+    }
+
     let legacy_issues: Vec<RepairItem> = issues
         .iter()
         .map(|i| {
@@ -1464,7 +1552,6 @@ fn repair_with_control_impl(
     // D9: advisory unchanged entries are warnings, not issues. Arithmetic:
     // issues_found = fixed + partial + unfixed + flagged.
     let issues_found_count = issues_fixed_count + issues_remaining_count + issues_flagged_count;
-    let strict_post = strict_watertight(&post);
     let strict_pre = strict_watertight(&pre);
     let status = if issues_remaining_count > 0 {
         if issues_fixed_count > 0 {
@@ -1529,6 +1616,208 @@ fn repair_with_control_impl(
     };
     ctl.poll()?;
     Ok(RepairOutcome { mesh, report })
+}
+
+/// Count faces involved in residual orientation defects (unit: faces, D11):
+/// the faces whose own winding conflicts on the most edges (or all incident
+/// faces when no face dominates) plus faces in inside-out shells. Used for the
+/// blocking residual `flipped_normals` issue count.
+pub fn count_unoriented_faces(mesh: &Mesh, post: &Diagnostics) -> usize {
+    let mut flagged: FxHashSet<u32> = FxHashSet::default();
+    let n_tris = mesh.tris.len();
+    let n_verts = mesh.positions.len();
+    let diag = mesh.bbox().diagonal();
+    let area_eps = diag * diag * 1e-12;
+    let mut active = vec![true; n_tris];
+    for (fi, t) in mesh.tris.iter().enumerate() {
+        active[fi] = t[0] != t[1]
+            && t[1] != t[2]
+            && t[0] != t[2]
+            && (t[0] as usize) < n_verts
+            && (t[1] as usize) < n_verts
+            && (t[2] as usize) < n_verts
+            && mesh.triangle_area(*t) > area_eps;
+    }
+    if post.inconsistent_edges > 0 {
+        let edges = fettle_geom::build_edges_masked(mesh, Some(&active));
+        let mut conflict_count: FxHashMap<u32, usize> = FxHashMap::default();
+        for g in edge_groups(&edges) {
+            if g.len() == 2 && g[0].face != g[1].face && g[0].dir == g[1].dir {
+                for r in g {
+                    *conflict_count.entry(r.face).or_insert(0) += 1;
+                }
+            }
+        }
+        let strong: Vec<u32> = conflict_count
+            .iter()
+            .filter(|(_, n)| **n >= 2)
+            .map(|(&f, _)| f)
+            .collect();
+        if strong.is_empty() {
+            for f in conflict_count.keys() {
+                flagged.insert(*f);
+            }
+        } else {
+            for f in strong {
+                flagged.insert(f);
+            }
+        }
+    }
+    if post.inverted_shells > 0 {
+        let (ncomp, comp_of) = fettle_geom::vertex_components_masked(mesh, Some(&active));
+        let mut vols = vec![0.0f64; ncomp];
+        for (fi, t) in mesh.tris.iter().enumerate() {
+            if !active[fi] {
+                continue;
+            }
+            let c = comp_of[fi];
+            if c == u32::MAX {
+                continue;
+            }
+            let a = mesh.positions[t[0] as usize];
+            let b = mesh.positions[t[1] as usize];
+            let cp = mesh.positions[t[2] as usize];
+            vols[c as usize] += a.dot(b.cross(cp)) / 6.0;
+        }
+        for (fi, &c) in comp_of.iter().enumerate() {
+            if active[fi] && c != u32::MAX && vols[c as usize] < 0.0 {
+                flagged.insert(fi as u32);
+            }
+        }
+    }
+    flagged.len()
+}
+
+/// Last-resort honest blocking issue when the repaired mesh fails the strict
+/// watertight check but no pre-conditioned issue block produced a remaining
+/// entry (D-F8-3 invariant).
+fn residual_post_issue(mesh: &Mesh, post: &Diagnostics) -> Option<ReportIssue> {
+    let (category, severity, count, found, fixed): (&str, &str, usize, String, String) = if post
+        .boundary_edges
+        > 0
+    {
+        let holes = boundary_loops(mesh).len().max(1);
+        (
+            "open_holes",
+            "blocking",
+            holes,
+            format!(
+                "Found {} (blocking) — the repaired mesh still has {} boundary edges and is not closed.",
+                plural(holes, "open hole", "open holes"),
+                post.boundary_edges
+            ),
+            format!(
+                "Could not fix: {} (blocking) — {} boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.",
+                plural(holes, "open hole", "open holes"),
+                post.boundary_edges
+            ),
+        )
+    } else if post.non_manifold_edges > 0 {
+        (
+            "nonmanifold_edges",
+            "blocking",
+            post.non_manifold_edges,
+            format!(
+                "Found {} (blocking) — more than two faces still meet at the same edge.",
+                plural(
+                    post.non_manifold_edges,
+                    "non-manifold edge",
+                    "non-manifold edges"
+                )
+            ),
+            format!(
+                "Could not fix: {} (blocking) — {} remain. Still the mesh is not watertight. Try: resolve 3+-face edges and re-verify the exported mesh.",
+                plural(
+                    post.non_manifold_edges,
+                    "non-manifold edge",
+                    "non-manifold edges"
+                ),
+                post.non_manifold_edges
+            ),
+        )
+    } else if post.non_manifold_vertices > 0 {
+        (
+            "nonmanifold_vertices",
+            "blocking",
+            post.non_manifold_vertices,
+            format!(
+                "Found {} (blocking) — two surface sheets still touch at one vertex (bowtie).",
+                plural(
+                    post.non_manifold_vertices,
+                    "non-manifold vertex",
+                    "non-manifold vertices"
+                )
+            ),
+            format!(
+                "Could not fix: {} (blocking) — {} remain. Still the mesh is not watertight. Try: inspect bowtie vertex fans and re-run repair.",
+                plural(
+                    post.non_manifold_vertices,
+                    "non-manifold vertex",
+                    "non-manifold vertices"
+                ),
+                post.non_manifold_vertices
+            ),
+        )
+    } else if post.degenerate_triangles > 0 {
+        (
+            "degenerate_triangles",
+            "info",
+            post.degenerate_triangles,
+            format!(
+                "Found {} (info) — zero-area or collapsed faces remain after repair.",
+                plural(
+                    post.degenerate_triangles,
+                    "degenerate triangle",
+                    "degenerate triangles"
+                )
+            ),
+            format!(
+                "Could not fix: {} (info) — {} remain. Still they can confuse downstream tools. Try: inspect coordinate precision and repeated vertices.",
+                plural(
+                    post.degenerate_triangles,
+                    "degenerate triangle",
+                    "degenerate triangles"
+                ),
+                post.degenerate_triangles
+            ),
+        )
+    } else if post.inconsistent_edges > 0 || post.inverted_shells > 0 {
+        let faces = count_unoriented_faces(mesh, post).max(1);
+        (
+            "flipped_normals",
+            "blocking",
+            faces,
+            format!(
+                "Found {} (blocking) — faces point inward or have conflicting winding, so inside and outside are wrong.",
+                plural(faces, "flipped face", "flipped faces")
+            ),
+            format!(
+                "Could not fix: {} (blocking) — {} conflicting edge(s) and {} inside-out shell(s) remain after repair. Still inside/outside is wrong. Try: run deep repair or inspect non-orientable connections.",
+                plural(faces, "flipped face", "flipped faces"),
+                post.inconsistent_edges,
+                post.inverted_shells
+            ),
+        )
+    } else if post.volume <= 0.0 {
+        (
+                "flipped_normals",
+                "blocking",
+                1,
+                "Found 1 flipped face (blocking) — the repaired mesh has non-positive signed volume, so it is inside-out or empty.".to_string(),
+                "Could not fix: 1 flipped face (blocking) — the repaired mesh is inside-out or empty. Try: check shell orientation.".to_string(),
+            )
+    } else {
+        return None;
+    };
+    Some(ReportIssue {
+        category: category.to_string(),
+        severity: severity.to_string(),
+        count,
+        outcome: "unfixed".to_string(),
+        found,
+        fixed: Some(fixed),
+        detail: BTreeMap::new(),
+    })
 }
 
 /// Face keys (sorted vertex triples) for the current mesh.
@@ -1764,17 +2053,17 @@ fn merge_overlapping_shells(
     opts: &RepairOptions,
     actions: &mut Vec<RepairItem>,
     warnings: &mut Vec<String>,
-) {
+) -> usize {
     if mesh.tris.len() > opts.overlap_merge_max_tris {
-        return;
+        return 0;
     }
     let (ncomp, comp_of) = face_components(mesh);
     if ncomp <= 1 {
-        return;
+        return 0;
     }
     let pairs = find_intersecting_pairs(mesh, None, 20_000);
     if pairs.is_empty() {
-        return;
+        return 0;
     }
     let mut parent: Vec<u32> = (0..ncomp as u32).collect();
     fn find(parent: &mut [u32], mut x: u32) -> u32 {
@@ -1799,7 +2088,7 @@ fn merge_overlapping_shells(
         }
     }
     if !any_cross {
-        return;
+        return 0;
     }
     let mut comps: Vec<Vec<u32>> = vec![Vec::new(); ncomp];
     for (fi, &c) in comp_of.iter().enumerate() {
@@ -1840,7 +2129,7 @@ fn merge_overlapping_shells(
         }
     }
     if merged_groups == 0 {
-        return;
+        return 0;
     }
     // Reassemble the mesh from replacement shells.
     let mut positions = Vec::new();
@@ -1861,6 +2150,7 @@ fn merge_overlapping_shells(
             merged_groups
         ),
     ));
+    merged_groups
 }
 
 #[cfg(test)]

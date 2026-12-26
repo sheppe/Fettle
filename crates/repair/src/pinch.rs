@@ -825,6 +825,12 @@ pub fn repair_pinches_with_control(
     if cancel.load(Ordering::Relaxed) {
         return None;
     }
+    if fills > 0 {
+        // Filled pinch loops are triangulated combinatorially in loop order;
+        // still re-propagate winding so a patch can never leave conflicting
+        // edges for downstream strict checks.
+        let _ = fettle_geom::orient_consistent(&mut mesh);
+    }
     mesh = weld_exact(&mesh).0;
     let d = diagnose(&mesh);
     let watertight = strict_watertight(&d);

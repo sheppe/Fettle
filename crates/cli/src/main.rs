@@ -278,6 +278,9 @@ fn write_output(path: &str, mesh: &Mesh, colors: Option<&[[u8; 4]]>) -> Result<(
 struct Artifact {
     diag: Diagnostics,
     strict: bool,
+    /// Distinct faces involved in inconsistent winding / inverted shells in
+    /// the re-read exported artifact (D11 face unit for `flipped_normals`).
+    unoriented_faces: usize,
     error: Option<String>,
 }
 
@@ -287,15 +290,18 @@ fn artifact_from_mesh(mesh: &Mesh) -> Artifact {
     match fettle_io::stl::read_ex(&bytes) {
         Ok((m, _)) => {
             let diag = diagnose(&m);
+            let unoriented_faces = fettle_repair::count_unoriented_faces(&m, &diag);
             Artifact {
                 strict: strict_watertight(&diag),
                 diag,
+                unoriented_faces,
                 error: None,
             }
         }
         Err(e) => Artifact {
             diag: Diagnostics::default(),
             strict: false,
+            unoriented_faces: 0,
             error: Some(format!("exported STL could not be re-read: {e}")),
         },
     }
@@ -304,9 +310,11 @@ fn artifact_from_mesh(mesh: &Mesh) -> Artifact {
 fn artifact_from_file(path: &str) -> Result<Artifact, String> {
     let rm = read_input(path)?;
     let diag = diagnose(&rm.mesh);
+    let unoriented_faces = fettle_repair::count_unoriented_faces(&rm.mesh, &diag);
     Ok(Artifact {
         strict: strict_watertight(&diag),
         diag,
+        unoriented_faces,
         error: None,
     })
 }
@@ -382,22 +390,21 @@ fn artifact_issue(a: &Artifact) -> Option<ReportIssue> {
                 plural(d.boundary_edges, "boundary edge", "boundary edges")
             ),
         )
-    } else if d.inconsistent_edges > 0 {
+    } else if d.inconsistent_edges > 0 || d.inverted_shells > 0 {
+        let faces = a.unoriented_faces.max(1);
         (
             "flipped_normals",
-            "warning",
-            d.inconsistent_edges,
+            "blocking",
+            faces,
             format!(
-                "Found {} (warning) — faces point in conflicting directions in the exported mesh.",
-                plural(
-                    d.inconsistent_edges,
-                    "inconsistent edge",
-                    "inconsistent edges"
-                )
+                "Found {} (blocking) — faces point in conflicting directions in the exported mesh.",
+                plural(faces, "flipped face", "flipped faces")
             ),
             format!(
-                "Could not fix: {} flipped-normal problems (warning) — winding is still conflicting in the exported mesh. Try: inspect orientation propagation and re-export.",
-                d.inconsistent_edges
+                "Could not fix: {} (blocking) — {} conflicting edge(s) and {} inside-out shell(s) remain in the exported mesh. Try: inspect orientation propagation and re-export.",
+                plural(faces, "flipped face", "flipped faces"),
+                d.inconsistent_edges,
+                d.inverted_shells
             ),
         )
     } else if d.degenerate_triangles > 0 {
@@ -435,12 +442,12 @@ fn artifact_issue(a: &Artifact) -> Option<ReportIssue> {
         )
     } else if d.volume <= 0.0 {
         (
-                "flipped_normals",
-                "warning",
-                1,
-                "Found 1 orientation problem (warning) — the exported mesh has non-positive signed volume.".to_string(),
-                "Could not fix: 1 orientation problem (warning) — the exported mesh is inside-out or empty. Try: check shell orientation.".to_string(),
-            )
+            "flipped_normals",
+            "blocking",
+            1,
+            "Found 1 flipped face (blocking) — the exported mesh has non-positive signed volume.".to_string(),
+            "Could not fix: 1 flipped face (blocking) — the exported mesh is inside-out or empty. Try: check shell orientation.".to_string(),
+        )
     } else {
         return None;
     };
@@ -535,8 +542,7 @@ fn reconcile_report(
         }
     }
     // Strict-watertight failure in the exported artifact.
-    if report.result.watertight
-        && !artifact.strict
+    if !artifact.strict
         && let Some(issue) = artifact_issue(artifact)
         && !report.issues.iter().any(|i| {
             i.category == issue.category && (i.outcome == "unfixed" || i.outcome == "partial")

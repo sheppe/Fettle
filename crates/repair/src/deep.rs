@@ -9,7 +9,10 @@ use crate::{
     DeepRepairOptions, DeepRepairOutcome, DeepRepairSummary, RepairControl, RepairItem,
     RepairOptions, RepairReport, RepairStop, ReportInput, ReportIssue, ReportResult, item, plural,
 };
-use fettle_geom::{Diagnostics, Mesh, strict_watertight, triangle_area, weld_exact};
+use fettle_geom::{
+    Diagnostics, Mesh, normalize_shell_orientation, orient_consistent, strict_watertight,
+    triangle_area, weld_exact,
+};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -191,7 +194,7 @@ fn partial_message(category: &str, count: usize, remaining: usize, post: &Diagno
             post.boundary_edges
         ),
         "flipped_normals" => format!(
-            "Could not fix: {} (warning) — orientation repair left {} conflicting edge(s) and {} inside-out shell(s) after deep repair. Still inside/outside is wrong. Try: inspect non-orientable connections and re-run repair.",
+            "Could not fix: {} (blocking) — orientation repair left {} conflicting edge(s) and {} inside-out shell(s) after deep repair. Still inside/outside is wrong. Try: inspect non-orientable connections and re-run repair.",
             plural(count, "flipped face", "flipped faces"),
             post.inconsistent_edges,
             post.inverted_shells
@@ -247,6 +250,18 @@ fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue
                         issue.detail.insert(k.to_string(), serde_json::json!(0));
                     }
                 }
+                if issue.category == "flipped_normals" {
+                    for k in [
+                        "inconsistent_edges",
+                        "inverted_shells",
+                        "remaining_inconsistent_edges",
+                        "remaining_inverted_shells",
+                    ] {
+                        if issue.detail.contains_key(k) {
+                            issue.detail.insert(k.to_string(), serde_json::json!(0));
+                        }
+                    }
+                }
                 out.push(issue);
             }
             Some(rem) => {
@@ -259,6 +274,32 @@ fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue
                 for k in ["remaining", "boundary_edges", "intersecting_pairs"] {
                     if issue.detail.contains_key(k) {
                         issue.detail.insert(k.to_string(), serde_json::json!(rem));
+                    }
+                }
+                if issue.category == "flipped_normals" {
+                    if issue.detail.contains_key("inconsistent_edges")
+                        || issue.detail.contains_key("remaining_inconsistent_edges")
+                    {
+                        issue.detail.insert(
+                            "inconsistent_edges".to_string(),
+                            serde_json::json!(post.inconsistent_edges),
+                        );
+                        issue.detail.insert(
+                            "remaining_inconsistent_edges".to_string(),
+                            serde_json::json!(post.inconsistent_edges),
+                        );
+                    }
+                    if issue.detail.contains_key("inverted_shells")
+                        || issue.detail.contains_key("remaining_inverted_shells")
+                    {
+                        issue.detail.insert(
+                            "inverted_shells".to_string(),
+                            serde_json::json!(post.inverted_shells),
+                        );
+                        issue.detail.insert(
+                            "remaining_inverted_shells".to_string(),
+                            serde_json::json!(post.inverted_shells),
+                        );
                     }
                 }
                 out.push(issue);
@@ -421,6 +462,30 @@ fn deep_repair_impl(
                     collapsed
                 ),
             ));
+            // Collapsing vertices rewrites face connectivity; restore winding
+            // consistency before the final diagnostics of this round.
+            let oriented = orient_consistent(&mut mesh);
+            if oriented.faces_flipped > 0 {
+                actions_all.push(item(
+                    "reorient_faces",
+                    oriented.faces_flipped,
+                    format!(
+                        "Reoriented {} faces after sliver cleanup so shared edges run in opposite directions.",
+                        oriented.faces_flipped
+                    ),
+                ));
+            }
+            let normalized = normalize_shell_orientation(&mut mesh);
+            if normalized.shells_flipped > 0 {
+                actions_all.push(item(
+                    "flip_shells",
+                    normalized.shells_flipped,
+                    format!(
+                        "Flipped {} inside-out shell(s) after sliver cleanup so their faces point outward.",
+                        normalized.shells_flipped
+                    ),
+                ));
+            }
         }
         progress("diagnose", round, round, max_rounds);
         if ctl.should_stop() == Some(RepairStop::Cancelled) {
@@ -583,10 +648,21 @@ fn deep_repair_impl(
         }
     } else if !have_round {
         kernel_status = "skipped (time budget reached)".to_string();
+    } else if !opts.validate_with_kernel {
+        kernel_status = "skipped (kernel validation disabled)".to_string();
     } else {
         kernel_status = "skipped (mesh above validation limit)".to_string();
     }
 
+    if !strict_post
+        && !report
+            .issues
+            .iter()
+            .any(|i| i.outcome == "partial" || i.outcome == "unfixed")
+        && let Some(issue) = crate::residual_post_issue(&final_mesh, &final_diag)
+    {
+        report.issues.push(issue);
+    }
     report.issues_found = report
         .issues
         .iter()
@@ -681,6 +757,27 @@ fn timeout_report(
     let warnings = vec![format!(
         "Deep repair stopped at the time budget ({max_time:.1} s) before the first round completed; the mesh was left unchanged."
     )];
+    let issues: Vec<ReportIssue> = if strict {
+        Vec::new()
+    } else {
+        // Diagnostics are computed on the welded copy; give the residual
+        // helper the same topology so boundary-loop counts are meaningful.
+        let welded = weld_exact(input).0;
+        crate::residual_post_issue(&welded, diag)
+            .into_iter()
+            .collect()
+    };
+    let remaining = issues
+        .iter()
+        .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
+        .count();
+    let fixed = issues.iter().filter(|i| i.outcome == "fixed").count();
+    let flagged = issues.iter().filter(|i| i.outcome == "flagged").count();
+    let warnings_count = issues.iter().filter(|i| i.outcome == "unchanged").count();
+    let legacy_issues: Vec<RepairItem> = issues
+        .iter()
+        .map(|i| item(legacy_code(&i.category), i.count, i.found.clone()))
+        .collect();
     RepairReport {
         schema: "fettle.repair-report/1".to_string(),
         file: None,
@@ -697,14 +794,14 @@ fn timeout_report(
             triangles: diag.triangles,
             watertight: strict,
             volume_mm3: diag.volume,
-            issues_found: 0,
-            issues_fixed: 0,
-            issues_remaining: 0,
-            warnings: 0,
+            issues_found: fixed + remaining + flagged,
+            issues_fixed: fixed,
+            issues_remaining: remaining,
+            warnings: warnings_count,
             simplify: None,
         },
-        issues: Vec::new(),
-        issues_found: Vec::new(),
+        issues,
+        issues_found: legacy_issues,
         verdict: status,
         actions_taken: Vec::new(),
         warnings,
@@ -718,7 +815,7 @@ fn timeout_report(
         kernel_status: if opts.validate_with_kernel {
             "skipped (time budget reached)".to_string()
         } else {
-            "skipped".to_string()
+            "skipped (kernel validation disabled)".to_string()
         },
         pre: diag.clone(),
         post: diag.clone(),

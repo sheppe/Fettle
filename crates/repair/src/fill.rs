@@ -138,11 +138,11 @@ fn min_area_fill(
         let c = pts2[j];
         let area2 = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
         if area2.abs() > 1e-24 {
-            if area2 > 0.0 {
-                out.push([loop_verts[i], loop_verts[k], loop_verts[j]]);
-            } else {
-                out.push([loop_verts[i], loop_verts[j], loop_verts[k]]);
-            }
+            // Emit triangles in loop combinatorial order (i < k < j), never
+            // by projected area sign: a non-planar hole can project folded so
+            // one valid triangle's 2D area is negative, and flipping only that
+            // triangle breaks winding consistency with its neighbours.
+            out.push([loop_verts[i], loop_verts[k], loop_verts[j]]);
         }
         reconstruct(i, k, split, pts2, loop_verts, out);
         reconstruct(k, j, split, pts2, loop_verts, out);
@@ -158,27 +158,68 @@ fn min_area_fill(
 /// hull of the projected loop, so a non-convex or near-degenerate projection
 /// can include triangles outside the polygon or covering a loop vertex
 /// internally; reject those and fall back to the index-order DP triangulation.
-fn patch_is_loop_triangulation(tris: &[[u32; 3]], loop_verts: &[u32]) -> bool {
+pub(crate) fn patch_is_loop_triangulation(tris: &[[u32; 3]], loop_verts: &[u32]) -> bool {
     let n = loop_verts.len();
-    if n < 3 || tris.len() != n - 2 {
+    if n < 3 || tris.is_empty() {
         return false;
     }
-    let mut counts: std::collections::HashMap<(u32, u32), u32> = std::collections::HashMap::new();
+    // Collect the actual directed traversals per undirected edge. A valid
+    // fill patch must satisfy the boundary loop's winding: loop edges are
+    // traversed once in loop direction (opposite the adjacent existing face),
+    // every interior edge once in each direction, and any other edge is
+    // balanced. This also handles pinched loops that repeat a vertex (two
+    // subloops sharing one vertex), where a fan/min-area fill is several
+    // triangles around the repeated vertex rather than one n-2 triangulation.
+    let mut dirs: std::collections::HashMap<(u32, u32), Vec<(u32, u32)>> =
+        std::collections::HashMap::new();
+    let mut sorted_faces: HashSet<[u32; 3]> = HashSet::new();
     for t in tris {
         if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
             return false;
         }
+        let mut key = *t;
+        key.sort_unstable();
+        if !sorted_faces.insert(key) {
+            return false;
+        }
         for k in 0..3 {
-            *counts.entry(edge_pair(t[k], t[(k + 1) % 3])).or_insert(0) += 1;
+            let (u, v) = (t[k], t[(k + 1) % 3]);
+            dirs.entry(edge_pair(u, v)).or_default().push((u, v));
         }
     }
+    let mut loop_edges: std::collections::HashMap<(u32, u32), Vec<(u32, u32)>> =
+        std::collections::HashMap::new();
     for i in 0..n {
-        let p = edge_pair(loop_verts[i], loop_verts[(i + 1) % n]);
-        if counts.get(&p).copied() != Some(1) {
+        let (u, v) = (loop_verts[i], loop_verts[(i + 1) % n]);
+        if u == v {
+            return false;
+        }
+        loop_edges.entry(edge_pair(u, v)).or_default().push((u, v));
+    }
+    for (key, expected) in &loop_edges {
+        let Some(occ) = dirs.get(key) else {
+            return false;
+        };
+        // Same multiset of directed traversals as the loop (normally exactly
+        // one occurrence in loop direction).
+        let mut got = occ.clone();
+        let mut want = expected.clone();
+        got.sort_unstable();
+        want.sort_unstable();
+        if got != want {
             return false;
         }
     }
-    counts.values().all(|&c| c <= 2)
+    for (key, occ) in &dirs {
+        if loop_edges.contains_key(key) {
+            continue;
+        }
+        match occ.as_slice() {
+            [(a, b), (c, d)] if (*a, *b) == (*d, *c) => {}
+            _ => return false,
+        }
+    }
+    true
 }
 
 /// Simple fan triangulation fallback for loops where planar CDT fails.
@@ -273,20 +314,25 @@ pub(crate) fn fill_loop_with_counts(
         |_| conflicted = true,
     )
     .ok();
+    let fallback = || {
+        min_area_fill(&pts2, loop_verts, &forbidden)
+            .filter(|tris| patch_is_loop_triangulation(tris, loop_verts))
+    };
     let Some(cdt) = cdt.filter(|c| !conflicted && c.num_vertices() == n) else {
-        return min_area_fill(&pts2, loop_verts, &forbidden);
+        return fallback();
     };
     let mut tris: Vec<[u32; 3]> = Vec::new();
     for face in cdt.inner_faces() {
         let vs = face.vertices();
-        let idx = [
+        let mut idx = [
             vs[0].fix().index(),
             vs[1].fix().index(),
             vs[2].fix().index(),
         ];
         if idx.iter().any(|&i| i >= n) {
-            return min_area_fill(&pts2, loop_verts, &forbidden);
+            return fallback();
         }
+        idx.sort_unstable();
         let a = pts2[idx[0]];
         let b = pts2[idx[1]];
         let c = pts2[idx[2]];
@@ -294,13 +340,10 @@ pub(crate) fn fill_loop_with_counts(
         if area2.abs() <= 1e-24 {
             continue;
         }
-        // Orient every fill triangle CCW in the projection, matching the
-        // boundary loop direction (and therefore the existing surface winding).
-        let t = if area2 > 0.0 {
-            [loop_verts[idx[0]], loop_verts[idx[1]], loop_verts[idx[2]]]
-        } else {
-            [loop_verts[idx[0]], loop_verts[idx[2]], loop_verts[idx[1]]]
-        };
+        // Orient every fill triangle by loop index order (indices 0..n run in
+        // the direction fill triangles must traverse the loop), independent of
+        // Spade's iteration order and the projected area sign.
+        let t = [loop_verts[idx[0]], loop_verts[idx[1]], loop_verts[idx[2]]];
         // Skip fill triangles that project to zero area in 3D.
         let p0 = pts3[idx[0]];
         let p1 = pts3[idx[1]];
@@ -311,13 +354,14 @@ pub(crate) fn fill_loop_with_counts(
         tris.push(t);
     }
     if tris.is_empty() {
-        return min_area_fill(&pts2, loop_verts, &forbidden);
+        return fallback();
     }
     // Spade triangulates the convex hull of the projected points; a non-convex
     // or near-degenerate projection can yield triangles outside the loop or a
-    // vertex covered internally. Only accept a real triangulation of the loop.
+    // vertex covered internally. Only accept a real, correctly wound
+    // triangulation of the loop.
     if !patch_is_loop_triangulation(&tris, loop_verts) {
-        return min_area_fill(&pts2, loop_verts, &forbidden);
+        return fallback();
     }
     let uses_forbidden = tris.iter().any(|t| {
         (0..3).any(|k| {
@@ -328,7 +372,7 @@ pub(crate) fn fill_loop_with_counts(
     if uses_forbidden {
         // CDT picked an already-existing mesh edge as a diagonal; switch to a
         // minimum-area triangulation that avoids forbidden diagonals.
-        return min_area_fill(&pts2, loop_verts, &forbidden);
+        return fallback();
     }
     Some(tris)
 }
@@ -374,6 +418,32 @@ mod tests {
             "triangulation covers {area}, polygon area is 3.2"
         );
         assert!(patch_is_loop_triangulation(&tris, &[0, 1, 2, 3, 4, 5]));
+    }
+
+    /// Non-planar four-vertex hole whose best-fit projection folds: one loop
+    /// triangle has negative projected area while the loop order is correct.
+    /// The fill patch must still follow loop winding (this used to reverse the
+    /// negative-area triangle, leaving 3 inconsistent edges for the repair).
+    #[test]
+    fn folded_nonplanar_loop_fill_keeps_loop_winding() {
+        let pts = [
+            Vec3::new(0.1, 0.2, 0.0),
+            Vec3::new(1.3, 0.1, 0.2),
+            Vec3::new(-0.2, 1.1, 0.1),
+            Vec3::new(0.3, 0.2, 1.4),
+        ];
+        let mesh = Mesh {
+            positions: pts.to_vec(),
+            tris: vec![[0, 1, 2], [0, 2, 3]],
+        };
+        let loops = fettle_geom::boundary_loops(&mesh);
+        assert_eq!(loops.len(), 1);
+        let lp = &loops[0];
+        let tris = fill_loop(&mesh, lp).expect("folded non-planar loop must fill");
+        assert!(
+            patch_is_loop_triangulation(&tris, lp),
+            "fill patch winding must match the boundary loop: loop={lp:?} tris={tris:?}"
+        );
     }
 
     #[test]
