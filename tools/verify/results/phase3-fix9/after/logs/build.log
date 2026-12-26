@@ -1,0 +1,10 @@
+=== after-fix build at 7d8268b (code pin 3284083) 2026-12-26T13:07:12-07:00 load=2.06 4.25 7.52 ===
+   Compiling fettle-app v0.2.0 (/home/sheppe/projects/fettle/crates/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.42s
+RELEASE_EXIT=0
+235 |     out_fettle: PathBuf,
+    |     ^^^^^^^^^^
+
+warning: `fettle-ui-harness` (lib) generated 25 warnings (run `cargo fix --lib -p fettle-ui-harness` to apply 15 suggestions)
+    Finished `release` profile [optimized] target(s) in 15.49s
+HARNESS_EXIT=0

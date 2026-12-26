@@ -1157,6 +1157,7 @@ dependencies = [
  "fettle-app",
  "fettle-geom",
  "fettle-io",
+ "fettle-kernel",
  "fettle-scene",
  "serde",
  "serde_json",
