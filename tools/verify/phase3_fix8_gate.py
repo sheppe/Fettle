@@ -41,7 +41,8 @@ DRAGON = Path("/home/sheppe/.hermes/cache/scratch/fettle-dragon/dragon_head_1.st
 DRAGON_SHA = "16f71859270dcfb87d82ef3e49bfe604fd0b1e639f0263f55801a115f2fcb253"
 DRAGON_BYTES = 25_001_934
 OWL_ATT = Path.home() / ".hermes" / "attachments" / "Owlbear_Cub_01_32mm.stl"
-EXPECTED_HARNESS_CASES = 70
+# 70 cases at phase3-fix8 close; phase3-fix9 added ui_fix15_* (4) -> 74.
+EXPECTED_HARNESS_CASES = 74
 STRICT_ZERO = [
     "boundary_edges", "non_manifold_edges", "non_manifold_vertices",
     "degenerate_triangles", "non_finite_triangles", "orientation_inconsistent_edges",
@@ -358,7 +359,7 @@ def step_harness(ctx):
     checks = {
         "runner_exit_zero": r["exit"] == 0,
         "summary_written": bool(summary),
-        "cases_total_70": summary.get("cases_total_in_binary") == EXPECTED_HARNESS_CASES,
+        "cases_total_74": summary.get("cases_total_in_binary") == EXPECTED_HARNESS_CASES,
         "all_cases_run": len(cases) == EXPECTED_HARNESS_CASES,
         "all_cases_passed": summary.get("cases_passed") == EXPECTED_HARNESS_CASES
                             and summary.get("cases_failed") == 0 and summary.get("passed") is True,
