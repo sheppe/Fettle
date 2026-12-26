@@ -1,0 +1,68 @@
+=== OCR 09_result_success_note.png ===
+w.z
+
+: ® Fettle — Repair. Reshap...
+
+File Edit Add Combine Modify Help
+
+Fettle — Repair. Reshape. Print.
+
+L Import. TExort m Fitview E smooth @nmm Scale +Addv
+Objects ( dragon_repaired — selected primary- 102.6 x 200 x 133 mm
+A Note: the result inherits selfintersections from "dragon_repaired”. x ‘
+
+dragon_repaired
+
+Bed 200 x 200 mm.- Grid 10 mm
+
+50 mm
+[L
+
+® Boolean: Subtract (2 operands) — "dragon_repaired'
+
+"Box 1" — "dragon_repaired” (1 object, 499,822 tr'“ * Repair:
+
+© _ Navigate: RMB orbit - MMB/wheel zoom - Shift+drag pan - F6 fi.. X
+
+GE
+
+iragon_repaired" — wate.
+
+2026-12-26
+
+Sat 1318
+*_ D x
+Properties
+v Obiect
+Selected: 1 object
+Name dragon_repaired
+
+Boundingbox 102.6 x 208 x 133..
+Volume 344,096.7 mm”
+
+Triangles 499,822
+
+_ Transform
+
+Position mm
+X 51.3. Y 100 7 665
+Rotation *
+
+x 0X oz O
+Scale Lock proportions
+x 1y 1z 1
+» Snapping
+
+y Colour
+
+E idie | 499,822 tris | 1 objects
+
+=== OCR 09_note_banner_crop.png ===
+dragon_repaired — selected - primary - 102.6 x 200 x 133 mm
+
+/ Note: the result inherits self-intersections Ffrom "dragon_repaired".
+
+=== OCR 09_status_crop.png ===
+® Boolean: Subtract (2 operands) — "dragon_repaired” — "Box 1" — "dragon_repaired” (1 object, 499,822 tri— __ ” Repair: "dragon_rep
+
+S @

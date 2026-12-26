@@ -356,11 +356,20 @@ fn f15_expected_success_line(
     )
 }
 
-/// Collect visible AccessKit label texts containing `needle` (status pill,
-/// viewport banner, note banner, dialog labels).
+/// Collect visible text labels containing `needle` (status pill, viewport
+/// banner, note banner, dialog labels). In AccessKit an egui `Role::Label`
+/// widget stores its text in `value()`, other widgets in `label()`; kittest's
+/// label filter already handles both, so mirror that here.
 fn f15_labels_containing(h: &AppHarness, needle: &str) -> Vec<String> {
     h.query_all_by_label_contains(needle)
-        .filter_map(|n| n.accesskit_node().label().map(|s| s.to_string()))
+        .filter_map(|n| {
+            let an = n.accesskit_node();
+            if an.role() == egui::Role::Label {
+                an.value()
+            } else {
+                an.label().map(|s| s.to_string())
+            }
+        })
         .collect()
 }
 
@@ -648,6 +657,9 @@ pub fn boolean_dragon_subtract(r: &mut HarnessReport, out_dir: &Path) {
         honest,
         Some(json!({"inspect_self_intersecting": inspect_si,
                     "note_labels": f15_labels_containing(&h, "inherits self-intersections"),
+                    "note_colon_labels": f15_labels_containing(&h, "Note:"),
+                    "dismiss_labels": f15_labels_containing(&h, "Dismiss"),
+                    "dialog_none": h.state().dialog.is_none(),
                     "status": status})),
     );
     f15_chk(
