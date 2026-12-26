@@ -367,7 +367,9 @@ fn fmt_count(n: usize) -> String {
     out
 }
 
-fn fmt_mm_short(v: f64) -> String {
+/// Short millimetre formatting (2 decimals, trailing zeros trimmed) shared
+/// by repair result sentences and the scene status thin-wall suffix (D-F8-13).
+pub fn fmt_mm_short(v: f64) -> String {
     let mut s = format!("{v:.2}");
     if s.contains('.') {
         while s.ends_with('0') {

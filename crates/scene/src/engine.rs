@@ -62,6 +62,29 @@ pub fn fmt_len(v: f64) -> String {
     }
 }
 
+/// Advisory thin-wall suffix from a repair report, using the shared short-mm
+/// formatter (D-F8-13) so status bar, dialog result and CLI show identical
+/// digits (e.g. `0.01 mm < 0.8 mm`).
+fn thin_wall_suffix(issues: &[ReportIssue], thickness_mm: f64) -> Option<String> {
+    issues.iter().find(|i| i.category == "thin_walls").map(|i| {
+        let min = i
+            .detail
+            .get("min_thickness_mm")
+            .and_then(|v| v.as_f64())
+            .unwrap_or(0.0);
+        let thr = i
+            .detail
+            .get("threshold_mm")
+            .and_then(|v| v.as_f64())
+            .unwrap_or(thickness_mm);
+        format!(
+            " Warning: thin walls — thinnest {} mm < {} mm.",
+            fettle_repair::fmt_mm_short(min),
+            fettle_repair::fmt_mm_short(thr)
+        )
+    })
+}
+
 /// Volume in mm^3: 1 decimal with thousands separators.
 pub fn fmt_vol(v: f64) -> String {
     if v.abs() < 0.05 {
@@ -1118,27 +1141,7 @@ impl Engine {
         let before_diag = diagnose(&world);
         let before_watertight = strict_watertight(&before_diag);
         let before_volume = world.signed_volume();
-        let thin_warning = report
-            .issues
-            .iter()
-            .find(|i| i.category == "thin_walls")
-            .map(|i| {
-                let min = i
-                    .detail
-                    .get("min_thickness_mm")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(0.0);
-                let thr = i
-                    .detail
-                    .get("threshold_mm")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(thickness_mm);
-                format!(
-                    " Warning: thin walls — thinnest {} mm < {} mm.",
-                    fmt_len(min),
-                    fmt_len(thr)
-                )
-            });
+        let thin_warning = thin_wall_suffix(&report.issues, thickness_mm);
         let warnings = report.result.warnings;
         let mut line = if found == 0 && warnings > 0 {
             format!(
@@ -1188,22 +1191,8 @@ impl Engine {
                 warnings,
                 if warnings == 1 { "" } else { "s" }
             );
-            if let Some(i) = report.issues.iter().find(|i| i.category == "thin_walls") {
-                let min = i
-                    .detail
-                    .get("min_thickness_mm")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(0.0);
-                let thr = i
-                    .detail
-                    .get("threshold_mm")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(thickness_mm);
-                s.push_str(&format!(
-                    " Warning: thin walls — thinnest {} mm < {} mm.",
-                    fmt_len(min),
-                    fmt_len(thr)
-                ));
+            if let Some(suffix) = thin_wall_suffix(&report.issues, thickness_mm) {
+                s.push_str(&suffix);
             }
             s
         } else {
@@ -1327,27 +1316,7 @@ impl Engine {
         let remaining = report.result.issues_remaining;
         let warnings = report.result.warnings;
         let ok = remaining == 0 && after_watertight;
-        let thin_warning = report
-            .issues
-            .iter()
-            .find(|i| i.category == "thin_walls")
-            .map(|i| {
-                let min = i
-                    .detail
-                    .get("min_thickness_mm")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(0.0);
-                let thr = i
-                    .detail
-                    .get("threshold_mm")
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(thickness_mm);
-                format!(
-                    " Warning: thin walls — thinnest {} mm < {} mm.",
-                    fmt_len(min),
-                    fmt_len(thr)
-                )
-            });
+        let thin_warning = thin_wall_suffix(&report.issues, thickness_mm);
         let mut line = if ok {
             if found == 0 && warnings > 0 {
                 format!(
@@ -2783,5 +2752,87 @@ impl Engine {
             )
         };
         Ok(Outcome::ok(line, ids))
+    }
+}
+
+#[cfg(test)]
+mod thin_wall_format_tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    fn thin_wall_issue(min_mm: f64, threshold_mm: f64) -> ReportIssue {
+        let mut detail = BTreeMap::new();
+        detail.insert("min_thickness_mm".to_string(), serde_json::json!(min_mm));
+        detail.insert("threshold_mm".to_string(), serde_json::json!(threshold_mm));
+        ReportIssue {
+            category: "thin_walls".to_string(),
+            severity: "warning".to_string(),
+            count: 19,
+            outcome: "unchanged".to_string(),
+            found: "Found 19 thin-wall areas (warning).".to_string(),
+            fixed: None,
+            detail,
+        }
+    }
+
+    fn thin_wall_report(issue: ReportIssue) -> fettle_repair::RepairReport {
+        fettle_repair::RepairReport {
+            schema: "fettle.repair-report/1".to_string(),
+            file: None,
+            command: None,
+            combine: None,
+            notes: Vec::new(),
+            input: fettle_repair::ReportInput::default(),
+            result: fettle_repair::ReportResult {
+                status: "checked".to_string(),
+                triangles: 12,
+                watertight: true,
+                volume_mm3: 1.0,
+                issues_found: 0,
+                issues_fixed: 0,
+                issues_remaining: 0,
+                warnings: 1,
+                simplify: None,
+            },
+            issues: vec![issue],
+            issues_found: Vec::new(),
+            verdict: "checked".to_string(),
+            actions_taken: Vec::new(),
+            warnings: Vec::new(),
+            triangles_before: 12,
+            triangles_after: 12,
+            volume_before: 1.0,
+            volume_after: 1.0,
+            geometry_changed: false,
+            kernel_valid: true,
+            kernel_checked: true,
+            kernel_status: "NoError".to_string(),
+            pre: fettle_geom::Diagnostics::default(),
+            post: fettle_geom::Diagnostics::default(),
+            deep: None,
+        }
+    }
+
+    #[test]
+    fn thin_wall_status_suffix_matches_repair_result_sentence_digits() {
+        // Dragon-head class thickness: 0.014 mm must read 0.01, never 0.
+        let issue = thin_wall_issue(0.014, 0.8);
+        let suffix = thin_wall_suffix(std::slice::from_ref(&issue), 0.8).expect("thin-wall suffix");
+        assert_eq!(suffix, " Warning: thin walls — thinnest 0.01 mm < 0.8 mm.");
+        let report = thin_wall_report(issue);
+        let sentence = fettle_repair::report_result_sentence(&report, true);
+        assert!(
+            sentence.ends_with(&suffix),
+            "dialog result must carry the same thin-wall digits: {sentence:?}"
+        );
+        assert!(sentence.contains("thinnest 0.01 mm < 0.8 mm"), "{sentence}");
+    }
+
+    #[test]
+    fn thin_wall_suffix_absent_without_thin_wall_issue() {
+        assert!(thin_wall_suffix(&[], 0.8).is_none());
+        let mut other = thin_wall_issue(0.014, 0.8);
+        other.category = "disconnected_pieces".to_string();
+        assert!(thin_wall_suffix(std::slice::from_ref(&other), 0.8).is_none());
     }
 }
