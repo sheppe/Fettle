@@ -590,19 +590,6 @@ fn reconcile_report(
 // Human report rendering
 // ---------------------------------------------------------------------------
 
-fn fmt_mm(v: f64) -> String {
-    let mut s = format!("{v:.2}");
-    if s.contains('.') {
-        while s.ends_with('0') {
-            s.pop();
-        }
-        if s.ends_with('.') {
-            s.pop();
-        }
-    }
-    s
-}
-
 fn fmt_int(v: usize) -> String {
     let s = v.to_string();
     let mut out = String::new();
@@ -631,96 +618,15 @@ fn fmt_vol(v: f64) -> String {
     format!("{}{}.{}", if neg { "-" } else { "" }, rev, frac)
 }
 
-fn thin_wall_suffix(report: &RepairReport) -> String {
-    for i in &report.issues {
-        if i.category == "thin_walls" {
-            let min = i
-                .detail
-                .get("min_thickness_mm")
-                .and_then(|v| v.as_f64())
-                .unwrap_or(0.0);
-            let th = i
-                .detail
-                .get("threshold_mm")
-                .and_then(|v| v.as_f64())
-                .unwrap_or(0.0);
-            return format!(
-                " Warning: thin walls — thinnest {} mm < {} mm.",
-                fmt_mm(min),
-                fmt_mm(th)
-            );
-        }
-    }
-    String::new()
-}
-
-fn remaining_reason(report: &RepairReport) -> String {
-    let rem: Vec<&ReportIssue> = report
-        .issues
-        .iter()
-        .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
-        .collect();
-    let single = rem.len() == 1;
-    let mut labels: Vec<String> = Vec::new();
-    for i in rem {
-        let one = single && i.count <= 1;
-        let lab = category_label_n(&i.category, one);
-        if !labels.iter().any(|l| l == lab) {
-            labels.push(lab.to_string());
-        }
-    }
-    if labels.is_empty() {
-        "issues".to_string()
-    } else {
-        labels.join(", ")
-    }
-}
-
 fn warnings_phrase(n: usize) -> String {
     format!("{n} {}", if n == 1 { "warning" } else { "warnings" })
 }
 
 fn status_sentence(report: &RepairReport) -> String {
-    let st = report.result.status.as_str();
-    let f = report.result.issues_found;
-    let x = report.result.issues_fixed;
-    let r = report.result.issues_remaining;
-    let w = report.result.warnings;
-    let watertight = report.result.watertight;
-    let not_clean = if watertight {
-        "Mesh is watertight but not cleanly printable."
-    } else {
-        "Mesh is NOT watertight."
-    };
-    let base = match st {
-        "clean" => format!(
-            "Already clean — 0 issues found. Checked {} triangles; the model was not changed.",
-            fmt_int(report.result.triangles)
-        ),
-        "repaired" => {
-            format!("Repaired — {f} found, {x} fixed, {r} remaining. Mesh is watertight.")
-        }
-        "partially_repaired" => format!(
-            "Partially repaired — {f} found, {x} fixed, {r} remaining ({}). {not_clean}",
-            remaining_reason(report)
-        ),
-        "could_not_repair" => format!(
-            "Could not repair — {f} found, {x} fixed, {r} remaining ({}). {not_clean}",
-            remaining_reason(report)
-        ),
-        "flagged" => "Flagged — 1 wrong unit scale; nothing changed.".to_string(),
-        "checked" => format!(
-            "Checked — {}, 0 issues to fix. Mesh is watertight.",
-            warnings_phrase(w)
-        ),
-        _ => format!(
-            "Could not repair — {f} found, {x} fixed, {r} remaining ({}). {not_clean}",
-            remaining_reason(report)
-        ),
-    };
-    let mut out = format!("Result: {base}");
-    out.push_str(&thin_wall_suffix(report));
-    out
+    format!(
+        "Result: {}",
+        fettle_repair::report_result_sentence(report, report.result.watertight)
+    )
 }
 
 fn simplify_suffix(report: &RepairReport) -> String {
@@ -808,26 +714,6 @@ fn category_label(cat: &str) -> &'static str {
         _ => "issues",
     }
 }
-fn category_label_n(cat: &str, singular: bool) -> &'static str {
-    if !singular {
-        return category_label(cat);
-    }
-    match cat {
-        "open_holes" => "open hole",
-        "flipped_normals" => "flipped faces",
-        "duplicate_shells" => "duplicate shell",
-        "self_intersections" => "self-intersection",
-        "degenerate_triangles" => "degenerate triangle",
-        "nonmanifold_edges" => "non-manifold edge",
-        "nonmanifold_vertices" => "non-manifold vertex",
-        "disconnected_pieces" => "disconnected piece",
-        "loose_vertices" => "loose vertex",
-        "wrong_scale" => "wrong unit scale",
-        "thin_walls" => "thin wall",
-        _ => "issue",
-    }
-}
-
 // ---------------------------------------------------------------------------
 // Commands
 // ---------------------------------------------------------------------------

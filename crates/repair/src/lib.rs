@@ -355,6 +355,171 @@ fn plural(n: usize, one: &str, many: &str) -> String {
     }
 }
 
+fn fmt_count(n: usize) -> String {
+    let s = n.to_string();
+    let mut out = String::with_capacity(s.len() + s.len() / 3);
+    for (i, ch) in s.chars().enumerate() {
+        if i > 0 && (s.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(ch);
+    }
+    out
+}
+
+fn fmt_mm_short(v: f64) -> String {
+    let mut s = format!("{v:.2}");
+    if s.contains('.') {
+        while s.ends_with('0') {
+            s.pop();
+        }
+        if s.ends_with('.') {
+            s.pop();
+        }
+    }
+    if s == "-0" { "0".to_string() } else { s }
+}
+
+fn result_category_label(category: &str, singular: bool) -> &'static str {
+    match (category, singular) {
+        ("open_holes", false) => "open holes",
+        ("open_holes", true) => "open hole",
+        ("flipped_normals", false) => "flipped normals",
+        ("flipped_normals", true) => "flipped faces",
+        ("duplicate_shells", false) => "duplicate shells",
+        ("duplicate_shells", true) => "duplicate shell",
+        ("self_intersections", false) => "self-intersections",
+        ("self_intersections", true) => "self-intersection",
+        ("degenerate_triangles", false) => "degenerate triangles",
+        ("degenerate_triangles", true) => "degenerate triangle",
+        ("nonmanifold_edges", false) => "non-manifold edges",
+        ("nonmanifold_edges", true) => "non-manifold edge",
+        ("nonmanifold_vertices", false) => "non-manifold vertices",
+        ("nonmanifold_vertices", true) => "non-manifold vertex",
+        ("disconnected_pieces", false) => "disconnected pieces",
+        ("disconnected_pieces", true) => "disconnected piece",
+        ("loose_vertices", false) => "loose vertices",
+        ("loose_vertices", true) => "loose vertex",
+        ("wrong_scale", _) => "wrong unit scale",
+        ("thin_walls", false) => "thin walls",
+        ("thin_walls", true) => "thin wall",
+        (_, false) => "issues",
+        (_, true) => "issue",
+    }
+}
+
+fn result_remaining_reason(report: &RepairReport) -> String {
+    let rem: Vec<&ReportIssue> = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
+        .collect();
+    let single = rem.len() == 1;
+    let mut labels: Vec<String> = Vec::new();
+    for i in rem {
+        let one = single && i.count <= 1;
+        let lab = result_category_label(&i.category, one);
+        if !labels.iter().any(|l| l == lab) {
+            labels.push(lab.to_string());
+        }
+    }
+    if labels.is_empty() {
+        "issues".to_string()
+    } else {
+        labels.join(", ")
+    }
+}
+
+fn result_warnings_phrase(n: usize) -> String {
+    format!("{n} {}", if n == 1 { "warning" } else { "warnings" })
+}
+
+fn result_thin_wall_suffix(report: &RepairReport) -> String {
+    for i in &report.issues {
+        if i.category == "thin_walls" {
+            let min = i
+                .detail
+                .get("min_thickness_mm")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            let th = i
+                .detail
+                .get("threshold_mm")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.0);
+            return format!(
+                " Warning: thin walls — thinnest {} mm < {} mm.",
+                fmt_mm_short(min),
+                fmt_mm_short(th)
+            );
+        }
+    }
+    String::new()
+}
+
+/// The canonical plain result sentence for a repair report (without the
+/// leading `Result: `). Shared by CLI output and the app's Repair report
+/// dialog so both show identical copy for the same report (D9 / D-F8-11).
+/// `after_watertight` is the strict watertightness of the repaired mesh (the
+/// CLI passes `report.result.watertight`; the UI passes its post-check).
+pub fn report_result_sentence(report: &RepairReport, after_watertight: bool) -> String {
+    let st = report.result.status.as_str();
+    let f = report.result.issues_found;
+    let x = report.result.issues_fixed;
+    let r = report.result.issues_remaining;
+    let w = report.result.warnings;
+    let kernel_rejected = report.kernel_checked && !report.kernel_valid;
+    let not_clean = if after_watertight && !kernel_rejected {
+        "Mesh is watertight but not cleanly printable."
+    } else {
+        "Mesh is NOT watertight."
+    };
+    // Defensive zero-count residue (UX state 3b / D-F8-3): never claim
+    // "0 remaining" beside a non-watertight or kernel-rejected mesh.
+    if r == 0 && (!after_watertight || kernel_rejected) {
+        let prefix = if x > 0 {
+            "Partially repaired"
+        } else {
+            "Could not repair"
+        };
+        let residue = if kernel_rejected {
+            "kernel rejected the repaired mesh"
+        } else if report.post.inconsistent_edges > 0 || report.post.inverted_shells > 0 {
+            "flipped normals remain"
+        } else {
+            "the mesh is still not watertight"
+        };
+        return format!("{prefix} — {f} found, {x} fixed; {residue}. {not_clean}");
+    }
+    let base = match st {
+        "clean" => format!(
+            "Already clean — 0 issues found. Checked {} triangles; the model was not changed.",
+            fmt_count(report.result.triangles)
+        ),
+        "repaired" => {
+            format!("Repaired — {f} found, {x} fixed, {r} remaining. Mesh is watertight.")
+        }
+        "partially_repaired" => format!(
+            "Partially repaired — {f} found, {x} fixed, {r} remaining ({}). {not_clean}",
+            result_remaining_reason(report)
+        ),
+        "could_not_repair" => format!(
+            "Could not repair — {f} found, {x} fixed, {r} remaining ({}). {not_clean}",
+            result_remaining_reason(report)
+        ),
+        "flagged" => "Flagged — 1 wrong unit scale; nothing changed.".to_string(),
+        "checked" => format!(
+            "Checked — {}, 0 issues to fix. Mesh is watertight.",
+            result_warnings_phrase(w)
+        ),
+        _ => format!(
+            "Could not repair — {f} found, {x} fixed, {r} remaining ({}). {not_clean}",
+            result_remaining_reason(report)
+        ),
+    };
+    format!("{base}{}", result_thin_wall_suffix(report))
+}
+
 fn tri_winding_parity(t: [u32; 3]) -> u8 {
     let inv = ((t[0] > t[1]) as u8) ^ ((t[1] > t[2]) as u8) ^ ((t[0] > t[2]) as u8);
     inv & 1

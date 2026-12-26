@@ -9568,7 +9568,7 @@ mod phase38_report_tests {
         status: &str,
         remaining: usize,
         after_watertight: bool,
-        kernel_ok: Option<bool>,
+        kernel_rejected: bool,
     ) -> RepairMeta {
         RepairMeta {
             before_tris: 12,
@@ -9586,7 +9586,7 @@ mod phase38_report_tests {
             item_lines: vec!["Found 1 open hole (blocking).".to_string()],
             result_line: "Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight."
                 .to_string(),
-            kernel_ok,
+            kernel_rejected,
         }
     }
 
@@ -9594,21 +9594,21 @@ mod phase38_report_tests {
     fn report_dialog_offer_matches_repair_outcome_states() {
         let app = FettleApp::with_options(AppOptions::default());
         let cases = [
-            ("clean", 0, true, Some(true), false),
-            ("checked", 0, true, None, false),
-            ("repaired", 0, true, Some(true), false),
-            ("flagged", 0, true, Some(true), false),
-            ("partially_repaired", 1, true, Some(true), true),
+            ("clean", 0, true, false, false),
+            ("checked", 0, true, false, false),
+            ("repaired", 0, true, false, false),
+            ("flagged", 0, true, false, false),
+            ("partially_repaired", 1, true, false, true),
             // dragon-head class: zero remaining counter but partial/non-watertight.
-            ("partially_repaired", 0, false, None, true),
-            ("could_not_repair", 0, false, None, true),
-            ("repaired", 0, true, Some(false), true),
+            ("partially_repaired", 0, false, false, true),
+            ("could_not_repair", 0, false, false, true),
+            ("repaired", 0, true, true, true),
         ];
         for (status, remaining, wt, kernel, want_offer) in cases {
             let dlg = app.report_dialog("part", &meta(status, remaining, wt, kernel));
             assert_eq!(
                 dlg.deep_offer, want_offer,
-                "status={status} remaining={remaining} watertight={wt} kernel={kernel:?}"
+                "status={status} remaining={remaining} watertight={wt} kernel_rejected={kernel}"
             );
             assert_eq!(dlg.title, "Repair report — \"part\"");
             assert_eq!(dlg.target_name.as_deref(), Some("part"));

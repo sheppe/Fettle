@@ -605,3 +605,62 @@ fn incomplete_3mf_is_tolerated_with_note_code_and_singular_colour() {
     assert!(stdout.contains("colours preserved (1 colour)"), "{stdout}");
     assert!(stdout.contains("Colours imported: 1 colour."), "{stdout}");
 }
+
+#[test]
+fn app_repair_result_line_matches_cli_result_line_for_same_fixture() {
+    use fettle_geom::Mesh;
+    use fettle_scene::command::Command;
+    use fettle_scene::engine::Engine;
+
+    let dir = tmp_dir("resultline");
+    let fixtures: Vec<(&str, Mesh)> = vec![
+        ("broken_box", {
+            let mut m = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+            m.tris.remove(3);
+            m
+        }),
+        (
+            "open_squares",
+            Mesh {
+                positions: vec![
+                    Vec3::new(-2.0, -2.0, -2.0),
+                    Vec3::new(2.0, -2.0, -2.0),
+                    Vec3::new(2.0, 2.0, -2.0),
+                    Vec3::new(-2.0, 2.0, -2.0),
+                    Vec3::new(-2.0, -2.0, 2.0),
+                    Vec3::new(2.0, -2.0, 2.0),
+                    Vec3::new(2.0, 2.0, 2.0),
+                    Vec3::new(-2.0, 2.0, 2.0),
+                ],
+                tris: vec![[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7]],
+            },
+        ),
+    ];
+    for (tag, mesh) in fixtures {
+        let stl = dir.join(format!("{tag}.stl"));
+        fs::write(&stl, fettle_io::stl::write_binary(&mesh)).unwrap();
+        let cli = run(&["repair", stl.to_str().unwrap()]);
+        let out = String::from_utf8_lossy(&cli.stdout);
+        let cli_result = out
+            .lines()
+            .find(|l| l.starts_with("Result: "))
+            .unwrap_or_else(|| panic!("{tag}: CLI Result line missing in {out}"));
+        let mut engine = Engine::new();
+        engine
+            .execute(&Command::Import {
+                path_display: stl.to_string_lossy().into_owned(),
+                path: stl.clone(),
+                name: None,
+            })
+            .expect("import fixture");
+        let name = engine.scene.objects[0].name.clone();
+        let mut noop = |_: &str, _: usize, _: usize, _: usize| {};
+        let outcome = engine
+            .repair_for_ui(Some(&name), 0.8, false, 5, 600.0, &mut noop)
+            .expect("repair_for_ui");
+        let meta = outcome.repair.expect("repair meta");
+        let app_result = format!("Result: {}", meta.result_line);
+        assert_eq!(app_result, cli_result, "{tag}: dialog vs CLI result line");
+    }
+    let _ = fs::remove_dir_all(&dir);
+}
