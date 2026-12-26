@@ -64,5 +64,5 @@
 - **Notes:** **N1 (P2)** status-bar thin-wall suffix rounds `0.01 mm` → `0 mm` (`fmt_len`, `crates/scene/src/engine.rs:1137,1203,1346`) while dialog/CLI say `0.01 mm` (`fmt_mm_short`, `crates/repair/src/lib.rs:370,451`); **N2 (P3)** dragon Result wraps at `… Warning: thin / walls …` (readable, optional NBSP); **N3 (P3, pre-existing)** tall dialogs (owlbear 560×670) put Result below the 520 px fold (scrolls, footer pinned); **N4 (P3, existing semantics)** status-centre summary reflects the unchanged scene on non-clean repairs.
 - **Ruling — D-F8-13 (fix N1 now, `fmt_mm_short` convergence).** Route all three engine thin-wall status suffixes through the same short-mm formatter as the report sentence (one helper, digits identical to dialog/CLI), add a test (`0.01 mm` stays `0.01 mm`), minimal diff. N2–N4 logged as P3 notes, not fixed this phase.
 
-## R2 — software-engineer (N1 fix) — dispatched
-
+## R2 — software-engineer (N1 fix) — `552ec76` (`fix(scene): use shared short-mm formatter in repair status thin-wall suffix`)
+- `crates/repair/src/lib.rs`: `fmt_mm_short` made `pub`; `crates/scene/src/engine.rs`: one `thin_wall_suffix()` helper used at all three status-sentence sites + `thin_wall_format_tests`. Gates quoted clean: fmt 0, clippy 0, `cargo test --workspace` 273 passed / 0 failed / 0 ignored, SPDX 96/96, layers OK, docs 27/27; release rebuilt; dragon CLI exit 0, 3.45 s, repaired, volume 352046.595. Tester re-check dispatched (`briefs/r2-tester.md`).
