@@ -11,15 +11,15 @@
 
 | Artefact | Path | Status |
 |---|---|---|
-| Baseline CLI (dragon head `repair` / `--deep`, JSON + stdout + timings) | `tools/verify/results/phase3-fix8/baseline/` | pending |
-| Baseline in-app repro (dragon head on `:20` / harness) | `tools/verify/results/phase3-fix8/baseline/` | pending |
-| Baseline harness inventory (total / runnable / 3 fixture-absent) | `tools/verify/results/phase3-fix8/baseline/harness/` | pending |
-| Acceptance harness cases `ui_fix14_*` + F-8 fixes | `tools/verify/ui_harness/src/fix14.rs`, `fix3.rs`, `fix6.rs`, `scenarios.rs` | pending |
-| Corpus sweep before/after (201 STLs) | `tools/verify/results/phase3-fix8/{baseline,after}/corpus_sweep.json` | pending |
-| Post-fix gate | `tools/verify/phase3_fix8_gate.py` → `tools/verify/results/phase3-fix8/after/gate.json` | pending |
-| Phase 3.7 gate re-run | `tools/verify/results/phase3-fix8/after/fix7_gate/gate.json` | pending |
-| Regression (owner owlbear copy) | `tools/verify/results/phase3-fix8/after/owlbear/` | pending |
-| Findings | §6 of this file | pending |
+| Baseline CLI (dragon head `repair` / `--deep`, JSON + stdout + timings) | `tools/verify/results/phase3-fix8/baseline/` | DONE (`repair` exit 1 6.263 s; `--deep` exit 0 12.223 s) |
+| Baseline in-app repro (dragon head, real FettleApp widgets via harness) | `tools/verify/results/phase3-fix8/baseline/new_cases/` | DONE (`ui_fix14_dragon_repair` 3/5 — FAIL zero-remaining honesty + offer rule; no `Try deep repair (slower)`) |
+| Baseline harness inventory (total / runnable / 7 fixture-absent: 3 F-8 + 4 complex) | `tools/verify/results/phase3-fix8/baseline/harness/` | DONE (67 total, 60 pass, 7 fixture-absent, 434/441 checks) |
+| Acceptance harness cases `ui_fix14_*` + F-8 fixes | `tools/verify/ui_harness/src/fix14.rs`, `fix3.rs`, `fix6.rs`, `fix7.rs`, `fix13.rs`, `scenarios.rs` | DONE; 70/70 cases, 491/491 checks, 0 skipped |
+| Corpus sweep before/after (200 STLs in `corpus/real` + manifest.json) | `tools/verify/results/phase3-fix8/{baseline,after}/corpus_sweep.json` | DONE (200/200 attempted both runs; identical histograms; 0 regressions) |
+| Post-fix gate | `tools/verify/phase3_fix8_gate.py` → `tools/verify/results/phase3-fix8/after/gate.json` | DONE — **PASS 6/6** |
+| Phase 3.7 gate re-run | `tools/verify/results/phase3-fix8/after/fix7_gate/gate.json` | DONE — **PASS 7/7** |
+| Regression (owner owlbear copy) | `tools/verify/results/phase3-fix8/after/owlbear_{repair,deep}.json` | DONE (normal honest partial = baseline; deep repaired 0 remaining strict 1,600,010 tris) |
+| Findings | §6 of this file | DONE — 0 open P0/P1/P2; F8-1..F8-5 closed; T-1/T-2 tooling closed; O-1..O-5 notes |
 
 ---
 
