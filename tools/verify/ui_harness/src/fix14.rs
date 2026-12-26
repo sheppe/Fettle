@@ -1073,6 +1073,7 @@ pub fn dragon_repair(r: &mut HarnessReport, out_dir: &Path) {
             "f14_dragon_report_honest_vs_scene",
             "f14_dragon_no_zero_remaining_nonwatertight",
             "f14_dragon_deep_offer_rule",
+            "f14_dragon_status_thin_wall_digits",
         ] {
             chk(
                 r,
@@ -1135,6 +1136,12 @@ pub fn dragon_repair(r: &mut HarnessReport, out_dir: &Path) {
     let cm_strict = cm.as_ref().map(f14_strict_cm).unwrap_or(false);
     let clean = rep.as_ref().map(f14_clean).unwrap_or(false);
     let status = h.state().status_message().to_string();
+    // N1 (D-F8-13): close the report dialog and record the status bar in both
+    // states — the completion line set when the report opened (shown behind
+    // the modal) and the line after `Close` (the dialog Result verbatim).
+    let closed = f14_click_in_dialog(&mut h, "Close");
+    let dialog_after_close = !matches!(h.state().dialog, Some(Dialog::RepairReport(_)));
+    let status_after_close = h.state().status_message().to_string();
     let detail = json!({
         "fixture_label": fixture_label, "sha256": sha, "tris_before": tris0,
         "tris_after": tris_after, "opened": opened, "busy_seen": busy_seen,
@@ -1143,7 +1150,8 @@ pub fn dragon_repair(r: &mut HarnessReport, out_dir: &Path) {
         "strict_scene": strict_scene, "scene_diag": diag,
         "check_mesh": cm, "check_mesh_strict": cm_strict,
         "deep_button_present": present, "deep_button_enabled": enabled,
-        "status": status
+        "status": status, "closed": closed, "dialog_after_close": dialog_after_close,
+        "status_after_close": status_after_close
     });
     chk(
         r,
@@ -1213,6 +1221,40 @@ pub fn dragon_repair(r: &mut HarnessReport, out_dir: &Path) {
                     "deep_button_present": present, "deep_button_enabled": enabled,
                     "outcome": if clean { "repaired_no_offer_expected" } else { "residue_offer_expected" }}),
         ),
+    );
+    // N1 (D-F8-13): the status-bar thin-wall suffix must carry the same digits
+    // as the dialog Result (`0.01 mm < 0.8 mm`, never the old `0 mm`) both on
+    // the completion line and after closing the dialog; the gate compares the
+    // dialog Result against the CLI Result line verbatim.
+    let suffix = rep.as_ref().and_then(|d| {
+        d.result
+            .find(" Warning: thin walls")
+            .map(|i| d.result[i..].to_string())
+    });
+    let n1_ok = suffix
+        .as_deref()
+        .map(|s| {
+            s.contains("thinnest 0.01 mm < 0.8 mm")
+                && !s.contains("thinnest 0 mm")
+                && status.starts_with("Repaired \"")
+                && status.ends_with(s)
+                && rep
+                    .as_ref()
+                    .map(|d| status_after_close == d.result)
+                    .unwrap_or(false)
+        })
+        .unwrap_or(false);
+    chk(
+        r,
+        "f14_dragon_status_thin_wall_digits",
+        closed && dialog_after_close && n1_ok,
+        Some(json!({
+            "suffix": suffix, "status_at_completion": status,
+            "status_after_close": status_after_close,
+            "dialog_result": rep.as_ref().map(|d| d.result.clone()),
+            "closed": closed, "dialog_after_close": dialog_after_close,
+            "n1_ok": n1_ok
+        })),
     );
     r.data = detail;
 }

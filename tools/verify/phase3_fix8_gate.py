@@ -323,19 +323,38 @@ def step_harness(ctx):
         cc = next((x for x in (rep or {}).get("checks", []) if x.get("name") == cname), None)
         fixture_checks[case] = bool(cc and cc.get("ok"))
     dragon_case = load_json(hdir / "cases" / "ui_fix14_dragon_repair.json")
-    ui_result = ((dragon_case or {}).get("data") or {}).get("report", {}).get("result")
+    dragon_data = (dragon_case or {}).get("data") or {}
+    ui_result = (dragon_data.get("report") or {}).get("result")
+    ui_status = dragon_data.get("status")
+    ui_status_after_close = dragon_data.get("status_after_close")
     cli_result = ctx.get("state", {}).get("dragon_result_line")
-    def norm_result(s):
+    dragon_checks = {c.get("name"): bool(c.get("ok")) for c in (dragon_case or {}).get("checks", [])}
+    n1_case_check = dragon_checks.get("f14_dragon_status_thin_wall_digits") is True
+
+    def full_result(s):
+        return s.strip() if isinstance(s, str) else None
+
+    def thin_suffix(s):
         if not isinstance(s, str):
             return None
-        s = s.strip()
-        for suf in (" Warning: thin walls",):
-            i = s.find(suf)
-            if i >= 0:
-                s = s[:i].rstrip()
-        return s
-    result_line_converged = (norm_result(ui_result) is not None
-                             and norm_result(ui_result) == norm_result(cli_result))
+        i = s.find(" Warning: thin walls")
+        return s[i:] if i >= 0 else None
+
+    ui_full, cli_full = full_result(ui_result), full_result(cli_result)
+    # D-F8-11: dialog Result and CLI Result line must match verbatim, including
+    # the thin-wall suffix digits (D-F8-13/N1).
+    result_line_converged = ui_full is not None and ui_full == cli_full
+    ui_thin = thin_suffix(ui_result)
+    cli_thin = thin_suffix(cli_result)
+    status_thin = thin_suffix(ui_status)
+    n1_thin_digits = (
+        ui_thin is not None
+        and ui_thin == cli_thin == status_thin
+        and ui_thin == " Warning: thin walls — thinnest 0.01 mm < 0.8 mm."
+        and isinstance(ui_status, str) and ui_status.endswith(ui_thin)
+        and "thinnest 0 mm" not in ui_status
+        and isinstance(ui_status_after_close, str) and ui_status_after_close == ui_full
+    )
     checks = {
         "runner_exit_zero": r["exit"] == 0,
         "summary_written": bool(summary),
@@ -346,6 +365,9 @@ def step_harness(ctx):
         "all_checks_passed": summary.get("checks_passed") == summary.get("checks_total")
                              and (summary.get("checks_total") or 0) > 0,
         "fixture_generated_cases_runnable": all(fixture_checks.values()),
+        "df8_11_result_line_exact": result_line_converged,
+        "n1_case_check_present_passed": n1_case_check,
+        "n1_thin_wall_digits_status_dialog_cli": n1_thin_digits,
     }
     return {
         "ok": all(checks.values()), "checks": checks, "wall_s": r["wall_s"], "exit": r["exit"],
@@ -355,7 +377,11 @@ def step_harness(ctx):
         "failed_cases": [c.get("case") for c in cases if not c.get("passed")],
         "fixture_checks": fixture_checks,
         "df8_11_dialog_result": ui_result, "df8_11_cli_result_line": cli_result,
+        "df8_11_ui_status": ui_status, "df8_11_ui_status_after_close": ui_status_after_close,
         "df8_11_result_line_converged": result_line_converged,
+        "n1_thin_suffix": ui_thin, "n1_cli_thin_suffix": cli_thin,
+        "n1_status_thin_suffix": status_thin, "n1_thin_wall_digits": n1_thin_digits,
+        "n1_case_check": n1_case_check,
         "stdout_tail": r["stdout"][-1500:], "stderr_tail": r["stderr"][-800:],
     }
 
