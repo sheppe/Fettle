@@ -226,6 +226,16 @@ fn f14_sha256(path: &Path) -> Option<String> {
 // Widget / state probes
 // ---------------------------------------------------------------------------
 
+/// Visible label containing `needle` inside the modal dialog frame only (so a
+/// status-bar string with the same words cannot satisfy the check).
+fn f14_label_contains_in_dialog(h: &AppHarness, needle: &str) -> bool {
+    let Some(frame) = f10_frame(h) else {
+        return false;
+    };
+    h.query_all_by_label_contains(needle)
+        .any(|n| frame.expand(4.0).contains(n.rect().center()))
+}
+
 fn f14_report(h: &AppHarness) -> Option<RepairReportDlg> {
     match &h.state().dialog {
         Some(Dialog::RepairReport(d)) => Some(d.clone()),
@@ -654,12 +664,11 @@ pub fn repair_dialog_states(r: &mut HarnessReport, out_dir: &Path) {
         r,
         "f14_error_sync_error_sentence_item_visible",
         sentence_ok
-            && has_label_contains(&h3, "Unknown object")
+            && f14_label_contains_in_dialog(&h3, "Unknown object")
             && error_sentence.to_lowercase().contains("f14_err_small"),
-        Some(
-            json!({"sentence": sentence, "visible": has_label_contains(&h3, "Unknown object"),
-                    "report": rep.as_ref().map(f14_report_json)}),
-        ),
+        Some(json!({"sentence": sentence,
+                    "visible_in_dialog": f14_label_contains_in_dialog(&h3, "Unknown object"),
+                    "report": rep.as_ref().map(f14_report_json)})),
     );
     chk(
         r,
@@ -685,6 +694,51 @@ pub fn repair_dialog_states(r: &mut HarnessReport, out_dir: &Path) {
         Some(
             json!({"report": rep.as_ref().map(f14_report_json), "no_fake_zeros": no_fake_zeros,
                     "scene_unchanged": detail3["scene_unchanged"]}),
+        ),
+    );
+    // UX 75 / D-F8-2: metrics are unknown on an Err -> Before:/After: omitted.
+    let no_metrics3 = rep
+        .as_ref()
+        .map(|d| {
+            d.before.trim().is_empty()
+                && d.after.trim().is_empty()
+                && !f14_label_contains_in_dialog(&h3, "Before:")
+                && !f14_label_contains_in_dialog(&h3, "After:")
+        })
+        .unwrap_or(false);
+    chk(
+        r,
+        "f14_error_sync_no_metrics_lines",
+        no_metrics3,
+        Some(json!({"report": rep.as_ref().map(f14_report_json),
+                    "before_label_visible": f14_label_contains_in_dialog(&h3, "Before:"),
+                    "after_label_visible": f14_label_contains_in_dialog(&h3, "After:")})),
+    );
+    // UX 75: deep repair from the error dialog runs and re-renders honestly
+    // (the still-missing target errors again; dialog + enabled offer return).
+    let deep_clicked3 = f14_click_in_dialog(&mut h3, F14_DEEP_LABEL);
+    let (to3d, wall3d, samples3d) = f14_wait_idle(&mut h3, Duration::from_secs(30));
+    let rep3d = f14_report(&h3);
+    let (present3d, enabled3d) = f14_deep_button(&h3);
+    chk(
+        r,
+        "f14_error_sync_deep_retry_rerenders_error_honestly",
+        deep_clicked3
+            && !to3d
+            && rep3d
+                .as_ref()
+                .map(|d| {
+                    d.result.starts_with("Result: Could not repair — ")
+                        && d.result.to_lowercase().contains("unknown object")
+                })
+                .unwrap_or(false)
+            && present3d
+            && enabled3d,
+        Some(
+            json!({"deep_clicked": deep_clicked3, "timed_out": to3d, "wall_s": wall3d,
+                    "busy_samples": samples3d,
+                    "report_after_deep": rep3d.as_ref().map(f14_report_json),
+                    "deep_button_present": present3d, "deep_button_enabled": enabled3d}),
         ),
     );
 
@@ -800,11 +854,10 @@ pub fn repair_dialog_states(r: &mut HarnessReport, out_dir: &Path) {
     chk(
         r,
         "f14_error_async_error_sentence_item_visible",
-        sentence4_ok && has_label_contains(&h4, "Unknown object"),
-        Some(
-            json!({"sentence": sentence4, "visible": has_label_contains(&h4, "Unknown object"),
-                    "report": rep4.as_ref().map(f14_report_json)}),
-        ),
+        sentence4_ok && f14_label_contains_in_dialog(&h4, "Unknown object"),
+        Some(json!({"sentence": sentence4,
+                    "visible_in_dialog": f14_label_contains_in_dialog(&h4, "Unknown object"),
+                    "report": rep4.as_ref().map(f14_report_json)})),
     );
     chk(
         r,
@@ -830,6 +883,23 @@ pub fn repair_dialog_states(r: &mut HarnessReport, out_dir: &Path) {
             json!({"report": rep4.as_ref().map(f14_report_json), "no_fake": no_fake4,
                     "scene_unchanged": detail4["scene_unchanged"]}),
         ),
+    );
+    let no_metrics4 = rep4
+        .as_ref()
+        .map(|d| {
+            d.before.trim().is_empty()
+                && d.after.trim().is_empty()
+                && !f14_label_contains_in_dialog(&h4, "Before:")
+                && !f14_label_contains_in_dialog(&h4, "After:")
+        })
+        .unwrap_or(false);
+    chk(
+        r,
+        "f14_error_async_no_metrics_lines",
+        no_metrics4,
+        Some(json!({"report": rep4.as_ref().map(f14_report_json),
+                    "before_label_visible": f14_label_contains_in_dialog(&h4, "Before:"),
+                    "after_label_visible": f14_label_contains_in_dialog(&h4, "After:")})),
     );
 
     r.data = json!({"repaired_fixture": rep_fix.to_string_lossy(), "open_squares": sq.to_string_lossy(),

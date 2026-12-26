@@ -8,7 +8,7 @@
   "fettle_cli_sha256": "60abee58e63f473d54e3bb1b43c31bcdd854febeeff28695aaa38a128208a91a",
   "fettle_app_sha256": "47dc9f01fa06b6c0ba392a0153925bd5e68a79139f293c090bb1a83d84973481",
   "harness_oldcases_sha256": "792ad7f6fbf0a5d46f50ec43064f1f02843f31b2553772ca38c1c408842ccbe1",
-  "harness_newcases_baseline_src_sha256": "aac29b66995aa5ce7065f79f89529622bdd9a8a113f1fb295e18ef215f0c3ec0",
+  "harness_newcases_baseline_src_sha256": "905e32cfdfc38aed067bddfdc409c9950099bf21cac5317be887212f96332ce5",
   "baseline_src_archive": "git archive 362807b -> /home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/baseline-src"
  },
  "dragon": {
@@ -190,7 +190,7 @@
   "ui_fix14_repair_dialog_states": {
    "passed": false,
    "checks_ok": 6,
-   "checks_total": 18,
+   "checks_total": 21,
    "failed_checks": [
     "f14_partial_zero_remaining_no_zero_remaining_nonwatertight",
     "f14_partial_zero_remaining_deep_offer_present_enabled",
@@ -199,13 +199,16 @@
     "f14_error_sync_error_sentence_item_visible",
     "f14_error_sync_deep_offer_enabled",
     "f14_error_sync_no_invented_numbers",
+    "f14_error_sync_no_metrics_lines",
+    "f14_error_sync_deep_retry_rerenders_error_honestly",
     "f14_error_async_dialog_opens",
     "f14_error_async_result_line",
     "f14_error_async_error_sentence_item_visible",
     "f14_error_async_deep_offer_enabled",
-    "f14_error_async_no_invented_numbers"
+    "f14_error_async_no_invented_numbers",
+    "f14_error_async_no_metrics_lines"
    ],
-   "elapsed_ms": 363.29094299999997
+   "elapsed_ms": 272.048282
   },
   "ui_fix14_recovery_deep": {
    "passed": true,

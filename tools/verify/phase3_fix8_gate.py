@@ -214,12 +214,31 @@ def step_owlbear(ctx):
                          timeout=300, wall_limit=300.0, wall_target=120.0)
     deep = repair_step(ctx, "owlbear_deep", copy, ["--deep"], "owlbear_deep_out.stl",
                        timeout=900, wall_limit=600.0, wall_target=120.0)
+    nr = normal.get("result") or {}
+    n_status = nr.get("status")
+    n_rem = nr.get("issues_remaining")
+    n_wt = nr.get("watertight")
+    n_kv = (normal.get("kernel_status") is not None) and normal["checks"].get("kernel_valid", False)
+    normal_repaired = (normal["exit"] == 0 and n_status == "repaired"
+                       and n_wt is True and n_kv and n_rem == 0
+                       and normal["checks"].get("check_mesh_strict"))
+    # Baseline (fix7 R3) normal repair of this owner file is an honest partial
+    # with remaining > 0 (open holes); a repaired result is also accepted, but
+    # 0-remaining non-watertight or a new crash is never allowed.
+    normal_honest_partial = (normal["exit"] == 1 and n_status in ("partially_repaired", "could_not_repair")
+                             and isinstance(n_rem, int) and n_rem > 0
+                             and not normal["timeout"] and normal["checks"].get("honesty_reported_eq_independent"))
     checks = {
         "input_copy_sha": sha == "36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df",
-        "normal_ok": normal["ok"],
+        "normal_no_crash_or_timeout": normal["exit"] in (0, 1) and not normal["timeout"]
+                                      and normal.get("result") is not None,
+        "normal_honest": normal_repaired or normal_honest_partial,
+        "normal_no_zero_remaining_nonwatertight":
+            normal["checks"].get("honest_accounting_no_zero_remaining_nonwatertight", False),
         "deep_ok": deep["ok"],
     }
     return {"ok": all(checks.values()), "checks": checks, "input_sha256": sha,
+            "normal_repaired": normal_repaired, "normal_partial_honest": normal_honest_partial,
             "normal": {k: normal[k] for k in ("ok", "checks", "wall_s", "exit", "result", "deep")},
             "deep": {k: deep[k] for k in ("ok", "checks", "wall_s", "exit", "result", "deep")},
             "normal_stl_sha256": normal["stl_sha256"], "deep_stl_sha256": deep["stl_sha256"]}

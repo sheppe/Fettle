@@ -9,7 +9,7 @@
       "ok": true,
       "detail": {
         "dialog": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"f14_damaged_cube\\\"\", before: \"Before: 732 tris, not watert",
-        "import_wall_s": 0.024373438,
+        "import_wall_s": 0.02065183,
         "menu_opened": true,
         "tris_before": 732
       }
@@ -189,7 +189,7 @@
         "setup_ok": true,
         "status": "Unknown object \"f14_err_small\".",
         "timed_out": false,
-        "wall_s": 0.001157872
+        "wall_s": 0.001457114
       }
     },
     {
@@ -209,7 +209,7 @@
         "setup_ok": true,
         "status": "Unknown object \"f14_err_small\".",
         "timed_out": false,
-        "wall_s": 0.001157872
+        "wall_s": 0.001457114
       }
     },
     {
@@ -218,7 +218,7 @@
       "detail": {
         "report": null,
         "sentence": null,
-        "visible": true
+        "visible_in_dialog": false
       }
     },
     {
@@ -237,6 +237,28 @@
         "no_fake_zeros": false,
         "report": null,
         "scene_unchanged": true
+      }
+    },
+    {
+      "name": "f14_error_sync_no_metrics_lines",
+      "ok": false,
+      "detail": {
+        "after_label_visible": false,
+        "before_label_visible": false,
+        "report": null
+      }
+    },
+    {
+      "name": "f14_error_sync_deep_retry_rerenders_error_honestly",
+      "ok": false,
+      "detail": {
+        "busy_samples": [],
+        "deep_button_enabled": false,
+        "deep_button_present": false,
+        "deep_clicked": false,
+        "report_after_deep": null,
+        "timed_out": false,
+        "wall_s": 0.00072978
       }
     },
     {
@@ -259,7 +281,7 @@
         "setup_ok": true,
         "status": "Unknown object \"f14_err_small\".",
         "timed_out": false,
-        "wall_s": 0.004046783
+        "wall_s": 0.002270483
       }
     },
     {
@@ -292,7 +314,7 @@
         "setup_ok": true,
         "status": "Unknown object \"f14_err_small\".",
         "timed_out": false,
-        "wall_s": 0.004046783
+        "wall_s": 0.002270483
       }
     },
     {
@@ -301,7 +323,7 @@
       "detail": {
         "report": null,
         "sentence": null,
-        "visible": true
+        "visible_in_dialog": false
       }
     },
     {
@@ -321,16 +343,25 @@
         "report": null,
         "scene_unchanged": true
       }
+    },
+    {
+      "name": "f14_error_async_no_metrics_lines",
+      "ok": false,
+      "detail": {
+        "after_label_visible": false,
+        "before_label_visible": false,
+        "report": null
+      }
     }
   ],
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 363.29094299999997,
+  "elapsed_ms": 272.048282,
   "data": {
-    "err_large": "/home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/h_out/ui_fix14_repair_dialog_states/ui_fix14_repair_dialog_states/f14_err_large.stl",
-    "err_small": "/home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/h_out/ui_fix14_repair_dialog_states/ui_fix14_repair_dialog_states/f14_err_small.stl",
-    "open_squares": "/home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/h_out/ui_fix14_repair_dialog_states/ui_fix14_repair_dialog_states/f14_open_squares.stl",
-    "repaired_fixture": "/home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/h_out/ui_fix14_repair_dialog_states/ui_fix14_repair_dialog_states/f14_damaged_cube.stl"
+    "err_large": "/home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/h_out/check/ui_fix14_repair_dialog_states/f14_err_large.stl",
+    "err_small": "/home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/h_out/check/ui_fix14_repair_dialog_states/f14_err_small.stl",
+    "open_squares": "/home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/h_out/check/ui_fix14_repair_dialog_states/f14_open_squares.stl",
+    "repaired_fixture": "/home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/h_out/check/ui_fix14_repair_dialog_states/f14_damaged_cube.stl"
   }
 }
