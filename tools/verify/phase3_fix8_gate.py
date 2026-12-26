@@ -314,10 +314,10 @@ def step_harness(ctx):
         ("owlbear_drag_smoke", "f3_large_drag_fixture_present"),
         ("owlbear_simplify_async", "f6_large_simplify_fixture_present"),
         ("simplify_guard_checks", "f6_guard_raw_open_fixture_present"),
-        ("complex_cut", "f7_complex_cut_fixture_present"),
-        ("complex_emboss", "f7_complex_emboss_fixture_present"),
-        ("complex_hollow", "f7_complex_hollow_fixture_present"),
-        ("complex_settle", "f7_complex_settle_fixture_present"),
+        ("complex_cut", "f7_complex_cut_fixture_imported"),
+        ("complex_emboss", "f7_complex_emboss_fixture_imported"),
+        ("complex_hollow", "f7_complex_hollow_fixture_imported"),
+        ("complex_settle", "f7_complex_settle_fixture_imported"),
     ):
         rep = load_json(hdir / "cases" / f"{case}.json")
         cc = next((x for x in (rep or {}).get("checks", []) if x.get("name") == cname), None)
