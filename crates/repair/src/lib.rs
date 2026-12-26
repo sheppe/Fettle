@@ -459,6 +459,24 @@ fn result_thin_wall_suffix(report: &RepairReport) -> String {
     String::new()
 }
 
+/// Exact UX D-F9-4 Branch B disclosure for meshes whose self-intersection
+/// check was skipped because the triangle count exceeds the diagnostic bound.
+pub const SELF_INTERSECTIONS_UNCHECKED_NOTE: &str =
+    "Note: self-intersections were not checked for meshes above 50,000 triangles.";
+
+pub(crate) fn sync_self_intersection_disclosure(notes: &mut Vec<ReportNote>, post: &Diagnostics) {
+    notes.retain(|n| n.code != "self_intersections_unchecked");
+    if !post.self_intersections_checked
+        && post.triangles > fettle_geom::diagnose::SELF_INTERSECTION_MAX_TRIS
+    {
+        notes.push(ReportNote {
+            code: "self_intersections_unchecked".to_string(),
+            level: "info".to_string(),
+            message: SELF_INTERSECTIONS_UNCHECKED_NOTE.to_string(),
+        });
+    }
+}
+
 /// The canonical plain result sentence for a repair report (without the
 /// leading `Result: `). Shared by CLI output and the app's Repair report
 /// dialog so both show identical copy for the same report (D9 / D-F8-11).
@@ -519,7 +537,14 @@ pub fn report_result_sentence(report: &RepairReport, after_watertight: bool) -> 
             result_remaining_reason(report)
         ),
     };
-    format!("{base}{}", result_thin_wall_suffix(report))
+    let mut out = format!("{base}{}", result_thin_wall_suffix(report));
+    for note in &report.notes {
+        if note.code == "self_intersections_unchecked" && !note.message.is_empty() {
+            out.push(' ');
+            out.push_str(&note.message);
+        }
+    }
+    out
 }
 
 fn tri_winding_parity(t: [u32; 3]) -> u8 {
@@ -1720,6 +1745,8 @@ fn repair_with_control_impl(
     // issues_found = fixed + partial + unfixed + flagged.
     let issues_found_count = issues_fixed_count + issues_remaining_count + issues_flagged_count;
     let strict_pre = strict_watertight(&pre);
+    let mut notes: Vec<ReportNote> = Vec::new();
+    sync_self_intersection_disclosure(&mut notes, &post);
     let status = if issues_remaining_count > 0 {
         if issues_fixed_count > 0 {
             "partially_repaired".to_string()
@@ -1747,7 +1774,7 @@ fn repair_with_control_impl(
         file: None,
         command: None,
         combine: None,
-        notes: Vec::new(),
+        notes,
         input: ReportInput {
             triangles: input.tris.len(),
             watertight: strict_pre,

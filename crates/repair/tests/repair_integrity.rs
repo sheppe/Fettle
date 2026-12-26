@@ -108,3 +108,61 @@ fn residual_orientation_is_counted_as_blocking_remaining_issue() {
     );
     assert_eq!(r.result.issues_remaining, flag("partial") + flag("unfixed"));
 }
+
+#[test]
+fn large_mesh_report_discloses_unchecked_self_intersections() {
+    let mesh = fettle_geom::shapes::grid_cube(65, 20.0);
+    assert!(mesh.tris.len() > 50_000, "fixture tris {}", mesh.tris.len());
+    let mut o = opts();
+    o.validate_with_kernel = false;
+    let out = repair_with_options(&mesh, &o);
+    let r = &out.report;
+    assert!(!r.post.self_intersections_checked);
+    let note = r
+        .notes
+        .iter()
+        .find(|n| n.code == "self_intersections_unchecked")
+        .expect("large mesh must disclose skipped self-intersection check");
+    assert_eq!(note.level, "info");
+    assert_eq!(
+        note.message,
+        "Note: self-intersections were not checked for meshes above 50,000 triangles."
+    );
+    let sentence = fettle_repair::report_result_sentence(r, r.result.watertight);
+    assert!(
+        sentence.ends_with(
+            " Note: self-intersections were not checked for meshes above 50,000 triangles."
+        ),
+        "{sentence}"
+    );
+    let json = serde_json::to_value(r).unwrap();
+    assert_eq!(
+        json["notes"][0]["code"], "self_intersections_unchecked",
+        "{json}"
+    );
+    assert_eq!(
+        json["notes"][0]["message"],
+        "Note: self-intersections were not checked for meshes above 50,000 triangles."
+    );
+    assert_eq!(json["post"]["self_intersections_checked"], false);
+
+    // Small meshes stay checked and never show the disclosure.
+    let small = repair_with_options(
+        &fettle_geom::shapes::box_mesh(fettle_geom::Vec3::ZERO, fettle_geom::Vec3::splat(10.0)),
+        &o,
+    );
+    assert!(small.report.post.self_intersections_checked);
+    assert!(
+        small
+            .report
+            .notes
+            .iter()
+            .all(|n| n.code != "self_intersections_unchecked")
+    );
+    let small_sentence =
+        fettle_repair::report_result_sentence(&small.report, small.report.result.watertight);
+    assert!(
+        !small_sentence.contains("self-intersections were not checked"),
+        "{small_sentence}"
+    );
+}

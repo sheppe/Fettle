@@ -664,3 +664,67 @@ fn app_repair_result_line_matches_cli_result_line_for_same_fixture() {
     }
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn run_boolean_inherited_note_in_stdout_and_json_extra_lines() {
+    use fettle_geom::Vec3;
+    let dir = tmp_dir("boolnote");
+    let dirty_stl = dir.join("dirty.stl");
+    // Two overlapping closed cubes (separate shells): strict topology but
+    // self-intersecting; no repair pass can remove the crossings.
+    let mut a = box_mesh(Vec3::new(-5.0, -5.0, -5.0), Vec3::splat(10.0));
+    let mut b = box_mesh(Vec3::new(-2.0, -1.0, -2.5), Vec3::splat(10.0));
+    let base = a.positions.len() as u32;
+    a.positions.append(&mut b.positions);
+    a.tris.extend(
+        b.tris
+            .iter()
+            .map(|t| [t[0] + base, t[1] + base, t[2] + base]),
+    );
+    fs::write(&dirty_stl, fettle_io::stl::write_binary(&a)).unwrap();
+    let script = dir.join("note.json");
+    let report = dir.join("note.report.json");
+    let out_stl = dir.join("note_out.stl");
+    let s = serde_json::json!({
+        "version": 1,
+        "unit": "mm",
+        "commands": [
+            {"cmd": "import", "path": dirty_stl.to_string_lossy()},
+            {"cmd": "add", "kind": "box", "size": [10, 10, 10], "at": [100, 0, 0]},
+            {"cmd": "boolean", "op": "merge", "targets": ["dirty", "Box 1"]},
+            {"cmd": "export", "path": out_stl.to_string_lossy()},
+        ],
+    });
+    fs::write(&script, serde_json::to_string_pretty(&s).unwrap()).unwrap();
+    let o = run(&[
+        "run",
+        script.to_str().unwrap(),
+        "--json",
+        report.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        o.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&o.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&o.stdout);
+    let lines: Vec<&str> = stdout.lines().collect();
+    let bool_idx = lines
+        .iter()
+        .position(|l| l.starts_with("Boolean: Merge (2 operands)"))
+        .expect("boolean result line");
+    let note = "Note: the result inherits self-intersections from \"dirty\".";
+    assert_eq!(lines.get(bool_idx + 1).copied(), Some(note), "{stdout}");
+    assert!(out_stl.is_file());
+    let d: serde_json::Value = serde_json::from_slice(&fs::read(&report).unwrap()).unwrap();
+    let bcmd = d["commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["cmd"] == "boolean")
+        .unwrap();
+    assert_eq!(bcmd["status"], "ok");
+    assert_eq!(bcmd["extra_lines"], serde_json::json!([note]));
+    let _ = fs::remove_dir_all(&dir);
+}

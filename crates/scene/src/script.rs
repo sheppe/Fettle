@@ -1576,6 +1576,9 @@ pub fn run_script(opts: RunOptions) -> Result<RunResult, RunFailure> {
                 rec.insert("cmd".into(), json!(cmd_name));
                 rec.insert("status".into(), json!("error"));
                 rec.insert("result".into(), json!(emsg));
+                if let Some(reason) = e.reason {
+                    rec.insert("reason".into(), json!(reason.code()));
+                }
                 rec.insert("object_ids".into(), json!([]));
                 cmd_records.push(Value::Object(rec));
                 for j in (k + 1)..=total {

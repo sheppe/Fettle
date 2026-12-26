@@ -5,6 +5,7 @@
 
 use fettle_geom::{Diagnostics, Mesh, diagnose, diagnose_welded, strict_watertight};
 use fettle_io::{Format, IoError, IoNote, ReadMesh, read_mesh_ex, write_mesh_colored};
+use fettle_ops::OpReason;
 use fettle_repair::{
     DeepRepairOptions, RepairOptions, RepairReport, ReportIssue, ReportNote,
     deep_repair_with_options, repair_with_options, simplify,
@@ -525,14 +526,20 @@ fn reconcile_report(
 ) {
     report.file = Some(input_path.to_string());
     report.command = Some(command.to_string());
-    report.notes = notes
-        .iter()
-        .map(|n| ReportNote {
+    for n in notes {
+        let note = ReportNote {
             code: n.code.clone(),
             level: n.level.clone(),
             message: n.message.clone(),
-        })
-        .collect();
+        };
+        if !report
+            .notes
+            .iter()
+            .any(|e| e.code == note.code && e.message == note.message)
+        {
+            report.notes.push(note);
+        }
+    }
     if !read_warnings.is_empty() {
         report.pre.warnings = read_warnings.to_vec();
         for w in read_warnings {
@@ -1235,7 +1242,17 @@ fn cmd_combine(args: &[String]) -> i32 {
     if let Some(code) = blocked("a", &a_path, &report_a) {
         if let Some(path) = &json_out {
             let _ = write_combine_json(
-                path, &command, &out_path, &op, &a_path, &b_path, &report_a, &report_b, None,
+                path,
+                &command,
+                &out_path,
+                &op,
+                &a_path,
+                &b_path,
+                &report_a,
+                &report_b,
+                None,
+                &[],
+                None,
             );
         }
         return code;
@@ -1243,52 +1260,134 @@ fn cmd_combine(args: &[String]) -> i32 {
     if let Some(code) = blocked("b", &b_path, &report_b) {
         if let Some(path) = &json_out {
             let _ = write_combine_json(
-                path, &command, &out_path, &op, &a_path, &b_path, &report_a, &report_b, None,
+                path,
+                &command,
+                &out_path,
+                &op,
+                &a_path,
+                &b_path,
+                &report_a,
+                &report_b,
+                None,
+                &[],
+                None,
             );
         }
         return code;
     }
 
-    let bool_op = match op.as_str() {
-        "merge" => fettle_kernel::BoolOp::Union,
-        "subtract" => fettle_kernel::BoolOp::Subtract,
-        _ => fettle_kernel::BoolOp::Intersect,
+    let (bool_op, bool_kind, op_label) = match op.as_str() {
+        "merge" => (
+            fettle_kernel::BoolOp::Union,
+            fettle_ops::booleans::BoolKind::Merge,
+            "Merge",
+        ),
+        "subtract" => (
+            fettle_kernel::BoolOp::Subtract,
+            fettle_ops::booleans::BoolKind::Subtract,
+            "Subtract",
+        ),
+        _ => (
+            fettle_kernel::BoolOp::Intersect,
+            fettle_ops::booleans::BoolKind::Intersect,
+            "Intersect",
+        ),
     };
     eprintln!("[combine] boolean {op} ({a_path}, {b_path})");
-    let combined = fettle_kernel::boolean_with_volume(&mesh_a, &mesh_b, bool_op);
-    let combine_failed = |json_out: &Option<String>| -> i32 {
-        println!(
-            "Combine failed: the boolean produced no valid solid (the parts may not overlap, or the result is not watertight). No output written. Try overlapping the parts more or repairing them first."
-        );
+    let combine_error_sentence = |reason: OpReason| -> (&'static str, String) {
+        match reason {
+            OpReason::OperandNotClosed => (
+                "operand_not_closed",
+                format!(
+                    "{op_label} could not finish: an operand is not a closed solid. Nothing was changed."
+                ),
+            ),
+            OpReason::SelfIntersectingResult => (
+                "self_intersecting_result",
+                format!(
+                    "{op_label} could not finish: the result would self-intersect. Nothing was changed."
+                ),
+            ),
+            OpReason::KernelRejectedGeometry => (
+                "kernel_rejected_geometry",
+                format!(
+                    "{op_label} could not finish: the kernel could not handle this geometry. Nothing was changed."
+                ),
+            ),
+            OpReason::Other => (
+                "boolean_failed",
+                format!("{op_label} could not finish. Nothing was changed."),
+            ),
+        }
+    };
+    let combine_failed = |json_out: &Option<String>, code: &str, sentence: String| -> i32 {
+        println!("Combine failed: {sentence}");
         if let Some(path) = json_out {
             let _ = write_combine_json(
-                path, &command, &out_path, &op, &a_path, &b_path, &report_a, &report_b, None,
+                path,
+                &command,
+                &out_path,
+                &op,
+                &a_path,
+                &b_path,
+                &report_a,
+                &report_b,
+                None,
+                &[],
+                Some((code, &sentence)),
             );
         }
         1
     };
-    let (mut out_mesh, _kvol) = match combined {
+    let combined = fettle_kernel::boolean_with_volume(&mesh_a, &mesh_b, bool_op);
+    let (out_mesh, _kvol) = match combined {
         Ok(v) => v,
-        Err(_) => return combine_failed(&json_out),
-    };
-    let mut artifact = artifact_from_mesh(&out_mesh);
-    if !artifact.strict || artifact.diag.volume <= 0.0 {
-        // The kernel re-triangulates its output; near-coincident slivers from
-        // large repaired inputs can reappear as zero-area faces / tiny loops
-        // after the boolean even when both inputs were strictly watertight.
-        // Run the bounded deep cleanup on the boolean result and re-check.
-        let cleaned = fettle_repair::cleanup_boolean_output(&out_mesh);
-        if cleaned.watertight {
-            eprintln!(
-                "[combine] boolean result cleanup: {} round(s), {:.1} s",
-                cleaned.rounds, cleaned.elapsed_s
-            );
-            out_mesh = cleaned.mesh;
-            artifact = artifact_from_mesh(&out_mesh);
+        Err(_) => {
+            let (code, sentence) = combine_error_sentence(OpReason::KernelRejectedGeometry);
+            return combine_failed(&json_out, code, sentence);
         }
+    };
+    let finished =
+        match fettle_ops::booleans::finish_result(out_mesh, bool_kind, &[&mesh_a, &mesh_b]) {
+            Ok(v) => v,
+            Err(e) => {
+                let (code, sentence) = combine_error_sentence(e.reason);
+                return combine_failed(&json_out, code, sentence);
+            }
+        };
+    let Some(out_mesh) = finished.mesh else {
+        return combine_failed(
+            &json_out,
+            "boolean_failed",
+            format!("{op_label} could not finish. Nothing was changed."),
+        );
+    };
+    let operand_names = [&a_path, &b_path]
+        .iter()
+        .map(|p| {
+            Path::new(p)
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .map(str::to_string)
+                .unwrap_or_else(|| (*p).to_string())
+        })
+        .collect::<Vec<_>>();
+    let inherited_note = fettle_ops::booleans::inherited_self_intersections_note(
+        &operand_names,
+        &finished.inherited_operands,
+    );
+    let mut combine_notes: Vec<ReportNote> = Vec::new();
+    if let Some(note) = &inherited_note {
+        combine_notes.push(ReportNote {
+            code: "inherited_self_intersections".to_string(),
+            level: "info".to_string(),
+            message: note.clone(),
+        });
     }
+    let artifact = artifact_from_mesh(&out_mesh);
     if !artifact.strict || artifact.diag.volume <= 0.0 {
-        return combine_failed(&json_out);
+        let (code, sentence) = combine_error_sentence(OpReason::KernelRejectedGeometry);
+        return combine_failed(&json_out, code, sentence);
     }
     eprintln!("[combine] writing {out_path}");
     if let Err(e) = write_output(&out_path, &out_mesh, None) {
@@ -1303,7 +1402,8 @@ fn cmd_combine(args: &[String]) -> i32 {
     };
     if !reread.strict || reread.diag.volume <= 0.0 {
         let _ = std::fs::remove_file(&out_path);
-        return combine_failed(&json_out);
+        let (code, sentence) = combine_error_sentence(OpReason::KernelRejectedGeometry);
+        return combine_failed(&json_out, code, sentence);
     }
     let vol = reread.diag.volume;
     let tris = reread.diag.triangles;
@@ -1329,6 +1429,9 @@ fn cmd_combine(args: &[String]) -> i32 {
         fmt_int(tris),
         fmt_vol(vol)
     );
+    if let Some(note) = &inherited_note {
+        println!("{note}");
+    }
     for note in report_a
         .notes
         .iter()
@@ -1348,6 +1451,8 @@ fn cmd_combine(args: &[String]) -> i32 {
             &report_a,
             &report_b,
             Some((tris, vol)),
+            &combine_notes,
+            None,
         )
     {
         fail(&e);
@@ -1366,6 +1471,8 @@ fn write_combine_json(
     report_a: &RepairReport,
     report_b: &RepairReport,
     result: Option<(usize, f64)>,
+    combine_notes: &[ReportNote],
+    error_reason: Option<(&str, &str)>,
 ) -> Result<(), String> {
     let (triangles, volume, watertight, status) = match result {
         Some((t, v)) => (t, v, true, "combined"),
@@ -1417,8 +1524,10 @@ fn write_combine_json(
                 "volume_mm3": volume,
                 "watertight": watertight,
             },
+            "error_reason": error_reason.map(|(code, _)| code),
+            "error": error_reason.map(|(_, msg)| msg),
         },
-        "notes": report_a.notes.iter().chain(report_b.notes.iter()).map(|n| json!({"code": n.code, "level": n.level, "message": n.message})).collect::<Vec<_>>(),
+        "notes": report_a.notes.iter().chain(report_b.notes.iter()).chain(combine_notes.iter()).map(|n| json!({"code": n.code, "level": n.level, "message": n.message})).collect::<Vec<_>>(),
         "simplify": null,
     });
     write_json_file(path, &doc)

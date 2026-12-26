@@ -16,6 +16,7 @@ pub use theme::install as install_ui_theme;
 use eframe::egui;
 use egui::{Align2, Color32, Key, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 use fettle_geom::{Mat4, Vec3, diagnose, strict_watertight};
+use fettle_ops::OpReason;
 use fettle_scene::command::*;
 use fettle_scene::engine::{Engine, Outcome, RepairMeta, RepairUiOutcome};
 use fettle_scene::model::{ObjId, Object, Rgb, Scene};
@@ -941,7 +942,7 @@ struct Worker {
 
 struct WorkerMsg {
     generation: u64,
-    result: Result<(Engine, Outcome), String>,
+    result: Result<(Engine, Outcome), (String, Option<OpReason>)>,
     elapsed_ms: f64,
 }
 
@@ -1191,6 +1192,17 @@ pub fn dropped_file_handle(path: impl Into<PathBuf>) -> egui::DroppedFileHandle 
 // App
 // ---------------------------------------------------------------------------
 
+/// Whether a repair outcome must surface the Repair report dialog: any
+/// finding/warning, a deep offer, an explicit deep pass, or a skipped
+/// self-intersection check (D-F9-4 Branch B disclosure must never be hidden).
+fn should_open_repair_report(meta: &RepairMeta, force: bool) -> bool {
+    force
+        || meta.found > 0
+        || meta.warnings > 0
+        || meta.deep_offer()
+        || !meta.self_intersections_checked
+}
+
 pub struct FettleApp {
     pub engine: Engine,
     pub camera: Camera,
@@ -1200,6 +1212,10 @@ pub struct FettleApp {
     /// True after the user dismissed the current top-of-viewport error banner;
     /// reset whenever a new status/error is set.
     error_dismissed: bool,
+    /// Non-modal warning banner for an informational note attached to a
+    /// successful command (e.g. inherited self-intersections). Cleared by
+    /// Dismiss, Esc (no dialog), or the next status change.
+    note_banner: Option<String>,
     pub dialog: Option<Dialog>,
     pub repair_offer: Option<Vec<String>>,
     pub recent: RecentFiles,
@@ -1833,6 +1849,7 @@ impl FettleApp {
             status: "Ready.".to_string(),
             status_error: false,
             error_dismissed: false,
+            note_banner: None,
             dialog: None,
             repair_offer: None,
             recent: RecentFiles::load(opts.recent_path),
@@ -1970,6 +1987,7 @@ impl FettleApp {
         self.status = line.into();
         self.status_error = error;
         self.error_dismissed = false;
+        self.note_banner = None;
     }
 
     fn status_level(&self) -> StatusLevel {
@@ -2062,13 +2080,15 @@ impl FettleApp {
                 if cmd.cmd_name() == "boolean" {
                     self.last_boolean_ms = Some(started.elapsed().as_secs_f64() * 1000.0);
                 }
+                let note = out.notes.first().cloned();
                 self.set_status(out.result.clone(), false);
+                self.note_banner = note;
                 self.dirty = true;
                 self.sync_after_change();
                 Ok(out)
             }
             Err(e) => {
-                let msg = self.map_engine_error(&cmd, &e.message);
+                let msg = self.map_engine_error_reason(&cmd, &e.message, e.reason);
                 self.set_status(msg.clone(), true);
                 Err(msg)
             }
@@ -2076,6 +2096,15 @@ impl FettleApp {
     }
 
     fn map_engine_error(&self, cmd: &Command, raw: &str) -> String {
+        self.map_engine_error_reason(cmd, raw, None)
+    }
+
+    fn map_engine_error_reason(
+        &self,
+        cmd: &Command,
+        raw: &str,
+        reason: Option<OpReason>,
+    ) -> String {
         let primary = self
             .primary_object_name()
             .unwrap_or_else(|| "object".into());
@@ -2134,15 +2163,24 @@ impl FettleApp {
                 };
                 format!("No planar {face} face was found to settle on \"{primary}\".")
             }
-            Command::Boolean { .. }
-                if raw.contains("empty")
-                    || raw.contains("solid")
-                    || raw.contains("boolean")
-                    || raw.contains("closed")
-                    || raw.contains("manifold") =>
-            {
-                "Boolean: the boolean could not produce a valid solid. No output written."
-                    .to_string()
+            Command::Boolean { op, .. } => {
+                let label = op.label();
+                match reason {
+                    Some(OpReason::OperandNotClosed) => sentence(raw.to_string()),
+                    Some(OpReason::SelfIntersectingResult) => format!(
+                        "{label} could not finish: the result would self-intersect. Nothing was changed."
+                    ),
+                    Some(OpReason::KernelRejectedGeometry) => format!(
+                        "{label} could not finish: the kernel could not handle this geometry. Nothing was changed."
+                    ),
+                    Some(OpReason::Other) => {
+                        format!("{label} could not finish. Nothing was changed.")
+                    }
+                    // Non-geometry validation errors (name conflict, group
+                    // operand, selection size) carry no boolean reason and
+                    // keep their plain capitalised engine sentence.
+                    None => capitalize(&sentence(raw.to_string())),
+                }
             }
             Command::Rename { name, .. } if raw.contains("already used") => {
                 format!("Name \"{name}\" is already used.")
@@ -2560,7 +2598,7 @@ impl FettleApp {
                 Ok(out) => {
                     any |= out.undoable;
                     if let Some(meta) = &out.repair
-                        && (meta.found > 0 || meta.warnings > 0 || meta.deep_offer())
+                        && should_open_repair_report(meta, false)
                     {
                         self.set_status(out.result.clone(), false);
                         last_report = Some(self.report_dialog(name, meta));
@@ -3001,7 +3039,7 @@ impl FettleApp {
             let res = engine
                 .execute_with_cancel(&cmd, &cancel_thread, &progress_cb)
                 .map(|o| (engine.clone(), o))
-                .map_err(|e| e.message);
+                .map_err(|e| (e.message, e.reason));
             let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
             let _ = tx.send(WorkerMsg {
                 generation,
@@ -3145,9 +3183,9 @@ impl FettleApp {
             }
             let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
             let res = match (last_out, error) {
-                (_, Some(err)) => Err(err),
+                (_, Some(err)) => Err((err, None)),
                 (Some(out), None) => Ok((engine, out)),
-                (None, None) => Err("No files to import.".to_string()),
+                (None, None) => Err(("No files to import.".to_string(), None)),
             };
             let _ = tx.send(WorkerMsg {
                 generation,
@@ -3219,8 +3257,8 @@ impl FettleApp {
                 &cancel_thread,
             ) {
                 Ok(RepairUiOutcome::Done(o)) => Ok((engine, *o)),
-                Ok(RepairUiOutcome::Cancelled) => Err("repair was cancelled".to_string()),
-                Err(e) => Err(e.message),
+                Ok(RepairUiOutcome::Cancelled) => Err(("repair was cancelled".to_string(), None)),
+                Err(e) => Err((e.message, e.reason)),
             };
             let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
             let _ = tx.send(WorkerMsg {
@@ -3279,6 +3317,7 @@ impl FettleApp {
                 match msg.result {
                     Ok((engine, out)) => {
                         self.engine = engine;
+                        let out_note = out.notes.first().cloned();
                         let mut open_report: Option<RepairReportDlg> = None;
                         if let Some(meta) = &out.repair {
                             let name = out
@@ -3287,11 +3326,7 @@ impl FettleApp {
                                 .and_then(|id| self.engine.scene.object(*id))
                                 .map(|o| o.name.clone())
                                 .unwrap_or_else(|| "object".to_string());
-                            if kind == BusyKind::DeepRepair
-                                || meta.found > 0
-                                || meta.warnings > 0
-                                || meta.deep_offer()
-                            {
+                            if should_open_repair_report(meta, kind == BusyKind::DeepRepair) {
                                 open_report = Some(self.report_dialog(&name, meta));
                             }
                         }
@@ -3372,6 +3407,7 @@ impl FettleApp {
                                 } else {
                                     self.set_status(out.result, false);
                                 }
+                                self.note_banner = out_note;
                                 self.sync_after_change();
                                 if let Some(dlg) = open_report {
                                     self.dialog = Some(Dialog::RepairReport(dlg));
@@ -3379,17 +3415,10 @@ impl FettleApp {
                             }
                         }
                     }
-                    Err(raw) => {
+                    Err((raw, reason)) => {
                         self.pending_import = None;
                         self.pending_drop_followup = None;
-                        let cmd = match kind {
-                            BusyKind::Boolean => Command::Boolean {
-                                op: BoolOpSpec::Merge,
-                                targets: None,
-                                name: None,
-                            },
-                            _ => err_cmd,
-                        };
+                        let cmd = err_cmd;
                         let is_repair = matches!(kind, BusyKind::Repair | BusyKind::DeepRepair);
                         if is_repair && raw == "repair was cancelled" {
                             // Defensive: cancellation is not an error report.
@@ -3398,7 +3427,7 @@ impl FettleApp {
                         let msg = if is_repair {
                             repair_error_sentence(&raw)
                         } else {
-                            self.map_engine_error(&cmd, &raw)
+                            self.map_engine_error_reason(&cmd, &raw, reason)
                         };
                         self.set_status(msg.clone(), true);
                         if is_repair {
@@ -3515,6 +3544,7 @@ impl FettleApp {
                     ),
                     object_ids: Vec::new(),
                     extra_lines: Vec::new(),
+                    notes: Vec::new(),
                     inputs: None,
                     empty: None,
                     title: None,
@@ -3929,6 +3959,10 @@ impl FettleApp {
             }
             if self.error_banner_active() {
                 self.error_dismissed = true;
+                return;
+            }
+            if self.note_banner.is_some() {
+                self.note_banner = None;
                 return;
             }
             if !dialog_open {
@@ -6208,6 +6242,11 @@ impl FettleApp {
         // banner below it. The card is rendered by `show_busy_card_layer` in a
         // foreground layer above modal dialogs; the banner sits below it.
         let busy_offset = if self.busy.is_some() { 92.0 } else { 0.0 };
+        if self.dialog.is_none()
+            && let Some(note) = self.note_banner.clone()
+        {
+            self.status_banner(ui, rect, busy_offset, &note, true, false);
+        }
         if self.error_banner_active() {
             self.error_banner(ui, rect, busy_offset);
         }
@@ -6709,6 +6748,18 @@ impl FettleApp {
     fn error_banner(&mut self, ui: &mut Ui, rect: egui::Rect, busy_offset: f32) {
         let msg = self.status.clone();
         let warning = self.status_level() == StatusLevel::Warning;
+        self.status_banner(ui, rect, busy_offset, &msg, warning, true);
+    }
+
+    fn status_banner(
+        &mut self,
+        ui: &mut Ui,
+        rect: egui::Rect,
+        busy_offset: f32,
+        msg: &str,
+        warning: bool,
+        error: bool,
+    ) {
         let border = if warning {
             theme::WARNING
         } else {
@@ -6761,14 +6812,14 @@ impl FettleApp {
                             ui.set_max_width(msg_w);
                             ui.add(
                                 egui::Label::new(
-                                    RichText::new(&msg)
+                                    RichText::new(msg)
                                         .size(theme::BODY_SIZE)
                                         .color(theme::TEXT_PRIMARY),
                                 )
                                 .wrap()
                                 .selectable(false),
                             )
-                            .on_hover_text(msg.clone());
+                            .on_hover_text(msg.to_string());
                         },
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -6789,7 +6840,11 @@ impl FettleApp {
                 });
             });
         if dismiss {
-            self.error_dismissed = true;
+            if error {
+                self.error_dismissed = true;
+            } else {
+                self.note_banner = None;
+            }
         }
     }
 
@@ -9587,6 +9642,7 @@ mod phase38_report_tests {
             result_line: "Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight."
                 .to_string(),
             kernel_rejected,
+            self_intersections_checked: true,
         }
     }
 
@@ -9733,6 +9789,178 @@ mod phase38_report_tests {
             }
             other => panic!("expected replacement report dialog, got {other:?}"),
         }
+    }
+}
+
+#[cfg(test)]
+mod phase39_boolean_error_tests {
+    use super::*;
+    use fettle_geom::Vec3;
+    use fettle_scene::command::{BoolOpSpec, Command, PrimSpec};
+
+    fn boolean_subtract() -> Command {
+        Command::Boolean {
+            op: BoolOpSpec::Subtract,
+            targets: None,
+            name: None,
+        }
+    }
+
+    #[test]
+    fn boolean_error_reason_mapping_is_specific_and_never_generic() {
+        let app = FettleApp::with_options(AppOptions::default());
+        let cmd = boolean_subtract();
+        let generic = "Boolean: the boolean could not produce a valid solid. No output written.";
+        for (reason, expected) in [
+            (
+                OpReason::SelfIntersectingResult,
+                "Subtract could not finish: the result would self-intersect. Nothing was changed.",
+            ),
+            (
+                OpReason::KernelRejectedGeometry,
+                "Subtract could not finish: the kernel could not handle this geometry. Nothing was changed.",
+            ),
+            (
+                OpReason::Other,
+                "Subtract could not finish. Nothing was changed.",
+            ),
+        ] {
+            let mapped = app.map_engine_error_reason(&cmd, "raw engine detail", Some(reason));
+            assert_eq!(mapped, expected);
+            assert!(
+                !mapped.contains("could not produce a valid solid"),
+                "{mapped}"
+            );
+            assert_ne!(mapped, generic);
+        }
+        let operand = "\"Box 1\" is not a closed solid — repair it before subtracting.";
+        assert_eq!(
+            app.map_engine_error_reason(&cmd, operand, Some(OpReason::OperandNotClosed)),
+            operand
+        );
+        assert_eq!(
+            app.map_engine_error_reason(
+                &cmd,
+                "boolean needs at least 2 solids",
+                Some(OpReason::Other)
+            ),
+            "Subtract could not finish. Nothing was changed."
+        );
+        assert_eq!(
+            app.map_engine_error_reason(&cmd, "an object named \"part\" already exists", None),
+            "An object named \"part\" already exists."
+        );
+    }
+
+    #[test]
+    fn inherited_note_sets_banner_state_and_clears_on_next_status() {
+        let dir = std::env::temp_dir().join(format!("fettle-app-bool-note-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let stl = dir.join("dirty.stl");
+        let mut a = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap();
+        let mut b = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap();
+        for p in &mut b.positions {
+            *p += Vec3::new(3.0, 4.0, 2.5);
+        }
+        let base = a.positions.len() as u32;
+        a.positions.extend(b.positions.iter().copied());
+        a.tris.extend(
+            b.tris
+                .iter()
+                .map(|t| [t[0] + base, t[1] + base, t[2] + base]),
+        );
+        std::fs::write(&stl, fettle_io::stl::write_binary(&a)).unwrap();
+        let mut app = FettleApp::with_options(AppOptions::default());
+        app.engine
+            .execute(&Command::Import {
+                path_display: "dirty.stl".into(),
+                path: stl.clone(),
+                name: Some("dirty".into()),
+            })
+            .unwrap();
+        app.engine
+            .execute(&Command::Add {
+                spec: PrimSpec::Box {
+                    size: [10.0, 10.0, 10.0],
+                },
+                name: Some("Far Box".into()),
+                at_mm: Some(Vec3::new(100.0, 0.0, 0.0)),
+            })
+            .unwrap();
+        let out = app
+            .run_command(Command::Boolean {
+                op: BoolOpSpec::Merge,
+                targets: Some(vec!["dirty".into(), "Far Box".into()]),
+                name: None,
+            })
+            .expect("boolean succeeds with inherited note");
+        let note = "Note: the result inherits self-intersections from \"dirty\".";
+        assert_eq!(out.notes, vec![note.to_string()]);
+        assert!(out.extra_lines.contains(&note.to_string()));
+        assert_eq!(app.note_banner.as_deref(), Some(note));
+        assert!(!app.status_error);
+        // A subsequent status change clears the non-modal note.
+        app.set_status("Selected 1 object.", false);
+        assert!(app.note_banner.is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn async_boolean_error_uses_actual_op_and_reason() {
+        use std::sync::atomic::AtomicBool;
+        use std::sync::{Arc, Mutex, mpsc::channel};
+        let mut app = FettleApp::with_options(AppOptions::default());
+        let (tx, rx) = channel();
+        let handle = std::thread::spawn(|| {});
+        app.busy = Some(Worker {
+            rx,
+            started: Instant::now(),
+            label: "Subtracting".into(),
+            cancel: Arc::new(AtomicBool::new(false)),
+            kind: BusyKind::Boolean,
+            progress: Arc::new(Mutex::new(BusyProgress::default())),
+            err_cmd: Command::Boolean {
+                op: BoolOpSpec::Subtract,
+                targets: None,
+                name: None,
+            },
+            repair_target: None,
+            _thread: handle,
+        });
+        tx.send(WorkerMsg {
+            generation: 0,
+            result: Err((
+                "boolean subtract produced a self-intersecting result".into(),
+                Some(OpReason::SelfIntersectingResult),
+            )),
+            elapsed_ms: 1.0,
+        })
+        .unwrap();
+        app.poll_async();
+        assert_eq!(
+            app.status,
+            "Subtract could not finish: the result would self-intersect. Nothing was changed."
+        );
+        assert!(app.status_error);
+        assert!(app.note_banner.is_none());
+    }
+
+    #[test]
+    fn skipped_self_intersection_check_flag_opens_repair_report_condition() {
+        let meta = RepairMeta {
+            status: "clean".into(),
+            after_watertight: true,
+            self_intersections_checked: false,
+            ..Default::default()
+        };
+        assert!(!meta.deep_offer());
+        assert!(should_open_repair_report(&meta, false));
+        let checked = RepairMeta {
+            self_intersections_checked: true,
+            ..meta
+        };
+        assert!(!should_open_repair_report(&checked, false));
+        assert!(should_open_repair_report(&checked, true));
     }
 }
 

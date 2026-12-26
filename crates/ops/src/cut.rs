@@ -58,14 +58,14 @@ fn intersect_half(mesh: &Mesh, point: Vec3, normal: Vec3, bounds: &Aabb) -> OpRe
     // watertight + kernel validation + self-intersection policy). Kernel
     // intersection of a complex mesh can leave a handful of boundary edges /
     // non-manifold vertices / slivers even when the inputs are strict solids.
-    let finished = crate::booleans::finish(out, "plane cut").map_err(|e| {
+    let finished = crate::booleans::finish(out, "plane cut", &[mesh]).map_err(|e| {
         if e.to_string().contains("not strict watertight") {
-            OpError::new("plane cut produced a non-watertight part")
+            OpError::with_reason("plane cut produced a non-watertight part", e.reason)
         } else {
             e
         }
     })?;
-    Ok(finished)
+    Ok(finished.mesh)
 }
 
 #[derive(Clone, Debug)]

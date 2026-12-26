@@ -7,7 +7,8 @@
 
 use crate::{
     DeepRepairOptions, DeepRepairOutcome, DeepRepairSummary, RepairControl, RepairItem,
-    RepairOptions, RepairReport, RepairStop, ReportInput, ReportIssue, ReportResult, item, plural,
+    RepairOptions, RepairReport, RepairStop, ReportInput, ReportIssue, ReportNote, ReportResult,
+    item, plural,
 };
 use fettle_geom::{
     Diagnostics, Mesh, normalize_shell_orientation, orient_consistent, strict_watertight,
@@ -727,6 +728,9 @@ fn deep_repair_impl(
     report.kernel_checked = kernel_checked;
     report.kernel_status = kernel_status;
     report.warnings = warnings;
+    let mut notes = std::mem::take(&mut report.notes);
+    crate::sync_self_intersection_disclosure(&mut notes, &final_diag);
+    report.notes = notes;
     report.post = final_diag;
     let summary = DeepRepairSummary {
         rounds,
@@ -778,12 +782,14 @@ fn timeout_report(
         .iter()
         .map(|i| item(legacy_code(&i.category), i.count, i.found.clone()))
         .collect();
+    let mut notes: Vec<ReportNote> = Vec::new();
+    crate::sync_self_intersection_disclosure(&mut notes, diag);
     RepairReport {
         schema: "fettle.repair-report/1".to_string(),
         file: None,
         command: None,
         combine: None,
-        notes: Vec::new(),
+        notes,
         input: ReportInput {
             triangles: input.tris.len(),
             watertight: strict,

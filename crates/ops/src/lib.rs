@@ -15,18 +15,56 @@ pub mod transforms;
 
 use std::fmt;
 
+/// Stable failure cause carried by modelling operations so callers (scene/UI,
+/// CLI, JSON reports) can map causes to fixed copy without substring matching.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum OpReason {
+    #[default]
+    Other,
+    /// A boolean operand is not a closed solid.
+    OperandNotClosed,
+    /// A boolean result would self-intersect (new intersections, not inherited).
+    SelfIntersectingResult,
+    /// The shape kernel could not handle the geometry.
+    KernelRejectedGeometry,
+}
+
+impl OpReason {
+    pub fn code(self) -> &'static str {
+        match self {
+            OpReason::Other => "boolean_failed",
+            OpReason::OperandNotClosed => "operand_not_closed",
+            OpReason::SelfIntersectingResult => "self_intersecting_result",
+            OpReason::KernelRejectedGeometry => "kernel_rejected_geometry",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
-pub struct OpError(pub String);
+pub struct OpError {
+    pub message: String,
+    pub reason: OpReason,
+}
 
 impl OpError {
     pub fn new(msg: impl Into<String>) -> Self {
-        OpError(msg.into())
+        OpError {
+            message: msg.into(),
+            reason: OpReason::Other,
+        }
+    }
+
+    pub fn with_reason(msg: impl Into<String>, reason: OpReason) -> Self {
+        OpError {
+            message: msg.into(),
+            reason,
+        }
     }
 }
 
 impl fmt::Display for OpError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
+        f.write_str(&self.message)
     }
 }
 

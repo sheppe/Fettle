@@ -25,6 +25,7 @@ fn meta(
         item_lines: Vec::new(),
         result_line: String::new(),
         kernel_rejected,
+        self_intersections_checked: true,
     }
 }
 

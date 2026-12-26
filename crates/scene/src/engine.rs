@@ -6,6 +6,7 @@ use crate::command::*;
 use crate::model::{Group, ObjId, Object, Rgb, Scene};
 use crate::project;
 use fettle_geom::{Mat4, Mesh, Vec3, diagnose, strict_watertight};
+use fettle_ops::OpReason;
 use fettle_ops::{booleans, cut, emboss, hollow, primitives, relief, settle, transforms};
 use fettle_repair::{
     DeepRepairOptions, ReportIssue, deep_repair_with_control, deep_repair_with_options,
@@ -126,6 +127,9 @@ pub struct RepairMeta {
     /// (`kernel_checked && !kernel_valid`); false when accepted or skipped
     /// (the UI repair path skips the monolithic kernel check).
     pub kernel_rejected: bool,
+    /// Whether post-repair self-intersection diagnostics ran (false above the
+    /// 50,000-triangle diagnostic bound; UX D-F9-4 Branch B disclosure).
+    pub self_intersections_checked: bool,
 }
 
 impl RepairMeta {
@@ -158,6 +162,8 @@ pub struct Outcome {
     pub result: String,
     pub object_ids: Vec<ObjId>,
     pub extra_lines: Vec<String>,
+    /// Non-modal notice lines for app banners (e.g. inherited self-intersections).
+    pub notes: Vec<String>,
     pub inputs: Option<Vec<String>>,
     pub empty: Option<bool>,
     pub title: Option<String>,
@@ -171,6 +177,7 @@ impl Outcome {
             result,
             object_ids,
             extra_lines: Vec::new(),
+            notes: Vec::new(),
             inputs: None,
             empty: None,
             title: None,
@@ -184,6 +191,8 @@ impl Outcome {
 pub struct ExecError {
     pub message: String,
     pub exit_code: i32,
+    /// Stable failure cause for structured UI/JSON mapping (D-F9-2).
+    pub reason: Option<OpReason>,
 }
 
 impl ExecError {
@@ -191,12 +200,21 @@ impl ExecError {
         ExecError {
             message: msg.into(),
             exit_code: 1,
+            reason: None,
+        }
+    }
+    pub fn op_reason(msg: impl Into<String>, reason: OpReason) -> Self {
+        ExecError {
+            message: msg.into(),
+            exit_code: 1,
+            reason: Some(reason),
         }
     }
     pub fn fatal(msg: impl Into<String>) -> Self {
         ExecError {
             message: msg.into(),
             exit_code: 2,
+            reason: None,
         }
     }
 }
@@ -321,6 +339,49 @@ fn add_export_self_intersection_issue(report: &mut fettle_repair::RepairReport, 
     };
     report.result.status = status.to_string();
     report.verdict = status.to_string();
+}
+
+fn bool_op_gerund(op: &BoolOpSpec) -> &'static str {
+    match op {
+        BoolOpSpec::Merge => "merging",
+        BoolOpSpec::Subtract => "subtracting",
+        BoolOpSpec::Intersect => "intersecting",
+    }
+}
+
+/// Map an ops-layer boolean failure to the UX D-F9-2 sentence and stable reason.
+/// UX D-F9-1 inherited-self-intersections note (shared formatter).
+fn boolean_inherited_note(names: &[String], indices: &[usize]) -> Option<String> {
+    fettle_ops::booleans::inherited_self_intersections_note(names, indices)
+}
+
+fn boolean_op_error(op: &BoolOpSpec, err: &fettle_ops::OpError) -> ExecError {
+    let label = op.label();
+    let (msg, reason) = match err.reason {
+        OpReason::OperandNotClosed => (
+            format!(
+                "{label} could not finish: an operand is not a closed solid. Nothing was changed."
+            ),
+            OpReason::OperandNotClosed,
+        ),
+        OpReason::SelfIntersectingResult => (
+            format!(
+                "{label} could not finish: the result would self-intersect. Nothing was changed."
+            ),
+            OpReason::SelfIntersectingResult,
+        ),
+        OpReason::KernelRejectedGeometry => (
+            format!(
+                "{label} could not finish: the kernel could not handle this geometry. Nothing was changed."
+            ),
+            OpReason::KernelRejectedGeometry,
+        ),
+        OpReason::Other => (
+            format!("{label} could not finish. Nothing was changed."),
+            OpReason::Other,
+        ),
+    };
+    ExecError::op_reason(msg, reason)
 }
 
 impl Engine {
@@ -1217,6 +1278,7 @@ impl Engine {
             item_lines: extra,
             result_line,
             kernel_rejected: report.kernel_checked && !report.kernel_valid,
+            self_intersections_checked: report.post.self_intersections_checked,
         });
         Ok(out)
     }
@@ -1382,6 +1444,7 @@ impl Engine {
                 item_lines: extra,
                 result_line: partial_result_line(&report, after_watertight),
                 kernel_rejected: report.kernel_checked && !report.kernel_valid,
+                self_intersections_checked: report.post.self_intersections_checked,
             });
             Ok(RepairUiOutcome::Done(Box::new(out)))
         } else {
@@ -1403,6 +1466,7 @@ impl Engine {
                 item_lines: extra,
                 result_line: partial_result_line(&report, after_watertight),
                 kernel_rejected: report.kernel_checked && !report.kernel_valid,
+                self_intersections_checked: report.post.self_intersections_checked,
             });
             Ok(RepairUiOutcome::Done(Box::new(out)))
         }
@@ -2056,15 +2120,21 @@ impl Engine {
                 mesh = outcome.mesh;
             }
             if !strict_watertight(&diagnose(&mesh)) {
-                return Err(ExecError::op(format!(
-                    "\"{}\" is not a closed solid (run repair first)",
-                    o.name
-                )));
+                return Err(ExecError::op_reason(
+                    format!(
+                        "\"{}\" is not a closed solid — repair it before {}.",
+                        o.name,
+                        bool_op_gerund(op)
+                    ),
+                    OpReason::OperandNotClosed,
+                ));
             }
             meshes.push(mesh);
         }
-        let result_mesh = booleans::nary_boolean(op.to_ops(), &meshes)
-            .map_err(|e| ExecError::op(e.to_string()))?;
+        let boolean_result = booleans::nary_boolean_detailed(op.to_ops(), &meshes)
+            .map_err(|e| boolean_op_error(op, &e))?;
+        let result_mesh = boolean_result.mesh;
+        let inherited_note = boolean_inherited_note(&names, &boolean_result.inherited_operands);
         let formula = match op {
             BoolOpSpec::Merge => names
                 .iter()
@@ -2153,7 +2223,11 @@ impl Engine {
                 out.inputs = Some(names);
                 out.empty = Some(false);
                 out.title = Some(title);
-                out.extra_lines = deep_notes;
+                if let Some(note) = inherited_note {
+                    out.notes.push(note.clone());
+                    out.extra_lines.push(note);
+                }
+                out.extra_lines.extend(deep_notes);
                 Ok(out)
             }
         }
@@ -2231,8 +2305,13 @@ impl Engine {
             "bottom" => cut::CutKeep::Bottom,
             _ => cut::CutKeep::Both,
         };
-        let parts = cut::cut_mesh(&world, point, normal, keep_enum)
-            .map_err(|e| ExecError::op(e.to_string()))?;
+        let parts = cut::cut_mesh(&world, point, normal, keep_enum).map_err(|e| {
+            if e.reason == OpReason::Other {
+                ExecError::op(e.message)
+            } else {
+                ExecError::op_reason(e.message, e.reason)
+            }
+        })?;
         let mut new_parts: Vec<(String, Mesh, Vec3)> = Vec::new();
         let top_name = format!("{name} top");
         let bottom_name = format!("{name} bottom");
