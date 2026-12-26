@@ -336,10 +336,16 @@ def step_harness(ctx):
         return s.strip() if isinstance(s, str) else None
 
     def thin_suffix(s):
+        """Extract just the thin-wall warning sentence (up to its first '.').
+        D-F9-4 Branch B may append a trailing disclosure Note to the canonical
+        Result, which must not leak into the thin-wall digits comparison."""
         if not isinstance(s, str):
             return None
         i = s.find(" Warning: thin walls")
-        return s[i:] if i >= 0 else None
+        if i < 0:
+            return None
+        k = s.find(" mm.", i)
+        return s[i:k + 4] if k >= 0 else s[i:]
 
     ui_full, cli_full = full_result(ui_result), full_result(cli_result)
     # D-F8-11: dialog Result and CLI Result line must match verbatim, including
