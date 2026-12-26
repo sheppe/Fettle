@@ -656,16 +656,16 @@ fn f13_cancel_control_ok(p: &F13BusyProbe) -> bool {
 
 pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
     let dir = f6_abs(out_dir, "ui_fix13_cancel_repair");
-    let owner = PathBuf::from(F13_OWNER);
-    if !owner.is_file() {
+    let Some(owner) = f13_owner_path() else {
         chk(
             r,
             "f13_owner_fixture_present",
             false,
-            Some(json!({"path": owner})),
+            Some(json!({"path": F13_OWNER, "attachments_fallback":
+                "/home/sheppe/.hermes/attachments/Owlbear_Cub_01_32mm.stl"})),
         );
         return;
-    }
+    };
     let owner_bytes = std::fs::metadata(&owner).map(|m| m.len()).unwrap_or(0);
     chk(
         r,
@@ -1548,9 +1548,36 @@ pub fn cancel_repair(r: &mut HarnessReport, out_dir: &Path) {
 /// same-`Order` layers by first-show index, so a card that is not explicitly
 /// raised above the modal layer is painted under it and pointer clicks on
 /// `Cancel operation` are intercepted by the modal layer.
+/// Scratch owner copy; when scratch was pruned, restore it from the owner
+/// attachment (read-only source, copied into scratch — never written there).
+fn f13_owner_path() -> Option<PathBuf> {
+    let scratch = PathBuf::from(F13_OWNER);
+    if scratch.is_file() {
+        return Some(scratch);
+    }
+    let att = PathBuf::from("/home/sheppe/.hermes/attachments/Owlbear_Cub_01_32mm.stl");
+    if att.is_file() {
+        if let Some(parent) = scratch.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        if std::fs::copy(&att, &scratch).is_ok() {
+            return Some(scratch);
+        }
+    }
+    None
+}
+
 fn f13_canonical_ordering(r: &mut HarnessReport, out_dir: &Path) {
     let dir = f6_abs(out_dir, "ui_fix13_cancel_repair");
-    let owner = PathBuf::from(F13_OWNER);
+    let Some(owner) = f13_owner_path() else {
+        for name in [
+            "f13_canonical_repair_card_first_opens_report_dialog",
+            "f13_canonical_busy_card_above_dialog_cancel_clickable",
+        ] {
+            chk(r, name, false, Some(json!({"reason": "owner fixture missing"})));
+        }
+        return;
+    };
     let proj = dir.join("owner_project.fettle");
     let mut evidence = json!({"project": proj.to_string_lossy()});
     if !proj.is_file() {

@@ -1,0 +1,33 @@
+[25/200] 5.6s
+[50/200] 8.8s
+[75/200] 16.8s
+[100/200] 19.0s
+[125/200] 22.3s
+[150/200] 32.4s
+[175/200] 40.4s
+[200/200] 44.9s
+{
+ "label": "baseline-362807b",
+ "corpus_files": 200,
+ "attempted": 200,
+ "status_histogram": {
+  "checked": 111,
+  "clean": 77,
+  "partially_repaired": 1,
+  "repaired": 11
+ },
+ "verdict_histogram": {
+  "checked": 111,
+  "clean": 77,
+  "partially_repaired": 1,
+  "repaired": 11
+ },
+ "exit_histogram": {
+  "0": 199,
+  "1": 1
+ },
+ "timeouts": [],
+ "errors": [],
+ "zero_remaining_nonwatertight_or_kernel_invalid": [],
+ "partial_or_could_not_with_zero_remaining": []
+}

@@ -639,13 +639,19 @@ pub fn large_mesh_drag_perf(r: &mut HarnessReport, out_dir: &Path) {
                     "mesh_digest_before": md0, "mesh_digest_after": md_after});
 }
 
+/// Generated large-mesh drag smoke (D-F8-5): no scratch fixture needed.
+/// 172,800 tris (120x120 grid cube, 32 mm, 8.6 MB -> async import path).
 pub fn owlbear_drag_smoke(r: &mut HarnessReport, out_dir: &Path) {
     let dir = f3_abs(out_dir, "owlbear_drag");
-    let path = PathBuf::from("/home/sheppe/.hermes/cache/scratch/fettle-ui2/Owlbear_01_32mm_round2.stl");
+    let want = 12 * 120 * 120;
+    let path = dir.join("large_drag_smoke.stl");
     if !path.is_file() {
-        chk(r, "f3_owlbear_fixture_present", false, Some(json!({"path": path})));
-        return;
+        let mesh = grid_cube_mesh(120, 32.0);
+        std::fs::write(&path, fettle_io::stl::write_binary(&mesh)).expect("write drag fixture");
     }
+    chk(r, "f3_large_drag_fixture_present",
+        path.is_file() && std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0) > 8 * 1024 * 1024,
+        Some(json!({"path": path.to_string_lossy(), "expected_tris": want})));
     let bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
     let path_s = path.to_string_lossy().into_owned();
     let mut h = KHarness::builder()
@@ -672,9 +678,9 @@ pub fn owlbear_drag_smoke(r: &mut HarnessReport, out_dir: &Path) {
     }
     h.run();
     let tris = h.state().scene().objects.first().map(|o| o.mesh.tris.len()).unwrap_or(0);
-    chk(r, "f3_owlbear_imported", clicked && tris == 1_680_604 && h.state().scene().objects.len() == 1,
-        Some(json!({"tris": tris, "expected": 1680604, "bytes": bytes, "import_ms": t_imp.elapsed().as_secs_f64()*1000.0})));
-    if tris != 1_680_604 { return; }
+    chk(r, "f3_large_drag_fixture_imported", clicked && tris == want && h.state().scene().objects.len() == 1,
+        Some(json!({"tris": tris, "expected": want, "bytes": bytes, "import_ms": t_imp.elapsed().as_secs_f64()*1000.0})));
+    if tris != want { return; }
     if h.state().scene().selection.is_empty() {
         if let Some(name) = h.state().scene().objects.first().map(|o| o.name.clone()) {
             if let Some(nd) = enabled_node(&h, &name) { nd.click(); h.run(); }
@@ -683,7 +689,7 @@ pub fn owlbear_drag_smoke(r: &mut HarnessReport, out_dir: &Path) {
     h.key_press(egui::Key::F6);
     h.run();
     let Some((start, axdir)) = f3_handle_axis_start(&h, [1.0, 0.0, 0.0]) else {
-        chk(r, "f3_owlbear_drag_30_steps", false, Some(json!("X handle not found")));
+        chk(r, "f3_large_drag_30_steps", false, Some(json!("X handle not found")));
         return;
     };
     let c0 = f3_local_center_world(&h);
@@ -696,7 +702,8 @@ pub fn owlbear_drag_smoke(r: &mut HarnessReport, out_dir: &Path) {
     h.input_mut().events.push(egui::Event::PointerButton { pos: start, button: egui::PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
     h.step();
     let n_steps = 30usize;
-    let total_px = 38.4f32; // 8 mm at 4.8 px/mm
+    let total_px = 38.4f32; // 8 mm at the viewport's drag scale (4.8 px/mm)
+    let expected_dx = 8.0f64;
     let mut live_changed = false;
     let mut live_c = c0;
     let t_drag = Instant::now();
@@ -716,12 +723,13 @@ pub fn owlbear_drag_smoke(r: &mut HarnessReport, out_dir: &Path) {
     let c1 = f3_local_center_world(&h);
     let status = h.state().status_message().to_string();
     let dx = c1[0] - c0[0];
-    chk(r, "f3_owlbear_drag_30_steps",
-        live_changed && (dx - 8.0).abs() < 0.5 && h.state().engine().undo_depth() == undo0 + 1
-            && h.state().scene_digest() != d0            && status.starts_with("Moved \"Owlbear_01_32mm")
+    chk(r, "f3_large_drag_30_steps",
+        live_changed && (dx - expected_dx).abs() < 0.5 && h.state().engine().undo_depth() == undo0 + 1
+            && h.state().scene_digest() != d0            && status.starts_with("Moved \"large_drag_smoke")
             && h.state().mesh_rebuild_count() == rb0 && rb_during == rb0
             && h.state().mesh_rebuild_digest() == md0 && md_during == md0,
-        Some(json!({"steps": n_steps, "drag_s": drag_s, "dx": dx, "expected_dx": 8.0,
+        Some(json!({"steps": n_steps, "drag_s": drag_s, "dx": dx, "expected_dx": expected_dx,
+                    "total_px": total_px,
                     "center_before": c0, "center_after": c1, "status": status,
                     "live_changed": live_changed, "undo_before": undo0, "undo_after": h.state().engine().undo_depth(),
                     "rebuild_before": rb0, "rebuild_during": rb_during, "rebuild_after": h.state().mesh_rebuild_count(),

@@ -383,16 +383,18 @@ pub fn async_simplify(r: &mut HarnessReport, out_dir: &Path) {
     });
 }
 
-/// Owner scenario: real owlbear copy in scratch (never USB), 50% simplify via UI.
+/// Large-mesh async Simplify (D-F8-5): generated 172,800-tri watertight grid
+/// cube (no scratch fixture needed), 50% simplify via the real UI.
 pub fn owlbear_simplify_async(r: &mut HarnessReport, out_dir: &Path) {
     let dir = f6_abs(out_dir, "owlbear_simplify");
-    let owl = PathBuf::from("/home/sheppe/.hermes/cache/scratch/fettle-p36/Owlbear_fixed.stl");
+    let owl = dir.join("large_simplify.stl");
+    let want = 12 * 120 * 120usize;
     if !owl.is_file() {
-        chk(r, "f6_owl_fixture_present", false, Some(json!({"path": owl})));
-        return;
+        let mesh = grid_cube_mesh(120, 32.0);
+        std::fs::write(&owl, fettle_io::stl::write_binary(&mesh)).expect("write simplify fixture");
     }
+    chk(r, "f6_large_simplify_fixture_present", owl.is_file(), Some(json!({"path": owl})));
     let bytes = std::fs::metadata(&owl).map(|m| m.len()).unwrap_or(0);
-    let want = 1_680_604usize;
     let mut h = f6_make_harness(Some(owl), dir.join("settings.json"));
     h.run();
     h.get_by_label("Import").click();
@@ -412,7 +414,7 @@ pub fn owlbear_simplify_async(r: &mut HarnessReport, out_dir: &Path) {
     h.run();
     let import_s = t_imp.elapsed().as_secs_f64();
     let tris_before = h.state().scene().objects.first().map(|o| o.mesh.tris.len()).unwrap_or(0);
-    chk(r, "f6_owl_imported_1_680_604_tris",
+    chk(r, "f6_large_simplify_imported_tris",
         clicked && tris_before == want && h.state().scene().objects.len() == 1,
         Some(json!({"tris": tris_before, "expected": want, "bytes": bytes,
                     "import_s": import_s, "import_steps": imp_steps, "import_busy": imp_busy})));
@@ -427,7 +429,7 @@ pub fn owlbear_simplify_async(r: &mut HarnessReport, out_dir: &Path) {
     let (diag_before, wt_before, volume_before) = h.state().scene().objects.first().map(|o| f6_mesh_diag(&o.mesh)).unwrap_or_else(|| (fettle_geom::diagnose(&fettle_geom::Mesh::default()), false, 0.0));
     let opened = f6_open_simplify(&mut h);
     if !opened {
-        chk(r, "f6_owl_simplify_dialog_opens", false, Some(json!(format!("{:?}", h.state().dialog))));
+        chk(r, "f6_large_simplify_dialog_opens", false, Some(json!(format!("{:?}", h.state().dialog))));
         return;
     }
     // Default ratio 50% as in UX walkthrough.
@@ -448,7 +450,7 @@ pub fn owlbear_simplify_async(r: &mut HarnessReport, out_dir: &Path) {
         && (op.tris_after as f64 - op.tris_before as f64 * 0.5).abs() <= op.tris_before as f64 * 0.05
         && watertight && vol_change_pct <= 1.0 && op.undo_after == op.undo_before + 1;
     let fail_ok = honest_fail && fail_unchanged && !success;
-    chk(r, "f6_owl_simplify_async_responsive_correct",
+    chk(r, "f6_large_simplify_async_responsive_correct",
         clicked_s && click_step_ms < 500.0 && op.dialog_closed
             && op.busy_regex_seen
             && op.elapsed_samples.iter().any(|s| f6_busy_matches(s, "Simplifying"))
@@ -484,7 +486,7 @@ pub fn owlbear_simplify_async(r: &mut HarnessReport, out_dir: &Path) {
         undo_ok = op.undo_after == op.undo_before && tris_undo == tris_before
             && h.state().scene_digest() == digest_before;
     }
-    chk(r, "f6_owl_simplify_one_undo_restores_1_680_604_tris",
+    chk(r, "f6_large_simplify_one_undo_restores_tris",
         undo_ok,
         Some(json!({"outcome": if success { "success" } else { "honest_failure" },
                     "undo_before": op.undo_before, "undo_after": op.undo_after,
@@ -799,11 +801,20 @@ fn f6_open_import_dialog(h: &mut AppHarness) -> bool {
 pub fn simplify_guard_checks(r: &mut HarnessReport, out_dir: &Path) {
     let dir = f6_abs(out_dir, "simplify_guard_checks");
 
-    // 1. Raw non-watertight owlbear must still be rejected up front.
-    let raw = PathBuf::from("/home/sheppe/.hermes/cache/scratch/fettle-p36/Owlbear_01_32mm.stl");
+    // 1. Raw non-watertight large mesh (generated 76,798 tris > 50k) must still
+    //    be rejected up front by the async simplify guard (D-F8-5).
+    let raw = dir.join("large_open_guard.stl");
+    let want_raw = 12 * 80 * 80usize - 2;
     if !raw.is_file() {
-        chk(r, "f6_guard_raw_owl_present", false, Some(json!({"path": raw})));
+        let mut mesh = grid_cube_mesh(80, 32.0);
+        let keep = mesh.tris.len() - 2;
+        mesh.tris.truncate(keep);
+        std::fs::write(&raw, fettle_io::stl::write_binary(&mesh)).expect("write guard fixture");
+    }
+    if !raw.is_file() {
+        chk(r, "f6_guard_raw_open_fixture_present", false, Some(json!({"path": raw})));
     } else {
+        chk(r, "f6_guard_raw_open_fixture_present", true, Some(json!({"path": raw, "expected_tris": want_raw})));
         let mut h = f6_make_harness(Some(raw), dir.join("raw_settings.json"));
         h.run();
         let clicked_imp = f6_open_import_dialog(&mut h);
@@ -854,10 +865,10 @@ pub fn simplify_guard_checks(r: &mut HarnessReport, out_dir: &Path) {
         let expected = "Could not simplify: mesh is not watertight — run repair first.";
         let tris_after = f6_scene_tris(&h);
         let u_after = h.state().engine().undo_depth();
-        chk(r, "f6_guard_raw_owlbear_rejected_up_front",
+        chk(r, "f6_guard_raw_open_large_rejected_up_front",
             clicked_imp && opened && clicked && click_ms < 500.0 && dialog_closed
                 && busy_seen && cancel_op && !cancel_unavail
-                && status == expected && tris_after == tris_before && tris_before == 1_680_604
+                && status == expected && tris_after == tris_before && tris_before == want_raw
                 && h.state().scene_digest() == d0 && u_after == u0 && !wt_before,
             Some(json!({"status": status, "expected": expected, "click_ms": click_ms,
                         "dialog_closed": dialog_closed, "busy_seen": busy_seen,

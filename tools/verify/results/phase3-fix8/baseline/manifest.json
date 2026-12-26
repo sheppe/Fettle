@@ -1,0 +1,277 @@
+{
+ "schema": "fettle.verify.phase3_fix8_baseline/1",
+ "generated": "2026-12-26T08:14:53-0700",
+ "baseline_commit": "362807b1aa4a247a69dbe1b177f19db6eeb01bbc",
+ "docs_head_at_capture": "180f4c5",
+ "code_identity": "git diff --stat 362807b..180f4c5 = docs/phase3-fix8/** only (no crates/)",
+ "binaries": {
+  "fettle_cli_sha256": "60abee58e63f473d54e3bb1b43c31bcdd854febeeff28695aaa38a128208a91a",
+  "fettle_app_sha256": "47dc9f01fa06b6c0ba392a0153925bd5e68a79139f293c090bb1a83d84973481",
+  "harness_oldcases_sha256": "792ad7f6fbf0a5d46f50ec43064f1f02843f31b2553772ca38c1c408842ccbe1",
+  "harness_newcases_baseline_src_sha256": "aac29b66995aa5ce7065f79f89529622bdd9a8a113f1fb295e18ef215f0c3ec0",
+  "baseline_src_archive": "git archive 362807b -> /home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/baseline-src"
+ },
+ "dragon": {
+  "path": "/home/sheppe/.hermes/cache/scratch/fettle-dragon/dragon_head_1.stl",
+  "sha256": "16f71859270dcfb87d82ef3e49bfe604fd0b1e639f0263f55801a115f2fcb253",
+  "bytes": 25001934,
+  "normal": {
+   "verdict": "partially_repaired",
+   "result": {
+    "status": "partially_repaired",
+    "triangles": 500040,
+    "watertight": false,
+    "volume_mm3": 352046.9277377454,
+    "issues_found": 4,
+    "issues_fixed": 4,
+    "issues_remaining": 0,
+    "warnings": 0,
+    "simplify": null
+   },
+   "kernel_valid": false,
+   "kernel_status": "mesh is not closed and manifold; mesh is edge-watertight but kernel-invalid",
+   "deep": null,
+   "pre_inconsistent_edges": 0,
+   "post": {
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 6,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "watertight": true,
+    "triangles": 500040
+   }
+  },
+  "deep": {
+   "verdict": "repaired",
+   "result": {
+    "status": "repaired",
+    "triangles": 500040,
+    "watertight": true,
+    "volume_mm3": 352046.59502020566,
+    "issues_found": 4,
+    "issues_fixed": 4,
+    "issues_remaining": 0,
+    "warnings": 1,
+    "simplify": null
+   },
+   "kernel_valid": true,
+   "kernel_status": "NoError (volume 352046.595020)",
+   "deep": {
+    "rounds": 2,
+    "watertight": true,
+    "elapsed_s": 6.855
+   },
+   "pre_inconsistent_edges": 0,
+   "post": {
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "watertight": true,
+    "triangles": 500040
+   }
+  },
+  "deep_check_mesh": {
+   "triangles": 500040,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "orientation_inconsistent_edges": 0,
+   "duplicate_faces": 0,
+   "inverted_shells": 0,
+   "signed_volume": 352046.59502020566
+  },
+  "repair_time_files": {
+   "repair.time": "repair exit=1 wall_s=6.263",
+   "deep.time": "deep exit=0 wall_s=12.223"
+  }
+ },
+ "corpus_sweep": {
+  "label": "baseline-362807b",
+  "fettle_sha256": "60abee58e63f473d54e3bb1b43c31bcdd854febeeff28695aaa38a128208a91a",
+  "corpus_files": 200,
+  "attempted": 200,
+  "total_wall_s": 45.37,
+  "status_histogram": {
+   "checked": 111,
+   "clean": 77,
+   "partially_repaired": 1,
+   "repaired": 11
+  },
+  "verdict_histogram": {
+   "checked": 111,
+   "clean": 77,
+   "partially_repaired": 1,
+   "repaired": 11
+  },
+  "exit_histogram": {
+   "0": 199,
+   "1": 1
+  },
+  "kernel_valid_histogram": {
+   "True": 200
+  },
+  "watertight_histogram": {
+   "True": 200
+  },
+  "timeouts": [],
+  "errors": [],
+  "zero_remaining_nonwatertight_or_kernel_invalid": [],
+  "partial_or_could_not_with_zero_remaining": [],
+  "inconsistent_edges_post_nonzero": []
+ },
+ "corpus_dir_entries_note": "corpus/real has 201 entries: 200 STL files + manifest.json (sweep covers the 200 STL)",
+ "harness_baseline": {
+  "cases_total_in_binary": 67,
+  "cases_passed": 60,
+  "cases_failed": 7,
+  "checks_passed": 434,
+  "checks_total": 441,
+  "failed_cases": [
+   "owlbear_drag_smoke",
+   "owlbear_simplify_async",
+   "simplify_guard_checks",
+   "complex_cut",
+   "complex_emboss",
+   "complex_hollow",
+   "complex_settle"
+  ],
+  "failed_case_details": [
+   {
+    "case": "owlbear_drag_smoke",
+    "failed_checks": [
+     "f3_owlbear_fixture_present"
+    ]
+   },
+   {
+    "case": "owlbear_simplify_async",
+    "failed_checks": [
+     "f6_owl_fixture_present"
+    ]
+   },
+   {
+    "case": "simplify_guard_checks",
+    "failed_checks": [
+     "f6_guard_raw_owl_present"
+    ]
+   },
+   {
+    "case": "complex_cut",
+    "failed_checks": [
+     "f7_complex_cut_fixture_present"
+    ]
+   },
+   {
+    "case": "complex_emboss",
+    "failed_checks": [
+     "f7_complex_emboss_fixture_present"
+    ]
+   },
+   {
+    "case": "complex_hollow",
+    "failed_checks": [
+     "f7_complex_hollow_fixture_present"
+    ]
+   },
+   {
+    "case": "complex_settle",
+    "failed_checks": [
+     "f7_complex_settle_fixture_present"
+    ]
+   }
+  ]
+ },
+ "new_cases_baseline": {
+  "ui_fix14_repair_dialog_states": {
+   "passed": false,
+   "checks_ok": 6,
+   "checks_total": 18,
+   "failed_checks": [
+    "f14_partial_zero_remaining_no_zero_remaining_nonwatertight",
+    "f14_partial_zero_remaining_deep_offer_present_enabled",
+    "f14_error_sync_dialog_opens",
+    "f14_error_sync_result_line",
+    "f14_error_sync_error_sentence_item_visible",
+    "f14_error_sync_deep_offer_enabled",
+    "f14_error_sync_no_invented_numbers",
+    "f14_error_async_dialog_opens",
+    "f14_error_async_result_line",
+    "f14_error_async_error_sentence_item_visible",
+    "f14_error_async_deep_offer_enabled",
+    "f14_error_async_no_invented_numbers"
+   ],
+   "elapsed_ms": 363.29094299999997
+  },
+  "ui_fix14_recovery_deep": {
+   "passed": true,
+   "checks_ok": 4,
+   "checks_total": 4,
+   "failed_checks": [],
+   "elapsed_ms": 641.4527049999999
+  },
+  "owlbear_drag_smoke": {
+   "passed": true,
+   "checks_ok": 3,
+   "checks_total": 3,
+   "failed_checks": [],
+   "elapsed_ms": 442.149953
+  },
+  "owlbear_simplify_async": {
+   "passed": true,
+   "checks_ok": 4,
+   "checks_total": 4,
+   "failed_checks": [],
+   "elapsed_ms": 1016.8722809999999
+  },
+  "simplify_guard_checks": {
+   "passed": true,
+   "checks_ok": 4,
+   "checks_total": 4,
+   "failed_checks": [],
+   "elapsed_ms": 689.426423
+  },
+  "complex_cut": {
+   "passed": true,
+   "checks_ok": 4,
+   "checks_total": 4,
+   "failed_checks": [],
+   "elapsed_ms": 2092.6210269999997
+  },
+  "complex_emboss": {
+   "passed": true,
+   "checks_ok": 4,
+   "checks_total": 4,
+   "failed_checks": [],
+   "elapsed_ms": 3334.232628
+  },
+  "complex_hollow": {
+   "passed": true,
+   "checks_ok": 4,
+   "checks_total": 4,
+   "failed_checks": [],
+   "elapsed_ms": 6709.197277
+  },
+  "complex_settle": {
+   "passed": true,
+   "checks_ok": 4,
+   "checks_total": 4,
+   "failed_checks": [],
+   "elapsed_ms": 9131.817162000001
+  },
+  "ui_fix14_dragon_repair": {
+   "passed": false,
+   "checks_ok": 3,
+   "checks_total": 5,
+   "failed_checks": [
+    "f14_dragon_no_zero_remaining_nonwatertight",
+    "f14_dragon_deep_offer_rule"
+   ],
+   "elapsed_ms": 29257.225919
+  }
+ }
+}

@@ -1,0 +1,7 @@
+[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-dragon/dragon_head_1.stl
+[repair] repairing 500037 triangles
+[repair] deep repair (max 5 rounds, 600 s)
+[repair] deep round 1/5
+[repair] deep round 2/5
+[repair] deep repair finished: 2 round(s), 6.9 s, watertight=true
+[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-dragon/tester/baseline_deep_out.stl

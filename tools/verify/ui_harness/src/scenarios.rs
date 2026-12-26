@@ -30,6 +30,7 @@ pub const CASES: &[&str] = &[
     "ui_fix_r3_props", "ui_fix_t8_shrinkwrap", "ui_fix_t7_hint_layout",
     "ui_fix_t9_selection", "ui_fix_t10_simplify",
     "ui_fix_r5_2_shortcuts", "ui_fix_p2_polish", "ui_fix13_cancel_repair",
+    "ui_fix14_repair_dialog_states", "ui_fix14_recovery_deep", "ui_fix14_dragon_repair",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -102,6 +103,9 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "ui_fix_r5_2_shortcuts" => crate::fix12::r5_2_shortcuts(&mut r, out_dir),
         "ui_fix_p2_polish" => crate::fix12::p2_polish(&mut r, out_dir),
         "ui_fix13_cancel_repair" => crate::fix13::cancel_repair(&mut r, out_dir),
+        "ui_fix14_repair_dialog_states" => crate::fix14::repair_dialog_states(&mut r, out_dir),
+        "ui_fix14_recovery_deep" => crate::fix14::recovery_deep(&mut r, out_dir),
+        "ui_fix14_dragon_repair" => crate::fix14::dragon_repair(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

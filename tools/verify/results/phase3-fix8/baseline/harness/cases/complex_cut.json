@@ -1,0 +1,20 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "complex_cut",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f7_complex_cut_fixture_present",
+      "ok": false,
+      "detail": {
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl"
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 0.081613,
+  "data": null
+}

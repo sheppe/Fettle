@@ -190,7 +190,28 @@ pub fn simplify_cancel(r: &mut HarnessReport, out_dir: &Path) {
 
 pub fn complex_op(r: &mut HarnessReport, out_dir: &Path, op: &str) {
     let dir = f6_abs(out_dir, &format!("complex_{op}"));
-    let fixture = Path::new("/home/sheppe/.hermes/cache/scratch/fettle-p37-corpus/multi_shell_80k.stl");
+    // D-F8-5: generated multi-shell fixture (4 disjoint icospheres, 81,920
+    // tris) — no scratch dependency on fettle-p37-corpus.
+    let fixture_path = dir.join("multi_shell_80k.stl");
+    if !fixture_path.is_file() {
+        let mut mesh = fettle_geom::Mesh {
+            positions: Vec::new(),
+            tris: Vec::new(),
+        };
+        for (cx, cy, cz) in [(0.0, 0.0, 0.0), (50.0, 0.0, 0.0), (0.0, 50.0, 0.0), (50.0, 50.0, 0.0)] {
+            let ico = fettle_geom::shapes::icosphere(10.0, 5);
+            let base = mesh.positions.len() as u32;
+            for p in &ico.positions {
+                mesh.positions.push(fettle_geom::Vec3::new(p.x + cx, p.y + cy, p.z + cz));
+            }
+            for t in &ico.tris {
+                mesh.tris.push([t[0] + base, t[1] + base, t[2] + base]);
+            }
+        }
+        std::fs::write(&fixture_path, fettle_io::stl::write_binary(&mesh))
+            .expect("write multi_shell fixture");
+    }
+    let fixture = fixture_path.as_path();
     let prefix = format!("f7_complex_{op}");
     if !fixture.is_file() {
         chk(r, &format!("{prefix}_fixture_present"), false, Some(json!({"path": fixture})));
