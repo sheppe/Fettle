@@ -5,7 +5,7 @@
  "fettle_sha256": "8af571e0bf9114bbb5c1743233d03fc4bb3ff043ea9d9b64eac08ef85a4895e0",
  "rule": "corpus/real manifest num_faces<=4000, sorted by path, evenly spaced round(i*(n-1)/(limit-1)), limit=20",
  "pool_size": 132,
- "started": "2026-12-26T12:07:20-0700",
+ "started": "2026-12-26T13:08:13-0700",
  "results": [
   {
    "name": "real/36069.stl",
@@ -17,7 +17,7 @@
     46.698
    ],
    "exit": 0,
-   "wall_s": 0.01,
+   "wall_s": 0.009,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -29,7 +29,10 @@
     "strict": true,
     "triangles": 160,
     "watertight": true,
-    "signed_volume": 6677.821633452102
+    "signed_volume": 6677.821633452102,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -42,7 +45,7 @@
     8.799
    ],
    "exit": 0,
-   "wall_s": 0.028,
+   "wall_s": 0.025,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -54,7 +57,10 @@
     "strict": true,
     "triangles": 536,
     "watertight": true,
-    "signed_volume": 5630.825975938835
+    "signed_volume": 5630.825975938835,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -67,7 +73,7 @@
     6.5
    ],
    "exit": 0,
-   "wall_s": 0.057,
+   "wall_s": 0.04,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -79,7 +85,10 @@
     "strict": true,
     "triangles": 1254,
     "watertight": true,
-    "signed_volume": 311.77545932157807
+    "signed_volume": 311.77545932157807,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -92,7 +101,7 @@
     53.625
    ],
    "exit": 0,
-   "wall_s": 0.077,
+   "wall_s": 0.067,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -104,7 +113,10 @@
     "strict": true,
     "triangles": 1292,
     "watertight": true,
-    "signed_volume": 400762.00421396544
+    "signed_volume": 400762.00421396544,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -117,7 +129,7 @@
     16.971
    ],
    "exit": 0,
-   "wall_s": 0.006,
+   "wall_s": 0.004,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -129,7 +141,10 @@
     "strict": true,
     "triangles": 72,
     "watertight": true,
-    "signed_volume": 29567.025939027055
+    "signed_volume": 29567.025939027055,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -142,7 +157,7 @@
     51.5
    ],
    "exit": 0,
-   "wall_s": 0.015,
+   "wall_s": 0.011,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -154,7 +169,10 @@
     "strict": true,
     "triangles": 212,
     "watertight": true,
-    "signed_volume": 9399.547787077034
+    "signed_volume": 9399.547787077034,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -167,7 +185,7 @@
     0.25
    ],
    "exit": 0,
-   "wall_s": 0.034,
+   "wall_s": 0.025,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -179,7 +197,10 @@
     "strict": true,
     "triangles": 896,
     "watertight": true,
-    "signed_volume": 1547.6902767845506
+    "signed_volume": 1547.6902767845506,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -192,7 +213,7 @@
     8.193
    ],
    "exit": 0,
-   "wall_s": 0.038,
+   "wall_s": 0.032,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -201,10 +222,13 @@
    "error": "",
    "output_written": true,
    "check_mesh": {
-    "strict": false,
+    "strict": true,
     "triangles": 1318,
     "watertight": true,
-    "signed_volume": 1592.9573611043038
+    "signed_volume": 1592.9573611043038,
+    "inverted_shells": 0,
+    "cavity_shells": 1,
+    "connected_components": 2
    }
   },
   {
@@ -217,7 +241,7 @@
     7.5
    ],
    "exit": 0,
-   "wall_s": 0.028,
+   "wall_s": 0.018,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -229,7 +253,10 @@
     "strict": true,
     "triangles": 580,
     "watertight": true,
-    "signed_volume": 3972.960576358806
+    "signed_volume": 3972.960576358806,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -242,7 +269,7 @@
     14.25
    ],
    "exit": 0,
-   "wall_s": 0.025,
+   "wall_s": 0.016,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -254,7 +281,10 @@
     "strict": true,
     "triangles": 384,
     "watertight": true,
-    "signed_volume": 6445.906521068573
+    "signed_volume": 6445.906521068573,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 2
    }
   },
   {
@@ -267,7 +297,7 @@
     0.25
    ],
    "exit": 0,
-   "wall_s": 0.007,
+   "wall_s": 0.005,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -279,7 +309,10 @@
     "strict": true,
     "triangles": 160,
     "watertight": true,
-    "signed_volume": 19.553306747489785
+    "signed_volume": 19.553306747489785,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -292,7 +325,7 @@
     25.001
    ],
    "exit": 0,
-   "wall_s": 0.053,
+   "wall_s": 0.045,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -304,7 +337,10 @@
     "strict": true,
     "triangles": 1024,
     "watertight": true,
-    "signed_volume": 44942.211001781965
+    "signed_volume": 44942.211001781965,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -317,7 +353,7 @@
     45.0
    ],
    "exit": 0,
-   "wall_s": 0.018,
+   "wall_s": 0.016,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -329,7 +365,10 @@
     "strict": true,
     "triangles": 376,
     "watertight": true,
-    "signed_volume": 36347.35818799346
+    "signed_volume": 36347.35818799346,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -342,7 +381,7 @@
     2.5
    ],
    "exit": 0,
-   "wall_s": 0.197,
+   "wall_s": 0.135,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -354,7 +393,10 @@
     "strict": true,
     "triangles": 1560,
     "watertight": true,
-    "signed_volume": 8700.660175888484
+    "signed_volume": 8700.660175888484,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -367,7 +409,7 @@
     3.5
    ],
    "exit": 0,
-   "wall_s": 0.013,
+   "wall_s": 0.011,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -379,7 +421,10 @@
     "strict": true,
     "triangles": 250,
     "watertight": true,
-    "signed_volume": 624.4078814867875
+    "signed_volume": 624.4078814867875,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -392,7 +437,7 @@
     9.617
    ],
    "exit": 0,
-   "wall_s": 0.038,
+   "wall_s": 0.035,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -404,7 +449,10 @@
     "strict": true,
     "triangles": 1076,
     "watertight": true,
-    "signed_volume": 23240.043248890568
+    "signed_volume": 23240.043248890568,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -417,7 +465,7 @@
     4.0
    ],
    "exit": 0,
-   "wall_s": 0.208,
+   "wall_s": 0.186,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -429,7 +477,10 @@
     "strict": true,
     "triangles": 3888,
     "watertight": true,
-    "signed_volume": 15438.044801528085
+    "signed_volume": 15438.044801528085,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 2
    }
   },
   {
@@ -442,7 +493,7 @@
     -0.624
    ],
    "exit": 0,
-   "wall_s": 0.223,
+   "wall_s": 0.134,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -454,7 +505,10 @@
     "strict": true,
     "triangles": 3682,
     "watertight": true,
-    "signed_volume": 0.1653766042515472
+    "signed_volume": 0.1653766042515472,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 1
    }
   },
   {
@@ -467,7 +521,7 @@
     1.342
    ],
    "exit": 0,
-   "wall_s": 0.158,
+   "wall_s": 0.141,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -479,7 +533,10 @@
     "strict": true,
     "triangles": 3580,
     "watertight": true,
-    "signed_volume": 11.127254752453993
+    "signed_volume": 11.127254752453993,
+    "inverted_shells": 0,
+    "cavity_shells": 0,
+    "connected_components": 2
    }
   },
   {
@@ -492,7 +549,7 @@
     11.066
    ],
    "exit": 0,
-   "wall_s": 0.061,
+   "wall_s": 0.056,
    "timeout": false,
    "report_status": "ok",
    "boolean_status": "ok",
@@ -501,10 +558,13 @@
    "error": "",
    "output_written": true,
    "check_mesh": {
-    "strict": false,
+    "strict": true,
     "triangles": 2416,
     "watertight": true,
-    "signed_volume": 55897.87824379034
+    "signed_volume": 55897.87824379034,
+    "inverted_shells": 0,
+    "cavity_shells": 1,
+    "connected_components": 2
    }
   }
  ],
@@ -519,7 +579,7 @@
   "failed": 0,
   "timeouts": 0,
   "errors": 0,
-  "strict_ok": 18
+  "strict_ok": 20
  },
- "finished": "2026-12-26T12:07:34-0700"
+ "finished": "2026-12-26T13:08:22-0700"
 }

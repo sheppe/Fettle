@@ -436,12 +436,88 @@ def analyze_triangles(tris, weld_eps=None, loose_vertices=0, self_intersect=True
 
     comp_tris = {}
     comp_vol = {}
+    comp_faces = {}
     for t, ids, _ in kept:
         r = vfind(ids[0])
         comp_tris[r] = comp_tris.get(r, 0) + 1
         comp_vol[r] = comp_vol.get(r, 0.0) + tri_vol(t)
+        comp_faces.setdefault(r, []).append(t)
     component_triangles = sorted(comp_tris.values(), reverse=True)
-    inverted_shells = sum(1 for v in comp_vol.values() if v < 0.0)
+
+    # --- shell orientation by nesting parity (D-F9-15): a negative-volume
+    # shell nested inside an odd number of other shells is a legitimate
+    # cavity (inward normals expected), not an inverted shell. Only a
+    # negative-volume shell at even nesting depth counts as inverted.
+    def _bbox_of(tris):
+        mn = [float("inf")] * 3
+        mx = [float("-inf")] * 3
+        for tri in tris:
+            for p in tri:
+                for k in range(3):
+                    v = p[k]
+                    if v < mn[k]:
+                        mn[k] = v
+                    if v > mx[k]:
+                        mx[k] = v
+        return (mn[0], mn[1], mn[2], mx[0], mx[1], mx[2])
+
+    def _point_inside(tris, px, py, pz):
+        # Ray along +X from (px,py,pz) with a tiny y/z jitter (deterministic)
+        # through triangle y/z bboxes; odd crossing count = inside.
+        crossings = 0
+        for a, b, c in tris:
+            ay, by, cy = a[1], b[1], c[1]
+            if py < ay and py < by and py < cy:
+                continue
+            if py > ay and py > by and py > cy:
+                continue
+            az, bz, cz = a[2], b[2], c[2]
+            if pz < az and pz < bz and pz < cz:
+                continue
+            if pz > az and pz > bz and pz > cz:
+                continue
+            d = (by - ay) * (cz - az) - (cy - ay) * (bz - az)
+            if -1e-18 < d < 1e-18:
+                continue
+            u = ((py - ay) * (cz - az) - (cy - ay) * (pz - az)) / d
+            if u < 0.0 or u > 1.0:
+                continue
+            v = ((by - ay) * (pz - az) - (py - ay) * (bz - az)) / d
+            if v < 0.0 or u + v > 1.0:
+                continue
+            x = a[0] + u * (b[0] - a[0]) + v * (c[0] - a[0])
+            if x > px:
+                crossings += 1
+        return crossings % 2 == 1
+
+    inverted_shells = 0
+    cavity_shells = 0
+    neg_roots = [r for r, v in comp_vol.items() if v < 0.0]
+    if neg_roots:
+        roots = list(comp_tris)
+        bboxes = {r: _bbox_of(comp_faces[r]) for r in roots}
+        gmn = [min(b[0] for b in bboxes.values()), min(b[1] for b in bboxes.values()),
+               min(b[2] for b in bboxes.values())]
+        gmx = [max(b[3] for b in bboxes.values()), max(b[4] for b in bboxes.values()),
+               max(b[5] for b in bboxes.values())]
+        gdiag = sum((gmx[k] - gmn[k]) ** 2 for k in range(3)) ** 0.5 or 1.0
+        jy, jz = gdiag * 1.3e-7, gdiag * 2.9e-7
+        for r in neg_roots:
+            p = comp_faces[r][0][0]
+            px, py, pz = p[0], p[1] + jy, p[2] + jz
+            depth = 0
+            for other in roots:
+                if other == r:
+                    continue
+                ob = bboxes[other]
+                if not (ob[0] <= px <= ob[3] and ob[1] <= py <= ob[4] and ob[2] <= pz <= ob[5]):
+                    continue
+                if _point_inside(comp_faces[other], px, py, pz):
+                    depth += 1
+            if depth % 2 == 1:
+                cavity_shells += 1
+            else:
+                inverted_shells += 1
 
     # --- area and signed volume
     surface_area = sum(area for _, _, area in kept)
@@ -512,6 +588,7 @@ def analyze_triangles(tris, weld_eps=None, loose_vertices=0, self_intersect=True
         "components": components_detail,
         "euler_characteristic_sum": sum(c["euler_characteristic"] for c in components_detail),
         "inverted_shells": inverted_shells,
+        "cavity_shells": cavity_shells,
         "self_intersection_pairs": self_intersections,
         "closed_manifold": closed,
         "watertight": watertight,
@@ -537,7 +614,7 @@ def check_file(path, weld_eps=None, self_intersect=True):
             "edges": 0, "boundary_edges": 0, "non_manifold_edges": 0,
             "non_manifold_vertices": 0, "orientation_inconsistent_edges": 0,
             "orientation_consistent": False, "connected_components": 0,
-            "component_triangles": [], "inverted_shells": 0,
+            "component_triangles": [], "inverted_shells": 0, "cavity_shells": 0,
             "self_intersection_pairs": 0, "closed_manifold": False,
             "watertight": False, "inverted": False, "signed_volume": None,
             "surface_area": 0.0, "bbox_min": [0.0, 0.0, 0.0],

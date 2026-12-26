@@ -15,7 +15,7 @@
 | Baseline CLI probes (12 coordinator probes + 3 controls) + in-repo runner | `tools/verify/phase3_fix9_probes.py`, `tools/verify/results/phase3-fix9/baseline/cli_probes/` | DONE (§2.2: 15 probes; 6 fail at baseline on the self-intersection rejection) |
 | Baseline UI capture on `:20` (dragon + Box → Combine ▸ Subtract → generic error) | `tools/verify/results/phase3-fix9/baseline/ui/` | DONE (§2.3: red pill + banner `Boolean: the boolean could not produce a valid solid. No output written.`; scene unchanged) |
 | Harness inventory + new `ui_fix15_*` cases (baseline negative proof) | `tools/verify/ui_harness/src/fix15.rs`, `tools/verify/results/phase3-fix9/baseline/harness_new/` | DONE (§2.4: 74 cases; dragon 6/11, owl 6/11, error-copy 3/6 fail; sync-small 7/7 pass) |
-| Baseline corpus boolean sample (20 files) + prior baseline | `tools/verify/results/phase3-fix9/baseline/corpus_boolean.json` | DONE (20/20 boolean ok; 18/20 strict, 2 with independent inverted_shells=1) |
+| Baseline corpus boolean sample (20 files) + prior baseline | `tools/verify/results/phase3-fix9/baseline/corpus_boolean.json` | DONE (20/20 boolean ok, 20/20 strict with parity-aware `check_mesh`; 2 outputs have a legitimate nested cavity `cavity_shells=1` per D-F9-15) |
 | Gate `tools/verify/phase3_fix9_gate.py` + negative self-test | `tools/verify/results/phase3-fix9/baseline/gate_negative_selftest.json` | DONE (§2.5: gate FAIL at baseline on all five reported-bug check groups) |
 | Post-fix verification (probes, UI, harness, corpus boolean sample, regression, prior gates) | `tools/verify/results/phase3-fix9/after/` + §4 of this file | in progress |
 

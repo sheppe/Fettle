@@ -110,7 +110,10 @@ def check_mesh_summary(stl):
         and isinstance(cm.get("signed_volume"), (int, float)) and cm["signed_volume"] > 0
         and all(cm.get(k) == 0 for k in STRICT_ZERO))
     return {"strict": strict, "triangles": cm.get("triangles"),
-            "watertight": cm.get("watertight"), "signed_volume": cm.get("signed_volume")}
+            "watertight": cm.get("watertight"), "signed_volume": cm.get("signed_volume"),
+            "inverted_shells": cm.get("inverted_shells"),
+            "cavity_shells": cm.get("cavity_shells"),
+            "connected_components": cm.get("connected_components")}
 
 
 def main():
