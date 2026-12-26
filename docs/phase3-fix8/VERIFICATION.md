@@ -1,6 +1,6 @@
 # Phase 3.8-fix (phase3-fix8) — Independent verification (DR8-T4)
 
-**Owner:** @application-tester · **Ticket:** DR8-T4 · **Round:** R1 baseline + acceptance harness; post-fix run after DR8-T2/T3 land.
+**Owner:** @application-tester · **Ticket:** DR8-T4 · **Round:** R1 baseline + acceptance harness; post-fix run after DR8-T2/T3 land. **R2 re-check** after the N1 fix (D-F8-13) — §4.8.
 **Owner report (2026-12-26):** "The deep repair buttons are gone from the UI, and the normal repair on this file fails in like 2 seconds." — `dragon head 1.stl`.
 **Owner file (scratch copy, never committed):** `/home/sheppe/.hermes/cache/scratch/fettle-dragon/dragon_head_1.stl` — 25,001,934 B, 500,037 tris, sha256 `16f71859270dcfb87d82ef3e49bfe604fd0b1e639f0263f55801a115f2fcb253`.
 **Related:** [`PLAN.md`](PLAN.md) · [`TEAM_LOG.md`](TEAM_LOG.md) · `docs/phase3-fix7/VERIFICATION.md`
@@ -14,10 +14,11 @@
 | Baseline CLI (dragon head `repair` / `--deep`, JSON + stdout + timings) | `tools/verify/results/phase3-fix8/baseline/` | DONE (`repair` exit 1 6.263 s; `--deep` exit 0 12.223 s) |
 | Baseline in-app repro (dragon head, real FettleApp widgets via harness) | `tools/verify/results/phase3-fix8/baseline/new_cases/` | DONE (`ui_fix14_dragon_repair` 3/5 — FAIL zero-remaining honesty + offer rule; no `Try deep repair (slower)`) |
 | Baseline harness inventory (total / runnable / 7 fixture-absent: 3 F-8 + 4 complex) | `tools/verify/results/phase3-fix8/baseline/harness/` | DONE (67 total, 60 pass, 7 fixture-absent, 434/441 checks) |
-| Acceptance harness cases `ui_fix14_*` + F-8 fixes | `tools/verify/ui_harness/src/fix14.rs`, `fix3.rs`, `fix6.rs`, `fix7.rs`, `fix13.rs`, `scenarios.rs` | DONE; 70/70 cases, 491/491 checks, 0 skipped |
-| Corpus sweep before/after (200 STLs in `corpus/real` + manifest.json) | `tools/verify/results/phase3-fix8/{baseline,after}/corpus_sweep.json` | DONE (200/200 attempted both runs; identical histograms; 0 regressions) |
-| Post-fix gate | `tools/verify/phase3_fix8_gate.py` → `tools/verify/results/phase3-fix8/after/gate.json` | DONE — **PASS 6/6** |
-| Phase 3.7 gate re-run | `tools/verify/results/phase3-fix8/after/fix7_gate/gate.json` | DONE — **PASS 7/7** |
+| Acceptance harness cases `ui_fix14_*` + F-8 fixes | `tools/verify/ui_harness/src/fix14.rs`, `fix3.rs`, `fix6.rs`, `fix7.rs`, `fix13.rs`, `scenarios.rs` | DONE; 70/70 cases, 491/491 checks, 0 skipped (R2 at `552ec76`: 70/70, **492/492** with `f14_dragon_status_thin_wall_digits`) |
+| Corpus sweep before/after (200 STLs in `corpus/real` + manifest.json) | `tools/verify/results/phase3-fix8/{baseline,after}/corpus_sweep.json` | DONE (200/200 attempted both runs; identical histograms; 0 regressions; R2 re-run identical) |
+| Post-fix gate | `tools/verify/phase3_fix8_gate.py` → `tools/verify/results/phase3-fix8/after/gate.json` | DONE — **PASS 6/6** (R1 at `64be05d`); R2 at `552ec76`: `r2/gate.json` **PASS 6/6** (§4.8) |
+| Phase 3.7 gate re-run | `tools/verify/results/phase3-fix8/after/fix7_gate/gate.json` | DONE — **PASS 7/7** (R1); R2 re-run `r2/fix7_gate/gate.json` **PASS 7/7** (§4.8) |
+| R2 re-check after N1 fix (D-F8-13) | `tools/verify/results/phase3-fix8/r2/` + §4.8 of this file | DONE — code `552ec76`; gate **PASS 6/6**; harness **70/70, 492/492**, 0 skipped; status bar = dialog = CLI (`thinnest 0.01 mm < 0.8 mm`); 0 open findings |
 | Regression (owner owlbear copy) | `tools/verify/results/phase3-fix8/after/owlbear_{repair,deep}.json` | DONE (normal honest partial = baseline; deep repaired 0 remaining strict 1,600,010 tris) |
 | Findings | §6 of this file | DONE — 0 open P0/P1/P2; F8-1..F8-5 closed; T-1/T-2 tooling closed; O-1..O-5 notes |
 
@@ -194,6 +195,44 @@ Run at the same tree (`head 56486b9`, CLI `d577cdd4…`, owner copy sha `36a599d
 
 No regression from the phase3-fix7 baseline: same cell classifications, same F-3/F-4 exceptions, deep output equivalent (2 rounds vs R3's 3 — see O-2).
 
+### 4.8 R2 addendum (N1, D-F8-13) — code pin `552ec76`
+
+**Trigger:** UX R2 at `64be05d` passed with one non-blocking P2 note, **N1** (`docs/phase3-fix8/UX_R2_REVIEW.md`): the status-bar line after dragon repair read `Repaired "dragon_head_1" — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0 mm < 0.8 mm.` while the dialog Result, the dialog item line and the CLI all said `0.01 mm`. Cause: `crates/scene/src/engine.rs` still formatted the thin-wall suffix with `fmt_len` (1 decimal, `0.014 → 0 mm`) instead of the canonical `fmt_mm_short` (`0.014 → 0.01`).
+
+**What changed (`git show --stat 552ec76`):** `crates/repair/src/lib.rs` makes `fmt_mm_short` `pub` (+doc); `crates/scene/src/engine.rs` adds one `thin_wall_suffix(issues, thickness_mm)` helper using `fettle_repair::fmt_mm_short` and routes all three status-sentence thin-wall suffixes through it (lines 68–87, 1144, 1194, 1319), plus `thin_wall_format_tests` (2 new unit tests: `0.014 → "0.01 mm < 0.8 mm"` matches `report_result_sentence`; suffix absent without a thin-wall issue). No geometry/mesh code touched — the repair output STL is unchanged (sha256 `b972c440…`, identical to R1).
+
+**Pin:** code = `552ec76`; HEAD at the R2 gate run = `2489d29` (tester commit adding the N1 harness check + gate convergence on top; `git diff 552ec76..2489d29 -- crates` = empty). Tester changes at `2489d29`: `tools/verify/ui_harness/src/fix14.rs` adds check `f14_dragon_status_thin_wall_digits` to `ui_fix14_dragon_repair` (closes the report dialog via `Close`, records the status bar at completion and after `Close`, requires the exact dialog-Result suffix ` Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` on both, with no `thinnest 0 mm`); `tools/verify/phase3_fix8_gate.py` compares dialog Result vs CLI Result line verbatim (the R1 gate stripped the thin-wall suffix before comparing) and adds explicit N1 checks `df8_11_result_line_exact`, `n1_case_check_present_passed`, `n1_thin_wall_digits_status_dialog_cli`.
+
+**Binaries rebuilt at `552ec76`** (`r2/logs/build.log`, `r2/logs/binaries.sha256`): `target/release/fettle` sha256 `8af571e0bf9114bbb5c1743233d03fc4bb3ff043ea9d9b64eac08ef85a4895e0`; `target/release/fettle-app` `afc556b6d0fc9097d9e2220c93705d9eabf48bb6c55c974077c4b9dcca3784cd`; `ui_harness` `328d9d3fadd4fe6d7d807e889022e2a832031cce70bb4b93de62cadbf5c982d7`. Dragon copy sha `16f71859…` (unchanged).
+
+**R2 gate — `phase3_fix8_gate.py --out tools/verify/results/phase3-fix8/r2` → GATE PASS 6/6** (`r2/gate.json`, `r2/logs/gate_run.log`; `git_status_at_start` = `?? tools/verify/results/phase3-fix8/r2/` only):
+
+| Step | Result | Measured |
+|---|---|---|
+| `dragon_repair` | PASS | exit **0**, wall **2.949 s** (≤ 6 s target hit), `verdict=repaired`, status `repaired`, 500,040 tris, `watertight=true`, kernel `NoError (volume 352046.595020)`, 4 found / 4 fixed / 0 remaining, `warnings=1`, output STL strict, sha256 `b972c440c25065b5b0e9883454afc664bda6da28f638bbfcb064694b85c3e3d0` (same as R1); Result line `Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+| `dragon_deep` | PASS | exit 0, wall 3.364 s, `deep={rounds: 1, watertight: true, elapsed_s: 1.638}`, `repaired`, 0 remaining, strict, sha256 `b972c440…` |
+| `owlbear` | PASS | normal: exit 1, wall 8.047 s, `partially_repaired` 7 found / 6 fixed / **1 remaining**, 1,600,004 tris, honest partial (same as R1/baseline); deep: exit 0, wall 19.110 s, `repaired` 7/7/0, 1,600,010 tris, `watertight=true`, `deep={rounds: 2, elapsed_s: 12.464}`, strict |
+| `corpus_sweep` | PASS | 200/200 `corpus/real` STLs attempted, 0 timeouts/errors; histogram identical to baseline: **checked 111 · clean 77 · repaired 11 · partially_repaired 1**; 0 zero-remaining-non-watertight; `kernel_valid=true` 200/200 |
+| `harness` | PASS | **70/70 cases, 492/492 checks, 0 failed, 0 skipped** (240.11 s) — the R1 491 checks plus `f14_dragon_status_thin_wall_digits`; `df8_11_result_line_exact=true`, `n1_case_check_present_passed=true`, `n1_thin_wall_digits_status_dialog_cli=true`; all 7 fixture-generated cases green |
+| `checks` | PASS | fmt ✓, clippy `-D warnings` ✓, layers ✓, license ✓, SPDX 96 files / 0 missing ✓, docs **27/27** ✓, `cargo test --workspace` ✓ (**273 passed / 0 failed / 0 ignored** across 57 binaries, `r2/logs/test.log` — includes both new `engine::thin_wall_format_tests`), static audit ✓ (150.28 s) |
+
+**N1 evidence — identical thin-wall digits on status bar, dialog Result and CLI Result line** (`r2/harness/cases/ui_fix14_dragon_repair.json`, `r2/gate.json`):
+
+| Surface | Observed at `552ec76` |
+|---|---|
+| Status bar at repair completion (behind the report modal — the line N1 reported; `data.status`) | `Repaired "dragon_head_1" — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` (R1 at `64be05d`: `… — thinnest 0 mm < 0.8 mm.`, `after/harness/cases/ui_fix14_dragon_repair.json`) |
+| Status bar after closing the report dialog (`Close`) (`data.status_after_close`) | `Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+| Dialog Result (`data.report.result`) | `Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+| CLI stdout Result line (`gate.steps.dragon_repair.result_line` / `dragon_normal_direct.out`) | `Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+
+Extracted suffix on all three surfaces: ` Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` (`n1_thin_suffix == n1_cli_thin_suffix == n1_status_thin_suffix`); no `thinnest 0 mm`; complete dialog Result and CLI Result line are byte-identical (`df8_11_result_line_exact=true`); `Close` dismissed the dialog (`dialog_after_close=true`).
+
+**DoD re-confirm on a clean host (load ~2.2; `r2/dragon_normal_timing.txt`):** two direct `target/release/fettle repair dragon_head_1.stl --json … -o …` runs — run1 **exit 0, wall 3.2206 s**, run2 **exit 0, wall 3.2217 s** (≤ 6 s DoD #1 target); outputs byte-identical (`b972c440…`, `cmp` equal, also identical to the R1 output — the fix changes status text only, not geometry); `verdict=repaired`, `status=repaired`, `watertight=true`, `kernel_valid=true` `NoError (volume 352046.595020)`, `issues_found=4 / issues_fixed=4 / issues_remaining=0`, post diagnostics all 0 (boundary / non-manifold edges / non-manifold vertices / inconsistent / duplicate / inverted), stdout Result line quoted above (`r2/dragon_normal_direct.json`, `r2/dragon_normal_direct.out`).
+
+**Phase 3.7 gate re-run — `phase3_fix7_gate.py --out tools/verify/results/phase3-fix8/r2/fix7_gate` → GATE PASS 7/7** (`r2/fix7_gate/gate.json`, `r2/logs/fix7_gate_run.log`): `deep_owner` PASS (exit 0, wall 21.18 s, `deep={rounds: 2, elapsed_s: 13.599}`, 7/7/0, 1,600,010 tris, volume 4378.05147, sha256 `b4a92c1e…` same as R1, re-diagnose `checked` watertight 0 remaining `kernel_valid=true`); `deep_owner_repeat` PASS (exit 0, wall 19.564 s); `deep_max_time_1` PASS (known F-5 target note: wall 4.371 s > 2 s, rounds 0, honest could-not-repair); `sigint_cancel` PASS (rc −2, post-signal 0.002 s, no JSON/output); `matrix` PASS (32 success / 4 honest_fail / 5 n_a, no classification drift); `owner_ops` PASS (same F-3/F-4 notes as R1: simplify `inverted_shells 3`, hollow cavity `inverted_shells 1`); `checks` PASS (fmt, clippy, layers, license, SPDX 96/0, docs 27/27, workspace tests 273 passed, static audit 123.65 s).
+
+**Verdict: PASS (R2).** Tests, gates and harness are green at `552ec76`; status bar, dialog Result and CLI Result line show identical thin-wall digits `0.01 mm < 0.8 mm`; no new finding. **N1 closed**; open findings 0 P0 / 0 P1 / 0 P2.
+
 ---
 
 ## 5. Traceability (PLAN DoD → verification)
@@ -233,7 +272,7 @@ No regression from the phase3-fix7 baseline: same cell classifications, same F-3
 
 ### Open findings
 
-**None (0 P0, 0 P1, 0 P2).** Observations (P3/informational, no action required):
+**None (0 P0, 0 P1, 0 P2).** The one UX R2 P2 note, **N1** (status-bar thin-wall rounding `0 mm` vs dialog/CLI `0.01 mm`; `docs/phase3-fix8/UX_R2_REVIEW.md`), is **CLOSED** at `552ec76` — verified in §4.8 (status bar at completion and after `Close`, dialog Result and CLI Result line all read `thinnest 0.01 mm < 0.8 mm`). Observations (P3/informational, no action required):
 - **O-1 (Q2 premise):** at `64be05d` the recovery fixture `f14_recovery.stl` still needs deep repair (normal repair = partial, 1 remaining open hole, offer present); no fixture swap was required.
 - **O-2:** owlbear `--deep` now converges in 2 rounds (fix7 R3: 3) and its output sha differs from R3 (`b4a92c1e…` vs `80fcf813…`); tri count (1,600,010), volume (4378.05147), strictness and `repaired` are unchanged — expected consequence of restoring winding earlier.
 - **O-3:** dragon normal/deep output sha `b972c440…` differs from the baseline `--deep` output sha `2b541efe…`; `check_mesh` field set and volume are identical (fill patch winding/order changed).
@@ -257,5 +296,10 @@ No regression from the phase3-fix7 baseline: same cell classifications, same F-3
 | `after/harness/{summary.json,cases/*}` | full 70-case harness after fix: 70/70 cases, 491/491 checks, 0 skipped; includes `ui_fix14_*` and `ui_fix13_cancel_repair` evidence |
 | `after/logs/{binaries.sha256,release_build.log,harness_build.log,workspace_test_j2.log,fmt,clippy,layers,license,spdx,docs,test,static_audit}` | binary pins, build logs, repo checks logs |
 | `after/fix7_gate/` + `after/logs/fix7_gate_run.log` | existing phase3_fix7_gate.py re-run at the same tree (§4.7) |
+| `r2/gate.json` + `r2/logs/gate_run.log` | R2 gate at code `552ec76` (HEAD `2489d29`): **PASS 6/6**, N1 checks |
+| `r2/harness/{summary.json,cases/*}` | R2 full 70-case harness: 70/70 cases, 492/492 checks; `ui_fix14_dragon_repair.json` carries `status`, `status_after_close`, dialog Result and the `f14_dragon_status_thin_wall_digits` check |
+| `r2/logs/{build.log,binaries.sha256,fmt,clippy,layers,license,spdx,docs,test,static_audit,check_docs.json,check_spdx.json,check_docs_post_edit.json}` | R2 binary pins/build logs and repo checks (test.log: 273 passed / 0 failed / 0 ignored, 57 binaries) |
+| `r2/{dragon_repair,dragon_deep,owlbear_repair,owlbear_deep,corpus_sweep}.json`, `r2/dragon_normal_direct.{json,out}`, `r2/dragon_normal_timing.txt` | R2 CLI outputs: dragon 2.949 s / 3.2206 s / 3.2217 s; owlbear normal+deep; corpus sweep 200/200 |
+| `r2/fix7_gate/` + `r2/logs/fix7_gate_run.log` | R2 re-run of `phase3_fix7_gate.py` at the same tree (§4.8) |
 | `tools/verify/phase3_fix8_gate.py`, `tools/verify/phase3_fix8_corpus_sweep.py` | tester gate + sweep tooling (committed) |
 | `tools/verify/ui_harness/src/{fix14,fix13,fix3,fix6,fix7,lib,scenarios}.rs` | acceptance harness code (committed) |
