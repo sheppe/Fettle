@@ -66,3 +66,12 @@
 
 ## R2 — software-engineer (N1 fix) — `552ec76` (`fix(scene): use shared short-mm formatter in repair status thin-wall suffix`)
 - `crates/repair/src/lib.rs`: `fmt_mm_short` made `pub`; `crates/scene/src/engine.rs`: one `thin_wall_suffix()` helper used at all three status-sentence sites + `thin_wall_format_tests`. Gates quoted clean: fmt 0, clippy 0, `cargo test --workspace` 273 passed / 0 failed / 0 ignored, SPDX 96/96, layers OK, docs 27/27; release rebuilt; dragon CLI exit 0, 3.45 s, repaired, volume 352046.595. Tester re-check dispatched (`briefs/r2-tester.md`).
+
+## R2 — application-tester re-check of N1 fix — `2489d29` + `1e8fc2f` (VERIFICATION §4.8 addendum; `results/phase3-fix8/r2/**`)
+
+- **Verdict PASS at code `552ec76`** (gate run HEAD `2489d29`, `git diff 552ec76..2489d29 -- crates` empty; binaries pinned: `fettle` `8af571e0…`, `fettle-app` `afc5…`).
+- Gate `phase3_fix8_gate.py` **PASS 6/6** (`r2/gate.json`); fix7 gate **PASS 7/7**; workspace tests **273 passed / 0 failed / 0 ignored**; fmt/clippy/SPDX 96/96/layers/docs 27/27; **harness 70/70 cases, 492/492 checks, 0 skipped** (new N1 check `f14_dragon_status_thin_wall_digits`: status bar after Close == dialog Result == CLI Result, `thinnest 0.01 mm < 0.8 mm`, no `thinnest 0 mm`).
+- DoD re-confirmed on clean host: dragon `repair` exit 0, **3.220 s / 3.222 s**, outputs byte-identical (`b972c440…`), repaired/watertight/kernel NoError/0 remaining.
+- **N1 (UX R2 P2) CLOSED; open findings 0 P0/P1/P2.** Tester: nothing outstanding for phase3-fix8 R2.
+- **Close-out:** technical-writer dispatched (`briefs/r3-writer.md`): user guide, CHANGELOG, CLOSEOUT; then coordinator final gate + `STATUS.md`.
+
