@@ -124,6 +124,8 @@ def scan():
                     allowed, reason = True, "doc/comment reference (not a call)"
                 elif f.name == "viewport.rs" and idx >= 990:
                     allowed, reason = True, "perf fixture sphere mesh generation only (run_perf/perf_scene)"
+                elif f.name == "lib.rs" and re.search(r"^\s*use\s+fettle_ops::OpReason\b", line):
+                    allowed, reason = True, "type-only import of OpReason reason enum (D-F9-12 error mapping; no geometry call)"
                 ops_hits.append({"file": f.name, "line": idx, "text": ctx[:160],
                                  "allowed": allowed, "reason": reason})
             if in_test and not just_opened_test:
