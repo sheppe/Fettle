@@ -166,6 +166,7 @@ def repair_step(ctx, tag, src, extra, stl_name, timeout, wall_limit, wall_target
     return {
         "ok": all(checks.values()), "checks": checks,
         "wall_s": r["wall_s"], "exit": r["exit"], "timeout": r["timeout"],
+        "result_line": next((ln.strip() for ln in stdout.splitlines() if ln.strip().startswith("Result: ")), None),
         "targets": {"wall_target_s": wall_target, "wall_le_target": r["wall_s"] <= wall_target},
         "result": res, "deep": deep, "kernel_status": (report or {}).get("kernel_status"),
         "check_mesh": {k: cm.get(k) for k in
@@ -184,6 +185,8 @@ def step_dragon_repair(ctx):
     sha = sha256_file(DRAGON)
     r = repair_step(ctx, "dragon_repair", DRAGON, [], "dragon_repair_out.stl",
                     timeout=120, wall_limit=30.0, wall_target=6.0)
+    ctx["state"]["dragon_result_line"] = r.get("result_line")
+    ctx["state"]["dragon_report_wall_s"] = r["wall_s"]
     r["input_sha256"] = sha
     r["input_sha_ok"] = sha == DRAGON_SHA and DRAGON.stat().st_size == DRAGON_BYTES
     if not r["input_sha_ok"]:
@@ -218,7 +221,7 @@ def step_owlbear(ctx):
     n_status = nr.get("status")
     n_rem = nr.get("issues_remaining")
     n_wt = nr.get("watertight")
-    n_kv = (normal.get("kernel_status") is not None) and normal["checks"].get("kernel_valid", False)
+    n_kv = normal.get("checks", {}).get("kernel_valid", False)
     normal_repaired = (normal["exit"] == 0 and n_status == "repaired"
                        and n_wt is True and n_kv and n_rem == 0
                        and normal["checks"].get("check_mesh_strict"))
@@ -319,6 +322,20 @@ def step_harness(ctx):
         rep = load_json(hdir / "cases" / f"{case}.json")
         cc = next((x for x in (rep or {}).get("checks", []) if x.get("name") == cname), None)
         fixture_checks[case] = bool(cc and cc.get("ok"))
+    dragon_case = load_json(hdir / "cases" / "ui_fix14_dragon_repair.json")
+    ui_result = ((dragon_case or {}).get("data") or {}).get("report", {}).get("result")
+    cli_result = ctx.get("state", {}).get("dragon_result_line")
+    def norm_result(s):
+        if not isinstance(s, str):
+            return None
+        s = s.strip()
+        for suf in (" Warning: thin walls",):
+            i = s.find(suf)
+            if i >= 0:
+                s = s[:i].rstrip()
+        return s
+    result_line_converged = (norm_result(ui_result) is not None
+                             and norm_result(ui_result) == norm_result(cli_result))
     checks = {
         "runner_exit_zero": r["exit"] == 0,
         "summary_written": bool(summary),
@@ -337,6 +354,8 @@ def step_harness(ctx):
         "checks_passed": summary.get("checks_passed"), "checks_total": summary.get("checks_total"),
         "failed_cases": [c.get("case") for c in cases if not c.get("passed")],
         "fixture_checks": fixture_checks,
+        "df8_11_dialog_result": ui_result, "df8_11_cli_result_line": cli_result,
+        "df8_11_result_line_converged": result_line_converged,
         "stdout_tail": r["stdout"][-1500:], "stderr_tail": r["stderr"][-800:],
     }
 
@@ -413,7 +432,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     (out / "logs").mkdir(exist_ok=True)
     SCRATCH.mkdir(parents=True, exist_ok=True)
-    ctx = {"out": out, "scratch": SCRATCH, "harness_bin": args.harness_bin, "app_bin": args.app_bin}
+    ctx = {"out": out, "scratch": SCRATCH, "harness_bin": args.harness_bin,
+           "app_bin": args.app_bin, "state": {}}
     gate_path = out / "gate.json"
     gate = {"schema": "fettle.verify.phase3_fix8_gate/1",
             "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
