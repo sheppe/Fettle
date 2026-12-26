@@ -31,6 +31,8 @@ pub const CASES: &[&str] = &[
     "ui_fix_t9_selection", "ui_fix_t10_simplify",
     "ui_fix_r5_2_shortcuts", "ui_fix_p2_polish", "ui_fix13_cancel_repair",
     "ui_fix14_repair_dialog_states", "ui_fix14_recovery_deep", "ui_fix14_dragon_repair",
+    "ui_fix15_boolean_dragon_subtract", "ui_fix15_boolean_owlbear_sphere",
+    "ui_fix15_boolean_error_copy", "ui_fix15_boolean_sync_small",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -106,6 +108,10 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "ui_fix14_repair_dialog_states" => crate::fix14::repair_dialog_states(&mut r, out_dir),
         "ui_fix14_recovery_deep" => crate::fix14::recovery_deep(&mut r, out_dir),
         "ui_fix14_dragon_repair" => crate::fix14::dragon_repair(&mut r, out_dir),
+        "ui_fix15_boolean_dragon_subtract" => crate::fix15::boolean_dragon_subtract(&mut r, out_dir),
+        "ui_fix15_boolean_owlbear_sphere" => crate::fix15::boolean_owlbear_sphere(&mut r, out_dir),
+        "ui_fix15_boolean_error_copy" => crate::fix15::boolean_error_copy(&mut r, out_dir),
+        "ui_fix15_boolean_sync_small" => crate::fix15::boolean_sync_small(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

@@ -1,0 +1,369 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix15_boolean_sync_small",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f15_sync_two_boxes_added",
+      "ok": true,
+      "detail": {
+        "added": [
+          true,
+          true
+        ],
+        "fills": [
+          [
+            "Position X (mm)",
+            true
+          ],
+          [
+            "Position Y (mm)",
+            true
+          ],
+          [
+            "Position Z (mm)",
+            true
+          ]
+        ],
+        "objects": [
+          {
+            "bbox_center": [
+              0.0,
+              0.0,
+              10.0
+            ],
+            "bbox_size": [
+              20.0,
+              20.0,
+              20.0
+            ],
+            "boundary_edges": 0,
+            "inconsistent_edges": 0,
+            "inverted_shells": 0,
+            "kind": "box",
+            "name": "Box 1",
+            "non_manifold_edges": 0,
+            "strict": true,
+            "tris": 12,
+            "volume": 8000.0
+          },
+          {
+            "bbox_center": [
+              5.0,
+              0.0,
+              10.0
+            ],
+            "bbox_size": [
+              20.0,
+              20.0,
+              20.0
+            ],
+            "boundary_edges": 0,
+            "inconsistent_edges": 0,
+            "inverted_shells": 0,
+            "kind": "box",
+            "name": "Box 2",
+            "non_manifold_edges": 0,
+            "strict": true,
+            "tris": 12,
+            "volume": 8000.0
+          }
+        ]
+      }
+    },
+    {
+      "name": "f15_sync_selected_primary_first",
+      "ok": true,
+      "detail": [
+        "Box 1",
+        "Box 2"
+      ]
+    },
+    {
+      "name": "f15_sync_runs_without_busy",
+      "ok": true,
+      "detail": {
+        "busy_seen": false,
+        "wall_s": 0.080691819
+      }
+    },
+    {
+      "name": "f15_sync_result_line_success",
+      "ok": true,
+      "detail": {
+        "busy_seen": false,
+        "status": "Boolean: Subtract (2 operands) — \"Box 1\" − \"Box 2\" → \"Box 1\" (1 object, 12 tris).",
+        "status_error": false,
+        "timed_out": false,
+        "tris": 12,
+        "wall_s": 0.080691819
+      }
+    },
+    {
+      "name": "f15_sync_result_object_changed",
+      "ok": true,
+      "detail": {
+        "check_mesh": {
+          "bbox_diag": 28.722813232690143,
+          "bbox_max": [
+            -5.0,
+            10.0,
+            20.0
+          ],
+          "bbox_min": [
+            -10.0,
+            -10.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "bytes": 684,
+          "closed_manifold": true,
+          "component_triangles": [
+            12
+          ],
+          "components": [],
+          "connected_components": 1,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "edges": 18,
+          "euler_characteristic_sum": 0,
+          "format": "binary_stl",
+          "inverted": false,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_finite_triangles": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_consistent": true,
+          "orientation_inconsistent_edges": 0,
+          "parse_errors": [],
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/baseline_new_cases/ui_fix15_boolean_sync_small/ui_fix15_boolean_sync_small/f15_sync_result.stl",
+          "self_intersection_pairs": 0,
+          "signed_volume": 1999.9999999999998,
+          "surface_area": 1200.0,
+          "triangles": 12,
+          "vertices_welded": 8,
+          "warnings": [],
+          "watertight": true,
+          "weld_eps": 0.000028722813232690143
+        },
+        "kernel": {
+          "inspect_ok": true,
+          "inspect_self_intersecting": false,
+          "inspect_tris": 12,
+          "inspect_volume": 2000.0,
+          "validate_err": null,
+          "validate_ok": true
+        },
+        "objects": [
+          {
+            "bbox_center": [
+              -7.5,
+              0.0,
+              10.0
+            ],
+            "bbox_size": [
+              5.0,
+              20.0,
+              20.0
+            ],
+            "boundary_edges": 0,
+            "inconsistent_edges": 0,
+            "inverted_shells": 0,
+            "kind": "boolean",
+            "name": "Box 1",
+            "non_manifold_edges": 0,
+            "strict": true,
+            "tris": 12,
+            "volume": 2000.0
+          }
+        ],
+        "tris": 12,
+        "vol": 2000.0
+      }
+    },
+    {
+      "name": "f15_sync_result_volume_2000",
+      "ok": true,
+      "detail": {
+        "detail": {
+          "check_mesh": {
+            "bbox_diag": 28.722813232690143,
+            "bbox_max": [
+              -5.0,
+              10.0,
+              20.0
+            ],
+            "bbox_min": [
+              -10.0,
+              -10.0,
+              0.0
+            ],
+            "boundary_edges": 0,
+            "bytes": 684,
+            "closed_manifold": true,
+            "component_triangles": [
+              12
+            ],
+            "components": [],
+            "connected_components": 1,
+            "degenerate_triangles": 0,
+            "duplicate_faces": 0,
+            "edges": 18,
+            "euler_characteristic_sum": 0,
+            "format": "binary_stl",
+            "inverted": false,
+            "inverted_shells": 0,
+            "loose_vertices": 0,
+            "non_finite_triangles": 0,
+            "non_manifold_edges": 0,
+            "non_manifold_vertices": 0,
+            "orientation_consistent": true,
+            "orientation_inconsistent_edges": 0,
+            "parse_errors": [],
+            "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/baseline_new_cases/ui_fix15_boolean_sync_small/ui_fix15_boolean_sync_small/f15_sync_result.stl",
+            "self_intersection_pairs": 0,
+            "signed_volume": 1999.9999999999998,
+            "surface_area": 1200.0,
+            "triangles": 12,
+            "vertices_welded": 8,
+            "warnings": [],
+            "watertight": true,
+            "weld_eps": 0.000028722813232690143
+          },
+          "kernel": {
+            "inspect_ok": true,
+            "inspect_self_intersecting": false,
+            "inspect_tris": 12,
+            "inspect_volume": 2000.0,
+            "validate_err": null,
+            "validate_ok": true
+          },
+          "objects": [
+            {
+              "bbox_center": [
+                -7.5,
+                0.0,
+                10.0
+              ],
+              "bbox_size": [
+                5.0,
+                20.0,
+                20.0
+              ],
+              "boundary_edges": 0,
+              "inconsistent_edges": 0,
+              "inverted_shells": 0,
+              "kind": "boolean",
+              "name": "Box 1",
+              "non_manifold_edges": 0,
+              "strict": true,
+              "tris": 12,
+              "volume": 2000.0
+            }
+          ],
+          "tris": 12,
+          "vol": 2000.0
+        }
+      }
+    },
+    {
+      "name": "f15_sync_result_strict_and_kernel",
+      "ok": true,
+      "detail": {
+        "check_mesh": {
+          "bbox_diag": 28.722813232690143,
+          "bbox_max": [
+            -5.0,
+            10.0,
+            20.0
+          ],
+          "bbox_min": [
+            -10.0,
+            -10.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "bytes": 684,
+          "closed_manifold": true,
+          "component_triangles": [
+            12
+          ],
+          "components": [],
+          "connected_components": 1,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "edges": 18,
+          "euler_characteristic_sum": 0,
+          "format": "binary_stl",
+          "inverted": false,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_finite_triangles": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_consistent": true,
+          "orientation_inconsistent_edges": 0,
+          "parse_errors": [],
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/baseline_new_cases/ui_fix15_boolean_sync_small/ui_fix15_boolean_sync_small/f15_sync_result.stl",
+          "self_intersection_pairs": 0,
+          "signed_volume": 1999.9999999999998,
+          "surface_area": 1200.0,
+          "triangles": 12,
+          "vertices_welded": 8,
+          "warnings": [],
+          "watertight": true,
+          "weld_eps": 0.000028722813232690143
+        },
+        "kernel": {
+          "inspect_ok": true,
+          "inspect_self_intersecting": false,
+          "inspect_tris": 12,
+          "inspect_volume": 2000.0,
+          "validate_err": null,
+          "validate_ok": true
+        },
+        "objects": [
+          {
+            "bbox_center": [
+              -7.5,
+              0.0,
+              10.0
+            ],
+            "bbox_size": [
+              5.0,
+              20.0,
+              20.0
+            ],
+            "boundary_edges": 0,
+            "inconsistent_edges": 0,
+            "inverted_shells": 0,
+            "kind": "boolean",
+            "name": "Box 1",
+            "non_manifold_edges": 0,
+            "strict": true,
+            "tris": 12,
+            "volume": 2000.0
+          }
+        ],
+        "tris": 12,
+        "vol": 2000.0
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 204.633529,
+  "data": {
+    "busy_seen": false,
+    "selection": [
+      "Box 1",
+      "Box 2"
+    ],
+    "status": "Boolean: Subtract (2 operands) — \"Box 1\" − \"Box 2\" → \"Box 1\" (1 object, 12 tris).",
+    "status_error": false,
+    "wall_s": 0.080691819
+  }
+}

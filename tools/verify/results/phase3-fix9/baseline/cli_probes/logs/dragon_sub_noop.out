@@ -1,0 +1,5 @@
+fettle run — /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/cli_probes/scripts/dragon_sub_noop.json (unit mm, 4 commands).
+Imported "dragon_repaired" — 500,040 tris (stl).
+Added Box "Box 1" — 150 × 250 × 150 mm.
+Boolean: Subtract (2 operands) — "dragon_repaired" − "Box 1" → empty — nothing remains.
+Script stopped at command 4 of 4 — 3 commands run, 1 error.

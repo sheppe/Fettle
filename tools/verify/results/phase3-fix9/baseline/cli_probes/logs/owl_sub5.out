@@ -1,0 +1,4 @@
+fettle run — /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/cli_probes/scripts/owl_sub5.json (unit mm, 4 commands).
+Imported "owlbear_repaired" — 1,600,010 tris (stl).
+Added Sphere "Sphere 1" — radius 4 mm, 32 × 16 segments.
+Script stopped at command 3 of 4 — 2 commands run, 1 error.

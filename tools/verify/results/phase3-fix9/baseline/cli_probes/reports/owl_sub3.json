@@ -1,0 +1,100 @@
+{
+  "commands": [
+    {
+      "cmd": "import",
+      "index": 1,
+      "object_ids": [
+        1
+      ],
+      "result": "Imported \"owlbear_repaired\" — 1,600,010 tris (stl).",
+      "status": "ok"
+    },
+    {
+      "cmd": "add",
+      "index": 2,
+      "object_ids": [
+        2
+      ],
+      "result": "Added Cylinder \"Cylinder 1\" — radius 4 mm, height 20 mm, 32 segments.",
+      "status": "ok"
+    },
+    {
+      "cmd": "boolean",
+      "empty": false,
+      "index": 3,
+      "inputs": [
+        "owlbear_repaired",
+        "Cylinder 1"
+      ],
+      "object_ids": [
+        1
+      ],
+      "result": "Boolean: Subtract (2 operands) — \"owlbear_repaired\" − \"Cylinder 1\" → \"owlbear_repaired\" (1 object, 1,525,270 tris).",
+      "status": "ok"
+    },
+    {
+      "cmd": "export",
+      "index": 4,
+      "object_ids": [
+        1
+      ],
+      "result": "Exported \"owlbear_repaired\" → baseline/owl_sub3_out.stl (1,525,270 tris).",
+      "status": "ok"
+    }
+  ],
+  "commands_run": 4,
+  "commands_total": 4,
+  "errors": 0,
+  "failed_command": null,
+  "outputs": [
+    "baseline/owl_sub3_out.stl"
+  ],
+  "redo_depth": 0,
+  "scene": {
+    "groups": [],
+    "objects": [
+      {
+        "bbox_mm": [
+          -65.025,
+          -25.251,
+          0.0,
+          -40.406,
+          -2.439,
+          22.863
+        ],
+        "colour": null,
+        "id": 1,
+        "kind": "boolean",
+        "name": "owlbear_repaired",
+        "parent": null,
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "triangles": 1525270,
+        "visible": true
+      }
+    ]
+  },
+  "schema": "fettle.run-report/1",
+  "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/cli_probes/scripts/owl_sub3.json",
+  "status": "ok",
+  "undo_depth": 3,
+  "unit": "mm",
+  "unit_scale_to_mm": 1.0,
+  "version": 1
+}

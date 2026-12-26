@@ -1,0 +1,525 @@
+{
+ "schema": "fettle.verify.phase3_fix9_corpus_boolean/1",
+ "label": "baseline",
+ "fettle_bin": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/pin/fettle-baseline-f8c042b",
+ "fettle_sha256": "8af571e0bf9114bbb5c1743233d03fc4bb3ff043ea9d9b64eac08ef85a4895e0",
+ "rule": "corpus/real manifest num_faces<=4000, sorted by path, evenly spaced round(i*(n-1)/(limit-1)), limit=20",
+ "pool_size": 132,
+ "started": "2026-12-26T12:07:20-0700",
+ "results": [
+  {
+   "name": "real/36069.stl",
+   "num_faces": 160,
+   "box_size": 4.297,
+   "box_at": [
+    0.768,
+    13.413,
+    46.698
+   ],
+   "exit": 0,
+   "wall_s": 0.01,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"36069\" \u2212 \"Box 1\" \u2192 \"36069\" (1 object, 160 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 160,
+    "watertight": true,
+    "signed_volume": 6677.821633452102
+   }
+  },
+  {
+   "name": "real/37093.stl",
+   "num_faces": 536,
+   "box_size": 3.52,
+   "box_at": [
+    0.0,
+    0.0,
+    8.799
+   ],
+   "exit": 0,
+   "wall_s": 0.028,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"37093\" \u2212 \"Box 1\" \u2192 \"37093\" (1 object, 536 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 536,
+    "watertight": true,
+    "signed_volume": 5630.825975938835
+   }
+  },
+  {
+   "name": "real/37285.stl",
+   "num_faces": 1254,
+   "box_size": 2.287,
+   "box_at": [
+    0.0,
+    0.0,
+    6.5
+   ],
+   "exit": 0,
+   "wall_s": 0.057,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"37285\" \u2212 \"Box 1\" \u2192 \"37285\" (1 object, 1,254 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 1254,
+    "watertight": true,
+    "signed_volume": 311.77545932157807
+   }
+  },
+  {
+   "name": "real/37743.stl",
+   "num_faces": 1292,
+   "box_size": 21.446,
+   "box_at": [
+    66.15,
+    72.5,
+    53.625
+   ],
+   "exit": 0,
+   "wall_s": 0.077,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"37743\" \u2212 \"Box 1\" \u2192 \"37743\" (1 object, 1,292 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 1292,
+    "watertight": true,
+    "signed_volume": 400762.00421396544
+   }
+  },
+  {
+   "name": "real/37866.stl",
+   "num_faces": 72,
+   "box_size": 6.788,
+   "box_at": [
+    -10.0,
+    0.0,
+    16.971
+   ],
+   "exit": 0,
+   "wall_s": 0.006,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"37866\" \u2212 \"Box 1\" \u2192 \"37866\" (1 object, 72 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 72,
+    "watertight": true,
+    "signed_volume": 29567.025939027055
+   }
+  },
+  {
+   "name": "real/38293.stl",
+   "num_faces": 212,
+   "box_size": 3.389,
+   "box_at": [
+    0.029,
+    0.0,
+    51.5
+   ],
+   "exit": 0,
+   "wall_s": 0.015,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"38293\" \u2212 \"Box 1\" \u2192 \"38293\" (1 object, 212 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 212,
+    "watertight": true,
+    "signed_volume": 9399.547787077034
+   }
+  },
+  {
+   "name": "real/39165.stl",
+   "num_faces": 880,
+   "box_size": 0.5,
+   "box_at": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "exit": 0,
+   "wall_s": 0.034,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"39165\" \u2212 \"Box 1\" \u2192 \"39165\" (1 object, 896 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 896,
+    "watertight": true,
+    "signed_volume": 1547.6902767845506
+   }
+  },
+  {
+   "name": "real/39353.stl",
+   "num_faces": 1306,
+   "box_size": 2.613,
+   "box_at": [
+    0.0,
+    0.0,
+    8.193
+   ],
+   "exit": 0,
+   "wall_s": 0.038,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"39353\" \u2212 \"Box 1\" \u2192 \"39353\" (1 object, 1,318 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": false,
+    "triangles": 1318,
+    "watertight": true,
+    "signed_volume": 1592.9573611043038
+   }
+  },
+  {
+   "name": "real/39636.stl",
+   "num_faces": 580,
+   "box_size": 3.0,
+   "box_at": [
+    -20.0,
+    -10.0,
+    7.5
+   ],
+   "exit": 0,
+   "wall_s": 0.028,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"39636\" \u2212 \"Box 1\" \u2192 \"39636\" (1 object, 580 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 580,
+    "watertight": true,
+    "signed_volume": 3972.960576358806
+   }
+  },
+  {
+   "name": "real/39647.stl",
+   "num_faces": 384,
+   "box_size": 5.7,
+   "box_at": [
+    -10.0,
+    10.0,
+    14.25
+   ],
+   "exit": 0,
+   "wall_s": 0.025,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"39647\" \u2212 \"Box 1\" \u2192 \"39647\" (1 object, 384 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 384,
+    "watertight": true,
+    "signed_volume": 6445.906521068573
+   }
+  },
+  {
+   "name": "real/39893.stl",
+   "num_faces": 160,
+   "box_size": 0.5,
+   "box_at": [
+    0.0,
+    -7.875,
+    0.25
+   ],
+   "exit": 0,
+   "wall_s": 0.007,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"39893\" \u2212 \"Box 1\" \u2192 \"39893\" (1 object, 160 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 160,
+    "watertight": true,
+    "signed_volume": 19.553306747489785
+   }
+  },
+  {
+   "name": "real/39930.stl",
+   "num_faces": 1024,
+   "box_size": 10.0,
+   "box_at": [
+    0.0,
+    0.0,
+    25.001
+   ],
+   "exit": 0,
+   "wall_s": 0.053,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"39930\" \u2212 \"Box 1\" \u2192 \"39930\" (1 object, 1,024 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 1024,
+    "watertight": true,
+    "signed_volume": 44942.211001781965
+   }
+  },
+  {
+   "name": "real/40311.stl",
+   "num_faces": 376,
+   "box_size": 14.719,
+   "box_at": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "exit": 0,
+   "wall_s": 0.018,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"40311\" \u2212 \"Box 1\" \u2192 \"40311\" (1 object, 376 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 376,
+    "watertight": true,
+    "signed_volume": 36347.35818799346
+   }
+  },
+  {
+   "name": "real/40614.stl",
+   "num_faces": 1544,
+   "box_size": 1.0,
+   "box_at": [
+    6.788,
+    0.151,
+    2.5
+   ],
+   "exit": 0,
+   "wall_s": 0.197,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"40614\" \u2212 \"Box 1\" \u2192 \"40614\" (1 object, 1,560 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 1560,
+    "watertight": true,
+    "signed_volume": 8700.660175888484
+   }
+  },
+  {
+   "name": "real/40844.stl",
+   "num_faces": 250,
+   "box_size": 1.4,
+   "box_at": [
+    0.0,
+    0.0,
+    3.5
+   ],
+   "exit": 0,
+   "wall_s": 0.013,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"40844\" \u2212 \"Box 1\" \u2192 \"40844\" (1 object, 250 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 250,
+    "watertight": true,
+    "signed_volume": 624.4078814867875
+   }
+  },
+  {
+   "name": "real/41105.stl",
+   "num_faces": 1050,
+   "box_size": 3.847,
+   "box_at": [
+    0.0,
+    0.0,
+    9.617
+   ],
+   "exit": 0,
+   "wall_s": 0.038,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"41105\" \u2212 \"Box 1\" \u2192 \"41105\" (1 object, 1,076 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 1076,
+    "watertight": true,
+    "signed_volume": 23240.043248890568
+   }
+  },
+  {
+   "name": "real/41997.stl",
+   "num_faces": 3888,
+   "box_size": 1.6,
+   "box_at": [
+    0.0,
+    0.0,
+    4.0
+   ],
+   "exit": 0,
+   "wall_s": 0.208,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"41997\" \u2212 \"Box 1\" \u2192 \"41997\" (1 object, 3,888 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 3888,
+    "watertight": true,
+    "signed_volume": 15438.044801528085
+   }
+  },
+  {
+   "name": "real/42545.stl",
+   "num_faces": 3450,
+   "box_size": 0.5,
+   "box_at": [
+    -0.978,
+    0.018,
+    -0.624
+   ],
+   "exit": 0,
+   "wall_s": 0.223,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"42545\" \u2212 \"Box 1\" \u2192 \"42545\" (1 object, 3,682 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 3682,
+    "watertight": true,
+    "signed_volume": 0.1653766042515472
+   }
+  },
+  {
+   "name": "real/42823.stl",
+   "num_faces": 3398,
+   "box_size": 0.524,
+   "box_at": [
+    11.999,
+    2.078,
+    1.342
+   ],
+   "exit": 0,
+   "wall_s": 0.158,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"42823\" \u2212 \"Box 1\" \u2192 \"42823\" (1 object, 3,580 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": true,
+    "triangles": 3580,
+    "watertight": true,
+    "signed_volume": 11.127254752453993
+   }
+  },
+  {
+   "name": "real/43188.stl",
+   "num_faces": 2404,
+   "box_size": 4.426,
+   "box_at": [
+    1.055,
+    -0.22,
+    11.066
+   ],
+   "exit": 0,
+   "wall_s": 0.061,
+   "timeout": false,
+   "report_status": "ok",
+   "boolean_status": "ok",
+   "boolean_result": "Boolean: Subtract (2 operands) \u2014 \"43188\" \u2212 \"Box 1\" \u2192 \"43188\" (1 object, 2,416 tris).",
+   "empty": false,
+   "error": "",
+   "output_written": true,
+   "check_mesh": {
+    "strict": false,
+    "triangles": 2416,
+    "watertight": true,
+    "signed_volume": 55897.87824379034
+   }
+  }
+ ],
+ "histogram": {
+  "exit": {
+   "0": 20
+  },
+  "boolean_status": {
+   "ok": 20
+  },
+  "success": 20,
+  "failed": 0,
+  "timeouts": 0,
+  "errors": 0,
+  "strict_ok": 18
+ },
+ "finished": "2026-12-26T12:07:34-0700"
+}

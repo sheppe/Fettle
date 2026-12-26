@@ -1,0 +1,41 @@
+=== full OCR of 09_result_error.png (tesseract -l deu) ===
+z 2026-12-26
+® Fettle — Repair. Reshap... Sat 12:19
+
+File Edit Add Combine Modify Help
+
+A Import TExport @9 mrevew D] sm0on MED nonte sa +addy
+Objects @ 2 selected- primary: dragon_repeired - 102.6 x 200 x 133 mm Properties
+v Object
+! Boolean: the boolean could not produce a valid solid. No output written. x ‘
+| dragon_repzired Y Selected: 2 objects
+| Box2 Y Primary: dragon_repaired
+Name dragon_repaired
+Boundingbox — 102.6 x 208 x 133..
+Volume 352,046.6 mm”
+Triangles 500,052
+2objects
+. Transform
+Position mm
+X| 51.3/Y| 1002 66.5
+Rotation *
+x Y z d
+Scale Lock proportions
+x 1y 1z 1
+» Snapping
+v Colour
+| P
+Bed 200 x 200 mm- Grid 10 mm
+50 mm © Navigate: RMB orbit - MMB/wheel zoom - Shift+drag pan - F6 fit.. X
+FEL
+© | Boolean: the boolean could not praduce a valid solid. No output written. - Repair: 2 of2 selected objects wat. E idie | 500,852 tris | 2 objects
+
+GE
+
+=== OCR of 09_banner_crop.png ===
+Cn D ü aa OL IEE Y T TI D I n A DER On E BTln E AaA D Ba BED
+
+[ ! Boolean: the boolean could not produce a valid solid. No output written.
+
+=== OCR of 09_status_crop.png ===
+® Boolean: the boolean could not produce a valid solid. No output written.
