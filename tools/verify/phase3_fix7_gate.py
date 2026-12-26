@@ -46,7 +46,12 @@ SCRATCH = Path.home() / ".hermes" / "cache" / "scratch" / "fettle-p38-gate"
 OWNER = Path("/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl")
 OWNER_TRIS = 1_599_871
 EXACT = "Cancelled. Scene unchanged."
-MAX_TIME_WALL_LIMIT_S = 5.0
+# Hang guard for `--max-time 1`: the wall includes loading + welding the
+# 80 MB / 1.6M-tri owlbear STL (~4-5 s quiet, ~10 s under host load), while
+# the deep budget itself is asserted by deep_elapsed_le_5s and the honest
+# zero-round checks. 5 s was host-load sensitive (T-7, phase3-fix9); widen the
+# guard to 30 s so a real hang still fails but a busy host does not.
+MAX_TIME_WALL_LIMIT_S = 30.0
 MAX_TIME_TARGET_S = 2.0
 SIGINT_WALL_LIMIT_S = 5.0
 STRICT_ZERO = [
@@ -323,7 +328,7 @@ def step_deep_max_time_1(ctx):
         and result_field(report, "watertight") == bool(inp.get("watertight"))
     )
     checks = {
-        "wall_le_5s": r["wall_s"] <= MAX_TIME_WALL_LIMIT_S,
+        "wall_within_hang_guard": r["wall_s"] <= MAX_TIME_WALL_LIMIT_S,
         "deep_elapsed_le_5s": isinstance(deep.get("elapsed_s"), (int, float)) and deep["elapsed_s"] <= 5.0,
         "not_timeout": not r["timeout"],
         "exit_honest": (r["exit"] == 0) == genuinely_repaired,

@@ -277,7 +277,10 @@ def step_combine_cli(ctx):
     src = ctx["scratch"] / "dragon_repaired.stl"
     box = cdir / "box10.stl"
     _write_box_stl(box, 10.0, (400.0, 400.0, 0.0))
-    out_stl = cdir / "combine_merge_out.stl"
+    # Keep the 24 MB merged STL in scratch, never in the committed results tree.
+    odir = ctx["scratch"] / "tester" / "gate_outputs" / ctx["outname"] / "combine"
+    odir.mkdir(parents=True, exist_ok=True)
+    out_stl = odir / "combine_merge_out.stl"
     rep = cdir / "combine_merge.json"
     for p in (out_stl, rep):
         if p.exists():
