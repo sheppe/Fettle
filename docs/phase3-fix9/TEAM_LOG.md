@@ -38,3 +38,5 @@
 - **Rulings D-F9-11…13 recorded** (adopt §6.1/§6.2 mechanics; follow-up finding for repair-introduced pairs); D-F9-4 branch pending owner confirmation (Branch A changes owner-visible repair verdicts on both models).
 - Still running: @software-engineer (diff in progress: kernel, ops/booleans, app, scene, repair incl. cavity-preserving cleanup), @application-tester (harness/gate/corpus scripts + VERIFICATION.md).
 
+- **D-F9-4 branch:** coordinator asked the owner (Branch A honest-check vs Branch B disclosure) — **no reply in 10 min** → standing default **D-F9-14: Branch B this phase**, matching the engineer's in-progress implementation; Branch A + repair quality queued as the next phase candidate (recorded in RULINGS.md).
+
