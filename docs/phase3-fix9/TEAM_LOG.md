@@ -40,3 +40,18 @@
 
 - **D-F9-4 branch:** coordinator asked the owner (Branch A honest-check vs Branch B disclosure) — **no reply in 10 min** → standing default **D-F9-14: Branch B this phase**, matching the engineer's in-progress implementation; Branch A + repair quality queued as the next phase candidate (recorded in RULINGS.md).
 
+## 2026-12-26 — Engineer R1 collected (`3284083`) — booleans pass with inherited notes
+
+- **@software-engineer DONE** — `3284083` `fix(repair): honest inherited-intersection boolean policy and repair disclosure (DR9-T2)` (single commit; `crates/ops/{booleans,cut,lib}.rs`, `crates/ops/tests/boolean_policy.rs` (new), `crates/repair/{deep,lib}.rs`, `crates/repair/tests/repair_integrity.rs`, `crates/scene/{engine,script}.rs`, `crates/scene/tests/boolean_policy.rs` (new), `crates/scene/tests/repair_meta.rs`, `crates/app/src/lib.rs`, `crates/cli/src/main.rs`, `crates/cli/tests/pipeline.rs`).
+  - Implemented D-F9-1/D-F9-11: inherited-vs-new policy in `booleans::finish` (operand pair containment; cleanup only for `!strict_watertight`; fuzzy tolerance only when cleanup actually ran — keeps `owl_sub4`'s 837 pairs passing: 831 exact + 6 cleanup-shifted ≤0.012 mm); exact `Note:` in stdout/`extra_lines`/combine `notes[]` (`inherited_self_intersections`) + app amber non-modal note banner; `fettle combine` shares `finish_result` policy + `notes[]` + `error_reason`.
+  - D-F9-2/D-F9-12: `OpError` carries `OpReason` (`operand_not_closed`, `self_intersecting_result`, `kernel_rejected_geometry`, `boolean_failed`); `ExecError` carries the reason; script JSON records `reason`; app maps by reason; UX_DELTA §2 sentences incl. named operand; old generic sentence removed for Boolean causes.
+  - D-F9-4 Branch B (D-F9-14): >50k repairs append `Note: self-intersections were not checked for meshes above 50,000 triangles.` to the canonical Result sentence (CLI == dialog), JSON `notes[]` `self_intersections_unchecked`, `self_intersections_checked=false`, repair report dialog opens whenever skipped; ≤50k unchanged; deep/timeout reports synced.
+  - Engineer gates: fmt OK; clippy exit 0; workspace **287 passed / 0 failed / 0 ignored**; SPDX 98/98; layers OK; docs 27/27; release builds.
+- **Coordinator independent re-run on `3284083` (release CLI, scratch):**
+  - `dragon_sub.json`: **exit 0, 8.26 s** → `Boolean: Subtract (2 operands) — "dragon_repaired" − "Box 1" → "dragon_repaired" (1 object, 488,466 tris).` + `Note: the result inherits self-intersections from "dragon_repaired".` + exported 488,466-tris STL.
+  - `owl_sub5.json`: **exit 0, 28.21 s** → `… "owlbear_repaired" − "Sphere 1" → "owlbear_repaired" (1 object, 1,600,970 tris).` + `Note: the result inherits self-intersections from "owlbear_repaired".` + exported STL (volume 4,110.054 mm³, kernel valid).
+  - `fettle repair dragon_head_1.stl --json`: exit 0, 3.28 s, `Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.`; JSON `notes=[{code:"self_intersections_unchecked",level:"info",…}]`, `post.self_intersections_checked=false`.
+  - Follow-up probe: `fettle repair owl_sub5_out.stl` → exit 0 5.31 s, "1 found, 1 fixed" = 960 flipped faces, volume **4,110.054 → 4,646.048** (+2 spheres) → **DR9-F1** recorded (D-F9-15/16), queued.
+- **Rulings D-F9-15…17 recorded** (cavity legitimacy for verification; DR9-F1 follow-up; tester builds `mesh_inspect` + full gate; combine-empty P3 note).
+- **Tester** still running (commits `fbd7784`, `e2d8bbf`, `9274d71`, `02a0783` landed: baseline probes, harness `ui_fix15`, gate + negative self-test; waiting on the fix commit → after-fix run in progress).
+
