@@ -55,3 +55,13 @@
 - **Rulings D-F9-15…17 recorded** (cavity legitimacy for verification; DR9-F1 follow-up; tester builds `mesh_inspect` + full gate; combine-empty P3 note).
 - **Tester** still running (commits `fbd7784`, `e2d8bbf`, `9274d71`, `02a0783` landed: baseline probes, harness `ui_fix15`, gate + negative self-test; waiting on the fix commit → after-fix run in progress).
 
+## 2026-12-26 — Tester R1 collected (`d496fae`) — PASS at `3284083`
+
+- **@application-tester DONE** — `d496fae` `docs(phase3-fix9): VERIFICATION — R1 PASS at 3284083 (gate 8/8, harness 74/74, probes 15/15, fix8 6/6, fix7 7/7)` (+ test commits `fbd7784`, `e2d8bbf`, `9274d71`, `02a0783`, `10e228b`, `031a1ab`, `90ebab0`, `3472e6f`, `e16cf8f`, `fbf896a`, `64f7ea6`, `586eaba`).
+  - **Baseline `f8c042b`:** 6/12 owner probes fail (6 dragon + owl_sub5), UI `:20` shows the generic collapsed sentence, repair claims Repaired/watertight unchecked, `fettle combine` writes self-intersecting output `notes: []`; baseline harness 71/74 (3 new negative-proof cases fail); negative gate FAIL on 5 steps.
+  - **After `3284083`:** gate **8/8** (probes 15/15 — 12 coordinator + 2 intersect controls + 1 empty control; kernel_validate 14/14 outputs; combine_cli; error_copy_cli `"quad_sheet" is not a closed solid — repair it before subtracting.` + JSON `reason=operand_not_closed`; repair_honesty Branch B sentence + JSON note; corpus_boolean 20/20 identical to baseline; harness **74/74, 527/527 checks, 0 skipped**; checks suite). dragon 7.9–8.4 s; owl 23.7–36.4 s. Fix8 gate 6/6 (dragon sha unchanged), fix7 gate 7/7. Workspace 287; docs 27/27; SPDX 98/98.
+  - **Findings:** F9-1…F9-4 (P1, baseline) all **CLOSED**; F9-5/F9-6 (P2) **CLOSED**; **0 open P0/P1/P2**. Deferred recorded: DR9-F1 (cavity flip), DR9-F2/D-F9-13 (repair adds pairs), Branch A. Tooling notes T-3…T-8 closed.
+  - Tester `:20` after capture: status `Boolean: Subtract (2 operands) — "dragon_repaired" − "Box 1" → "dragon_repaired" (1 object, 499,822 tris).`, amber note banner `Note: the result inherits self-intersections from "dragon_repaired".`
+- **Rulings D-F9-18/19 recorded** (T-7 gate threshold adopted; deferred items not R2 blockers; R1 PASS verdict accepted).
+- **R2 dispatched to @ux-designer** (`briefs/r2-ux.md`): real-pointer review of checks 77–82 at `3284083`, closure of UX-9-1/2/3, r2-*.png, §16 status.
+

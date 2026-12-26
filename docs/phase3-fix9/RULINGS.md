@@ -31,3 +31,9 @@ Numbering continues from D-F9-1…5 in `PLAN.md`.
 - **D-F9-16 — recorded follow-up finding DR9-F1 (repair quality, not this phase):** repairing a mesh with a nested cavity flips the cavity shell outward and silently changes the volume (above). Parity-aware shell-orientation semantics in `diagnose` (`inverted_shells`) and `normalize_shell_orientation` go into the queued repair-quality phase with D-F9-14/D-F9-13. Tester records it in `VERIFICATION.md` as a known deferred finding; no code change in DR9-T2.
 - **D-F9-17 — answers engineer Q2/Q3.** (a) Tester builds `tools/verify/ui_harness` (incl. `mesh_inspect`) and runs the full `phase3_fix9_gate.py`. (b) `fettle combine` keeps treating an empty result as a combine failure for now (it requires an output file); `fettle run`/engine/UI keep the honest empty success line (UX check 79); P3 note for the writer, not this phase.
 
+## R1 rulings after @application-tester's report (`d496fae`)
+
+- **D-F9-18 — T-7 adopted (tester Q1):** `phase3_fix7_gate.py` `deep_max_time_1` keeps the 30 s wall hang-guard (host-load variance) while `deep_elapsed_le_5s` / zero-round honesty / budget-stop-named assertions carry the functional requirement; two failed runs kept as evidence.
+- **D-F9-19 — deferred items confirmed not R2 blockers (tester Q2):** DR9-F1 (cavity flip on repair, D-F9-16), DR9-F2/D-F9-13 (repair adds 270 pairs on the owlbear), Branch A (large-mesh check) and the repair-quality bundle stay queued for the next phase; recorded in `VERIFICATION.md` §4.5/§6. The R1 brief's "clean input" wording for the owlbear is superseded by RESEARCH.md (repaired owlbear has 1,055 inherited pairs).
+- **Verification R1 verdict accepted:** PASS at code pin `3284083`; gate 8/8, fix8 gate 6/6, fix7 gate 7/7, harness 74/74 (527 checks, 0 skipped), probes 15/15, corpus 20/20, workspace 287, 0 open P0/P1/P2; F9-1…F9-6 closed; negative self-test proves the gate fails at `f8c042b`.
+
