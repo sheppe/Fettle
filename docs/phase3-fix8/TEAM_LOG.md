@@ -75,3 +75,10 @@
 - **N1 (UX R2 P2) CLOSED; open findings 0 P0/P1/P2.** Tester: nothing outstanding for phase3-fix8 R2.
 - **Close-out:** technical-writer dispatched (`briefs/r3-writer.md`): user guide, CHANGELOG, CLOSEOUT; then coordinator final gate + `STATUS.md`.
 
+## Close-out (2026-12-26)
+
+- **@technical-writer** `1453ebf`: `docs/user-guide.md` (+20/−9: "Reading the Repair report", "Repair errors", "Deep repair" offer rule, "Repair scope" winding note, dragon example, matching thin-wall digits; also corrected owlbear deep "3 rounds" → "2 rounds" in 4 places to match `VERIFICATION` §4.6), `CHANGELOG.md` `[Unreleased]` (+2 bullets), `docs/phase3-fix8/CLOSEOUT.md` (42 lines). `check_docs.py` **27/27 PASS**. Writer answers accepted: (1) yes, the owlbear 2-round correction is wanted (factual per verification); (2) yes, keep the harness 70/70 bullet in the changelog (consistent with prior entries).
+- **Coordinator final gate** at HEAD `eab3904` (code `552ec76`, docs only after): `cargo fmt --all --check` 0; `cargo clippy --workspace --all-targets -- -D warnings` 0; `cargo test --workspace` exit 0; SPDX **96/96**; `cargo xtask layers` OK; `check_docs.py` 27/27 after `1453ebf` (log: `logs/coord-final-gate.log` in scratch).
+- **`STATUS.md`** written (verdict PASS, 0 open P0/P1/P2; root cause; ticket→commit table; verification numbers; residual notes N2–N4 + D-F8-9 + fix7 carry-overs).
+- **Phase 3.8-fix = PASS.** Local `main` ahead of `origin/main` by the phase commits; not pushed (awaiting owner).
+
