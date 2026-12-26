@@ -1,0 +1,6 @@
+fettle run — /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/gate_negative_selftest/cli_probes/scripts/owl_sub.json (unit mm, 4 commands).
+Imported "owlbear_repaired" — 1,600,010 tris (stl).
+Added Box "Box 1" — 10 × 10 × 10 mm.
+Boolean: Subtract (2 operands) — "owlbear_repaired" − "Box 1" → "owlbear_repaired" (1 object, 1,570,992 tris).
+Exported "owlbear_repaired" → probes/owl_sub_out.stl (1,570,992 tris).
+Script finished — 4 commands, 0 errors.

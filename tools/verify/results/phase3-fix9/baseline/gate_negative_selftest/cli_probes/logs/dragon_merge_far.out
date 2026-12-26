@@ -1,0 +1,4 @@
+fettle run — /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/gate_negative_selftest/cli_probes/scripts/dragon_merge_far.json (unit mm, 4 commands).
+Imported "dragon_repaired" — 500,040 tris (stl).
+Added Box "Box 1" — 10 × 10 × 10 mm.
+Script stopped at command 3 of 4 — 2 commands run, 1 error.

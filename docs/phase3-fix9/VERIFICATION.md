@@ -16,7 +16,7 @@
 | Baseline UI capture on `:20` (dragon + Box → Combine ▸ Subtract → generic error) | `tools/verify/results/phase3-fix9/baseline/ui/` | DONE (§2.3: red pill + banner `Boolean: the boolean could not produce a valid solid. No output written.`; scene unchanged) |
 | Harness inventory + new `ui_fix15_*` cases (baseline negative proof) | `tools/verify/ui_harness/src/fix15.rs`, `tools/verify/results/phase3-fix9/baseline/harness_new/` | DONE (§2.4: 74 cases; dragon 6/11, owl 6/11, error-copy 3/6 fail; sync-small 7/7 pass) |
 | Baseline corpus boolean sample (20 files) + prior baseline | `tools/verify/results/phase3-fix9/baseline/corpus_boolean.json` | DONE (20/20 boolean ok; 18/20 strict, 2 with independent inverted_shells=1) |
-| Gate `tools/verify/phase3_fix9_gate.py` + negative self-test | `tools/verify/results/phase3-fix9/baseline/gate_negative_selftest.json` | in progress |
+| Gate `tools/verify/phase3_fix9_gate.py` + negative self-test | `tools/verify/results/phase3-fix9/baseline/gate_negative_selftest.json` | DONE (§2.5: gate FAIL at baseline on all five reported-bug check groups) |
 | Post-fix verification (probes, UI, harness, corpus boolean sample, regression, prior gates) | `tools/verify/results/phase3-fix9/after/` + §4 of this file | in progress |
 
 ---
@@ -99,10 +99,24 @@ Observed at `f8c042b`:
 - Tester harness now has **74 cases** (`baseline/harness_new/cases_list.txt`: the 70 phase3-fix8 cases + 4 new `ui_fix15_*`). Baseline-src harness build (clean `f8c042b` crates + tester harness sources incl. `fix15.rs` + `fettle-kernel` dep): **exit 0**, sha256 `1f2b960d180b78658678012ca2831ec3b49e8a3a8f3b3d8dddeec34e7d5186cb`.
 - New cases against baseline crates (`baseline/harness_new/cases/*.json`) — the baseline negative proof:
   - `ui_fix15_boolean_dragon_subtract` **6/11 FAIL**: passes fixture/import/box/selection/async/timing; fails `f15_dragon_result_object_changed`, `f15_dragon_result_line_success`, `f15_dragon_result_strict_check_mesh`, `f15_dragon_kernel_valid`, `f15_dragon_self_intersection_honest`. Observed status `Boolean: the boolean could not produce a valid solid. No output written.`, `status_error=true`, scene unchanged (500,040 tris, vol 352,046.595, Box 1 still present), async bus required, repair wall 4.12 s.
-  - `ui_fix15_boolean_owlbear_sphere` **6/11 FAIL**: fails `f15_owl_result_object_changed`, `f15_owl_result_line_success`, `f15_owl_result_strict_check_mesh`, `f15_owl_kernel_valid`, `f15_owl_clean_no_self_intersection`; same generic sentence, `status_error=true`, scene unchanged (1,600,010 tris, vol 4,378.051), wall 14.97 s.
+  - `ui_fix15_boolean_owlbear_sphere` **6/11 FAIL**: fails `f15_owl_result_object_changed`, `f15_owl_result_line_success`, `f15_owl_result_strict_check_mesh`, `f15_owl_kernel_valid`, `f15_owl_self_intersection_honest`; same generic sentence, `status_error=true`, scene unchanged (1,600,010 tris, vol 4,378.051), wall 14.97 s.
   - `ui_fix15_boolean_error_copy` **3/6 FAIL**: the three operand-not-closed checks fail (collapsed generic sentence; no operand name, no `closed solid` sentence); the two empty-result checks pass at baseline.
-  - `ui_fix15_boolean_sync_small` **7/7 PASS** at baseline (small sync Subtract works: `"Box 1" − "Box 2" → "Box 1" (1 object, 20 tris)` at 20 tris before the Z-position fix — after aligning Box 2's Z to 10, expect 12 tris / 2,000 mm³; regression guard; re-run recorded in §4).
-- Full 74-case baseline harness run: in progress
+  - `ui_fix15_boolean_sync_small` **7/7 PASS** at baseline (small sync Subtract works: `"Box 1" − "Box 2" → "Box 1" (1 object, 12 tris)`, volume 2,000 mm³; regression guard).
+- Full 74-case baseline harness run (`baseline/harness/summary.json`, baseline-src harness against baseline-src CLI/app, `corpus/` symlinked because `git archive` excludes it): **71/74 cases, 514/527 checks, 0 skipped**; the only 3 failing cases are the new negative proofs (`ui_fix15_boolean_dragon_subtract` 6/11, `ui_fix15_boolean_owlbear_sphere` 6/11, `ui_fix15_boolean_error_copy` 3/6); all 70 prior phase3-fix8 cases pass (`ui_fix13_cancel_repair` 23/23, 136.18 s; `ui_fix14_dragon_repair` 6/6, 17.11 s; `ui_fix15_boolean_sync_small` 7/7).
+
+### 2.5 Negative self-test — the gate fails on the reported bug (`baseline/gate_negative_selftest/gate.json`)
+
+Command: `python3 tools/verify/phase3_fix9_gate.py --out tools/verify/results/phase3-fix9/baseline/gate_negative_selftest --fettle-bin <tester/pin/fettle-baseline-f8c042b> --app-bin <tester/pin/fettle-app-baseline-f8c042b> --harness-bin <baseline-src harness> --only probes --only kernel_validate --only combine_cli --only error_copy_cli --only repair_honesty` → **GATE FAIL (exit 1)**, every included step failing exactly on the owner-reported behaviour:
+
+| Step | Result | Failing checks at baseline |
+|---|---|---|
+| `probes` | FAIL (329.91 s) | `coordinator_12_all_success` — 7/12 fail: `dragon_sub`, `dragon_sub2`, `dragon_cyl`, `dragon_merge`, `dragon_merge_far`, `dragon_sub_far`, `owl_sub5` (self-intersection rejection); intersect controls + empty control pass |
+| `kernel_validate` (`mesh_inspect` helper) | FAIL (21.72 s) | `all_outputs_kernel_valid` (no output for the 7 failed probes) and `self_intersection_notes_honest`: every successful owlbear output carries `kernel_self_intersecting=true` (owl_sub 5/5 + owl_intersect) with **no** inherited note; `dragon_intersect` is clean/honest |
+| `combine_cli` | FAIL (5.4 s) | `inherited_note_honest` — `fettle combine dragon box --op merge` exits 0, writes a strict/kernel-valid output that is `self_intersecting=true` with `notes: []` |
+| `error_copy_cli` | FAIL (0.0 s) | `exact_sentence`, `json_error_result_matches`, `json_reason_code` — baseline stderr is `error: command 3 (boolean): "quad_sheet" is not a closed solid (run repair first).`; no UX sentence, no `reason` |
+| `repair_honesty` | FAIL (11.74 s) | `honest_self_intersection_status` — dragon `verdict=repaired` / owlbear `partially_repaired`, both `self_intersections_checked=false`, no disclosure sentence/note (branch `silent`) |
+
+The gate therefore detects the reported baseline bug (both owner models) and the honesty/copy gaps; the same gate must PASS at the fix pin.
 
 ---
 

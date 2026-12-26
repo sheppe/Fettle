@@ -1,0 +1,124 @@
+{
+  "commands": [
+    {
+      "cmd": "import",
+      "index": 1,
+      "object_ids": [
+        1
+      ],
+      "result": "Imported \"dragon_repaired\" — 500,040 tris (stl).",
+      "status": "ok"
+    },
+    {
+      "cmd": "add",
+      "index": 2,
+      "object_ids": [
+        2
+      ],
+      "result": "Added Box \"Box 1\" — 15 × 15 × 15 mm.",
+      "status": "ok"
+    },
+    {
+      "cmd": "boolean",
+      "index": 3,
+      "object_ids": [],
+      "result": "boolean subtract produced a self-intersecting result.",
+      "status": "error"
+    },
+    {
+      "cmd": "export",
+      "index": 4,
+      "object_ids": [],
+      "result": "",
+      "status": "skipped"
+    }
+  ],
+  "commands_run": 2,
+  "commands_total": 4,
+  "errors": 1,
+  "failed_command": 3,
+  "outputs": [],
+  "redo_depth": 0,
+  "scene": {
+    "groups": [],
+    "objects": [
+      {
+        "bbox_mm": [
+          0.0,
+          0.0,
+          0.0,
+          102.576,
+          200.0,
+          132.951
+        ],
+        "colour": null,
+        "id": 1,
+        "kind": "import",
+        "name": "dragon_repaired",
+        "parent": null,
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "triangles": 500040,
+        "visible": true
+      },
+      {
+        "bbox_mm": [
+          32.5,
+          82.5,
+          40.0,
+          47.5,
+          97.5,
+          55.0
+        ],
+        "colour": null,
+        "id": 2,
+        "kind": "box",
+        "name": "Box 1",
+        "parent": null,
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          40.0,
+          90.0,
+          40.0,
+          1.0
+        ],
+        "triangles": 12,
+        "visible": true
+      }
+    ]
+  },
+  "schema": "fettle.run-report/1",
+  "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/gate_negative_selftest/cli_probes/scripts/dragon_sub2.json",
+  "status": "operation_failed",
+  "undo_depth": 2,
+  "unit": "mm",
+  "unit_scale_to_mm": 1.0,
+  "version": 1
+}

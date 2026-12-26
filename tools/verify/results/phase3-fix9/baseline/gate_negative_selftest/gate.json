@@ -1,0 +1,462 @@
+{
+ "schema": "fettle.verify.phase3_fix9_gate/1",
+ "started": "2026-12-26T12:36:57-0700",
+ "head": "0c68b00",
+ "fettle_bin": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/pin/fettle-baseline-f8c042b",
+ "fettle_sha256": "8af571e0bf9114bbb5c1743233d03fc4bb3ff043ea9d9b64eac08ef85a4895e0",
+ "app_sha256": "e81d201b116f0fc3eb8dabed07873bc1a0a45361099482f119fc3fea33f0d252",
+ "harness_sha256": "a789a02bdd4aa7e21150627b389af04af99a20f8bfae5a53b72c89663c2a5438",
+ "git_status_at_start": " M crates/app/src/lib.rs\n M crates/cli/src/main.rs\n M crates/kernel/src/lib.rs\n M crates/ops/src/booleans.rs\n M crates/ops/src/cut.rs\n M crates/ops/src/lib.rs\n M crates/repair/src/deep.rs\n M crates/repair/src/lib.rs\n M crates/scene/src/engine.rs\n M crates/scene/src/script.rs\n M crates/scene/tests/repair_meta.rs\n M tools/verify/ui_harness/Cargo.toml\n M tools/verify/ui_harness/src/lib.rs\n M tools/verify/ui_harness/src/scenarios.rs\n?? crates/cli/examples/\n?? crates/ops/tests/boolean_policy.rs\n?? crates/scene/tests/boolean_policy.rs\n?? docs/phase3-fix9/VERIFICATION.md\n?? tools/verify/phase3_fix9_corpus_boolean.py\n?? tools/verify/phase3_fix9_gate.py\n?? tools/verify/phase3_fix9_probes.py\n?? tools/verify/results/phase3-fix9/\n?? tools/verify/ui_harness/src/bin/\n?? tools/verify/ui_harness/src/fix15.rs\n",
+ "steps": {
+  "probes": {
+   "ok": false,
+   "checks": {
+    "runner_exit_zero": true,
+    "summary_written": true,
+    "coordinator_12_all_success": false,
+    "intersect_controls_success": true,
+    "empty_control_honest": true,
+    "timing_within_limits": true,
+    "no_generic_cli_error": true
+   },
+   "wall_s": 329.904,
+   "exit": 0,
+   "per_probe": {
+    "dragon_sub": {
+     "ok": false,
+     "reason": "exit=1",
+     "exit": 1,
+     "wall_s": 4.345,
+     "boolean_status": "error",
+     "result": "boolean subtract produced a self-intersecting result.",
+     "strict": null
+    },
+    "dragon_sub2": {
+     "ok": false,
+     "reason": "exit=1",
+     "exit": 1,
+     "wall_s": 4.093,
+     "boolean_status": "error",
+     "result": "boolean subtract produced a self-intersecting result.",
+     "strict": null
+    },
+    "dragon_cyl": {
+     "ok": false,
+     "reason": "exit=1",
+     "exit": 1,
+     "wall_s": 4.062,
+     "boolean_status": "error",
+     "result": "boolean subtract produced a self-intersecting result.",
+     "strict": null
+    },
+    "dragon_merge": {
+     "ok": false,
+     "reason": "exit=1",
+     "exit": 1,
+     "wall_s": 4.018,
+     "boolean_status": "error",
+     "result": "boolean merge produced a self-intersecting result.",
+     "strict": null
+    },
+    "dragon_merge_far": {
+     "ok": false,
+     "reason": "exit=1",
+     "exit": 1,
+     "wall_s": 4.268,
+     "boolean_status": "error",
+     "result": "boolean merge produced a self-intersecting result.",
+     "strict": null
+    },
+    "dragon_sub_far": {
+     "ok": false,
+     "reason": "exit=1",
+     "exit": 1,
+     "wall_s": 4.727,
+     "boolean_status": "error",
+     "result": "boolean subtract produced a self-intersecting result.",
+     "strict": null
+    },
+    "owl_sub": {
+     "ok": true,
+     "reason": null,
+     "exit": 0,
+     "wall_s": 24.123,
+     "boolean_status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,570,992 tris).",
+     "strict": true
+    },
+    "owl_sub2": {
+     "ok": true,
+     "reason": null,
+     "exit": 0,
+     "wall_s": 15.879,
+     "boolean_status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 675,358 tris).",
+     "strict": true
+    },
+    "owl_sub3": {
+     "ok": true,
+     "reason": null,
+     "exit": 0,
+     "wall_s": 20.132,
+     "boolean_status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Cylinder 1\" \u2192 \"owlbear_repaired\" (1 object, 1,525,270 tris).",
+     "strict": true
+    },
+    "owl_sub4": {
+     "ok": true,
+     "reason": null,
+     "exit": 0,
+     "wall_s": 20.509,
+     "boolean_status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,504,840 tris).",
+     "strict": true
+    },
+    "owl_sub5": {
+     "ok": false,
+     "reason": "exit=1",
+     "exit": 1,
+     "wall_s": 15.607,
+     "boolean_status": "error",
+     "result": "boolean subtract produced a self-intersecting result.",
+     "strict": null
+    },
+    "owl_merge": {
+     "ok": true,
+     "reason": null,
+     "exit": 0,
+     "wall_s": 22.649,
+     "boolean_status": "ok",
+     "result": "Boolean: Merge (2 operands) \u2014 \"owlbear_repaired\" + \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,570,984 tris).",
+     "strict": true
+    },
+    "dragon_intersect": {
+     "ok": true,
+     "reason": null,
+     "exit": 0,
+     "wall_s": 3.279,
+     "boolean_status": "ok",
+     "result": "Boolean: Intersect (2 operands) \u2014 \"dragon_repaired\" & \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 17,842 tris).",
+     "strict": true
+    },
+    "owl_intersect": {
+     "ok": true,
+     "reason": null,
+     "exit": 0,
+     "wall_s": 14.187,
+     "boolean_status": "ok",
+     "result": "Boolean: Intersect (2 operands) \u2014 \"owlbear_repaired\" & \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 46,826 tris).",
+     "strict": true
+    }
+   },
+   "empty_control": {
+    "exit": 1,
+    "boolean": {
+     "status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 empty \u2014 nothing remains.",
+     "empty": true,
+     "object_ids": [],
+     "inputs": [
+      "dragon_repaired",
+      "Box 1"
+     ],
+     "extra_lines": null,
+     "reason": null,
+     "extra_keys": []
+    },
+    "scene_objects": []
+   },
+   "timing": {
+    "dragon_sub": {
+     "wall_s": 4.345,
+     "target_s": 10.0,
+     "limit_s": 30.0,
+     "ok": true
+    },
+    "dragon_sub2": {
+     "wall_s": 4.093,
+     "target_s": 10.0,
+     "limit_s": 30.0,
+     "ok": true
+    },
+    "dragon_cyl": {
+     "wall_s": 4.062,
+     "target_s": 10.0,
+     "limit_s": 30.0,
+     "ok": true
+    },
+    "dragon_merge": {
+     "wall_s": 4.018,
+     "target_s": 10.0,
+     "limit_s": 30.0,
+     "ok": true
+    },
+    "dragon_merge_far": {
+     "wall_s": 4.268,
+     "target_s": 10.0,
+     "limit_s": 30.0,
+     "ok": true
+    },
+    "dragon_sub_far": {
+     "wall_s": 4.727,
+     "target_s": 10.0,
+     "limit_s": 30.0,
+     "ok": true
+    },
+    "owl_sub": {
+     "wall_s": 24.123,
+     "target_s": 30.0,
+     "limit_s": 90.0,
+     "ok": true
+    },
+    "owl_sub2": {
+     "wall_s": 15.879,
+     "target_s": 30.0,
+     "limit_s": 90.0,
+     "ok": true
+    },
+    "owl_sub3": {
+     "wall_s": 20.132,
+     "target_s": 30.0,
+     "limit_s": 90.0,
+     "ok": true
+    },
+    "owl_sub4": {
+     "wall_s": 20.509,
+     "target_s": 30.0,
+     "limit_s": 90.0,
+     "ok": true
+    },
+    "owl_sub5": {
+     "wall_s": 15.607,
+     "target_s": 30.0,
+     "limit_s": 90.0,
+     "ok": true
+    },
+    "owl_merge": {
+     "wall_s": 22.649,
+     "target_s": 30.0,
+     "limit_s": 90.0,
+     "ok": true
+    }
+   },
+   "generic_hits": [],
+   "summary_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/gate_negative_selftest/cli_probes/summary.json",
+   "stderr_tail": "",
+   "elapsed_s": 329.91
+  },
+  "kernel_validate": {
+   "ok": false,
+   "checks": {
+    "all_outputs_kernel_valid": false,
+    "self_intersection_notes_honest": false
+   },
+   "results": {
+    "dragon_sub": {
+     "ok": false,
+     "reason": "no exported output"
+    },
+    "dragon_sub2": {
+     "ok": false,
+     "reason": "no exported output"
+    },
+    "dragon_cyl": {
+     "ok": false,
+     "reason": "no exported output"
+    },
+    "dragon_merge": {
+     "ok": false,
+     "reason": "no exported output"
+    },
+    "dragon_merge_far": {
+     "ok": false,
+     "reason": "no exported output"
+    },
+    "dragon_sub_far": {
+     "ok": false,
+     "reason": "no exported output"
+    },
+    "owl_sub": {
+     "ok": false,
+     "kernel_valid": true,
+     "self_intersecting": true,
+     "geom_self_intersections": 0,
+     "geom_checked": false,
+     "kernel_volume": 3396.1211509182876,
+     "tris": 1570992,
+     "extra_lines": [],
+     "note_present": false,
+     "honest": false
+    },
+    "owl_sub2": {
+     "ok": false,
+     "kernel_valid": true,
+     "self_intersecting": true,
+     "geom_self_intersections": 0,
+     "geom_checked": false,
+     "kernel_volume": 1347.2888504508994,
+     "tris": 675358,
+     "extra_lines": [],
+     "note_present": false,
+     "honest": false
+    },
+    "owl_sub3": {
+     "ok": false,
+     "kernel_valid": true,
+     "self_intersecting": true,
+     "geom_self_intersections": 0,
+     "geom_checked": false,
+     "kernel_volume": 3561.7153429736104,
+     "tris": 1525270,
+     "extra_lines": [],
+     "note_present": false,
+     "honest": false
+    },
+    "owl_sub4": {
+     "ok": false,
+     "kernel_valid": true,
+     "self_intersecting": true,
+     "geom_self_intersections": 0,
+     "geom_checked": false,
+     "kernel_volume": 3516.602194745762,
+     "tris": 1504840,
+     "extra_lines": [],
+     "note_present": false,
+     "honest": false
+    },
+    "owl_sub5": {
+     "ok": false,
+     "reason": "no exported output"
+    },
+    "owl_merge": {
+     "ok": false,
+     "kernel_valid": true,
+     "self_intersecting": true,
+     "geom_self_intersections": 0,
+     "geom_checked": false,
+     "kernel_volume": 4396.121055587669,
+     "tris": 1570984,
+     "extra_lines": [],
+     "note_present": false,
+     "honest": false
+    },
+    "dragon_intersect": {
+     "ok": true,
+     "kernel_valid": true,
+     "self_intersecting": false,
+     "geom_self_intersections": 0,
+     "geom_checked": true,
+     "kernel_volume": 19363.93818626073,
+     "tris": 17842,
+     "extra_lines": [],
+     "note_present": false,
+     "honest": true
+    },
+    "owl_intersect": {
+     "ok": false,
+     "kernel_valid": true,
+     "self_intersecting": true,
+     "geom_self_intersections": 162,
+     "geom_checked": true,
+     "kernel_volume": 981.9303227774176,
+     "tris": 46826,
+     "extra_lines": [],
+     "note_present": false,
+     "honest": false
+    }
+   },
+   "helper": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/baseline-src/tools/verify/ui_harness/target/release/mesh_inspect",
+   "elapsed_s": 21.72
+  },
+  "combine_cli": {
+   "ok": false,
+   "checks": {
+    "exit_zero": true,
+    "output_written": true,
+    "output_kernel_valid": true,
+    "inherited_note_honest": false
+   },
+   "exit": 0,
+   "notes": [],
+   "note_codes": [],
+   "self_intersecting": true,
+   "kernel_valid": true,
+   "stdout_tail": "  a: /home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl \u2014 Already clean \u2014 0 issues found.\n  b: /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/gate_negative_selftest/combine_cli/box10.stl \u2014 Already clean \u2014 0 issues found.\nCombine: merge (a, b): /home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl, /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/gate_negative_selftest/combine_cli/box10.stl\nResult: Combined \u2014 merge; 500,052 triangles; volume 353,046.6 mm\u00b3; watertight.\n",
+   "stderr_tail": "x10.stl\n[combine] b: repairing 12 triangles\n[combine] boolean merge (/home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl, /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/gate_negative_selftest/combine_cli/box10.stl)\n[combine] writing /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/gate_negative_selftest/combine_cli/combine_merge_out.stl\n",
+   "elapsed_s": 5.4
+  },
+  "error_copy_cli": {
+   "ok": false,
+   "checks": {
+    "exit_nonzero": true,
+    "exact_sentence": false,
+    "names_operand": true,
+    "not_generic_sentence": true,
+    "not_self_intersect_text": true,
+    "json_error_result_matches": false,
+    "json_reason_code": false
+   },
+   "exit": 1,
+   "expected": "\"quad_sheet\" is not a closed solid \u2014 repair it before subtracting.",
+   "stderr": "error: command 3 (boolean): \"quad_sheet\" is not a closed solid (run repair first).",
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/baseline/gate_negative_selftest/error_copy/open_sheet_sub.json (unit mm, 3 commands).\nImported \"quad_sheet\" \u2014 2 tris (stl). Not watertight (run repair).\nAdded Box \"Box 1\" \u2014 20 \u00d7 20 \u00d7 20 mm.\nScript stopped at command 3 of 3 \u2014 2 commands run, 1 error.\n",
+   "boolean_command": {
+    "cmd": "boolean",
+    "index": 3,
+    "object_ids": [],
+    "result": "\"quad_sheet\" is not a closed solid (run repair first).",
+    "status": "error"
+   },
+   "elapsed_s": 0.0
+  },
+  "repair_honesty": {
+   "ok": false,
+   "checks": {
+    "honest_self_intersection_status": false
+   },
+   "results": {
+    "dragon": {
+     "ok": false,
+     "exit": 0,
+     "wall_s": 3.061,
+     "verdict": "repaired",
+     "kernel_valid": true,
+     "triangles": 500040,
+     "self_intersections_checked": false,
+     "self_intersections": 0,
+     "notes": [],
+     "warnings": [],
+     "result_sentence": "Result: Repaired \u2014 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+     "disclosure_found": false,
+     "branch": "silent",
+     "exact_note_in_sentence": false,
+     "exact_note_in_notes": false,
+     "note_codes": []
+    },
+    "owlbear": {
+     "ok": false,
+     "exit": 1,
+     "wall_s": 8.675,
+     "verdict": "partially_repaired",
+     "kernel_valid": false,
+     "triangles": 1600004,
+     "self_intersections_checked": false,
+     "self_intersections": 0,
+     "notes": [],
+     "warnings": [
+      "Kernel rejected repaired mesh: mesh is not closed and manifold"
+     ],
+     "result_sentence": "Result: Partially repaired \u2014 7 found, 6 fixed, 1 remaining (open holes). Mesh is NOT watertight.",
+     "disclosure_found": false,
+     "branch": "silent",
+     "exact_note_in_sentence": false,
+     "exact_note_in_notes": false,
+     "note_codes": []
+    }
+   },
+   "elapsed_s": 11.74
+  }
+ },
+ "finished": "2026-12-26T12:43:07-0700",
+ "passed": false
+}
