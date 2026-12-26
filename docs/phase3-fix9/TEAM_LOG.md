@@ -65,3 +65,10 @@
 - **Rulings D-F9-18/19 recorded** (T-7 gate threshold adopted; deferred items not R2 blockers; R1 PASS verdict accepted).
 - **R2 dispatched to @ux-designer** (`briefs/r2-ux.md`): real-pointer review of checks 77–82 at `3284083`, closure of UX-9-1/2/3, r2-*.png, §16 status.
 
+## 2026-12-26 — UX R2 PASS (`e9ab41c`); R3 writer dispatched
+
+- **@ux-designer R2 DONE** — `e9ab41c` `docs(phase3-fix9): UX R2 review — checks 77–82 PASS at 3284083` (29 files): `UX_R2_REVIEW.md`, 27 new `shots/r2-*.png`, `docs/phase3/ux.md` §16 R2 status + legacy error catalogue pointer.
+  - Verdict at `3284083` (binaries fettle-app `380fa586…`, fettle `4dcdd7e0…`): **PASS**. Checks: 77 PASS, 78 PASS (operand-not-closed real pointer; b/c/f via harness/unit/code evidence), 79 PASS, 80 PASS, 81 **N/A** (Branch B shipped per D-F9-14; Branch A queued), 82 PASS. **UX-9-1/2/3 CLOSED**, no new findings (copy matches UX_DELTA verbatim), 0 open P0/P1/P2.
+  - Pointer evidence (`:20`): dragon subtract 10.84 s → status success line (645.6 ≤ 724 px) + amber banner note (285,132,398×16), Dismiss tooltip `Dismiss notification`, Esc dismiss, clears on next status; owlbear subtract 30.24 s → 1,600,970 tris + note; open-sheet subtract → `"f15_open_sheet" is not a closed solid — repair it before subtracting.` pill + banner, scene unchanged; empty → honest success; cancel → `Cancelled. Scene unchanged.`; repair dragon → report dialog with Branch B note; small box repair no note.
+- **R3 brief committed** (`briefs/r3-writer.md`) and dispatched to @technical-writer (resumed session): `docs/user-guide.md`, `CHANGELOG.md`, `docs/phase3-fix9/CLOSEOUT.md`; check_docs 27/27; explicit paths, no push.
+
