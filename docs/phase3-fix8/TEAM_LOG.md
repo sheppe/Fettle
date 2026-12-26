@@ -32,3 +32,18 @@
   - **D-F8-10 (UX copy approved).** `UX_DELTA.md` is normative for the dialog states; §4 residue template approved as written (defensive fallback when count is 0 while not clean); §5 error-state copy/identity approved as written (title `Repair report — "{name}"`, one failing target per dialog, red status stays after Close). Kernel question answered by **D-F8-8** (`kernel_rejected` field; `validate_with_kernel:false` in the UI stays).
   - **D-F8-11 (one result-line source).** The app's local result-line builder (`crates/scene/src/engine.rs:196–271`) must converge with the repair-report result variant for the same report (D9): baseline divergence app `Could not repair — 4 found, 4 fixed, 0 remaining…` vs CLI `Partially repaired — … 0 remaining (issues)` is part of UX-8-2 and is fixed in this round (test: dialog result string == CLI `Result:` for the same fixture).
 
+## R1 — software-engineer (DR8-T2 + DR8-T3) — commits `bbe66b8`, `b45440c`, `64be05d` (HEAD `64be05d`)
+
+- **DR8-T2 `bbe66b8`** (`fix(repair): restore winding after topology repair and count residual orientation honestly`): `fill.rs` orients patches by loop order + directed winding validation; `orient_consistent` after topology passes; residual post winding → remaining `flipped_normals` (faces, D11) per D-F8-7; CLI artifact check + engine recompute fixed; new `crates/repair/tests/repair_integrity.rs`.
+- **DR8-T3 `b45440c`** (`fix(app): offer deep repair for every unclean result and report repair errors`): `RepairMeta.kernel_rejected` + shared `deep_offer()`; sync/async dialog-open conditions; error-path dialog helper (`repair_error_dialog`); renderer skips empty Before/After; tests `crates/app/tests/phase38.rs` + `crates/scene/tests/repair_meta.rs`.
+- **D-F8-11 `64be05d`** (`fix(app): share repair result sentence and use kernel_rejected flag`): app + CLI now share one result-sentence builder (`crates/repair/src/lib.rs`); dialog result == CLI result including the thin-wall suffix; CLI `pipeline.rs` tests.
+- **Engineer-reported gates at `64be05d`:** fmt 0, clippy 0, `cargo test --workspace` 57 test binaries / 271 passed / 0 failed / 0 ignored, SPDX 96/96, layers OK, docs 27/27; release built.
+- **Coordinator independent re-run at `64be05d`** (release CLI, dragon copy):
+  - `fettle repair dragon_head_1.stl --json` → **exit 0, wall 5.24 s**, `status=repaired`, `watertight=true`, `issues_found=4, fixed=4, remaining=0`, `kernel_valid=true` (`NoError (volume 352046.595020)`), `post.inconsistent_edges=0`, result `Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.`
+  - `--deep --json` → exit 0, 5.99 s, same verdict/volume.
+- **Answers to engineer questions:**
+  - **Q1 (owlbear normal repair):** the brief's expectation was wrong; the pinned `362807b` binary itself returns exit 1 / `partially_repaired` with 1 remaining open hole (1,600,004 tris) for plain repair — only `--deep` is `repaired` (1,600,010 tris). After == baseline for plain, deep unchanged → no regression. **Accepted.**
+  - **Q2 (tester's `f14_recovery_fixture` now repairs in one normal pass):** tester swaps the fixture in R2 to one that still needs deep repair (the old fixture remains a valid *improvement* case). **Accepted.**
+  - **Q3 (dialog Result now carries the thin-wall suffix via shared sentence):** approved per D-F8-11 — one result sentence everywhere; UX R2 checks the 560 px dialog wrap (the line is long, expected to wrap at word boundaries).
+- Standing: **D-F8-12** — the result line has one source (`crates/repair`), dialog and CLI must always print the same string for the same report; any wording change goes through that function.
+
