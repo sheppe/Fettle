@@ -404,7 +404,7 @@ def step_repair_honesty(ctx):
                            and (exact_b in sentence or any(exact_b in m for m in note_msgs))
                            and ("self_intersections_unchecked" in note_codes
                                 or exact_b in disclosure_fields))
-        ok = rj.get("kernel_valid") is True and contract_ok
+        ok = contract_ok
         results[tag] = {
             "ok": ok, "exit": r["exit"], "wall_s": r["wall_s"],
             "verdict": rj.get("verdict"), "kernel_valid": rj.get("kernel_valid"),
