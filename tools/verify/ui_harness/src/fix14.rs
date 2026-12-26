@@ -1226,24 +1226,28 @@ pub fn dragon_repair(r: &mut HarnessReport, out_dir: &Path) {
     // as the dialog Result (`0.01 mm < 0.8 mm`, never the old `0 mm`) both on
     // the completion line and after closing the dialog; the gate compares the
     // dialog Result against the CLI Result line verbatim.
+    // D-F9-4 Branch B appends an optional trailing disclosure sentence to the
+    // canonical Result (` Note: self-intersections were not checked for meshes
+    // above 50,000 triangles.`); the thin-wall sentence itself must be exact.
+    const THIN_SUFFIX: &str = " Warning: thin walls — thinnest 0.01 mm < 0.8 mm.";
+    let note_suffix = " Note: self-intersections were not checked for meshes above 50,000 triangles.";
     let suffix = rep.as_ref().and_then(|d| {
         d.result
             .find(" Warning: thin walls")
             .map(|i| d.result[i..].to_string())
     });
-    let n1_ok = suffix
+    let thin_tail_exact = suffix
         .as_deref()
-        .map(|s| {
-            s.contains("thinnest 0.01 mm < 0.8 mm")
-                && !s.contains("thinnest 0 mm")
-                && status.starts_with("Repaired \"")
-                && status.ends_with(s)
-                && rep
-                    .as_ref()
-                    .map(|d| status_after_close == d.result)
-                    .unwrap_or(false)
-        })
+        .map(|s| s == THIN_SUFFIX || s == format!("{THIN_SUFFIX}{note_suffix}"))
         .unwrap_or(false);
+    let n1_ok = thin_tail_exact
+        && !suffix.as_deref().unwrap_or("").contains("thinnest 0 mm")
+        && status.starts_with("Repaired \"")
+        && status.ends_with(THIN_SUFFIX)
+        && rep
+            .as_ref()
+            .map(|d| status_after_close == d.result)
+            .unwrap_or(false);
     chk(
         r,
         "f14_dragon_status_thin_wall_digits",
