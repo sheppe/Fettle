@@ -1,0 +1,8 @@
+PASS deep_owner (150.94s)
+PASS deep_owner_repeat (132.43s)
+PASS deep_max_time_1 (99.96s)
+  NOTE deep_max_time_1: target missed: wall_s=8.316 > target 2.0 (rounds=0)
+PASS sigint_cancel (2.03s)
+PASS matrix (167.17s)
+PASS owner_ops (960.63s)
+FIX7_GATE_EXIT=143
