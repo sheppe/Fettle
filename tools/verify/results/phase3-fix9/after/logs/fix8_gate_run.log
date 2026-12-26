@@ -1,0 +1,8 @@
+PASS dragon_repair (16.3s)
+PASS dragon_deep (17.1s)
+PASS owlbear (118.29s)
+PASS corpus_sweep (20.35s)
+PASS harness (356.9s)
+PASS checks (226.53s)
+GATE PASS -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/fix8_gate/gate.json
+FIX8_GATE_EXIT=0

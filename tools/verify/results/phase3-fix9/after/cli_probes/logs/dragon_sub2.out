@@ -1,0 +1,7 @@
+fettle run — /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/cli_probes/scripts/dragon_sub2.json (unit mm, 4 commands).
+Imported "dragon_repaired" — 500,040 tris (stl).
+Added Box "Box 1" — 15 × 15 × 15 mm.
+Boolean: Subtract (2 operands) — "dragon_repaired" − "Box 1" → "dragon_repaired" (1 object, 498,082 tris).
+Note: the result inherits self-intersections from "dragon_repaired".
+Exported "dragon_repaired" → probes/dragon_sub2_out.stl (498,082 tris).
+Script finished — 4 commands, 0 errors.

@@ -1,0 +1,256 @@
+{
+  "combine": {
+    "a": "/home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl",
+    "b": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/box10.stl",
+    "error": null,
+    "error_reason": null,
+    "inputs": [
+      {
+        "actions_taken": [],
+        "combine": null,
+        "command": "/home/sheppe/projects/fettle/target/release/fettle combine /home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/box10.stl --op merge -o /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/combine_merge_out.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/combine_merge.json",
+        "file": "/home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl",
+        "geometry_changed": false,
+        "input": {
+          "triangles": 500040,
+          "volume_mm3": 352046.59502020566,
+          "watertight": true
+        },
+        "issues": [],
+        "issues_found": [],
+        "kernel_checked": true,
+        "kernel_status": "NoError (volume 352046.595020)",
+        "kernel_valid": true,
+        "notes": [
+          {
+            "code": "self_intersections_unchecked",
+            "level": "info",
+            "message": "Note: self-intersections were not checked for meshes above 50,000 triangles."
+          }
+        ],
+        "post": {
+          "bbox_diag": 261.1473234993197,
+          "bbox_max": [
+            102.57644653320312,
+            199.99998474121094,
+            132.95114135742188
+          ],
+          "bbox_min": [
+            -1.2982309272047132e-7,
+            5.739428161177784e-6,
+            1.6100239008665085e-6
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 1500120,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": false,
+          "shells": 1,
+          "triangles": 500040,
+          "unit_warning": null,
+          "vertices": 250006,
+          "volume": 352046.59502020566,
+          "warnings": [],
+          "watertight": true
+        },
+        "pre": {
+          "bbox_diag": 261.1473234993197,
+          "bbox_max": [
+            102.57644653320312,
+            199.99998474121094,
+            132.95114135742188
+          ],
+          "bbox_min": [
+            -1.2982309272047132e-7,
+            5.739428161177784e-6,
+            1.6100239008665085e-6
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 1500120,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": false,
+          "shells": 1,
+          "triangles": 500040,
+          "unit_warning": null,
+          "vertices": 250006,
+          "volume": 352046.59502020566,
+          "warnings": [],
+          "watertight": true
+        },
+        "result": {
+          "issues_fixed": 0,
+          "issues_found": 0,
+          "issues_remaining": 0,
+          "simplify": null,
+          "status": "clean",
+          "triangles": 500040,
+          "volume_mm3": 352046.59502020566,
+          "warnings": 0,
+          "watertight": true
+        },
+        "schema": "fettle.repair-report/1",
+        "triangles_after": 500040,
+        "triangles_before": 500040,
+        "verdict": "clean",
+        "volume_after": 352046.59502020566,
+        "volume_before": 352046.59502020566,
+        "warnings": []
+      },
+      {
+        "actions_taken": [],
+        "combine": null,
+        "command": "/home/sheppe/projects/fettle/target/release/fettle combine /home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/box10.stl --op merge -o /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/combine_merge_out.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/combine_merge.json",
+        "file": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/box10.stl",
+        "geometry_changed": false,
+        "input": {
+          "triangles": 12,
+          "volume_mm3": 1000.0000000000018,
+          "watertight": true
+        },
+        "issues": [],
+        "issues_found": [],
+        "kernel_checked": true,
+        "kernel_status": "NoError (volume 1000.000000)",
+        "kernel_valid": true,
+        "notes": [],
+        "post": {
+          "bbox_diag": 17.320508075688775,
+          "bbox_max": [
+            405.0,
+            405.0,
+            5.0
+          ],
+          "bbox_min": [
+            395.0,
+            395.0,
+            -5.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 36,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 12,
+          "unit_warning": null,
+          "vertices": 8,
+          "volume": 1000.0000000000018,
+          "warnings": [],
+          "watertight": true
+        },
+        "pre": {
+          "bbox_diag": 17.320508075688775,
+          "bbox_max": [
+            405.0,
+            405.0,
+            5.0
+          ],
+          "bbox_min": [
+            395.0,
+            395.0,
+            -5.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 36,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 12,
+          "unit_warning": null,
+          "vertices": 8,
+          "volume": 1000.0000000000018,
+          "warnings": [],
+          "watertight": true
+        },
+        "result": {
+          "issues_fixed": 0,
+          "issues_found": 0,
+          "issues_remaining": 0,
+          "simplify": null,
+          "status": "clean",
+          "triangles": 12,
+          "volume_mm3": 1000.0000000000018,
+          "warnings": 0,
+          "watertight": true
+        },
+        "schema": "fettle.repair-report/1",
+        "triangles_after": 12,
+        "triangles_before": 12,
+        "verdict": "clean",
+        "volume_after": 1000.0000000000018,
+        "volume_before": 1000.0000000000018,
+        "warnings": []
+      }
+    ],
+    "minus": null,
+    "op": "merge",
+    "result": {
+      "triangles": 500052,
+      "volume_mm3": 353046.595020221,
+      "watertight": true
+    }
+  },
+  "command": "/home/sheppe/projects/fettle/target/release/fettle combine /home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/box10.stl --op merge -o /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/combine_merge_out.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/combine_merge.json",
+  "file": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/combine_cli/combine_merge_out.stl",
+  "input": {
+    "triangles": 500052,
+    "volume_mm3": 353046.59502020566,
+    "watertight": true
+  },
+  "issues": [],
+  "notes": [
+    {
+      "code": "self_intersections_unchecked",
+      "level": "info",
+      "message": "Note: self-intersections were not checked for meshes above 50,000 triangles."
+    },
+    {
+      "code": "inherited_self_intersections",
+      "level": "info",
+      "message": "Note: the result inherits self-intersections from \"dragon_repaired\"."
+    }
+  ],
+  "result": {
+    "issues_fixed": 0,
+    "issues_found": 0,
+    "issues_remaining": 0,
+    "simplify": null,
+    "status": "combined",
+    "triangles": 500052,
+    "volume_mm3": 353046.595020221,
+    "warnings": 0,
+    "watertight": true
+  },
+  "schema": "fettle.repair-report/1",
+  "simplify": null
+}

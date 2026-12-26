@@ -1,0 +1,47 @@
+{
+ "bbox_diag": 261.1473234993197,
+ "bbox_max": [
+  102.57644653320312,
+  199.99998474121094,
+  132.95114135742188
+ ],
+ "bbox_min": [
+  -1.2982309272047132e-07,
+  5.739428161177784e-06,
+  1.6100239008665085e-06
+ ],
+ "boundary_edges": 0,
+ "bytes": 24423384,
+ "cavity_shells": 0,
+ "closed_manifold": true,
+ "component_triangles": [
+  487100,
+  1260,
+  106
+ ],
+ "components": [],
+ "connected_components": 3,
+ "degenerate_triangles": 0,
+ "duplicate_faces": 0,
+ "edges": 732699,
+ "euler_characteristic_sum": 0,
+ "format": "binary_stl",
+ "inverted": false,
+ "inverted_shells": 0,
+ "loose_vertices": 0,
+ "non_finite_triangles": 0,
+ "non_manifold_edges": 0,
+ "non_manifold_vertices": 0,
+ "orientation_consistent": true,
+ "orientation_inconsistent_edges": 0,
+ "parse_errors": [],
+ "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/after/probes/dragon_sub_out.stl",
+ "self_intersection_pairs": null,
+ "signed_volume": 332682.6568214664,
+ "surface_area": 72404.13944631146,
+ "triangles": 488466,
+ "vertices_welded": 244223,
+ "warnings": [],
+ "watertight": true,
+ "weld_eps": 1.6662849172852748e-06
+}

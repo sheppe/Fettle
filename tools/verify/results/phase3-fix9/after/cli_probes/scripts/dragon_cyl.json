@@ -1,0 +1,33 @@
+{
+ "version": 1,
+ "unit": "mm",
+ "commands": [
+  {
+   "cmd": "import",
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl"
+  },
+  {
+   "cmd": "add",
+   "kind": "cylinder",
+   "radius": 5,
+   "height": 30,
+   "at": [
+    50,
+    100,
+    20
+   ]
+  },
+  {
+   "cmd": "boolean",
+   "op": "subtract",
+   "targets": [
+    "dragon_repaired",
+    "Cylinder 1"
+   ]
+  },
+  {
+   "cmd": "export",
+   "path": "dragon_cyl_out.stl"
+  }
+ ]
+}

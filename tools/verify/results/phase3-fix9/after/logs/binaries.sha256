@@ -1,4 +1,6 @@
+# phase3-fix9 after-fix binaries (code pin 3284083)
 4dcdd7e0e878ee28d81563aeff64f306d3dc9152e6b51aa116101125911e9c31  target/release/fettle
 380fa5866475ad5e69106a7bb7314037a24071471882b8515e5f7ce1c6cd33d1  target/release/fettle-app
-ea402dab80160d291d2ab568d47328666c3769bef860dade9da6cbe0d3f43165  tools/verify/ui_harness/target/release/fettle-ui-harness
+48981d59c748c0a21cc57c7e8d80f8e7286398a18bce73bfcc8d55aabb863407  tools/verify/ui_harness/target/release/fettle-ui-harness
 59108bbe1f233cad188bdfae26ee756e67b2003c7f410b5ebd86b24d8cc62ae6  tools/verify/ui_harness/target/release/mesh_inspect
+# note: fettle-ui-harness rebuilt after fix14 N1 assertion update (T-4)

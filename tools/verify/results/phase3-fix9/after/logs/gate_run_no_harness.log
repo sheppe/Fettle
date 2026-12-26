@@ -1,0 +1,9 @@
+PASS probes (511.23s)
+PASS kernel_validate (33.81s)
+PASS combine_cli (9.69s)
+PASS error_copy_cli (0.0s)
+PASS repair_honesty (11.16s)
+PASS corpus_boolean (9.03s)
+FAIL checks (147.0s) failed=['static_audit']
+GATE FAIL -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/gate.json
+GATE_NO_HARNESS_EXIT=1

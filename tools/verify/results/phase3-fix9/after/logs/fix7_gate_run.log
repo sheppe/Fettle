@@ -1,0 +1,10 @@
+PASS deep_owner (105.39s)
+PASS deep_owner_repeat (96.2s)
+PASS deep_max_time_1 (71.41s)
+  NOTE deep_max_time_1: target missed: wall_s=6.005 > target 2.0 (rounds=0)
+PASS sigint_cancel (2.02s)
+PASS matrix (114.12s)
+PASS owner_ops (625.97s)
+PASS checks (199.21s)
+GATE PASS -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix9/after/fix7_gate/gate.json
+FIX7_GATE_EXIT=0
