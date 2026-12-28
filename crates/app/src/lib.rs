@@ -456,6 +456,136 @@ pub struct ExportDlg {
     pub browse_dir: String,
 }
 
+/// Resolved export target shared by the Export dialog's destination row and
+/// `try_export` (D-F10-1): what the user reads is exactly where bytes land.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExportDestination {
+    /// Exact cleaned absolute path written (lexical normalisation only; same
+    /// join/absolute-name precedence as before).
+    pub path: PathBuf,
+    /// Resolved folder shown in the dialog (absolute, normalised for display).
+    pub folder_display: String,
+    /// Destination shown in the post-export status line: cwd-relative when
+    /// inside the working directory, otherwise the full absolute path.
+    pub status_display: String,
+}
+
+/// Resolve an Export dialog's destination. Pure: no filesystem access, no
+/// symlink/canonicalisation, no `~` expansion, and no change to the write-path
+/// join semantics (absolute `file_name` wins; else trimmed non-empty
+/// `browse_dir`; else `project_dir`). Display paths are lexically normalised
+/// so a `.`/relative project dir still shows a visible, non-empty folder.
+pub fn resolve_export_destination(
+    dlg: &ExportDlg,
+    project_dir: &Path,
+    cwd: &Path,
+) -> ExportDestination {
+    let cwd_abs = lexical_absolute(cwd, cwd);
+    let browse = dlg.browse_dir.trim();
+    let base_raw: &Path = if !browse.is_empty() {
+        Path::new(browse)
+    } else if !project_dir.as_os_str().is_empty() {
+        project_dir
+    } else {
+        Path::new("")
+    };
+    let base_folder = lexical_absolute(base_raw, &cwd_abs);
+
+    let name_text = dlg.file_name.as_str();
+    let name_path = Path::new(name_text);
+    let (path, folder_abs) = if name_path.is_absolute() {
+        let dest = lexical_absolute(name_path, &cwd_abs);
+        let folder = dest
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("/"))
+            .to_path_buf();
+        (dest, folder)
+    } else if name_text.trim().is_empty() {
+        // No file name yet: keep the base folder visible; validation rejects
+        // the empty/whitespace name before any write happens.
+        (base_folder.clone(), base_folder)
+    } else if let Some(rel_parent) = name_path.parent().filter(|p| !p.as_os_str().is_empty()) {
+        let folder = lexical_absolute(&base_folder.join(rel_parent), &cwd_abs);
+        let dest = match name_path.file_name() {
+            Some(name) => folder.join(name),
+            None => lexical_absolute(&base_folder.join(name_path), &cwd_abs),
+        };
+        (dest, folder)
+    } else {
+        let dest = match name_path.file_name() {
+            Some(name) => base_folder.join(name),
+            None => lexical_absolute(&base_folder.join(name_path), &cwd_abs),
+        };
+        (dest, base_folder)
+    };
+
+    let folder_display = if folder_abs.as_os_str().is_empty() {
+        cwd_abs.to_string_lossy().into_owned()
+    } else {
+        folder_abs.to_string_lossy().into_owned()
+    };
+    let status_display = match path.strip_prefix(&cwd_abs) {
+        Ok(rel) if !rel.as_os_str().is_empty() => clean_relative_path(rel),
+        _ => path.to_string_lossy().into_owned(),
+    };
+    ExportDestination {
+        path,
+        folder_display,
+        status_display,
+    }
+}
+
+/// Lexically normalise `path` against `cwd` for display/write resolution:
+/// collapse `.`/`..` and duplicate separators without touching the disk.
+fn lexical_absolute(path: &Path, cwd: &Path) -> PathBuf {
+    use std::path::Component;
+    let mut out = if path.is_absolute() {
+        PathBuf::new()
+    } else {
+        cwd.to_path_buf()
+    };
+    for component in path.components() {
+        match component {
+            Component::Prefix(prefix) => out.push(prefix.as_os_str()),
+            Component::RootDir => out.push(Component::RootDir.as_os_str()),
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if !out.pop() && !path.is_absolute() && !out.is_absolute() {
+                    out.push("..");
+                }
+            }
+            Component::Normal(part) => out.push(part),
+        }
+    }
+    if out.as_os_str().is_empty() {
+        PathBuf::from(".")
+    } else {
+        out
+    }
+}
+
+fn clean_relative_path(path: &Path) -> String {
+    use std::path::Component;
+    let mut out = PathBuf::new();
+    for component in path.components() {
+        match component {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if !out.pop() {
+                    out.push("..");
+                }
+            }
+            other => out.push(other.as_os_str()),
+        }
+    }
+    if out.as_os_str().is_empty() {
+        ".".to_string()
+    } else {
+        out.to_string_lossy().into_owned()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct CutDlg {
     pub plane: String, // X | Y | Z | Custom
@@ -1419,6 +1549,50 @@ fn truncate_middle(s: &str, max_chars: usize) -> String {
     out.push('…');
     out.extend(chars[chars.len() - right..].iter());
     out
+}
+
+/// Export destination folder formatting (UX_DELTA §3 / D-F10-3): cap at 56
+/// characters and 420 px inside the 488 px dialog; middle ellipsis keeps the
+/// `/`-rooted prefix and the folder tail readable. Never wraps or clips.
+const EXPORT_FOLDER_MAX_CHARS: usize = 56;
+const EXPORT_FOLDER_MAX_WIDTH: f32 = 420.0;
+
+fn truncate_export_folder(ui: &Ui, text: &str) -> String {
+    let width = |s: &str| {
+        ui.painter()
+            .layout_no_wrap(
+                s.to_string(),
+                egui::FontId::proportional(theme::BODY_SIZE),
+                theme::TEXT_PRIMARY,
+            )
+            .size()
+            .x
+    };
+    let chars = text.chars().count();
+    let initial = if chars > EXPORT_FOLDER_MAX_CHARS {
+        truncate_middle(text, EXPORT_FOLDER_MAX_CHARS)
+    } else {
+        text.to_string()
+    };
+    if width(&initial) <= EXPORT_FOLDER_MAX_WIDTH {
+        return initial;
+    }
+    let mut best = "…".to_string();
+    let mut lo = 6usize;
+    let mut hi = initial.chars().count().saturating_sub(1);
+    while lo <= hi {
+        let mid = lo + (hi - lo) / 2;
+        let candidate = truncate_middle(text, mid);
+        if width(&candidate) <= EXPORT_FOLDER_MAX_WIDTH {
+            best = candidate;
+            lo = mid + 1;
+        } else if mid == 6 {
+            break;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    best
 }
 
 fn menu_separator(ui: &mut egui::Ui) {
@@ -3482,35 +3656,10 @@ impl FettleApp {
                     .to_string();
             return false;
         }
-        let path = if Path::new(&dlg.file_name).is_absolute() {
-            PathBuf::from(&dlg.file_name)
-        } else {
-            let base = if dlg.browse_dir.trim().is_empty() {
-                self.project_dir.clone()
-            } else {
-                PathBuf::from(dlg.browse_dir.trim())
-            };
-            base.join(&dlg.file_name)
-        };
-        let display = if Path::new(&dlg.file_name).is_absolute() {
-            dlg.file_name.clone()
-        } else if !dlg.browse_dir.trim().is_empty()
-            && Path::new(dlg.browse_dir.trim()).is_absolute()
-        {
-            // Relative display path from cwd when possible, else the file name.
-            match path.strip_prefix(std::env::current_dir().unwrap_or_default()) {
-                Ok(rel) => rel.to_string_lossy().into_owned(),
-                Err(_) => dlg.file_name.clone(),
-            }
-        } else if !dlg.browse_dir.trim().is_empty() {
-            format!(
-                "{}/{}",
-                dlg.browse_dir.trim().trim_end_matches('/'),
-                dlg.file_name
-            )
-        } else {
-            dlg.file_name.clone()
-        };
+        let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+        let destination = resolve_export_destination(dlg, &self.project_dir, &cwd);
+        let path = destination.path;
+        let display = destination.status_display;
         let scale: f64 = match dlg.units.as_str() {
             "cm" => 10.0,
             "in" => 25.4,
@@ -7915,10 +8064,12 @@ impl FettleApp {
                 Dialog::Export(d) => {
                     let has_selection = !self.engine.scene.selection.is_empty();
                     let mut export_enter = false;
+                    let mut file_name_id = None;
                     ui.horizontal(|ui| {
                         let l = ui.label("File name");
                         let r = ui.add(egui::TextEdit::singleline(&mut d.file_name).desired_width(220.0));
                         let r = r.labelled_by(l.id);
+                        file_name_id = Some(r.id);
                         if focus_first {
                             ui.memory_mut(|m| m.request_focus(r.id));
                         }
@@ -7935,6 +8086,39 @@ impl FettleApp {
                                 d.browse_dir = parent.to_string_lossy().into_owned();
                             }
                         }
+                    });
+                    // D-F10-1: the resolved folder is visible in every Export
+                    // state and comes from the same resolver try_export uses.
+                    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+                    let destination = resolve_export_destination(d, &self.project_dir, &cwd);
+                    ui.horizontal(|ui| {
+                        // Keep the row at the dialog's standard control height
+                        // so the modal sizing pass and normal frames agree
+                        // (a bare label row measures shorter on the first pass
+                        // and clips the footer buttons below).
+                        ui.set_min_height(ui.spacing().interact_size.y);
+                        ui.label("Save to");
+                        let shown = truncate_export_folder(ui, &destination.folder_display);
+                        let r = ui.add(
+                            egui::Label::new(RichText::new(shown).color(theme::TEXT_PRIMARY))
+                                .selectable(false)
+                                .sense(Sense::CLICK)
+                                .wrap_mode(egui::TextWrapMode::Extend),
+                        );
+                        // Read-only text adds no focus stop; a click on it is a
+                        // no-op and must not pull focus off File name.
+                        if r.clicked()
+                            && let Some(id) = file_name_id
+                        {
+                            ui.memory_mut(|m| m.request_focus(id));
+                        }
+                        // The visible label may be middle-truncated; the full
+                        // resolved folder stays the accessible name + tooltip.
+                        let full = destination.folder_display.clone();
+                        r.widget_info(|| {
+                            egui::WidgetInfo::labeled(egui::Role::Label, true, full.clone())
+                        });
+                        r.on_hover_text(&destination.folder_display);
                     });
                     ui.horizontal(|ui| {
                         ui.label("Format");
@@ -8021,7 +8205,8 @@ impl FettleApp {
                         });
                     } else {
                         dialog_row(ui, |ui| {
-                            if (dialog_primary_button(ui, "Export", true).clicked() || export_enter)
+                            if (dialog_primary_button(ui, "Export", true).clicked()
+                                || export_enter)
                                 && self.try_export(d, false)
                             {
                                 self.dialog = None;
@@ -10152,5 +10337,159 @@ mod phase38_cancel_tests {
         assert_eq!(app.engine.undo_depth(), undo);
         assert!(app.engine.scene.objects.is_empty());
         let _ = std::fs::remove_file(&path);
+    }
+}
+
+#[cfg(test)]
+mod export_destination_tests {
+    use super::*;
+
+    fn export_dlg(file_name: &str, browse_dir: &str) -> ExportDlg {
+        ExportDlg {
+            file_name: file_name.to_string(),
+            format: "STL".to_string(),
+            units: "mm".to_string(),
+            scope_all: true,
+            error: String::new(),
+            browse_dir: browse_dir.to_string(),
+        }
+    }
+
+    fn resolve(
+        file_name: &str,
+        browse_dir: &str,
+        project_dir: &str,
+        cwd: &str,
+    ) -> ExportDestination {
+        resolve_export_destination(
+            &export_dlg(file_name, browse_dir),
+            Path::new(project_dir),
+            Path::new(cwd),
+        )
+    }
+
+    #[test]
+    fn under_cwd_destination_uses_cwd_relative_status() {
+        let d = resolve("model.stl", "", "/work/proj", "/work");
+        assert_eq!(d.path, PathBuf::from("/work/proj/model.stl"));
+        assert_eq!(d.folder_display, "/work/proj");
+        assert_eq!(d.status_display, "proj/model.stl");
+    }
+
+    #[test]
+    fn outside_cwd_destination_uses_full_absolute_status() {
+        let d = resolve("part.stl", "/tmp/export", "/work/proj", "/work");
+        assert_eq!(d.path, PathBuf::from("/tmp/export/part.stl"));
+        assert_eq!(d.folder_display, "/tmp/export");
+        assert_eq!(d.status_display, "/tmp/export/part.stl");
+        assert!(!d.status_display.ends_with("→ part.stl"));
+        assert_ne!(d.status_display, "part.stl");
+    }
+
+    #[test]
+    fn absolute_file_name_wins_over_browse_dir() {
+        let d = resolve(
+            "/tmp/chosen/part.stl",
+            "/work/ignored",
+            "/work/proj",
+            "/work",
+        );
+        assert_eq!(d.path, PathBuf::from("/tmp/chosen/part.stl"));
+        assert_eq!(d.folder_display, "/tmp/chosen");
+        assert_eq!(d.status_display, "/tmp/chosen/part.stl");
+
+        // An absolute name that lands under cwd still reports cwd-relative.
+        let inside = resolve("/work/sub/part.stl", "", "/work/proj", "/work");
+        assert_eq!(inside.path, PathBuf::from("/work/sub/part.stl"));
+        assert_eq!(inside.folder_display, "/work/sub");
+        assert_eq!(inside.status_display, "sub/part.stl");
+
+        let root = resolve("/part.stl", "", "/work/proj", "/work");
+        assert_eq!(root.folder_display, "/");
+        assert_eq!(root.status_display, "/part.stl");
+    }
+
+    #[test]
+    fn relative_subpath_updates_effective_folder_and_dest() {
+        let d = resolve("sub/deep/part.stl", "/work/base", "/work/proj", "/work");
+        assert_eq!(d.path, PathBuf::from("/work/base/sub/deep/part.stl"));
+        assert_eq!(d.folder_display, "/work/base/sub/deep");
+        assert_eq!(d.status_display, "base/sub/deep/part.stl");
+
+        let dotdot = resolve("../out/part.stl", "/work/base", "/work/proj", "/work");
+        assert_eq!(dotdot.path, PathBuf::from("/work/out/part.stl"));
+        assert_eq!(dotdot.folder_display, "/work/out");
+        assert_eq!(dotdot.status_display, "out/part.stl");
+
+        let dot = resolve("./part.stl", "/work/base", "/work/proj", "/work");
+        assert_eq!(dot.path, PathBuf::from("/work/base/part.stl"));
+        assert_eq!(dot.folder_display, "/work/base");
+    }
+
+    #[test]
+    fn empty_and_whitespace_browse_dir_fall_back_to_project_dir() {
+        let empty = resolve("model.stl", "", "/work/proj", "/work");
+        let ws = resolve("model.stl", "   \t ", "/work/proj", "/work");
+        assert_eq!(empty, ws);
+        assert_eq!(empty.path, PathBuf::from("/work/proj/model.stl"));
+        assert_eq!(empty.folder_display, "/work/proj");
+
+        // Non-empty browse_dir is trimmed exactly as the old write path did.
+        let padded = resolve("model.stl", "  /work/out  ", "/work/proj", "/work");
+        assert_eq!(padded.path, PathBuf::from("/work/out/model.stl"));
+        assert_eq!(padded.folder_display, "/work/out");
+        assert_eq!(padded.status_display, "out/model.stl");
+    }
+
+    #[test]
+    fn dot_or_relative_project_dir_shows_resolved_absolute_folder() {
+        let dot = resolve("model.stl", "", ".", "/work");
+        assert_eq!(dot.path, PathBuf::from("/work/model.stl"));
+        assert_eq!(dot.folder_display, "/work");
+        assert_eq!(dot.status_display, "model.stl");
+        assert_ne!(dot.folder_display, ".");
+        assert_ne!(dot.folder_display, "");
+
+        let blank = resolve("model.stl", "", "", "/work");
+        assert_eq!(blank.path, PathBuf::from("/work/model.stl"));
+        assert_eq!(blank.folder_display, "/work");
+
+        let rel = resolve("model.stl", "", "rel/dir", "/work");
+        assert_eq!(rel.path, PathBuf::from("/work/rel/dir/model.stl"));
+        assert_eq!(rel.folder_display, "/work/rel/dir");
+        assert_eq!(rel.status_display, "rel/dir/model.stl");
+
+        let outside = resolve("model.stl", "", "../out", "/work");
+        assert_eq!(outside.path, PathBuf::from("/out/model.stl"));
+        assert_eq!(outside.folder_display, "/out");
+        assert_eq!(outside.status_display, "/out/model.stl");
+
+        let rel_browse = resolve("model.stl", "out", "/work/proj", "/work");
+        assert_eq!(rel_browse.path, PathBuf::from("/work/out/model.stl"));
+        assert_eq!(rel_browse.folder_display, "/work/out");
+        assert_eq!(rel_browse.status_display, "out/model.stl");
+
+        // Empty/whitespace File name keeps the base folder visible (no write).
+        let unnamed = resolve("   ", "", "/work/other", "/work");
+        assert_eq!(unnamed.folder_display, "/work/other");
+        assert_eq!(unnamed.path, PathBuf::from("/work/other"));
+    }
+
+    #[test]
+    fn tilde_is_not_expanded_and_parent_components_are_lexical() {
+        let tilde = resolve("part.stl", "~", "/work/proj", "/work");
+        assert_eq!(tilde.path, PathBuf::from("/work/~/part.stl"));
+        assert_eq!(tilde.folder_display, "/work/~");
+        assert_eq!(tilde.status_display, "~/part.stl");
+
+        let messy = resolve("part.stl", "/work/base/../out", "/work/proj", "/work");
+        assert_eq!(messy.path, PathBuf::from("/work/out/part.stl"));
+        assert_eq!(messy.folder_display, "/work/out");
+        assert_eq!(messy.status_display, "out/part.stl");
+
+        let abs_clean = resolve("/work/base/../out//part.stl", "", "/work/proj", "/work");
+        assert_eq!(abs_clean.path, PathBuf::from("/work/out/part.stl"));
+        assert_eq!(abs_clean.folder_display, "/work/out");
+        assert_eq!(abs_clean.status_display, "out/part.stl");
     }
 }
