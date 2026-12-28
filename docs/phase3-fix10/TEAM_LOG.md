@@ -27,3 +27,13 @@
 ## 2026-12-28 — Engineer R2 fix landed (`269d5fd`)
 - **@software-engineer R2 DONE** — `269d5fd` `fix(app): keep export destination path visible in the status bar (F10-1)`: explicit export-status flag exempts Export result lines from `status_display_names` folding (visible = resolved `status_display`; tooltip + accessible name = full `self.status`); other lines keep UI-T4 folding; unit test updated + `export_status_flag_keeps_paths_and_next_status_folds_again`; `ui_fix16_export_destination` 5 passed; workspace **300 passed / 0 failed / 0 ignored**; SPDX 99/99; layers OK; docs 27/27; release built.
 - **R2 tester brief committed + dispatched** (`briefs/r2-tester.md`): re-verify at `269d5fd` — fix10 gate + painted checks, real-pointer `:20` after capture, fix9/fix8/fix7 gates, update VERIFICATION.
+
+## 2026-12-28 — Tester R2 PASS at `269d5fd` (`3a61828`); UX R2 dispatched
+- **@application-tester R2 DONE** — commits `5609e91`, `e8cc377`, `3a61828` `docs(phase3-fix10): VERIFICATION R2 PASS at 269d5fd — F10-1 closed; …`:
+  - **Verdict PASS at code pin `269d5fd`**; **F10-1 CLOSED**; no open findings (T-12 P3 closed: fix9 run 1 needed the pinned dragon fixture restored into fettle-bool/).
+  - Gate `phase3_fix10_gate.py` **PASS**: harness **80/80 cases, 591/591 checks, 0 skipped**, `ui_fix16_*` **64/64** (painted-status checks now pass); checks step: workspace **300 passed / 0 failed / 0 ignored**, docs 27/27, SPDX 99/0, fmt/clippy/layers/license/static audit; gate 8/8 overall.
+  - Painted strings: outside `Exported "f16_cube" → /…/t16f/model.stl (12 tris).`; inside `… → target/fix16_status_inside/model.stl (12 tris).`; typed-abs-inside relative; fold regression `Opened opened_after_export.fettle …` painted folded, tooltip/a11y full.
+  - Real pointer `:20` (`after/ui/r2_*`): `Save to /…/t16ui-r2` on open; real native Browse → 61-char folder middle-truncated, export lands there; visible status full path outside cwd; file proof (684 B written); hover tooltip full.
+  - Regression gates at `269d5fd`: **fix9 PASS 8/8, fix8 PASS 6/6, fix7 PASS 7/7** (after_r2/).
+- **UX R2 brief committed + dispatched** (`briefs/r2-ux.md`): real-pointer verification of checks 83–86 at `269d5fd`, D-F10-7 exception reflected in `docs/phase3/ux.md` + `UX_DELTA.md`, §16 R2 status, `UX_R2_REVIEW.md`, r2-*.png.
+
