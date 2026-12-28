@@ -1,0 +1,127 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix16_export_status_full_path",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f16_status_out_fixture_imported",
+      "ok": true,
+      "detail": {
+        "case": "status_out",
+        "clicked": true,
+        "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16f/f16_cube.stl",
+        "object_name": "f16_cube",
+        "objects": 1,
+        "opened": true,
+        "project_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16f",
+        "project_dir_ok": true,
+        "timed_out": false,
+        "tris": 12,
+        "wall_s": 0.008108023
+      }
+    },
+    {
+      "name": "f16_status_out_exported",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "dialog_closed": true,
+        "exists": true,
+        "file": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16f/model.stl",
+        "open": true,
+        "status": "Exported \"f16_cube\" → model.stl (12 tris)."
+      }
+    },
+    {
+      "name": "f16_status_out_status_full_path",
+      "ok": false,
+      "detail": {
+        "expected": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16f/model.stl (12 tris).",
+        "status": "Exported \"f16_cube\" → model.stl (12 tris)."
+      }
+    },
+    {
+      "name": "f16_status_out_status_not_bare",
+      "ok": false,
+      "detail": {
+        "status": "Exported \"f16_cube\" → model.stl (12 tris)."
+      }
+    },
+    {
+      "name": "f16_status_in_fixture_imported",
+      "ok": true,
+      "detail": {
+        "case": "status_in",
+        "clicked": true,
+        "fixture": "/home/sheppe/projects/fettle/target/fix16_status_inside/f16_cube.stl",
+        "object_name": "f16_cube",
+        "objects": 1,
+        "opened": true,
+        "project_dir": "/home/sheppe/projects/fettle/target/fix16_status_inside",
+        "project_dir_ok": true,
+        "timed_out": false,
+        "tris": 12,
+        "wall_s": 0.008227051
+      }
+    },
+    {
+      "name": "f16_status_in_exported",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "dialog_closed": true,
+        "exists": true,
+        "file": "/home/sheppe/projects/fettle/target/fix16_status_inside/model.stl",
+        "open": true,
+        "status": "Exported \"f16_cube\" → target/fix16_status_inside/model.stl (12 tris)."
+      }
+    },
+    {
+      "name": "f16_status_in_status_relative",
+      "ok": true,
+      "detail": {
+        "expected": "Exported \"f16_cube\" → target/fix16_status_inside/model.stl (12 tris).",
+        "status": "Exported \"f16_cube\" → target/fix16_status_inside/model.stl (12 tris)."
+      }
+    },
+    {
+      "name": "f16_status_in_status_not_absolute",
+      "ok": true,
+      "detail": {
+        "cwd": "/home/sheppe/projects/fettle",
+        "status": "Exported \"f16_cube\" → target/fix16_status_inside/model.stl (12 tris)."
+      }
+    },
+    {
+      "name": "f16_status_abs_inside_typed_row_exported",
+      "ok": true,
+      "detail": {
+        "exported": true,
+        "file_exists": true,
+        "open": true,
+        "status": "Exported \"f16_cube\" → /home/sheppe/projects/fettle/target/fix16_abs_inside/typed.stl (12 tris).",
+        "typed_ok": true
+      }
+    },
+    {
+      "name": "f16_status_abs_inside_status_relative",
+      "ok": false,
+      "detail": {
+        "expected": "Exported \"f16_cube\" → target/fix16_abs_inside/typed.stl (12 tris).",
+        "status": "Exported \"f16_cube\" → /home/sheppe/projects/fettle/target/fix16_abs_inside/typed.stl (12 tris)."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 66.291263,
+  "data": {
+    "cwd": "/home/sheppe/projects/fettle",
+    "inside_expected": "Exported \"f16_cube\" → target/fix16_status_inside/model.stl (12 tris).",
+    "inside_status": "Exported \"f16_cube\" → target/fix16_status_inside/model.stl (12 tris).",
+    "outside_expected": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16f/model.stl (12 tris).",
+    "outside_status": "Exported \"f16_cube\" → model.stl (12 tris)."
+  }
+}

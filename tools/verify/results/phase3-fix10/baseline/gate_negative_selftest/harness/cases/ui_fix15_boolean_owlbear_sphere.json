@@ -1,0 +1,124 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix15_boolean_owlbear_sphere",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f15_owl_fixture_present",
+      "ok": false,
+      "detail": {
+        "bytes": 0,
+        "expected_bytes": 80000584,
+        "expected_sha256": "b4a92c1e0b8eba902abc278f89b492e0a0d1f90aef67340ee57aa33bdfbb5baf",
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/owlbear_repaired.stl",
+        "sha256": null
+      }
+    },
+    {
+      "name": "f15_owl_imported",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "owlbear_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_owl_sphere_added_r4_positioned",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "owlbear_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_owl_selected_primary_first",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "owlbear_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_owl_subtract_ran_async",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "owlbear_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_owl_result_object_changed",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "owlbear_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_owl_result_line_success",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "owlbear_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_owl_result_strict_check_mesh",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "owlbear_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_owl_kernel_valid",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "owlbear_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_owl_self_intersection_honest",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "owlbear_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_owl_timing_sane",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "owlbear_repaired fixture missing or sha/size mismatch"
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 1.106183,
+  "data": null
+}

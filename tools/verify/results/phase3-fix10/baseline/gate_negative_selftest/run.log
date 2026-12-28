@@ -1,0 +1,3 @@
+FAIL harness (320.57s) failed=['runner_exit_zero', 'all_cases_passed', 'all_checks_passed', 'ui_fix16_export_destination_on_open_passed', 'ui_fix16_export_destination_after_browse_passed', 'ui_fix16_export_absolute_filename_passed', 'ui_fix16_export_status_full_path_passed', 'ui_fix16_export_long_path_row_passed', 'ui_fix16_export_destination_states_passed']
+GATE FAIL -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/gate.json
+NEG_EXIT=1

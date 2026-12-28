@@ -54,7 +54,7 @@ This is the required negative self-test at the case level: the new checks fail o
 
 ### 2.3 Gate negative self-test (`baseline/gate_negative_selftest/`)
 
-in progress — `phase3_fix10_gate.py --only harness` with the pinned baseline binaries + baseline-src harness; result patched here when finished.
+`phase3_fix10_gate.py --out …/baseline/gate_negative_selftest --fettle-bin <pin fettle> --app-bin <pin app> --harness-bin <baseline-src harness> --only harness` → **GATE FAIL** (320.57 s, exit 1, `gate.json`). Failing gate checks: the six `ui_fix16_*_passed` contract checks plus `runner_exit_zero`, `all_cases_passed`, `all_checks_passed` (80-case suite: 68/80 cases, 461/511 checks at baseline). The six F16 cases fail exactly on the reported-bug checks (§2.2). The other baseline-suite failures are environment artefacts of the pruned scratch / export-ignored `corpus/` in `baseline-src` — not F16 changes: `ui_fix15_boolean_dragon_subtract`/`owlbear_sphere` (owner fixtures pruned from scratch `fettle-bool`, fixture-present checks fail), `ui_fix14_dragon_repair` 5/6 (same pruned fixture), `workflow`/`stress` (`corpus_present` — `git archive` excludes `corpus/`), `deep_repair_offer` 1 check. The gate itself is proven to fail on the baseline build for the F16 contract checks and pass at the code pin (§4).
 
 ## 3. Acceptance plan + harness cases (`ui_fix16_*`, 6 cases / 48 checks; harness 74 → 80)
 

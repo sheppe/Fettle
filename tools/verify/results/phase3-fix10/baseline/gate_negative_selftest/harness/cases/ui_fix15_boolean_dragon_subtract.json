@@ -1,0 +1,124 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix15_boolean_dragon_subtract",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f15_dragon_fixture_present",
+      "ok": false,
+      "detail": {
+        "bytes": 0,
+        "expected_bytes": 25002084,
+        "expected_sha256": "b972c440c25065b5b0e9883454afc664bda6da28f638bbfcb064694b85c3e3d0",
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl",
+        "sha256": null
+      }
+    },
+    {
+      "name": "f15_dragon_imported",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "dragon_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_dragon_box_added_positioned",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "dragon_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_dragon_selected_primary_first",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "dragon_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_dragon_subtract_ran_async",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "dragon_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_dragon_result_object_changed",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "dragon_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_dragon_result_line_success",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "dragon_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_dragon_result_strict_check_mesh",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "dragon_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_dragon_kernel_valid",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "dragon_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_dragon_self_intersection_honest",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "dragon_repaired fixture missing or sha/size mismatch"
+      }
+    },
+    {
+      "name": "f15_dragon_timing_sane",
+      "ok": false,
+      "detail": {
+        "detail": {
+          "sha": null
+        },
+        "reason": "dragon_repaired fixture missing or sha/size mismatch"
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 0.104248,
+  "data": null
+}

@@ -1,0 +1,620 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix16_export_destination_after_browse",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f16_browse_fixture_imported",
+      "ok": true,
+      "detail": {
+        "case": "after_browse",
+        "clicked": true,
+        "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16b/f16_cube.stl",
+        "object_name": "f16_cube",
+        "objects": 1,
+        "opened": true,
+        "project_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16b",
+        "project_dir_ok": true,
+        "timed_out": false,
+        "tris": 12,
+        "wall_s": 0.008273374
+      }
+    },
+    {
+      "name": "f16_browse_dialog_open",
+      "ok": true,
+      "detail": {
+        "project_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16b"
+      }
+    },
+    {
+      "name": "f16_browse_row_project_dir_on_open",
+      "ok": false,
+      "detail": {
+        "labels": [
+          {
+            "rect": {
+              "bottom": 291.0,
+              "height": 20.0,
+              "left": 396.0,
+              "right": 446.8125,
+              "top": 271.0,
+              "width": 50.8125
+            },
+            "text": "Export"
+          },
+          {
+            "rect": {
+              "bottom": 342.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 453.75,
+              "top": 326.0,
+              "width": 57.75
+            },
+            "text": "File name"
+          },
+          {
+            "rect": {
+              "bottom": 378.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.6875,
+              "top": 362.0,
+              "width": 43.6875
+            },
+            "text": "Format"
+          },
+          {
+            "rect": {
+              "bottom": 414.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 427.0625,
+              "top": 398.0,
+              "width": 31.0625
+            },
+            "text": "Units"
+          },
+          {
+            "rect": {
+              "bottom": 450.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 432.3125,
+              "top": 434.0,
+              "width": 36.3125
+            },
+            "text": "Scope"
+          }
+        ],
+        "project_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16b"
+      }
+    },
+    {
+      "name": "f16_browse_button_clicked",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "dialog_file_name": "out.stl",
+        "dialog_still_open": true
+      }
+    },
+    {
+      "name": "f16_browse_row_updates_to_browse_dir",
+      "ok": false,
+      "detail": {
+        "a11y_value": null,
+        "browse_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16c",
+        "labels": [
+          {
+            "rect": {
+              "bottom": 291.0,
+              "height": 20.0,
+              "left": 396.0,
+              "right": 446.8125,
+              "top": 271.0,
+              "width": 50.8125
+            },
+            "text": "Export"
+          },
+          {
+            "rect": {
+              "bottom": 342.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 453.75,
+              "top": 326.0,
+              "width": 57.75
+            },
+            "text": "File name"
+          },
+          {
+            "rect": {
+              "bottom": 378.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.6875,
+              "top": 362.0,
+              "width": 43.6875
+            },
+            "text": "Format"
+          },
+          {
+            "rect": {
+              "bottom": 414.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 427.0625,
+              "top": 398.0,
+              "width": 31.0625
+            },
+            "text": "Units"
+          },
+          {
+            "rect": {
+              "bottom": 450.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 432.3125,
+              "top": 434.0,
+              "width": 36.3125
+            },
+            "text": "Scope"
+          }
+        ],
+        "old_dir_still_shown": false,
+        "painted_value": null
+      }
+    },
+    {
+      "name": "f16_browse_field_keeps_base_name",
+      "ok": true,
+      "detail": {
+        "dialog_file_name": "out.stl",
+        "field_value": "out.stl"
+      }
+    },
+    {
+      "name": "f16_browse_export_writes_browse_dir",
+      "ok": true,
+      "detail": {
+        "dialog_closed": true,
+        "exported": true,
+        "file_in_browse_dir": true,
+        "file_in_old_dir": false,
+        "status": "Exported \"f16_cube\" → out.stl (12 tris)."
+      }
+    },
+    {
+      "name": "f16_browse_status_full_path",
+      "ok": false,
+      "detail": {
+        "expected": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16c/out.stl (12 tris).",
+        "status": "Exported \"f16_cube\" → out.stl (12 tris)."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 29.135234,
+  "data": {
+    "browse_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16c",
+    "labels_after": [
+      {
+        "rect": {
+          "bottom": 291.0,
+          "height": 20.0,
+          "left": 396.0,
+          "right": 446.8125,
+          "top": 271.0,
+          "width": 50.8125
+        },
+        "text": "Export"
+      },
+      {
+        "rect": {
+          "bottom": 342.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 453.75,
+          "top": 326.0,
+          "width": 57.75
+        },
+        "text": "File name"
+      },
+      {
+        "rect": {
+          "bottom": 378.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 439.6875,
+          "top": 362.0,
+          "width": 43.6875
+        },
+        "text": "Format"
+      },
+      {
+        "rect": {
+          "bottom": 414.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 427.0625,
+          "top": 398.0,
+          "width": 31.0625
+        },
+        "text": "Units"
+      },
+      {
+        "rect": {
+          "bottom": 450.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 432.3125,
+          "top": 434.0,
+          "width": 36.3125
+        },
+        "text": "Scope"
+      }
+    ],
+    "painted_after": [
+      {
+        "rect": {
+          "bottom": 434.1470031738281,
+          "height": 13.0,
+          "left": 743.7454833984375,
+          "right": 750.4329833984375,
+          "top": 421.1470031738281,
+          "width": 6.6875
+        },
+        "text": "X"
+      },
+      {
+        "rect": {
+          "bottom": 434.1470031738281,
+          "height": 13.0,
+          "left": 745.7454833984375,
+          "right": 752.4329833984375,
+          "top": 421.1470031738281,
+          "width": 6.6875
+        },
+        "text": "X"
+      },
+      {
+        "rect": {
+          "bottom": 433.1470031738281,
+          "height": 13.0,
+          "left": 744.7454833984375,
+          "right": 751.4329833984375,
+          "top": 420.1470031738281,
+          "width": 6.6875
+        },
+        "text": "X"
+      },
+      {
+        "rect": {
+          "bottom": 435.1470031738281,
+          "height": 13.0,
+          "left": 744.7454833984375,
+          "right": 751.4329833984375,
+          "top": 422.1470031738281,
+          "width": 6.6875
+        },
+        "text": "X"
+      },
+      {
+        "rect": {
+          "bottom": 434.1470031738281,
+          "height": 13.0,
+          "left": 744.7454833984375,
+          "right": 751.4329833984375,
+          "top": 421.1470031738281,
+          "width": 6.6875
+        },
+        "text": "X"
+      },
+      {
+        "rect": {
+          "bottom": 401.1678161621094,
+          "height": 13.0,
+          "left": 740.2508544921875,
+          "right": 746.5008544921875,
+          "top": 388.1678161621094,
+          "width": 6.25
+        },
+        "text": "Y"
+      },
+      {
+        "rect": {
+          "bottom": 401.1678161621094,
+          "height": 13.0,
+          "left": 742.2508544921875,
+          "right": 748.5008544921875,
+          "top": 388.1678161621094,
+          "width": 6.25
+        },
+        "text": "Y"
+      },
+      {
+        "rect": {
+          "bottom": 400.1678161621094,
+          "height": 13.0,
+          "left": 741.2508544921875,
+          "right": 747.5008544921875,
+          "top": 387.1678161621094,
+          "width": 6.25
+        },
+        "text": "Y"
+      },
+      {
+        "rect": {
+          "bottom": 402.1678161621094,
+          "height": 13.0,
+          "left": 741.2508544921875,
+          "right": 747.5008544921875,
+          "top": 389.1678161621094,
+          "width": 6.25
+        },
+        "text": "Y"
+      },
+      {
+        "rect": {
+          "bottom": 401.1678161621094,
+          "height": 13.0,
+          "left": 741.2508544921875,
+          "right": 747.5008544921875,
+          "top": 388.1678161621094,
+          "width": 6.25
+        },
+        "text": "Y"
+      },
+      {
+        "rect": {
+          "bottom": 370.8721618652344,
+          "height": 13.0,
+          "left": 694.4771118164062,
+          "right": 700.6333618164062,
+          "top": 357.8721618652344,
+          "width": 6.15625
+        },
+        "text": "Z"
+      },
+      {
+        "rect": {
+          "bottom": 370.8721618652344,
+          "height": 13.0,
+          "left": 696.4771118164062,
+          "right": 702.6333618164062,
+          "top": 357.8721618652344,
+          "width": 6.15625
+        },
+        "text": "Z"
+      },
+      {
+        "rect": {
+          "bottom": 369.8721618652344,
+          "height": 13.0,
+          "left": 695.4771118164062,
+          "right": 701.6333618164062,
+          "top": 356.8721618652344,
+          "width": 6.15625
+        },
+        "text": "Z"
+      },
+      {
+        "rect": {
+          "bottom": 371.8721618652344,
+          "height": 13.0,
+          "left": 695.4771118164062,
+          "right": 701.6333618164062,
+          "top": 358.8721618652344,
+          "width": 6.15625
+        },
+        "text": "Z"
+      },
+      {
+        "rect": {
+          "bottom": 370.8721618652344,
+          "height": 13.0,
+          "left": 695.4771118164062,
+          "right": 701.6333618164062,
+          "top": 357.8721618652344,
+          "width": 6.15625
+        },
+        "text": "Z"
+      },
+      {
+        "rect": {
+          "bottom": 291.0,
+          "height": 20.0,
+          "left": 396.0,
+          "right": 446.8125,
+          "top": 271.0,
+          "width": 50.8125
+        },
+        "text": "Export"
+      },
+      {
+        "rect": {
+          "bottom": 342.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 453.75,
+          "top": 326.0,
+          "width": 57.75
+        },
+        "text": "File name"
+      },
+      {
+        "rect": {
+          "bottom": 341.0,
+          "height": 16.0,
+          "left": 469.75,
+          "right": 508.4375,
+          "top": 325.0,
+          "width": 38.6875
+        },
+        "text": "out.stl"
+      },
+      {
+        "rect": {
+          "bottom": 342.0,
+          "height": 16.0,
+          "left": 697.75,
+          "right": 756.25,
+          "top": 326.0,
+          "width": 58.5
+        },
+        "text": "Browse…"
+      },
+      {
+        "rect": {
+          "bottom": 378.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 439.6875,
+          "top": 362.0,
+          "width": 43.6875
+        },
+        "text": "Format"
+      },
+      {
+        "rect": {
+          "bottom": 378.0,
+          "height": 16.0,
+          "left": 465.6875,
+          "right": 486.84375,
+          "top": 362.0,
+          "width": 21.15625
+        },
+        "text": "STL"
+      },
+      {
+        "rect": {
+          "bottom": 378.0,
+          "height": 16.0,
+          "left": 512.84375,
+          "right": 538.375,
+          "top": 362.0,
+          "width": 25.53125
+        },
+        "text": "OBJ"
+      },
+      {
+        "rect": {
+          "bottom": 378.0,
+          "height": 16.0,
+          "left": 564.375,
+          "right": 590.6875,
+          "top": 362.0,
+          "width": 26.3125
+        },
+        "text": "3MF"
+      },
+      {
+        "rect": {
+          "bottom": 414.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 427.0625,
+          "top": 398.0,
+          "width": 31.0625
+        },
+        "text": "Units"
+      },
+      {
+        "rect": {
+          "bottom": 414.0,
+          "height": 16.0,
+          "left": 453.0625,
+          "right": 476.375,
+          "top": 398.0,
+          "width": 23.3125
+        },
+        "text": "mm"
+      },
+      {
+        "rect": {
+          "bottom": 414.0,
+          "height": 16.0,
+          "left": 502.375,
+          "right": 520.25,
+          "top": 398.0,
+          "width": 17.875
+        },
+        "text": "cm"
+      },
+      {
+        "rect": {
+          "bottom": 414.0,
+          "height": 16.0,
+          "left": 546.8125,
+          "right": 557.6875,
+          "top": 398.0,
+          "width": 10.875
+        },
+        "text": "in"
+      },
+      {
+        "rect": {
+          "bottom": 450.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 432.3125,
+          "top": 434.0,
+          "width": 36.3125
+        },
+        "text": "Scope"
+      },
+      {
+        "rect": {
+          "bottom": 450.0,
+          "height": 16.0,
+          "left": 458.3125,
+          "right": 513.6875,
+          "top": 434.0,
+          "width": 55.375
+        },
+        "text": "Selection"
+      },
+      {
+        "rect": {
+          "bottom": 450.0,
+          "height": 16.0,
+          "left": 539.6875,
+          "right": 595.6875,
+          "top": 434.0,
+          "width": 56.0
+        },
+        "text": "All visible"
+      },
+      {
+        "rect": {
+          "bottom": 526.0,
+          "height": 14.0,
+          "left": 821.3125,
+          "right": 858.6875,
+          "top": 512.0,
+          "width": 37.375
+        },
+        "text": "Export"
+      },
+      {
+        "rect": {
+          "bottom": 526.0,
+          "height": 14.0,
+          "left": 725.5625,
+          "right": 762.4375,
+          "top": 512.0,
+          "width": 36.875
+        },
+        "text": "Cancel"
+      }
+    ],
+    "proj": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16b",
+    "status": "Exported \"f16_cube\" → out.stl (12 tris).",
+    "status_error": false
+  }
+}

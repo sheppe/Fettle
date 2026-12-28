@@ -1,0 +1,380 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix14_dragon_repair",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f14_dragon_fixture_loaded",
+      "ok": true,
+      "detail": {
+        "bytes": 23752634,
+        "expected_tris": 475051,
+        "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_dragon_repair/ui_fix14_dragon_repair/f14_large_async_fallback.stl",
+        "fixture_label": "generated large fallback (dragon copy missing)",
+        "import_timed_out": false,
+        "import_wall_s": 0.617565263,
+        "sha256": "863c6c9a99a906da3e07cc7ba49fe61d674bbd3aa9afa67d40969167eb03ce65",
+        "tris": 475051
+      }
+    },
+    {
+      "name": "f14_dragon_repair_report_opens",
+      "ok": true,
+      "detail": {
+        "busy_samples": [
+          "Repairing… 0.0 s",
+          "Repairing… 0.1 s",
+          "Repairing… 0.2 s",
+          "Repairing… 0.3 s",
+          "Repairing… 0.4 s",
+          "Repairing… 0.5 s",
+          "Repairing… 0.6 s",
+          "Repairing… 0.7 s",
+          "Repairing… 0.8 s",
+          "Repairing… 0.9 s",
+          "Repairing… 1.0 s",
+          "Repairing… 1.1 s",
+          "Repairing… 1.2 s",
+          "Repairing… 1.3 s",
+          "Repairing… 1.4 s",
+          "Repairing… 1.5 s",
+          "Repairing… 1.6 s"
+        ],
+        "busy_seen": true,
+        "check_mesh": {
+          "bbox_diag": 173.20508075688772,
+          "bbox_max": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "bbox_min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "bytes": 24000084,
+          "cavity_shells": 0,
+          "closed_manifold": true,
+          "component_triangles": [
+            480000
+          ],
+          "components": [],
+          "connected_components": 1,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "edges": 720000,
+          "euler_characteristic_sum": 0,
+          "format": "binary_stl",
+          "inverted": false,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_finite_triangles": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_consistent": true,
+          "orientation_inconsistent_edges": 0,
+          "parse_errors": [],
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_dragon_repair/ui_fix14_dragon_repair/f14_dragon_scene.stl",
+          "self_intersection_pairs": null,
+          "signed_volume": 999999.9999965462,
+          "surface_area": 60000.0,
+          "triangles": 480000,
+          "vertices_welded": 240002,
+          "warnings": [],
+          "watertight": true,
+          "weld_eps": 0.00017320508075688773
+        },
+        "check_mesh_strict": true,
+        "clean": true,
+        "closed": true,
+        "deep_button_enabled": false,
+        "deep_button_present": false,
+        "dialog_after_close": true,
+        "fixture_label": "generated large fallback (dragon copy missing)",
+        "opened": true,
+        "report": {
+          "after": "After: 480,000 tris, watertight, volume 1,000,000.0 mm³",
+          "before": "Before: 475,051 tris, not watertight, volume 989,691.7 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 4949 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 4949 open holes (4949 triangles)."
+          ],
+          "result": "Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+          "title": "Repair report — \"f14_large_async_fallback\""
+        },
+        "scene_diag": {
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "diagnostics_watertight": true,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "shells": 1,
+          "strict_watertight": true,
+          "triangles": 480000,
+          "volume": 999999.9999965462
+        },
+        "sha256": "863c6c9a99a906da3e07cc7ba49fe61d674bbd3aa9afa67d40969167eb03ce65",
+        "status": "Repaired \"f14_large_async_fallback\" — 1 found, 1 fixed, 0 remaining. Mesh is watertight.",
+        "status_after_close": "Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+        "strict_scene": true,
+        "timed_out": false,
+        "tris_after": 480000,
+        "tris_before": 475051,
+        "wall_s": 1.73839211
+      }
+    },
+    {
+      "name": "f14_dragon_report_honest_vs_scene",
+      "ok": true,
+      "detail": {
+        "check_mesh": {
+          "bbox_diag": 173.20508075688772,
+          "bbox_max": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "bbox_min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "bytes": 24000084,
+          "cavity_shells": 0,
+          "closed_manifold": true,
+          "component_triangles": [
+            480000
+          ],
+          "components": [],
+          "connected_components": 1,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "edges": 720000,
+          "euler_characteristic_sum": 0,
+          "format": "binary_stl",
+          "inverted": false,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_finite_triangles": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_consistent": true,
+          "orientation_inconsistent_edges": 0,
+          "parse_errors": [],
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_dragon_repair/ui_fix14_dragon_repair/f14_dragon_scene.stl",
+          "self_intersection_pairs": null,
+          "signed_volume": 999999.9999965462,
+          "surface_area": 60000.0,
+          "triangles": 480000,
+          "vertices_welded": 240002,
+          "warnings": [],
+          "watertight": true,
+          "weld_eps": 0.00017320508075688773
+        },
+        "check_mesh_strict": true,
+        "clean": true,
+        "honest": true,
+        "report": {
+          "after": "After: 480,000 tris, watertight, volume 1,000,000.0 mm³",
+          "before": "Before: 475,051 tris, not watertight, volume 989,691.7 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 4949 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 4949 open holes (4949 triangles)."
+          ],
+          "result": "Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+          "title": "Repair report — \"f14_large_async_fallback\""
+        },
+        "scene_diag": {
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "diagnostics_watertight": true,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "shells": 1,
+          "strict_watertight": true,
+          "triangles": 480000,
+          "volume": 999999.9999965462
+        },
+        "strict_scene": true
+      }
+    },
+    {
+      "name": "f14_dragon_no_zero_remaining_nonwatertight",
+      "ok": true,
+      "detail": {
+        "not_watertight_text": false,
+        "report": {
+          "after": "After: 480,000 tris, watertight, volume 1,000,000.0 mm³",
+          "before": "Before: 475,051 tris, not watertight, volume 989,691.7 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 4949 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 4949 open holes (4949 triangles)."
+          ],
+          "result": "Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+          "title": "Repair report — \"f14_large_async_fallback\""
+        },
+        "says_0_remaining": true,
+        "strict_scene": true
+      }
+    },
+    {
+      "name": "f14_dragon_deep_offer_rule",
+      "ok": true,
+      "detail": {
+        "clean": true,
+        "deep_button_enabled": false,
+        "deep_button_present": false,
+        "outcome": "repaired_no_offer_expected",
+        "report": {
+          "after": "After: 480,000 tris, watertight, volume 1,000,000.0 mm³",
+          "before": "Before: 475,051 tris, not watertight, volume 989,691.7 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 4949 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 4949 open holes (4949 triangles)."
+          ],
+          "result": "Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+          "title": "Repair report — \"f14_large_async_fallback\""
+        }
+      }
+    },
+    {
+      "name": "f14_dragon_status_thin_wall_digits",
+      "ok": false,
+      "detail": {
+        "closed": true,
+        "dialog_after_close": true,
+        "dialog_result": "Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+        "n1_ok": false,
+        "status_after_close": "Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+        "status_at_completion": "Repaired \"f14_large_async_fallback\" — 1 found, 1 fixed, 0 remaining. Mesh is watertight.",
+        "suffix": null
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 14366.884998,
+  "data": {
+    "busy_samples": [
+      "Repairing… 0.0 s",
+      "Repairing… 0.1 s",
+      "Repairing… 0.2 s",
+      "Repairing… 0.3 s",
+      "Repairing… 0.4 s",
+      "Repairing… 0.5 s",
+      "Repairing… 0.6 s",
+      "Repairing… 0.7 s",
+      "Repairing… 0.8 s",
+      "Repairing… 0.9 s",
+      "Repairing… 1.0 s",
+      "Repairing… 1.1 s",
+      "Repairing… 1.2 s",
+      "Repairing… 1.3 s",
+      "Repairing… 1.4 s",
+      "Repairing… 1.5 s",
+      "Repairing… 1.6 s"
+    ],
+    "busy_seen": true,
+    "check_mesh": {
+      "bbox_diag": 173.20508075688772,
+      "bbox_max": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "bbox_min": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundary_edges": 0,
+      "bytes": 24000084,
+      "cavity_shells": 0,
+      "closed_manifold": true,
+      "component_triangles": [
+        480000
+      ],
+      "components": [],
+      "connected_components": 1,
+      "degenerate_triangles": 0,
+      "duplicate_faces": 0,
+      "edges": 720000,
+      "euler_characteristic_sum": 0,
+      "format": "binary_stl",
+      "inverted": false,
+      "inverted_shells": 0,
+      "loose_vertices": 0,
+      "non_finite_triangles": 0,
+      "non_manifold_edges": 0,
+      "non_manifold_vertices": 0,
+      "orientation_consistent": true,
+      "orientation_inconsistent_edges": 0,
+      "parse_errors": [],
+      "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_dragon_repair/ui_fix14_dragon_repair/f14_dragon_scene.stl",
+      "self_intersection_pairs": null,
+      "signed_volume": 999999.9999965462,
+      "surface_area": 60000.0,
+      "triangles": 480000,
+      "vertices_welded": 240002,
+      "warnings": [],
+      "watertight": true,
+      "weld_eps": 0.00017320508075688773
+    },
+    "check_mesh_strict": true,
+    "clean": true,
+    "closed": true,
+    "deep_button_enabled": false,
+    "deep_button_present": false,
+    "dialog_after_close": true,
+    "fixture_label": "generated large fallback (dragon copy missing)",
+    "opened": true,
+    "report": {
+      "after": "After: 480,000 tris, watertight, volume 1,000,000.0 mm³",
+      "before": "Before: 475,051 tris, not watertight, volume 989,691.7 mm³",
+      "deep_offer": false,
+      "items": [
+        "Found 4949 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+        "Fixed: filled 4949 open holes (4949 triangles)."
+      ],
+      "result": "Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+      "title": "Repair report — \"f14_large_async_fallback\""
+    },
+    "scene_diag": {
+      "boundary_edges": 0,
+      "degenerate_triangles": 0,
+      "diagnostics_watertight": true,
+      "duplicate_faces": 0,
+      "inconsistent_edges": 0,
+      "inverted_shells": 0,
+      "non_manifold_edges": 0,
+      "non_manifold_vertices": 0,
+      "shells": 1,
+      "strict_watertight": true,
+      "triangles": 480000,
+      "volume": 999999.9999965462
+    },
+    "sha256": "863c6c9a99a906da3e07cc7ba49fe61d674bbd3aa9afa67d40969167eb03ce65",
+    "status": "Repaired \"f14_large_async_fallback\" — 1 found, 1 fixed, 0 remaining. Mesh is watertight.",
+    "status_after_close": "Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+    "strict_scene": true,
+    "timed_out": false,
+    "tris_after": 480000,
+    "tris_before": 475051,
+    "wall_s": 1.73839211
+  }
+}

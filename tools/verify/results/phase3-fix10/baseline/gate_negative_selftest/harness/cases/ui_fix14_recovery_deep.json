@@ -1,0 +1,238 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix14_recovery_deep",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f14_recovery_partial_report_offers_deep",
+      "ok": true,
+      "detail": {
+        "clean": false,
+        "deep_button_enabled": true,
+        "deep_button_present": true,
+        "menu_opened": true,
+        "report": {
+          "after": "After: 4,806 tris, not watertight, volume 8,004.8 mm³",
+          "before": "Before: 4,721 tris, not watertight, volume 7,851.0 mm³",
+          "deep_offer": true,
+          "items": [
+            "Found 91 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Could not fix: 91 open holes (blocking) — 91 hole(s) filled (91 triangles added), 8 boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.",
+            "Found 2 duplicate faces (warning) — the same surface appears more than once.",
+            "Fixed: removed 2 duplicate faces.",
+            "Found 5 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+            "Fixed: resolved 5 non-manifold edges (removed 4 fin/excess triangles, filled 91 holes)."
+          ],
+          "result": "Result: Partially repaired — 3 found, 2 fixed, 1 remaining (open holes). Mesh is NOT watertight.",
+          "title": "Repair report — \"f14_recovery\""
+        },
+        "tris_before": 4721
+      }
+    },
+    {
+      "name": "f14_recovery_deep_click_dispatches_async",
+      "ok": true,
+      "detail": {
+        "busy_after_click": true,
+        "busy_samples": [
+          "Deep repairing… 1/5 rounds · 0.0 s",
+          "Deep repairing… 2/5 rounds · 0.0 s",
+          "Deep repairing… 2/5 rounds · 0.1 s"
+        ],
+        "clicked": true,
+        "timed_out": false,
+        "wall_s": 0.142310889
+      }
+    },
+    {
+      "name": "f14_recovery_completes_repaired_no_offer",
+      "ok": true,
+      "detail": {
+        "busy_samples": [
+          "Deep repairing… 1/5 rounds · 0.0 s",
+          "Deep repairing… 2/5 rounds · 0.0 s",
+          "Deep repairing… 2/5 rounds · 0.1 s"
+        ],
+        "clean": true,
+        "deep_button_enabled": false,
+        "deep_button_present": false,
+        "digest_changed": true,
+        "report": {
+          "after": "After: 4,812 tris, watertight, volume 8,001.0 mm³",
+          "before": "Before: 4,721 tris, not watertight, volume 7,851.0 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 91 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: closed 91 open holes during deep repair.",
+            "Found 2 duplicate faces (warning) — the same surface appears more than once.",
+            "Fixed: removed 2 duplicate faces.",
+            "Found 5 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+            "Fixed: resolved 5 non-manifold edges (removed 4 fin/excess triangles, filled 91 holes).",
+            "Found 1 thin-wall area (warning) — thinnest wall 0.50 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          ],
+          "result": "Result: Repaired — 3 found, 3 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.5 mm < 0.8 mm.",
+          "title": "Repair report — \"f14_recovery\""
+        },
+        "undo_after": 3,
+        "undo_before": 2,
+        "wall_s": 0.142310889
+      }
+    },
+    {
+      "name": "f14_recovery_scene_strict_check_mesh",
+      "ok": true,
+      "detail": {
+        "check_mesh": {
+          "bbox_diag": 35.22782990761707,
+          "bbox_max": [
+            20.0,
+            20.0,
+            21.0
+          ],
+          "bbox_min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "bytes": 240684,
+          "cavity_shells": 0,
+          "closed_manifold": true,
+          "component_triangles": [
+            4812
+          ],
+          "components": [],
+          "connected_components": 1,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "edges": 7218,
+          "euler_characteristic_sum": 0,
+          "format": "binary_stl",
+          "inverted": false,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_finite_triangles": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_consistent": true,
+          "orientation_inconsistent_edges": 0,
+          "parse_errors": [],
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_recovery_deep/ui_fix14_recovery_deep/f14_recovery_out.stl",
+          "self_intersection_pairs": null,
+          "signed_volume": 8000.998229147318,
+          "surface_area": 2404.9935020891785,
+          "triangles": 4812,
+          "vertices_welded": 2408,
+          "warnings": [],
+          "watertight": true,
+          "weld_eps": 0.00003522782990761707
+        },
+        "check_mesh_strict": true,
+        "saved": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_recovery_deep/ui_fix14_recovery_deep/f14_recovery_out.stl",
+        "scene_diag": {
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "diagnostics_watertight": true,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "shells": 1,
+          "strict_watertight": true,
+          "triangles": 4812,
+          "volume": 8000.998229184965
+        },
+        "strict_scene": true,
+        "tris_after": 4812
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 515.899042,
+  "data": {
+    "check_mesh": {
+      "bbox_diag": 35.22782990761707,
+      "bbox_max": [
+        20.0,
+        20.0,
+        21.0
+      ],
+      "bbox_min": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boundary_edges": 0,
+      "bytes": 240684,
+      "cavity_shells": 0,
+      "closed_manifold": true,
+      "component_triangles": [
+        4812
+      ],
+      "components": [],
+      "connected_components": 1,
+      "degenerate_triangles": 0,
+      "duplicate_faces": 0,
+      "edges": 7218,
+      "euler_characteristic_sum": 0,
+      "format": "binary_stl",
+      "inverted": false,
+      "inverted_shells": 0,
+      "loose_vertices": 0,
+      "non_finite_triangles": 0,
+      "non_manifold_edges": 0,
+      "non_manifold_vertices": 0,
+      "orientation_consistent": true,
+      "orientation_inconsistent_edges": 0,
+      "parse_errors": [],
+      "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_recovery_deep/ui_fix14_recovery_deep/f14_recovery_out.stl",
+      "self_intersection_pairs": null,
+      "signed_volume": 8000.998229147318,
+      "surface_area": 2404.9935020891785,
+      "triangles": 4812,
+      "vertices_welded": 2408,
+      "warnings": [],
+      "watertight": true,
+      "weld_eps": 0.00003522782990761707
+    },
+    "deep_wall_s": 0.142310889,
+    "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_recovery_deep/ui_fix14_recovery_deep/f14_recovery.stl",
+    "report_after": {
+      "after": "After: 4,812 tris, watertight, volume 8,001.0 mm³",
+      "before": "Before: 4,721 tris, not watertight, volume 7,851.0 mm³",
+      "deep_offer": false,
+      "items": [
+        "Found 91 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+        "Fixed: closed 91 open holes during deep repair.",
+        "Found 2 duplicate faces (warning) — the same surface appears more than once.",
+        "Fixed: removed 2 duplicate faces.",
+        "Found 5 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+        "Fixed: resolved 5 non-manifold edges (removed 4 fin/excess triangles, filled 91 holes).",
+        "Found 1 thin-wall area (warning) — thinnest wall 0.50 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+      ],
+      "result": "Result: Repaired — 3 found, 3 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.5 mm < 0.8 mm.",
+      "title": "Repair report — \"f14_recovery\""
+    },
+    "report_before": {
+      "after": "After: 4,806 tris, not watertight, volume 8,004.8 mm³",
+      "before": "Before: 4,721 tris, not watertight, volume 7,851.0 mm³",
+      "deep_offer": true,
+      "items": [
+        "Found 91 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+        "Could not fix: 91 open holes (blocking) — 91 hole(s) filled (91 triangles added), 8 boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.",
+        "Found 2 duplicate faces (warning) — the same surface appears more than once.",
+        "Fixed: removed 2 duplicate faces.",
+        "Found 5 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+        "Fixed: resolved 5 non-manifold edges (removed 4 fin/excess triangles, filled 91 holes)."
+      ],
+      "result": "Result: Partially repaired — 3 found, 2 fixed, 1 remaining (open holes). Mesh is NOT watertight.",
+      "title": "Repair report — \"f14_recovery\""
+    },
+    "tris_after": 4812,
+    "tris_before": 4721
+  }
+}
