@@ -33,6 +33,9 @@ pub const CASES: &[&str] = &[
     "ui_fix14_repair_dialog_states", "ui_fix14_recovery_deep", "ui_fix14_dragon_repair",
     "ui_fix15_boolean_dragon_subtract", "ui_fix15_boolean_owlbear_sphere",
     "ui_fix15_boolean_error_copy", "ui_fix15_boolean_sync_small",
+    "ui_fix16_export_destination_on_open", "ui_fix16_export_destination_after_browse",
+    "ui_fix16_export_absolute_filename", "ui_fix16_export_status_full_path",
+    "ui_fix16_export_long_path_row", "ui_fix16_export_destination_states",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -112,6 +115,12 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "ui_fix15_boolean_owlbear_sphere" => crate::fix15::boolean_owlbear_sphere(&mut r, out_dir),
         "ui_fix15_boolean_error_copy" => crate::fix15::boolean_error_copy(&mut r, out_dir),
         "ui_fix15_boolean_sync_small" => crate::fix15::boolean_sync_small(&mut r, out_dir),
+        "ui_fix16_export_destination_on_open" => crate::fix16::export_destination_on_open(&mut r, out_dir),
+        "ui_fix16_export_destination_after_browse" => crate::fix16::export_destination_after_browse(&mut r, out_dir),
+        "ui_fix16_export_absolute_filename" => crate::fix16::export_absolute_filename(&mut r, out_dir),
+        "ui_fix16_export_status_full_path" => crate::fix16::export_status_full_path(&mut r, out_dir),
+        "ui_fix16_export_long_path_row" => crate::fix16::export_long_path_row(&mut r, out_dir),
+        "ui_fix16_export_destination_states" => crate::fix16::export_destination_states(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

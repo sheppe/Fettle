@@ -1,0 +1,9 @@
+/home/sheppe/.hermes/cache/scratch/fettle-fix10/tester/atspi_dump.py:6: PyGIWarning: Atspi was imported without specifying a version first. Use gi.require_version('Atspi', '2.0') before import to ensure that the right version gets loaded.
+  from gi.repository import Atspi
+
+(process:126433): atspi-WARNING **: 14:15:05.960: Couldn't get application list: Could not activate remote peer 'org.a11y.atspi.Registry': unit failed
+/home/sheppe/.hermes/cache/scratch/fettle-fix10/tester/atspi_dump.py:54: Warning: g_object_unref: assertion 'G_IS_OBJECT (object)' failed
+  desktop = Atspi.get_desktop(0)
+
+(process:126433): atspi-WARNING **: 14:15:05.986: AT-SPI: Error in GetItems, sender=org.freedesktop.DBus, error=Could not activate remote peer 'org.a11y.atspi.Registry': unit failed
+NODES 0

@@ -1,0 +1,88 @@
+{
+ "schema": "fettle.verify.phase3_fix10_baseline_harness_new/1",
+ "cases": [
+  {
+   "case": "ui_fix16_export_destination_on_open",
+   "passed": false,
+   "checks_ok": 5,
+   "checks_total": 9,
+   "failed_checks": [
+    "f16_onopen_row_label_present",
+    "f16_onopen_row_value_full_path",
+    "f16_onopen_row_placement",
+    "f16_onopen_status_full_path"
+   ],
+   "elapsed_ms": 28.402787
+  },
+  {
+   "case": "ui_fix16_export_destination_after_browse",
+   "passed": false,
+   "checks_ok": 5,
+   "checks_total": 8,
+   "failed_checks": [
+    "f16_browse_row_project_dir_on_open",
+    "f16_browse_row_updates_to_browse_dir",
+    "f16_browse_status_full_path"
+   ],
+   "elapsed_ms": 28.995358999999997
+  },
+  {
+   "case": "ui_fix16_export_absolute_filename",
+   "passed": false,
+   "checks_ok": 7,
+   "checks_total": 10,
+   "failed_checks": [
+    "f16_abs_subpath_row_shows_subfolder",
+    "f16_abs_subpath_export_writes",
+    "f16_abs_row_shows_typed_folder"
+   ],
+   "elapsed_ms": 51.574725
+  },
+  {
+   "case": "ui_fix16_export_status_full_path",
+   "passed": false,
+   "checks_ok": 7,
+   "checks_total": 10,
+   "failed_checks": [
+    "f16_status_out_status_full_path",
+    "f16_status_out_status_not_bare",
+    "f16_status_abs_inside_status_relative"
+   ],
+   "elapsed_ms": 66.392461
+  },
+  {
+   "case": "ui_fix16_export_long_path_row",
+   "passed": false,
+   "checks_ok": 2,
+   "checks_total": 9,
+   "failed_checks": [
+    "f16_long_row_label_present",
+    "f16_long_row_a11y_name_full_path",
+    "f16_long_row_visible_truncated",
+    "f16_long_row_fits_dialog",
+    "f16_long_row_keeps_tail",
+    "f16_long_row_tooltip_full_path",
+    "f16_long_export_writes_full_path"
+   ],
+   "elapsed_ms": 29.02068
+  },
+  {
+   "case": "ui_fix16_export_destination_states",
+   "passed": false,
+   "checks_ok": 3,
+   "checks_total": 6,
+   "failed_checks": [
+    "f16_states_warning_row_shows_project_dir",
+    "f16_states_repair_first_keeps_row",
+    "f16_states_empty_scope_row_present"
+   ],
+   "elapsed_ms": 30.972315000000002
+  }
+ ],
+ "cases_total": 6,
+ "cases_passed": 0,
+ "cases_failed": 6,
+ "checks_passed": 29,
+ "checks_total": 52,
+ "passed": false
+}
