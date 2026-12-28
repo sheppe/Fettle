@@ -37,3 +37,9 @@
   - Regression gates at `269d5fd`: **fix9 PASS 8/8, fix8 PASS 6/6, fix7 PASS 7/7** (after_r2/).
 - **UX R2 brief committed + dispatched** (`briefs/r2-ux.md`): real-pointer verification of checks 83–86 at `269d5fd`, D-F10-7 exception reflected in `docs/phase3/ux.md` + `UX_DELTA.md`, §16 R2 status, `UX_R2_REVIEW.md`, r2-*.png.
 
+## 2026-12-28 — UX R2 PASS (`914a3d8`); R3 writer dispatched
+- **@ux-designer R2 DONE** — `914a3d8` `docs(phase3-fix10): UX R2 review — checks 83–86 PASS at 269d5fd` (34 files): `UX_R2_REVIEW.md`, 31 new `shots/r2-*.png`, `UX_DELTA.md` §4 D-F10-7 amendment, `docs/phase3/ux.md` Export spec + check 86 wording + §16 R2 status; check_docs 27/27.
+  - Verdict at `269d5fd`: **PASS**; checks **83/84/85/86 PASS** on `:20` real pointer; **UX-10-1 CLOSED**; no new findings; 0 open P0/P1/P2.
+  - Evidence: fresh app → `Save to /home/sheppe/projects/fettle`; `--open projA/scene.fettle` → row = projA; native Browse → row updates, `model.stl` base; `sub/part.stl` → `…/sub`; typed absolute → row parent, field text not rewritten; 163-char folder → middle-truncated 364×16 ≤ 420, a11y + tooltip full; warning state + Repair first keep row; outside-cwd painted status = full absolute (OCR == a11y), inside-cwd relative (incl. typed absolute under cwd); fold regression `Opened scene.fettle …` painted folded with a11y/tooltip full (D-F10-7).
+- **R3 writer brief committed + dispatched** (`briefs/r3-writer.md`): `docs/user-guide.md` Export section, `CHANGELOG.md`, `docs/phase3-fix10/CLOSEOUT.md`, check_docs 27/27.
+
