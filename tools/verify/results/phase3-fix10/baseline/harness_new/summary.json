@@ -5,51 +5,57 @@
    "case": "ui_fix16_export_destination_on_open",
    "passed": false,
    "checks_ok": 4,
-   "checks_total": 9,
+   "checks_total": 10,
    "failed_checks": [
     "f16_onopen_row_label_present",
     "f16_onopen_row_value_full_path",
     "f16_onopen_row_placement",
     "f16_onopen_row_no_focus_stop",
-    "f16_onopen_status_full_path"
+    "f16_onopen_status_full_path",
+    "f16_onopen_status_visible_full_path"
    ],
-   "elapsed_ms": 32.900561
+   "elapsed_ms": 60.926956
   },
   {
    "case": "ui_fix16_export_destination_after_browse",
    "passed": false,
    "checks_ok": 5,
-   "checks_total": 8,
+   "checks_total": 9,
    "failed_checks": [
     "f16_browse_row_project_dir_on_open",
     "f16_browse_row_updates_to_browse_dir",
-    "f16_browse_status_full_path"
+    "f16_browse_status_full_path",
+    "f16_browse_status_visible_full_path"
    ],
-   "elapsed_ms": 28.995358999999997
+   "elapsed_ms": 42.850539
   },
   {
    "case": "ui_fix16_export_absolute_filename",
    "passed": false,
    "checks_ok": 7,
-   "checks_total": 10,
+   "checks_total": 11,
    "failed_checks": [
     "f16_abs_subpath_row_shows_subfolder",
     "f16_abs_subpath_export_writes",
-    "f16_abs_row_shows_typed_folder"
+    "f16_abs_row_shows_typed_folder",
+    "f16_abs_status_visible_full_path"
    ],
-   "elapsed_ms": 51.574725
+   "elapsed_ms": 61.219796
   },
   {
    "case": "ui_fix16_export_status_full_path",
    "passed": false,
    "checks_ok": 7,
-   "checks_total": 10,
+   "checks_total": 13,
    "failed_checks": [
     "f16_status_out_status_full_path",
     "f16_status_out_status_not_bare",
-    "f16_status_abs_inside_status_relative"
+    "f16_status_out_status_visible_full_path",
+    "f16_status_in_status_visible_relative",
+    "f16_status_abs_inside_status_relative",
+    "f16_status_abs_inside_status_visible_relative"
    ],
-   "elapsed_ms": 66.392461
+   "elapsed_ms": 101.288568
   },
   {
    "case": "ui_fix16_export_long_path_row",
@@ -65,7 +71,7 @@
     "f16_long_row_tooltip_full_path",
     "f16_long_export_writes_full_path"
    ],
-   "elapsed_ms": 29.02068
+   "elapsed_ms": 30.083695000000002
   },
   {
    "case": "ui_fix16_export_destination_states",
@@ -77,13 +83,13 @@
     "f16_states_repair_first_keeps_row",
     "f16_states_empty_scope_row_present"
    ],
-   "elapsed_ms": 30.972315000000002
+   "elapsed_ms": 45.502921
   }
  ],
  "cases_total": 6,
  "cases_passed": 0,
  "cases_failed": 6,
  "checks_passed": 28,
- "checks_total": 52,
+ "checks_total": 58,
  "passed": false
 }

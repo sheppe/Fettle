@@ -18,7 +18,7 @@
         "project_dir_ok": true,
         "timed_out": false,
         "tris": 12,
-        "wall_s": 0.00880193
+        "wall_s": 0.010470635
       }
     },
     {
@@ -217,14 +217,27 @@
         "expected": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris).",
         "status": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris)."
       }
+    },
+    {
+      "name": "f16_abs_status_visible_full_path",
+      "ok": false,
+      "detail": {
+        "expected": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris).",
+        "painted_status": [
+          "Exported \"f16_cube\" → typed.stl (12 tris)."
+        ]
+      }
     }
   ],
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 51.574725,
+  "elapsed_ms": 61.219796,
   "data": {
     "abs_file": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl",
+    "painted_status": [
+      "Exported \"f16_cube\" → typed.stl (12 tris)."
+    ],
     "proj": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d",
     "status": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris).",
     "status_error": false,

@@ -1,0 +1,6 @@
+# phase3-fix10 after-fix binaries (code pin 70e4929; harness rebuilt with painted-status checks)
+4dcdd7e0e878ee28d81563aeff64f306d3dc9152e6b51aa116101125911e9c31  target/release/fettle
+2a02a3bd77fd3f3eca082d8fa241908618e76980920a9cb8555569fa76c457b7  target/release/fettle-app
+ec1995beddc04d40baa35a3f1bb0c84eda1e30577148ee2e8940d9527f5084ba  tools/verify/ui_harness/target/release/fettle-ui-harness
+code pin 70e4929
+HEAD=70e4929248b823bd574aecb61de6438178dc1a40

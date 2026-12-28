@@ -1,0 +1,36 @@
+: ® Fettle — Repair. Reshap...
+= Fettle — Repair. Reshape. Print.
+File Edit Add Combine Modify Help
+
+4 Import T Export. m Fit view EB smooth M Rotate Scale +Addw
+
+Objects (
+
+Box 1 Y
+
+Bed 200 x 200 mm. Grid 10 mm
+
+50 mm © Navigate: RMB orbit - MMB/wheel zoom - Shift+drag pan - F6 fit.. X
+L7 dn
+
+— Repair: none selected
+
+GE
+
+© Exported "Box 1” —+ model.stl (12 tris).
+
+2026-12-28
+Mon 14:49
+
+Properties
+
+Nothing selected
+
+Select an object in the viewport
+or list to edit its properties.
+
+MMove R Rotate - S Scale - Ctrl+D Duplicate
+
+Renderer: NVIDIA GeForce RTX 3060 Ti (Vulkan)
+
+E idie | 12 tris | 1 objects

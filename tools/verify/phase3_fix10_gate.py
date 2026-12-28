@@ -52,6 +52,7 @@ FIX16_KEY_CHECKS = {
         "f16_onopen_filename_autofocus",
         "f16_onopen_enter_submits_export",
         "f16_onopen_status_full_path",
+        "f16_onopen_status_visible_full_path",
     ],
     "ui_fix16_export_destination_after_browse": [
         "f16_browse_row_project_dir_on_open",
@@ -60,6 +61,7 @@ FIX16_KEY_CHECKS = {
         "f16_browse_field_keeps_base_name",
         "f16_browse_export_writes_browse_dir",
         "f16_browse_status_full_path",
+        "f16_browse_status_visible_full_path",
     ],
     "ui_fix16_export_absolute_filename": [
         "f16_abs_subpath_typed_in_field",
@@ -69,14 +71,18 @@ FIX16_KEY_CHECKS = {
         "f16_abs_row_shows_typed_folder",
         "f16_abs_export_writes_typed_path",
         "f16_abs_status_full_path",
+        "f16_abs_status_visible_full_path",
     ],
     "ui_fix16_export_status_full_path": [
         "f16_status_out_status_full_path",
         "f16_status_out_status_not_bare",
+        "f16_status_out_status_visible_full_path",
         "f16_status_in_status_relative",
         "f16_status_in_status_not_absolute",
+        "f16_status_in_status_visible_relative",
         "f16_status_abs_inside_typed_row_exported",
         "f16_status_abs_inside_status_relative",
+        "f16_status_abs_inside_status_visible_relative",
     ],
     "ui_fix16_export_long_path_row": [
         "f16_long_row_label_present",

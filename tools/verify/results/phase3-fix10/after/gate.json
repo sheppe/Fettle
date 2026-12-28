@@ -1,0 +1,1323 @@
+{
+ "schema": "fettle.verify.phase3_fix10_gate/1",
+ "started": "2026-12-28T15:06:56-0700",
+ "head": "ddb89ef",
+ "fettle_bin": "/home/sheppe/projects/fettle/target/release/fettle",
+ "fettle_sha256": "4dcdd7e0e878ee28d81563aeff64f306d3dc9152e6b51aa116101125911e9c31",
+ "app_sha256": "2a02a3bd77fd3f3eca082d8fa241908618e76980920a9cb8555569fa76c457b7",
+ "harness_sha256": "ec1995beddc04d40baa35a3f1bb0c84eda1e30577148ee2e8940d9527f5084ba",
+ "git_status_at_start": " M tools/verify/phase3_fix10_gate.py\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/async_boolean.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/async_emboss.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/async_lithophane.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/async_modify_ops.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/async_settle.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/async_simplify.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/busy_indicator.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/camera_nav.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/combine_enable.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/combine_fallback_copy.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/complex_cut.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/complex_emboss.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/complex_hollow.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/complex_settle.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/deep_repair_offer.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/drag_drop_import.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/drag_drop_overlay.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/drag_drop_probes.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/drag_drop_project_open.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/drag_drop_unsupported.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/drop_repro_baseline.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/fix2_robustness.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/gizmo_drag.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/gizmo_live_preview.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/gizmo_numeric.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/gizmo_shortcuts.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/large_mesh_drag_perf.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/live_invert_orbit.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/live_pan_toggle.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/memory.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/nav_presets.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/owlbear_drag_smoke.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/owlbear_simplify_async.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/pan_invert_toggle.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/panels.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/perf_ui.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/picking.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/render_baseline.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/render_correctness_regression.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/repair_copies.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/scale_axis_locks.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/scale_gizmo_linked_centre_only.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/simplify_cancel.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/simplify_guard_checks.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/stress.json\n D tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix13_cancel_repair.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_busy_card.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_dialog_shell.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_menus.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_onboarding_card.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_p2_polish.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_panel_width.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_r3_fixes.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_r3_props.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_r5_2_shortcuts.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_shell_fixes.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_t10_simplify.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_t5_properties.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_t7_hint_layout.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_t7_viewport.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_t8_dialogs.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_t8_shrinkwrap.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_t9_selection.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/ui_fix_toolbar_960.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/undo_redo.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/uniform_scale_link.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/cases/workflow.json\n M tools/verify/results/phase3-fix10/baseline/gate_negative_selftest/harness/summary.json\n M tools/verify/ui_harness/src/fix16.rs\n?? tools/verify/results/phase3-fix10/after/\n",
+ "steps": {
+  "harness": {
+   "ok": false,
+   "checks": {
+    "runner_exit_zero": false,
+    "summary_written": true,
+    "cases_total_80": true,
+    "all_cases_run": true,
+    "all_cases_passed": false,
+    "all_checks_passed": false,
+    "ui_fix16_export_destination_on_open_passed": false,
+    "ui_fix16_export_destination_after_browse_passed": false,
+    "ui_fix16_export_absolute_filename_passed": false,
+    "ui_fix16_export_status_full_path_passed": false,
+    "ui_fix16_export_long_path_row_passed": true,
+    "ui_fix16_export_destination_states_passed": true
+   },
+   "wall_s": 546.163,
+   "exit": 1,
+   "cases_total_in_binary": 80,
+   "cases_passed": 76,
+   "cases_failed": 4,
+   "checks_passed": 579,
+   "checks_total": 585,
+   "failed_cases": [
+    "ui_fix16_export_destination_on_open",
+    "ui_fix16_export_destination_after_browse",
+    "ui_fix16_export_absolute_filename",
+    "ui_fix16_export_status_full_path"
+   ],
+   "fix16_cases": {
+    "ui_fix16_export_destination_on_open": {
+     "passed": false,
+     "failed_key_checks": [
+      "f16_onopen_status_visible_full_path"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 10,
+     "checks_ok": 9,
+     "data": {
+      "dialog_closed": true,
+      "enter_exported": true,
+      "folder": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16a",
+      "labels": [
+       {
+        "rect": {
+         "bottom": 273.0,
+         "height": 20.0,
+         "left": 396.0,
+         "right": 446.8125,
+         "top": 253.0,
+         "width": 50.8125
+        },
+        "text": "Export"
+       },
+       {
+        "rect": {
+         "bottom": 324.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 453.75,
+         "top": 308.0,
+         "width": 57.75
+        },
+        "text": "File name"
+       },
+       {
+        "rect": {
+         "bottom": 360.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.875,
+         "top": 344.0,
+         "width": 43.875
+        },
+        "text": "Save to"
+       },
+       {
+        "rect": {
+         "bottom": 360.0,
+         "height": 16.0,
+         "left": 447.875,
+         "right": 781.1875,
+         "top": 344.0,
+         "width": 333.3125
+        },
+        "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16a"
+       },
+       {
+        "rect": {
+         "bottom": 396.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.6875,
+         "top": 380.0,
+         "width": 43.6875
+        },
+        "text": "Format"
+       },
+       {
+        "rect": {
+         "bottom": 432.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 427.0625,
+         "top": 416.0,
+         "width": 31.0625
+        },
+        "text": "Units"
+       },
+       {
+        "rect": {
+         "bottom": 468.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 432.3125,
+         "top": 452.0,
+         "width": 36.3125
+        },
+        "text": "Scope"
+       }
+      ],
+      "painted": [
+       {
+        "rect": {
+         "bottom": 434.1470031738281,
+         "height": 13.0,
+         "left": 743.7454833984375,
+         "right": 750.4329833984375,
+         "top": 421.1470031738281,
+         "width": 6.6875
+        },
+        "text": "X"
+       },
+       {
+        "rect": {
+         "bottom": 434.1470031738281,
+         "height": 13.0,
+         "left": 745.7454833984375,
+         "right": 752.4329833984375,
+         "top": 421.1470031738281,
+         "width": 6.6875
+        },
+        "text": "X"
+       },
+       {
+        "rect": {
+         "bottom": 433.1470031738281,
+         "height": 13.0,
+         "left": 744.7454833984375,
+         "right": 751.4329833984375,
+         "top": 420.1470031738281,
+         "width": 6.6875
+        },
+        "text": "X"
+       },
+       {
+        "rect": {
+         "bottom": 435.1470031738281,
+         "height": 13.0,
+         "left": 744.7454833984375,
+         "right": 751.4329833984375,
+         "top": 422.1470031738281,
+         "width": 6.6875
+        },
+        "text": "X"
+       },
+       {
+        "rect": {
+         "bottom": 434.1470031738281,
+         "height": 13.0,
+         "left": 744.7454833984375,
+         "right": 751.4329833984375,
+         "top": 421.1470031738281,
+         "width": 6.6875
+        },
+        "text": "X"
+       },
+       {
+        "rect": {
+         "bottom": 401.1678161621094,
+         "height": 13.0,
+         "left": 740.2508544921875,
+         "right": 746.5008544921875,
+         "top": 388.1678161621094,
+         "width": 6.25
+        },
+        "text": "Y"
+       },
+       {
+        "rect": {
+         "bottom": 401.1678161621094,
+         "height": 13.0,
+         "left": 742.2508544921875,
+         "right": 748.5008544921875,
+         "top": 388.1678161621094,
+         "width": 6.25
+        },
+        "text": "Y"
+       },
+       {
+        "rect": {
+         "bottom": 400.1678161621094,
+         "height": 13.0,
+         "left": 741.2508544921875,
+         "right": 747.5008544921875,
+         "top": 387.1678161621094,
+         "width": 6.25
+        },
+        "text": "Y"
+       },
+       {
+        "rect": {
+         "bottom": 402.1678161621094,
+         "height": 13.0,
+         "left": 741.2508544921875,
+         "right": 747.5008544921875,
+         "top": 389.1678161621094,
+         "width": 6.25
+        },
+        "text": "Y"
+       },
+       {
+        "rect": {
+         "bottom": 401.1678161621094,
+         "height": 13.0,
+         "left": 741.2508544921875,
+         "right": 747.5008544921875,
+         "top": 388.1678161621094,
+         "width": 6.25
+        },
+        "text": "Y"
+       },
+       {
+        "rect": {
+         "bottom": 370.8721618652344,
+         "height": 13.0,
+         "left": 694.4771118164062,
+         "right": 700.6333618164062,
+         "top": 357.8721618652344,
+         "width": 6.15625
+        },
+        "text": "Z"
+       },
+       {
+        "rect": {
+         "bottom": 370.8721618652344,
+         "height": 13.0,
+         "left": 696.4771118164062,
+         "right": 702.6333618164062,
+         "top": 357.8721618652344,
+         "width": 6.15625
+        },
+        "text": "Z"
+       },
+       {
+        "rect": {
+         "bottom": 369.8721618652344,
+         "height": 13.0,
+         "left": 695.4771118164062,
+         "right": 701.6333618164062,
+         "top": 356.8721618652344,
+         "width": 6.15625
+        },
+        "text": "Z"
+       },
+       {
+        "rect": {
+         "bottom": 371.8721618652344,
+         "height": 13.0,
+         "left": 695.4771118164062,
+         "right": 701.6333618164062,
+         "top": 358.8721618652344,
+         "width": 6.15625
+        },
+        "text": "Z"
+       },
+       {
+        "rect": {
+         "bottom": 370.8721618652344,
+         "height": 13.0,
+         "left": 695.4771118164062,
+         "right": 701.6333618164062,
+         "top": 357.8721618652344,
+         "width": 6.15625
+        },
+        "text": "Z"
+       },
+       {
+        "rect": {
+         "bottom": 273.0,
+         "height": 20.0,
+         "left": 396.0,
+         "right": 446.8125,
+         "top": 253.0,
+         "width": 50.8125
+        },
+        "text": "Export"
+       },
+       {
+        "rect": {
+         "bottom": 324.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 453.75,
+         "top": 308.0,
+         "width": 57.75
+        },
+        "text": "File name"
+       },
+       {
+        "rect": {
+         "bottom": 322.5,
+         "height": 16.0,
+         "left": 469.25,
+         "right": 525.25,
+         "top": 306.5,
+         "width": 56.0
+        },
+        "text": "model.stl"
+       },
+       {
+        "rect": {
+         "bottom": 324.0,
+         "height": 16.0,
+         "left": 697.75,
+         "right": 756.25,
+         "top": 308.0,
+         "width": 58.5
+        },
+        "text": "Browse\u2026"
+       },
+       {
+        "rect": {
+         "bottom": 360.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.875,
+         "top": 344.0,
+         "width": 43.875
+        },
+        "text": "Save to"
+       },
+       {
+        "rect": {
+         "bottom": 360.0,
+         "height": 16.0,
+         "left": 447.875,
+         "right": 781.1875,
+         "top": 344.0,
+         "width": 333.3125
+        },
+        "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16a"
+       },
+       {
+        "rect": {
+         "bottom": 396.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.6875,
+         "top": 380.0,
+         "width": 43.6875
+        },
+        "text": "Format"
+       },
+       {
+        "rect": {
+         "bottom": 396.0,
+         "height": 16.0,
+         "left": 465.6875,
+         "right": 486.84375,
+         "top": 380.0,
+         "width": 21.15625
+        },
+        "text": "STL"
+       },
+       {
+        "rect": {
+         "bottom": 396.0,
+         "height": 16.0,
+         "left": 512.84375,
+         "right": 538.375,
+         "top": 380.0,
+         "width": 25.53125
+        },
+        "text": "OBJ"
+       },
+       {
+        "rect": {
+         "bottom": 396.0,
+         "height": 16.0,
+         "left": 564.375,
+         "right": 590.6875,
+         "top": 380.0,
+         "width": 26.3125
+        },
+        "text": "3MF"
+       },
+       {
+        "rect": {
+         "bottom": 432.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 427.0625,
+         "top": 416.0,
+         "width": 31.0625
+        },
+        "text": "Units"
+       },
+       {
+        "rect": {
+         "bottom": 432.0,
+         "height": 16.0,
+         "left": 453.0625,
+         "right": 476.375,
+         "top": 416.0,
+         "width": 23.3125
+        },
+        "text": "mm"
+       },
+       {
+        "rect": {
+         "bottom": 432.0,
+         "height": 16.0,
+         "left": 502.375,
+         "right": 520.25,
+         "top": 416.0,
+         "width": 17.875
+        },
+        "text": "cm"
+       },
+       {
+        "rect": {
+         "bottom": 432.0,
+         "height": 16.0,
+         "left": 546.8125,
+         "right": 557.6875,
+         "top": 416.0,
+         "width": 10.875
+        },
+        "text": "in"
+       },
+       {
+        "rect": {
+         "bottom": 468.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 432.3125,
+         "top": 452.0,
+         "width": 36.3125
+        },
+        "text": "Scope"
+       },
+       {
+        "rect": {
+         "bottom": 468.0,
+         "height": 16.0,
+         "left": 458.3125,
+         "right": 513.6875,
+         "top": 452.0,
+         "width": 55.375
+        },
+        "text": "Selection"
+       },
+       {
+        "rect": {
+         "bottom": 468.0,
+         "height": 16.0,
+         "left": 539.6875,
+         "right": 595.6875,
+         "top": 452.0,
+         "width": 56.0
+        },
+        "text": "All visible"
+       },
+       {
+        "rect": {
+         "bottom": 544.0,
+         "height": 14.0,
+         "left": 821.3125,
+         "right": 858.6875,
+         "top": 530.0,
+         "width": 37.375
+        },
+        "text": "Export"
+       },
+       {
+        "rect": {
+         "bottom": 544.0,
+         "height": 14.0,
+         "left": 725.5625,
+         "right": 762.4375,
+         "top": 530.0,
+         "width": 36.875
+        },
+        "text": "Cancel"
+       }
+      ],
+      "painted_status": [
+       "Exported \"f16_cube\" \u2192 model.stl (12 tris)."
+      ],
+      "placement_ok": true,
+      "status": "Exported \"f16_cube\" \u2192 /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16a/model.stl (12 tris).",
+      "status_error": false
+     }
+    },
+    "ui_fix16_export_destination_after_browse": {
+     "passed": false,
+     "failed_key_checks": [
+      "f16_browse_status_visible_full_path"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 9,
+     "checks_ok": 8,
+     "data": {
+      "browse_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16c",
+      "labels_after": [
+       {
+        "rect": {
+         "bottom": 273.0,
+         "height": 20.0,
+         "left": 396.0,
+         "right": 446.8125,
+         "top": 253.0,
+         "width": 50.8125
+        },
+        "text": "Export"
+       },
+       {
+        "rect": {
+         "bottom": 324.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 453.75,
+         "top": 308.0,
+         "width": 57.75
+        },
+        "text": "File name"
+       },
+       {
+        "rect": {
+         "bottom": 360.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.875,
+         "top": 344.0,
+         "width": 43.875
+        },
+        "text": "Save to"
+       },
+       {
+        "rect": {
+         "bottom": 360.0,
+         "height": 16.0,
+         "left": 447.875,
+         "right": 780.53125,
+         "top": 344.0,
+         "width": 332.65625
+        },
+        "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16c"
+       },
+       {
+        "rect": {
+         "bottom": 396.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.6875,
+         "top": 380.0,
+         "width": 43.6875
+        },
+        "text": "Format"
+       },
+       {
+        "rect": {
+         "bottom": 432.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 427.0625,
+         "top": 416.0,
+         "width": 31.0625
+        },
+        "text": "Units"
+       },
+       {
+        "rect": {
+         "bottom": 468.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 432.3125,
+         "top": 452.0,
+         "width": 36.3125
+        },
+        "text": "Scope"
+       }
+      ],
+      "painted_after": [
+       {
+        "rect": {
+         "bottom": 434.1470031738281,
+         "height": 13.0,
+         "left": 743.7454833984375,
+         "right": 750.4329833984375,
+         "top": 421.1470031738281,
+         "width": 6.6875
+        },
+        "text": "X"
+       },
+       {
+        "rect": {
+         "bottom": 434.1470031738281,
+         "height": 13.0,
+         "left": 745.7454833984375,
+         "right": 752.4329833984375,
+         "top": 421.1470031738281,
+         "width": 6.6875
+        },
+        "text": "X"
+       },
+       {
+        "rect": {
+         "bottom": 433.1470031738281,
+         "height": 13.0,
+         "left": 744.7454833984375,
+         "right": 751.4329833984375,
+         "top": 420.1470031738281,
+         "width": 6.6875
+        },
+        "text": "X"
+       },
+       {
+        "rect": {
+         "bottom": 435.1470031738281,
+         "height": 13.0,
+         "left": 744.7454833984375,
+         "right": 751.4329833984375,
+         "top": 422.1470031738281,
+         "width": 6.6875
+        },
+        "text": "X"
+       },
+       {
+        "rect": {
+         "bottom": 434.1470031738281,
+         "height": 13.0,
+         "left": 744.7454833984375,
+         "right": 751.4329833984375,
+         "top": 421.1470031738281,
+         "width": 6.6875
+        },
+        "text": "X"
+       },
+       {
+        "rect": {
+         "bottom": 401.1678161621094,
+         "height": 13.0,
+         "left": 740.2508544921875,
+         "right": 746.5008544921875,
+         "top": 388.1678161621094,
+         "width": 6.25
+        },
+        "text": "Y"
+       },
+       {
+        "rect": {
+         "bottom": 401.1678161621094,
+         "height": 13.0,
+         "left": 742.2508544921875,
+         "right": 748.5008544921875,
+         "top": 388.1678161621094,
+         "width": 6.25
+        },
+        "text": "Y"
+       },
+       {
+        "rect": {
+         "bottom": 400.1678161621094,
+         "height": 13.0,
+         "left": 741.2508544921875,
+         "right": 747.5008544921875,
+         "top": 387.1678161621094,
+         "width": 6.25
+        },
+        "text": "Y"
+       },
+       {
+        "rect": {
+         "bottom": 402.1678161621094,
+         "height": 13.0,
+         "left": 741.2508544921875,
+         "right": 747.5008544921875,
+         "top": 389.1678161621094,
+         "width": 6.25
+        },
+        "text": "Y"
+       },
+       {
+        "rect": {
+         "bottom": 401.1678161621094,
+         "height": 13.0,
+         "left": 741.2508544921875,
+         "right": 747.5008544921875,
+         "top": 388.1678161621094,
+         "width": 6.25
+        },
+        "text": "Y"
+       },
+       {
+        "rect": {
+         "bottom": 370.8721618652344,
+         "height": 13.0,
+         "left": 694.4771118164062,
+         "right": 700.6333618164062,
+         "top": 357.8721618652344,
+         "width": 6.15625
+        },
+        "text": "Z"
+       },
+       {
+        "rect": {
+         "bottom": 370.8721618652344,
+         "height": 13.0,
+         "left": 696.4771118164062,
+         "right": 702.6333618164062,
+         "top": 357.8721618652344,
+         "width": 6.15625
+        },
+        "text": "Z"
+       },
+       {
+        "rect": {
+         "bottom": 369.8721618652344,
+         "height": 13.0,
+         "left": 695.4771118164062,
+         "right": 701.6333618164062,
+         "top": 356.8721618652344,
+         "width": 6.15625
+        },
+        "text": "Z"
+       },
+       {
+        "rect": {
+         "bottom": 371.8721618652344,
+         "height": 13.0,
+         "left": 695.4771118164062,
+         "right": 701.6333618164062,
+         "top": 358.8721618652344,
+         "width": 6.15625
+        },
+        "text": "Z"
+       },
+       {
+        "rect": {
+         "bottom": 370.8721618652344,
+         "height": 13.0,
+         "left": 695.4771118164062,
+         "right": 701.6333618164062,
+         "top": 357.8721618652344,
+         "width": 6.15625
+        },
+        "text": "Z"
+       },
+       {
+        "rect": {
+         "bottom": 273.0,
+         "height": 20.0,
+         "left": 396.0,
+         "right": 446.8125,
+         "top": 253.0,
+         "width": 50.8125
+        },
+        "text": "Export"
+       },
+       {
+        "rect": {
+         "bottom": 324.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 453.75,
+         "top": 308.0,
+         "width": 57.75
+        },
+        "text": "File name"
+       },
+       {
+        "rect": {
+         "bottom": 323.0,
+         "height": 16.0,
+         "left": 469.75,
+         "right": 508.4375,
+         "top": 307.0,
+         "width": 38.6875
+        },
+        "text": "out.stl"
+       },
+       {
+        "rect": {
+         "bottom": 324.0,
+         "height": 16.0,
+         "left": 697.75,
+         "right": 756.25,
+         "top": 308.0,
+         "width": 58.5
+        },
+        "text": "Browse\u2026"
+       },
+       {
+        "rect": {
+         "bottom": 360.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.875,
+         "top": 344.0,
+         "width": 43.875
+        },
+        "text": "Save to"
+       },
+       {
+        "rect": {
+         "bottom": 360.0,
+         "height": 16.0,
+         "left": 447.875,
+         "right": 780.53125,
+         "top": 344.0,
+         "width": 332.65625
+        },
+        "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16c"
+       },
+       {
+        "rect": {
+         "bottom": 396.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.6875,
+         "top": 380.0,
+         "width": 43.6875
+        },
+        "text": "Format"
+       },
+       {
+        "rect": {
+         "bottom": 396.0,
+         "height": 16.0,
+         "left": 465.6875,
+         "right": 486.84375,
+         "top": 380.0,
+         "width": 21.15625
+        },
+        "text": "STL"
+       },
+       {
+        "rect": {
+         "bottom": 396.0,
+         "height": 16.0,
+         "left": 512.84375,
+         "right": 538.375,
+         "top": 380.0,
+         "width": 25.53125
+        },
+        "text": "OBJ"
+       },
+       {
+        "rect": {
+         "bottom": 396.0,
+         "height": 16.0,
+         "left": 564.375,
+         "right": 590.6875,
+         "top": 380.0,
+         "width": 26.3125
+        },
+        "text": "3MF"
+       },
+       {
+        "rect": {
+         "bottom": 432.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 427.0625,
+         "top": 416.0,
+         "width": 31.0625
+        },
+        "text": "Units"
+       },
+       {
+        "rect": {
+         "bottom": 432.0,
+         "height": 16.0,
+         "left": 453.0625,
+         "right": 476.375,
+         "top": 416.0,
+         "width": 23.3125
+        },
+        "text": "mm"
+       },
+       {
+        "rect": {
+         "bottom": 432.0,
+         "height": 16.0,
+         "left": 502.375,
+         "right": 520.25,
+         "top": 416.0,
+         "width": 17.875
+        },
+        "text": "cm"
+       },
+       {
+        "rect": {
+         "bottom": 432.0,
+         "height": 16.0,
+         "left": 546.8125,
+         "right": 557.6875,
+         "top": 416.0,
+         "width": 10.875
+        },
+        "text": "in"
+       },
+       {
+        "rect": {
+         "bottom": 468.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 432.3125,
+         "top": 452.0,
+         "width": 36.3125
+        },
+        "text": "Scope"
+       },
+       {
+        "rect": {
+         "bottom": 468.0,
+         "height": 16.0,
+         "left": 458.3125,
+         "right": 513.6875,
+         "top": 452.0,
+         "width": 55.375
+        },
+        "text": "Selection"
+       },
+       {
+        "rect": {
+         "bottom": 468.0,
+         "height": 16.0,
+         "left": 539.6875,
+         "right": 595.6875,
+         "top": 452.0,
+         "width": 56.0
+        },
+        "text": "All visible"
+       },
+       {
+        "rect": {
+         "bottom": 544.0,
+         "height": 14.0,
+         "left": 821.3125,
+         "right": 858.6875,
+         "top": 530.0,
+         "width": 37.375
+        },
+        "text": "Export"
+       },
+       {
+        "rect": {
+         "bottom": 544.0,
+         "height": 14.0,
+         "left": 725.5625,
+         "right": 762.4375,
+         "top": 530.0,
+         "width": 36.875
+        },
+        "text": "Cancel"
+       }
+      ],
+      "painted_status": [
+       "Exported \"f16_cube\" \u2192 out.stl (12 tris)."
+      ],
+      "proj": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16b",
+      "status": "Exported \"f16_cube\" \u2192 /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16c/out.stl (12 tris).",
+      "status_error": false
+     }
+    },
+    "ui_fix16_export_absolute_filename": {
+     "passed": false,
+     "failed_key_checks": [
+      "f16_abs_status_visible_full_path"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 11,
+     "checks_ok": 10,
+     "data": {
+      "abs_file": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl",
+      "painted_status": [
+       "Exported \"f16_cube\" \u2192 typed.stl (12 tris)."
+      ],
+      "proj": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d",
+      "status": "Exported \"f16_cube\" \u2192 /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris).",
+      "status_error": false,
+      "sub_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub",
+      "sub_status": "Exported \"f16_cube\" \u2192 /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub/part.stl (12 tris)."
+     }
+    },
+    "ui_fix16_export_status_full_path": {
+     "passed": false,
+     "failed_key_checks": [
+      "f16_status_out_status_visible_full_path",
+      "f16_status_in_status_visible_relative",
+      "f16_status_abs_inside_status_visible_relative"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 13,
+     "checks_ok": 10,
+     "data": {
+      "cwd": "/home/sheppe/projects/fettle",
+      "inside_expected": "Exported \"f16_cube\" \u2192 target/fix16_status_inside/model.stl (12 tris).",
+      "inside_status": "Exported \"f16_cube\" \u2192 target/fix16_status_inside/model.stl (12 tris).",
+      "outside_expected": "Exported \"f16_cube\" \u2192 /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16f/model.stl (12 tris).",
+      "outside_status": "Exported \"f16_cube\" \u2192 /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16f/model.stl (12 tris)."
+     }
+    },
+    "ui_fix16_export_long_path_row": {
+     "passed": true,
+     "failed_key_checks": [],
+     "missing_key_checks": [],
+     "checks_total": 9,
+     "checks_ok": 9,
+     "data": {
+      "frame": {
+       "bottom": 566.0,
+       "height": 332.0,
+       "left": 379.0,
+       "right": 901.0,
+       "top": 234.0,
+       "width": 522.0
+      },
+      "long_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-path-tail-MARKER-04",
+      "status": "Exported \"f16_cube\" \u2192 /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-path-tail-MARKER-04/model.stl (12 tris).",
+      "status_error": false,
+      "tooltip_texts": [
+       "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-path-tail-MARKER-04"
+      ],
+      "visible": "/home/sheppe/.hermes/cache/\u2026f16-long-path-tail-MARKER-04",
+      "visible_rect": {
+       "bottom": 360.0,
+       "height": 16.0,
+       "left": 447.875,
+       "right": 827.0625,
+       "top": 344.0,
+       "width": 379.1875
+      }
+     }
+    },
+    "ui_fix16_export_destination_states": {
+     "passed": true,
+     "failed_key_checks": [],
+     "missing_key_checks": [],
+     "checks_total": 6,
+     "checks_ok": 6,
+     "data": {
+      "empty_row": [
+       {
+        "rect": {
+         "bottom": 271.0,
+         "height": 20.0,
+         "left": 396.0,
+         "right": 446.8125,
+         "top": 251.0,
+         "width": 50.8125
+        },
+        "text": "Export"
+       },
+       {
+        "rect": {
+         "bottom": 322.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 453.75,
+         "top": 306.0,
+         "width": 57.75
+        },
+        "text": "File name"
+       },
+       {
+        "rect": {
+         "bottom": 358.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.875,
+         "top": 342.0,
+         "width": 43.875
+        },
+        "text": "Save to"
+       },
+       {
+        "rect": {
+         "bottom": 358.0,
+         "height": 16.0,
+         "left": 447.875,
+         "right": 782.0625,
+         "top": 342.0,
+         "width": 334.1875
+        },
+        "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g"
+       },
+       {
+        "rect": {
+         "bottom": 394.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.6875,
+         "top": 378.0,
+         "width": 43.6875
+        },
+        "text": "Format"
+       },
+       {
+        "rect": {
+         "bottom": 430.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 427.0625,
+         "top": 414.0,
+         "width": 31.0625
+        },
+        "text": "Units"
+       },
+       {
+        "rect": {
+         "bottom": 466.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 432.3125,
+         "top": 450.0,
+         "width": 36.3125
+        },
+        "text": "Scope"
+       },
+       {
+        "rect": {
+         "bottom": 507.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 638.625,
+         "top": 491.0,
+         "width": 242.625
+        },
+        "text": "Nothing to export \u2014 the scene is empty."
+       }
+      ],
+      "proj": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g",
+      "status_after_repair": "Repaired \u2014 ready to export.",
+      "warning_row": [
+       {
+        "rect": {
+         "bottom": 262.0,
+         "height": 20.0,
+         "left": 396.0,
+         "right": 446.8125,
+         "top": 242.0,
+         "width": 50.8125
+        },
+        "text": "Export"
+       },
+       {
+        "rect": {
+         "bottom": 313.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 453.75,
+         "top": 297.0,
+         "width": 57.75
+        },
+        "text": "File name"
+       },
+       {
+        "rect": {
+         "bottom": 349.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.875,
+         "top": 333.0,
+         "width": 43.875
+        },
+        "text": "Save to"
+       },
+       {
+        "rect": {
+         "bottom": 349.0,
+         "height": 16.0,
+         "left": 447.875,
+         "right": 782.0625,
+         "top": 333.0,
+         "width": 334.1875
+        },
+        "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g"
+       },
+       {
+        "rect": {
+         "bottom": 385.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 439.6875,
+         "top": 369.0,
+         "width": 43.6875
+        },
+        "text": "Format"
+       },
+       {
+        "rect": {
+         "bottom": 421.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 427.0625,
+         "top": 405.0,
+         "width": 31.0625
+        },
+        "text": "Units"
+       },
+       {
+        "rect": {
+         "bottom": 457.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 432.3125,
+         "top": 441.0,
+         "width": 36.3125
+        },
+        "text": "Scope"
+       },
+       {
+        "rect": {
+         "bottom": 498.0,
+         "height": 16.0,
+         "left": 396.0,
+         "right": 859.46875,
+         "top": 482.0,
+         "width": 463.46875
+        },
+        "text": "Warning: the model is not watertight \u2014 slicers may fail or produce bad prints."
+       }
+      ]
+     }
+    }
+   },
+   "stdout_tail": "0.06s)\nPASS ui_fix_shell_fixes 6/6 (0.07s)\nPASS ui_fix_t7_viewport 11/11 (0.07s)\nPASS ui_fix_t8_dialogs 6/6 (2.1s)\nPASS ui_fix_r3_fixes 3/3 (0.2s)\nPASS ui_fix_r3_props 1/1 (0.06s)\nPASS ui_fix_t8_shrinkwrap 2/2 (0.11s)\nPASS ui_fix_t7_hint_layout 2/2 (0.03s)\nPASS ui_fix_t9_selection 7/7 (0.13s)\nPASS ui_fix_t10_simplify 8/8 (0.22s)\nPASS ui_fix_r5_2_shortcuts 4/4 (0.07s)\nPASS ui_fix_p2_polish 4/4 (0.1s)\nPASS ui_fix13_cancel_repair 23/23 (228.71s)\nPASS ui_fix14_repair_dialog_states 21/21 (0.27s)\nPASS ui_fix14_recovery_deep 4/4 (0.47s)\nPASS ui_fix14_dragon_repair 6/6 (18.05s)\nPASS ui_fix15_boolean_dragon_subtract 11/11 (25.53s)\nPASS ui_fix15_boolean_owlbear_sphere 11/11 (92.55s)\nPASS ui_fix15_boolean_error_copy 6/6 (0.26s)\nPASS ui_fix15_boolean_sync_small 7/7 (0.19s)\nFAIL ui_fix16_export_destination_on_open 9/10 (0.03s) failed=['f16_onopen_status_visible_full_path']\nFAIL ui_fix16_export_destination_after_browse 8/9 (0.03s) failed=['f16_browse_status_visible_full_path']\nFAIL ui_fix16_export_absolute_filename 10/11 (0.05s) failed=['f16_abs_status_visible_full_path']\nFAIL ui_fix16_export_status_full_path 10/13 (0.07s) failed=['f16_status_out_status_visible_full_path', 'f16_status_in_status_visible_relative', 'f16_status_abs_inside_status_visible_relative']\nPASS ui_fix16_export_long_path_row 9/9 (0.07s)\nPASS ui_fix16_export_destination_states 6/6 (0.03s)\nHARNESS FAIL cases 76/80 checks 579/585 -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix10/after/harness/summary.json\n",
+   "stderr_tail": "",
+   "elapsed_s": 546.17
+  },
+  "checks": {
+   "ok": true,
+   "checks": {
+    "fmt": true,
+    "clippy": true,
+    "layers": true,
+    "license": true,
+    "spdx_pass": true,
+    "docs_pass": true,
+    "docs_27": true,
+    "workspace_tests": true,
+    "static_audit": true
+   },
+   "docs_summary": "27/27",
+   "spdx_files_checked": 99,
+   "spdx_missing": 0,
+   "workspace_tests": {
+    "passed": 299,
+    "failed": 0,
+    "ignored": 0
+   },
+   "items": {
+    "fmt": {
+     "exit": 0,
+     "wall_s": 0.835,
+     "tail": ""
+    },
+    "clippy": {
+     "exit": 0,
+     "wall_s": 2.059,
+     "tail": "   Compiling fettle-app v0.2.0 (/home/sheppe/projects/fettle/crates/app)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.00s\n"
+    },
+    "layers": {
+     "exit": 0,
+     "wall_s": 0.483,
+     "tail": "xtask layers: OK \u2014 10 core crate(s) checked, no UI dependencies (fettle-bench, fettle-cli, fettle-corpusgen, fettle-geom, fettle-io, fettle-kernel, fettle-ops, fettle-repair, fettle-scene, xtask).\n  rule: core crates must not depend on egui/eframe/wgpu/winit or UI shell crates\n"
+    },
+    "license": {
+     "exit": 0,
+     "wall_s": 0.079,
+     "tail": "license-headers: scanned 99 Rust files under crates, xtask, fuzz/ (target/ excluded)\nPASS Cargo.toml [workspace.package] license = \"MIT\"\nPASS LICENSE contains 'MIT License'\nRESULT: PASS \u2014 99/99 files with SPDX, 0 missing\n"
+    },
+    "spdx": {
+     "exit": 0,
+     "wall_s": 0.064,
+     "tail": "PASS directory_exists:crates \nPASS directory_exists:xtask \nPASS directory_exists:fuzz \nPASS spdx_header_all_rs_first_2_lines \nPASS workspace_package_license_mit \nPASS license_file_exists \nPASS license_contains_MIT_License \nSPDX CHECK: PASS \u2014 99 rs files, 0 missing headers\n"
+    },
+    "docs": {
+     "exit": 0,
+     "wall_s": 0.098,
+     "tail": " code_of_conduct_mentions_Contributor_Covenant \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/bug_report.yml \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/feature_request.yml \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/config.yml \nPASS bug_report_yaml_parses \nPASS bug_report_has_crash_yes_no_field \nPASS bug_report_has_repair_outcome_field \nPASS issue_config_yaml_parses \nPASS changelog_has_unreleased \nPASS changelog_has_0_1_0 \nPASS readme_hero_image_exists_nonempty \nPASS doc_exists:docs/phase4/BETA_PLAN.md \nPASS doc_exists:docs/RELEASE_CHECKLIST.md \nPASS doc_exists:docs/releases/v1.0.0.md \nPASS beta_plan_states_95pct_crash_free \nPASS beta_plan_states_85pct_repair_success \nPASS beta_plan_states_P0_data_loss \nPASS beta_plan_states_no_telemetry \nDOCS CHECK: PASS \u2014 27/27 checks\n"
+    },
+    "test": {
+     "exit": 0,
+     "wall_s": 149.193,
+     "tail": "out/project-6fb9532d2da3f1d4)\n     Running tests/proptest_scene.rs (target/debug/build/fettle-scene/7e392684a25c694e/out/proptest_scene-7e392684a25c694e)\n     Running tests/repair_cancel.rs (target/debug/build/fettle-scene/1991e53ab5cc8919/out/repair_cancel-1991e53ab5cc8919)\n     Running tests/repair_meta.rs (target/debug/build/fettle-scene/4dadaaef7f20e179/out/repair_meta-4dadaaef7f20e179)\n     Running tests/simplify_guard.rs (target/debug/build/fettle-scene/1a15284da08fd9ce/out/simplify_guard-1a15284da08fd9ce)\n     Running unittests src/main.rs (target/debug/build/xtask/92f4ee82a1cb3d8e/out/xtask-92f4ee82a1cb3d8e)\n   Doc-tests fettle_app\n   Doc-tests fettle_geom\n   Doc-tests fettle_io\n   Doc-tests fettle_kernel\n   Doc-tests fettle_ops\n   Doc-tests fettle_repair\n   Doc-tests fettle_scene\n"
+    },
+    "static_audit": {
+     "exit": 0,
+     "wall_s": 0.139,
+     "tail": "f OpReason reason enum (D-F9-12 error mapping; no geometry call)\n  ALLOWED lib.rs:1028 /// `fettle_ops::relief::lithophane` grid clamp + `heightfield_mesh` layout). \u2014 doc/comment reference (not a call)\n  ALLOWED lib.rs:10045 let mut a = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap(); \u2014 test-only code (#[cfg(test)] module)\n  ALLOWED lib.rs:10046 let mut b = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap(); \u2014 test-only code (#[cfg(test)] module)\n  ALLOWED viewport.rs:1566 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings) \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n  ALLOWED viewport.rs:1685 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings).unwrap(); \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n"
+    }
+   },
+   "elapsed_s": 152.95
+  }
+ },
+ "finished": "2026-12-28T15:18:37-0700",
+ "passed": false
+}

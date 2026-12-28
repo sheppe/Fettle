@@ -10,22 +10,22 @@
       "detail": {
         "case": "long_path",
         "clicked": true,
-        "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-04-xxxxxxxxxxxxxxxxxxxx/f16_cube.stl",
+        "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-path-tail-MARKER-04/f16_cube.stl",
         "object_name": "f16_cube",
         "objects": 1,
         "opened": true,
-        "project_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-04-xxxxxxxxxxxxxxxxxxxx",
+        "project_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-path-tail-MARKER-04",
         "project_dir_ok": true,
         "timed_out": false,
         "tris": 12,
-        "wall_s": 0.008547112
+        "wall_s": 0.009426642
       }
     },
     {
       "name": "f16_long_dialog_open",
       "ok": true,
       "detail": {
-        "long_dir_len": 247
+        "long_dir_len": 228
       }
     },
     {
@@ -100,15 +100,15 @@
         "a11y_has_full_path": false,
         "a11y_value_full": null,
         "a11y_value_rect": null,
-        "full_len": 247
+        "full_len": 228
       }
     },
     {
       "name": "f16_long_row_visible_truncated",
       "ok": false,
       "detail": {
-        "expected_56": "/home/sheppe/.hermes/cache/…ment-04-xxxxxxxxxxxxxxxxxxxx",
-        "full": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-04-xxxxxxxxxxxxxxxxxxxx",
+        "expected_56": "/home/sheppe/.hermes/cache/…f16-long-path-tail-MARKER-04",
+        "full": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-path-tail-MARKER-04",
         "max_chars": 56,
         "painted_long_paths": [
           {
@@ -501,8 +501,8 @@
       "name": "f16_long_row_keeps_tail",
       "ok": false,
       "detail": {
-        "tail_segment": "f16-long-folder-segment-04-xxxxxxxxxxxxxxxxxxxx",
-        "tail_short": "f16-long-fol",
+        "tail12": "il-MARKER-04",
+        "tail_segment": "f16-long-path-tail-MARKER-04",
         "visible": null
       }
     },
@@ -520,9 +520,9 @@
       "detail": {
         "dialog_closed": true,
         "exists": true,
-        "expected": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-04-xxxxxxxxxxxxxxxxxxxx/model.stl (12 tris).",
+        "expected": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-path-tail-MARKER-04/model.stl (12 tris).",
         "exported": true,
-        "file": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-04-xxxxxxxxxxxxxxxxxxxx/model.stl",
+        "file": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-path-tail-MARKER-04/model.stl",
         "status": "Exported \"f16_cube\" → model.stl (12 tris)."
       }
     }
@@ -530,7 +530,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 29.02068,
+  "elapsed_ms": 30.083695000000002,
   "data": {
     "frame": {
       "bottom": 548.0,
@@ -540,7 +540,7 @@
       "top": 252.0,
       "width": 522.0
     },
-    "long_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-04-xxxxxxxxxxxxxxxxxxxx",
+    "long_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16long/f16-long-folder-segment-01-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-02-xxxxxxxxxxxxxxxxxxxx/f16-long-folder-segment-03-xxxxxxxxxxxxxxxxxxxx/f16-long-path-tail-MARKER-04",
     "status": "Exported \"f16_cube\" → model.stl (12 tris).",
     "status_error": false,
     "tooltip_texts": [],

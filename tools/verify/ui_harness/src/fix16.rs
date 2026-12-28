@@ -305,6 +305,15 @@ fn f16_dialog_painted_with(h: &AppHarness, text: &str) -> Option<egui::Rect> {
         .map(|(_, rc)| rc)
 }
 
+/// Visible status-bar texts painted as "Exported …" (what the user reads).
+fn f16_painted_status_texts(h: &AppHarness) -> Vec<String> {
+    f16_painted_texts(h)
+        .into_iter()
+        .map(|(t, _)| t)
+        .filter(|t| t.starts_with("Exported"))
+        .collect()
+}
+
 /// The `File name` text field: (value, rect, focused).
 fn f16_file_name_field(h: &AppHarness) -> Option<(String, egui::Rect, bool)> {
     h.query_all_by_label("File name")
@@ -488,6 +497,7 @@ pub fn export_destination_on_open(r: &mut HarnessReport, out_dir: &Path) {
         "f16_onopen_filename_autofocus",
         "f16_onopen_enter_submits_export",
         "f16_onopen_status_full_path",
+        "f16_onopen_status_visible_full_path",
     ];
     let Some(mut h) = f16_build_imported(
         r, "on_open", out_dir, &proj, F16_CUBE, 12, F16_OBJ, checks[0],
@@ -669,7 +679,16 @@ pub fn export_destination_on_open(r: &mut HarnessReport, out_dir: &Path) {
         status_ok,
         Some(json!({"status": status, "expected": expected})),
     );
+    let painted_status = f16_painted_status_texts(&h);
+    let visible_ok = painted_status.iter().any(|t| t == &expected);
+    f16_chk(
+        r,
+        checks[9],
+        visible_ok,
+        Some(json!({"painted_status": painted_status, "expected": expected})),
+    );
     r.data = json!({
+        "painted_status": painted_status,
         "folder": folder, "labels": f16_labels_json(&row.labels),
         "painted": f16_painted_json(&row.painted),
         "placement_ok": placement_ok, "status": status, "status_error": h.state().status_error,
@@ -694,6 +713,7 @@ pub fn export_destination_after_browse(r: &mut HarnessReport, out_dir: &Path) {
         "f16_browse_field_keeps_base_name",
         "f16_browse_export_writes_browse_dir",
         "f16_browse_status_full_path",
+        "f16_browse_status_visible_full_path",
     ];
     let Some(mut h) = f16_build_imported(
         r,
@@ -808,7 +828,15 @@ pub fn export_destination_after_browse(r: &mut HarnessReport, out_dir: &Path) {
         status_ok,
         Some(json!({"status": status, "expected": expected})),
     );
+    let painted_status = f16_painted_status_texts(&h);
+    f16_chk(
+        r,
+        checks[8],
+        painted_status.iter().any(|t| t == &expected),
+        Some(json!({"painted_status": painted_status, "expected": expected})),
+    );
     r.data = json!({
+        "painted_status": painted_status,
         "proj": proj, "browse_dir": browse, "labels_after": f16_labels_json(&row1.labels),
         "painted_after": f16_painted_json(&row1.painted),
         "status": status, "status_error": h.state().status_error,
@@ -836,6 +864,7 @@ pub fn export_absolute_filename(r: &mut HarnessReport, out_dir: &Path) {
         "f16_abs_row_shows_typed_folder",
         "f16_abs_export_writes_typed_path",
         "f16_abs_status_full_path",
+        "f16_abs_status_visible_full_path",
     ];
     let Some(mut h) = f16_build_imported(
         r, "absolute", out_dir, &proj, F16_CUBE, 12, F16_OBJ, checks[0],
@@ -996,7 +1025,15 @@ pub fn export_absolute_filename(r: &mut HarnessReport, out_dir: &Path) {
         status == expected,
         Some(json!({"status": status, "expected": expected})),
     );
+    let painted_status = f16_painted_status_texts(&h);
+    f16_chk(
+        r,
+        checks[10],
+        painted_status.iter().any(|t| t == &expected),
+        Some(json!({"painted_status": painted_status, "expected": expected})),
+    );
     r.data = json!({
+        "painted_status": painted_status,
         "proj": proj, "sub_dir": sub_dir, "abs_file": abs_file,
         "sub_status": sub_status, "status": status, "status_error": h.state().status_error,
     });
@@ -1024,6 +1061,7 @@ pub fn export_status_full_path(r: &mut HarnessReport, out_dir: &Path) {
         "f16_status_out_exported",
         "f16_status_out_status_full_path",
         "f16_status_out_status_not_bare",
+        "f16_status_out_status_visible_full_path",
     ];
     let mut out_status = String::new();
     let mut out_expected = String::new();
@@ -1073,6 +1111,13 @@ pub fn export_status_full_path(r: &mut HarnessReport, out_dir: &Path) {
                 && !out_status.contains("→ model.stl "),
             Some(json!({"status": out_status})),
         );
+        let painted_status = f16_painted_status_texts(&h);
+        f16_chk(
+            r,
+            out_checks[4],
+            painted_status.iter().any(|t| t == &out_expected),
+            Some(json!({"painted_status": painted_status, "expected": out_expected})),
+        );
     } else {
         f16_fail_rest(
             r,
@@ -1088,6 +1133,7 @@ pub fn export_status_full_path(r: &mut HarnessReport, out_dir: &Path) {
         "f16_status_in_exported",
         "f16_status_in_status_relative",
         "f16_status_in_status_not_absolute",
+        "f16_status_in_status_visible_relative",
     ];
     let mut in_status = String::new();
     let mut in_expected = String::new();
@@ -1135,6 +1181,13 @@ pub fn export_status_full_path(r: &mut HarnessReport, out_dir: &Path) {
             !in_status.is_empty() && !in_status.contains(&cwd.to_string_lossy().into_owned()),
             Some(json!({"status": in_status, "cwd": cwd})),
         );
+        let painted_in = f16_painted_status_texts(&h);
+        f16_chk(
+            r,
+            in_checks[4],
+            painted_in.iter().any(|t| t == &in_expected),
+            Some(json!({"painted_status": painted_in, "expected": in_expected})),
+        );
         // --- Part 3: absolute path typed under cwd -> cwd-relative --------
         // (UX_DELTA §4: supersedes the old "absolute as typed" branch.)
         let open3 = f16_open_export(&mut h);
@@ -1174,6 +1227,13 @@ pub fn export_status_full_path(r: &mut HarnessReport, out_dir: &Path) {
             status3 == expected3 && !expected3.is_empty(),
             Some(json!({"status": status3, "expected": expected3})),
         );
+        let painted3 = f16_painted_status_texts(&h);
+        f16_chk(
+            r,
+            "f16_status_abs_inside_status_visible_relative",
+            painted3.iter().any(|t| t == &expected3),
+            Some(json!({"painted_status": painted3, "expected": expected3})),
+        );
         for p in [&inside, &abs_inside] {
             let _ = std::fs::remove_dir_all(p);
         }
@@ -1198,12 +1258,15 @@ pub fn export_status_full_path(r: &mut HarnessReport, out_dir: &Path) {
 pub fn export_long_path_row(r: &mut HarnessReport, out_dir: &Path) {
     let _case_dir = f6_abs(out_dir, "long_path");
     let seg = |i: usize| format!("f16-long-folder-segment-{i:02}-xxxxxxxxxxxxxxxxxxxx");
+    // 28-char last segment: the 56-char middle truncation keeps a 28-char
+    // suffix, so the entire folder-name tail stays visible (UX_DELTA §3).
+    let last_seg = "f16-long-path-tail-MARKER-04";
     let long = PathBuf::from(F16_SCRATCH)
         .join("t16long")
         .join(seg(1))
         .join(seg(2))
         .join(seg(3))
-        .join(seg(4));
+        .join(last_seg);
     let full = long.to_string_lossy().into_owned();
     let checks = [
         "f16_long_fixture_imported",
@@ -1315,20 +1378,24 @@ pub fn export_long_path_row(r: &mut HarnessReport, out_dir: &Path) {
         })),
     );
     let tail_seg = long.file_name().and_then(|s| s.to_str()).unwrap_or("");
-    let tail_short: String = tail_seg.chars().take(12).collect();
+    let tail12: String = tail_seg
+        .chars()
+        .rev()
+        .take(12)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
     let keeps_tail = visible
         .as_ref()
-        .map(|(t, _)| {
-            t.starts_with('/')
-                && (t.contains(tail_seg) || t.ends_with(&tail_short) || t.contains(&tail_short))
-        })
+        .map(|(t, _)| t.starts_with('/') && (t.ends_with(&tail12) || t.contains(tail_seg)))
         .unwrap_or(false);
     f16_chk(
         r,
         checks[6],
         keeps_tail,
         Some(json!({"visible": visible.as_ref().map(|(t, _)| t.clone()),
-                    "tail_segment": tail_seg, "tail_short": tail_short})),
+                    "tail_segment": tail_seg, "tail12": tail12})),
     );
     // Full path reachable via hover tooltip (UX_DELTA §3).
     let hover_pos = visible
