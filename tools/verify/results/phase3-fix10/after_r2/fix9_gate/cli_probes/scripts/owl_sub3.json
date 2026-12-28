@@ -1,0 +1,33 @@
+{
+ "version": 1,
+ "unit": "mm",
+ "commands": [
+  {
+   "cmd": "import",
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/owlbear_repaired.stl"
+  },
+  {
+   "cmd": "add",
+   "kind": "cylinder",
+   "radius": 4,
+   "height": 20,
+   "at": [
+    -52.7,
+    -13.8,
+    2
+   ]
+  },
+  {
+   "cmd": "boolean",
+   "op": "subtract",
+   "targets": [
+    "owlbear_repaired",
+    "Cylinder 1"
+   ]
+  },
+  {
+   "cmd": "export",
+   "path": "owl_sub3_out.stl"
+  }
+ ]
+}

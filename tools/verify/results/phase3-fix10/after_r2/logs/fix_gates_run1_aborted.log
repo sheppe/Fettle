@@ -1,0 +1,10 @@
+=== fix9 gate 2026-12-28T15:51:40-07:00 head=5609e91 ===
+PASS probes (543.14s)
+PASS kernel_validate (38.22s)
+PASS combine_cli (10.26s)
+PASS error_copy_cli (0.0s)
+FAIL repair_honesty (9.6s) failed=['honest_self_intersection_status']
+PASS corpus_boolean (9.35s)
+bash: [252458: 1 (255)] tcsetattr: Inappropriate ioctl for device
+FIX9_EXIT=143
+=== fix8 gate 2026-12-28T16:02:48-07:00 ===

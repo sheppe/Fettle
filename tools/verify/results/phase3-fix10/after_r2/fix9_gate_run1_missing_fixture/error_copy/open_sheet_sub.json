@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "unit": "mm",
+ "commands": [
+  {
+   "cmd": "import",
+   "path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix10/after_r2/fix9_gate/error_copy/quad_sheet.stl"
+  },
+  {
+   "cmd": "add",
+   "kind": "box",
+   "size": [
+    20,
+    20,
+    20
+   ],
+   "at": [
+    5,
+    5,
+    2
+   ]
+  },
+  {
+   "cmd": "boolean",
+   "op": "subtract",
+   "targets": [
+    "quad_sheet",
+    "Box 1"
+   ]
+  }
+ ]
+}

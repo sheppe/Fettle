@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "unit": "mm",
+ "commands": [
+  {
+   "cmd": "import",
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/owlbear_repaired.stl"
+  },
+  {
+   "cmd": "add",
+   "kind": "sphere",
+   "radius": 4,
+   "at": [
+    -52.7,
+    -13.8,
+    12
+   ]
+  },
+  {
+   "cmd": "boolean",
+   "op": "subtract",
+   "targets": [
+    "owlbear_repaired",
+    "Sphere 1"
+   ]
+  },
+  {
+   "cmd": "export",
+   "path": "owl_sub5_out.stl"
+  }
+ ]
+}

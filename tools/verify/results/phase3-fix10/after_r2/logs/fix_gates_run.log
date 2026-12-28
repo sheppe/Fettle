@@ -1,0 +1,31 @@
+=== fix9 gate 2026-12-28T16:03:09-07:00 head=5609e91 ===
+PASS probes (527.71s)
+PASS kernel_validate (37.09s)
+PASS combine_cli (9.97s)
+PASS error_copy_cli (0.0s)
+PASS repair_honesty (12.44s)
+PASS corpus_boolean (9.06s)
+PASS harness (353.49s)
+PASS checks (124.8s)
+GATE PASS -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix10/after_r2/fix9_gate/gate.json
+FIX9_EXIT=0
+=== fix8 gate 2026-12-28T16:21:05-07:00 ===
+PASS dragon_repair (15.89s)
+PASS dragon_deep (16.13s)
+PASS owlbear (119.47s)
+PASS corpus_sweep (20.27s)
+PASS harness (350.85s)
+PASS checks (123.89s)
+GATE PASS -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix10/after_r2/fix8_gate/gate.json
+FIX8_EXIT=0
+=== fix7 gate 2026-12-28T16:31:52-07:00 ===
+PASS deep_owner (73.69s)
+PASS deep_owner_repeat (64.45s)
+PASS deep_max_time_1 (50.33s)
+  NOTE deep_max_time_1: target missed: wall_s=4.57 > target 2.0 (rounds=0)
+PASS sigint_cancel (2.0s)
+PASS matrix (88.61s)
+PASS owner_ops (439.48s)
+PASS checks (123.74s)
+GATE PASS -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix10/after_r2/fix7_gate/gate.json
+FIX7_EXIT=0

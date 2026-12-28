@@ -1,0 +1,7 @@
+fettle run — /home/sheppe/projects/fettle/tools/verify/results/phase3-fix10/after_r2/fix9_gate/cli_probes/scripts/owl_merge.json (unit mm, 4 commands).
+Imported "owlbear_repaired" — 1,600,010 tris (stl).
+Added Box "Box 1" — 10 × 10 × 10 mm.
+Boolean: Merge (2 operands) — "owlbear_repaired" + "Box 1" → "owlbear_repaired" (1 object, 1,570,984 tris).
+Note: the result inherits self-intersections from "owlbear_repaired".
+Exported "owlbear_repaired" → probes/owl_merge_out.stl (1,570,984 tris).
+Script finished — 4 commands, 0 errors.

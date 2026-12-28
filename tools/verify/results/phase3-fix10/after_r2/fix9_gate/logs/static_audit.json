@@ -1,0 +1,544 @@
+{
+  "schema": "fettle.verify.phase3_static_audit/1",
+  "files_scanned": [
+    "lib.rs",
+    "main.rs",
+    "nav.rs",
+    "theme.rs",
+    "viewport.rs"
+  ],
+  "engine_command_call_sites": 69,
+  "engine_execute_or_run_command_sites": 31,
+  "command_refs": 63,
+  "mutation_pattern_hits": 18,
+  "mutation_violations": 0,
+  "geometry_crate_hits": 6,
+  "geometry_crate_violations": 0,
+  "mutation_hits": [
+    {
+      "file": "lib.rs",
+      "line": 9701,
+      "text": "app.engine.scene.objects.clear();",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 9715,
+      "text": "app.engine.scene.selection = vec![id_big];",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 9719,
+      "text": "app.engine.scene.selection = vec![id_small, id_big];",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 9973,
+      "text": "app.engine.scene.objects.clear();",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 9975,
+      "text": "app.engine.scene.objects.push(Object::new(",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 9985,
+      "text": "app.engine.scene.selection = vec![id];",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10017,
+      "text": "app.engine.scene.objects.clear();",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10019,
+      "text": "app.engine.scene.objects.push(Object::new(",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10029,
+      "text": "app.engine.scene.selection = vec![id];",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10238,
+      "text": "app.engine.scene.objects.clear();",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10242,
+      "text": "app.engine.scene.objects.push(Object::new(",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10252,
+      "text": "app.engine.scene.selection = vec![id];",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "viewport.rs",
+      "line": 1688,
+      "text": "scene.objects.push(fettle_scene::model::Object::new(",
+      "allowed": true,
+      "reason": "perf-only temporary scene construction (run_perf/perf_scene)"
+    },
+    {
+      "file": "viewport.rs",
+      "line": 1698,
+      "text": "scene.selection = vec![id];",
+      "allowed": true,
+      "reason": "perf-only temporary scene construction (run_perf/perf_scene)"
+    },
+    {
+      "file": "viewport.rs",
+      "line": 1802,
+      "text": "scene.objects.push(Object::new(",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "viewport.rs",
+      "line": 2132,
+      "text": "scene.objects.push(box_obj(Mat4::IDENTITY));",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "viewport.rs",
+      "line": 2142,
+      "text": "scene.selection = vec![id];",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    },
+    {
+      "file": "viewport.rs",
+      "line": 2205,
+      "text": "scene.objects.push(Object::new(",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module fixture; not GUI)"
+    }
+  ],
+  "geometry_crate_hit_details": [
+    {
+      "file": "lib.rs",
+      "line": 19,
+      "text": "use fettle_ops::OpReason;",
+      "allowed": true,
+      "reason": "type-only import of OpReason reason enum (D-F9-12 error mapping; no geometry call)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 1050,
+      "text": "/// `fettle_ops::relief::lithophane` grid clamp + `heightfield_mesh` layout).",
+      "allowed": true,
+      "reason": "doc/comment reference (not a call)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10124,
+      "text": "let mut a = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap();",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module)"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10125,
+      "text": "let mut b = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap();",
+      "allowed": true,
+      "reason": "test-only code (#[cfg(test)] module)"
+    },
+    {
+      "file": "viewport.rs",
+      "line": 1566,
+      "text": "let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings)",
+      "allowed": true,
+      "reason": "perf fixture sphere mesh generation only (run_perf/perf_scene)"
+    },
+    {
+      "file": "viewport.rs",
+      "line": 1685,
+      "text": "let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings).unwrap();",
+      "allowed": true,
+      "reason": "perf fixture sphere mesh generation only (run_perf/perf_scene)"
+    }
+  ],
+  "command_sites": [
+    {
+      "file": "lib.rs",
+      "line": 2282,
+      "text": "fn run_command(&mut self, cmd: Command) -> Result<Outcome, String> {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2283,
+      "text": "if self.busy.is_some() && !matches!(cmd, Command::Undo | Command::Redo) {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2291,
+      "text": "match self.engine.execute(&cmd) {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2325,
+      "text": "Command::Hollow { thickness_mm, .. }"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2333,
+      "text": "Command::Cut { .. }"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2339,
+      "text": "Command::Simplify { .. } => {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2351,
+      "text": "Command::Emboss { .. } if raw.to_ascii_lowercase().contains(\"cannot read font\") => {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2354,
+      "text": "Command::Emboss { .. } if raw.to_ascii_lowercase().contains(\"planar\") => {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2356,
+      "text": "Command::Emboss {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2366,
+      "text": "Command::Emboss { .. } if raw.starts_with(\"no \") || raw.starts_with(\"No \") => {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2369,
+      "text": "Command::Settle { face, .. }"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2379,
+      "text": "Command::Boolean { op, .. } => {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2398,
+      "text": "Command::Rename { name, .. } if raw.contains(\"already used\") => {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2401,
+      "text": "Command::Import { .. } => capitalize(raw).trim_end_matches('.').to_string() + \".\","
+    },
+    {
+      "file": "lib.rs",
+      "line": 2402,
+      "text": "Command::Export { .. } if raw.contains(\"nothing to export\") => {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2405,
+      "text": "Command::Lithophane { image_display, .. } => {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2673,
+      "text": ".run_command(Command::Add {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2683,
+      "text": "let _ = self.run_command(Command::Undo);"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2686,
+      "text": "let _ = self.run_command(Command::Redo);"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2693,
+      "text": "let _ = self.run_command(Command::Duplicate { targets: None });"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2700,
+      "text": "let _ = self.run_command(Command::Delete { targets: None });"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2704,
+      "text": ".run_command(Command::Select {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2716,
+      "text": "let _ = self.run_command(Command::Select {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2940,
+      "text": "match self.engine.execute(&Command::Import {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2953,
+      "text": "let _ = self.engine.execute(&Command::Scale {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 2980,
+      "text": "&Command::Import {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3072,
+      "text": "match self.engine.execute(&Command::Open {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3103,
+      "text": "&Command::Open {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3140,
+      "text": "match self.engine.execute(&Command::Save {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3201,
+      "text": "let cmd = Command::Boolean {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3214,
+      "text": "let _ = self.run_command(cmd);"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3311,
+      "text": "self.run_command(cmd).map(|_| ())"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3321,
+      "text": "let err_cmd = Command::Import {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3374,
+      "text": "let _ = engine.execute(&Command::Scale {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3484,
+      "text": "let err_cmd = Command::Repair {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3709,
+      "text": "self.engine.execute(&Command::Export {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3816,
+      "text": "let cmd = Command::Snap {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 3822,
+      "text": "let _ = self.run_command(cmd);"
+    },
+    {
+      "file": "lib.rs",
+      "line": 4075,
+      "text": "ctx.send_viewport_cmd(egui::ViewportCommand::Close);"
+    },
+    {
+      "file": "lib.rs",
+      "line": 4506,
+      "text": "Command::Settle {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 4990,
+      "text": "let _ = self.run_command(Command::SetVisible {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 5059,
+      "text": ".run_command(Command::Rename {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 5128,
+      "text": "let _ = self.run_command(Command::SetVisible {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 5160,
+      "text": "let _ = self.run_command(Command::Select {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 5164,
+      "text": "let _ = self.run_command(Command::Select {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 5721,
+      "text": "let _ = self.run_command(Command::Move {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 5738,
+      "text": ".run_command(Command::Rotate {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 5774,
+      "text": ".run_command(Command::Scale {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 5809,
+      "text": ".run_command(Command::SetColor {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 7738,
+      "text": ".run_command(Command::Select {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 7772,
+      "text": ".gesture_delta(&Command::Move {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 7796,
+      "text": ".gesture_delta(&Command::Rotate {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 7834,
+      "text": ".gesture_delta(&Command::Scale {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 8205,
+      "text": "let _ = self.engine.execute(&Command::Repair { targets: Some(vec![name.clone()]), thickness_mm: 0.8 });"
+    },
+    {
+      "file": "lib.rs",
+      "line": 8335,
+      "text": "Command::Cut {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 8392,
+      "text": "Command::Hollow { thickness_mm: t, target: None },"
+    },
+    {
+      "file": "lib.rs",
+      "line": 8601,
+      "text": "Command::Simplify { spec: SimplifySpec::Target(n), target: None },"
+    },
+    {
+      "file": "lib.rs",
+      "line": 8621,
+      "text": "Command::Simplify { spec: SimplifySpec::Ratio(v / 100.0), target: None },"
+    },
+    {
+      "file": "lib.rs",
+      "line": 8766,
+      "text": "let cmd = Command::Emboss {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 8857,
+      "text": "let cmd = Command::Lithophane {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 9423,
+      "text": "ctx.send_viewport_cmd(egui::ViewportCommand::Close);"
+    },
+    {
+      "file": "lib.rs",
+      "line": 9528,
+      "text": "let _ = app.engine.execute(c);"
+    },
+    {
+      "file": "lib.rs",
+      "line": 9785,
+      "text": "let cmd = Command::Simplify {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10066,
+      "text": "Command::Boolean {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10139,
+      "text": ".execute(&Command::Import {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10146,
+      "text": ".execute(&Command::Add {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10155,
+      "text": ".run_command(Command::Boolean {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10186,
+      "text": "err_cmd: Command::Boolean {"
+    },
+    {
+      "file": "lib.rs",
+      "line": 10327,
+      "text": "err_cmd: Command::Repair {"
+    }
+  ],
+  "verdict": "PASS",
+  "rules": {
+    "mutations_must_use": "FettleApp::run_command / Engine::execute(Command::*)",
+    "allowed": [
+      "viewport.rs perf-only sphere scene (run_perf/perf_scene)",
+      "UiCache CachedObject vec push"
+    ]
+  }
+}

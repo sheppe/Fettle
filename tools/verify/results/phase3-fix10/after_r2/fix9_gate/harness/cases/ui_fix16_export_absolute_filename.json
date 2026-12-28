@@ -1,0 +1,291 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix16_export_absolute_filename",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f16_abs_fixture_imported",
+      "ok": true,
+      "detail": {
+        "case": "absolute",
+        "clicked": true,
+        "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/f16_cube.stl",
+        "object_name": "f16_cube",
+        "objects": 1,
+        "opened": true,
+        "project_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d",
+        "project_dir_ok": true,
+        "timed_out": false,
+        "tris": 12,
+        "wall_s": 0.008703514
+      }
+    },
+    {
+      "name": "f16_abs_dialog_open",
+      "ok": true,
+      "detail": {
+        "project_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d"
+      }
+    },
+    {
+      "name": "f16_abs_subpath_typed_in_field",
+      "ok": true,
+      "detail": {
+        "dialog_file_name": "sub/part.stl",
+        "field_value": "sub/part.stl",
+        "typed": true
+      }
+    },
+    {
+      "name": "f16_abs_subpath_row_shows_subfolder",
+      "ok": true,
+      "detail": {
+        "a11y_value": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub",
+        "expected_folder": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub",
+        "folder_len": 56,
+        "labels": [
+          {
+            "rect": {
+              "bottom": 273.0,
+              "height": 20.0,
+              "left": 396.0,
+              "right": 446.8125,
+              "top": 253.0,
+              "width": 50.8125
+            },
+            "text": "Export"
+          },
+          {
+            "rect": {
+              "bottom": 324.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 453.75,
+              "top": 308.0,
+              "width": 57.75
+            },
+            "text": "File name"
+          },
+          {
+            "rect": {
+              "bottom": 360.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.875,
+              "top": 344.0,
+              "width": 43.875
+            },
+            "text": "Save to"
+          },
+          {
+            "rect": {
+              "bottom": 360.0,
+              "height": 16.0,
+              "left": 447.875,
+              "right": 808.375,
+              "top": 344.0,
+              "width": 360.5
+            },
+            "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub"
+          },
+          {
+            "rect": {
+              "bottom": 396.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.6875,
+              "top": 380.0,
+              "width": 43.6875
+            },
+            "text": "Format"
+          },
+          {
+            "rect": {
+              "bottom": 432.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 427.0625,
+              "top": 416.0,
+              "width": 31.0625
+            },
+            "text": "Units"
+          },
+          {
+            "rect": {
+              "bottom": 468.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 432.3125,
+              "top": 452.0,
+              "width": 36.3125
+            },
+            "text": "Scope"
+          }
+        ],
+        "painted_value": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub"
+      }
+    },
+    {
+      "name": "f16_abs_subpath_export_writes",
+      "ok": true,
+      "detail": {
+        "dialog_closed": true,
+        "exists": true,
+        "expected": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub/part.stl (12 tris).",
+        "exported": true,
+        "file": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub/part.stl",
+        "status": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub/part.stl (12 tris)."
+      }
+    },
+    {
+      "name": "f16_abs_dialog_open_again",
+      "ok": true,
+      "detail": {
+        "project_dir_after_export": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub"
+      }
+    },
+    {
+      "name": "f16_abs_typed_in_field",
+      "ok": true,
+      "detail": {
+        "dialog_file_name": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl",
+        "field_value": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl",
+        "typed": true,
+        "want": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl"
+      }
+    },
+    {
+      "name": "f16_abs_row_shows_typed_folder",
+      "ok": true,
+      "detail": {
+        "a11y_value": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e",
+        "expected_folder": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e",
+        "labels": [
+          {
+            "rect": {
+              "bottom": 273.0,
+              "height": 20.0,
+              "left": 396.0,
+              "right": 446.8125,
+              "top": 253.0,
+              "width": 50.8125
+            },
+            "text": "Export"
+          },
+          {
+            "rect": {
+              "bottom": 324.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 453.75,
+              "top": 308.0,
+              "width": 57.75
+            },
+            "text": "File name"
+          },
+          {
+            "rect": {
+              "bottom": 360.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.875,
+              "top": 344.0,
+              "width": 43.875
+            },
+            "text": "Save to"
+          },
+          {
+            "rect": {
+              "bottom": 360.0,
+              "height": 16.0,
+              "left": 447.875,
+              "right": 781.71875,
+              "top": 344.0,
+              "width": 333.84375
+            },
+            "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e"
+          },
+          {
+            "rect": {
+              "bottom": 396.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.6875,
+              "top": 380.0,
+              "width": 43.6875
+            },
+            "text": "Format"
+          },
+          {
+            "rect": {
+              "bottom": 432.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 427.0625,
+              "top": 416.0,
+              "width": 31.0625
+            },
+            "text": "Units"
+          },
+          {
+            "rect": {
+              "bottom": 468.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 432.3125,
+              "top": 452.0,
+              "width": 36.3125
+            },
+            "text": "Scope"
+          }
+        ],
+        "painted_value": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e"
+      }
+    },
+    {
+      "name": "f16_abs_export_writes_typed_path",
+      "ok": true,
+      "detail": {
+        "dialog_closed": true,
+        "exported": true,
+        "file_at_typed_path": true,
+        "file_in_old_dir": false,
+        "status": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris)."
+      }
+    },
+    {
+      "name": "f16_abs_status_full_path",
+      "ok": true,
+      "detail": {
+        "expected": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris).",
+        "status": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris)."
+      }
+    },
+    {
+      "name": "f16_abs_status_visible_full_path",
+      "ok": true,
+      "detail": {
+        "expected": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris).",
+        "painted_status": [
+          "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris)."
+        ]
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 54.980836,
+  "data": {
+    "abs_file": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl",
+    "painted_status": [
+      "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris)."
+    ],
+    "proj": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d",
+    "status": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl (12 tris).",
+    "status_error": false,
+    "sub_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub",
+    "sub_status": "Exported \"f16_cube\" → /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16d/sub/part.stl (12 tris)."
+  }
+}

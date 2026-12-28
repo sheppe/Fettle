@@ -1,0 +1,36 @@
+{
+ "version": 1,
+ "unit": "mm",
+ "commands": [
+  {
+   "cmd": "import",
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/owlbear_repaired.stl"
+  },
+  {
+   "cmd": "add",
+   "kind": "box",
+   "size": [
+    10,
+    10,
+    10
+   ],
+   "at": [
+    -52.7,
+    -13.8,
+    5
+   ]
+  },
+  {
+   "cmd": "boolean",
+   "op": "intersect",
+   "targets": [
+    "owlbear_repaired",
+    "Box 1"
+   ]
+  },
+  {
+   "cmd": "export",
+   "path": "owl_intersect_out.stl"
+  }
+ ]
+}

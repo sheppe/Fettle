@@ -1,0 +1,118 @@
+{
+  "commands": [
+    {
+      "cmd": "import",
+      "index": 1,
+      "object_ids": [
+        1
+      ],
+      "result": "Imported \"quad_sheet\" — 2 tris (stl). Not watertight (run repair).",
+      "status": "ok"
+    },
+    {
+      "cmd": "add",
+      "index": 2,
+      "object_ids": [
+        2
+      ],
+      "result": "Added Box \"Box 1\" — 20 × 20 × 20 mm.",
+      "status": "ok"
+    },
+    {
+      "cmd": "boolean",
+      "index": 3,
+      "object_ids": [],
+      "reason": "operand_not_closed",
+      "result": "\"quad_sheet\" is not a closed solid — repair it before subtracting.",
+      "status": "error"
+    }
+  ],
+  "commands_run": 2,
+  "commands_total": 3,
+  "errors": 1,
+  "failed_command": 3,
+  "outputs": [],
+  "redo_depth": 0,
+  "scene": {
+    "groups": [],
+    "objects": [
+      {
+        "bbox_mm": [
+          0.0,
+          0.0,
+          0.0,
+          10.0,
+          10.0,
+          0.0
+        ],
+        "colour": null,
+        "id": 1,
+        "kind": "import",
+        "name": "quad_sheet",
+        "parent": null,
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "triangles": 2,
+        "visible": true
+      },
+      {
+        "bbox_mm": [
+          -5.0,
+          -5.0,
+          2.0,
+          15.0,
+          15.0,
+          22.0
+        ],
+        "colour": null,
+        "id": 2,
+        "kind": "box",
+        "name": "Box 1",
+        "parent": null,
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          5.0,
+          5.0,
+          2.0,
+          1.0
+        ],
+        "triangles": 12,
+        "visible": true
+      }
+    ]
+  },
+  "schema": "fettle.run-report/1",
+  "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix10/after_r2/fix9_gate/error_copy/open_sheet_sub.json",
+  "status": "operation_failed",
+  "undo_depth": 2,
+  "unit": "mm",
+  "unit_scale_to_mm": 1.0,
+  "version": 1
+}
