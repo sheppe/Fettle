@@ -216,6 +216,16 @@ fn export_dialog_shows_destination_on_open_and_after_browse() {
         status.starts_with("Exported \"Box 1\" → "),
         "unexpected status: {status:?}"
     );
+    // D-F10-7: the painted status line keeps the resolved destination path,
+    // and its accessible name is the complete message (not folded/truncated).
+    assert!(
+        painted_texts(&h).iter().any(|t| t.as_str() == status),
+        "painted status must keep the full export path: {status:?}"
+    );
+    assert!(
+        h.query_by_label(status).is_some(),
+        "status accessible name must be the full export message"
+    );
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -463,6 +473,14 @@ fn export_inside_cwd_status_is_cwd_relative_for_browse_and_typed_absolute() {
     assert!(
         !status1.contains(cwd.to_string_lossy().as_ref()),
         "inside-cwd status must not print the absolute cwd: {status1:?}"
+    );
+    assert!(
+        painted_texts(&h).iter().any(|t| t == &status1),
+        "painted inside-cwd status must keep the relative path: {status1:?}"
+    );
+    assert!(
+        h.query_by_label(&status1).is_some(),
+        "status accessible name must be the complete inside-cwd message"
     );
 
     // Typed absolute path that is still under cwd also reports cwd-relative.

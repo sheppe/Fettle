@@ -180,6 +180,28 @@ fn pinned_job(text: &str) -> egui::text::LayoutJob {
     job
 }
 
+/// Visible status-bar line for `raw` (D-F10-7): Export result lines keep the
+/// resolved destination path verbatim; every other line uses the UI-T4
+/// display-name fold. The tooltip/accessible name always carry `raw`.
+fn status_visible_text(raw: &str, keep_paths: bool) -> String {
+    if keep_paths {
+        raw.to_string()
+    } else {
+        status_display_names(raw)
+    }
+}
+
+/// Status-bar label: visible text may be folded/truncated, while the hover
+/// tooltip and accessible name always carry the complete status message.
+fn status_message_label(ui: &mut Ui, text: RichText, full: &str) -> egui::Response {
+    let resp = ui
+        .add(egui::Label::new(text).truncate().selectable(false))
+        .on_hover_text(full.to_string());
+    let full = full.to_string();
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, full.clone()));
+    resp
+}
+
 /// Status-bar display line: keep the full status in the tooltip, but show
 /// just the file name for any path token in the line (UI-T4).
 fn status_display_names(raw: &str) -> String {
@@ -1339,6 +1361,11 @@ pub struct FettleApp {
     pub smooth_shading: bool,
     pub status: String,
     pub status_error: bool,
+    /// D-F10-7: the current status is an Export result line whose resolved
+    /// destination path must stay visible in the status bar (no UI-T4 fold).
+    /// Only the export success helper sets this; every other status update
+    /// clears it so the exemption cannot leak to a later message.
+    status_keep_paths: bool,
     /// True after the user dismissed the current top-of-viewport error banner;
     /// reset whenever a new status/error is set.
     error_dismissed: bool,
@@ -2022,6 +2049,7 @@ impl FettleApp {
             smooth_shading: false,
             status: "Ready.".to_string(),
             status_error: false,
+            status_keep_paths: false,
             error_dismissed: false,
             note_banner: None,
             dialog: None,
@@ -2158,8 +2186,19 @@ impl FettleApp {
     }
 
     fn set_status(&mut self, line: impl Into<String>, error: bool) {
+        self.apply_status(line, error, false);
+    }
+
+    /// Set an Export result status (D-F10-7): the status bar renders its
+    /// resolved destination path without the UI-T4 file-name fold.
+    fn set_status_keep_paths(&mut self, line: impl Into<String>, error: bool) {
+        self.apply_status(line, error, true);
+    }
+
+    fn apply_status(&mut self, line: impl Into<String>, error: bool, keep_paths: bool) {
         self.status = line.into();
         self.status_error = error;
+        self.status_keep_paths = keep_paths;
         self.error_dismissed = false;
         self.note_banner = None;
     }
@@ -2668,6 +2707,7 @@ impl FettleApp {
             .is_ok()
             && self.solid_selection_count() >= 2
         {
+            self.status_keep_paths = false;
             self.status
                 .push_str(&format!(" Subtract: {}.", self.subtract_hint()));
         }
@@ -3714,7 +3754,8 @@ impl FettleApp {
                 if let Some(parent) = path.parent() {
                     self.project_dir = parent.to_path_buf();
                 }
-                self.set_status(line, false);
+                // D-F10-7: keep the resolved export destination path visible.
+                self.set_status_keep_paths(line, false);
                 true
             }
             Err(e) => {
@@ -5125,6 +5166,7 @@ impl FettleApp {
             });
         }
         if sel.len() >= 2 {
+            self.status_keep_paths = false;
             self.status
                 .push_str(&format!(" Subtract: {}.", self.subtract_hint()));
         }
@@ -5838,7 +5880,7 @@ impl FettleApp {
                             };
                             let (dr, _) = ui.allocate_exact_size(Vec2::splat(8.0), Sense::empty());
                             ui.painter().circle_filled(dr.center(), 4.0, dot_col);
-                            let display = status_display_names(&self.status);
+                            let display = status_visible_text(&self.status, self.status_keep_paths);
                             let full = self.status.clone();
                             let text = if busy {
                                 theme::secondary(&display)
@@ -5863,10 +5905,7 @@ impl FettleApp {
                                         .inner_margin(egui::Margin::symmetric(6, 2))
                                         .show(ui, |ui| {
                                             ui.set_max_width((left_w - 32.0).max(40.0));
-                                            ui.add(
-                                                egui::Label::new(text).truncate().selectable(false),
-                                            )
-                                            .on_hover_text(full.clone());
+                                            status_message_label(ui, text, &full);
                                         });
                                 }
                                 (false, StatusLevel::Warning) => {
@@ -5880,15 +5919,11 @@ impl FettleApp {
                                         .inner_margin(egui::Margin::symmetric(6, 2))
                                         .show(ui, |ui| {
                                             ui.set_max_width((left_w - 32.0).max(40.0));
-                                            ui.add(
-                                                egui::Label::new(text).truncate().selectable(false),
-                                            )
-                                            .on_hover_text(full.clone());
+                                            status_message_label(ui, text, &full);
                                         });
                                 }
                                 _ => {
-                                    ui.add(egui::Label::new(text).truncate().selectable(false))
-                                        .on_hover_text(full.clone());
+                                    status_message_label(ui, text, &full);
                                 }
                             }
                         },
@@ -7705,6 +7740,7 @@ impl FettleApp {
             })
             .is_ok();
         if ok && sel.len() >= 2 {
+            self.status_keep_paths = false;
             self.status
                 .push_str(&format!(" Subtract: {}.", self.subtract_hint()));
         }
@@ -9343,6 +9379,7 @@ impl FettleApp {
     }
 
     fn apply_drop_followup(&mut self, f: &PendingDropFollowup) {
+        self.status_keep_paths = false;
         let base = self.status.trim().to_string();
         if base.is_empty() {
             self.status = f.suffix.clone();
@@ -9779,23 +9816,65 @@ mod ui_shell_tests {
     #[test]
     fn status_display_names_keep_file_names_and_non_paths() {
         assert_eq!(
-            status_display_names(
-                "Opened tools/verify/phase3-fix1/boxcyl.fettle — 2 objects, format version 1."
+            status_visible_text(
+                "Opened tools/verify/phase3-fix1/boxcyl.fettle — 2 objects, format version 1.",
+                false,
             ),
             "Opened boxcyl.fettle — 2 objects, format version 1."
         );
+        // D-F10-7: Export result lines keep the resolved destination path in
+        // the status bar (outside-cwd absolute and inside-cwd relative).
         assert_eq!(
-            status_display_names("Exported \"body\" → /tmp/out/model.stl (12 tris)."),
-            "Exported \"body\" → model.stl (12 tris)."
+            status_visible_text("Exported \"body\" → /tmp/out/model.stl (12 tris).", true,),
+            "Exported \"body\" → /tmp/out/model.stl (12 tris)."
         );
         assert_eq!(
-            status_display_names("Cannot read /nonexistent/dir/part.stl: bad file"),
+            status_visible_text("Exported \"body\" → out/model.stl (12 tris).", true,),
+            "Exported \"body\" → out/model.stl (12 tris)."
+        );
+        assert_eq!(
+            status_visible_text("Cannot read /nonexistent/dir/part.stl: bad file", false),
             "Cannot read part.stl: bad file"
         );
         assert_eq!(
-            status_display_names("Could not simplify: volume change 2.36% exceeds the 1% limit"),
+            status_visible_text(
+                "Could not simplify: volume change 2.36% exceeds the 1% limit",
+                false,
+            ),
             "Could not simplify: volume change 2.36% exceeds the 1% limit"
         );
+    }
+
+    #[test]
+    fn export_status_flag_keeps_paths_and_next_status_folds_again() {
+        let mut app = FettleApp::with_options(AppOptions::default());
+        let export = "Exported \"body\" → /tmp/out/model.stl (12 tris).";
+        app.set_status_keep_paths(export, false);
+        assert!(app.status_keep_paths);
+        assert_eq!(
+            status_visible_text(&app.status, app.status_keep_paths),
+            export
+        );
+        // A later unrelated status must not inherit the export exemption.
+        app.set_status(
+            "Opened /tmp/out/model.fettle — 2 objects, format version 1.",
+            false,
+        );
+        assert!(!app.status_keep_paths);
+        assert_eq!(
+            status_visible_text(&app.status, app.status_keep_paths),
+            "Opened model.fettle — 2 objects, format version 1."
+        );
+        // Warning-suffixed export lines are kept whole too.
+        let warning = "Exported \"body\" → /tmp/out/model.stl (12 tris) — warning: not watertight.";
+        app.set_status_keep_paths(warning, false);
+        assert_eq!(
+            status_visible_text(&app.status, app.status_keep_paths),
+            warning
+        );
+        // A failed/other status resets the flag.
+        app.set_status("Nothing selected.", true);
+        assert!(!app.status_keep_paths);
     }
 }
 
