@@ -18,7 +18,7 @@
         "project_dir_ok": true,
         "timed_out": false,
         "tris": 12,
-        "wall_s": 0.008255595
+        "wall_s": 0.008751486
       }
     },
     {
@@ -195,17 +195,29 @@
     },
     {
       "name": "f16_onopen_row_no_focus_stop",
-      "ok": true,
+      "ok": false,
       "detail": {
         "clicked_value_label": false,
-        "focus_after": true,
-        "focus_before": true,
+        "dialog_still_export": true,
+        "focused_after_click": [
+          [
+            "TextInput",
+            "model.stl"
+          ]
+        ],
+        "text_inputs_after_click": [
+          [
+            "model.stl",
+            true
+          ]
+        ],
         "text_inputs_in_dialog": [
           [
             "model.stl",
             true
           ]
-        ]
+        ],
+        "value_focused_after_click": false
       }
     },
     {
@@ -248,7 +260,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 28.402787,
+  "elapsed_ms": 32.900561,
   "data": {
     "dialog_closed": true,
     "enter_exported": true,

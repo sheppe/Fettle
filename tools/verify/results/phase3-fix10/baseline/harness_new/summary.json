@@ -4,15 +4,16 @@
   {
    "case": "ui_fix16_export_destination_on_open",
    "passed": false,
-   "checks_ok": 5,
+   "checks_ok": 4,
    "checks_total": 9,
    "failed_checks": [
     "f16_onopen_row_label_present",
     "f16_onopen_row_value_full_path",
     "f16_onopen_row_placement",
+    "f16_onopen_row_no_focus_stop",
     "f16_onopen_status_full_path"
    ],
-   "elapsed_ms": 28.402787
+   "elapsed_ms": 32.900561
   },
   {
    "case": "ui_fix16_export_destination_after_browse",
@@ -82,7 +83,7 @@
  "cases_total": 6,
  "cases_passed": 0,
  "cases_failed": 6,
- "checks_passed": 29,
+ "checks_passed": 28,
  "checks_total": 52,
  "passed": false
 }

@@ -340,6 +340,19 @@ fn f16_dialog_buttons_disabled(h: &AppHarness, label: &str) -> Option<bool> {
     }
 }
 
+/// Focused nodes: (role debug, a11y text).
+fn f16_focused_nodes(h: &AppHarness) -> Vec<(String, String)> {
+    h.query_all_by(|an: &egui_kittest::kittest::AccessKitNode| an.is_focused())
+        .map(|n| {
+            let an = n.accesskit_node();
+            (
+                format!("{:?}", an.role()),
+                an.value().or_else(|| an.label()).unwrap_or_default(),
+            )
+        })
+        .collect()
+}
+
 /// Count `Role::TextInput` nodes inside the dialog frame (only `File name`
 /// should be one; the destination row adds no input / focus stop).
 fn f16_dialog_text_inputs(h: &AppHarness) -> Vec<(String, bool)> {
@@ -564,6 +577,8 @@ pub fn export_destination_on_open(r: &mut HarnessReport, out_dir: &Path) {
     // destination value leaves focus on `File name`.
     let before_focus = f16_file_name_field(&h).map(|(_, _, f)| f).unwrap_or(false);
     let inputs = f16_dialog_text_inputs(&h);
+    // Click the painted destination value: a read-only Label must not take
+    // focus, must not become an editable field, and the dialog must stay open.
     let clicked_label = {
         // Click the painted destination text center (falls back to a11y rect).
         let pos = row
@@ -595,15 +610,24 @@ pub fn export_destination_on_open(r: &mut HarnessReport, out_dir: &Path) {
     };
     let clicked_value_label = clicked_label;
     h.step();
-    let after_focus = f16_file_name_field(&h).map(|(_, _, f)| f).unwrap_or(false);
-    let no_focus_stop =
-        inputs.len() == 1 && inputs[0].0 == "model.stl" && before_focus && after_focus;
+    let focused_after_click = f16_focused_nodes(&h);
+    let value_focused_after_click = focused_after_click.iter().any(|(_, t)| t == &folder);
+    let inputs_after_click = f16_dialog_text_inputs(&h);
+    let no_focus_stop = inputs.len() == 1
+        && inputs[0].0 == "model.stl"
+        && row.a11y_value.is_some()
+        && !value_focused_after_click
+        && matches!(h.state().dialog, Some(Dialog::Export(_)));
     f16_chk(
         r,
         checks[5],
         no_focus_stop,
         Some(
-            json!({"text_inputs_in_dialog": inputs, "clicked_value_label": clicked_value_label, "focus_before": before_focus, "focus_after": after_focus}),
+            json!({"text_inputs_in_dialog": inputs, "clicked_value_label": clicked_value_label,
+                    "focused_after_click": focused_after_click,
+                    "value_focused_after_click": value_focused_after_click,
+                    "text_inputs_after_click": inputs_after_click,
+                    "dialog_still_export": matches!(h.state().dialog, Some(Dialog::Export(_)))}),
         ),
     );
     f16_chk(
@@ -614,7 +638,15 @@ pub fn export_destination_on_open(r: &mut HarnessReport, out_dir: &Path) {
             json!({"file_name_field": fname.as_ref().map(|(v, rc, f)| json!({"value": v, "focused": f, "rect": f16_rect_json(*rc)}))}),
         ),
     );
-    // Enter submits Export from the autofocused `File name` field.
+    // Re-focus `File name` (click the field) and submit with Enter.
+    let refocused = h
+        .query_all_by_label("File name")
+        .find(|n| n.accesskit_node().role() == egui::Role::TextInput)
+        .map(|n| n.click())
+        .is_some();
+    if refocused {
+        h.run();
+    }
     h.key_press(egui::Key::Enter);
     h.run();
     let dialog_closed = h.state().dialog.is_none();

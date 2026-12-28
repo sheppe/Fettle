@@ -39,11 +39,11 @@ Pinned app build launched on `:20` (1440×900; window 1280×800 at (6,71)) with 
 
 ### 2.2 Harness baseline (negative proof) — `baseline/harness_new/`
 
-Harness built from the pinned `98df73d` baseline-src tree (`tester/baseline-src`: `git archive 98df73d` + the new `tools/verify/ui_harness` sources overlaid, so `crates/app` is pristine baseline code and the harness has the six `ui_fix16_*` cases) and run with the pinned baseline `fettle`/`fettle-app` binaries. `summary.json`: **0/6 cases pass, 29/52 checks pass** — every case fails for the reported-bug reasons (row absent / status bare name), while the preconditions and regression guards pass:
+Harness built from the pinned `98df73d` baseline-src tree (`tester/baseline-src`: `git archive 98df73d` + the new `tools/verify/ui_harness` sources overlaid, so `crates/app` is pristine baseline code and the harness has the six `ui_fix16_*` cases) and run with the pinned baseline `fettle`/`fettle-app` binaries. `summary.json`: **0/6 cases pass, 28/52 checks pass** — every case fails for the reported-bug reasons (row absent / status bare name), while the preconditions and regression guards pass:
 
 | Case | Baseline | Failing checks (all contract-critical) |
 |---|---|---|
-| `ui_fix16_export_destination_on_open` | FAIL 5/9 | `f16_onopen_row_label_present`, `f16_onopen_row_value_full_path`, `f16_onopen_row_placement`, `f16_onopen_status_full_path` (pass: import, dialog open, no-focus-stop, autofocus, Enter exports file) |
+| `ui_fix16_export_destination_on_open` | FAIL 4/9 | `f16_onopen_row_label_present`, `f16_onopen_row_value_full_path`, `f16_onopen_row_placement`, `f16_onopen_row_no_focus_stop` (row-dependent), `f16_onopen_status_full_path` (pass: import, dialog open, autofocus, Enter exports file) |
 | `ui_fix16_export_destination_after_browse` | FAIL 5/8 | `f16_browse_row_project_dir_on_open`, `f16_browse_row_updates_to_browse_dir`, `f16_browse_status_full_path` (pass: import, dialog, Browse click, base name kept, file written to browse dir) |
 | `ui_fix16_export_absolute_filename` | FAIL 7/10 | `f16_abs_subpath_row_shows_subfolder`, `f16_abs_subpath_export_writes` (status bare `sub/part.stl`), `f16_abs_row_shows_typed_folder` (pass: field typing, typed-absolute export, typed-absolute status) |
 | `ui_fix16_export_status_full_path` | FAIL 7/10 | `f16_status_out_status_full_path`, `f16_status_out_status_not_bare`, `f16_status_abs_inside_status_relative` (pass: exported file, inside-cwd relative status, inside-cwd not-absolute) |
