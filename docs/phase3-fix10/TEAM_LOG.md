@@ -7,3 +7,10 @@
 - **Plan committed:** `PLAN.md` — tickets **DR10-T1** (ux contract + baseline), **DR10-T2** (engineer), **DR10-T3** (tester), **DR10-T4** (writer); rulings **D-F10-1…5** (destination visible on open + after Browse; one resolver = displayed == written; post-export status names the real destination, full path outside cwd; long paths truncate with full path reachable; Export flow only, no CLI changes; fresh baseline → after verification).
 - **Scratch:** `/home/sheppe/.hermes/cache/scratch/fettle-fix10/` (fresh; old `fettle-bool/` pruned) with `desk.sh` → `:20` 1440×900.
 - **Status:** R1 being dispatched to @ux-designer, @software-engineer, @application-tester.
+
+## 2026-12-28 — UX R1 collected (`b40aa68`)
+- **@ux-designer DONE** — `b40aa68` `docs(phase3-fix10): UX delta + baseline review (R1)`: `UX_DELTA.md` (67 lines: **`Save to`** read-only row directly under `File name`, resolved absolute folder, live; resolver rules incl. base folder fallback and relative/absolute `file_name`; long-path cap ≤56 chars and ≤420 px with middle ellipsis + full tooltip/a11y name; status path rule: cwd-relative under cwd else full absolute, supersedes the absolute-as-typed branch; unchanged keyboard/picker/CLI), `UX_R1_REVIEW.md`, 4 `shots/r1-*.png`, `docs/phase3/ux.md` (spec + dialog table + §16 checks **83–86**), check_docs 27/27.
+- **Baseline FAIL at `98df73d`: UX-10-1 (P1)** — no folder on open or after Browse on `:20`; export to `/…/fettle-fix10/out/` actually wrote `out/model.stl.stl` while status said `Exported "Box 1" → model.stl.stl (12 tris).` (no folder).
+- **Ruling D-F10-6** in `RULINGS.md`: contract approved incl. folder-only tooltip, unified status rule (typed absolute under cwd → relative), truncation budget 56 chars / 420 px.
+- Engineer (app edits + new `crates/app/tests/ui_fix16_export_destination.rs`) and tester (`ui_harness/src/fix16.rs`, `VERIFICATION.md`, results dir) in progress.
+
