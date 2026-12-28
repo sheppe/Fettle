@@ -1,0 +1,9 @@
+# Phase 3.8-fix 3 (phase3-fix10) — TEAM_LOG
+
+## 2026-12-26 — Scope (owner feedback: Export dialog hides the destination)
+
+- **Owner (screenshot `rose-pine-beach.png`):** Export dialog shows only the file name (`Owlbear_Cub_28mm_rb.stl`) — "we only show the actual file name and not the path in that dialog… useful for users to be able to see the path that the file's being saved to, even when it first opens as it's a little bit confusing as to where it's going to export it to."
+- **Coordinator code read at `98df73d`:** `ExportDlg` has hidden `browse_dir` (`app/src/lib.rs:450–457`); dialog body renders only `file_name` + `Browse…` (`7917–7941`); `Browse…` sets base name + `browse_dir` (`7928–7939`) invisibly; `open_export_dialog` sets `browse_dir = project_dir` (`2948–2973`); `project_dir` = cwd at start (`1858`), parent of last open/import/save after (`2761, 2870, 2938, 3353, 3566`); `try_export` resolves `abs(file_name) ? file_name : (browse_dir or project_dir)/file_name` and its `display` falls back to the **bare file name** for destinations outside cwd (`3450–3520`); engine prints `Exported "X" → {display} (N tris).` (`scene/src/engine.rs:2822–2828`). Dialog inner width 488 px (`1543–1556, 7808–7810`). `truncate_middle` exists (`1410`). Save As/Open stay native pickers (out of scope).
+- **Plan committed:** `PLAN.md` — tickets **DR10-T1** (ux contract + baseline), **DR10-T2** (engineer), **DR10-T3** (tester), **DR10-T4** (writer); rulings **D-F10-1…5** (destination visible on open + after Browse; one resolver = displayed == written; post-export status names the real destination, full path outside cwd; long paths truncate with full path reachable; Export flow only, no CLI changes; fresh baseline → after verification).
+- **Scratch:** `/home/sheppe/.hermes/cache/scratch/fettle-fix10/` (fresh; old `fettle-bool/` pruned) with `desk.sh` → `:20` 1440×900.
+- **Status:** R1 being dispatched to @ux-designer, @software-engineer, @application-tester.
