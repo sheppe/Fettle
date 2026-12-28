@@ -1,0 +1,11 @@
+=== B. outside cwd via Browse… ===
+app=244345 wid=16777218 X=6 Y=71 W=1280 H=800
+candidate dialog window: 12593217 (Export WINDOW=12593217 X=172 Y=71 WIDTH=1096 HEIGHT=843 SCREEN=0 )
+native browse dialog wid=12593217
+--- files in t16ui-r2-browse ---
+total 4
+drwxr-xr-x 1 sheppe sheppe  18 Dec 28 15:38 .
+drwxr-xr-x 1 sheppe sheppe 266 Dec 28 15:38 ..
+-rw-r--r-- 1 sheppe sheppe 684 Dec 28 15:38 model.stl
+APP CLOSED
+=== DONE (browse) ===

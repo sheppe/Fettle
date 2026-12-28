@@ -1,0 +1,39 @@
+*: ® Fettle — Repair. Reshap... % Export
+
+2026-12-28
+
+Mon 15:38
+| ] Export x D x
+Name: mödel.st!
+
+C Home 4 dsheppe .hermes (
+O Desktop Name v Size | Type |Modified
+E attachments Thu
+©& backups 14Sep
+E} DaniSto... A —& bn O
+D Sheppe E bot-desktop 07:18
+©& bot_relay 15:37
++ Other Locations &1 cache 15:30
+E checkpoints Sat
+E composer-pastes 21 Dec
+E credentials 8 Dec
+E cron 15:38
+2 desktop-plugins 8 Dec
+E& gateway 30 Nov
+E& hermes-agent 06:43
+E hooks 24 Mar
+E image_cache 24 Mar
+E& images 24 Mar
+E installs 10:25
+E kanban 16 Oct
+E locks 8 Dec
+B logs 15:14
+B Isp 27 May
+E memories Wed
+©& pairing 24 Mar
+©& pastes 17 Nov
+E pending 21 0et
+E& pending_messages 16 Oct
+Files v
+Cancel Save
+

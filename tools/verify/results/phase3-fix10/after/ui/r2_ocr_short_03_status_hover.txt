@@ -1,0 +1,37 @@
+: ® Fettle — Repair. Reshap...
+
+File Edit Add Combine Modify Help
+
+4 Import T Export. m Fit view (
+
+Objects (
+
+Box 1 Y
+
+Bed 700 x 200 mm.- Griel 10.mm
+Exported "Box 1" —>
+
+/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16ui-2/model.stl (12 tris).
+© Exported "Box 1' —+ /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16ui-2/model.stl (12 tris).
+
+Fettle — Repair. Reshape. Print.
+
+© _ Navigate: RMB orbit - MMB/wheel zoom - Shift+drag pan - F6 fit.. X
+
+— Repair: none selected
+
+GE
+
+2026-12-28
+Mon 15:37
+
+Properties
+
+Nothing selected
+
+Select an object in the viewport
+or list to edit its properties.
+
+MMove R Rotate - S Scale - Ctrl+D Duplicate
+
+g idie | 12 tris | 1 objects

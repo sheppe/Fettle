@@ -1,0 +1,24 @@
+=== A. outside cwd (project dir) ===
+app=242412 wid=16777218 X=6 Y=71 W=1280 H=800
+--- files in t16ui-r2 ---
+total 8
+drwxr-xr-x 1 sheppe sheppe  42 Dec 28 15:37 .
+drwxr-xr-x 1 sheppe sheppe 266 Dec 28 15:37 ..
+-rw-r--r-- 1 sheppe sheppe 684 Dec 28 15:37 model.stl
+-rw-r--r-- 1 sheppe sheppe 694 Dec 28 15:35 scene.fettle
+APP CLOSED
+=== B. outside cwd via Browse… ===
+app=242526 wid=16777218 X=6 Y=71 W=1280 H=800
+native browse dialog wid=none
+FAIL: native browse dialog did not open
+APP CLOSED
+=== C. inside cwd (repo/out) ===
+app=242895 wid=16777218 X=6 Y=71 W=1280 H=800
+--- files in repo/out ---
+total 8
+drwxr-xr-x 1 sheppe sheppe  42 Dec 28 15:37 .
+drwxr-xr-x 1 sheppe sheppe 458 Dec 28 15:35 ..
+-rw-r--r-- 1 sheppe sheppe 684 Dec 28 15:37 model.stl
+-rw-r--r-- 1 sheppe sheppe 694 Dec 28 15:35 scene.fettle
+APP CLOSED
+=== DONE ===

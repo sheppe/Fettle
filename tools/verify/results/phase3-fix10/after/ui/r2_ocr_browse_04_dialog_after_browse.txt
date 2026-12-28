@@ -1,0 +1,33 @@
+: ® Fettle — Repair. Reshay
+
+2026-12-28
+Mon 15:38
+
+File Edit Add Combine Modify Help
+
+Objects (1) Properties
+
+Box 1
+
+Nothing selected
+
+Select an object in the viewport.
+Or list to edit its properties.
+
+MMove - R Rotate - S Scale - Ctrl+D Duplicate
+
+Save to_/home/sheppe/.hermes/cache/...fettle-fix 10/t16ui-2-browse
+Format * STL OBJ 3MF
+Units © mm cm in
+
+Scope Selection * All visible
+
+Bed 200 x 200 mm. Grid 10 mm
+
+50 mm
+D D
+
+©® Opened scene.fettle — 1 object, format version 1
+
+— Repair: none selected B47 fps - 21.4 ms | 12 tris | 1 objects
+

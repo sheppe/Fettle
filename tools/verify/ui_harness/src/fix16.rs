@@ -19,7 +19,8 @@
 //!   ui_fix16_export_absolute_filename        relative `sub/part.stl` and typed
 //!        absolute path: row reflects each; exports land at the right paths.
 //!   ui_fix16_export_status_full_path         outside cwd -> full path; inside
-//!        cwd -> relative; absolute-typed under cwd -> relative.
+//!        cwd -> relative; absolute-typed under cwd -> relative; a non-Export
+//!        `Opened <path>` status still folds to the display name (UI-T4).
 //!   ui_fix16_export_long_path_row            >56 chars: middle ellipsis <= 56
 //!        chars / <= 420 px, tail kept, a11y name + tooltip full path.
 //!   ui_fix16_export_destination_states       watertight-warning state + row;
@@ -242,6 +243,20 @@ fn f16_build_imported(
 
 fn f16_open_export(h: &mut AppHarness) -> bool {
     open_menu(h, "File", "Export…") && matches!(h.state().dialog, Some(Dialog::Export(_)))
+}
+
+/// Fresh harness whose startup mirrors `fettle-app --open <project>`: the app
+/// opens the `.fettle` project on its first frame (`AppOptions.open_path`).
+fn f16_make_open_harness(open_path: PathBuf, settings: PathBuf) -> AppHarness {
+    egui_kittest::Harness::builder()
+        .with_size(egui::Vec2::new(1280.0, 800.0))
+        .build_eframe(move |_cc| {
+            fettle_app::FettleApp::with_options(fettle_app::AppOptions {
+                open_path: Some(open_path.clone()),
+                settings_path: Some(settings.clone()),
+                ..Default::default()
+            })
+        })
 }
 
 /// All `Role::Label` texts inside the dialog frame with their widget rects.
@@ -1062,9 +1077,11 @@ pub fn export_status_full_path(r: &mut HarnessReport, out_dir: &Path) {
         "f16_status_out_status_full_path",
         "f16_status_out_status_not_bare",
         "f16_status_out_status_visible_full_path",
+        "f16_status_out_status_a11y_full",
     ];
     let mut out_status = String::new();
     let mut out_expected = String::new();
+    let mut fold_data = json!(null);
     if let Some(mut h) = f16_build_imported(
         r,
         "status_out",
@@ -1118,12 +1135,131 @@ pub fn export_status_full_path(r: &mut HarnessReport, out_dir: &Path) {
             painted_status.iter().any(|t| t == &out_expected),
             Some(json!({"painted_status": painted_status, "expected": out_expected})),
         );
+        let out_labels = f16_all_label_texts(&h);
+        let out_a11y = out_labels.iter().any(|t| t == &out_expected);
+        f16_chk(
+            r,
+            out_checks[5],
+            out_a11y,
+            Some(json!({"a11y_full": out_a11y, "expected": out_expected,
+                        "labels_with_exported": out_labels.iter().filter(|t| t.starts_with("Exported")).collect::<Vec<_>>()})),
+        );
     } else {
         f16_fail_rest(
             r,
             &out_checks[1..],
             "import failed",
             json!({"outside": outside}),
+        );
+    }
+
+    // --- Part 4: a non-Export status with a path still folds (D-F10-7) -----
+    // Opening a .fettle project outside cwd through the same `--open` startup
+    // path the real app uses sets a status naming the full path; the visible
+    // bar must show the display name only (UI-T4 fold kept for non-Export
+    // lines), while accessible name + hover tooltip carry the full message.
+    let fold_checks = [
+        "f16_regress_open_status_full_path",
+        "f16_regress_open_visible_folded",
+        "f16_regress_open_a11y_full",
+        "f16_regress_open_tooltip_full",
+    ];
+    let src_proj = repo_root().join("tools/verify/phase3-fix1/boxcyl.fettle");
+    let open_proj = outside.join("opened_after_export.fettle");
+    let copied = src_proj.is_file() && std::fs::copy(&src_proj, &open_proj).is_ok();
+    if copied {
+        let settings = out_dir.join("settings_status_fold.json");
+        let _ = std::fs::remove_file(&settings);
+        let mut ho = f16_make_open_harness(open_proj.clone(), settings);
+        ho.run();
+        ho.step();
+        ho.step();
+        let open_full = open_proj.to_string_lossy().into_owned();
+        let raw = ho.state().status_message().to_string();
+        let want_raw = format!("Opened {open_full} — 2 objects, format version 1.");
+        let n_obj = ho.state().scene().objects.len();
+        f16_chk(
+            r,
+            fold_checks[0],
+            raw == want_raw && n_obj == 2,
+            Some(json!({"status": raw, "expected": want_raw, "objects": n_obj})),
+        );
+        let painted = f16_painted_texts(&ho);
+        let open_painted: Vec<String> = painted
+            .iter()
+            .map(|(t, _)| t.clone())
+            .filter(|t| t.starts_with("Opened "))
+            .collect();
+        let want_visible = "Opened opened_after_export.fettle — 2 objects, format version 1.";
+        let full_painted: Vec<String> = painted
+            .iter()
+            .filter(|(t, _)| t.contains(&open_full))
+            .map(|(t, _)| t.clone())
+            .collect();
+        let visible_ok =
+            open_painted.iter().any(|t| t == want_visible) && full_painted.is_empty();
+        f16_chk(
+            r,
+            fold_checks[1],
+            visible_ok,
+            Some(json!({"painted_status": open_painted, "expected": want_visible,
+                        "full_path_painted": full_painted})),
+        );
+        let labels = f16_all_label_texts(&ho);
+        let a11y_full = labels.iter().any(|t| t == &raw);
+        f16_chk(
+            r,
+            fold_checks[2],
+            a11y_full,
+            Some(json!({"a11y_full": a11y_full, "expected_label": raw,
+                        "labels_with_opened": labels.iter().filter(|t| t.starts_with("Opened")).collect::<Vec<_>>()})),
+        );
+        // Hover tooltip over the visible (folded) status text carries the
+        // complete message with the full path.
+        let vis_rect = painted
+            .iter()
+            .find(|(t, _)| t == want_visible)
+            .map(|(_, rc)| *rc);
+        let mut tooltip_texts: Vec<String> = Vec::new();
+        if let Some(rc) = vis_rect {
+            ho.hover_at(rc.center());
+            for _ in 0..90 {
+                ho.step();
+            }
+            for t in f16_all_label_texts(&ho)
+                .into_iter()
+                .chain(f16_painted_texts(&ho).into_iter().map(|(t, _)| t))
+            {
+                if t.contains(&open_full)
+                    && t.contains("Opened")
+                    && !tooltip_texts.contains(&t)
+                {
+                    tooltip_texts.push(t);
+                }
+            }
+            ho.hover_at(egui::pos2(4.0, 4.0));
+            for _ in 0..4 {
+                ho.step();
+            }
+        }
+        f16_chk(
+            r,
+            fold_checks[3],
+            !tooltip_texts.is_empty(),
+            Some(json!({"hover_rect": vis_rect.map(f16_rect_json),
+                        "tooltip_texts_with_full_message": tooltip_texts})),
+        );
+        fold_data = json!({
+            "open_status": raw, "open_expected": want_raw,
+            "open_painted": open_painted, "open_visible_expected": want_visible,
+            "open_a11y_full": a11y_full, "open_tooltip": tooltip_texts,
+        });
+    } else {
+        f16_fail_rest(
+            r,
+            &fold_checks,
+            "cannot copy boxcyl.fettle",
+            json!({"src": src_proj, "dst": open_proj}),
         );
     }
 
@@ -1134,6 +1270,7 @@ pub fn export_status_full_path(r: &mut HarnessReport, out_dir: &Path) {
         "f16_status_in_status_relative",
         "f16_status_in_status_not_absolute",
         "f16_status_in_status_visible_relative",
+        "f16_status_in_status_a11y_full",
     ];
     let mut in_status = String::new();
     let mut in_expected = String::new();
@@ -1187,6 +1324,15 @@ pub fn export_status_full_path(r: &mut HarnessReport, out_dir: &Path) {
             in_checks[4],
             painted_in.iter().any(|t| t == &in_expected),
             Some(json!({"painted_status": painted_in, "expected": in_expected})),
+        );
+        let in_labels = f16_all_label_texts(&h);
+        let in_a11y = in_labels.iter().any(|t| t == &in_expected);
+        f16_chk(
+            r,
+            in_checks[5],
+            in_a11y,
+            Some(json!({"a11y_full": in_a11y, "expected": in_expected,
+                        "labels_with_exported": in_labels.iter().filter(|t| t.starts_with("Exported")).collect::<Vec<_>>()})),
         );
         // --- Part 3: absolute path typed under cwd -> cwd-relative --------
         // (UX_DELTA §4: supersedes the old "absolute as typed" branch.)
@@ -1248,6 +1394,7 @@ pub fn export_status_full_path(r: &mut HarnessReport, out_dir: &Path) {
     r.data = json!({
         "outside_status": out_status, "outside_expected": out_expected,
         "inside_status": in_status, "inside_expected": in_expected, "cwd": cwd,
+        "fold": fold_data,
     });
 }
 

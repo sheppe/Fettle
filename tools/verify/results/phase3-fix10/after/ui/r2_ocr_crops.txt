@@ -1,0 +1,19 @@
+# R2 crop OCR (upscaled, tesseract -l deu) + vision-verified crops (269d5fd)
+
+## r2_short_00_status_crop.png (scene open — visible status)
+® Opened scene.fettle — 1 object, format version 1. m < - Re
+
+## r2_short_02_status_crop.png (outside cwd export — visible status)
+® Exported "Box 1" —> /home/sheppe/.hermes/cache/scratch/fettle-Fix 1 0/t16ui-r2/model.stl (12 tris). — < _’* Re
+
+## r2_inside_02_status_crop.png (inside cwd export — visible status)
+® Exported "Box 1" — out/model.stl (12 tris). m < - Re
+
+## r2_browse_05_status_crop.png (Browse -> outside folder export — visible status)
+® Exported "Box 1" —> /home/sheppe/.hermes/cache/scratch/fettle-fix 1 0/t1 6ui-r2-browse/model.stl (12 tris* m Z — Repair: none selecte
+
+## r2_short_03_tooltip_crop.png (hover status bar — tooltip full message)
+Bed 200 x 200 mm Griel 10 mm
+Exported "Box 1” —> i 8 © Navigate: RMB orbit - MMB/wheel zoom - Shift+drag pan - F6 fit. >
+/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16ui-r2/model.st (12 tris).
+® Exported "Box 1" — /home/sheppe/.hermes/cache/scratch/fettle-fix10/t16ui-r2/model.stl (12 tris). — Repair: none selecte

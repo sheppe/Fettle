@@ -1,0 +1,34 @@
+2026-12-28
+
+: ® Fettle — Repair. Reshay Mon 1537
+
+File Edit Add Combine Modify Help
+
+Objects (1) Properties
+
+Box 1
+Nothing selected
+Select an object in the viewport
+’r list to edit its properties.
+
+MMove - R Rotate - S Scale - Ctrl+D Duplicate
+
+Export
+
+Saveto /home/sheppe/projects/fettle/out
+
+Format * STL OBJ 3MF
+
+Units © mm cm in
+
+Scope Selection * All visible
+
+Bed 200 x 200 mm. Grid 10 mm
+
+50 mm
+D D
+
+— Repair: none selected g idie | 12 tris | 1 objects
+
+©® Opened scene.fettle — 1 object, format version 1
+
