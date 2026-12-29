@@ -5,7 +5,7 @@
 > blocked on residual intersections); R2 `919e0e3` fixes F13-4 (D-F13-10) and lands DR9-F2
 > (D-F13-7): owlbear raw normal **785 → 1,020** (target 1,015–1,026), deep **785 → 1,035**
 > (target 1,025–1,044), dragon 1,401 unchanged; gate **PASS** (probes 42/42, fix9_targeted
-> 5/5 incl. `combine_cli`, combine_gate 19/19, checks 350 tests / SPDX 108 / docs 27/27);
+> 5/5 incl. `combine_cli`, combine_gate 18/18, checks 350 tests / SPDX 108 / docs 27/27);
 > **0 open P0/P1/P2**; residual fill patches in pre-existing intersection zones accepted and
 > attributed (follow-up DR-F13-1).**
 >
@@ -39,7 +39,7 @@
 | Gate | `tools/verify/phase3_fix13_gate.py` (`probes`, `fix9_targeted`, `checks`; `--stage r1\|r2`) | DONE — negative self-test at baseline: **GATE FAIL** (39 checks: 15 pass / 24 fail) |
 | Baseline evidence | `tools/verify/results/phase3-fix13/baseline/` | DONE (`pin.txt`, `probes/`, `gate_negative_selftest/`) |
 | After-R1 evidence | `tools/verify/results/phase3-fix13/after_r1/` | DONE at code pin `3cdf71f` (§4): probes 38/38 PASS, checks PASS (334 tests), `fix9_targeted` **FAIL → F13-4**, harness 6/6, UI capture |
-| After-R2 evidence | `tools/verify/results/phase3-fix13/after_r2/` | **DONE at `919e0e3` (§5): GATE PASS** — probes 42/42 (incl. deep probes + round-trip rerun), fix9_targeted 5/5, combine_gate 19/19, checks 350 tests / SPDX 108/0 / docs 27/27, harness 5 cases 41/41, real-pointer owlbear dialog + status bar |
+| After-R2 evidence | `tools/verify/results/phase3-fix13/after_r2/` | **DONE at `919e0e3` (§5): GATE PASS** — probes 42/42 (incl. deep probes + round-trip rerun), fix9_targeted 5/5, combine_gate 18/18, checks 350 tests / SPDX 108/0 / docs 27/27, harness 5 cases 41/41, real-pointer owlbear dialog + status bar |
 
 ## 1. Contract and fixtures
 
@@ -394,7 +394,7 @@ empty). Built from a clean `git archive 919e0e3` tree (`after_r2_src/`): release
 |---|---|---|
 | `probes` | **PASS** | 42/42 checks. Evaluated the probe run written to `after_r2/probes/summary.json` (15:16:00→15:28:4x, 766.6 s, exit 0, 11 probes + deep rerun; `--reuse-probes` sha-checked: summary fettle sha == `eebf8ef9…`, pair_probe sha == `506a415a…`). Probe set extended for R2: `owlbear_raw_deep`, `dragon_raw_deep`, plus the STL round-trip rerun of the deep output |
 | `fix9_targeted` | **PASS** (650.51 s) | probes 15/15 (536.21 s), kernel_validate 37.11 s, **combine_cli PASS** 29.95 s (exit 0, output written + kernel valid, `inherited_note_honest`), corpus_boolean 9.12 s, repair_honesty 37.43 s (branch `checked` for both dragon 1,401 and owlbear 1,037→…). The R1 `combine_cli` failure is gone |
-| `combine_gate` | **PASS** (41.39 s) | 19/19 checks — F13-4 repro + negative control + 4 unit-test suites (§5.4) |
+| `combine_gate` | **PASS** (41.39 s) | 18/18 checks — F13-4 repro + negative control + 4 unit-test suites (§5.4) |
 | `checks` | **PASS** (180.97 s) | fmt ✓, clippy `-D warnings` ✓, layers ✓, license ✓, SPDX **108 files / 0 missing** ✓, docs **27/27** ✓, `cargo test --workspace` **350 passed / 0 failed / 0 ignored** ✓, release build ✓, static audit ✓ |
 
 ### 5.3 DR9-F2 probe numbers (`after_r2/probes/summary.json`, 766.6 s)
@@ -447,7 +447,7 @@ empty). Built from a clean `git archive 919e0e3` tree (`after_r2_src/`): release
   rejects non-finite/exhausted), `fettle-ops --test operand_gate` 6, `fettle-cli --test
   combine_inherited` 1.
 
-### 5.4 F13-4 CLOSED — combine gate (`after_r2/f13_4_combine/`, 19/19 checks)
+### 5.4 F13-4 CLOSED — combine gate (`after_r2/f13_4_combine/`, 18/18 checks)
 
 Exact R1 repro (`fettle combine dragon_repaired.stl box10.stl --op merge -o out --json rep`)
 at `919e0e3`:
@@ -509,7 +509,7 @@ at `919e0e3`:
 
 ### 5.6 After-R2 status
 
-- F13-4 (D-F13-10): **CLOSED** (`combine_gate` 19/19 + fix9 `combine_cli` PASS; negative
+- F13-4 (D-F13-10): **CLOSED** (`combine_gate` 18/18 + fix9 `combine_cli` PASS; negative
   control blocks).
 - DR9-F2 (D-F13-7, check 95): **CLOSED with residual note** — normal 1,020 / deep 1,035
   (targets met; −17 / −20 vs R1; all fill-patch residual pairs attributed in the report;
@@ -544,7 +544,7 @@ at `919e0e3`:
   both inside the D-F13-7 target bands and below R1 1,037/1,055; dragon 1,401; residual fill
   pairs 234 / 234+15 attributed in the report; watertight outcomes preserved; STL round-trip no
   re-growth; follow-up DR-F13-1 recorded). Gate **PASS**: probes 42/42, `fix9_targeted` 5/5,
-  `combine_gate` 19/19, `checks` 350 tests / SPDX 108/0 / docs 27/27; targeted harness 5 cases
+  `combine_gate` 18/18, `checks` 350 tests / SPDX 108/0 / docs 27/27; targeted harness 5 cases
   41/41; real-pointer owlbear dialog + status bar captured.
 - Residual note (not a finding): the accepted fill-patch pairs sit in pre-existing
   self-intersection zones and stay honestly reported in every repair/combine/completion line;
