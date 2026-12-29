@@ -300,6 +300,70 @@ pub(crate) fn finish(mesh: Mesh, what: &str, operands: &[&Mesh]) -> OpResult<Boo
     })
 }
 
+/// Decision for a combine/boolean-repair operand after repair (D-F13-10).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OperandGateDecision {
+    Proceed,
+    /// Only pre-existing self-intersections remain; proceed and let the
+    /// inherited-intersections note path fire with this pair count.
+    ProceedWithInheritedSelfIntersections {
+        pairs: usize,
+    },
+    /// A blocking issue remains; report `remaining` issues of `category`
+    /// (None when the report has no categorized blocking issue).
+    Block {
+        remaining: usize,
+        category: Option<String>,
+    },
+}
+
+/// Shared combine operand-repair gate (D-F9-1 / D-F13-10).
+///
+/// Residual self-intersections that were already present before repair
+/// (`pre.self_intersections_checked && pre.self_intersections > 0`) never block
+/// a boolean as long as the repaired mesh is strict-watertight and no other
+/// blocking issue remains and the post count is non-zero/checked. New
+/// self-intersections (`pre == 0`, `post > 0`) and every other blocking issue
+/// still block; unchecked post diagnostics are treated as blocking.
+pub fn operand_repair_gate(report: &fettle_repair::RepairReport) -> OperandGateDecision {
+    let blocking: Vec<&fettle_repair::ReportIssue> = report
+        .issues
+        .iter()
+        .filter(|i| i.outcome == "partial" || i.outcome == "unfixed")
+        .collect();
+    let pre_pairs = report.pre.self_intersections_checked && report.pre.self_intersections > 0;
+    let post_pairs = report.post.self_intersections_checked && report.post.self_intersections > 0;
+    if report.result.issues_remaining == 0 && report.result.watertight {
+        if report.post.self_intersections_checked
+            && report.post.self_intersections > 0
+            && !pre_pairs
+        {
+            // Genuinely new self-intersections must block even if the repair
+            // report did not carry a blocking issue block.
+            return OperandGateDecision::Block {
+                remaining: 1,
+                category: Some("self_intersections".to_string()),
+            };
+        }
+        return OperandGateDecision::Proceed;
+    }
+    let only_inherited_self = report.result.watertight
+        && report.result.issues_remaining > 0
+        && !blocking.is_empty()
+        && blocking.iter().all(|i| i.category == "self_intersections")
+        && pre_pairs
+        && post_pairs;
+    if only_inherited_self {
+        return OperandGateDecision::ProceedWithInheritedSelfIntersections {
+            pairs: report.post.self_intersections,
+        };
+    }
+    OperandGateDecision::Block {
+        remaining: report.result.issues_remaining.max(1),
+        category: blocking.first().map(|i| i.category.clone()),
+    }
+}
+
 /// UX D-F9-1 inherited-self-intersections note (target order, straight quotes).
 pub fn inherited_self_intersections_note(names: &[String], indices: &[usize]) -> Option<String> {
     let mut idx: Vec<usize> = indices.to_vec();

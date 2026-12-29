@@ -2117,7 +2117,27 @@ impl Engine {
                         deep_notes.push(format!("Deep repair was used for {}.", o.name));
                     }
                 }
+                let gate = fettle_ops::booleans::operand_repair_gate(&outcome.report);
                 mesh = outcome.mesh;
+                if let fettle_ops::booleans::OperandGateDecision::Block {
+                    category: Some(category),
+                    ..
+                } = gate
+                    && category == "self_intersections"
+                    && strict_watertight(&diagnose(&mesh))
+                {
+                    // D-F13-10: a repair-introduced (pre == 0, post > 0)
+                    // self-intersection must block even though strict topology
+                    // ignores self-intersections.
+                    return Err(ExecError::op_reason(
+                        format!(
+                            "\"{}\" has new self-intersections after repair — repair it before {}.",
+                            o.name,
+                            bool_op_gerund(op)
+                        ),
+                        OpReason::SelfIntersectingResult,
+                    ));
+                }
             }
             if !strict_watertight(&diagnose(&mesh)) {
                 return Err(ExecError::op_reason(

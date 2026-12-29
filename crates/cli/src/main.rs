@@ -288,10 +288,6 @@ struct Artifact {
 }
 
 /// D5-style artifact check: serialize to binary STL and re-read in memory.
-fn artifact_from_mesh(mesh: &Mesh) -> Artifact {
-    artifact_from_mesh_with(mesh, &DiagnoseOptions::default())
-}
-
 fn artifact_from_mesh_with(mesh: &Mesh, diag_opts: &DiagnoseOptions) -> Artifact {
     let bytes = fettle_io::stl::write_binary(mesh);
     match fettle_io::stl::read_ex(&bytes) {
@@ -567,31 +563,72 @@ fn reconcile_report(
     {
         report.issues.push(issue);
     }
-    // Self-intersection re-check after export (D5/Phase 1 carry-over:
-    // real_39160 must surface a residual self-intersection as remaining).
-    if artifact.diag.self_intersections_checked
-        && artifact.diag.self_intersections > 0
-        && !report.issues.iter().any(|i| {
-            i.category == "self_intersections" && (i.outcome == "unfixed" || i.outcome == "partial")
-        })
-    {
-        let n = artifact.diag.self_intersections;
-        let phrase = plural(n, "self-intersection", "self-intersections");
-        report.issues.push(ReportIssue {
-            category: "self_intersections".to_string(),
-            severity: "blocking".to_string(),
-            count: n,
-            outcome: "unfixed".to_string(),
-            found: format!(
-                "Found {} (blocking) — faces pass through each other in the exported mesh.",
-                phrase
-            ),
-            fixed: Some(format!(
-                "Could not fix: {} (blocking) — self-intersection(s) remain in the exported mesh after shell merging. Still the mesh is not a clean printable solid. Try: inspect the mesh for self-intersections within a single shell.",
-                phrase
-            )),
-            detail: Default::default(),
-        });
+    // Self-intersection re-check after export (D5/Phase 1 carry-over, now
+    // Branch A/D-F13-9: the exported STL is the authoritative post state, and
+    // its pair count must be reflected in the issue copy/detail and counts).
+    if artifact.diag.self_intersections_checked {
+        let post_pairs = artifact.diag.self_intersections;
+        let pre_pairs = if report.pre.self_intersections_checked {
+            report.pre.self_intersections
+        } else {
+            report
+                .issues
+                .iter()
+                .find(|i| i.category == "self_intersections")
+                .and_then(|i| i.detail.get("found_pairs"))
+                .and_then(|v| v.as_u64())
+                .unwrap_or(0) as usize
+        };
+        let existing = report
+            .issues
+            .iter()
+            .position(|i| i.category == "self_intersections");
+        if post_pairs > 0 {
+            let found = pre_pairs;
+            let found_phrase = plural(found, "self-intersection", "self-intersections");
+            let fixed_msg = fettle_repair::self_intersection_residual_sentence(found, post_pairs);
+            let mut detail = std::collections::BTreeMap::new();
+            detail.insert("intersecting_pairs".to_string(), json!(post_pairs));
+            if found != post_pairs {
+                detail.insert("found_pairs".to_string(), json!(found));
+            }
+            if let Some(idx) = existing {
+                let issue = &mut report.issues[idx];
+                if issue.outcome == "fixed" {
+                    issue.outcome = "unfixed".to_string();
+                }
+                issue.count = post_pairs;
+                issue.fixed = Some(fixed_msg);
+                issue.detail = detail;
+            } else {
+                report.issues.push(ReportIssue {
+                    category: "self_intersections".to_string(),
+                    severity: "blocking".to_string(),
+                    count: post_pairs,
+                    outcome: "unfixed".to_string(),
+                    found: format!(
+                        "Found {} (blocking) — faces pass through each other.",
+                        found_phrase
+                    ),
+                    fixed: Some(fixed_msg),
+                    detail,
+                });
+            }
+        } else if let Some(idx) = existing {
+            let issue = &mut report.issues[idx];
+            if issue.outcome == "partial" || issue.outcome == "unfixed" {
+                let found = pre_pairs.max(issue.count);
+                issue.outcome = "fixed".to_string();
+                issue.count = 0;
+                issue.fixed = Some("Fixed: self-intersections resolved.".to_string());
+                issue
+                    .detail
+                    .insert("intersecting_pairs".to_string(), json!(0));
+                if found > 0 {
+                    issue.detail.insert("found_pairs".to_string(), json!(found));
+                }
+            }
+        }
     }
     report.result.triangles = artifact.diag.triangles;
     report.result.volume_mm3 = artifact.diag.volume;
@@ -1152,6 +1189,7 @@ fn cmd_combine(args: &[String]) -> i32 {
     }
     let (a_path, b_path) = (files[0].clone(), files[1].clone());
     let command = std::env::args().collect::<Vec<_>>().join(" ");
+    let combine_diag_opts = fettle_repair::repair_diagnose_options(&RepairOptions::default());
 
     let repair_one = |label: &str, path: &str| -> (Mesh, RepairReport) {
         eprintln!("[combine] {label}: reading {path}");
@@ -1197,7 +1235,7 @@ fn cmd_combine(args: &[String]) -> i32 {
             used_deep = true;
         }
         let mut report = outcome.report;
-        let artifact = artifact_from_mesh(&outcome.mesh);
+        let artifact = artifact_from_mesh_with(&outcome.mesh, &combine_diag_opts);
         reconcile_report(
             &mut report,
             &artifact,
@@ -1226,29 +1264,32 @@ fn cmd_combine(args: &[String]) -> i32 {
     let (mesh_b, report_b) = repair_one("b", &b_path);
 
     let blocked = |which: &str, path: &str, report: &RepairReport| -> Option<i32> {
-        if report.result.issues_remaining > 0 || !report.result.watertight {
-            let n = report.result.issues_remaining.max(1);
-            let issue_word = if n == 1 { "issue" } else { "issues" };
-            let label = report
-                .issues
-                .iter()
-                .find(|i| i.outcome == "partial" || i.outcome == "unfixed")
-                .map(|i| category_label(&i.category))
-                .unwrap_or("issues");
-            println!(
-                "Combine blocked: input {which} ({path}) still has {n} {issue_word} after repair ({label}). No output written."
-            );
-            for note in report_a
-                .notes
-                .iter()
-                .chain(report_b.notes.iter())
-                .filter(|n| n.code == "deep_repair")
-            {
-                println!("{}", note.message);
+        match fettle_ops::booleans::operand_repair_gate(report) {
+            fettle_ops::booleans::OperandGateDecision::Proceed
+            | fettle_ops::booleans::OperandGateDecision::ProceedWithInheritedSelfIntersections {
+                ..
+            } => None,
+            fettle_ops::booleans::OperandGateDecision::Block {
+                remaining,
+                category,
+            } => {
+                let n = remaining.max(1);
+                let issue_word = if n == 1 { "issue" } else { "issues" };
+                let label = category.as_deref().map(category_label).unwrap_or("issues");
+                println!(
+                    "Combine blocked: input {which} ({path}) still has {n} {issue_word} after repair ({label}). No output written."
+                );
+                for note in report_a
+                    .notes
+                    .iter()
+                    .chain(report_b.notes.iter())
+                    .filter(|n| n.code == "deep_repair")
+                {
+                    println!("{}", note.message);
+                }
+                Some(1)
             }
-            return Some(1);
         }
-        None
     };
     if let Some(code) = blocked("a", &a_path, &report_a) {
         if let Some(path) = &json_out {
@@ -1395,7 +1436,7 @@ fn cmd_combine(args: &[String]) -> i32 {
             message: note.clone(),
         });
     }
-    let artifact = artifact_from_mesh(&out_mesh);
+    let artifact = artifact_from_mesh_with(&out_mesh, &combine_diag_opts);
     if !artifact.strict || artifact.diag.volume <= 0.0 {
         let (code, sentence) = combine_error_sentence(OpReason::KernelRejectedGeometry);
         return combine_failed(&json_out, code, sentence);
@@ -1404,7 +1445,7 @@ fn cmd_combine(args: &[String]) -> i32 {
     if let Err(e) = write_output(&out_path, &out_mesh, None) {
         fail(&e);
     }
-    let reread = match artifact_from_file(&out_path) {
+    let reread = match artifact_from_file_with(&out_path, &combine_diag_opts) {
         Ok(a) => a,
         Err(e) => {
             let _ = std::fs::remove_file(&out_path);

@@ -2,12 +2,14 @@
 //! Vertex-fan (bowtie) analysis and repair: a vertex shared by two otherwise
 //! separate surface fans (e.g. two cubes touching at one corner) is not
 //! vertex-manifold and is rejected by solid kernels. Splitting separates each
-//! extra fan with a tiny inward geometric offset (1e-4 of the bbox diagonal),
-//! so the split survives STL export/re-import welding (weld tolerance is
-//! ~1e-6 of the diagonal) instead of collapsing back onto the same point.
+//! extra fan with a bounded, minimal, f32-durable inward offset (see
+//! [`crate::split_offset`] — 0.25x the historical `diag * 1e-4`, validated to
+//! round-trip distinctly through binary-STL f32 coordinates), instead of an
+//! unbounded per-vertex growth factor.
 
 use crate::edge::{EdgeIndex, build_edges_masked};
 use crate::mesh::Mesh;
+use crate::split_offset::SplitOffsetIndex;
 use crate::vec::Vec3;
 
 pub struct FanAnalysis {
@@ -88,6 +90,7 @@ pub fn analyze_vertex_fans_with_edge_index(
         assignments: Vec::new(),
         new_positions: Vec::new(),
     };
+    let mut split_offsets: Option<SplitOffsetIndex> = None;
 
     for v in 0..n_verts {
         let start = offs[v] as usize;
@@ -141,10 +144,13 @@ pub fn analyze_vertex_fans_with_edge_index(
                     analysis.nonmanifold_vertices += 1;
                 }
                 if collect_fixes {
-                    let new_v = (n_verts + analysis.new_vertices) as u32;
+                    let offsets = split_offsets
+                        .get_or_insert_with(|| SplitOffsetIndex::from_positions(&mesh.positions));
                     // Move the extra fan's copy of the vertex slightly toward
                     // the interior of that fan so the two fans are geometrically
-                    // separate and cannot re-weld on STL re-import.
+                    // separate and cannot re-weld on STL re-import. The offset
+                    // is the bounded minimal f32-durable ladder (D-F13-7), not
+                    // an unbounded per-vertex growth factor.
                     let p_v = mesh.positions[v];
                     let mut sum = Vec3::ZERO;
                     let mut count = 0u32;
@@ -166,8 +172,10 @@ pub fn analyze_vertex_fans_with_edge_index(
                     } else {
                         Vec3::new(1.0, 1.0, 1.0).normalized()
                     };
-                    let factor = 1.0 + 0.25 * analysis.new_vertices as f64;
-                    let new_pos = p_v + dir * (diag * 1e-4 * factor);
+                    let Some(new_pos) = offsets.place(p_v, dir, diag) else {
+                        continue;
+                    };
+                    let new_v = (n_verts + analysis.new_vertices) as u32;
                     analysis.new_vertices += 1;
                     analysis.new_positions.push(new_pos);
                     for &f in &fan_faces {

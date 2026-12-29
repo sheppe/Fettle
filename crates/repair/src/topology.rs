@@ -14,8 +14,8 @@ use fettle_geom::diagnose::{DiagnoseOptions, SCALE_MAX_MM, SCALE_MIN_MM};
 use fettle_geom::edge::EdgeIndex;
 use fettle_geom::intersect::count_self_intersections;
 use fettle_geom::{
-    Diagnostics, Mesh, Vec3, build_edges_masked, edge_summary, face_components_masked_with_edges,
-    shell_nesting_for_components, vertex_components_masked,
+    Diagnostics, Mesh, SplitOffsetIndex, Vec3, build_edges_masked, edge_summary,
+    face_components_masked_with_edges, shell_nesting_for_components, vertex_components_masked,
 };
 
 /// Cancellable equivalent of `fettle_geom::diagnose_welded_with`.
@@ -328,6 +328,7 @@ pub(crate) fn split_nonmanifold_vertices_polled(
     let mut new_vertices = 0usize;
     let mut assignments: Vec<(u32, u8, u32, u32)> = Vec::new();
     let mut new_positions: Vec<Vec3> = Vec::new();
+    let mut split_offsets: Option<SplitOffsetIndex> = None;
     let mut poll_counter = 0u32;
 
     for v in 0..n_verts {
@@ -388,7 +389,6 @@ pub(crate) fn split_nonmanifold_vertices_polled(
                 if fans == 2 {
                     nonmanifold_vertices += 1;
                 }
-                let new_v = (n_verts + new_vertices) as u32;
                 let p_v = mesh.positions[v];
                 let mut sum = Vec3::ZERO;
                 let mut count = 0u32;
@@ -410,8 +410,12 @@ pub(crate) fn split_nonmanifold_vertices_polled(
                 } else {
                     Vec3::new(1.0, 1.0, 1.0).normalized()
                 };
-                let factor = 1.0 + 0.25 * new_vertices as f64;
-                let new_pos = p_v + dir * (diag * 1e-4 * factor);
+                let offsets = split_offsets
+                    .get_or_insert_with(|| SplitOffsetIndex::from_positions(&mesh.positions));
+                let Some(new_pos) = offsets.place(p_v, dir, diag) else {
+                    continue;
+                };
+                let new_v = (n_verts + new_vertices) as u32;
                 new_vertices += 1;
                 new_positions.push(new_pos);
                 for &f in &fan_faces {
@@ -486,5 +490,64 @@ mod tests {
         );
         assert_eq!(geom_split.tris, polled_split.tris);
         assert_eq!(geom_split.positions, polled_split.positions);
+    }
+
+    #[test]
+    fn bowtie_offsets_are_bounded_constant_and_stl_durable() {
+        let mut mesh = Mesh::default();
+        for (ox, oy, oz) in [
+            (0.0, 0.0, 0.0),
+            (10.0, 10.0, 10.0),
+            (100.0, 0.0, 0.0),
+            (110.0, 10.0, 10.0),
+        ] {
+            let b = box_mesh(Vec3::new(ox, oy, oz), Vec3::splat(10.0));
+            let base = mesh.positions.len() as u32;
+            mesh.positions.extend_from_slice(&b.positions);
+            for t in b.tris {
+                mesh.tris.push([t[0] + base, t[1] + base, t[2] + base]);
+            }
+        }
+        let mut mesh = fettle_geom::weld_exact(&mesh).0;
+        let diag = mesh.bbox().diagonal();
+        let original_count = mesh.positions.len();
+        let mut geom_split = mesh.clone();
+        let cancel = AtomicBool::new(false);
+        let ctl = RepairControl::new(&cancel);
+        let n_geom = split_nonmanifold_vertices(&mut geom_split);
+        let n_polled = split_nonmanifold_vertices_polled(&mut mesh, &ctl).unwrap();
+        assert_eq!((n_geom, n_polled), (2, 2));
+        assert_eq!(geom_split.positions, mesh.positions);
+        assert_eq!(geom_split.tris, mesh.tris);
+        assert_eq!(mesh.positions.len(), original_count + 2);
+        let base_points = [Vec3::new(10.0, 10.0, 10.0), Vec3::new(110.0, 10.0, 10.0)];
+        let mut lengths = Vec::new();
+        for (i, base) in base_points.iter().enumerate() {
+            let p = mesh.positions[original_count + i];
+            let len = (p - *base).length();
+            assert!(len > 0.0, "split copy must move");
+            assert!(
+                len <= diag * 1e-4 * 0.26,
+                "offset {len} must be bounded near 0.25x base eps ({})",
+                diag * 1e-4 * 0.25
+            );
+            assert_ne!(
+                fettle_geom::split_offset::f32_key(p),
+                fettle_geom::split_offset::f32_key(*base),
+                "offset must survive binary-STL f32 rounding"
+            );
+            lengths.push(len);
+        }
+        assert!(
+            (lengths[0] - lengths[1]).abs() < 1e-12,
+            "offset must not grow with the number of split vertices: {lengths:?}"
+        );
+        // STL round-trip keeps the fans split and the mesh strict watertight.
+        let bytes = fettle_io::stl::write_binary(&mesh);
+        let (reread, _) = fettle_io::stl::read_ex(&bytes).unwrap();
+        let (welded, _) = fettle_geom::weld_exact(&reread);
+        let d = diagnose_welded(&welded);
+        assert_eq!(d.non_manifold_vertices, 0, "split re-welded: {d:?}");
+        assert!(fettle_geom::strict_watertight(&d), "{d:?}");
     }
 }

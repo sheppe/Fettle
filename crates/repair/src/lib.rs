@@ -29,10 +29,10 @@ pub use pinch::{
 };
 
 use fettle_geom::{
-    Diagnostics, FxHashMap, FxHashSet, Mesh, boundary_loops, build_edges, build_edges_masked,
-    diagnose_welded, edge_groups, face_components, face_components_masked_with_edges,
-    find_intersecting_pairs, normalize_shell_orientation, orient_consistent,
-    shell_nesting_for_components, weld_exact, weld_tolerance,
+    Diagnostics, FxHashMap, FxHashSet, Mesh, TriangleIndex, boundary_loops, build_edges,
+    build_edges_masked, diagnose_welded, edge_groups, face_components,
+    face_components_masked_with_edges, find_intersecting_pairs, normalize_shell_orientation,
+    orient_consistent, shell_nesting_for_components, tri_tri_intersect, weld_exact, weld_tolerance,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -500,7 +500,7 @@ pub(crate) fn sync_self_intersection_disclosure(notes: &mut Vec<ReportNote>, pos
 
 /// Shared residual self-intersection copy for a checked repair (D-F13-2).
 /// `found` is the pre-repair pair count and `remaining` the post count.
-pub(crate) fn self_intersection_residual_sentence(found: usize, remaining: usize) -> String {
+pub fn self_intersection_residual_sentence(found: usize, remaining: usize) -> String {
     if remaining == found {
         format!(
             "Could not fix: {found} self-intersections (blocking) — repair left all {found} intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair."
@@ -905,6 +905,9 @@ fn repair_with_control_impl(
     };
     let mut filled_loops = 0usize;
     let mut filled_tris_added = 0usize;
+    let mut fill_alts_chosen = 0usize;
+    let mut fill_conflict_patches = 0usize;
+    let mut fill_conflict_pairs = 0usize;
     if !loops.is_empty() {
         let mut filled = 0usize;
         let mut added = 0usize;
@@ -915,20 +918,62 @@ fn repair_with_control_impl(
         // duplicate faces or >2-face edges).
         let mut edge_counts = fill::edge_counts(&mesh);
         let mut face_keys = face_key_set(&mesh);
+        // One reusable BVH over the pre-fill mesh validates candidate fill
+        // triangles geometrically (D-F13-7); accepted patches are checked
+        // against each other pairwise because the mesh only grows.
+        let fill_index = TriangleIndex::build(&mesh, None);
+        let mut accepted_patch_tris: Vec<[u32; 3]> = Vec::new();
         for lp in &loops {
             ctl.poll()?;
-            let tris = match fill::fill_loop_with_counts(&mesh, lp, &edge_counts) {
+            let default_tris = match fill::fill_loop_with_counts(&mesh, lp, &edge_counts) {
                 Some(t) => t,
                 None => fill::fan_fill(lp),
             };
-            if tris.is_empty()
-                || !fill::patch_is_loop_triangulation(&tris, lp)
-                || !fill_patch_is_valid(&tris, &edge_counts, &face_keys)
-            {
+            let alternatives = fill::alternate_loop_triangulations(&mesh, lp, &edge_counts);
+            let mut stop: Option<RepairStop> = None;
+            let chosen_result = fill::choose_fill_candidate(
+                &default_tris,
+                &alternatives,
+                |tris| {
+                    !tris.is_empty()
+                        && fill::patch_is_loop_triangulation(tris, lp)
+                        && fill_patch_is_valid(tris, &edge_counts, &face_keys)
+                },
+                |tris| {
+                    patch_geometry_conflicts(fill_index.as_ref(), &mesh, &accepted_patch_tris, tris)
+                },
+                || {
+                    if stop.is_some() {
+                        return false;
+                    }
+                    match ctl.poll() {
+                        Ok(()) => true,
+                        Err(s) => {
+                            stop = Some(s);
+                            false
+                        }
+                    }
+                },
+            );
+            if let Some(s) = stop {
+                return Err(s);
+            }
+            let Ok((chosen_opt, chosen_is_alt, chosen_conflicts)) = chosen_result else {
+                return Err(RepairStop::Cancelled);
+            };
+            let Some(chosen) = chosen_opt else {
                 failed += 1;
                 continue;
+            };
+            if chosen_conflicts > 0 {
+                fill_conflict_patches += 1;
+                fill_conflict_pairs += chosen_conflicts;
             }
-            for t in &tris {
+            if chosen_is_alt {
+                fill_alts_chosen += 1;
+            }
+            accepted_patch_tris.extend_from_slice(&chosen);
+            for t in &chosen {
                 face_keys.insert(sorted_tri(*t));
                 for k in 0..3 {
                     let key = edge_key_u64(t[k], t[(k + 1) % 3]);
@@ -936,8 +981,8 @@ fn repair_with_control_impl(
                 }
             }
             filled += 1;
-            added += tris.len();
-            mesh.tris.extend(tris);
+            added += chosen.len();
+            mesh.tris.extend(chosen);
         }
         ctl.poll()?;
         filled_loops = filled;
@@ -953,6 +998,16 @@ fn repair_with_control_impl(
             warnings.push(format!(
                 "Could not close {} boundary loop(s); remaining open boundary may persist.",
                 failed
+            ));
+        }
+        if fill_alts_chosen > 0 || fill_conflict_patches > 0 {
+            actions.push(item(
+                "fill_geometry_validation",
+                fill_conflict_patches + fill_alts_chosen,
+                format!(
+                    "Validated fill patches against the mesh and accepted patches: chose {} clean alternative triangulation(s); {} patch(es) retain {} intersecting pair(s) to keep the mesh watertight.",
+                    fill_alts_chosen, fill_conflict_patches, fill_conflict_pairs
+                ),
             ));
         }
     }
@@ -2050,6 +2105,57 @@ fn residual_post_issue(mesh: &Mesh, post: &Diagnostics) -> Option<ReportIssue> {
     })
 }
 
+fn tris_share_vertex(a: [u32; 3], b: [u32; 3]) -> bool {
+    a.iter().any(|v| b.contains(v))
+}
+
+fn tri_positions(mesh: &Mesh, t: [u32; 3]) -> Option<[fettle_geom::Vec3; 3]> {
+    Some([
+        *mesh.positions.get(t[0] as usize)?,
+        *mesh.positions.get(t[1] as usize)?,
+        *mesh.positions.get(t[2] as usize)?,
+    ])
+}
+
+fn tri_pair_conflicts(mesh: &Mesh, a: [u32; 3], b: [u32; 3]) -> bool {
+    if tris_share_vertex(a, b) {
+        return false;
+    }
+    let (Some(pa), Some(pb)) = (tri_positions(mesh, a), tri_positions(mesh, b)) else {
+        return false;
+    };
+    tri_tri_intersect(pa, pb)
+}
+
+/// Count geometric conflicts of a candidate fill patch against the old mesh
+/// (BVH), previously accepted patches, and within the candidate itself.
+fn patch_geometry_conflicts(
+    index: Option<&TriangleIndex>,
+    mesh: &Mesh,
+    accepted: &[[u32; 3]],
+    candidate: &[[u32; 3]],
+) -> usize {
+    let mut conflicts = 0usize;
+    for &t in candidate {
+        if let Some(idx) = index {
+            conflicts += idx.count_intersections(mesh, t);
+        }
+        for &a in accepted {
+            if tri_pair_conflicts(mesh, t, a) {
+                conflicts += 1;
+            }
+        }
+    }
+    for i in 0..candidate.len() {
+        for j in (i + 1)..candidate.len() {
+            if tri_pair_conflicts(mesh, candidate[i], candidate[j]) {
+                conflicts += 1;
+            }
+        }
+    }
+    conflicts
+}
+
 /// Face keys (sorted vertex triples) for the current mesh.
 fn face_key_set(mesh: &Mesh) -> FxHashSet<[u32; 3]> {
     mesh.tris.iter().map(|t| sorted_tri(*t)).collect()
@@ -2533,7 +2639,8 @@ mod tests {
         assert_eq!(out.report.post.non_manifold_vertices, 0);
         assert!(out.report.post.watertight);
         assert!(out.report.kernel_valid, "{}", out.report.kernel_status);
-        // The durable split moves one corner slightly inward (1e-4 * diag).
+        // The bounded durable split moves one corner slightly inward (0.25x
+        // base eps = diag * 2.5e-5, f32-round-trip validated).
         assert!(
             (out.report.volume_after - 2000.0).abs() < 1.0,
             "{}",

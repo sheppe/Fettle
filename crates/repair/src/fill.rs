@@ -377,6 +377,205 @@ pub(crate) fn fill_loop_with_counts(
     Some(tris)
 }
 
+fn polygon_triangulations(n: usize) -> Vec<Vec<[u16; 3]>> {
+    fn rec(
+        i: usize,
+        j: usize,
+        cache: &mut std::collections::HashMap<(usize, usize), Vec<Vec<[u16; 3]>>>,
+    ) -> Vec<Vec<[u16; 3]>> {
+        if j <= i + 1 {
+            return vec![Vec::new()];
+        }
+        if let Some(v) = cache.get(&(i, j)) {
+            return v.clone();
+        }
+        let mut out: Vec<Vec<[u16; 3]>> = Vec::new();
+        for k in (i + 1)..j {
+            let lefts = rec(i, k, cache);
+            let rights = rec(k, j, cache);
+            for l in &lefts {
+                for r in &rights {
+                    let mut tris = Vec::with_capacity(l.len() + r.len() + 1);
+                    tris.push([i as u16, k as u16, j as u16]);
+                    tris.extend_from_slice(l);
+                    tris.extend_from_slice(r);
+                    out.push(tris);
+                }
+            }
+        }
+        cache.insert((i, j), out.clone());
+        out
+    }
+    if n < 3 {
+        return Vec::new();
+    }
+    let mut cache = std::collections::HashMap::new();
+    rec(0, n - 1, &mut cache)
+}
+
+/// Enumerate combinatorially valid planar-triangulation candidates of a
+/// boundary loop for small loops (<= 10 vertices; Catalan(8) = 1430 for the
+/// worst loop). All triangles are emitted in loop order (`i < k < j`), so a
+/// candidate never changes winding. Used by the geometry-aware fill retry
+/// (D-F13-7) to pick a pair-clean alternative when one exists.
+pub(crate) fn alternate_loop_triangulations(
+    mesh: &Mesh,
+    loop_verts: &[u32],
+    edge_counts: &FxHashMap<u64, u32>,
+) -> Vec<Vec<[u32; 3]>> {
+    let n = loop_verts.len();
+    if !(3..=10).contains(&n) {
+        return Vec::new();
+    }
+    let loop_edges: HashSet<u64> = (0..n)
+        .map(|i| {
+            let a = loop_verts[i];
+            let b = loop_verts[(i + 1) % n];
+            edge_key(a, b)
+        })
+        .collect();
+    // Repeated loop vertices are pinched loops: the default fill handles the
+    // fan/min-area special case that keeps every edge closed; stick to that
+    // proven triangulation rather than enumerating index-order alternatives
+    // that would need extra topology repair (and previously leaked boundary
+    // edges on the owlbear).
+    let mut uniq: HashSet<u32> = HashSet::with_capacity(n);
+    if loop_verts.iter().any(|v| !uniq.insert(*v)) {
+        return Vec::new();
+    }
+    let mut seen: HashSet<Vec<[u32; 3]>> = HashSet::new();
+    let mut out = Vec::new();
+    for raw in polygon_triangulations(n) {
+        let mut tris: Vec<[u32; 3]> = Vec::with_capacity(raw.len());
+        let mut ok = true;
+        for [a, b, c] in raw {
+            let t = [
+                loop_verts[a as usize],
+                loop_verts[b as usize],
+                loop_verts[c as usize],
+            ];
+            if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
+                ok = false;
+                break;
+            }
+            let (Some(&p0), Some(&p1), Some(&p2)) = (
+                mesh.positions.get(t[0] as usize),
+                mesh.positions.get(t[1] as usize),
+                mesh.positions.get(t[2] as usize),
+            ) else {
+                ok = false;
+                break;
+            };
+            if (p1 - p0).cross(p2 - p0).length_sq() <= 0.0 {
+                ok = false;
+                break;
+            }
+            // Reject a candidate that reuses an existing non-loop mesh edge
+            // as a triangulation diagonal: fill_patch_is_valid would only let
+            // it through as a balanced degree-4 pinch, creating downstream
+            // pinch-split work/boundary risk that the default patch avoids.
+            for k in 0..3 {
+                let key = edge_key(t[k], t[(k + 1) % 3]);
+                if !loop_edges.contains(&key) && edge_counts.get(&key).copied().unwrap_or(0) > 0 {
+                    ok = false;
+                    break;
+                }
+            }
+            if !ok {
+                break;
+            }
+            tris.push(t);
+        }
+        if !ok || !patch_is_loop_triangulation(&tris, loop_verts) {
+            continue;
+        }
+        // The caller's fill_patch_is_valid makes the final combinatorial
+        // decision (existing chords / duplicate faces); key candidates by the
+        // sorted face list so duplicate triangulations collapse.
+        let mut key_tris = tris;
+        key_tris.sort_unstable();
+        let key = key_tris.clone();
+        if seen.insert(key) {
+            out.push(key_tris);
+        }
+    }
+    out
+}
+
+pub(crate) fn sorted_tri_key(tris: &[[u32; 3]]) -> Vec<[u32; 3]> {
+    let mut k = tris.to_vec();
+    k.sort_unstable();
+    k
+}
+
+/// Choose the fill triangulation: prefer the default when it has no geometric
+/// conflicts; otherwise take the first combinatorially valid alternative with
+/// zero conflicts; if none is clean, keep the default (or the first valid
+/// alternative when the default is combinatorially invalid). Never rejects a
+/// patch purely for geometric conflicts in default repair (D-F13-7 keeps
+/// watertightness as the hard constraint).
+type FillChoice = Result<(Option<Vec<[u32; 3]>>, bool, usize), ()>;
+
+pub(crate) fn choose_fill_candidate<V, C, P>(
+    default: &[[u32; 3]],
+    alternatives: &[Vec<[u32; 3]>],
+    mut valid: V,
+    mut conflicts: C,
+    mut poll: P,
+) -> FillChoice
+where
+    V: FnMut(&[[u32; 3]]) -> bool,
+    C: FnMut(&[[u32; 3]]) -> usize,
+    P: FnMut() -> bool,
+{
+    let default_valid = valid(default);
+    let mut chosen = default.to_vec();
+    let mut chosen_valid = default_valid;
+    let mut chosen_conflicts = if default_valid {
+        conflicts(default)
+    } else {
+        usize::MAX
+    };
+    if !poll() {
+        return Err(());
+    }
+    let mut chosen_is_alt = false;
+    let key = sorted_tri_key(default);
+    if !chosen_valid || chosen_conflicts > 0 {
+        let mut fallback_alt: Option<(Vec<[u32; 3]>, usize)> = None;
+        for alt in alternatives {
+            if !poll() {
+                return Err(());
+            }
+            if !valid(alt) || sorted_tri_key(alt) == key {
+                continue;
+            }
+            let conflicts = conflicts(alt);
+            if conflicts == 0 {
+                chosen = alt.clone();
+                chosen_valid = true;
+                chosen_conflicts = 0;
+                chosen_is_alt = true;
+                break;
+            }
+            if !chosen_valid && fallback_alt.is_none() {
+                fallback_alt = Some((alt.clone(), conflicts));
+            }
+        }
+        if !chosen_valid && let Some((alt, conflicts)) = fallback_alt {
+            chosen = alt;
+            chosen_valid = true;
+            chosen_conflicts = conflicts;
+            chosen_is_alt = true;
+        }
+    }
+    if chosen_valid {
+        Ok((Some(chosen), chosen_is_alt, chosen_conflicts))
+    } else {
+        Ok((None, false, 0))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -478,5 +677,71 @@ mod tests {
             })
         });
         assert!(!uses_02, "fill reused existing interior edge: {tris:?}");
+    }
+
+    #[test]
+    fn fill_candidate_validation_picks_clean_alternative_triangulation() {
+        // Non-planar quadrilateral hole: diagonal 0-2 fills [0,1,2] in z=0;
+        // diagonal 1-3 fills [0,1,3] at z = y/2 (0.125 at y=0.25). A small
+        // wall crossing only z=0 hits the first triangulation, not the second.
+        let mesh = Mesh {
+            positions: vec![
+                Vec3::new(0.0, 0.0, 0.0),
+                Vec3::new(2.0, 0.0, 0.0),
+                Vec3::new(2.0, 2.0, 0.0),
+                Vec3::new(0.0, 2.0, 1.0),
+                // Near-wall triangle around (1.5, 0.25) in z in [-0.1, 0.02].
+                Vec3::new(1.35, 0.15, -0.1),
+                Vec3::new(1.65, 0.15, -0.1),
+                Vec3::new(1.5, 0.32, 0.02),
+            ],
+            tris: vec![[4, 5, 6]],
+        };
+        let loop_verts = [0u32, 1, 2, 3];
+        let counts = edge_counts(&mesh);
+        let alts = alternate_loop_triangulations(&mesh, &loop_verts, &counts);
+        assert_eq!(alts.len(), 2, "4-loop has two triangulations: {alts:?}");
+        let index = fettle_geom::TriangleIndex::build(&mesh, None).expect("wall index");
+        let conflict =
+            |tris: &[[u32; 3]]| crate::patch_geometry_conflicts(Some(&index), &mesh, &[], tris);
+        let mut conflicting = None;
+        let mut clean = None;
+        for cand in &alts {
+            let c = conflict(cand);
+            if c > 0 {
+                conflicting = Some(cand.clone());
+            } else {
+                clean = Some(cand.clone());
+            }
+        }
+        let conflicting = conflicting.expect("one triangulation must hit the wall");
+        let clean = clean.expect("the alternative must be pair-clean");
+        assert!(conflict(&conflicting) > 0);
+        assert_eq!(conflict(&clean), 0);
+        // Default conflicting -> clean alternative selected.
+        let (chosen, is_alt, conf) =
+            choose_fill_candidate(&conflicting, &alts, |_| true, |t| conflict(t), || true)
+                .expect("not cancelled");
+        let chosen = chosen.expect("candidate chosen");
+        assert_eq!(conf, 0);
+        assert!(is_alt, "must report the alternative was chosen");
+        assert_eq!(sorted_tri_key(&chosen), sorted_tri_key(&clean));
+        // Default clean -> default kept.
+        let (chosen2, is_alt2, conf2) =
+            choose_fill_candidate(&clean, &alts, |_| true, |t| conflict(t), || true)
+                .expect("not cancelled");
+        assert!(!is_alt2 && conf2 == 0);
+        assert_eq!(chosen2.unwrap(), clean);
+        // No clean alternative -> default kept (never rejected by default).
+        let (chosen3, is_alt3, conf3) = choose_fill_candidate(
+            &conflicting,
+            std::slice::from_ref(&conflicting),
+            |_| true,
+            |t| conflict(t),
+            || true,
+        )
+        .expect("not cancelled");
+        assert!(!is_alt3 && conf3 > 0);
+        assert_eq!(chosen3.unwrap(), conflicting);
     }
 }

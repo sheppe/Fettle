@@ -6,8 +6,9 @@
 //! opposite-winding duplicate faces, degree-4 winding-balanced pinch edges
 //! (two sheets sharing an edge) and non-manifold vertices (multiple fans).
 //! This module performs deterministic surgery without moving visible geometry
-//! beyond a tiny inward offset needed to keep split vertices distinct under
-//! exact re-welding:
+//! beyond a bounded, minimal, f32-durable inward offset (see
+//! `fettle_geom::split_offset`, 0.25x base `diag * 1e-4` ladder) needed to keep
+//! split vertices distinct under exact re-welding:
 //!
 //! 1. **Surgical dedupe** (`dedupe_duplicate_faces`): group faces by sorted
 //!    vertex triple; drop both faces of an opposite-winding pair and all faces
@@ -25,8 +26,9 @@
 //!    connect the two sheets, so both endpoints split consistently; vertices
 //!    incident to >1 fan (bowties, pinch endpoints, and folded pinches whose
 //!    endpoint pairings disagree) get one copy per extra fan. Copies are
-//!    offset by `bbox_diagonal * 1e-4` toward the fan's interior (varied
-//!    deterministically on collision) so `weld_exact` cannot merge them back.
+//!    offset toward the fan's interior with the bounded f32-durable ladder
+//!    (`SplitOffsetIndex`, 0.25x..8x base `bbox_diagonal * 1e-4`) so binary
+//!    STL round-trips cannot merge them back.
 //!    Iterates to a fixpoint (bounded passes).
 //! 4. **Boundary fill**: remaining boundary loops are closed with a
 //!    minimal-area dynamic-programming triangulation in loop winding order
@@ -50,8 +52,8 @@
 //! product guards (volume ≤1%, strict watertightness, cleanup fallback).
 
 use fettle_geom::{
-    EdgeRec, Mesh, boundary_loops, build_edges, diagnose, edge_groups, strict_watertight,
-    vertex_components, weld_exact,
+    EdgeRec, Mesh, SplitOffsetIndex, boundary_loops, build_edges, diagnose, edge_groups,
+    strict_watertight, vertex_components, weld_exact,
 };
 use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -167,11 +169,6 @@ fn fan_inward_dir(mesh: &Mesh, faces: &[u32], v: u32) -> fettle_geom::Vec3 {
     }
 }
 
-fn pos_bits(p: fettle_geom::Vec3) -> [u64; 3] {
-    let f = |x: f64| if x == 0.0 { 0 } else { x.to_bits() };
-    [f(p.x), f(p.y), f(p.z)]
-}
-
 /// All edge records sharing the undirected edge `(a, b)` in a sorted edge
 /// table (`build_edges` order). Empty when the edge does not exist.
 fn edge_group_for(edges: &[EdgeRec], a: u32, b: u32) -> &[EdgeRec] {
@@ -200,9 +197,9 @@ fn edge_group_for(edges: &[EdgeRec], a: u32, b: u32) -> &[EdgeRec] {
 /// into two fans and the shared edge becomes two independent manifold edges.
 /// Only endpoints of balanced non-manifold edges (even degree, equal forward
 /// and backward windings) are considered; unbalanced fins are left to the
-/// fin-removal pass. Copies are offset toward their fan interior by
-/// `1e-4 * bbox_diagonal` (same durable offset as [`repair_pinches`]), varied
-/// deterministically on collision. Bounded by `max_passes`/`max_splits`;
+/// fin-removal pass. Copies are offset toward their fan interior with the
+/// bounded f32-durable [`fettle_geom::SplitOffsetIndex`] ladder (same as
+/// [`repair_pinches`]). Bounded by `max_passes`/`max_splits`;
 /// `should_continue` is polled between passes and per candidate vertex; an
 /// abort never applies a partial pass. Deterministic; no RNG.
 pub fn split_pinch_vertices(
@@ -218,7 +215,6 @@ pub fn split_pinch_vertices(
     if !diag.is_finite() || diag <= 0.0 {
         return 0;
     }
-    let eps = diag * 1e-4;
     let mut total_splits = 0usize;
     for _pass in 0..max_passes {
         if total_splits >= max_splits || !should_continue() {
@@ -257,7 +253,7 @@ pub fn split_pinch_vertices(
                 }
             }
         }
-        let mut pos_set: HashSet<[u64; 3]> = mesh.positions.iter().map(|p| pos_bits(*p)).collect();
+        let mut split_offsets = SplitOffsetIndex::from_positions(&mesh.positions);
         struct Plan {
             old_v: u32,
             faces: Vec<u32>,
@@ -324,23 +320,10 @@ pub fn split_pinch_vertices(
             for comp in comps.into_iter().skip(1) {
                 let dir = fan_inward_dir(mesh, &comp, v);
                 let base = mesh.positions[v as usize];
-                let mut new_pos = base + dir * eps;
-                let mut attempt = 0usize;
-                while !new_pos.is_finite() || !pos_set.insert(pos_bits(new_pos)) {
-                    attempt += 1;
-                    if attempt > 64 {
-                        aborted = true;
-                        break;
-                    }
-                    let scale = eps
-                        * (1.0
-                            + 0.37 * attempt as f64
-                            + 0.013 * (total_splits + plans.len()) as f64);
-                    new_pos = base + dir * scale;
-                }
-                if aborted {
+                let Some(new_pos) = split_offsets.place(base, dir, diag) else {
+                    aborted = true;
                     break;
-                }
+                };
                 plans.push(Plan {
                     old_v: v,
                     faces: comp,
@@ -611,7 +594,6 @@ pub fn repair_pinches_with_control(
     // repair (nudge rather than drop so closed topology stays closed).
     let mut mesh = dedupe_duplicate_faces(mesh);
     let diag0 = mesh.bbox().diagonal().max(1e-9);
-    let eps = diag0 * 1e-4;
     let old_tris = std::mem::take(&mut mesh.tris);
     mesh.tris = old_tris
         .into_iter()
@@ -666,14 +648,7 @@ pub fn repair_pinches_with_control(
             new_pos: fettle_geom::Vec3,
         }
         let mut plans: Vec<Plan> = Vec::new();
-        let mut pos_set: HashSet<[u64; 3]> = mesh
-            .positions
-            .iter()
-            .map(|p| {
-                let f = |v: f64| if v == 0.0 { 0 } else { v.to_bits() };
-                [f(p.x), f(p.y), f(p.z)]
-            })
-            .collect();
+        let mut split_offsets = SplitOffsetIndex::from_positions(&mesh.positions);
         for v in 0..n_verts as u32 {
             let fs = &vfaces[v as usize];
             if fs.len() < 2 {
@@ -729,21 +704,9 @@ pub fn repair_pinches_with_control(
             for comp in comps.into_iter().skip(1) {
                 let dir = fan_inward_dir(&mesh, &comp, v);
                 let base = mesh.positions[v as usize];
-                let mut new_pos = base + dir * eps;
-                let mut attempt = 0usize;
-                let key_of = |p: fettle_geom::Vec3| {
-                    let f = |x: f64| if x == 0.0 { 0 } else { x.to_bits() };
-                    [f(p.x), f(p.y), f(p.z)]
+                let Some(new_pos) = split_offsets.place(base, dir, diag0) else {
+                    return fail(mesh, splits, fills);
                 };
-                while !new_pos.is_finite() || !pos_set.insert(key_of(new_pos)) {
-                    attempt += 1;
-                    if attempt > 64 {
-                        return fail(mesh, splits, fills);
-                    }
-                    let scale =
-                        eps * (1.0 + 0.37 * attempt as f64 + 0.013 * (splits + plans.len()) as f64);
-                    new_pos = base + dir * scale;
-                }
                 plans.push(Plan {
                     old_v: v,
                     faces: comp,
@@ -988,6 +951,40 @@ mod tests {
         let mut untouched = two_tetra_pinch();
         assert_eq!(split_pinch_vertices(&mut untouched, 8, 4096, &|| false), 0);
         assert_eq!(untouched.tris, two_tetra_pinch().tris);
+    }
+
+    #[test]
+    fn pinch_offsets_are_bounded_and_stl_durable() {
+        let mut mesh = two_tetra_pinch();
+        let diag = mesh.bbox().diagonal();
+        let old_len = mesh.positions.len();
+        let splits = split_pinch_vertices(&mut mesh, 8, 4096, &|| true);
+        assert!(splits >= 2, "expected endpoint splits, got {splits}");
+        assert_eq!(mesh.positions.len(), old_len + splits);
+        for p in &mesh.positions[old_len..] {
+            let nearest = mesh.positions[..old_len]
+                .iter()
+                .min_by(|a, b| (**a - *p).length_sq().total_cmp(&(**b - *p).length_sq()))
+                .copied()
+                .unwrap();
+            let len = (*p - nearest).length();
+            assert!(len > 0.0, "pinch copy must move");
+            assert!(
+                len <= diag * 1e-4 * 0.26,
+                "pinch offset {len} must be bounded near 0.25x base eps"
+            );
+            assert_ne!(
+                fettle_geom::split_offset::f32_key(*p),
+                fettle_geom::split_offset::f32_key(nearest),
+                "pinch offset must survive binary-STL f32 rounding"
+            );
+        }
+        let bytes = fettle_io::stl::write_binary(&mesh);
+        let (reread, _) = fettle_io::stl::read_ex(&bytes).unwrap();
+        let (welded, _) = weld_exact(&reread);
+        let d = diagnose(&welded);
+        assert_eq!(d.non_manifold_edges, 0, "pinch split re-welded: {d:?}");
+        assert!(strict_watertight(&d), "{d:?}");
     }
 
     #[test]

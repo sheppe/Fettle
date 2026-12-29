@@ -284,3 +284,71 @@ pub fn find_intersecting_pairs(
 pub fn count_self_intersections(mesh: &Mesh, active: Option<&[bool]>, max_pairs: usize) -> usize {
     find_intersecting_pairs(mesh, active, max_pairs).len()
 }
+
+/// Reusable median-split BVH over a mesh's triangles for repeated
+/// candidate-triangle intersection queries (D-F13-7 fill validation). The
+/// index stores only topology/order; queries read positions/tris from the
+/// passed mesh, so triangles appended to the mesh after build do not
+/// invalidate stored indices for the original prefix.
+pub struct TriangleIndex {
+    bvh: Bvh,
+}
+
+impl TriangleIndex {
+    pub fn build(mesh: &Mesh, active: Option<&[bool]>) -> Option<Self> {
+        build_bvh(mesh, active).map(|bvh| Self { bvh })
+    }
+
+    /// Count old triangles crossing `tri` (sharing a vertex is skipped,
+    /// matching `find_intersecting_pairs` / `tri_tri_intersect` semantics).
+    /// `tri` uses `mesh.positions` vertex ids.
+    pub fn count_intersections(&self, mesh: &Mesh, tri: [u32; 3]) -> usize {
+        if tri[0] == tri[1] || tri[1] == tri[2] || tri[0] == tri[2] {
+            return 0;
+        }
+        let (Some(&p0), Some(&p1), Some(&p2)) = (
+            mesh.positions.get(tri[0] as usize),
+            mesh.positions.get(tri[1] as usize),
+            mesh.positions.get(tri[2] as usize),
+        ) else {
+            return 0;
+        };
+        let a = [p0, p1, p2];
+        let bb = tri_aabb(p0, p1, p2);
+        let mut hits = 0usize;
+        let mut stack = vec![0u32];
+        while let Some(ni) = stack.pop() {
+            let node = &self.bvh.nodes[ni as usize];
+            if !node.aabb.overlaps(&bb) {
+                continue;
+            }
+            if node.is_leaf() {
+                for oi in node.start..node.end {
+                    let fi = self.bvh.order[oi as usize];
+                    let old = mesh.tris[fi as usize];
+                    if shares_vertex(old, tri) {
+                        continue;
+                    }
+                    let (Some(&q0), Some(&q1), Some(&q2)) = (
+                        mesh.positions.get(old[0] as usize),
+                        mesh.positions.get(old[1] as usize),
+                        mesh.positions.get(old[2] as usize),
+                    ) else {
+                        continue;
+                    };
+                    if tri_tri_intersect(a, [q0, q1, q2]) {
+                        hits += 1;
+                    }
+                }
+            } else {
+                stack.push(node.left);
+                stack.push(node.right);
+            }
+        }
+        hits
+    }
+
+    pub fn intersects(&self, mesh: &Mesh, tri: [u32; 3]) -> bool {
+        self.count_intersections(mesh, tri) > 0
+    }
+}
