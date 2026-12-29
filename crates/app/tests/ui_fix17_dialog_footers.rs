@@ -101,6 +101,20 @@ fn rect_delta(a: egui::Rect, b: egui::Rect) -> f32 {
     .fold(0.0, f32::max)
 }
 
+fn first_painted_card_after(
+    h: &mut Harness<'static, FettleApp>,
+    width: f32,
+    desc: &str,
+) -> egui::Rect {
+    for _ in 0..6 {
+        h.step();
+        if let Some(card) = try_card_rect(h, width) {
+            return card;
+        }
+    }
+    panic!("{desc}: modal never painted after state change");
+}
+
 fn assert_modal_bounds(card: egui::Rect, vw: f32, vh: f32, desc: &str) {
     assert!(
         card.left() >= 8.0
@@ -794,6 +808,120 @@ fn inline_error_and_preset_change_remeasure_modal_with_footer_inside() {
         &["Reset to defaults", "Close"],
         "Preferences after preset change",
     );
+}
+
+#[test]
+fn export_first_frame_after_browse_warning_and_error_keeps_footer_inside() {
+    // Fresh Export at 960×600 with the Save-to row workaround removed.
+    let mut h = harness_at(960.0, 600.0);
+    h.run();
+    common::add_primitive(&mut h, "Box");
+    h.state_mut().dialog = Some(Dialog::Export(ExportDlg {
+        file_name: "model.stl".into(),
+        format: "STL".into(),
+        units: "mm".into(),
+        scope_all: true,
+        error: String::new(),
+        browse_dir: String::new(),
+    }));
+    let card = first_painted_card_after(&mut h, 520.0, "Export fresh");
+    assert_modal_bounds(card, 960.0, 600.0, "Export fresh first frame");
+    assert_footer_inside(
+        &h,
+        card,
+        960.0,
+        600.0,
+        &["Export", "Cancel"],
+        "Export fresh first frame",
+    );
+    h.step();
+    let settled = card_rect(&h, 520.0);
+    assert!(
+        (settled.height() - card.height()).abs() <= 1.0,
+        "Export fresh first frame height must match settled: {card:?} -> {settled:?}"
+    );
+
+    // After Browse… (folder changes, Save-to row updates).
+    let dir = tmpdir("export-first");
+    let picked = dir.join("picked.stl");
+    h.state_mut()
+        .file_dialog
+        .push_paths(vec![picked.to_string_lossy().into_owned()]);
+    click_button(&mut h, "Browse…", card);
+    let card = first_painted_card_after(&mut h, 520.0, "Export after Browse");
+    assert_modal_bounds(card, 960.0, 600.0, "Export after Browse first frame");
+    assert_footer_inside(
+        &h,
+        card,
+        960.0,
+        600.0,
+        &["Export", "Cancel"],
+        "Export after Browse first frame",
+    );
+    assert!(
+        h.query_by_label("Save to").is_some(),
+        "destination row must survive Browse"
+    );
+
+    // Inline error appears from a bad extension: next painted frame is valid.
+    if let Some(Dialog::Export(d)) = h.state_mut().dialog.as_mut() {
+        d.file_name = "bad.txt".into();
+    }
+    h.run();
+    let card = card_rect(&h, 520.0);
+    click_button(&mut h, "Export", card);
+    let mut saw_error = false;
+    let mut error_card = None;
+    for _ in 0..6 {
+        h.step();
+        if let Some(card) = try_card_rect(&h, 520.0) {
+            assert_modal_bounds(card, 960.0, 600.0, "Export error transition frame");
+            assert_footer_inside(
+                &h,
+                card,
+                960.0,
+                600.0,
+                &["Export", "Cancel"],
+                "Export error transition frame",
+            );
+            error_card = Some(card);
+        }
+        if h.query_all_by_label("Choose a file name ending in .stl, .obj, .ply, or .3mf.")
+            .any(|n| !n.accesskit_node().is_disabled())
+        {
+            saw_error = true;
+            break;
+        }
+    }
+    assert!(saw_error, "inline export error must be visible");
+    let card = error_card.expect("painted modal after export error");
+    assert_modal_bounds(card, 960.0, 600.0, "Export error first frame");
+    let _ = std::fs::remove_dir_all(&dir);
+
+    // Warning state present at first paint (broken imported mesh).
+    let mut hw = harness_at(960.0, 600.0);
+    hw.run();
+    let broken_dir = broken_box_obj(&mut hw);
+    hw.state_mut().dialog = Some(Dialog::Export(ExportDlg {
+        file_name: "model.stl".into(),
+        format: "STL".into(),
+        units: "mm".into(),
+        scope_all: true,
+        error: String::new(),
+        browse_dir: String::new(),
+    }));
+    let card = first_painted_card_after(&mut hw, 520.0, "Export warning");
+    assert_modal_bounds(card, 960.0, 600.0, "Export warning first frame");
+    assert_footer_inside(
+        &hw,
+        card,
+        960.0,
+        600.0,
+        &["Repair first", "Export anyway", "Cancel"],
+        "Export warning first frame",
+    );
+    assert!(hw.query_by_label_contains("not watertight").is_some());
+    let _ = std::fs::remove_dir_all(&broken_dir);
 }
 
 #[test]

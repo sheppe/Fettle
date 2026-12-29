@@ -1713,16 +1713,17 @@ fn convex_hull_2d(mut pts: Vec<Pos2>) -> Vec<Pos2> {
 const DIALOG_VIEWPORT_MARGIN_Y: f32 = 12.0;
 
 /// Vertical chrome outside the scrolling dialog body (D-F11-2):
-/// frame inner margins (2 × 16), title row (24), the header separator/spaces
-/// (6 + 6 + 8), and the fixed footer (spacing 6 + space 8 + separator 6 +
-/// spacing 6 + space 8 + 32 px action row). Keep in sync with `show_dialog`
-/// and `dialog_row`; the 960×600 layout tests pin the footer inside the modal.
+/// frame visual padding (2 × (15 margin + 1 stroke) = 32), title row (24),
+/// the header separator/spaces (6 + 6 + 8), and the fixed footer (spacing 6 +
+/// space 8 + separator 6 + spacing 6 + space 8 + 32 px action row) = 148.
+/// Keep in sync with `show_dialog` and `dialog_row`; the 960×600 layout tests
+/// pin the footer inside the modal.
 const DIALOG_CHROME_H: f32 = 148.0;
 
-/// Maximum modal content height for a viewport height: leaves the margin top
-/// and bottom, minus the 1 px frame stroke painted outside the content rect.
+/// Maximum outer modal height for a viewport height: leaves a 12 px margin
+/// top and bottom so the modal never touches or crosses the window edge.
 fn dialog_modal_max_height(viewport_h: f32) -> f32 {
-    (viewport_h - 2.0 * DIALOG_VIEWPORT_MARGIN_Y - 2.0).max(0.0)
+    (viewport_h - 2.0 * DIALOG_VIEWPORT_MARGIN_Y).max(0.0)
 }
 
 /// Maximum height available to the scrolling body; the header and fixed
@@ -8078,7 +8079,10 @@ impl FettleApp {
                 .fill(theme::PANEL_BG)
                 .stroke(Stroke::new(1.0, theme::BORDER))
                 .corner_radius(egui::CornerRadius::same(10))
-                .inner_margin(egui::Margin::same(16))
+                // 16 px horizontal visual padding and 16 px vertical visual
+                // padding including the 1 px frame stroke (15 + 1), so the
+                // outer modal height obeys the D-F11-2 chrome budget exactly.
+                .inner_margin(egui::Margin::symmetric(16, 15))
                 .shadow(egui::Shadow::NONE),
         );
         // During the sizing pass, use the full viewport-capped modal height as
@@ -8180,12 +8184,6 @@ impl FettleApp {
                     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
                     let destination = resolve_export_destination(d, &self.project_dir, &cwd);
                     ui.horizontal(|ui| {
-                        // Keep the row at the dialog's standard control height
-                        // so the destination line aligns with the other field
-                        // rows and measures identically on the sizing pass and
-                        // steady-state frames. (The footer is now outside the
-                        // ScrollArea, so row height can no longer clip it.)
-                        ui.set_min_height(ui.spacing().interact_size.y);
                         ui.label("Save to");
                         let shown = truncate_export_folder(ui, &destination.folder_display);
                         let r = ui.add(
@@ -10642,16 +10640,16 @@ mod export_destination_tests {
 
     #[test]
     fn dialog_height_policy_fits_supported_viewports_with_margins() {
-        // 600 px is the minimum window height: 12 px top/bottom margin plus
-        // the 1 px frame stroke per side, leaving 148 px chrome + body.
-        assert_eq!(dialog_modal_max_height(600.0), 574.0);
-        assert_eq!(dialog_body_max_height(600.0), 426.0);
-        assert_eq!(dialog_modal_max_height(800.0), 774.0);
-        assert_eq!(dialog_body_max_height(800.0), 626.0);
-        assert_eq!(dialog_modal_max_height(900.0), 874.0);
-        assert_eq!(dialog_body_max_height(900.0), 726.0);
+        // 600 px is the minimum window height: 12 px top/bottom margin leaves
+        // a 576 px outer modal cap; 148 px chrome leaves 428 px for the body.
+        assert_eq!(dialog_modal_max_height(600.0), 576.0);
+        assert_eq!(dialog_body_max_height(600.0), 428.0);
+        assert_eq!(dialog_modal_max_height(800.0), 776.0);
+        assert_eq!(dialog_body_max_height(800.0), 628.0);
+        assert_eq!(dialog_modal_max_height(900.0), 876.0);
+        assert_eq!(dialog_body_max_height(900.0), 728.0);
         // Tiny/zero-height surfaces never yield a negative body height.
-        assert_eq!(dialog_modal_max_height(100.0), 74.0);
+        assert_eq!(dialog_modal_max_height(100.0), 76.0);
         assert_eq!(dialog_body_max_height(100.0), 0.0);
         assert_eq!(dialog_modal_max_height(0.0), 0.0);
         assert_eq!(dialog_body_max_height(0.0), 0.0);
