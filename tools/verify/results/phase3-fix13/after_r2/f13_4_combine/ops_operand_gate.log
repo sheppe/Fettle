@@ -1,0 +1,22 @@
+$ cargo test -p fettle-ops --test operand_gate
+exit=0
+--- stdout ---
+
+running 6 tests
+test non_watertight_operand_blocks_even_with_inherited_self_intersections ... ok
+test clean_operand_proceeds ... ok
+test other_blocking_issue_still_blocks_even_with_inherited_self_intersections ... ok
+test genuinely_new_self_intersections_block ... ok
+test inherited_residual_self_intersections_proceed_with_count ... ok
+test unchecked_post_diagnostics_block_instead_of_assuming_inherited ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+--- stderr ---
+   Compiling fettle-kernel v0.2.0 (/home/sheppe/projects/fettle/crates/kernel)
+   Compiling fettle-repair v0.2.0 (/home/sheppe/projects/fettle/crates/repair)
+   Compiling fettle-ops v0.2.0 (/home/sheppe/projects/fettle/crates/ops)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.92s
+     Running tests/operand_gate.rs (target/debug/build/fettle-ops/539f7d97cb2068fa/out/operand_gate-539f7d97cb2068fa)
+

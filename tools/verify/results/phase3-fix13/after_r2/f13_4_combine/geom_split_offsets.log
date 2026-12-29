@@ -1,0 +1,16 @@
+$ cargo test -p fettle-geom --test split_offsets
+exit=0
+--- stdout ---
+
+running 2 tests
+test split_offset_ladder_is_bounded_minimal_and_f32_durable ... ok
+test split_offset_rejects_non_finite_or_returns_none_when_ladder_exhausted ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+--- stderr ---
+   Compiling fettle-geom v0.2.0 (/home/sheppe/projects/fettle/crates/geom)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running tests/split_offsets.rs (target/debug/build/fettle-geom/e7a164ca79b4923b/out/split_offsets-e7a164ca79b4923b)
+

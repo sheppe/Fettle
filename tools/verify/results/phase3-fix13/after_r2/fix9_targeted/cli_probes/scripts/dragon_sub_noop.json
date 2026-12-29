@@ -1,0 +1,36 @@
+{
+ "version": 1,
+ "unit": "mm",
+ "commands": [
+  {
+   "cmd": "import",
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl"
+  },
+  {
+   "cmd": "add",
+   "kind": "box",
+   "size": [
+    150,
+    250,
+    150
+   ],
+   "at": [
+    50,
+    100,
+    -10
+   ]
+  },
+  {
+   "cmd": "boolean",
+   "op": "subtract",
+   "targets": [
+    "dragon_repaired",
+    "Box 1"
+   ]
+  },
+  {
+   "cmd": "export",
+   "path": "dragon_sub_noop_out.stl"
+  }
+ ]
+}

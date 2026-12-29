@@ -1,0 +1,73 @@
+{
+ "schema": "fettle.verify.phase3_fix7_harness/1",
+ "harness": "tools/verify/ui_harness/target/release/fettle-ui-harness",
+ "cases_total_in_binary": 87,
+ "cases": [
+  {
+   "case": "ui_fix14_dragon_repair",
+   "passed": true,
+   "exit": 0,
+   "timed_out": false,
+   "checks_ok": 6,
+   "checks_total": 6,
+   "failed_checks": [],
+   "elapsed_ms": 22833.593803,
+   "wall_s": 22.84,
+   "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/harness_targeted/cases/ui_fix14_dragon_repair.json"
+  },
+  {
+   "case": "ui_fix15_boolean_dragon_subtract",
+   "passed": true,
+   "exit": 0,
+   "timed_out": false,
+   "checks_ok": 11,
+   "checks_total": 11,
+   "failed_checks": [],
+   "elapsed_ms": 25456.196658,
+   "wall_s": 25.46,
+   "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/harness_targeted/cases/ui_fix15_boolean_dragon_subtract.json"
+  },
+  {
+   "case": "ui_fix15_boolean_owlbear_sphere",
+   "passed": true,
+   "exit": 0,
+   "timed_out": false,
+   "checks_ok": 11,
+   "checks_total": 11,
+   "failed_checks": [],
+   "elapsed_ms": 92472.76314600001,
+   "wall_s": 92.52,
+   "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/harness_targeted/cases/ui_fix15_boolean_owlbear_sphere.json"
+  },
+  {
+   "case": "ui_fix15_boolean_error_copy",
+   "passed": true,
+   "exit": 0,
+   "timed_out": false,
+   "checks_ok": 6,
+   "checks_total": 6,
+   "failed_checks": [],
+   "elapsed_ms": 249.596826,
+   "wall_s": 0.26,
+   "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/harness_targeted/cases/ui_fix15_boolean_error_copy.json"
+  },
+  {
+   "case": "ui_fix15_boolean_sync_small",
+   "passed": true,
+   "exit": 0,
+   "timed_out": false,
+   "checks_ok": 7,
+   "checks_total": 7,
+   "failed_checks": [],
+   "elapsed_ms": 224.19060900000002,
+   "wall_s": 0.23,
+   "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/harness_targeted/cases/ui_fix15_boolean_sync_small.json"
+  }
+ ],
+ "started": "2026-12-29T15:29:52-0700",
+ "cases_passed": 5,
+ "cases_failed": 0,
+ "checks_passed": 41,
+ "checks_total": 41,
+ "passed": true
+}

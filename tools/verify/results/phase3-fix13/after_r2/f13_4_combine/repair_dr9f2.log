@@ -1,0 +1,18 @@
+$ cargo test -p fettle-repair --test dr9f2
+exit=0
+--- stdout ---
+
+running 4 tests
+test pinch_split_adds_no_pairs_and_survives_stl_roundtrip ... ok
+test square_hole_fill_adds_no_pairs_and_survives_stl_roundtrip ... ok
+test bowtie_split_adds_no_pairs_and_survives_stl_roundtrip ... ok
+test small_self_intersecting_fold_does_not_grow_pairs ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+
+
+--- stderr ---
+   Compiling fettle-repair v0.2.0 (/home/sheppe/projects/fettle/crates/repair)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.01s
+     Running tests/dr9f2.rs (target/debug/build/fettle-repair/db6433514c545c49/out/dr9f2-db6433514c545c49)
+

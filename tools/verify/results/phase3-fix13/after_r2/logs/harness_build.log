@@ -1,0 +1,6 @@
+harness build r2 2026-12-29T15:18:54-07:00 HEAD=33824ac
+
+warning: `fettle-ui-harness` (lib) generated 30 warnings (run `cargo fix --lib -p fettle-ui-harness` to apply 16 suggestions)
+    Finished `release` profile [optimized] target(s) in 24.93s
+HARNESS_BUILD_EXIT=0
+2dffc9f08abcbf6b491d568ab1a5a6d9dc2e8512324a4cda347da3334c0e6d49  tools/verify/ui_harness/target/release/fettle-ui-harness

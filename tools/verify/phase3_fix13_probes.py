@@ -58,6 +58,9 @@ PROBES = {
     "owlbear_raw": {"group": "branch_a", "fixture": "owlbear_raw"},
     "owlbear_repaired": {"group": "branch_a", "fixture": "owlbear_repaired"},
     "cube_spike_120k": {"group": "branch_a", "fixture": "cube_spike_120k"},
+    # deep repair (DR9-F2 / D-F13-7: deep owlbear 785 -> ~1,035; dragon deep unchanged at 1,401)
+    "owlbear_raw_deep": {"group": "branch_a", "fixture": "owlbear_raw", "deep": True},
+    "dragon_raw_deep": {"group": "branch_a", "fixture": "dragon_head_1", "deep": True},
     # --- DR9-F1: nested cavities are legitimate --------------------------------
     "cavity_sphere": {"group": "cavity", "fixture": "sphere_cavity"},
     "cavity_owl_sub5": {"group": "cavity", "fixture": "owl_sub5_out"},
@@ -279,14 +282,14 @@ def check_mesh(stl, timeout):
     return out
 
 
-def repair_probe(fettle, name, in_path, work, out_dir, timeout):
+def repair_probe(fettle, name, in_path, work, out_dir, timeout, deep=False):
     out_stl = out_dir / f"{name}.repaired.stl"
     rep = out_dir / f"{name}.repair.json"
     if out_stl.exists():
         out_stl.unlink()
     if rep.exists():
         rep.unlink()
-    cmd = [fettle, "repair", in_path, "-o", out_stl, "--json", rep]
+    cmd = [fettle, "repair", in_path, "-o", out_stl, "--json", rep] + (["--deep"] if deep else [])
     r = run_cmd(cmd, timeout, cwd=ROOT)
     report = load_json(rep)
     lines = r["stdout"].splitlines()
@@ -304,7 +307,7 @@ def repair_probe(fettle, name, in_path, work, out_dir, timeout):
 
 def probe_summary_data(name, spec, in_path, in_sha, rp, pair_bin, timeout):
     rec = {
-        "name": name, "group": spec["group"], "fixture": spec["fixture"],
+        "name": name, "group": spec["group"], "fixture": spec["fixture"], "deep": bool(spec.get("deep")),
         "input": str(in_path), "input_sha256": in_sha,
         "exit": rp["exit"], "wall_s": rp["wall_s"], "timeout": rp["timeout"],
         "output": rp["output"], "output_exists": rp["output_exists"],
@@ -330,6 +333,7 @@ def probe_summary_data(name, spec, in_path, in_sha, rp, pair_bin, timeout):
         "volume_after": rep.get("volume_after"),
         "pre": rep.get("pre"),
         "post": rep.get("post"),
+        "deep": rep.get("deep"),
         "issues_found_legacy": rep.get("issues_found"),
     } if rep else None
     rec["pair_input"] = pair_probe(pair_bin, in_path, timeout)
@@ -476,13 +480,40 @@ def main(argv=None):
             summary["probes"][name] = {"name": name, "group": spec["group"], "error": f"fixture missing: {spec['fixture']}"}
             continue
         in_sha = sha256_file(in_path)
-        rp = repair_probe(fettle, name, in_path, gen_dir, rep_out, args.timeout)
+        rp = repair_probe(fettle, name, in_path, gen_dir, rep_out, args.timeout, deep=bool(spec.get("deep")))
         rec = probe_summary_data(name, spec, in_path, in_sha, rp, pair_bin, args.timeout)
         summary["probes"][name] = rec
         (out / f"{name}.json").write_text(json.dumps(rec, indent=1))
         (out / "summary.json").write_text(json.dumps(summary, indent=1))
         print(f"[{name}] exit={rec['exit']} wall={rec['wall_s']}s verdict={(rec.get('report') or {}).get('verdict')} "
               f"result={rec.get('result_line')!r}")
+
+    # --- STL round-trip durability (DR9-F2): repair the exported deep-repaired owlbear again;
+    # the offsets must survive the STL round-trip (no re-growth, no new pairs, same tri count).
+    summary["reruns"] = {}
+    deep_rec = summary["probes"].get("owlbear_raw_deep")
+    if deep_rec and deep_rec.get("output_exists"):
+        rr = repair_probe(fettle, "owlbear_raw_deep_rerun", deep_rec["output"], gen_dir, rep_out,
+                          args.timeout)
+        rrec = {
+            "input": deep_rec["output"], "exit": rr["exit"], "wall_s": rr["wall_s"],
+            "timeout": rr["timeout"], "result_line": rr["result_line"],
+            "report": {k: (rr["report"] or {}).get(k) for k in
+                       ("verdict", "result", "issues", "notes", "warnings", "geometry_changed",
+                        "triangles_before", "triangles_after", "volume_before", "volume_after",
+                        "pre", "post", "deep")} if rr["report"] else None,
+            "output": rr["output"], "output_exists": rr["output_exists"],
+            "output_sha256": rr["output_sha256"],
+            "pair_input": pair_probe(pair_bin, deep_rec["output"], args.timeout),
+            "pair_output": pair_probe(pair_bin, rr["output"], args.timeout) if rr["output_exists"] else None,
+        }
+        summary["reruns"]["owlbear_raw_deep"] = rrec
+        (out / "rerun_owlbear_raw_deep.json").write_text(json.dumps(rrec, indent=1))
+        print(f"[owlbear_raw_deep_rerun] exit={rrec['exit']} wall={rrec['wall_s']}s "
+              f"verdict={(rrec.get('report') or {}).get('verdict')} "
+              f"pairs={((rrec.get('pair_input') or {}).get('data') or {}).get('pairs', {}).get('count')}"
+              f"->{((rrec.get('pair_output') or {}).get('data') or {}).get('pairs', {}).get('count')} "
+              f"result={rrec.get('result_line')!r}")
 
     summary["total_wall_s"] = round(time.monotonic() - t_start, 1)
     summary["ok"] = not summary["errors"]

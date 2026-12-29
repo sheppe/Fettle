@@ -1,0 +1,343 @@
+{
+  "combine": {
+    "a": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/quad_sheet.stl",
+    "b": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/box10.stl",
+    "error": null,
+    "error_reason": null,
+    "inputs": [
+      {
+        "actions_taken": [
+          {
+            "code": "fill_holes",
+            "count": 1,
+            "message": "Filled 1 hole(s) with 2 new triangles."
+          }
+        ],
+        "combine": null,
+        "command": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/after_r2_pin/fettle combine /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/quad_sheet.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/box10.stl --op merge -o /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/combine_neg_out.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/combine_neg.json",
+        "deep": {
+          "elapsed_s": 0.0,
+          "rounds": 2,
+          "watertight": false
+        },
+        "file": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/quad_sheet.stl",
+        "geometry_changed": true,
+        "input": {
+          "triangles": 2,
+          "volume_mm3": 0.0,
+          "watertight": false
+        },
+        "issues": [
+          {
+            "category": "open_holes",
+            "count": 1,
+            "detail": {
+              "boundary_edges": 0,
+              "triangles_added": 2
+            },
+            "fixed": "Fixed: filled 1 open hole (2 triangles).",
+            "found": "Found 1 open hole (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "outcome": "fixed",
+            "severity": "blocking"
+          },
+          {
+            "category": "flipped_normals",
+            "count": 1,
+            "detail": {},
+            "fixed": "Fixed: reoriented 1 face during deep repair.",
+            "found": "Found 1 flipped face (blocking) — the repaired mesh has non-positive signed volume, so it is inside-out or empty.",
+            "outcome": "fixed",
+            "severity": "blocking"
+          },
+          {
+            "category": "flipped_normals",
+            "count": 1,
+            "detail": {},
+            "fixed": "Could not fix: 1 flipped face (blocking) — the repaired mesh is inside-out or empty. Try: check shell orientation.",
+            "found": "Found 1 flipped face (blocking) — the repaired mesh has non-positive signed volume, so it is inside-out or empty.",
+            "outcome": "unfixed",
+            "severity": "blocking"
+          }
+        ],
+        "issues_found": [
+          {
+            "code": "open_boundary",
+            "count": 1,
+            "message": "Found 1 open hole (blocking) — the mesh is not closed; it cannot be sliced as one solid."
+          },
+          {
+            "code": "orientation",
+            "count": 1,
+            "message": "Found 1 flipped face (blocking) — the repaired mesh has non-positive signed volume, so it is inside-out or empty."
+          },
+          {
+            "code": "orientation",
+            "count": 1,
+            "message": "Found 1 flipped face (blocking) — the repaired mesh has non-positive signed volume, so it is inside-out or empty."
+          }
+        ],
+        "kernel_checked": true,
+        "kernel_status": "NoError (volume 0.000000)",
+        "kernel_valid": true,
+        "notes": [
+          {
+            "code": "deep_repair",
+            "level": "info",
+            "message": "Deep repair was used for quad_sheet.stl."
+          }
+        ],
+        "post": {
+          "bbox_diag": 14.142135623730951,
+          "bbox_max": [
+            10.0,
+            10.0,
+            0.0
+          ],
+          "bbox_min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 12,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 4,
+          "unit_warning": null,
+          "vertices": 4,
+          "volume": 0.0,
+          "warnings": [],
+          "watertight": true
+        },
+        "pre": {
+          "bbox_diag": 14.142135623730951,
+          "bbox_max": [
+            10.0,
+            10.0,
+            0.0
+          ],
+          "bbox_min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boundary_edges": 4,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 6,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 2,
+          "unit_warning": null,
+          "vertices": 4,
+          "volume": 0.0,
+          "warnings": [],
+          "watertight": false
+        },
+        "result": {
+          "issues_fixed": 2,
+          "issues_found": 3,
+          "issues_remaining": 1,
+          "simplify": null,
+          "status": "partially_repaired",
+          "triangles": 4,
+          "volume_mm3": 0.0,
+          "warnings": 0,
+          "watertight": false
+        },
+        "schema": "fettle.repair-report/1",
+        "triangles_after": 4,
+        "triangles_before": 2,
+        "verdict": "partially_repaired",
+        "volume_after": 0.0,
+        "volume_before": 0.0,
+        "warnings": []
+      },
+      {
+        "actions_taken": [],
+        "combine": null,
+        "command": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/after_r2_pin/fettle combine /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/quad_sheet.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/box10.stl --op merge -o /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/combine_neg_out.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/combine_neg.json",
+        "file": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/box10.stl",
+        "geometry_changed": false,
+        "input": {
+          "triangles": 12,
+          "volume_mm3": 999.9999999999982,
+          "watertight": true
+        },
+        "issues": [],
+        "issues_found": [],
+        "kernel_checked": true,
+        "kernel_status": "NoError (volume 1000.000000)",
+        "kernel_valid": true,
+        "notes": [],
+        "post": {
+          "bbox_diag": 17.320508075688775,
+          "bbox_max": [
+            410.0,
+            410.0,
+            10.0
+          ],
+          "bbox_min": [
+            400.0,
+            400.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 36,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 12,
+          "unit_warning": null,
+          "vertices": 8,
+          "volume": 999.9999999999982,
+          "warnings": [],
+          "watertight": true
+        },
+        "pre": {
+          "bbox_diag": 17.320508075688775,
+          "bbox_max": [
+            410.0,
+            410.0,
+            10.0
+          ],
+          "bbox_min": [
+            400.0,
+            400.0,
+            0.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 36,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 12,
+          "unit_warning": null,
+          "vertices": 8,
+          "volume": 999.9999999999982,
+          "warnings": [],
+          "watertight": true
+        },
+        "result": {
+          "issues_fixed": 0,
+          "issues_found": 0,
+          "issues_remaining": 0,
+          "simplify": null,
+          "status": "clean",
+          "triangles": 12,
+          "volume_mm3": 999.9999999999982,
+          "warnings": 0,
+          "watertight": true
+        },
+        "schema": "fettle.repair-report/1",
+        "triangles_after": 12,
+        "triangles_before": 12,
+        "verdict": "clean",
+        "volume_after": 999.9999999999982,
+        "volume_before": 999.9999999999982,
+        "warnings": []
+      }
+    ],
+    "minus": null,
+    "op": "merge",
+    "result": {
+      "triangles": 0,
+      "volume_mm3": 0.0,
+      "watertight": false
+    }
+  },
+  "command": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/after_r2_pin/fettle combine /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/quad_sheet.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/box10.stl --op merge -o /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/combine_neg_out.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/combine_neg.json",
+  "file": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/combine_neg_out.stl",
+  "input": {
+    "triangles": 14,
+    "volume_mm3": 999.9999999999982,
+    "watertight": false
+  },
+  "issues": [
+    {
+      "category": "open_holes",
+      "count": 1,
+      "detail": {
+        "boundary_edges": 0,
+        "triangles_added": 2
+      },
+      "fixed": "Fixed: filled 1 open hole (2 triangles).",
+      "found": "Found 1 open hole (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+      "input": "a",
+      "outcome": "fixed",
+      "severity": "blocking"
+    },
+    {
+      "category": "flipped_normals",
+      "count": 1,
+      "detail": {},
+      "fixed": "Fixed: reoriented 1 face during deep repair.",
+      "found": "Found 1 flipped face (blocking) — the repaired mesh has non-positive signed volume, so it is inside-out or empty.",
+      "input": "a",
+      "outcome": "fixed",
+      "severity": "blocking"
+    },
+    {
+      "category": "flipped_normals",
+      "count": 1,
+      "detail": {},
+      "fixed": "Could not fix: 1 flipped face (blocking) — the repaired mesh is inside-out or empty. Try: check shell orientation.",
+      "found": "Found 1 flipped face (blocking) — the repaired mesh has non-positive signed volume, so it is inside-out or empty.",
+      "input": "a",
+      "outcome": "unfixed",
+      "severity": "blocking"
+    }
+  ],
+  "notes": [
+    {
+      "code": "deep_repair",
+      "level": "info",
+      "message": "Deep repair was used for quad_sheet.stl."
+    }
+  ],
+  "result": {
+    "issues_fixed": 2,
+    "issues_found": 3,
+    "issues_remaining": 1,
+    "simplify": null,
+    "status": "failed",
+    "triangles": 0,
+    "volume_mm3": 0.0,
+    "warnings": 0,
+    "watertight": false
+  },
+  "schema": "fettle.repair-report/1",
+  "simplify": null
+}

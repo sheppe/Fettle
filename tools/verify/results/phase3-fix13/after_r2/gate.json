@@ -1,0 +1,1613 @@
+{
+ "schema": "fettle.verify.phase3_fix13_gate/1",
+ "started": "2026-12-29T15:29:48-0700",
+ "stage": "r2",
+ "head": "33824ac",
+ "fettle_bin": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/after_r2_pin/fettle",
+ "fettle_sha256": "eebf8ef9dd1da18a55e4f47efa40648a019b5b94288c4f3d9189275d0ea31580",
+ "pair_probe_sha256": "506a415a323dfa350fe5c7e15660c3c28dcb19fa165435145ff57d65df87bed7",
+ "mesh_inspect_sha256": "7c895deee32bdc49abac06fe5a83881b2077f9ae5855c6c6e665a7e8995af479",
+ "app_sha256": "9b9949cdcca56bac71282fdf608a839d85a12bf9eacd9299ced988f027c56c92",
+ "git_status_at_start": " M tools/verify/phase3_fix13_gate.py\n M tools/verify/phase3_fix13_probes.py\n?? tools/verify/results/phase3-fix13/after_r2/\n",
+ "steps": {
+  "probes": {
+   "ok": true,
+   "checks": {
+    "runner_ok": true,
+    "all_probes_present": true,
+    "fixture_pins_match": true,
+    "no_probe_timeout": true,
+    "branch_a_checked_true": true,
+    "branch_a_counts_equal_ungated_probe": true,
+    "branch_a_expected_pair_counts": true,
+    "branch_a_verdicts_not_repaired": true,
+    "branch_a_residual_blocking_issue": true,
+    "branch_a_issue_arithmetic": true,
+    "branch_a_no_unchecked_note": true,
+    "branch_a_found_line_exact": true,
+    "branch_a_could_not_fix_line_exact": true,
+    "branch_a_issue_detail_and_count": true,
+    "branch_a_legacy_issue_found_message": true,
+    "branch_a_result_line_exact": true,
+    "branch_a_result_never_repaired": true,
+    "branch_a_warnings_count": true,
+    "branch_a_no_overlapping_shells_copy": true,
+    "branch_a_thin_walls_kept": true,
+    "branch_a_kernel_valid": true,
+    "branch_a_outputs_strict": true,
+    "r2_owlbear_target_ranges": true,
+    "r2_owlbear_normal_outcome_preserved": true,
+    "r2_owlbear_deep_outcome_preserved": true,
+    "r2_fill_validation_attributed": true,
+    "r2_fill_validation_attributed_deep": true,
+    "r2_deep_rerun_no_regrowth": true,
+    "cavity_sphere_volume_preserved": true,
+    "cavity_owl_volume_preserved": true,
+    "cavity_shells_preserved": true,
+    "cavity_classified_by_check_mesh": true,
+    "cavity_inverted_shells_zero": true,
+    "cavity_no_flip_copy": true,
+    "cavity_no_geometry_change": true,
+    "cavity_sphere_status_exact": true,
+    "cavity_owl_status_honest": true,
+    "cavity_no_unchecked_note": true,
+    "cavity_negative_shell_is_cavity": true,
+    "inverted_shell_still_fixed": true,
+    "clean_cube_clean_and_checked": true,
+    "all_outputs_strict": true,
+    "summary_fettle_sha_matches": true,
+    "summary_pair_probe_sha_matches": true,
+    "runner_exit_zero": true,
+    "summary_written": true
+   },
+   "notes": {
+    "runner_ok": "errors=[]",
+    "all_probes_present": "missing=[]",
+    "fixture_pins_match": "owner={'dragon_head_1': True, 'dragon_repaired': True, 'owlbear_raw': True, 'owlbear_repaired': True} gen={'cube_clean': True, 'cube_spike_120k': True, 'sphere_cavity': True, 'sphere_inverted': True, 'owl_sub5_out': True}",
+    "branch_a_checked_true": "{'dragon_raw': (True, True), 'dragon_repaired': (True, True), 'owlbear_raw': (True, True), 'owlbear_repaired': (True, True), 'cube_spike_120k': (True, True), 'owlbear_raw_deep': (True, True), 'dragon_raw_deep': (True, True)}",
+    "branch_a_counts_equal_ungated_probe": "{'dragon_raw': (1401, 1401, 1401, 1401), 'dragon_repaired': (1401, 1401, 1401, 1401), 'owlbear_raw': (785, 785, 1020, 1020), 'owlbear_repaired': (1055, 1055, 1055, 1055), 'cube_spike_120k': (6, 6, 6, 6), 'owlbear_raw_deep': (785, 785, 1035, 1035), 'dragon_raw_deep': (1401, 1401, 1401, 1401)}",
+    "branch_a_expected_pair_counts": "{'dragon_raw': (1401, 1401), 'dragon_repaired': (1401, 1401), 'owlbear_raw': (785, 1020), 'owlbear_repaired': (1055, 1055), 'cube_spike_120k': (6, 6), 'owlbear_raw_deep': (785, 1035), 'dragon_raw_deep': (1401, 1401)} stage=r2",
+    "branch_a_verdicts_not_repaired": "{'dragon_raw': ('partially_repaired', 'partially_repaired', 1), 'dragon_repaired': ('could_not_repair', 'could_not_repair', 1), 'owlbear_raw': ('partially_repaired', 'partially_repaired', 1), 'owlbear_repaired': ('could_not_repair', 'could_not_repair', 1), 'cube_spike_120k': ('could_not_repair', 'could_not_repair', 1), 'owlbear_raw_deep': ('partially_repaired', 'partially_repaired', 1), 'dragon_raw_deep': ('partially_repaired', 'partially_repaired', 1)}",
+    "branch_a_residual_blocking_issue": "{'dragon_raw': ('blocking', 'unfixed'), 'dragon_repaired': ('blocking', 'unfixed'), 'owlbear_raw': ('blocking', 'unfixed'), 'owlbear_repaired': ('blocking', 'unfixed'), 'cube_spike_120k': ('blocking', 'unfixed'), 'owlbear_raw_deep': ('blocking', 'unfixed'), 'dragon_raw_deep': ('blocking', 'unfixed')}",
+    "branch_a_issue_arithmetic": "{'dragon_raw': (5, 4, 1), 'dragon_repaired': (1, 0, 1), 'owlbear_raw': (8, 6, 2), 'owlbear_repaired': (1, 0, 1), 'cube_spike_120k': (1, 0, 1), 'owlbear_raw_deep': (8, 7, 1), 'dragon_raw_deep': (5, 4, 1)}",
+    "branch_a_found_line_exact": "{'dragon_raw': 'Found 1401 self-intersections (blocking) \u2014 faces pass through each other.', 'dragon_repaired': 'Found 1401 self-intersections (blocking) \u2014 faces pass through each other.', 'owlbear_raw': 'Found 785 self-intersections (blocking) \u2014 faces pass through each other.', 'owlbear_repaired': 'Found 1055 self-intersections (blocking) \u2014 faces pass through each other.', 'cube_spike_120k': 'Found 6 self-intersections (blocking) \u2014 faces pass through each other.', 'owlbear_raw_deep': 'Found 785 self-intersections (blocking) \u2014 faces pass through each other.', 'dragon_raw_deep': 'Found 1401 self-intersections (blocking) \u2014 faces pass through each other.'}",
+    "branch_a_could_not_fix_line_exact": "{'dragon_raw': 'Could not fix: 1401 self-intersections (blocking) \u2014 repair left all 1401 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.', 'dragon_repaired': 'Could not fix: 1401 self-intersections (blocking) \u2014 repair left all 1401 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.', 'owlbear_raw': 'Could not fix: 785 found, 1020 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.', 'owlbear_repaired': 'Could not fix: 1055 self-intersections (blocking) \u2014 repair left all 1055 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.', 'cube_spike_120k': 'Could not fix: 6 self-intersections (blocking) \u2014 repair left all 6 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.', 'owlbear_raw_deep': 'Could not fix: 785 found, 1035 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.', 'dragon_raw_deep': 'Could not fix: 1401 self-intersections (blocking) \u2014 repair left all 1401 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.'}",
+    "branch_a_issue_detail_and_count": "{'dragon_raw': ({'intersecting_pairs': 1401}, 1401), 'dragon_repaired': ({'intersecting_pairs': 1401}, 1401), 'owlbear_raw': ({'found_pairs': 785, 'intersecting_pairs': 1020}, 1020), 'owlbear_repaired': ({'intersecting_pairs': 1055}, 1055), 'cube_spike_120k': ({'intersecting_pairs': 6}, 6), 'owlbear_raw_deep': ({'found_pairs': 785, 'intersecting_pairs': 1035}, 1035), 'dragon_raw_deep': ({'intersecting_pairs': 1401}, 1401)}",
+    "branch_a_result_line_exact": "{}",
+    "branch_a_result_never_repaired": "{'dragon_raw': 'Result: Partially repaired \u2014 5 found, 4 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.', 'dragon_repaired': 'Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.', 'owlbear_raw': 'Result: Partially repaired \u2014 8 found, 6 fixed, 2 remaining (open holes, self-intersections). Mesh is NOT watertight.', 'owlbear_repaired': 'Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.', 'cube_spike_120k': 'Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable.', 'owlbear_raw_deep': 'Result: Partially repaired \u2014 8 found, 7 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.', 'dragon_raw_deep': 'Result: Partially repaired \u2014 5 found, 4 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.'}",
+    "branch_a_warnings_count": "{'dragon_raw': 1, 'dragon_repaired': 1, 'owlbear_raw': 0, 'owlbear_repaired': 2, 'cube_spike_120k': 0, 'owlbear_raw_deep': 1, 'dragon_raw_deep': 1}",
+    "branch_a_no_overlapping_shells_copy": "{'dragon_raw': [], 'dragon_repaired': [], 'owlbear_raw': [], 'owlbear_repaired': [], 'cube_spike_120k': [], 'owlbear_raw_deep': [], 'dragon_raw_deep': []}",
+    "branch_a_thin_walls_kept": "{'dragon_raw': (19, 'Found 19 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.'), 'dragon_repaired': (19, 'Found 19 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.'), 'owlbear_repaired': (223, 'Found 223 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.'), 'owlbear_raw_deep': (223, 'Found 223 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.'), 'dragon_raw_deep': (19, 'Found 19 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.')}",
+    "branch_a_kernel_valid": "{'dragon_raw': True, 'dragon_repaired': True, 'owlbear_raw': False, 'owlbear_repaired': True, 'cube_spike_120k': True, 'owlbear_raw_deep': True, 'dragon_raw_deep': True}",
+    "branch_a_outputs_strict": "{'dragon_raw': True, 'dragon_repaired': True, 'owlbear_raw': False, 'owlbear_repaired': True, 'cube_spike_120k': True, 'owlbear_raw_deep': True, 'dragon_raw_deep': True}",
+    "r2_owlbear_target_ranges": "normal 1020 in [1015,1026] (R1 1037), deep 1035 in [1025,1044] (R1 1055)",
+    "r2_owlbear_normal_outcome_preserved": "{'cm': {'strict': False, 'volume': None, 'watertight': False, 'components': 4, 'boundary_edges': 8, 'inverted_shells': 0, 'cavity_shells': 0}, 'post_wt': False, 'tris': 1600004, 'kernel': False, 'warn': 0, 'verdict': 'partially_repaired'}",
+    "r2_owlbear_deep_outcome_preserved": "{'cm': {'strict': True, 'volume': 4378.0514693117775, 'watertight': True, 'components': 4, 'boundary_edges': 0, 'inverted_shells': 0, 'cavity_shells': 0}, 'post_wt': True, 'tris': 1600010, 'kernel': True, 'verdict': 'partially_repaired', 'deep': {'rounds': 2, 'watertight': True, 'elapsed_s': 50.888}}",
+    "r2_fill_validation_attributed": "[('fill_geometry_validation', 66, 'Validated fill patches against the mesh and accepted patches: chose 0 clean alternative triangulation(s); 66 patch(es) retain 234 intersecting pair(s) to keep the mesh watertight.')]",
+    "r2_fill_validation_attributed_deep": "[('fill_geometry_validation', 66, 'retain 234 intersecting pair(s) to keep the mesh watertight.'), ('fill_geometry_validation', 1, ' retain 15 intersecting pair(s) to keep the mesh watertight.')]",
+    "r2_deep_rerun_no_regrowth": "{'exit': 1, 'result': 'Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.', 'verdict': 'could_not_repair', 'pairs_in': 1035, 'pairs_out': 1035, 'tris': (1600010, 1600010)}",
+    "cavity_sphere_volume_preserved": "(31363.27935449661, 31363.27935449661, 31363.279354496583, 31363.279354496583)",
+    "cavity_owl_volume_preserved": "(4110.054449226575, 4110.054449226575, 4110.054449226217, 4110.054449226217)",
+    "cavity_shells_preserved": "{'cavity_sphere': (2, 2), 'cavity_owl_sub5': (5, 5)}",
+    "cavity_classified_by_check_mesh": "{'cavity_sphere': ({'strict': True, 'volume': 31363.279354496583, 'watertight': True, 'components': 2, 'boundary_edges': 0, 'inverted_shells': 0, 'cavity_shells': 1}, {'strict': True, 'volume': 31363.279354496583, 'watertight': True, 'components': 2, 'boundary_edges': 0, 'inverted_shells': 0, 'cavity_shells': 1}), 'cavity_owl_sub5': ({'strict': True, 'volume': 4110.054449226217, 'watertight': True, 'components': 5, 'boundary_edges': 0, 'inverted_shells': 0, 'cavity_shells': 1}, {'strict': True, 'volume': 4110.054449226217, 'watertight': True, 'components': 5, 'boundary_edges': 0, 'inverted_shells': 0, 'cavity_shells': 1})}",
+    "cavity_inverted_shells_zero": "{'cavity_sphere': (0, 0), 'cavity_owl_sub5': (0, 0)}",
+    "cavity_no_flip_copy": "{'cavity_sphere': {'flip_issue': None, 'actions': [], 'issues': [('disconnected_pieces', 'unchanged')]}, 'cavity_owl_sub5': {'flip_issue': None, 'actions': [], 'issues': [('self_intersections', 'unfixed'), ('disconnected_pieces', 'unchanged'), ('thin_walls', 'unchanged')]}}",
+    "cavity_no_geometry_change": "{'cavity_sphere': (False, 0, 6176, 6176), 'cavity_owl_sub5': (False, 1, 1600970, 1600970)}",
+    "cavity_sphere_status_exact": "('checked', 0, 'Result: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight.')",
+    "cavity_owl_status_honest": "('could_not_repair', 'Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.', 1055)",
+    "cavity_negative_shell_is_cavity": "{'cavity_sphere': (1, 1), 'cavity_owl_sub5': (1, 1)}",
+    "inverted_shell_still_fixed": "('repaired', {'category': 'flipped_normals', 'severity': 'warning', 'count': 3968, 'outcome': 'fixed', 'found': 'Found 3968 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong.', 'fixed': 'Fixed: reoriented 3968 faces.', 'detail': {'faces_flipped': 3968, 'inconsistent_edges': 0, 'inverted_shells': 1, 'remaining_inconsistent_edges': 0, 'remaining_inverted_shells': 0}}, -33507.634605681844, 33507.634605681844)",
+    "clean_cube_clean_and_checked": "('clean', True, 'Result: Already clean \u2014 0 issues found. Checked 120,000 triangles; the model was not changed.', [])",
+    "all_outputs_strict": "{'dragon_raw': True, 'dragon_repaired': True, 'owlbear_raw': False, 'owlbear_repaired': True, 'cube_spike_120k': True, 'owlbear_raw_deep': True, 'dragon_raw_deep': True, 'cavity_sphere': True, 'cavity_owl_sub5': True, 'inverted_sphere': True, 'clean_cube': True}",
+    "baseline_compare": {
+     "dragon_raw": {
+      "baseline_verdict": "repaired",
+      "baseline_result": "Result: Repaired \u2014 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles."
+     },
+     "owlbear_raw": {
+      "baseline_verdict": "partially_repaired",
+      "baseline_result": "Result: Partially repaired \u2014 7 found, 6 fixed, 1 remaining (open holes). Mesh is NOT watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+      "baseline_pairs": [
+       785,
+       1037
+      ]
+     },
+     "cavity_sphere": {
+      "baseline_volume": [
+       31363.279354496583,
+       35651.98985686715
+      ]
+     },
+     "cavity_owl_sub5": {
+      "baseline_volume": [
+       4110.054449226217,
+       4646.048498231386
+      ]
+     }
+    }
+   },
+   "wall_s": 0.0,
+   "exit": 0,
+   "stage": "r2",
+   "reused_summary": true,
+   "probes": {
+    "dragon_raw": {
+     "deep_probe": false,
+     "exit": 1,
+     "wall_s": 9.576,
+     "verdict": "partially_repaired",
+     "result_line": "Result: Partially repaired \u2014 5 found, 4 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+     "pre_checked": true,
+     "post_checked": true,
+     "pre_si": 1401,
+     "post_si": 1401,
+     "pair_in": {
+      "count": 1401,
+      "distinct_faces": 1315,
+      "capped": false,
+      "strict": false,
+      "volume": 352045.7855191927,
+      "triangles": 500037,
+      "shells": 1,
+      "neg_shells": 0
+     },
+     "pair_out": {
+      "count": 1401,
+      "distinct_faces": 1315,
+      "capped": false,
+      "strict": true,
+      "volume": 352046.595425249,
+      "triangles": 500040,
+      "shells": 1,
+      "neg_shells": 0,
+      "shell_list": [
+       {
+        "signed_volume": 352046.595425232,
+        "triangles": 500040
+       }
+      ]
+     },
+     "si_issue": {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 1401,
+      "outcome": "unfixed",
+      "found": "Found 1401 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 1401 self-intersections (blocking) \u2014 repair left all 1401 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "intersecting_pairs": 1401
+      }
+     },
+     "thin_issue": {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 19,
+      "outcome": "unchanged",
+      "found": "Found 19 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+       "areas": 19,
+       "min_thickness_mm": 0.014,
+       "threshold_mm": 0.8
+      }
+     },
+     "volume_before": 352045.7855191757,
+     "volume_after": 352046.595425232,
+     "notes": [],
+     "cm_in": {
+      "strict": false,
+      "volume": null,
+      "watertight": false,
+      "components": 1,
+      "boundary_edges": 19,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "cm_out": {
+      "strict": true,
+      "volume": 352046.595425232,
+      "watertight": true,
+      "components": 1,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "pre_inverted": 0,
+     "post_inverted": 0,
+     "triangles_before": 500037,
+     "triangles_after": 500040,
+     "actions": [
+      {
+       "code": "remove_duplicate_faces",
+       "count": 3,
+       "message": "Removed 3 duplicate faces."
+      },
+      {
+       "code": "remove_nonmanifold_faces",
+       "count": 7,
+       "message": "Removed 7 triangles that made edges non-manifold (fins/excess faces)."
+      },
+      {
+       "code": "fill_holes",
+       "count": 7,
+       "message": "Filled 7 hole(s) with 13 new triangles."
+      },
+      {
+       "code": "split_bowtie_vertices",
+       "count": 7,
+       "message": "Separated 7 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+      }
+     ],
+     "deep": null
+    },
+    "dragon_repaired": {
+     "deep_probe": false,
+     "exit": 1,
+     "wall_s": 8.289,
+     "verdict": "could_not_repair",
+     "result_line": "Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+     "pre_checked": true,
+     "post_checked": true,
+     "pre_si": 1401,
+     "post_si": 1401,
+     "pair_in": {
+      "count": 1401,
+      "distinct_faces": 1315,
+      "capped": false,
+      "strict": true,
+      "volume": 352046.59502022265,
+      "triangles": 500040,
+      "shells": 1,
+      "neg_shells": 0
+     },
+     "pair_out": {
+      "count": 1401,
+      "distinct_faces": 1315,
+      "capped": false,
+      "strict": true,
+      "volume": 352046.59502022265,
+      "triangles": 500040,
+      "shells": 1,
+      "neg_shells": 0,
+      "shell_list": [
+       {
+        "signed_volume": 352046.59502020566,
+        "triangles": 500040
+       }
+      ]
+     },
+     "si_issue": {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 1401,
+      "outcome": "unfixed",
+      "found": "Found 1401 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 1401 self-intersections (blocking) \u2014 repair left all 1401 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "intersecting_pairs": 1401
+      }
+     },
+     "thin_issue": {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 19,
+      "outcome": "unchanged",
+      "found": "Found 19 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+       "areas": 19,
+       "min_thickness_mm": 0.014,
+       "threshold_mm": 0.8
+      }
+     },
+     "volume_before": 352046.59502020566,
+     "volume_after": 352046.59502020566,
+     "notes": [],
+     "cm_in": {
+      "strict": true,
+      "volume": 352046.59502020566,
+      "watertight": true,
+      "components": 1,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "cm_out": {
+      "strict": true,
+      "volume": 352046.59502020566,
+      "watertight": true,
+      "components": 1,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "pre_inverted": 0,
+     "post_inverted": 0,
+     "triangles_before": 500040,
+     "triangles_after": 500040,
+     "actions": [],
+     "deep": null
+    },
+    "owlbear_raw": {
+     "deep_probe": false,
+     "exit": 1,
+     "wall_s": 28.342,
+     "verdict": "partially_repaired",
+     "result_line": "Result: Partially repaired \u2014 8 found, 6 fixed, 2 remaining (open holes, self-intersections). Mesh is NOT watertight.",
+     "pre_checked": true,
+     "post_checked": true,
+     "pre_si": 785,
+     "post_si": 1020,
+     "pair_in": {
+      "count": 785,
+      "distinct_faces": 726,
+      "capped": false,
+      "strict": false,
+      "volume": 4378.087446251624,
+      "triangles": 1599871,
+      "shells": 22,
+      "neg_shells": 8
+     },
+     "pair_out": {
+      "count": 1020,
+      "distinct_faces": 821,
+      "capped": false,
+      "strict": false,
+      "volume": 4378.05146984445,
+      "triangles": 1600004,
+      "shells": 4,
+      "neg_shells": 0,
+      "shell_list": [
+       {
+        "signed_volume": 4378.051095572819,
+        "triangles": 1599942
+       },
+       {
+        "signed_volume": 0.0001972549262397481,
+        "triangles": 38
+       },
+       {
+        "signed_volume": 0.0001700123684010707,
+        "triangles": 14
+       },
+       {
+        "signed_volume": 7.004401629314566e-06,
+        "triangles": 10
+       }
+      ]
+     },
+     "si_issue": {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 1020,
+      "outcome": "unfixed",
+      "found": "Found 785 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 785 found, 1020 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "found_pairs": 785,
+       "intersecting_pairs": 1020
+      }
+     },
+     "thin_issue": null,
+     "volume_before": 4378.087446251694,
+     "volume_after": 4378.051469844515,
+     "notes": [],
+     "cm_in": {
+      "strict": false,
+      "volume": null,
+      "watertight": false,
+      "components": 14,
+      "boundary_edges": 430,
+      "inverted_shells": 1,
+      "cavity_shells": 4
+     },
+     "cm_out": {
+      "strict": false,
+      "volume": null,
+      "watertight": false,
+      "components": 4,
+      "boundary_edges": 8,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "pre_inverted": 8,
+     "post_inverted": 0,
+     "triangles_before": 1599871,
+     "triangles_after": 1600004,
+     "actions": [
+      {
+       "code": "remove_degenerate_triangles",
+       "count": 1,
+       "message": "Removed 1 zero-area or collapsed triangles."
+      },
+      {
+       "code": "remove_duplicate_faces",
+       "count": 4,
+       "message": "Removed 4 duplicate faces."
+      },
+      {
+       "code": "remove_nonmanifold_faces",
+       "count": 19,
+       "message": "Removed 19 triangles that made edges non-manifold (fins/excess faces)."
+      },
+      {
+       "code": "reorient_faces",
+       "count": 12,
+       "message": "Reoriented 12 faces so shared edges run in opposite directions."
+      },
+      {
+       "code": "remove_dangling_faces",
+       "count": 17,
+       "message": "Removed 17 isolated flake or zero-volume duplicate fragment(s)."
+      },
+      {
+       "code": "fill_holes",
+       "count": 116,
+       "message": "Filled 116 hole(s) with 174 new triangles."
+      },
+      {
+       "code": "fill_geometry_validation",
+       "count": 66,
+       "message": "Validated fill patches against the mesh and accepted patches: chose 0 clean alternative triangulation(s); 66 patch(es) retain 234 intersecting pair(s) to keep the mesh watertight."
+      },
+      {
+       "code": "split_bowtie_vertices",
+       "count": 20,
+       "message": "Separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+      },
+      {
+       "code": "split_pinch_vertices",
+       "count": 7,
+       "message": "Separated 7 pinch-edge vertex fan(s) so non-manifold edges became independent surface sheets."
+      },
+      {
+       "code": "flip_shells",
+       "count": 2,
+       "message": "Flipped 2 inside-out shell(s) so their faces point outward."
+      }
+     ],
+     "deep": null
+    },
+    "owlbear_repaired": {
+     "deep_probe": false,
+     "exit": 1,
+     "wall_s": 26.806,
+     "verdict": "could_not_repair",
+     "result_line": "Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+     "pre_checked": true,
+     "post_checked": true,
+     "pre_si": 1055,
+     "post_si": 1055,
+     "pair_in": {
+      "count": 1055,
+      "distinct_faces": 839,
+      "capped": false,
+      "strict": true,
+      "volume": 4378.051473729137,
+      "triangles": 1600010,
+      "shells": 4,
+      "neg_shells": 0
+     },
+     "pair_out": {
+      "count": 1055,
+      "distinct_faces": 839,
+      "capped": false,
+      "strict": true,
+      "volume": 4378.051473729137,
+      "triangles": 1600010,
+      "shells": 4,
+      "neg_shells": 0,
+      "shell_list": [
+       {
+        "signed_volume": 4378.051099886926,
+        "triangles": 1599948
+       },
+       {
+        "signed_volume": 0.0001972549262397481,
+        "triangles": 38
+       },
+       {
+        "signed_volume": 0.0001700123684010707,
+        "triangles": 14
+       },
+       {
+        "signed_volume": 6.57497714695067e-06,
+        "triangles": 10
+       }
+      ]
+     },
+     "si_issue": {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 1055,
+      "outcome": "unfixed",
+      "found": "Found 1055 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 1055 self-intersections (blocking) \u2014 repair left all 1055 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "intersecting_pairs": 1055
+      }
+     },
+     "thin_issue": {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 223,
+      "outcome": "unchanged",
+      "found": "Found 223 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+       "areas": 223,
+       "min_thickness_mm": 0.008,
+       "threshold_mm": 0.8
+      }
+     },
+     "volume_before": 4378.051473729198,
+     "volume_after": 4378.051473729198,
+     "notes": [],
+     "cm_in": {
+      "strict": true,
+      "volume": 4378.051473729198,
+      "watertight": true,
+      "components": 4,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "cm_out": {
+      "strict": true,
+      "volume": 4378.051473729198,
+      "watertight": true,
+      "components": 4,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "pre_inverted": 0,
+     "post_inverted": 0,
+     "triangles_before": 1600010,
+     "triangles_after": 1600010,
+     "actions": [],
+     "deep": null
+    },
+    "cube_spike_120k": {
+     "deep_probe": false,
+     "exit": 1,
+     "wall_s": 1.002,
+     "verdict": "could_not_repair",
+     "result_line": "Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable.",
+     "pre_checked": true,
+     "post_checked": true,
+     "pre_si": 6,
+     "post_si": 6,
+     "pair_in": {
+      "count": 6,
+      "distinct_faces": 7,
+      "capped": false,
+      "strict": true,
+      "volume": 999.8800002282363,
+      "triangles": 120000,
+      "shells": 1,
+      "neg_shells": 0
+     },
+     "pair_out": {
+      "count": 6,
+      "distinct_faces": 7,
+      "capped": false,
+      "strict": true,
+      "volume": 999.8800002282363,
+      "triangles": 120000,
+      "shells": 1,
+      "neg_shells": 0,
+      "shell_list": [
+       {
+        "signed_volume": 999.8800002287117,
+        "triangles": 120000
+       }
+      ]
+     },
+     "si_issue": {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 6,
+      "outcome": "unfixed",
+      "found": "Found 6 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 6 self-intersections (blocking) \u2014 repair left all 6 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "intersecting_pairs": 6
+      }
+     },
+     "thin_issue": null,
+     "volume_before": 999.8800002287117,
+     "volume_after": 999.8800002287117,
+     "notes": [],
+     "cm_in": {
+      "strict": true,
+      "volume": 999.8800002287117,
+      "watertight": true,
+      "components": 1,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "cm_out": {
+      "strict": true,
+      "volume": 999.8800002287117,
+      "watertight": true,
+      "components": 1,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "pre_inverted": 0,
+     "post_inverted": 0,
+     "triangles_before": 120000,
+     "triangles_after": 120000,
+     "actions": [],
+     "deep": null
+    },
+    "owlbear_raw_deep": {
+     "deep_probe": true,
+     "exit": 1,
+     "wall_s": 69.937,
+     "verdict": "partially_repaired",
+     "result_line": "Result: Partially repaired \u2014 8 found, 7 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+     "pre_checked": true,
+     "post_checked": true,
+     "pre_si": 785,
+     "post_si": 1035,
+     "pair_in": {
+      "count": 785,
+      "distinct_faces": 726,
+      "capped": false,
+      "strict": false,
+      "volume": 4378.087446251624,
+      "triangles": 1599871,
+      "shells": 22,
+      "neg_shells": 8
+     },
+     "pair_out": {
+      "count": 1035,
+      "distinct_faces": 827,
+      "capped": false,
+      "strict": true,
+      "volume": 4378.051469311712,
+      "triangles": 1600010,
+      "shells": 4,
+      "neg_shells": 0,
+      "shell_list": [
+       {
+        "signed_volume": 4378.051095040081,
+        "triangles": 1599948
+       },
+       {
+        "signed_volume": 0.0001972549262397481,
+        "triangles": 38
+       },
+       {
+        "signed_volume": 0.0001700123684010707,
+        "triangles": 14
+       },
+       {
+        "signed_volume": 7.004401629314566e-06,
+        "triangles": 10
+       }
+      ]
+     },
+     "si_issue": {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 1035,
+      "outcome": "unfixed",
+      "found": "Found 785 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 785 found, 1035 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "found_pairs": 785,
+       "intersecting_pairs": 1035
+      }
+     },
+     "thin_issue": {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 223,
+      "outcome": "unchanged",
+      "found": "Found 223 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+       "areas": 223,
+       "min_thickness_mm": 0.008,
+       "threshold_mm": 0.8
+      }
+     },
+     "volume_before": 4378.087446251694,
+     "volume_after": 4378.0514693117775,
+     "notes": [],
+     "cm_in": {
+      "strict": false,
+      "volume": null,
+      "watertight": false,
+      "components": 14,
+      "boundary_edges": 430,
+      "inverted_shells": 1,
+      "cavity_shells": 4
+     },
+     "cm_out": {
+      "strict": true,
+      "volume": 4378.0514693117775,
+      "watertight": true,
+      "components": 4,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "pre_inverted": 8,
+     "post_inverted": 0,
+     "triangles_before": 1599871,
+     "triangles_after": 1600010,
+     "actions": [
+      {
+       "code": "remove_degenerate_triangles",
+       "count": 1,
+       "message": "Removed 1 zero-area or collapsed triangles."
+      },
+      {
+       "code": "remove_duplicate_faces",
+       "count": 4,
+       "message": "Removed 4 duplicate faces."
+      },
+      {
+       "code": "remove_nonmanifold_faces",
+       "count": 19,
+       "message": "Removed 19 triangles that made edges non-manifold (fins/excess faces)."
+      },
+      {
+       "code": "reorient_faces",
+       "count": 12,
+       "message": "Reoriented 12 faces so shared edges run in opposite directions."
+      },
+      {
+       "code": "remove_dangling_faces",
+       "count": 17,
+       "message": "Removed 17 isolated flake or zero-volume duplicate fragment(s)."
+      },
+      {
+       "code": "fill_holes",
+       "count": 116,
+       "message": "Filled 116 hole(s) with 174 new triangles."
+      },
+      {
+       "code": "fill_geometry_validation",
+       "count": 66,
+       "message": "Validated fill patches against the mesh and accepted patches: chose 0 clean alternative triangulation(s); 66 patch(es) retain 234 intersecting pair(s) to keep the mesh watertight."
+      },
+      {
+       "code": "split_bowtie_vertices",
+       "count": 20,
+       "message": "Separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+      },
+      {
+       "code": "split_pinch_vertices",
+       "count": 7,
+       "message": "Separated 7 pinch-edge vertex fan(s) so non-manifold edges became independent surface sheets."
+      },
+      {
+       "code": "flip_shells",
+       "count": 2,
+       "message": "Flipped 2 inside-out shell(s) so their faces point outward."
+      },
+      {
+       "code": "remove_loose_vertices",
+       "count": 45,
+       "message": "Removed 45 stray vertices that were not part of any triangle."
+      },
+      {
+       "code": "fill_holes",
+       "count": 1,
+       "message": "Filled 1 hole(s) with 6 new triangles."
+      },
+      {
+       "code": "fill_geometry_validation",
+       "count": 1,
+       "message": "Validated fill patches against the mesh and accepted patches: chose 0 clean alternative triangulation(s); 1 patch(es) retain 15 intersecting pair(s) to keep the mesh watertight."
+      }
+     ],
+     "deep": {
+      "rounds": 2,
+      "watertight": true,
+      "elapsed_s": 50.888
+     }
+    },
+    "dragon_raw_deep": {
+     "deep_probe": true,
+     "exit": 1,
+     "wall_s": 14.025,
+     "verdict": "partially_repaired",
+     "result_line": "Result: Partially repaired \u2014 5 found, 4 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+     "pre_checked": true,
+     "post_checked": true,
+     "pre_si": 1401,
+     "post_si": 1401,
+     "pair_in": {
+      "count": 1401,
+      "distinct_faces": 1315,
+      "capped": false,
+      "strict": false,
+      "volume": 352045.7855191927,
+      "triangles": 500037,
+      "shells": 1,
+      "neg_shells": 0
+     },
+     "pair_out": {
+      "count": 1401,
+      "distinct_faces": 1315,
+      "capped": false,
+      "strict": true,
+      "volume": 352046.595425249,
+      "triangles": 500040,
+      "shells": 1,
+      "neg_shells": 0,
+      "shell_list": [
+       {
+        "signed_volume": 352046.595425232,
+        "triangles": 500040
+       }
+      ]
+     },
+     "si_issue": {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 1401,
+      "outcome": "unfixed",
+      "found": "Found 1401 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 1401 self-intersections (blocking) \u2014 repair left all 1401 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "intersecting_pairs": 1401
+      }
+     },
+     "thin_issue": {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 19,
+      "outcome": "unchanged",
+      "found": "Found 19 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+       "areas": 19,
+       "min_thickness_mm": 0.014,
+       "threshold_mm": 0.8
+      }
+     },
+     "volume_before": 352045.7855191757,
+     "volume_after": 352046.595425232,
+     "notes": [],
+     "cm_in": {
+      "strict": false,
+      "volume": null,
+      "watertight": false,
+      "components": 1,
+      "boundary_edges": 19,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "cm_out": {
+      "strict": true,
+      "volume": 352046.595425232,
+      "watertight": true,
+      "components": 1,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "pre_inverted": 0,
+     "post_inverted": 0,
+     "triangles_before": 500037,
+     "triangles_after": 500040,
+     "actions": [
+      {
+       "code": "remove_duplicate_faces",
+       "count": 3,
+       "message": "Removed 3 duplicate faces."
+      },
+      {
+       "code": "remove_nonmanifold_faces",
+       "count": 7,
+       "message": "Removed 7 triangles that made edges non-manifold (fins/excess faces)."
+      },
+      {
+       "code": "fill_holes",
+       "count": 7,
+       "message": "Filled 7 hole(s) with 13 new triangles."
+      },
+      {
+       "code": "split_bowtie_vertices",
+       "count": 7,
+       "message": "Separated 7 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+      }
+     ],
+     "deep": {
+      "rounds": 1,
+      "watertight": true,
+      "elapsed_s": 8.149
+     }
+    },
+    "cavity_sphere": {
+     "deep_probe": false,
+     "exit": 0,
+     "wall_s": 0.093,
+     "verdict": "checked",
+     "result_line": "Result: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight.",
+     "pre_checked": true,
+     "post_checked": true,
+     "pre_si": 0,
+     "post_si": 0,
+     "pair_in": {
+      "count": 0,
+      "distinct_faces": 0,
+      "capped": false,
+      "strict": true,
+      "volume": 31363.27935449661,
+      "triangles": 6176,
+      "shells": 2,
+      "neg_shells": 1
+     },
+     "pair_out": {
+      "count": 0,
+      "distinct_faces": 0,
+      "capped": false,
+      "strict": true,
+      "volume": 31363.27935449661,
+      "triangles": 6176,
+      "shells": 2,
+      "neg_shells": 1,
+      "shell_list": [
+       {
+        "signed_volume": 33507.634605681866,
+        "triangles": 3968
+       },
+       {
+        "signed_volume": -2144.3552511852836,
+        "triangles": 2208
+       }
+      ]
+     },
+     "si_issue": null,
+     "thin_issue": null,
+     "volume_before": 31363.279354496583,
+     "volume_after": 31363.279354496583,
+     "notes": [],
+     "cm_in": {
+      "strict": true,
+      "volume": 31363.279354496583,
+      "watertight": true,
+      "components": 2,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 1
+     },
+     "cm_out": {
+      "strict": true,
+      "volume": 31363.279354496583,
+      "watertight": true,
+      "components": 2,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 1
+     },
+     "pre_inverted": 0,
+     "post_inverted": 0,
+     "triangles_before": 6176,
+     "triangles_after": 6176,
+     "actions": [],
+     "deep": null
+    },
+    "cavity_owl_sub5": {
+     "deep_probe": false,
+     "exit": 1,
+     "wall_s": 23.495,
+     "verdict": "could_not_repair",
+     "result_line": "Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+     "pre_checked": true,
+     "post_checked": true,
+     "pre_si": 1055,
+     "post_si": 1055,
+     "pair_in": {
+      "count": 1055,
+      "distinct_faces": 839,
+      "capped": false,
+      "strict": true,
+      "volume": 4110.054449226575,
+      "triangles": 1600970,
+      "shells": 5,
+      "neg_shells": 1
+     },
+     "pair_out": {
+      "count": 1055,
+      "distinct_faces": 839,
+      "capped": false,
+      "strict": true,
+      "volume": 4110.054449226575,
+      "triangles": 1600970,
+      "shells": 5,
+      "neg_shells": 1,
+      "shell_list": [
+       {
+        "signed_volume": 4378.051099886529,
+        "triangles": 1599948
+       },
+       {
+        "signed_volume": -267.9970245025845,
+        "triangles": 960
+       },
+       {
+        "signed_volume": 0.00019725492623901128,
+        "triangles": 38
+       },
+       {
+        "signed_volume": 0.00017001236840134045,
+        "triangles": 14
+       },
+       {
+        "signed_volume": 6.574977146210376e-06,
+        "triangles": 10
+       }
+      ]
+     },
+     "si_issue": {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 1055,
+      "outcome": "unfixed",
+      "found": "Found 1055 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 1055 self-intersections (blocking) \u2014 repair left all 1055 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "intersecting_pairs": 1055
+      }
+     },
+     "thin_issue": {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 226,
+      "outcome": "unchanged",
+      "found": "Found 226 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+       "areas": 226,
+       "min_thickness_mm": 0.008,
+       "threshold_mm": 0.8
+      }
+     },
+     "volume_before": 4110.054449226217,
+     "volume_after": 4110.054449226217,
+     "notes": [],
+     "cm_in": {
+      "strict": true,
+      "volume": 4110.054449226217,
+      "watertight": true,
+      "components": 5,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 1
+     },
+     "cm_out": {
+      "strict": true,
+      "volume": 4110.054449226217,
+      "watertight": true,
+      "components": 5,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 1
+     },
+     "pre_inverted": 0,
+     "post_inverted": 0,
+     "triangles_before": 1600970,
+     "triangles_after": 1600970,
+     "actions": [],
+     "deep": null
+    },
+    "inverted_sphere": {
+     "deep_probe": false,
+     "exit": 0,
+     "wall_s": 0.054,
+     "verdict": "repaired",
+     "result_line": "Result: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.",
+     "pre_checked": true,
+     "post_checked": true,
+     "pre_si": 0,
+     "post_si": 0,
+     "pair_in": {
+      "count": 0,
+      "distinct_faces": 0,
+      "capped": false,
+      "strict": false,
+      "volume": -33507.63460568184,
+      "triangles": 3968,
+      "shells": 1,
+      "neg_shells": 1
+     },
+     "pair_out": {
+      "count": 0,
+      "distinct_faces": 0,
+      "capped": false,
+      "strict": true,
+      "volume": 33507.63460568184,
+      "triangles": 3968,
+      "shells": 1,
+      "neg_shells": 0,
+      "shell_list": [
+       {
+        "signed_volume": 33507.634605681844,
+        "triangles": 3968
+       }
+      ]
+     },
+     "si_issue": null,
+     "thin_issue": null,
+     "volume_before": -33507.634605681844,
+     "volume_after": 33507.634605681844,
+     "notes": [],
+     "cm_in": {
+      "strict": false,
+      "volume": -33507.634605681844,
+      "watertight": false,
+      "components": 1,
+      "boundary_edges": 0,
+      "inverted_shells": 1,
+      "cavity_shells": 0
+     },
+     "cm_out": {
+      "strict": true,
+      "volume": 33507.634605681844,
+      "watertight": true,
+      "components": 1,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "pre_inverted": 1,
+     "post_inverted": 0,
+     "triangles_before": 3968,
+     "triangles_after": 3968,
+     "actions": [
+      {
+       "code": "flip_shells",
+       "count": 1,
+       "message": "Flipped 1 inside-out shell(s) so their faces point outward."
+      }
+     ],
+     "deep": null
+    },
+    "clean_cube": {
+     "deep_probe": false,
+     "exit": 0,
+     "wall_s": 1.01,
+     "verdict": "clean",
+     "result_line": "Result: Already clean \u2014 0 issues found. Checked 120,000 triangles; the model was not changed.",
+     "pre_checked": true,
+     "post_checked": true,
+     "pre_si": 0,
+     "post_si": 0,
+     "pair_in": {
+      "count": 0,
+      "distinct_faces": 0,
+      "capped": false,
+      "strict": true,
+      "volume": 999.9999999993539,
+      "triangles": 120000,
+      "shells": 1,
+      "neg_shells": 0
+     },
+     "pair_out": {
+      "count": 0,
+      "distinct_faces": 0,
+      "capped": false,
+      "strict": true,
+      "volume": 999.9999999993539,
+      "triangles": 120000,
+      "shells": 1,
+      "neg_shells": 0,
+      "shell_list": [
+       {
+        "signed_volume": 999.9999999998299,
+        "triangles": 120000
+       }
+      ]
+     },
+     "si_issue": null,
+     "thin_issue": null,
+     "volume_before": 999.9999999998299,
+     "volume_after": 999.9999999998299,
+     "notes": [],
+     "cm_in": {
+      "strict": true,
+      "volume": 999.9999999998299,
+      "watertight": true,
+      "components": 1,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "cm_out": {
+      "strict": true,
+      "volume": 999.9999999998299,
+      "watertight": true,
+      "components": 1,
+      "boundary_edges": 0,
+      "inverted_shells": 0,
+      "cavity_shells": 0
+     },
+     "pre_inverted": 0,
+     "post_inverted": 0,
+     "triangles_before": 120000,
+     "triangles_after": 120000,
+     "actions": [],
+     "deep": null
+    }
+   },
+   "rerun_summary": {
+    "owlbear_raw_deep": {
+     "exit": 1,
+     "wall_s": 26.691,
+     "result_line": "Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+     "pair_out": {
+      "cap": 200000,
+      "capped": false,
+      "count": 1035,
+      "distinct_faces": 827,
+      "elapsed_s": 5.665464657,
+      "faces_bbox": [
+       [
+        -64.225341796875,
+        -24.60411262512207,
+        0.000865936279296875
+       ],
+       [
+        -41.237770080566406,
+        -6.332428932189941,
+        22.64963722229004
+       ]
+      ]
+     }
+    }
+   },
+   "summary_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/probes/summary.json",
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "elapsed_s": 0.13
+  },
+  "fix9_targeted": {
+   "ok": true,
+   "checks": {
+    "runner_exit_zero": true,
+    "all_targeted_steps_present": true,
+    "all_targeted_steps_pass": true
+   },
+   "exit": 0,
+   "wall_s": 650.512,
+   "steps": {
+    "probes": {
+     "ok": true,
+     "elapsed_s": 536.21,
+     "checks": {
+      "runner_exit_zero": true,
+      "summary_written": true,
+      "coordinator_12_all_success": true,
+      "intersect_controls_success": true,
+      "empty_control_honest": true,
+      "timing_within_limits": true,
+      "no_generic_cli_error": true
+     }
+    },
+    "kernel_validate": {
+     "ok": true,
+     "elapsed_s": 37.11,
+     "checks": {
+      "all_outputs_kernel_valid": true,
+      "self_intersection_notes_honest": true
+     }
+    },
+    "combine_cli": {
+     "ok": true,
+     "elapsed_s": 29.95,
+     "checks": {
+      "exit_zero": true,
+      "output_written": true,
+      "output_kernel_valid": true,
+      "inherited_note_honest": true
+     }
+    },
+    "corpus_boolean": {
+     "ok": true,
+     "elapsed_s": 9.12,
+     "checks": {
+      "runner_exit_zero": true,
+      "all_sampled_attempted": true,
+      "no_new_failures": true,
+      "no_new_errors_or_timeouts": true,
+      "strict_ok_not_regressed": true,
+      "no_new_empty_results": true
+     }
+    },
+    "repair_honesty": {
+     "ok": true,
+     "elapsed_s": 37.43,
+     "checks": {
+      "honest_self_intersection_status": true
+     }
+    }
+   },
+   "repair_honesty_branches": {
+    "dragon": "checked",
+    "owlbear": "checked"
+   },
+   "combine_cli": {
+    "ok": true,
+    "checks": {
+     "exit_zero": true,
+     "output_written": true,
+     "output_kernel_valid": true,
+     "inherited_note_honest": true
+    },
+    "exit": 0,
+    "note_codes": [
+     "deep_repair",
+     "inherited_self_intersections"
+    ],
+    "stdout_tail": "red.stl \u2014 Could not repair \u2014 1 found, 0 fixed, 1 remaining.\n  b: /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/combine_cli/box10.stl \u2014 Already clean \u2014 0 issues found.\nCombine: merge (a, b): /home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl, /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/combine_cli/box10.stl\nResult: Combined \u2014 merge; 500,052 triangles; volume 353,046.6 mm\u00b3; watertight.\nNote: the result inherits self-intersections from \"dragon_repaired\".\nDeep repair was used for dragon_repaired.stl.\n",
+    "elapsed_s": 29.95
+   },
+   "stdout_tail": "PASS probes (536.21s)\nPASS kernel_validate (37.11s)\nPASS combine_cli (29.95s)\nPASS repair_honesty (37.43s)\nPASS corpus_boolean (9.12s)\nGATE PASS -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/gate.json\n",
+   "stderr_tail": "",
+   "elapsed_s": 650.51
+  },
+  "combine_gate": {
+   "ok": true,
+   "checks": {
+    "combine_exit_zero": true,
+    "combine_output_written_bytes": true,
+    "combine_stdout_result": true,
+    "combine_stdout_inherited_note": true,
+    "combine_stdout_deep_line": true,
+    "combine_stdout_no_blocked": true,
+    "combine_json_notes": true,
+    "combine_json_result": true,
+    "combine_input_a_inherited_checked": true,
+    "combine_input_b_clean": true,
+    "combine_output_independent_pairs": true,
+    "combine_output_independent_kernel": true,
+    "negative_sheet_blocked": true,
+    "unit_ops_operand_gate": true,
+    "unit_repair_dr9f2": true,
+    "unit_geom_split_offsets": true,
+    "unit_cli_combine_inherited": true,
+    "unit_ops_gate_arms_present": true
+   },
+   "detail": {
+    "positive": {
+     "exit": 0,
+     "wall_s": 28.69,
+     "output_bytes": 25002684,
+     "stdout": "  a: /home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/fixtures/dragon_repaired.stl \u2014 Could not repair \u2014 1 found, 0 fixed, 1 remaining.\n  b: /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/box10.stl \u2014 Already clean \u2014 0 issues found.\nCombine: merge (a, b): /home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/fixtures/dragon_repaired.stl, /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/box10.stl\nResult: Combined \u2014 merge; 500,052 triangles; volume 353,046.6 mm\u00b3; watertight.\nNote: the result inherits self-intersections from \"dragon_repaired\".\nDeep repair was used for dragon_repaired.stl.\n",
+     "stderr_tail": "ing deep repair\n[combine] a: deep round 1/5\n[combine] a: deep repair finished: 1 round(s), 7.1 s, watertight=true\n[combine] b: reading /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/box10.stl\n[combine] b: repairing 12 triangles\n[combine] boolean merge (/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/fixtures/dragon_repaired.stl, /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/box10.stl)\n[combine] writing /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/combine_merge_out.stl\n",
+     "note_codes": [
+      "deep_repair",
+      "inherited_self_intersections"
+     ],
+     "result": {
+      "issues_fixed": 0,
+      "issues_found": 1,
+      "issues_remaining": 1,
+      "simplify": null,
+      "status": "combined",
+      "triangles": 500052,
+      "volume_mm3": 353046.5950202185,
+      "warnings": 0,
+      "watertight": true
+     },
+     "input_a": {
+      "verdict": "could_not_repair",
+      "pre": {
+       "bbox_diag": 261.1473234993197,
+       "bbox_max": [
+        102.57644653320312,
+        199.99998474121094,
+        132.95114135742188
+       ],
+       "bbox_min": [
+        -1.2982309272047132e-07,
+        5.739428161177784e-06,
+        1.6100239008665085e-06
+       ],
+       "boundary_edges": 0,
+       "degenerate_triangles": 0,
+       "duplicate_faces": 0,
+       "inconsistent_edges": 0,
+       "input_vertices": 1500120,
+       "inverted_shells": 0,
+       "loose_vertices": 0,
+       "non_manifold_edges": 0,
+       "non_manifold_vertices": 0,
+       "scale_warning": false,
+       "self_intersections": 1401,
+       "self_intersections_checked": true,
+       "shells": 1,
+       "triangles": 500040,
+       "unit_warning": null,
+       "vertices": 250006,
+       "volume": 352046.59502020566,
+       "warnings": [],
+       "watertight": true
+      },
+      "post": {
+       "bbox_diag": 261.1473234993197,
+       "bbox_max": [
+        102.57644653320312,
+        199.99998474121094,
+        132.95114135742188
+       ],
+       "bbox_min": [
+        -1.2982309272047132e-07,
+        5.739428161177784e-06,
+        1.6100239008665085e-06
+       ],
+       "boundary_edges": 0,
+       "degenerate_triangles": 0,
+       "duplicate_faces": 0,
+       "inconsistent_edges": 0,
+       "input_vertices": 1500120,
+       "inverted_shells": 0,
+       "loose_vertices": 0,
+       "non_manifold_edges": 0,
+       "non_manifold_vertices": 0,
+       "scale_warning": false,
+       "self_intersections": 1401,
+       "self_intersections_checked": true,
+       "shells": 1,
+       "triangles": 500040,
+       "unit_warning": null,
+       "vertices": 250006,
+       "volume": 352046.59502020566,
+       "warnings": [],
+       "watertight": true
+      }
+     },
+     "pair_probe": {
+      "triangles": 500052,
+      "pairs": 1401,
+      "strict": true,
+      "volume": 353046.59502021834
+     },
+     "mesh_inspect": {
+      "triangles": 500052,
+      "strict_watertight": true,
+      "kernel_validate_ok": true,
+      "kernel_self_intersecting": true
+     }
+    },
+    "negative_sheet": {
+     "exit": 1,
+     "stdout": "Combine blocked: input a (/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/f13_4_combine/quad_sheet.stl) still has 1 issue after repair (flipped normals). No output written.\nDeep repair was used for quad_sheet.stl.\n",
+     "output_written": false
+    },
+    "unit_tests": {
+     "ops_operand_gate": {
+      "exit": 0,
+      "wall_s": 2.0,
+      "passed": 6,
+      "failed": 0,
+      "tests": [
+       "non_watertight_operand_blocks_even_with_inherited_self_intersections",
+       "clean_operand_proceeds",
+       "other_blocking_issue_still_blocks_even_with_inherited_self_intersections",
+       "genuinely_new_self_intersections_block",
+       "inherited_residual_self_intersections_proceed_with_count",
+       "unchecked_post_diagnostics_block_instead_of_assuming_inherited"
+      ]
+     },
+     "repair_dr9f2": {
+      "exit": 0,
+      "wall_s": 2.05,
+      "passed": 4,
+      "failed": 0,
+      "tests": [
+       "pinch_split_adds_no_pairs_and_survives_stl_roundtrip",
+       "square_hole_fill_adds_no_pairs_and_survives_stl_roundtrip",
+       "bowtie_split_adds_no_pairs_and_survives_stl_roundtrip",
+       "small_self_intersecting_fold_does_not_grow_pairs"
+      ]
+     },
+     "geom_split_offsets": {
+      "exit": 0,
+      "wall_s": 0.34,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+       "split_offset_ladder_is_bounded_minimal_and_f32_durable",
+       "split_offset_rejects_non_finite_or_returns_none_when_ladder_exhausted"
+      ]
+     },
+     "cli_combine_inherited": {
+      "exit": 0,
+      "wall_s": 4.81,
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+       "combine_proceeds_on_inherited_self_intersecting_operand"
+      ]
+     }
+    }
+   },
+   "elapsed_s": 41.39
+  },
+  "checks": {
+   "ok": true,
+   "checks": {
+    "fmt": true,
+    "clippy": true,
+    "layers": true,
+    "license": true,
+    "spdx_pass": true,
+    "docs_pass": true,
+    "docs_27": true,
+    "workspace_tests": true,
+    "release_build": true,
+    "static_audit": true
+   },
+   "docs_summary": "27/27",
+   "spdx_files_checked": 108,
+   "spdx_missing": 0,
+   "workspace_tests": {
+    "passed": 350,
+    "failed": 0,
+    "ignored": 0
+   },
+   "items": {
+    "fmt": {
+     "exit": 0,
+     "wall_s": 0.644,
+     "tail": ""
+    },
+    "clippy": {
+     "exit": 0,
+     "wall_s": 2.033,
+     "tail": "   Compiling fettle-app v0.2.0 (/home/sheppe/projects/fettle/crates/app)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.98s\n"
+    },
+    "layers": {
+     "exit": 0,
+     "wall_s": 0.453,
+     "tail": "xtask layers: OK \u2014 10 core crate(s) checked, no UI dependencies (fettle-bench, fettle-cli, fettle-corpusgen, fettle-geom, fettle-io, fettle-kernel, fettle-ops, fettle-repair, fettle-scene, xtask).\n  rule: core crates must not depend on egui/eframe/wgpu/winit or UI shell crates\n"
+    },
+    "license": {
+     "exit": 0,
+     "wall_s": 0.068,
+     "tail": "license-headers: scanned 108 Rust files under crates, xtask, fuzz/ (target/ excluded)\nPASS Cargo.toml [workspace.package] license = \"MIT\"\nPASS LICENSE contains 'MIT License'\nRESULT: PASS \u2014 108/108 files with SPDX, 0 missing\n"
+    },
+    "spdx": {
+     "exit": 0,
+     "wall_s": 0.066,
+     "tail": "PASS directory_exists:crates \nPASS directory_exists:xtask \nPASS directory_exists:fuzz \nPASS spdx_header_all_rs_first_2_lines \nPASS workspace_package_license_mit \nPASS license_file_exists \nPASS license_contains_MIT_License \nSPDX CHECK: PASS \u2014 108 rs files, 0 missing headers\n"
+    },
+    "docs": {
+     "exit": 0,
+     "wall_s": 0.09,
+     "tail": " code_of_conduct_mentions_Contributor_Covenant \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/bug_report.yml \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/feature_request.yml \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/config.yml \nPASS bug_report_yaml_parses \nPASS bug_report_has_crash_yes_no_field \nPASS bug_report_has_repair_outcome_field \nPASS issue_config_yaml_parses \nPASS changelog_has_unreleased \nPASS changelog_has_0_1_0 \nPASS readme_hero_image_exists_nonempty \nPASS doc_exists:docs/phase4/BETA_PLAN.md \nPASS doc_exists:docs/RELEASE_CHECKLIST.md \nPASS doc_exists:docs/releases/v1.0.0.md \nPASS beta_plan_states_95pct_crash_free \nPASS beta_plan_states_85pct_repair_success \nPASS beta_plan_states_P0_data_loss \nPASS beta_plan_states_no_telemetry \nDOCS CHECK: PASS \u2014 27/27 checks\n"
+    },
+    "test": {
+     "exit": 0,
+     "wall_s": 164.245,
+     "tail": "out/project-6fb9532d2da3f1d4)\n     Running tests/proptest_scene.rs (target/debug/build/fettle-scene/7e392684a25c694e/out/proptest_scene-7e392684a25c694e)\n     Running tests/repair_cancel.rs (target/debug/build/fettle-scene/1991e53ab5cc8919/out/repair_cancel-1991e53ab5cc8919)\n     Running tests/repair_meta.rs (target/debug/build/fettle-scene/4dadaaef7f20e179/out/repair_meta-4dadaaef7f20e179)\n     Running tests/simplify_guard.rs (target/debug/build/fettle-scene/1a15284da08fd9ce/out/simplify_guard-1a15284da08fd9ce)\n     Running unittests src/main.rs (target/debug/build/xtask/92f4ee82a1cb3d8e/out/xtask-92f4ee82a1cb3d8e)\n   Doc-tests fettle_app\n   Doc-tests fettle_geom\n   Doc-tests fettle_io\n   Doc-tests fettle_kernel\n   Doc-tests fettle_ops\n   Doc-tests fettle_repair\n   Doc-tests fettle_scene\n"
+    },
+    "release_build": {
+     "exit": 0,
+     "wall_s": 13.208,
+     "tail": "   Compiling fettle-app v0.2.0 (/home/sheppe/projects/fettle/crates/app)\n    Finished `release` profile [optimized + debuginfo] target(s) in 13.11s\n"
+    },
+    "static_audit": {
+     "exit": 0,
+     "wall_s": 0.151,
+     "tail": "f OpReason reason enum (D-F9-12 error mapping; no geometry call)\n  ALLOWED lib.rs:1072 /// `fettle_ops::relief::lithophane` grid clamp + `heightfield_mesh` layout). \u2014 doc/comment reference (not a call)\n  ALLOWED lib.rs:10219 let mut a = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap(); \u2014 test-only code (#[cfg(test)] module)\n  ALLOWED lib.rs:10220 let mut b = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap(); \u2014 test-only code (#[cfg(test)] module)\n  ALLOWED viewport.rs:1566 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings) \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n  ALLOWED viewport.rs:1685 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings).unwrap(); \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n"
+    }
+   },
+   "elapsed_s": 180.97
+  }
+ },
+ "finished": "2026-12-29T15:44:22-0700",
+ "passed": true
+}

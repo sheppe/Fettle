@@ -1,0 +1,103 @@
+{
+  "commands": [
+    {
+      "cmd": "import",
+      "index": 1,
+      "object_ids": [
+        1
+      ],
+      "result": "Imported \"owlbear_repaired\" — 1,600,010 tris (stl).",
+      "status": "ok"
+    },
+    {
+      "cmd": "add",
+      "index": 2,
+      "object_ids": [
+        2
+      ],
+      "result": "Added Box \"Box 1\" — 10 × 10 × 10 mm.",
+      "status": "ok"
+    },
+    {
+      "cmd": "boolean",
+      "empty": false,
+      "extra_lines": [
+        "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+      ],
+      "index": 3,
+      "inputs": [
+        "owlbear_repaired",
+        "Box 1"
+      ],
+      "object_ids": [
+        1
+      ],
+      "result": "Boolean: Subtract (2 operands) — \"owlbear_repaired\" − \"Box 1\" → \"owlbear_repaired\" (1 object, 1,570,992 tris).",
+      "status": "ok"
+    },
+    {
+      "cmd": "export",
+      "index": 4,
+      "object_ids": [
+        1
+      ],
+      "result": "Exported \"owlbear_repaired\" → probes/owl_sub_out.stl (1,570,992 tris).",
+      "status": "ok"
+    }
+  ],
+  "commands_run": 4,
+  "commands_total": 4,
+  "errors": 0,
+  "failed_command": null,
+  "outputs": [
+    "probes/owl_sub_out.stl"
+  ],
+  "redo_depth": 0,
+  "scene": {
+    "groups": [],
+    "objects": [
+      {
+        "bbox_mm": [
+          -65.025,
+          -25.251,
+          0.0,
+          -40.406,
+          -2.439,
+          22.863
+        ],
+        "colour": null,
+        "id": 1,
+        "kind": "boolean",
+        "name": "owlbear_repaired",
+        "parent": null,
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "triangles": 1570992,
+        "visible": true
+      }
+    ]
+  },
+  "schema": "fettle.run-report/1",
+  "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_sub.json",
+  "status": "ok",
+  "undo_depth": 3,
+  "unit": "mm",
+  "unit_scale_to_mm": 1.0,
+  "version": 1
+}

@@ -1,0 +1,15 @@
+after_r2 build 2026-12-29T15:09:11-07:00 pin=919e0e3
+   Compiling eframe v0.37.0
+   Compiling fettle-cli v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/after_r2_src/crates/cli)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 50s
+CLI_APP_EXIT=0
+   Compiling pair_probe v0.1.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/after_r2_src/tools/verify/pair_probe)
+    Finished `release` profile [optimized] target(s) in 8.04s
+PROBE_EXIT=0
+warning: `fettle-ui-harness` (lib) generated 30 warnings (run `cargo fix --lib -p fettle-ui-harness` to apply 16 suggestions)
+    Finished `release` profile [optimized] target(s) in 2m 41s
+MI_EXIT=0
+eebf8ef9dd1da18a55e4f47efa40648a019b5b94288c4f3d9189275d0ea31580  ../after_r2_pin/fettle
+9b9949cdcca56bac71282fdf608a839d85a12bf9eacd9299ced988f027c56c92  ../after_r2_pin/fettle-app
+7c895deee32bdc49abac06fe5a83881b2077f9ae5855c6c6e665a7e8995af479  ../after_r2_pin/mesh_inspect
+506a415a323dfa350fe5c7e15660c3c28dcb19fa165435145ff57d65df87bed7  ../after_r2_pin/pair_probe

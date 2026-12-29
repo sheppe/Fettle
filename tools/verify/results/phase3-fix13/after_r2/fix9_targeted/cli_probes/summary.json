@@ -1,0 +1,1544 @@
+{
+ "schema": "fettle.verify.phase3_fix9_probes/1",
+ "fettle_bin": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/after_r2_pin/fettle",
+ "fettle_sha256": "eebf8ef9dd1da18a55e4f47efa40648a019b5b94288c4f3d9189275d0ea31580",
+ "scratch": "/home/sheppe/.hermes/cache/scratch/fettle-bool",
+ "outputs_dir": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes",
+ "started": "2026-12-29T15:29:50-0700",
+ "coordinator_12": [
+  "dragon_sub",
+  "dragon_sub2",
+  "dragon_cyl",
+  "dragon_merge",
+  "dragon_merge_far",
+  "dragon_sub_far",
+  "owl_sub",
+  "owl_sub2",
+  "owl_sub3",
+  "owl_sub4",
+  "owl_sub5",
+  "owl_merge"
+ ],
+ "probes": {
+  "dragon_sub": {
+   "name": "dragon_sub",
+   "primary": "dragon_repaired.stl",
+   "op": "subtract",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_sub.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/dragon_sub.json",
+   "exit": 0,
+   "wall_s": 8.303,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 488,466 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "dragon_repaired",
+     "Box 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"dragon_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"dragon_repaired\" \u2014 500,040 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 30 \u00d7 30 \u00d7 30 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 488,466 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"dragon_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"dragon_repaired\" \u2192 probes/dragon_sub_out.stl (488,466 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_sub.json (unit mm, 4 commands).\nImported \"dragon_repaired\" \u2014 500,040 tris (stl).\nAdded Box \"Box 1\" \u2014 30 \u00d7 30 \u00d7 30 mm.\nBoolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 488,466 tris).\nNote: the result inherits self-intersections from \"dragon_repaired\".\nExported \"dragon_repaired\" \u2192 probes/dragon_sub_out.stl (488,466 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/dragon_sub_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/dragon_sub_out.stl",
+   "output_bytes": 24423384,
+   "output_sha256": "1caccda7e655d8e9ef06850e94a43a7a228cc1803db7a26256b49feb998e986f",
+   "check_mesh": {
+    "triangles": 488466,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 332682.6568214664,
+    "connected_components": 3,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "dragon_repaired",
+     "kind": "boolean",
+     "triangles": 488466,
+     "bbox_mm": [
+      0.0,
+      0.0,
+      0.0,
+      102.576,
+      200.0,
+      132.951
+     ]
+    }
+   ]
+  },
+  "dragon_sub2": {
+   "name": "dragon_sub2",
+   "primary": "dragon_repaired.stl",
+   "op": "subtract",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_sub2.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/dragon_sub2.json",
+   "exit": 0,
+   "wall_s": 8.739,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 498,082 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "dragon_repaired",
+     "Box 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"dragon_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"dragon_repaired\" \u2014 500,040 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 15 \u00d7 15 \u00d7 15 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 498,082 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"dragon_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"dragon_repaired\" \u2192 probes/dragon_sub2_out.stl (498,082 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_sub2.json (unit mm, 4 commands).\nImported \"dragon_repaired\" \u2014 500,040 tris (stl).\nAdded Box \"Box 1\" \u2014 15 \u00d7 15 \u00d7 15 mm.\nBoolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 498,082 tris).\nNote: the result inherits self-intersections from \"dragon_repaired\".\nExported \"dragon_repaired\" \u2192 probes/dragon_sub2_out.stl (498,082 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/dragon_sub2_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/dragon_sub2_out.stl",
+   "output_bytes": 24904184,
+   "output_sha256": "0bdf1029a412d338688cdb6413a6443a0dd81ec218a2930db15e260c17a2f39b",
+   "check_mesh": {
+    "triangles": 498082,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 349263.97250310704,
+    "connected_components": 1,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "dragon_repaired",
+     "kind": "boolean",
+     "triangles": 498082,
+     "bbox_mm": [
+      0.0,
+      0.0,
+      0.0,
+      102.576,
+      200.0,
+      132.951
+     ]
+    }
+   ]
+  },
+  "dragon_cyl": {
+   "name": "dragon_cyl",
+   "primary": "dragon_repaired.stl",
+   "op": "subtract",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_cyl.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/dragon_cyl.json",
+   "exit": 0,
+   "wall_s": 9.188,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Cylinder 1\" \u2192 \"dragon_repaired\" (1 object, 500,124 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "dragon_repaired",
+     "Cylinder 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"dragon_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"dragon_repaired\" \u2014 500,040 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Cylinder \"Cylinder 1\" \u2014 radius 5 mm, height 30 mm, 32 segments.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Cylinder 1\" \u2192 \"dragon_repaired\" (1 object, 500,124 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"dragon_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"dragon_repaired\" \u2192 probes/dragon_cyl_out.stl (500,124 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_cyl.json (unit mm, 4 commands).\nImported \"dragon_repaired\" \u2014 500,040 tris (stl).\nAdded Cylinder \"Cylinder 1\" \u2014 radius 5 mm, height 30 mm, 32 segments.\nBoolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Cylinder 1\" \u2192 \"dragon_repaired\" (1 object, 500,124 tris).\nNote: the result inherits self-intersections from \"dragon_repaired\".\nExported \"dragon_repaired\" \u2192 probes/dragon_cyl_out.stl (500,124 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/dragon_cyl_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/dragon_cyl_out.stl",
+   "output_bytes": 25006284,
+   "output_sha256": "886c01ca4dd4fbd18e994c7512e62398a4cf680544ea2cd2375b7162e5b35be0",
+   "check_mesh": {
+    "triangles": 500124,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 349710.5640302096,
+    "connected_components": 1,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "dragon_repaired",
+     "kind": "boolean",
+     "triangles": 500124,
+     "bbox_mm": [
+      0.0,
+      0.0,
+      0.0,
+      102.576,
+      200.0,
+      132.951
+     ]
+    }
+   ]
+  },
+  "dragon_merge": {
+   "name": "dragon_merge",
+   "primary": "dragon_repaired.stl",
+   "op": "merge",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_merge.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/dragon_merge.json",
+   "exit": 0,
+   "wall_s": 9.48,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Merge (2 operands) \u2014 \"dragon_repaired\" + \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 498,082 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "dragon_repaired",
+     "Box 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"dragon_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"dragon_repaired\" \u2014 500,040 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 15 \u00d7 15 \u00d7 15 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Merge (2 operands) \u2014 \"dragon_repaired\" + \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 498,082 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"dragon_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"dragon_repaired\" \u2192 probes/dragon_merge_out.stl (498,082 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_merge.json (unit mm, 4 commands).\nImported \"dragon_repaired\" \u2014 500,040 tris (stl).\nAdded Box \"Box 1\" \u2014 15 \u00d7 15 \u00d7 15 mm.\nBoolean: Merge (2 operands) \u2014 \"dragon_repaired\" + \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 498,082 tris).\nNote: the result inherits self-intersections from \"dragon_repaired\".\nExported \"dragon_repaired\" \u2192 probes/dragon_merge_out.stl (498,082 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/dragon_merge_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/dragon_merge_out.stl",
+   "output_bytes": 24904184,
+   "output_sha256": "4bbfae055021750847f97ddb2bf6ebf0d20bbf710231985d82bdffa5550f456d",
+   "check_mesh": {
+    "triangles": 498082,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 352638.97250310646,
+    "connected_components": 1,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "dragon_repaired",
+     "kind": "boolean",
+     "triangles": 498082,
+     "bbox_mm": [
+      0.0,
+      0.0,
+      0.0,
+      102.576,
+      200.0,
+      132.951
+     ]
+    }
+   ]
+  },
+  "dragon_merge_far": {
+   "name": "dragon_merge_far",
+   "primary": "dragon_repaired.stl",
+   "op": "merge",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_merge_far.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/dragon_merge_far.json",
+   "exit": 0,
+   "wall_s": 9.014,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Merge (2 operands) \u2014 \"dragon_repaired\" + \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 500,052 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "dragon_repaired",
+     "Box 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"dragon_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"dragon_repaired\" \u2014 500,040 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Merge (2 operands) \u2014 \"dragon_repaired\" + \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 500,052 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"dragon_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"dragon_repaired\" \u2192 probes/dragon_merge_far_out.stl (500,052 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_merge_far.json (unit mm, 4 commands).\nImported \"dragon_repaired\" \u2014 500,040 tris (stl).\nAdded Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.\nBoolean: Merge (2 operands) \u2014 \"dragon_repaired\" + \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 500,052 tris).\nNote: the result inherits self-intersections from \"dragon_repaired\".\nExported \"dragon_repaired\" \u2192 probes/dragon_merge_far_out.stl (500,052 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/dragon_merge_far_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/dragon_merge_far_out.stl",
+   "output_bytes": 25002684,
+   "output_sha256": "4f228c63f06bdc64e43307f294b2e514c7e783f67707cf0917aca4b0ce9381a2",
+   "check_mesh": {
+    "triangles": 500052,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 353046.59502021514,
+    "connected_components": 2,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "dragon_repaired",
+     "kind": "boolean",
+     "triangles": 500052,
+     "bbox_mm": [
+      0.0,
+      0.0,
+      0.0,
+      405.0,
+      405.0,
+      132.951
+     ]
+    }
+   ]
+  },
+  "dragon_sub_far": {
+   "name": "dragon_sub_far",
+   "primary": "dragon_repaired.stl",
+   "op": "subtract",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_sub_far.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/dragon_sub_far.json",
+   "exit": 0,
+   "wall_s": 8.744,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 500,040 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "dragon_repaired",
+     "Box 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"dragon_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"dragon_repaired\" \u2014 500,040 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 500,040 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"dragon_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"dragon_repaired\" \u2192 probes/dragon_sub_far_out.stl (500,040 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_sub_far.json (unit mm, 4 commands).\nImported \"dragon_repaired\" \u2014 500,040 tris (stl).\nAdded Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.\nBoolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 500,040 tris).\nNote: the result inherits self-intersections from \"dragon_repaired\".\nExported \"dragon_repaired\" \u2192 probes/dragon_sub_far_out.stl (500,040 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/dragon_sub_far_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/dragon_sub_far_out.stl",
+   "output_bytes": 25002084,
+   "output_sha256": "10f1f9173cb7a4ad551f52716a03aeffa12b5c86ee83782cc89461fd3a42d7a8",
+   "check_mesh": {
+    "triangles": 500040,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 352046.595020215,
+    "connected_components": 1,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "dragon_repaired",
+     "kind": "boolean",
+     "triangles": 500040,
+     "bbox_mm": [
+      0.0,
+      0.0,
+      0.0,
+      102.576,
+      200.0,
+      132.951
+     ]
+    }
+   ]
+  },
+  "owl_sub": {
+   "name": "owl_sub",
+   "primary": "owlbear_repaired.stl",
+   "op": "subtract",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_sub.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/owl_sub.json",
+   "exit": 0,
+   "wall_s": 41.06,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,570,992 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "owlbear_repaired",
+     "Box 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,570,992 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"owlbear_repaired\" \u2192 probes/owl_sub_out.stl (1,570,992 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_sub.json (unit mm, 4 commands).\nImported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).\nAdded Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.\nBoolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,570,992 tris).\nNote: the result inherits self-intersections from \"owlbear_repaired\".\nExported \"owlbear_repaired\" \u2192 probes/owl_sub_out.stl (1,570,992 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/owl_sub_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/owl_sub_out.stl",
+   "output_bytes": 78549684,
+   "output_sha256": "71d995ba847ec39e33e9980f7add70ded076862c566decaca1810c7a84b2ebed",
+   "check_mesh": {
+    "triangles": 1570992,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 3396.12115091812,
+    "connected_components": 6,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "owlbear_repaired",
+     "kind": "boolean",
+     "triangles": 1570992,
+     "bbox_mm": [
+      -65.025,
+      -25.251,
+      0.0,
+      -40.406,
+      -2.439,
+      22.863
+     ]
+    }
+   ]
+  },
+  "owl_sub2": {
+   "name": "owl_sub2",
+   "primary": "owlbear_repaired.stl",
+   "op": "subtract",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_sub2.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/owl_sub2.json",
+   "exit": 0,
+   "wall_s": 25.857,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 675,358 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "owlbear_repaired",
+     "Box 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 20 \u00d7 20 \u00d7 20 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 675,358 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"owlbear_repaired\" \u2192 probes/owl_sub2_out.stl (675,358 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_sub2.json (unit mm, 4 commands).\nImported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).\nAdded Box \"Box 1\" \u2014 20 \u00d7 20 \u00d7 20 mm.\nBoolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 675,358 tris).\nNote: the result inherits self-intersections from \"owlbear_repaired\".\nExported \"owlbear_repaired\" \u2192 probes/owl_sub2_out.stl (675,358 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/owl_sub2_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/owl_sub2_out.stl",
+   "output_bytes": 33767984,
+   "output_sha256": "5fce9ecc92f970053edd6dfb7a9057436300d33426fcd97a2b41265f6e07e335",
+   "check_mesh": {
+    "triangles": 675358,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 1347.2888504508371,
+    "connected_components": 2,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "owlbear_repaired",
+     "kind": "boolean",
+     "triangles": 675358,
+     "bbox_mm": [
+      -65.025,
+      -25.251,
+      0.0,
+      -40.406,
+      -2.439,
+      21.011
+     ]
+    }
+   ]
+  },
+  "owl_sub3": {
+   "name": "owl_sub3",
+   "primary": "owlbear_repaired.stl",
+   "op": "subtract",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_sub3.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/owl_sub3.json",
+   "exit": 0,
+   "wall_s": 34.33,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Cylinder 1\" \u2192 \"owlbear_repaired\" (1 object, 1,525,270 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "owlbear_repaired",
+     "Cylinder 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Cylinder \"Cylinder 1\" \u2014 radius 4 mm, height 20 mm, 32 segments.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Cylinder 1\" \u2192 \"owlbear_repaired\" (1 object, 1,525,270 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"owlbear_repaired\" \u2192 probes/owl_sub3_out.stl (1,525,270 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_sub3.json (unit mm, 4 commands).\nImported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).\nAdded Cylinder \"Cylinder 1\" \u2014 radius 4 mm, height 20 mm, 32 segments.\nBoolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Cylinder 1\" \u2192 \"owlbear_repaired\" (1 object, 1,525,270 tris).\nNote: the result inherits self-intersections from \"owlbear_repaired\".\nExported \"owlbear_repaired\" \u2192 probes/owl_sub3_out.stl (1,525,270 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/owl_sub3_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/owl_sub3_out.stl",
+   "output_bytes": 76263584,
+   "output_sha256": "32e098251ddd7c3a24cb9cab7fc3ed9862a12d3164d84dda10a145e88e75d7e5",
+   "check_mesh": {
+    "triangles": 1525270,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 3561.7153429734194,
+    "connected_components": 4,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "owlbear_repaired",
+     "kind": "boolean",
+     "triangles": 1525270,
+     "bbox_mm": [
+      -65.025,
+      -25.251,
+      0.0,
+      -40.406,
+      -2.439,
+      22.863
+     ]
+    }
+   ]
+  },
+  "owl_sub4": {
+   "name": "owl_sub4",
+   "primary": "owlbear_repaired.stl",
+   "op": "subtract",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_sub4.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/owl_sub4.json",
+   "exit": 0,
+   "wall_s": 33.536,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,504,840 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "owlbear_repaired",
+     "Box 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,504,840 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"owlbear_repaired\" \u2192 probes/owl_sub4_out.stl (1,504,840 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_sub4.json (unit mm, 4 commands).\nImported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).\nAdded Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.\nBoolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,504,840 tris).\nNote: the result inherits self-intersections from \"owlbear_repaired\".\nExported \"owlbear_repaired\" \u2192 probes/owl_sub4_out.stl (1,504,840 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/owl_sub4_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/owl_sub4_out.stl",
+   "output_bytes": 75242084,
+   "output_sha256": "e086f79fdc52709818b33df842c821d4f07655b70698f626c86372b83f7fb922",
+   "check_mesh": {
+    "triangles": 1504840,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 3516.602194745493,
+    "connected_components": 4,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "owlbear_repaired",
+     "kind": "boolean",
+     "triangles": 1504840,
+     "bbox_mm": [
+      -65.025,
+      -25.251,
+      0.0,
+      -40.406,
+      -2.439,
+      22.863
+     ]
+    }
+   ]
+  },
+  "owl_sub5": {
+   "name": "owl_sub5",
+   "primary": "owlbear_repaired.stl",
+   "op": "subtract",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_sub5.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/owl_sub5.json",
+   "exit": 0,
+   "wall_s": 29.292,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Sphere 1\" \u2192 \"owlbear_repaired\" (1 object, 1,600,970 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "owlbear_repaired",
+     "Sphere 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Sphere \"Sphere 1\" \u2014 radius 4 mm, 32 \u00d7 16 segments.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Sphere 1\" \u2192 \"owlbear_repaired\" (1 object, 1,600,970 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"owlbear_repaired\" \u2192 probes/owl_sub5_out.stl (1,600,970 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_sub5.json (unit mm, 4 commands).\nImported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).\nAdded Sphere \"Sphere 1\" \u2014 radius 4 mm, 32 \u00d7 16 segments.\nBoolean: Subtract (2 operands) \u2014 \"owlbear_repaired\" \u2212 \"Sphere 1\" \u2192 \"owlbear_repaired\" (1 object, 1,600,970 tris).\nNote: the result inherits self-intersections from \"owlbear_repaired\".\nExported \"owlbear_repaired\" \u2192 probes/owl_sub5_out.stl (1,600,970 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/owl_sub5_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/owl_sub5_out.stl",
+   "output_bytes": 80048584,
+   "output_sha256": "7fb8e09a6e9910dcb8c3b895d741c760255c4a647143b8f0bceead9af14ecf98",
+   "check_mesh": {
+    "triangles": 1600970,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 4110.054449226217,
+    "connected_components": 5,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "owlbear_repaired",
+     "kind": "boolean",
+     "triangles": 1600970,
+     "bbox_mm": [
+      -65.025,
+      -25.251,
+      0.0,
+      -40.406,
+      -2.439,
+      22.863
+     ]
+    }
+   ]
+  },
+  "owl_merge": {
+   "name": "owl_merge",
+   "primary": "owlbear_repaired.stl",
+   "op": "merge",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_merge.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/owl_merge.json",
+   "exit": 0,
+   "wall_s": 34.397,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Merge (2 operands) \u2014 \"owlbear_repaired\" + \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,570,984 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "owlbear_repaired",
+     "Box 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Merge (2 operands) \u2014 \"owlbear_repaired\" + \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,570,984 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"owlbear_repaired\" \u2192 probes/owl_merge_out.stl (1,570,984 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_merge.json (unit mm, 4 commands).\nImported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).\nAdded Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.\nBoolean: Merge (2 operands) \u2014 \"owlbear_repaired\" + \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 1,570,984 tris).\nNote: the result inherits self-intersections from \"owlbear_repaired\".\nExported \"owlbear_repaired\" \u2192 probes/owl_merge_out.stl (1,570,984 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/owl_merge_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/owl_merge_out.stl",
+   "output_bytes": 78549284,
+   "output_sha256": "a42f8b5ed2ade4b3577b4e632195d471dce7259db06f6fc29b563e3d311da2a1",
+   "check_mesh": {
+    "triangles": 1570984,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 4396.1210555875705,
+    "connected_components": 2,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "owlbear_repaired",
+     "kind": "boolean",
+     "triangles": 1570984,
+     "bbox_mm": [
+      -65.025,
+      -25.251,
+      0.0,
+      -40.406,
+      -2.439,
+      22.863
+     ]
+    }
+   ]
+  },
+  "dragon_sub_noop": {
+   "name": "dragon_sub_noop",
+   "primary": "dragon_repaired.stl",
+   "op": "subtract",
+   "expect": "empty",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_sub_noop.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/dragon_sub_noop.json",
+   "exit": 1,
+   "wall_s": 3.116,
+   "timeout": false,
+   "report_status": "operation_failed",
+   "errors": 1,
+   "failed_command": 4,
+   "commands_run": 3,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 empty \u2014 nothing remains.",
+    "empty": true,
+    "object_ids": [],
+    "inputs": [
+     "dragon_repaired",
+     "Box 1"
+    ],
+    "extra_lines": null,
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"dragon_repaired\" \u2014 500,040 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 150 \u00d7 250 \u00d7 150 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 empty \u2014 nothing remains.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "export",
+     "status": "error",
+     "result": "nothing to export (the scene is empty).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_sub_noop.json (unit mm, 4 commands).\nImported \"dragon_repaired\" \u2014 500,040 tris (stl).\nAdded Box \"Box 1\" \u2014 150 \u00d7 250 \u00d7 150 mm.\nBoolean: Subtract (2 operands) \u2014 \"dragon_repaired\" \u2212 \"Box 1\" \u2192 empty \u2014 nothing remains.\nScript stopped at command 4 of 4 \u2014 3 commands run, 1 error.\n",
+   "stderr_tail": "error: command 4 (export): nothing to export (the scene is empty).\n",
+   "outputs": [],
+   "output_exists": false,
+   "output_path": null,
+   "output_bytes": null,
+   "output_sha256": null,
+   "check_mesh": null,
+   "scene_objects": []
+  },
+  "dragon_intersect": {
+   "name": "dragon_intersect",
+   "primary": "dragon_repaired.stl",
+   "op": "intersect",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_intersect.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/dragon_intersect.json",
+   "exit": 0,
+   "wall_s": 3.29,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Intersect (2 operands) \u2014 \"dragon_repaired\" & \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 17,842 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "dragon_repaired",
+     "Box 1"
+    ],
+    "extra_lines": null,
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"dragon_repaired\" \u2014 500,040 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 30 \u00d7 30 \u00d7 30 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Intersect (2 operands) \u2014 \"dragon_repaired\" & \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 17,842 tris).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"dragon_repaired\" \u2192 probes/dragon_intersect_out.stl (17,842 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/dragon_intersect.json (unit mm, 4 commands).\nImported \"dragon_repaired\" \u2014 500,040 tris (stl).\nAdded Box \"Box 1\" \u2014 30 \u00d7 30 \u00d7 30 mm.\nBoolean: Intersect (2 operands) \u2014 \"dragon_repaired\" & \"Box 1\" \u2192 \"dragon_repaired\" (1 object, 17,842 tris).\nExported \"dragon_repaired\" \u2192 probes/dragon_intersect_out.stl (17,842 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/dragon_intersect_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/dragon_intersect_out.stl",
+   "output_bytes": 892184,
+   "output_sha256": "af1d1db6711156ca781eb7c843c53e3e02fe3bc76deabff99fe74ba47f88bc54",
+   "check_mesh": {
+    "triangles": 17842,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 19363.93818626069,
+    "connected_components": 2,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "dragon_repaired",
+     "kind": "boolean",
+     "triangles": 17842,
+     "bbox_mm": [
+      35.0,
+      85.0,
+      50.0,
+      65.0,
+      115.0,
+      80.0
+     ]
+    }
+   ]
+  },
+  "owl_intersect": {
+   "name": "owl_intersect",
+   "primary": "owlbear_repaired.stl",
+   "op": "intersect",
+   "expect": "success",
+   "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_intersect.json",
+   "report_path": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/reports/owl_intersect.json",
+   "exit": 0,
+   "wall_s": 21.106,
+   "timeout": false,
+   "report_status": "ok",
+   "errors": 0,
+   "failed_command": null,
+   "commands_run": 4,
+   "boolean": {
+    "status": "ok",
+    "result": "Boolean: Intersect (2 operands) \u2014 \"owlbear_repaired\" & \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 46,826 tris).",
+    "empty": false,
+    "object_ids": [
+     1
+    ],
+    "inputs": [
+     "owlbear_repaired",
+     "Box 1"
+    ],
+    "extra_lines": [
+     "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+    ],
+    "reason": null,
+    "extra_keys": []
+   },
+   "command_results": [
+    {
+     "cmd": "import",
+     "status": "ok",
+     "result": "Imported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "add",
+     "status": "ok",
+     "result": "Added Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.",
+     "reason": null,
+     "extra_lines": null
+    },
+    {
+     "cmd": "boolean",
+     "status": "ok",
+     "result": "Boolean: Intersect (2 operands) \u2014 \"owlbear_repaired\" & \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 46,826 tris).",
+     "reason": null,
+     "extra_lines": [
+      "Note: the result inherits self-intersections from \"owlbear_repaired\"."
+     ]
+    },
+    {
+     "cmd": "export",
+     "status": "ok",
+     "result": "Exported \"owlbear_repaired\" \u2192 probes/owl_intersect_out.stl (46,826 tris).",
+     "reason": null,
+     "extra_lines": null
+    }
+   ],
+   "stdout_tail": "fettle run \u2014 /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r2/fix9_targeted/cli_probes/scripts/owl_intersect.json (unit mm, 4 commands).\nImported \"owlbear_repaired\" \u2014 1,600,010 tris (stl).\nAdded Box \"Box 1\" \u2014 10 \u00d7 10 \u00d7 10 mm.\nBoolean: Intersect (2 operands) \u2014 \"owlbear_repaired\" & \"Box 1\" \u2192 \"owlbear_repaired\" (1 object, 46,826 tris).\nNote: the result inherits self-intersections from \"owlbear_repaired\".\nExported \"owlbear_repaired\" \u2192 probes/owl_intersect_out.stl (46,826 tris).\nScript finished \u2014 4 commands, 0 errors.\n",
+   "stderr_tail": "",
+   "outputs": [
+    "probes/owl_intersect_out.stl"
+   ],
+   "output_exists": true,
+   "output_path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/owl_intersect_out.stl",
+   "output_bytes": 2341384,
+   "output_sha256": "b1d7fd2d5ccce990de964fa95e271e77ab69dd264ec187aead9a9e74d80dbae5",
+   "check_mesh": {
+    "triangles": 46826,
+    "watertight": true,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "orientation_inconsistent_edges": 0,
+    "duplicate_faces": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "degenerate_triangles": 0,
+    "non_finite_triangles": 0,
+    "signed_volume": 981.9303227774191,
+    "connected_components": 6,
+    "strict": true
+   },
+   "scene_objects": [
+    {
+     "name": "owlbear_repaired",
+     "kind": "boolean",
+     "triangles": 46826,
+     "bbox_mm": [
+      -57.7,
+      -18.8,
+      5.0,
+      -47.7,
+      -8.8,
+      15.0
+     ]
+    }
+   ]
+  }
+ },
+ "finished": "2026-12-29T15:38:46-0700"
+}

@@ -1,0 +1,19 @@
+$ cargo test -p fettle-cli --test combine_inherited
+exit=0
+--- stdout ---
+
+running 1 test
+test combine_proceeds_on_inherited_self_intersecting_operand ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.10s
+
+
+--- stderr ---
+   Compiling fettle-repair v0.2.0 (/home/sheppe/projects/fettle/crates/repair)
+   Compiling fettle-io v0.2.0 (/home/sheppe/projects/fettle/crates/io)
+   Compiling fettle-ops v0.2.0 (/home/sheppe/projects/fettle/crates/ops)
+   Compiling fettle-scene v0.2.0 (/home/sheppe/projects/fettle/crates/scene)
+   Compiling fettle-cli v0.2.0 (/home/sheppe/projects/fettle/crates/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.69s
+     Running tests/combine_inherited.rs (target/debug/build/fettle-cli/9c163e75454a0fde/out/combine_inherited-9c163e75454a0fde)
+
