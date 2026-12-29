@@ -10,8 +10,8 @@
       "detail": {
         "bytes": 30105684,
         "expected_tris": 602112,
-        "import_ms": 607.601993,
-        "import_steps": 995,
+        "import_ms": 602.30041,
+        "import_steps": 1068,
         "objects": 1,
         "saw_busy": true,
         "tris": 602112
@@ -82,7 +82,7 @@
       "ok": true,
       "detail": {
         "budget_s": 5.0,
-        "drag_s": 0.060397118,
+        "drag_s": 0.055928853,
         "frame_counter_delta": 42,
         "steps": 40,
         "tris": 602112
@@ -113,7 +113,7 @@
   "scene_digest_initial": "c36f616a1c7984d1",
   "scene_digest_final": "16d9650d80b259d5",
   "exports": [],
-  "elapsed_ms": 1006.5152740000001,
+  "elapsed_ms": 992.577028,
   "data": {
     "bytes": 30105684,
     "center_after": [
@@ -126,9 +126,9 @@
       112.0,
       112.0
     ],
-    "drag_s": 0.060397118,
+    "drag_s": 0.055928853,
     "frame_counter_delta": 42,
-    "import_ms": 607.601993,
+    "import_ms": 602.30041,
     "live_centers": [
       [
         115.0,

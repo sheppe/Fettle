@@ -31,19 +31,18 @@
           "Embossing… 1.8 s",
           "Embossing… 1.9 s",
           "Embossing… 2.0 s",
-          "Embossing… 2.1 s",
-          "Embossing… 2.2 s"
+          "Embossing… 2.1 s"
         ],
         "cancel_operation": false,
         "cancel_unavailable": true,
-        "click_ms": 2.053012,
+        "click_ms": 1.9830999999999999,
         "dialog_closed": true,
-        "max_step_ms": 16.249239,
+        "max_step_ms": 16.992304,
         "status": "Embossed \"Fettle\" on \"grid71\" — raised 1 mm, 6 glyphs.",
-        "steps_during": 721,
+        "steps_during": 691,
         "tris_after": 61474,
         "tris_before": 60492,
-        "wall_s": 2.260726333
+        "wall_s": 2.13555412
       }
     },
     {
@@ -60,7 +59,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 2384.326376,
+  "elapsed_ms": 2249.989999,
   "data": {
     "busy_samples": [
       "Embossing… 0.0 s",
@@ -84,13 +83,12 @@
       "Embossing… 1.8 s",
       "Embossing… 1.9 s",
       "Embossing… 2.0 s",
-      "Embossing… 2.1 s",
-      "Embossing… 2.2 s"
+      "Embossing… 2.1 s"
     ],
     "status": "Embossed \"Fettle\" on \"grid71\" — raised 1 mm, 6 glyphs.",
-    "steps_during": 721,
+    "steps_during": 691,
     "tris_after": 61474,
     "tris_before": 60492,
-    "wall_s": 2.260726333
+    "wall_s": 2.13555412
   }
 }

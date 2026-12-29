@@ -419,8 +419,8 @@
       "ok": true,
       "detail": {
         "exit_ok": true,
-        "log_tail": " for fd 27: 10de:24c9, driver (null)\npci id for fd 28: 10de:24c9, driver (null)\nMESA-EGL: warning: egl: failed to create dri2 screen\nframestats: adapter=\"NVIDIA GeForce RTX 3060 Ti\" backend=Vulkan 22 frames 0.5s 40.6 fps | interval p50 18.5 p95 63.3 max 65.2 ms | ui p50 0.42 ms | submit p50 0.15 ms\n",
-        "png_bytes": 277078
+        "log_tail": " for fd 27: 10de:24c9, driver (null)\npci id for fd 28: 10de:24c9, driver (null)\nMESA-EGL: warning: egl: failed to create dri2 screen\nframestats: adapter=\"NVIDIA GeForce RTX 3060 Ti\" backend=Vulkan 22 frames 0.5s 41.5 fps | interval p50 18.4 p95 58.5 max 62.6 ms | ui p50 0.43 ms | submit p50 0.15 ms\n",
+        "png_bytes": 277012
       }
     },
     {
@@ -437,7 +437,7 @@
           "objects": 3,
           "present_mode": "AutoVsync",
           "scene_tris": 2408,
-          "timestamp": 1798558030,
+          "timestamp": 1798562052,
           "version": "0.2.0",
           "window_inner_size": [
             1280,
@@ -492,7 +492,7 @@
   "scene_digest_initial": "601843a8366be4d5",
   "scene_digest_final": "601843a8366be4d5",
   "exports": [],
-  "elapsed_ms": 1174.3611409999999,
+  "elapsed_ms": 1141.2322399999998,
   "data": {
     "baseline_png": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline-src/tools/verify/ui_harness/../../../tools/verify/results/ui-fix/render_baseline_shell.png",
     "candidate_png": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/render_correctness_regression/render_regression/render_current.png",
@@ -745,7 +745,7 @@
       "objects": 3,
       "present_mode": "AutoVsync",
       "scene_tris": 2408,
-      "timestamp": 1798558030,
+      "timestamp": 1798562052,
       "version": "0.2.0",
       "window_inner_size": [
         1280,

@@ -54,7 +54,9 @@ pub(crate) fn f10_frame(h: &AppHarness) -> Option<egui::Rect> {
     let (_, rects) = f8_texts_rects(h);
     let center = h.ctx.content_rect().center();
     rects.into_iter()
-        .filter(|r| r.width() >= 300.0 && r.width() <= 700.0 && r.height() >= 60.0 && r.height() <= 720.0 && r.contains(center))
+        // Height bound covers the modal's full viewport budget (V-24: up to 776 at
+        // 1280x800, 876 at 1440x900) — phase3-fix11 D-F11-2; was 720 before the fix.
+        .filter(|r| r.width() >= 300.0 && r.width() <= 700.0 && r.height() >= 60.0 && r.height() <= 900.0 && r.contains(center))
         .max_by(|a, b| (a.width() * a.height()).partial_cmp(&(b.width() * b.height())).unwrap_or(std::cmp::Ordering::Equal))
 }
 

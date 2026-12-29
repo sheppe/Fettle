@@ -19,7 +19,7 @@
       "name": "f15_owl_imported",
       "ok": true,
       "detail": {
-        "import_wall_s": 3.781454495,
+        "import_wall_s": 3.7520802399999997,
         "timed_out": false,
         "tris": 1600010
       }
@@ -415,17 +415,10 @@
           "Subtracting… 28.3 s",
           "Subtracting… 28.4 s",
           "Subtracting… 28.5 s",
-          "Subtracting… 28.6 s",
-          "Subtracting… 28.7 s",
-          "Subtracting… 28.8 s",
-          "Subtracting… 28.9 s",
-          "Subtracting… 29.0 s",
-          "Subtracting… 29.1 s",
-          "Subtracting… 29.2 s",
-          "Subtracting… 29.3 s"
+          "Subtracting… 28.6 s"
         ],
         "timed_out": false,
-        "wall_s": 29.898460783
+        "wall_s": 29.384811754
       }
     },
     {
@@ -556,14 +549,14 @@
       "detail": {
         "limit_s": 90.0,
         "target_s": 30.0,
-        "wall_s": 29.898460783
+        "wall_s": 29.384811754
       }
     }
   ],
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 83369.732379,
+  "elapsed_ms": 82391.50290400001,
   "data": {
     "busy_seen": true,
     "check_mesh": {
@@ -653,6 +646,6 @@
     "tris_before": 1600010,
     "vol_after": 4110.054466656745,
     "vol_before": 4378.051473729137,
-    "wall_s": 29.898460783
+    "wall_s": 29.384811754
   }
 }

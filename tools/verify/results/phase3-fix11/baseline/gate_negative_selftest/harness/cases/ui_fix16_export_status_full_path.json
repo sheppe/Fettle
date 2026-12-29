@@ -18,7 +18,7 @@
         "project_dir_ok": true,
         "timed_out": false,
         "tris": 12,
-        "wall_s": 0.008620343
+        "wall_s": 0.008325717
       }
     },
     {
@@ -131,7 +131,7 @@
         "project_dir_ok": true,
         "timed_out": false,
         "tris": 12,
-        "wall_s": 0.008712365
+        "wall_s": 0.00807998
       }
     },
     {
@@ -216,7 +216,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 105.376063,
+  "elapsed_ms": 109.168868,
   "data": {
     "cwd": "/home/sheppe/projects/fettle",
     "fold": {

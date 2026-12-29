@@ -89,20 +89,18 @@
           "Settling… 7.6 s",
           "Settling… 7.7 s",
           "Settling… 7.8 s",
-          "Settling… 7.9 s",
-          "Settling… 8.0 s",
-          "Settling… 8.1 s"
+          "Settling… 7.9 s"
         ],
         "cancel_operation": false,
         "cancel_unavailable": true,
-        "click_ms": 6.465222,
+        "click_ms": 6.481214,
         "dialog_closed": true,
-        "max_step_ms": 37.031728,
+        "max_step_ms": 34.522391999999996,
         "status": "Settled \"grid100\" on face 0 — height 100 mm, grounded at z = 0.",
-        "steps_during": 2199,
+        "steps_during": 2180,
         "undo_after": 2,
         "undo_before": 1,
-        "wall_s": 8.111956176
+        "wall_s": 7.942364528
       }
     },
     {
@@ -117,7 +115,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 8305.213635,
+  "elapsed_ms": 8130.0199299999995,
   "data": {
     "busy_samples": [
       "Settling… 0.0 s",
@@ -199,12 +197,10 @@
       "Settling… 7.6 s",
       "Settling… 7.7 s",
       "Settling… 7.8 s",
-      "Settling… 7.9 s",
-      "Settling… 8.0 s",
-      "Settling… 8.1 s"
+      "Settling… 7.9 s"
     ],
     "status": "Settled \"grid100\" on face 0 — height 100 mm, grounded at z = 0.",
-    "steps_during": 2199,
-    "wall_s": 8.111956176
+    "steps_during": 2180,
+    "wall_s": 7.942364528
   }
 }

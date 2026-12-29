@@ -1,0 +1,406 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix17_dialog_first_frame_geometry",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f17_first_emboss_first_painted_frame",
+      "ok": true,
+      "detail": {
+        "first_painted_frame": 1,
+        "frames": [
+          {
+            "frame": 1,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 2,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 3,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 4,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 5,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 6,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 7,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 8,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 9,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          }
+        ],
+        "item_clicked": true,
+        "menu_clicked": true
+      }
+    },
+    {
+      "name": "f17_first_emboss_footer_inside_on_first_frame",
+      "ok": false,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 13.0,
+            "clip_cut_px": 4.0,
+            "disabled": false,
+            "fill_full": false,
+            "in_modal_and_window": true,
+            "label": "Apply",
+            "node": {
+              "b": 487.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 455.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 13.0,
+            "clip_cut_px": 4.0,
+            "disabled": false,
+            "fill_full": false,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 487.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 455.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog": "Emboss",
+        "frame": 1,
+        "modal": {
+          "b": 500.0,
+          "h": 400.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 100.0,
+          "w": 562.0
+        }
+      }
+    },
+    {
+      "name": "f17_first_emboss_following_frames_ok",
+      "ok": false,
+      "detail": {
+        "frames": [
+          {
+            "frame": 1,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 2,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 3,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 4,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 5,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 6,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 7,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 8,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          },
+          {
+            "frame": 9,
+            "modal": {
+              "b": 500.0,
+              "h": 400.0,
+              "l": 199.0,
+              "r": 761.0,
+              "t": 100.0,
+              "w": 562.0
+            },
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "f17_first_tall_emboss_footer_inside",
+      "ok": false,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": -23.0,
+            "clip_cut_px": 32.0,
+            "disabled": false,
+            "fill_full": false,
+            "in_modal_and_window": false,
+            "label": "Apply",
+            "node": {
+              "b": 573.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 541.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": false
+          },
+          {
+            "bottom_gap": -23.0,
+            "clip_cut_px": 32.0,
+            "disabled": false,
+            "fill_full": false,
+            "in_modal_and_window": false,
+            "label": "Cancel",
+            "node": {
+              "b": 573.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 541.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": false
+          }
+        ],
+        "frame": 1,
+        "modal": {
+          "b": 550.0,
+          "h": 500.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 50.0,
+          "w": 562.0
+        },
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_first_long_report_footer_inside",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 17.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 570.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 538.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "frame": 1,
+        "modal": {
+          "b": 587.0,
+          "h": 570.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 17.0,
+          "w": 562.0
+        },
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 78.616029,
+  "data": null
+}

@@ -1,0 +1,4 @@
+PASS harness (360.89s)
+PASS checks (128.0s)
+GATE PASS -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/after/gate.json
+GATE11_EXIT=0

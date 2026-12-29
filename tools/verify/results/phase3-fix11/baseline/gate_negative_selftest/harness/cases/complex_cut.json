@@ -9,7 +9,7 @@
       "ok": true,
       "detail": {
         "import_busy": false,
-        "import_ms": 81.46890599999999,
+        "import_ms": 83.444377,
         "import_steps": 1,
         "tris": 81920
       }
@@ -28,18 +28,18 @@
         ],
         "cancel_operation_seen": false,
         "cancel_unavailable_seen": true,
-        "click_ms": 6.0602670000000005,
+        "click_ms": 6.371745,
         "clicked": true,
         "dialog_closed": true,
-        "max_step_ms": 113.78295700000001,
+        "max_step_ms": 112.93870100000001,
         "opened": true,
         "status": "Cut: keep top at z = 0 mm — \"multi_shell_80k\" → \"multi_shell_80k top\" (41,976 tris, 8,373.0 mm³).",
-        "steps_during": 80,
+        "steps_during": 79,
         "tris_after": 41976,
         "tris_before": 81920,
         "undo_after": 2,
         "undo_before": 1,
-        "wall_s": 0.432230228
+        "wall_s": 0.425058555
       }
     },
     {
@@ -119,7 +119,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 1403.6593449999998,
+  "elapsed_ms": 1431.661774,
   "data": {
     "busy_first": "Cutting… 0.0 s",
     "busy_samples": [
@@ -131,14 +131,14 @@
     "check_mesh_tris": 41976,
     "connected_components": 4,
     "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/complex_cut/complex_cut/multi_shell_80k.stl",
-    "max_step_ms": 113.78295700000001,
+    "max_step_ms": 112.93870100000001,
     "op": "cut",
     "status": "Cut: keep top at z = 0 mm — \"multi_shell_80k\" → \"multi_shell_80k top\" (41,976 tris, 8,373.0 mm³).",
-    "steps_during": 80,
+    "steps_during": 79,
     "tris_after": 41976,
     "tris_before": 81920,
     "volume": 8373.049973028714,
-    "wall_s": 0.432230228,
+    "wall_s": 0.425058555,
     "watertight": true
   }
 }

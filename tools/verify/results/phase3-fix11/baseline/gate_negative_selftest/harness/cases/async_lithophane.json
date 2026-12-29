@@ -14,15 +14,15 @@
         ],
         "cancel_operation": false,
         "cancel_unavailable": true,
-        "click_ms": 1.5966660000000001,
+        "click_ms": 1.509079,
         "dialog_closed": true,
-        "max_step_ms": 49.998209,
+        "max_step_ms": 50.188257,
         "objects": 1,
         "png_ok": true,
         "status": "Lithophane \"Lithophane 1\" from /home/sheppe/.hermes/cache/scratch/fettle-p38-harness/async_lithophane/g3_lithophane/quad.png — 50 × 50 mm, thickness 0.8–3.0 mm, 200 × 200 grid.",
         "steps_during": 5,
         "tris_after": 159996,
-        "wall_s": 0.061585586
+        "wall_s": 0.061901874
       }
     },
     {
@@ -39,7 +39,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 95.230103,
+  "elapsed_ms": 94.018249,
   "data": {
     "busy_samples": [
       "Creating lithophane… 0.0 s"
@@ -47,6 +47,6 @@
     "status": "Lithophane \"Lithophane 1\" from /home/sheppe/.hermes/cache/scratch/fettle-p38-harness/async_lithophane/g3_lithophane/quad.png — 50 × 50 mm, thickness 0.8–3.0 mm, 200 × 200 grid.",
     "steps_during": 5,
     "tris_created": 159996,
-    "wall_s": 0.061585586
+    "wall_s": 0.061901874
   }
 }

@@ -18,7 +18,7 @@
         "project_dir_ok": true,
         "timed_out": false,
         "tris": 10,
-        "wall_s": 0.008438647
+        "wall_s": 0.009250918
       }
     },
     {
@@ -500,7 +500,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 29.786134999999998,
+  "elapsed_ms": 33.572203,
   "data": {
     "empty_row": [
       {

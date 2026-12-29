@@ -11,7 +11,7 @@
    "checks_ok": 5,
    "checks_total": 5,
    "failed_checks": [],
-   "elapsed_ms": 28.184206,
+   "elapsed_ms": 26.672707,
    "wall_s": 0.03,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/panels.json"
   },
@@ -23,7 +23,7 @@
    "checks_ok": 10,
    "checks_total": 10,
    "failed_checks": [],
-   "elapsed_ms": 49.864644,
+   "elapsed_ms": 45.143417,
    "wall_s": 0.05,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/combine_enable.json"
   },
@@ -35,8 +35,8 @@
    "checks_ok": 69,
    "checks_total": 69,
    "failed_checks": [],
-   "elapsed_ms": 2319.089629,
-   "wall_s": 2.32,
+   "elapsed_ms": 2168.514245,
+   "wall_s": 2.17,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/workflow.json"
   },
   {
@@ -47,7 +47,7 @@
    "checks_ok": 8,
    "checks_total": 8,
    "failed_checks": [],
-   "elapsed_ms": 90.298213,
+   "elapsed_ms": 86.115649,
    "wall_s": 0.09,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/undo_redo.json"
   },
@@ -59,8 +59,8 @@
    "checks_ok": 6,
    "checks_total": 6,
    "failed_checks": [],
-   "elapsed_ms": 39.111847999999995,
-   "wall_s": 0.04,
+   "elapsed_ms": 43.729837,
+   "wall_s": 0.05,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/picking.json"
   },
   {
@@ -71,8 +71,8 @@
    "checks_ok": 8,
    "checks_total": 8,
    "failed_checks": [],
-   "elapsed_ms": 43.495875000000005,
-   "wall_s": 0.05,
+   "elapsed_ms": 41.941021,
+   "wall_s": 0.04,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/gizmo_numeric.json"
   },
   {
@@ -83,8 +83,8 @@
    "checks_ok": 2,
    "checks_total": 2,
    "failed_checks": [],
-   "elapsed_ms": 46.090671,
-   "wall_s": 0.05,
+   "elapsed_ms": 40.701622,
+   "wall_s": 0.04,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/gizmo_drag.json"
   },
   {
@@ -95,7 +95,7 @@
    "checks_ok": 26,
    "checks_total": 26,
    "failed_checks": [],
-   "elapsed_ms": 141.75364100000002,
+   "elapsed_ms": 137.781173,
    "wall_s": 0.14,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/camera_nav.json"
   },
@@ -107,7 +107,7 @@
    "checks_ok": 19,
    "checks_total": 19,
    "failed_checks": [],
-   "elapsed_ms": 106.973691,
+   "elapsed_ms": 105.322361,
    "wall_s": 0.11,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/nav_presets.json"
   },
@@ -119,8 +119,8 @@
    "checks_ok": 14,
    "checks_total": 14,
    "failed_checks": [],
-   "elapsed_ms": 24342.370808,
-   "wall_s": 24.37,
+   "elapsed_ms": 24609.266122,
+   "wall_s": 24.66,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/async_boolean.json"
   },
   {
@@ -131,8 +131,8 @@
    "checks_ok": 11,
    "checks_total": 11,
    "failed_checks": [],
-   "elapsed_ms": 27379.009826,
-   "wall_s": 27.39,
+   "elapsed_ms": 27789.04897,
+   "wall_s": 27.82,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/stress.json"
   },
   {
@@ -143,8 +143,8 @@
    "checks_ok": 1,
    "checks_total": 1,
    "failed_checks": [],
-   "elapsed_ms": 153.737021,
-   "wall_s": 0.16,
+   "elapsed_ms": 161.64822800000002,
+   "wall_s": 0.17,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/memory.json"
   },
   {
@@ -155,8 +155,8 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 728.1309679999999,
-   "wall_s": 0.73,
+   "elapsed_ms": 700.715536,
+   "wall_s": 0.7,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/perf_ui.json"
   },
   {
@@ -167,7 +167,7 @@
    "checks_ok": 5,
    "checks_total": 5,
    "failed_checks": [],
-   "elapsed_ms": 48.191593999999995,
+   "elapsed_ms": 46.161744999999996,
    "wall_s": 0.05,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/repair_copies.json"
   },
@@ -179,7 +179,7 @@
    "checks_ok": 9,
    "checks_total": 9,
    "failed_checks": [],
-   "elapsed_ms": 121.998513,
+   "elapsed_ms": 116.957359,
    "wall_s": 0.12,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/pan_invert_toggle.json"
   },
@@ -191,7 +191,7 @@
    "checks_ok": 9,
    "checks_total": 9,
    "failed_checks": [],
-   "elapsed_ms": 51.941137,
+   "elapsed_ms": 50.48229,
    "wall_s": 0.05,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/gizmo_shortcuts.json"
   },
@@ -203,8 +203,8 @@
    "checks_ok": 8,
    "checks_total": 8,
    "failed_checks": [],
-   "elapsed_ms": 125.571971,
-   "wall_s": 0.13,
+   "elapsed_ms": 114.685755,
+   "wall_s": 0.12,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/gizmo_live_preview.json"
   },
   {
@@ -215,8 +215,8 @@
    "checks_ok": 9,
    "checks_total": 9,
    "failed_checks": [],
-   "elapsed_ms": 122.26949300000001,
-   "wall_s": 0.12,
+   "elapsed_ms": 130.026556,
+   "wall_s": 0.13,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/scale_axis_locks.json"
   },
   {
@@ -227,8 +227,8 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 939.485094,
-   "wall_s": 0.94,
+   "elapsed_ms": 943.413784,
+   "wall_s": 0.95,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/busy_indicator.json"
   },
   {
@@ -239,8 +239,8 @@
    "checks_ok": 3,
    "checks_total": 3,
    "failed_checks": [],
-   "elapsed_ms": 1881.4668459999998,
-   "wall_s": 1.88,
+   "elapsed_ms": 1907.321961,
+   "wall_s": 1.91,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/deep_repair_offer.json"
   },
   {
@@ -251,8 +251,8 @@
    "checks_ok": 1,
    "checks_total": 1,
    "failed_checks": [],
-   "elapsed_ms": 2.386192,
-   "wall_s": 0.0,
+   "elapsed_ms": 11.587688,
+   "wall_s": 0.01,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/combine_fallback_copy.json"
   },
   {
@@ -263,8 +263,8 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 142.11490600000002,
-   "wall_s": 0.14,
+   "elapsed_ms": 144.95145100000002,
+   "wall_s": 0.15,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/fix2_robustness.json"
   },
   {
@@ -275,7 +275,7 @@
    "checks_ok": 5,
    "checks_total": 5,
    "failed_checks": [],
-   "elapsed_ms": 15.929644,
+   "elapsed_ms": 16.076587,
    "wall_s": 0.02,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/render_baseline.json"
   },
@@ -287,8 +287,8 @@
    "checks_ok": 6,
    "checks_total": 6,
    "failed_checks": [],
-   "elapsed_ms": 1174.3611409999999,
-   "wall_s": 1.18,
+   "elapsed_ms": 1141.2322399999998,
+   "wall_s": 1.14,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/render_correctness_regression.json"
   },
   {
@@ -299,8 +299,8 @@
    "checks_ok": 5,
    "checks_total": 5,
    "failed_checks": [],
-   "elapsed_ms": 1006.5152740000001,
-   "wall_s": 1.01,
+   "elapsed_ms": 992.577028,
+   "wall_s": 1.0,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/large_mesh_drag_perf.json"
   },
   {
@@ -311,7 +311,7 @@
    "checks_ok": 9,
    "checks_total": 9,
    "failed_checks": [],
-   "elapsed_ms": 110.44358199999999,
+   "elapsed_ms": 103.989689,
    "wall_s": 0.11,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/uniform_scale_link.json"
   },
@@ -323,7 +323,7 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 87.545897,
+   "elapsed_ms": 92.388281,
    "wall_s": 0.09,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/scale_gizmo_linked_centre_only.json"
   },
@@ -335,8 +335,8 @@
    "checks_ok": 3,
    "checks_total": 3,
    "failed_checks": [],
-   "elapsed_ms": 302.442973,
-   "wall_s": 0.31,
+   "elapsed_ms": 302.064794,
+   "wall_s": 0.3,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/owlbear_drag_smoke.json"
   },
   {
@@ -347,7 +347,7 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 63.772201,
+   "elapsed_ms": 63.929559999999995,
    "wall_s": 0.07,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/drop_repro_baseline.json"
   },
@@ -359,7 +359,7 @@
    "checks_ok": 3,
    "checks_total": 3,
    "failed_checks": [],
-   "elapsed_ms": 21.52108,
+   "elapsed_ms": 20.210641000000003,
    "wall_s": 0.02,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/drag_drop_import.json"
   },
@@ -371,8 +371,8 @@
    "checks_ok": 5,
    "checks_total": 5,
    "failed_checks": [],
-   "elapsed_ms": 61.396579,
-   "wall_s": 0.06,
+   "elapsed_ms": 64.840554,
+   "wall_s": 0.07,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/drag_drop_overlay.json"
   },
   {
@@ -383,7 +383,7 @@
    "checks_ok": 6,
    "checks_total": 6,
    "failed_checks": [],
-   "elapsed_ms": 85.24432399999999,
+   "elapsed_ms": 85.888926,
    "wall_s": 0.09,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/drag_drop_project_open.json"
   },
@@ -395,7 +395,7 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 75.242551,
+   "elapsed_ms": 72.992792,
    "wall_s": 0.08,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/drag_drop_unsupported.json"
   },
@@ -407,7 +407,7 @@
    "checks_ok": 3,
    "checks_total": 3,
    "failed_checks": [],
-   "elapsed_ms": 48.287017,
+   "elapsed_ms": 48.591675,
    "wall_s": 0.05,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/drag_drop_probes.json"
   },
@@ -419,8 +419,8 @@
    "checks_ok": 13,
    "checks_total": 13,
    "failed_checks": [],
-   "elapsed_ms": 175.37548999999999,
-   "wall_s": 0.18,
+   "elapsed_ms": 162.677717,
+   "wall_s": 0.16,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/live_pan_toggle.json"
   },
   {
@@ -431,8 +431,8 @@
    "checks_ok": 9,
    "checks_total": 9,
    "failed_checks": [],
-   "elapsed_ms": 143.625495,
-   "wall_s": 0.15,
+   "elapsed_ms": 174.85330299999998,
+   "wall_s": 0.18,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/live_invert_orbit.json"
   },
   {
@@ -443,8 +443,8 @@
    "checks_ok": 8,
    "checks_total": 8,
    "failed_checks": [],
-   "elapsed_ms": 1738.507662,
-   "wall_s": 1.74,
+   "elapsed_ms": 1682.6494159999997,
+   "wall_s": 1.69,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/async_simplify.json"
   },
   {
@@ -455,8 +455,8 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 698.898232,
-   "wall_s": 0.7,
+   "elapsed_ms": 705.0312690000001,
+   "wall_s": 0.71,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/owlbear_simplify_async.json"
   },
   {
@@ -467,8 +467,8 @@
    "checks_ok": 2,
    "checks_total": 2,
    "failed_checks": [],
-   "elapsed_ms": 854.4904300000001,
-   "wall_s": 0.86,
+   "elapsed_ms": 826.152604,
+   "wall_s": 0.83,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/async_modify_ops.json"
   },
   {
@@ -479,8 +479,8 @@
    "checks_ok": 2,
    "checks_total": 2,
    "failed_checks": [],
-   "elapsed_ms": 2384.326376,
-   "wall_s": 2.39,
+   "elapsed_ms": 2249.989999,
+   "wall_s": 2.25,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/async_emboss.json"
   },
   {
@@ -491,7 +491,7 @@
    "checks_ok": 2,
    "checks_total": 2,
    "failed_checks": [],
-   "elapsed_ms": 95.230103,
+   "elapsed_ms": 94.018249,
    "wall_s": 0.1,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/async_lithophane.json"
   },
@@ -503,8 +503,8 @@
    "checks_ok": 2,
    "checks_total": 2,
    "failed_checks": [],
-   "elapsed_ms": 8305.213635,
-   "wall_s": 8.31,
+   "elapsed_ms": 8130.0199299999995,
+   "wall_s": 8.13,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/async_settle.json"
   },
   {
@@ -515,8 +515,8 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 536.3123549999999,
-   "wall_s": 0.54,
+   "elapsed_ms": 521.257173,
+   "wall_s": 0.52,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/simplify_guard_checks.json"
   },
   {
@@ -527,8 +527,8 @@
    "checks_ok": 5,
    "checks_total": 5,
    "failed_checks": [],
-   "elapsed_ms": 9214.789411,
-   "wall_s": 9.22,
+   "elapsed_ms": 9176.631689,
+   "wall_s": 9.18,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/simplify_cancel.json"
   },
   {
@@ -539,8 +539,8 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 1403.6593449999998,
-   "wall_s": 1.41,
+   "elapsed_ms": 1431.661774,
+   "wall_s": 1.44,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/complex_cut.json"
   },
   {
@@ -551,7 +551,7 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 2307.363506,
+   "elapsed_ms": 2305.099721,
    "wall_s": 2.31,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/complex_emboss.json"
   },
@@ -563,8 +563,8 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 4502.489653,
-   "wall_s": 4.51,
+   "elapsed_ms": 4510.334409,
+   "wall_s": 4.52,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/complex_hollow.json"
   },
   {
@@ -575,8 +575,8 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 5555.029637,
-   "wall_s": 5.56,
+   "elapsed_ms": 5402.63383,
+   "wall_s": 5.41,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/complex_settle.json"
   },
   {
@@ -587,7 +587,7 @@
    "checks_ok": 2,
    "checks_total": 2,
    "failed_checks": [],
-   "elapsed_ms": 20.954909,
+   "elapsed_ms": 22.274516000000002,
    "wall_s": 0.02,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_panel_width.json"
   },
@@ -599,7 +599,7 @@
    "checks_ok": 2,
    "checks_total": 2,
    "failed_checks": [],
-   "elapsed_ms": 8.445575999999999,
+   "elapsed_ms": 7.980658,
    "wall_s": 0.01,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_toolbar_960.json"
   },
@@ -611,7 +611,7 @@
    "checks_ok": 2,
    "checks_total": 2,
    "failed_checks": [],
-   "elapsed_ms": 8.291648,
+   "elapsed_ms": 8.147168,
    "wall_s": 0.01,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_onboarding_card.json"
   },
@@ -623,8 +623,8 @@
    "checks_ok": 3,
    "checks_total": 3,
    "failed_checks": [],
-   "elapsed_ms": 1164.366485,
-   "wall_s": 1.17,
+   "elapsed_ms": 1134.8119780000002,
+   "wall_s": 1.14,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_busy_card.json"
   },
   {
@@ -635,8 +635,8 @@
    "checks_ok": 3,
    "checks_total": 3,
    "failed_checks": [],
-   "elapsed_ms": 23.982745,
-   "wall_s": 0.03,
+   "elapsed_ms": 22.484817,
+   "wall_s": 0.02,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_dialog_shell.json"
   },
   {
@@ -647,7 +647,7 @@
    "checks_ok": 6,
    "checks_total": 6,
    "failed_checks": [],
-   "elapsed_ms": 42.260211999999996,
+   "elapsed_ms": 40.770643,
    "wall_s": 0.04,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_t5_properties.json"
   },
@@ -659,7 +659,7 @@
    "checks_ok": 7,
    "checks_total": 7,
    "failed_checks": [],
-   "elapsed_ms": 48.180106,
+   "elapsed_ms": 44.697923,
    "wall_s": 0.05,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_menus.json"
   },
@@ -671,7 +671,7 @@
    "checks_ok": 6,
    "checks_total": 6,
    "failed_checks": [],
-   "elapsed_ms": 52.515748,
+   "elapsed_ms": 50.673526,
    "wall_s": 0.05,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_shell_fixes.json"
   },
@@ -683,8 +683,8 @@
    "checks_ok": 11,
    "checks_total": 11,
    "failed_checks": [],
-   "elapsed_ms": 59.914237,
-   "wall_s": 0.06,
+   "elapsed_ms": 47.708367,
+   "wall_s": 0.05,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_t7_viewport.json"
   },
   {
@@ -695,8 +695,8 @@
    "checks_ok": 6,
    "checks_total": 6,
    "failed_checks": [],
-   "elapsed_ms": 1446.6556850000002,
-   "wall_s": 1.45,
+   "elapsed_ms": 1374.0861710000001,
+   "wall_s": 1.38,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_t8_dialogs.json"
   },
   {
@@ -707,8 +707,8 @@
    "checks_ok": 3,
    "checks_total": 3,
    "failed_checks": [],
-   "elapsed_ms": 128.382486,
-   "wall_s": 0.13,
+   "elapsed_ms": 112.475904,
+   "wall_s": 0.11,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_r3_fixes.json"
   },
   {
@@ -719,8 +719,8 @@
    "checks_ok": 1,
    "checks_total": 1,
    "failed_checks": [],
-   "elapsed_ms": 35.659569000000005,
-   "wall_s": 0.04,
+   "elapsed_ms": 32.505584,
+   "wall_s": 0.03,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_r3_props.json"
   },
   {
@@ -731,8 +731,8 @@
    "checks_ok": 2,
    "checks_total": 2,
    "failed_checks": [],
-   "elapsed_ms": 69.089628,
-   "wall_s": 0.07,
+   "elapsed_ms": 62.129667,
+   "wall_s": 0.06,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_t8_shrinkwrap.json"
   },
   {
@@ -743,7 +743,7 @@
    "checks_ok": 2,
    "checks_total": 2,
    "failed_checks": [],
-   "elapsed_ms": 15.953869,
+   "elapsed_ms": 15.242657999999999,
    "wall_s": 0.02,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_t7_hint_layout.json"
   },
@@ -755,7 +755,7 @@
    "checks_ok": 7,
    "checks_total": 7,
    "failed_checks": [],
-   "elapsed_ms": 72.986762,
+   "elapsed_ms": 76.36024499999999,
    "wall_s": 0.08,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_t9_selection.json"
   },
@@ -767,7 +767,7 @@
    "checks_ok": 8,
    "checks_total": 8,
    "failed_checks": [],
-   "elapsed_ms": 122.251926,
+   "elapsed_ms": 120.38929399999999,
    "wall_s": 0.12,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_t10_simplify.json"
   },
@@ -779,7 +779,7 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 48.622777,
+   "elapsed_ms": 47.069018,
    "wall_s": 0.05,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_r5_2_shortcuts.json"
   },
@@ -791,7 +791,7 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 61.061802,
+   "elapsed_ms": 60.163387,
    "wall_s": 0.06,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix_p2_polish.json"
   },
@@ -803,8 +803,8 @@
    "checks_ok": 23,
    "checks_total": 23,
    "failed_checks": [],
-   "elapsed_ms": 132039.86285900002,
-   "wall_s": 132.04,
+   "elapsed_ms": 129233.954835,
+   "wall_s": 129.25,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix13_cancel_repair.json"
   },
   {
@@ -815,7 +815,7 @@
    "checks_ok": 21,
    "checks_total": 21,
    "failed_checks": [],
-   "elapsed_ms": 243.448415,
+   "elapsed_ms": 238.713572,
    "wall_s": 0.25,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix14_repair_dialog_states.json"
   },
@@ -827,7 +827,7 @@
    "checks_ok": 4,
    "checks_total": 4,
    "failed_checks": [],
-   "elapsed_ms": 466.827571,
+   "elapsed_ms": 468.851456,
    "wall_s": 0.47,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix14_recovery_deep.json"
   },
@@ -839,8 +839,8 @@
    "checks_ok": 6,
    "checks_total": 6,
    "failed_checks": [],
-   "elapsed_ms": 19117.342293,
-   "wall_s": 19.12,
+   "elapsed_ms": 17181.624001,
+   "wall_s": 17.19,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix14_dragon_repair.json"
   },
   {
@@ -851,8 +851,8 @@
    "checks_ok": 11,
    "checks_total": 11,
    "failed_checks": [],
-   "elapsed_ms": 24137.131519,
-   "wall_s": 24.14,
+   "elapsed_ms": 23100.620239,
+   "wall_s": 23.11,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix15_boolean_dragon_subtract.json"
   },
   {
@@ -863,8 +863,8 @@
    "checks_ok": 11,
    "checks_total": 11,
    "failed_checks": [],
-   "elapsed_ms": 83369.732379,
-   "wall_s": 83.38,
+   "elapsed_ms": 82391.50290400001,
+   "wall_s": 82.41,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix15_boolean_owlbear_sphere.json"
   },
   {
@@ -875,8 +875,8 @@
    "checks_ok": 6,
    "checks_total": 6,
    "failed_checks": [],
-   "elapsed_ms": 262.56422299999997,
-   "wall_s": 0.28,
+   "elapsed_ms": 243.49236599999998,
+   "wall_s": 0.26,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix15_boolean_error_copy.json"
   },
   {
@@ -887,8 +887,8 @@
    "checks_ok": 7,
    "checks_total": 7,
    "failed_checks": [],
-   "elapsed_ms": 194.414842,
-   "wall_s": 0.2,
+   "elapsed_ms": 209.537031,
+   "wall_s": 0.21,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix15_boolean_sync_small.json"
   },
   {
@@ -899,7 +899,7 @@
    "checks_ok": 10,
    "checks_total": 10,
    "failed_checks": [],
-   "elapsed_ms": 40.361534,
+   "elapsed_ms": 34.494102,
    "wall_s": 0.04,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix16_export_destination_on_open.json"
   },
@@ -911,8 +911,8 @@
    "checks_ok": 9,
    "checks_total": 9,
    "failed_checks": [],
-   "elapsed_ms": 53.559293000000004,
-   "wall_s": 0.06,
+   "elapsed_ms": 32.52418599999999,
+   "wall_s": 0.03,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix16_export_destination_after_browse.json"
   },
   {
@@ -923,7 +923,7 @@
    "checks_ok": 11,
    "checks_total": 11,
    "failed_checks": [],
-   "elapsed_ms": 50.731655,
+   "elapsed_ms": 49.074214,
    "wall_s": 0.05,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix16_export_absolute_filename.json"
   },
@@ -935,7 +935,7 @@
    "checks_ok": 19,
    "checks_total": 19,
    "failed_checks": [],
-   "elapsed_ms": 105.376063,
+   "elapsed_ms": 109.168868,
    "wall_s": 0.11,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix16_export_status_full_path.json"
   },
@@ -947,8 +947,8 @@
    "checks_ok": 9,
    "checks_total": 9,
    "failed_checks": [],
-   "elapsed_ms": 93.833791,
-   "wall_s": 0.1,
+   "elapsed_ms": 72.39201200000001,
+   "wall_s": 0.07,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix16_export_long_path_row.json"
   },
   {
@@ -959,8 +959,8 @@
    "checks_ok": 6,
    "checks_total": 6,
    "failed_checks": [],
-   "elapsed_ms": 29.786134999999998,
-   "wall_s": 0.03,
+   "elapsed_ms": 33.572203,
+   "wall_s": 0.04,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix16_export_destination_states.json"
   },
   {
@@ -1004,8 +1004,8 @@
     "f17_footer_gaps_1280x800",
     "f17_footer_gaps_960x600"
    ],
-   "elapsed_ms": 3233.964177,
-   "wall_s": 3.24,
+   "elapsed_ms": 3163.385055,
+   "wall_s": 3.17,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix17_dialog_footer_inside_modal.json"
   },
   {
@@ -1019,7 +1019,7 @@
     "f17_tall_emboss_footer_inside",
     "f17_tall_emboss_footer_fixed_after_scroll"
    ],
-   "elapsed_ms": 53.733584,
+   "elapsed_ms": 59.236643,
    "wall_s": 0.06,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix17_dialog_tall_body_scrolls.json"
   },
@@ -1036,8 +1036,8 @@
     "f17_err_hollow_footer_inside",
     "f17_err_simplify_footer_inside"
    ],
-   "elapsed_ms": 200.060499,
-   "wall_s": 0.2,
+   "elapsed_ms": 175.277133,
+   "wall_s": 0.18,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix17_dialog_error_line_keeps_footer.json"
   },
   {
@@ -1056,7 +1056,7 @@
     "f17_resize_prefs_1280_ok",
     "f17_resize_prefs_back_960_ok"
    ],
-   "elapsed_ms": 57.078314,
+   "elapsed_ms": 61.724676,
    "wall_s": 0.06,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix17_dialog_resize_relayout.json"
   },
@@ -1072,12 +1072,12 @@
     "f17_first_emboss_following_frames_ok",
     "f17_first_tall_emboss_footer_inside"
    ],
-   "elapsed_ms": 78.616029,
-   "wall_s": 0.08,
+   "elapsed_ms": 58.080085,
+   "wall_s": 0.06,
    "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/cases/ui_fix17_dialog_first_frame_geometry.json"
   }
  ],
- "started": "2026-12-29T08:26:10-0700",
+ "started": "2026-12-29T09:33:11-0700",
  "cases_passed": 80,
  "cases_failed": 5,
  "checks_passed": 610,

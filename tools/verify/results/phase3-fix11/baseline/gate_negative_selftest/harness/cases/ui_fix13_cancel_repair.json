@@ -18,29 +18,40 @@
       "ok": true,
       "detail": {
         "clicked": true,
-        "dispatch_ms": 1.484306,
+        "dispatch_ms": 1.440975,
         "import_opened": true,
         "probe": {
           "busy_samples": [
             "Importing… 0.0 s",
-            "Importing… 1%",
-            "Importing… 6%",
-            "Importing… 12%",
-            "Importing… 17%",
-            "Importing… 23%",
-            "Importing… 28%",
+            "Importing… 0%",
+            "Importing… 5%",
+            "Importing… 10%",
+            "Importing… 14%",
+            "Importing… 19%",
+            "Importing… 24%",
+            "Importing… 29%",
             "Importing… 34%",
+            "Importing… 37%",
             "Importing… 40%",
-            "Importing… 45%",
-            "Importing… 51%",
-            "Importing… 57%",
+            "Importing… 44%",
+            "Importing… 47%",
+            "Importing… 50%",
+            "Importing… 53%",
+            "Importing… 56%",
+            "Importing… 59%",
             "Importing… 62%",
+            "Importing… 65%",
             "Importing… 68%",
-            "Importing… 73%",
-            "Importing… 79%",
+            "Importing… 71%",
+            "Importing… 74%",
+            "Importing… 77%",
+            "Importing… 80%",
+            "Importing… 83%",
             "Importing… 86%",
-            "Importing… 91%",
-            "Importing… 96%",
+            "Importing… 89%",
+            "Importing… 92%",
+            "Importing… 95%",
+            "Importing… 98%",
             "Importing… 100%"
           ],
           "cancel_disabled": false,
@@ -61,10 +72,10 @@
           "deep_rounds": [],
           "first_busy": "Importing… 0.0 s",
           "format_ok": true,
-          "max_step_ms": 0.783758,
+          "max_step_ms": 0.6335200000000001,
           "op_ended_during_probe": false,
-          "probe_wall_s": 0.150745746,
-          "steps": 59,
+          "probe_wall_s": 0.151851503,
+          "steps": 60,
           "threads_busy_max": 2,
           "threads_idle": 1
         },
@@ -82,21 +93,21 @@
           "clicked": true,
           "dialog_after": "None",
           "digest_unchanged": true,
-          "latency_ms": 0.821122,
+          "latency_ms": 1.225997,
           "max_step_ms": 0.0,
           "stale_busy": false,
           "stale_dialog_same": true,
           "stale_ok": true,
           "stale_status": "Cancelled. Scene unchanged.",
           "stale_steps": 280,
-          "stale_window_s": 1.5051503130000001,
+          "stale_window_s": 1.5024621310000001,
           "status": "Cancelled. Scene unchanged.",
           "steps_after_click": 1,
           "target_ms": 1000.0,
           "threads_after_stop": 1,
           "tris_unchanged": true,
           "undo_unchanged": true,
-          "worker_stop_ms": 105.465215
+          "worker_stop_ms": 143.541539
         }
       }
     },
@@ -111,25 +122,25 @@
           "clicked": true,
           "dialog_after": "None",
           "digest_unchanged": true,
-          "latency_ms": 0.821122,
+          "latency_ms": 1.225997,
           "max_step_ms": 0.0,
           "stale_busy": false,
           "stale_dialog_same": true,
           "stale_ok": true,
           "stale_status": "Cancelled. Scene unchanged.",
           "stale_steps": 280,
-          "stale_window_s": 1.5051503130000001,
+          "stale_window_s": 1.5024621310000001,
           "status": "Cancelled. Scene unchanged.",
           "steps_after_click": 1,
           "target_ms": 1000.0,
           "threads_after_stop": 1,
           "tris_unchanged": true,
           "undo_unchanged": true,
-          "worker_stop_ms": 105.465215
+          "worker_stop_ms": 143.541539
         },
         "import_cancelled_first": true,
-        "import_steps": 589,
-        "import_wall_s": 4.233154321,
+        "import_steps": 655,
+        "import_wall_s": 4.167871263,
         "objects": 1,
         "tris": 1599871
       }
@@ -164,10 +175,10 @@
           "deep_rounds": [],
           "first_busy": "Repairing… 0.0 s",
           "format_ok": true,
-          "max_step_ms": 0.948571,
+          "max_step_ms": 0.865249,
           "op_ended_during_probe": false,
-          "probe_wall_s": 0.300113878,
-          "steps": 111,
+          "probe_wall_s": 0.300545879,
+          "steps": 113,
           "threads_busy_max": 2,
           "threads_idle": 1
         }
@@ -196,33 +207,33 @@
         "clicked": true,
         "dialog_after": "None",
         "digest_unchanged": true,
-        "latency_ms": 1.148763,
+        "latency_ms": 1.135212,
         "max_step_ms": 0.0,
         "stale_busy": false,
         "stale_dialog_same": true,
         "stale_ok": true,
         "stale_status": "Cancelled. Scene unchanged.",
         "stale_steps": 58,
-        "stale_window_s": 6.066890053,
+        "stale_window_s": 6.012670043,
         "status": "Cancelled. Scene unchanged.",
         "steps_after_click": 1,
         "target_ms": 1000.0,
         "threads_after_stop": 1,
         "tris_unchanged": true,
         "undo_unchanged": true,
-        "worker_stop_ms": 72.246877
+        "worker_stop_ms": 79.91754399999999
       }
     },
     {
       "name": "f13_repair_cancel_latency_and_worker_stop_within_1s",
       "ok": true,
       "detail": {
-        "latency_ms": 1.148763,
+        "latency_ms": 1.135212,
         "note": "latency = click -> busy cleared + status; worker stop = /proc/self/task back to idle",
         "target_ms": 1000.0,
         "threads_after_stop": 1,
         "threads_idle": 1,
-        "worker_stop_ms": 72.246877
+        "worker_stop_ms": 79.91754399999999
       }
     },
     {
@@ -235,7 +246,7 @@
         "stale_ok": true,
         "stale_status": "Cancelled. Scene unchanged.",
         "stale_steps": 58,
-        "stale_window_s": 6.066890053,
+        "stale_window_s": 6.012670043,
         "tris": 1599871,
         "tris_expected": 1599871,
         "undo": 1,
@@ -271,10 +282,10 @@
           "deep_rounds": [],
           "first_busy": "Repairing… 0.0 s",
           "format_ok": true,
-          "max_step_ms": 1.138954,
+          "max_step_ms": 0.8592489999999999,
           "op_ended_during_probe": false,
-          "probe_wall_s": 0.200485253,
-          "steps": 72,
+          "probe_wall_s": 0.201086156,
+          "steps": 74,
           "threads_busy_max": 2,
           "threads_idle": 1
         },
@@ -284,21 +295,21 @@
           "clicked": true,
           "dialog_after": "None",
           "digest_unchanged": true,
-          "latency_ms": 2.014797,
+          "latency_ms": 2.105894,
           "max_step_ms": 0.0,
           "stale_busy": false,
           "stale_dialog_same": true,
           "stale_ok": true,
           "stale_status": "Cancelled. Scene unchanged.",
           "stale_steps": 15,
-          "stale_window_s": 1.596132669,
+          "stale_window_s": 1.550704869,
           "status": "Cancelled. Scene unchanged.",
           "steps_after_click": 1,
           "target_ms": 1000.0,
           "threads_after_stop": 1,
           "tris_unchanged": true,
           "undo_unchanged": true,
-          "worker_stop_ms": 166.254819
+          "worker_stop_ms": 167.66626100000002
         }
       }
     },
@@ -317,9 +328,9 @@
         "repair_complete_no_offer": false,
         "repair_run": [
           true,
-          10.83505997,
-          3717,
-          98
+          11.864504584,
+          4132,
+          108
         ],
         "repeat_samples": [
           "Repairing… 0.0 s",
@@ -1047,11 +1058,6 @@
               1,
               5,
               0.0
-            ],
-            [
-              1,
-              5,
-              0.0
             ]
           ],
           "deep_rounds": [
@@ -1062,10 +1068,10 @@
           ],
           "first_busy": "Deep repairing… 1/5 rounds · 0.0 s",
           "format_ok": true,
-          "max_step_ms": 1.787688,
+          "max_step_ms": 1.379536,
           "op_ended_during_probe": false,
-          "probe_wall_s": 0.401918712,
-          "steps": 138,
+          "probe_wall_s": 0.40231353,
+          "steps": 137,
           "threads_busy_max": 2,
           "threads_idle": 1
         },
@@ -1098,33 +1104,33 @@
         "clicked": true,
         "dialog_after": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"owlbear_cub\\\"\", before: \"Before: 1,599,871 tris, not watertight, volume 4,378.1 mm³\", after: \"After: 1,600,004 tris, not watertight, volume 4,378.1 mm³\", items: [\"Found 115 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.\", \"Could not fix: 115 open holes (blocking) — 116 hole(s) filled (174 triangles added), 8 boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.\", \"Found 64 flipped faces (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.\", \"Fixed: reoriented 64 faces.\", \"Found 4 duplicate faces (warning) — the same surface appears more than once.\", \"Fixed: removed 4 duplicate faces.\", \"Found 1 degenerate triangle (info) — zero-area or collapsed faces.\", \"Fixed: removed 1 degenerate triangle.\", \"Found 13 non-manifold edges (blocking) — more than two faces meet at the same edge.\", \"Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).\", \"Found 24 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).\", \"Fixed: separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\", \"Found 14 overlapping/disconnected pieces (warning) — separate shells in one file; may be intentional.\", \"Fixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain.\"], result: \"Result: Partially repaired — 7 found, 6 fixed, 1 remaining (open holes). Mesh is NOT watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.\", target_name: Some(\"owlbear_cub\"), deep_offer: true, error: false }))",
         "digest_unchanged": true,
-        "latency_ms": 1.582481,
+        "latency_ms": 1.6943679999999999,
         "max_step_ms": 0.0,
         "stale_busy": false,
         "stale_dialog_same": true,
         "stale_ok": true,
         "stale_status": "Cancelled. Scene unchanged.",
         "stale_steps": 139,
-        "stale_window_s": 6.001864234,
+        "stale_window_s": 6.009188093,
         "status": "Cancelled. Scene unchanged.",
         "steps_after_click": 1,
         "target_ms": 1000.0,
         "threads_after_stop": 1,
         "tris_unchanged": true,
         "undo_unchanged": true,
-        "worker_stop_ms": 0.021532
+        "worker_stop_ms": 6.576689
       }
     },
     {
       "name": "f13_deep_cancel_latency_and_worker_stop_within_1s",
       "ok": true,
       "detail": {
-        "latency_ms": 1.582481,
+        "latency_ms": 1.6943679999999999,
         "note": "latency = click -> busy cleared + status; worker stop = /proc/self/task back to idle",
         "target_ms": 1000.0,
         "threads_after_stop": 1,
         "threads_idle": 1,
-        "worker_stop_ms": 0.021532
+        "worker_stop_ms": 6.576689
       }
     },
     {
@@ -1147,7 +1153,7 @@
         "stale_ok": true,
         "stale_status": "Cancelled. Scene unchanged.",
         "stale_steps": 139,
-        "stale_window_s": 6.001864234,
+        "stale_window_s": 6.009188093,
         "tris": 1599871,
         "tris_expected": 1599871,
         "undo": 1,
@@ -1164,21 +1170,21 @@
           "clicked": true,
           "dialog_after": "None",
           "digest_unchanged": true,
-          "latency_ms": 1.197972,
+          "latency_ms": 1.338975,
           "max_step_ms": 0.0,
           "stale_busy": false,
           "stale_dialog_same": true,
           "stale_ok": true,
           "stale_status": "Cancelled. Scene unchanged.",
           "stale_steps": 15,
-          "stale_window_s": 1.579505115,
+          "stale_window_s": 1.522055522,
           "status": "Cancelled. Scene unchanged.",
           "steps_after_click": 1,
           "target_ms": 1000.0,
           "threads_after_stop": 1,
           "tris_unchanged": true,
           "undo_unchanged": true,
-          "worker_stop_ms": 78.345187
+          "worker_stop_ms": 72.69920400000001
         },
         "cancel_button_present_after_close": true,
         "card_visible_after_close": true,
@@ -1535,11 +1541,6 @@
               1,
               5,
               0.0
-            ],
-            [
-              1,
-              5,
-              0.0
             ]
           ],
           "deep_rounds": [
@@ -1550,10 +1551,10 @@
           ],
           "first_busy": "Deep repairing… 1/5 rounds · 0.0 s",
           "format_ok": true,
-          "max_step_ms": 1.4075520000000001,
+          "max_step_ms": 1.24836,
           "op_ended_during_probe": false,
-          "probe_wall_s": 0.200960815,
-          "steps": 67,
+          "probe_wall_s": 0.202307644,
+          "steps": 66,
           "threads_busy_max": 2,
           "threads_idle": 1
         },
@@ -1570,7 +1571,7 @@
           "result": "Result: Partially repaired — 7 found, 6 fixed, 1 remaining (open holes). Mesh is NOT watertight. Note: self-intersections were not checked for meshes above 50,000 triangles."
         },
         "repair_opened": true,
-        "repair_wall_s": 10.955797162,
+        "repair_wall_s": 11.776123526,
         "retry_button_present": true
       }
     },
@@ -1579,7 +1580,7 @@
       "ok": true,
       "detail": {
         "app_report_ok": true,
-        "max_step_ms": 1122.6621400000001,
+        "max_step_ms": 1159.315353,
         "report": {
           "after": "After: 1,600,010 tris, watertight, volume 4,378.1 mm³",
           "deep_offer": false,
@@ -1680,8 +1681,8 @@
           "Deep repairing… 1/5 rounds · 7.2 s",
           "Deep repairing… 1/5 rounds · 7.3 s",
           "Deep repairing… 1/5 rounds · 7.4 s",
-          "Deep repairing… 2/5 rounds · 7.4 s",
-          "Deep repairing… 2/5 rounds · 7.5 s",
+          "Deep repairing… 1/5 rounds · 7.5 s",
+          "Deep repairing… 1/5 rounds · 7.6 s",
           "Deep repairing… 2/5 rounds · 7.6 s",
           "Deep repairing… 2/5 rounds · 7.7 s",
           "Deep repairing… 2/5 rounds · 7.8 s",
@@ -1803,16 +1804,12 @@
           "Deep repairing… 2/5 rounds · 19.4 s",
           "Deep repairing… 2/5 rounds · 19.5 s",
           "Deep repairing… 2/5 rounds · 19.6 s",
-          "Deep repairing… 2/5 rounds · 19.7 s",
-          "Deep repairing… 2/5 rounds · 19.8 s",
-          "Deep repairing… 2/5 rounds · 19.9 s",
-          "Deep repairing… 2/5 rounds · 20.0 s",
-          "Deep repairing… 2/5 rounds · 20.1 s"
+          "Deep repairing… 2/5 rounds · 19.7 s"
         ],
         "status": "Repaired \"owlbear_cub\" — 7 found, 7 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.",
-        "steps": 6768,
+        "steps": 7032,
         "timed_out": false,
-        "wall_s": 21.222124077
+        "wall_s": 20.847863601
       }
     },
     {
@@ -1929,14 +1926,14 @@
           "deep_rounds": [],
           "first_busy": "Repairing… 0.0 s",
           "format_ok": true,
-          "max_step_ms": 1.581959,
+          "max_step_ms": 0.980558,
           "op_ended_during_probe": false,
-          "probe_wall_s": 0.201130745,
-          "steps": 71,
+          "probe_wall_s": 0.200424393,
+          "steps": 74,
           "threads_busy_max": 2,
           "threads_idle": 1
         },
-        "repair_wall_s": 11.562299891,
+        "repair_wall_s": 11.92804482,
         "timed_out": false,
         "tris": 1599871
       }
@@ -1951,21 +1948,21 @@
           "clicked": true,
           "dialog_after": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"owlbear_cub\\\"\", before: \"Before: 1,599,871 tris, not watertight, volume 4,378.1 mm³\", after: \"After: 1,600,004 tris, not watertight, volume 4,378.1 mm³\", items: [\"Found 115 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.\", \"Could not fix: 115 open holes (blocking) — 116 hole(s) filled (174 triangles added), 8 boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.\", \"Found 64 flipped faces (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.\", \"Fixed: reoriented 64 faces.\", \"Found 4 duplicate faces (warning) — the same surface appears more than once.\", \"Fixed: removed 4 duplicate faces.\", \"Found 1 degenerate triangle (info) — zero-area or collapsed faces.\", \"Fixed: removed 1 degenerate triangle.\", \"Found 13 non-manifold edges (blocking) — more than two faces meet at the same edge.\", \"Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).\", \"Found 24 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).\", \"Fixed: separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\", \"Found 14 overlapping/disconnected pieces (warning) — separate shells in one file; may be intentional.\", \"Fixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain.\"], result: \"Result: Partially repaired — 7 found, 6 fixed, 1 remaining (open holes). Mesh is NOT watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.\", target_name: Some(\"owlbear_cub\"), deep_offer: true, error: false }))",
           "digest_unchanged": true,
-          "latency_ms": 1.765226,
+          "latency_ms": 2.597598,
           "max_step_ms": 0.0,
           "stale_busy": false,
           "stale_dialog_same": true,
           "stale_ok": true,
           "stale_status": "Cancelled. Scene unchanged.",
           "stale_steps": 35,
-          "stale_window_s": 1.503332131,
+          "stale_window_s": 1.510060146,
           "status": "Cancelled. Scene unchanged.",
           "steps_after_click": 1,
           "target_ms": 1000.0,
           "threads_after_stop": 1,
           "tris_unchanged": true,
           "undo_unchanged": true,
-          "worker_stop_ms": 0.021654999999999997
+          "worker_stop_ms": 0.023489000000000003
         },
         "cancelled_within_1s": true,
         "deep_button_clicked": true,
@@ -2661,36 +2658,6 @@
               1,
               5,
               0.0
-            ],
-            [
-              1,
-              5,
-              0.0
-            ],
-            [
-              1,
-              5,
-              0.0
-            ],
-            [
-              1,
-              5,
-              0.0
-            ],
-            [
-              1,
-              5,
-              0.0
-            ],
-            [
-              1,
-              5,
-              0.0
-            ],
-            [
-              1,
-              5,
-              0.0
             ]
           ],
           "deep_rounds": [
@@ -2701,10 +2668,10 @@
           ],
           "first_busy": "Deep repairing… 1/5 rounds · 0.0 s",
           "format_ok": true,
-          "max_step_ms": 1.090548,
+          "max_step_ms": 1.2786250000000001,
           "op_ended_during_probe": false,
-          "probe_wall_s": 0.401973078,
-          "steps": 140,
+          "probe_wall_s": 0.400920847,
+          "steps": 134,
           "threads_busy_max": 2,
           "threads_idle": 1
         },
@@ -2716,7 +2683,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 132039.86285900002,
+  "elapsed_ms": 129233.954835,
   "data": {
     "canonical_ordering": {
       "dialog_after": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"owlbear_cub\\\"\", be",
@@ -2738,21 +2705,21 @@
       "clicked": true,
       "dialog_after": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"owlbear_cub\\\"\", before: \"Before: 1,599,871 tris, not watertight, volume 4,378.1 mm³\", after: \"After: 1,600,004 tris, not watertight, volume 4,378.1 mm³\", items: [\"Found 115 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.\", \"Could not fix: 115 open holes (blocking) — 116 hole(s) filled (174 triangles added), 8 boundary edges remain. Still the mesh is not watertight. Try: inspect remaining boundary loops for self-intersection or pinched rings.\", \"Found 64 flipped faces (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.\", \"Fixed: reoriented 64 faces.\", \"Found 4 duplicate faces (warning) — the same surface appears more than once.\", \"Fixed: removed 4 duplicate faces.\", \"Found 1 degenerate triangle (info) — zero-area or collapsed faces.\", \"Fixed: removed 1 degenerate triangle.\", \"Found 13 non-manifold edges (blocking) — more than two faces meet at the same edge.\", \"Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).\", \"Found 24 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).\", \"Fixed: separated 20 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\", \"Found 14 overlapping/disconnected pieces (warning) — separate shells in one file; may be intentional.\", \"Fixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain.\"], result: \"Result: Partially repaired — 7 found, 6 fixed, 1 remaining (open holes). Mesh is NOT watertight. Note: self-intersections were not checked for meshes above 50,000 triangles.\", target_name: Some(\"owlbear_cub\"), deep_offer: true, error: false }))",
       "digest_unchanged": true,
-      "latency_ms": 1.582481,
+      "latency_ms": 1.6943679999999999,
       "max_step_ms": 0.0,
       "stale_busy": false,
       "stale_dialog_same": true,
       "stale_ok": true,
       "stale_status": "Cancelled. Scene unchanged.",
       "stale_steps": 139,
-      "stale_window_s": 6.001864234,
+      "stale_window_s": 6.009188093,
       "status": "Cancelled. Scene unchanged.",
       "steps_after_click": 1,
       "target_ms": 1000.0,
       "threads_after_stop": 1,
       "tris_unchanged": true,
       "undo_unchanged": true,
-      "worker_stop_ms": 0.021532
+      "worker_stop_ms": 6.576689
     },
     "deep_final_check_mesh": {
       "bbox_diag": 40.61095885346435,
@@ -2809,7 +2776,7 @@
     },
     "deep_final_strict": true,
     "deep_final_tris": 1600010,
-    "deep_final_wall_s": 21.222124077,
+    "deep_final_wall_s": 20.847863601,
     "deep_probe": {
       "busy_samples": [
         "Deep repairing… 1/5 rounds · 0.0 s",
@@ -3517,11 +3484,6 @@
           1,
           5,
           0.0
-        ],
-        [
-          1,
-          5,
-          0.0
         ]
       ],
       "deep_rounds": [
@@ -3532,10 +3494,10 @@
       ],
       "first_busy": "Deep repairing… 1/5 rounds · 0.0 s",
       "format_ok": true,
-      "max_step_ms": 1.787688,
+      "max_step_ms": 1.379536,
       "op_ended_during_probe": false,
-      "probe_wall_s": 0.401918712,
-      "steps": 138,
+      "probe_wall_s": 0.40231353,
+      "steps": 137,
       "threads_busy_max": 2,
       "threads_idle": 1
     },
@@ -3546,24 +3508,24 @@
       "clicked": true,
       "dialog_after": "None",
       "digest_unchanged": true,
-      "latency_ms": 0.821122,
+      "latency_ms": 1.225997,
       "max_step_ms": 0.0,
       "stale_busy": false,
       "stale_dialog_same": true,
       "stale_ok": true,
       "stale_status": "Cancelled. Scene unchanged.",
       "stale_steps": 280,
-      "stale_window_s": 1.5051503130000001,
+      "stale_window_s": 1.5024621310000001,
       "status": "Cancelled. Scene unchanged.",
       "steps_after_click": 1,
       "target_ms": 1000.0,
       "threads_after_stop": 1,
       "tris_unchanged": true,
       "undo_unchanged": true,
-      "worker_stop_ms": 105.465215
+      "worker_stop_ms": 143.541539
     },
     "import_cancelled_first": true,
-    "import_wall_s": 4.233154321,
+    "import_wall_s": 4.167871263,
     "owner": "/home/sheppe/.hermes/cache/scratch/fettle-deep-repair/owlbear_cub.stl",
     "owner_bytes": 79993634,
     "repair_cancel": {
@@ -3572,21 +3534,21 @@
       "clicked": true,
       "dialog_after": "None",
       "digest_unchanged": true,
-      "latency_ms": 1.148763,
+      "latency_ms": 1.135212,
       "max_step_ms": 0.0,
       "stale_busy": false,
       "stale_dialog_same": true,
       "stale_ok": true,
       "stale_status": "Cancelled. Scene unchanged.",
       "stale_steps": 58,
-      "stale_window_s": 6.066890053,
+      "stale_window_s": 6.012670043,
       "status": "Cancelled. Scene unchanged.",
       "steps_after_click": 1,
       "target_ms": 1000.0,
       "threads_after_stop": 1,
       "tris_unchanged": true,
       "undo_unchanged": true,
-      "worker_stop_ms": 72.246877
+      "worker_stop_ms": 79.91754399999999
     },
     "repair_probe": {
       "busy_samples": [
@@ -3613,10 +3575,10 @@
       "deep_rounds": [],
       "first_busy": "Repairing… 0.0 s",
       "format_ok": true,
-      "max_step_ms": 0.948571,
+      "max_step_ms": 0.865249,
       "op_ended_during_probe": false,
-      "probe_wall_s": 0.300113878,
-      "steps": 111,
+      "probe_wall_s": 0.300545879,
+      "steps": 113,
       "threads_busy_max": 2,
       "threads_idle": 1
     },

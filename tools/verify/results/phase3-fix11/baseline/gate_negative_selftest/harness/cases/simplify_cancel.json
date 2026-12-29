@@ -9,8 +9,8 @@
       "ok": true,
       "detail": {
         "import_busy": true,
-        "import_ms": 736.631777,
-        "import_steps": 1157,
+        "import_ms": 726.736296,
+        "import_steps": 1065,
         "tris": 750000
       }
     },
@@ -29,7 +29,7 @@
         "busy_first": "Simplifying… 0% · 0.0 s",
         "clicked": true,
         "dialog_closed": true,
-        "dispatch_click_ms": 2.8902300000000003
+        "dispatch_click_ms": 3.381886
       }
     },
     {
@@ -40,7 +40,7 @@
         "cancel_button_gone": true,
         "cancel_button_seen": true,
         "cancel_clicked": true,
-        "cancel_latency_ms": 1.365199,
+        "cancel_latency_ms": 1.148864,
         "cancel_steps": 1,
         "cancel_unavailable_seen": false,
         "digest_unchanged": true,
@@ -62,10 +62,10 @@
       "detail": {
         "digest_unchanged": true,
         "stale_changed": false,
-        "stale_max_step_ms": 19.061067,
+        "stale_max_step_ms": 14.558118,
         "stale_status": "Cancelled. Scene unchanged.",
-        "stale_steps": 226,
-        "stale_wait_s": 8.02898385,
+        "stale_steps": 227,
+        "stale_wait_s": 8.012021194,
         "tris_before": 750000,
         "tris_final": 750000,
         "undo_before": 1,
@@ -76,7 +76,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 9214.789411,
+  "elapsed_ms": 9176.631689,
   "data": {
     "busy_first": "Simplifying… 0% · 0.0 s",
     "busy_samples": [
@@ -86,18 +86,18 @@
       "Simplifying… 0% · 0.3 s",
       "Simplifying… 5% · 0.3 s"
     ],
-    "cancel_latency_ms": 1.365199,
+    "cancel_latency_ms": 1.148864,
     "cancel_steps": 1,
-    "dispatch_click_ms": 2.8902300000000003,
+    "dispatch_click_ms": 3.381886,
     "grid_n": 250,
-    "import_ms": 736.631777,
-    "import_steps": 1157,
-    "max_step_ms_pre_cancel": 15.045724,
+    "import_ms": 726.736296,
+    "import_steps": 1065,
+    "max_step_ms_pre_cancel": 14.852018999999999,
     "progress_pct_before_cancel": 5,
     "stale_result_applied": false,
-    "stale_wait_s": 8.02898385,
+    "stale_wait_s": 8.012021194,
     "status": "Cancelled. Scene unchanged.",
-    "steps_pre_cancel": 21,
+    "steps_pre_cancel": 20,
     "tris": 750000
   }
 }

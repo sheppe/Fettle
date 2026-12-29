@@ -1,0 +1,308 @@
+{
+ "cut_custom_1280": {
+  "file": "1280x800_cut_custom.png",
+  "modal": {
+   "l": 385,
+   "t": 234,
+   "r": 906,
+   "b": 707,
+   "w": 522,
+   "h": 474
+  },
+  "buttons": [
+   {
+    "kind": "primary",
+    "l": 802,
+    "t": 660,
+    "r": 889,
+    "b": 691,
+    "w": 88,
+    "h": 32,
+    "inside_modal": true
+   },
+   {
+    "kind": "secondary",
+    "l": 706,
+    "t": 660,
+    "r": 793,
+    "b": 691,
+    "w": 88,
+    "h": 32,
+    "inside_modal": true
+   }
+  ],
+  "flags": {
+   "modal_found": true,
+   "all_buttons_inside": true,
+   "counts_ok": true,
+   "accent": 1,
+   "raised": 1,
+   "danger": 0,
+   "accent_all": [
+    32
+   ],
+   "raised_all": [
+    32
+   ],
+   "clipped": false,
+   "ok": true
+  },
+  "shot": "1280x800_cut_custom.png",
+  "custom_clicked": true
+ },
+ "tall_scroll": {
+  "before": {
+   "file": "960x600_tall_error_before_scroll.png",
+   "modal": {
+    "l": 205,
+    "t": 83,
+    "r": 766,
+    "b": 659,
+    "w": 562,
+    "h": 577
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 662,
+     "t": 611,
+     "r": 749,
+     "b": 642,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 548,
+     "t": 185,
+     "r": 621,
+     "b": 214,
+     "w": 74,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 566,
+     "t": 611,
+     "r": 653,
+     "b": 642,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": true,
+    "accent": 1,
+    "raised": 1,
+    "danger": 0,
+    "accent_all": [
+     32
+    ],
+    "raised_all": [
+     30,
+     32
+    ],
+    "clipped": false,
+    "ok": true
+   },
+   "shot": "960x600_tall_error_before_scroll.png"
+  },
+  "after": {
+   "file": "960x600_tall_error_after_scroll.png",
+   "modal": {
+    "l": 205,
+    "t": 83,
+    "r": 766,
+    "b": 659,
+    "w": 562,
+    "h": 577
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 662,
+     "t": 611,
+     "r": 749,
+     "b": 642,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 566,
+     "t": 611,
+     "r": 653,
+     "b": 642,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": true,
+    "accent": 1,
+    "raised": 1,
+    "danger": 0,
+    "accent_all": [
+     32
+    ],
+    "raised_all": [
+     32
+    ],
+    "clipped": false,
+    "ok": true
+   },
+   "shot": "960x600_tall_error_after_scroll.png"
+  },
+  "error_y_before": null,
+  "error_y_after": 170,
+  "modal_before": {
+   "l": 205,
+   "t": 83,
+   "r": 766,
+   "b": 659,
+   "w": 562,
+   "h": 577
+  },
+  "modal_after": {
+   "l": 205,
+   "t": 83,
+   "r": 766,
+   "b": 659,
+   "w": 562,
+   "h": 577
+  }
+ },
+ "resize": {
+  "before": {
+   "file": "1280x800_resize_before.png",
+   "modal": {
+    "l": 365,
+    "t": 270,
+    "r": 926,
+    "b": 671,
+    "w": 562,
+    "h": 402
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 822,
+     "t": 624,
+     "r": 909,
+     "b": 655,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 708,
+     "t": 372,
+     "r": 781,
+     "b": 401,
+     "w": 74,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 726,
+     "t": 624,
+     "r": 813,
+     "b": 655,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": true,
+    "accent": 1,
+    "raised": 1,
+    "danger": 0,
+    "accent_all": [
+     32
+    ],
+    "raised_all": [
+     30,
+     32
+    ],
+    "clipped": false,
+    "ok": true
+   },
+   "shot": "1280x800_resize_before.png"
+  },
+  "after": {
+   "file": "960x600_resize_after.png",
+   "modal": {
+    "l": 205,
+    "t": 170,
+    "r": 766,
+    "b": 571,
+    "w": 562,
+    "h": 402
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 662,
+     "t": 524,
+     "r": 749,
+     "b": 555,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 548,
+     "t": 272,
+     "r": 621,
+     "b": 301,
+     "w": 74,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 566,
+     "t": 524,
+     "r": 653,
+     "b": 555,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": true,
+    "accent": 1,
+    "raised": 1,
+    "danger": 0,
+    "accent_all": [
+     32
+    ],
+    "raised_all": [
+     30,
+     32
+    ],
+    "clipped": false,
+    "ok": true
+   },
+   "shot": "960x600_resize_after.png"
+  }
+ }
+}

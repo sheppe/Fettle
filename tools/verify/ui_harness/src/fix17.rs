@@ -109,10 +109,12 @@ fn f17_is_border_stroke(st: &egui::Stroke) -> bool {
 }
 
 fn f17_is_button_fill(f: egui::Color32) -> bool {
-    // primary (ACCENT 47,182,168), secondary/disabled (RAISED 38,43,52), danger (179,58,48)
+    // primary (ACCENT 47,182,168), secondary (RAISED 38,43,52), danger (179,58,48);
+    // a disabled button is dimmed: RAISED @50% = (19,22,26,128) premultiplied.
     (f.r() == 47 && f.g() == 182 && f.b() == 168)
         || (f.r() == 38 && f.g() == 43 && f.b() == 52)
         || (f.r() == 179 && f.g() == 58 && f.b() == 48)
+        || (f.r() == 19 && f.g() == 22 && f.b() == 26 && f.a() == 128)
 }
 
 /// Visible modal frame: the painted RectShape with the dialog frame style
@@ -358,10 +360,13 @@ fn f17_write_holey(path: &Path) {
 /// "<path>": no such file. ...`) wraps over many lines — the realistic
 /// "tall body" state (long user-typed path in the field).
 fn f17_long_font() -> String {
-    format!("/nonexistent/{}/font.ttf", "x".repeat(600))
+    // long enough that the wrapped `Cannot read font "<path>" ...` error makes
+    // the body exceed the 428 px body budget at 960x600 (body scrolls; footer
+    // must stay fixed) while still fitting at 1280x800 (628 px budget).
+    format!("/nonexistent/{}/font.ttf", "x".repeat(1200))
 }
 fn f17_long_image() -> String {
-    format!("/nonexistent/{}/image.png", "x".repeat(600))
+    format!("/nonexistent/{}/image.png", "x".repeat(1200))
 }
 
 fn f17_click(h: &mut KHarness, label: &str) -> bool {

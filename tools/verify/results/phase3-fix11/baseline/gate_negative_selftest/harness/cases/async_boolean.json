@@ -14,10 +14,10 @@
       "ok": true,
       "detail": {
         "busy": false,
-        "import_ms": 1006.457087,
+        "import_ms": 1210.82653,
         "saw_import_busy": true,
         "status": "Imported \"grid288\" — 995,328 tris (stl).",
-        "steps": 1870
+        "steps": 2186
       }
     },
     {
@@ -33,7 +33,7 @@
       "name": "async_progress_state_visible",
       "ok": true,
       "detail": {
-        "busy_steps": 49760,
+        "busy_steps": 52306,
         "progress": "Subtracting… 0.0 s"
       }
     },
@@ -48,18 +48,18 @@
       "name": "async_frame_counter_advances",
       "ok": true,
       "detail": {
-        "after": 51736,
-        "before": 1965,
-        "steps": 49760
+        "after": 54598,
+        "before": 2281,
+        "steps": 52306
       }
     },
     {
       "name": "async_p95_step_ms_le_33",
       "ok": true,
       "detail": {
-        "max_step_ms": 278.396781,
-        "p95_step_ms": 0.605878,
-        "samples": 49760
+        "max_step_ms": 281.387757,
+        "p95_step_ms": 0.569834,
+        "samples": 52306
       }
     },
     {
@@ -82,8 +82,8 @@
       "name": "async_timing_recorded",
       "ok": true,
       "detail": {
-        "app_last_boolean_ms": 21156.966617,
-        "harness_total_ms": 21481.854671,
+        "app_last_boolean_ms": 21101.135182,
+        "harness_total_ms": 21456.663087999998,
         "note": "app last_boolean_ms is set on sync path only; harness wall clock recorded"
       }
     },
@@ -105,23 +105,23 @@
       "name": "small_boolean_le_50ms",
       "ok": true,
       "detail": {
-        "app_ms": 2.034429,
-        "harness_elapsed_ms": 6.749096
+        "app_ms": 2.5610670000000004,
+        "harness_elapsed_ms": 9.585442
       }
     }
   ],
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 24342.370808,
+  "elapsed_ms": 24609.266122,
   "data": {
-    "app_reported_ms": 21156.966617,
-    "busy_steps": 49760,
+    "app_reported_ms": 21101.135182,
+    "busy_steps": 52306,
     "digest_after": "68819989add1217f",
     "digest_before": "8264cf181bace3c7",
-    "frame_step_samples": 49760,
-    "harness_total_ms": 21481.854671,
-    "p95_step_ms": 0.605878,
+    "frame_step_samples": 52306,
+    "harness_total_ms": 21456.663087999998,
+    "p95_step_ms": 0.569834,
     "result_tris": 995340,
     "result_vol": 23879872.0
   }

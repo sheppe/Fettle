@@ -42,7 +42,7 @@
         ],
         "clicked": true,
         "timed_out": false,
-        "wall_s": 0.125573628
+        "wall_s": 0.121942661
       }
     },
     {
@@ -76,7 +76,7 @@
         },
         "undo_after": 3,
         "undo_before": 2,
-        "wall_s": 0.125573628
+        "wall_s": 0.121942661
       }
     },
     {
@@ -152,7 +152,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 466.827571,
+  "elapsed_ms": 468.851456,
   "data": {
     "check_mesh": {
       "bbox_diag": 35.22782990761707,
@@ -199,7 +199,7 @@
       "watertight": true,
       "weld_eps": 0.00003522782990761707
     },
-    "deep_wall_s": 0.125573628,
+    "deep_wall_s": 0.121942661,
     "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_recovery_deep/ui_fix14_recovery_deep/f14_recovery.stl",
     "report_after": {
       "after": "After: 4,812 tris, watertight, volume 8,001.0 mm³",

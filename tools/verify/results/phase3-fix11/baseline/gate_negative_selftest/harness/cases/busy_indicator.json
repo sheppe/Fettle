@@ -11,30 +11,30 @@
         "busy_seen": true,
         "clicked": true,
         "dialog_open": true,
-        "elapsed_ms": 302.823545,
+        "elapsed_ms": 306.072095,
         "samples": [
           "Importing… 0.0 s",
           "Importing… 0%",
           "Importing… 3%",
           "Importing… 4%",
           "Importing… 7%",
-          "Importing… 9%",
-          "Importing… 12%",
-          "Importing… 15%"
+          "Importing… 11%",
+          "Importing… 15%",
+          "Importing… 17%"
         ],
-        "steps": 465
+        "steps": 458
       }
     },
     {
       "name": "f45_import_completes_and_busy_clears",
       "ok": true,
       "detail": {
-        "elapsed_ms": 302.823545,
+        "elapsed_ms": 306.072095,
         "expected_tris": 307200,
         "file_bytes": 15360084,
         "final_status": "Imported \"busy_grid160\" — 307,200 tris (stl).",
         "objects": 1,
-        "steps": 465,
+        "steps": 458,
         "still_busy": false
       }
     },
@@ -69,6 +69,6 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 939.485094,
+  "elapsed_ms": 943.413784,
   "data": null
 }

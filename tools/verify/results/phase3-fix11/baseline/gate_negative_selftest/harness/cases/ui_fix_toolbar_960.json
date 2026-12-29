@@ -110,7 +110,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 8.445575999999999,
+  "elapsed_ms": 7.980658,
   "data": {
     "band_height_px": 30.0,
     "labels": [

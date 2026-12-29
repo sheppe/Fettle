@@ -437,7 +437,7 @@
         "buttons": [
           {
             "bottom_gap": -9.0,
-            "clip_cut_px": 32.0,
+            "clip_cut_px": 26.0,
             "disabled": true,
             "fill_full": false,
             "in_modal_and_window": false,
@@ -502,7 +502,7 @@
         "buttons": [
           {
             "bottom_gap": -9.0,
-            "clip_cut_px": 32.0,
+            "clip_cut_px": 26.0,
             "disabled": true,
             "fill_full": false,
             "in_modal_and_window": false,
@@ -1960,36 +1960,36 @@
       "detail": {
         "buttons": [
           {
-            "bottom_gap": 13.0,
-            "clip_cut_px": 4.0,
+            "bottom_gap": -14.0,
+            "clip_cut_px": 31.0,
             "disabled": false,
             "fill_full": false,
-            "in_modal_and_window": true,
+            "in_modal_and_window": false,
             "label": "Apply",
             "node": {
-              "b": 655.0,
+              "b": 714.0,
               "h": 32.0,
               "l": 816.0,
               "r": 904.0,
-              "t": 623.0,
+              "t": 682.0,
               "w": 88.0
             },
             "right_gap": 17.0,
             "visible": true
           },
           {
-            "bottom_gap": 13.0,
-            "clip_cut_px": 4.0,
+            "bottom_gap": -14.0,
+            "clip_cut_px": 31.0,
             "disabled": false,
             "fill_full": false,
-            "in_modal_and_window": true,
+            "in_modal_and_window": false,
             "label": "Cancel",
             "node": {
-              "b": 655.0,
+              "b": 714.0,
               "h": 32.0,
               "l": 720.0,
               "r": 808.0,
-              "t": 623.0,
+              "t": 682.0,
               "w": 88.0
             },
             "right_gap": 113.0,
@@ -1999,13 +1999,13 @@
         "dialog_state": "Emboss",
         "expected_state": "Emboss",
         "export_disabled_expected_ok": null,
-        "footer_gaps_ok": true,
+        "footer_gaps_ok": false,
         "modal": {
-          "b": 668.0,
-          "h": 536.0,
+          "b": 700.0,
+          "h": 600.0,
           "l": 359.0,
           "r": 921.0,
-          "t": 132.0,
+          "t": 100.0,
           "w": 562.0
         },
         "modal_in_window": true,
@@ -2025,39 +2025,25 @@
       "detail": {
         "buttons": [
           {
-            "bottom_gap": -23.0,
-            "clip_cut_px": 32.0,
+            "bottom_gap": -1.0,
+            "clip_cut_px": 0.0,
             "disabled": false,
             "fill_full": false,
             "in_modal_and_window": false,
             "label": "Apply",
-            "node": {
-              "b": 573.0,
-              "h": 32.0,
-              "l": 656.0,
-              "r": 744.0,
-              "t": 541.0,
-              "w": 88.0
-            },
-            "right_gap": 17.0,
+            "node": null,
+            "right_gap": -1.0,
             "visible": false
           },
           {
-            "bottom_gap": -23.0,
-            "clip_cut_px": 32.0,
+            "bottom_gap": -1.0,
+            "clip_cut_px": 0.0,
             "disabled": false,
             "fill_full": false,
             "in_modal_and_window": false,
             "label": "Cancel",
-            "node": {
-              "b": 573.0,
-              "h": 32.0,
-              "l": 560.0,
-              "r": 648.0,
-              "t": 541.0,
-              "w": 88.0
-            },
-            "right_gap": 113.0,
+            "node": null,
+            "right_gap": -1.0,
             "visible": false
           }
         ],
@@ -2090,36 +2076,36 @@
       "detail": {
         "buttons": [
           {
-            "bottom_gap": 149.0,
+            "bottom_gap": 199.0,
             "clip_cut_px": 0.0,
             "disabled": false,
             "fill_full": true,
             "in_modal_and_window": true,
             "label": "Create",
             "node": {
-              "b": 526.0,
+              "b": 501.0,
               "h": 32.0,
               "l": 816.0,
               "r": 904.0,
-              "t": 494.0,
+              "t": 469.0,
               "w": 88.0
             },
             "right_gap": 17.0,
             "visible": true
           },
           {
-            "bottom_gap": 149.0,
+            "bottom_gap": 199.0,
             "clip_cut_px": 0.0,
             "disabled": false,
             "fill_full": true,
             "in_modal_and_window": true,
             "label": "Cancel",
             "node": {
-              "b": 526.0,
+              "b": 501.0,
               "h": 32.0,
               "l": 720.0,
               "r": 808.0,
-              "t": 494.0,
+              "t": 469.0,
               "w": 88.0
             },
             "right_gap": 113.0,
@@ -2131,11 +2117,11 @@
         "export_disabled_expected_ok": null,
         "footer_gaps_ok": true,
         "modal": {
-          "b": 675.0,
-          "h": 550.0,
+          "b": 700.0,
+          "h": 600.0,
           "l": 359.0,
           "r": 921.0,
-          "t": 125.0,
+          "t": 100.0,
           "w": 562.0
         },
         "modal_in_window": true,
@@ -2364,7 +2350,8 @@
       "ok": false,
       "detail": {
         "failing": [
-          "exportempty@1280x800"
+          "exportempty@1280x800",
+          "emboss_long_err@1280x800"
         ],
         "rule": "bottom_gap >= 11 px (UX §2: <= modal.bottom-12); rightmost right_gap 16 +/-1.5"
       }
@@ -2384,7 +2371,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 3283.594704,
+  "elapsed_ms": 3263.644917,
   "data": {
     "failures": [
       "importstl@1280x800",
@@ -2417,7 +2404,8 @@
       "emboss_long_err@960x600"
     ],
     "gap_failures_1280": [
-      "exportempty@1280x800"
+      "exportempty@1280x800",
+      "emboss_long_err@1280x800"
     ],
     "gap_failures_960": [
       "exportempty@960x600",

@@ -1,0 +1,4 @@
+FAIL harness (256.74s) failed=['runner_exit_zero', 'all_cases_passed', 'all_checks_passed']
+PASS checks (166.06s)
+GATE FAIL -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/after/gate.json
+GATE11_EXIT=1

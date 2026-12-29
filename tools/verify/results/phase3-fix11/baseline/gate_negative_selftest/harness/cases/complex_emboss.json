@@ -9,7 +9,7 @@
       "ok": true,
       "detail": {
         "import_busy": false,
-        "import_ms": 83.415804,
+        "import_ms": 89.489754,
         "import_steps": 1,
         "tris": 81920
       }
@@ -30,18 +30,18 @@
         ],
         "cancel_operation_seen": false,
         "cancel_unavailable_seen": true,
-        "click_ms": 6.470111,
+        "click_ms": 7.195031999999999,
         "clicked": true,
         "dialog_closed": true,
-        "max_step_ms": 24.783803,
+        "max_step_ms": 23.543831,
         "opened": true,
         "status": "Embossed \"F\" on \"multi_shell_80k\" — raised 1 mm, 1 glyph.",
-        "steps_during": 112,
+        "steps_during": 113,
         "tris_after": 81956,
         "tris_before": 81920,
         "undo_after": 2,
         "undo_before": 1,
-        "wall_s": 0.527601085
+        "wall_s": 0.513045801
       }
     },
     {
@@ -122,7 +122,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 2307.363506,
+  "elapsed_ms": 2305.099721,
   "data": {
     "busy_first": "Embossing… 0.0 s",
     "busy_samples": [
@@ -136,14 +136,14 @@
     "check_mesh_tris": 81956,
     "connected_components": 5,
     "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/complex_emboss/complex_emboss/multi_shell_80k.stl",
-    "max_step_ms": 24.783803,
+    "max_step_ms": 23.543831,
     "op": "emboss",
     "status": "Embossed \"F\" on \"multi_shell_80k\" — raised 1 mm, 1 glyph.",
-    "steps_during": 112,
+    "steps_during": 113,
     "tris_after": 81956,
     "tris_before": 81920,
     "volume": 16760.185894028553,
-    "wall_s": 0.527601085,
+    "wall_s": 0.513045801,
     "watertight": true
   }
 }

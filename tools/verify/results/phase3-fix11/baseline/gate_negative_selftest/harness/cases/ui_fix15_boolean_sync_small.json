@@ -85,7 +85,7 @@
       "ok": true,
       "detail": {
         "busy_seen": false,
-        "wall_s": 0.080009369
+        "wall_s": 0.085329583
       }
     },
     {
@@ -97,7 +97,7 @@
         "status_error": false,
         "timed_out": false,
         "tris": 12,
-        "wall_s": 0.080009369
+        "wall_s": 0.085329583
       }
     },
     {
@@ -358,7 +358,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 194.414842,
+  "elapsed_ms": 209.537031,
   "data": {
     "busy_seen": false,
     "selection": [
@@ -367,6 +367,6 @@
     ],
     "status": "Boolean: Subtract (2 operands) — \"Box 1\" − \"Box 2\" → \"Box 1\" (1 object, 12 tris).",
     "status_error": false,
-    "wall_s": 0.080009369
+    "wall_s": 0.085329583
   }
 }

@@ -9,7 +9,7 @@
       "ok": true,
       "detail": {
         "import_busy": false,
-        "import_ms": 81.842137,
+        "import_ms": 80.726899,
         "import_steps": 1,
         "tris": 81920
       }
@@ -57,23 +57,22 @@
           "Settling… 3.3 s",
           "Settling… 3.4 s",
           "Settling… 3.5 s",
-          "Settling… 3.6 s",
-          "Settling… 3.7 s"
+          "Settling… 3.6 s"
         ],
         "cancel_operation_seen": false,
         "cancel_unavailable_seen": true,
-        "click_ms": 4.296366,
+        "click_ms": 4.262861,
         "clicked": true,
         "dialog_closed": true,
-        "max_step_ms": 27.080934,
+        "max_step_ms": 26.791197999999998,
         "opened": true,
         "status": "Settled \"multi_shell_80k\" on face 9775 — height 37.8 mm, grounded at z = 0.",
-        "steps_during": 1119,
+        "steps_during": 1099,
         "tris_after": 81920,
         "tris_before": 81920,
         "undo_after": 2,
         "undo_before": 1,
-        "wall_s": 3.771809283
+        "wall_s": 3.650332904
       }
     },
     {
@@ -153,7 +152,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 5555.029637,
+  "elapsed_ms": 5402.63383,
   "data": {
     "busy_first": "Settling… 0.0 s",
     "busy_samples": [
@@ -193,20 +192,19 @@
       "Settling… 3.3 s",
       "Settling… 3.4 s",
       "Settling… 3.5 s",
-      "Settling… 3.6 s",
-      "Settling… 3.7 s"
+      "Settling… 3.6 s"
     ],
     "check_mesh_tris": 81920,
     "connected_components": 4,
     "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/complex_settle/complex_settle/multi_shell_80k.stl",
-    "max_step_ms": 27.080934,
+    "max_step_ms": 26.791197999999998,
     "op": "settle",
     "status": "Settled \"multi_shell_80k\" on face 9775 — height 37.8 mm, grounded at z = 0.",
-    "steps_during": 1119,
+    "steps_during": 1099,
     "tris_after": 81920,
     "tris_before": 81920,
     "volume": 16746.099944426023,
-    "wall_s": 3.771809283,
+    "wall_s": 3.650332904,
     "watertight": true
   }
 }

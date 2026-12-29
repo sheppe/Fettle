@@ -46,7 +46,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 75.242551,
+  "elapsed_ms": 72.992792,
   "data": {
     "cap_objects": 32,
     "cap_status": "Imported \"cap_31\" — 12 tris (stl). 8 more files ignored (32-file drop limit).",

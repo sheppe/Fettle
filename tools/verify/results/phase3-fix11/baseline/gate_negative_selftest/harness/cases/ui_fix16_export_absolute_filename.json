@@ -18,7 +18,7 @@
         "project_dir_ok": true,
         "timed_out": false,
         "tris": 12,
-        "wall_s": 0.00853563
+        "wall_s": 0.008635061
       }
     },
     {
@@ -276,7 +276,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 50.731655,
+  "elapsed_ms": 49.074214,
   "data": {
     "abs_file": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16e/typed.stl",
     "painted_status": [

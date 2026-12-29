@@ -18,7 +18,7 @@
       "detail": {
         "bytes": 8640084,
         "expected": 172800,
-        "import_ms": 170.91203399999998,
+        "import_ms": 176.828928,
         "tris": 172800
       }
     },
@@ -36,7 +36,7 @@
           16.0,
           16.0
         ],
-        "drag_s": 0.022197442,
+        "drag_s": 0.021848631,
         "dx": 8.0,
         "expected_dx": 8.0,
         "live_changed": true,
@@ -57,6 +57,6 @@
   "scene_digest_initial": "4ef4fcf84a057e00",
   "scene_digest_final": "d8673c646de6bbe0",
   "exports": [],
-  "elapsed_ms": 302.442973,
+  "elapsed_ms": 302.064794,
   "data": null
 }

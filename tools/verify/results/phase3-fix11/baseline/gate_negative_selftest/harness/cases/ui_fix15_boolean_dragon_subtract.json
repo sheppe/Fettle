@@ -19,7 +19,7 @@
       "name": "f15_dragon_imported",
       "ok": true,
       "detail": {
-        "import_wall_s": 1.2078567470000001,
+        "import_wall_s": 0.967929622,
         "objects": [
           {
             "bbox_center": [
@@ -219,17 +219,10 @@
           "Subtracting… 7.6 s",
           "Subtracting… 7.7 s",
           "Subtracting… 7.8 s",
-          "Subtracting… 7.9 s",
-          "Subtracting… 8.0 s",
-          "Subtracting… 8.1 s",
-          "Subtracting… 8.2 s",
-          "Subtracting… 8.3 s",
-          "Subtracting… 8.4 s",
-          "Subtracting… 8.5 s",
-          "Subtracting… 8.6 s"
+          "Subtracting… 7.9 s"
         ],
         "timed_out": false,
-        "wall_s": 8.757986968
+        "wall_s": 8.059536124
       }
     },
     {
@@ -364,14 +357,14 @@
       "detail": {
         "limit_s": 45.0,
         "target_s": 10.0,
-        "wall_s": 8.757986968
+        "wall_s": 8.059536124
       }
     }
   ],
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 24137.131519,
+  "elapsed_ms": 23100.620239,
   "data": {
     "busy_seen": true,
     "check_mesh": {
@@ -461,6 +454,6 @@
     "tris_before": 500040,
     "vol_after": 344096.68604040734,
     "vol_before": 352046.59502022265,
-    "wall_s": 8.757986968
+    "wall_s": 8.059536124
   }
 }

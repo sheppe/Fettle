@@ -1,0 +1,3 @@
+FAIL harness (360.47s) failed=['runner_exit_zero', 'all_cases_passed', 'all_checks_passed', 'ui_fix17_dialog_footer_inside_modal_passed', 'ui_fix17_dialog_tall_body_scrolls_passed', 'ui_fix17_dialog_error_line_keeps_footer_passed', 'ui_fix17_dialog_resize_relayout_passed', 'ui_fix17_dialog_first_frame_geometry_passed']
+GATE FAIL -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/gate.json
+NEG_EXIT=1

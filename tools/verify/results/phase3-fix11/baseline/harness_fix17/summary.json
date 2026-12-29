@@ -44,9 +44,9 @@
     "f17_footer_gaps_1280x800",
     "f17_footer_gaps_960x600"
    ],
-   "elapsed_ms": 3283.594704,
-   "wall_s": 3.29,
-   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run2/cases/ui_fix17_dialog_footer_inside_modal.json"
+   "elapsed_ms": 3263.644917,
+   "wall_s": 3.27,
+   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run3/cases/ui_fix17_dialog_footer_inside_modal.json"
   },
   {
    "case": "ui_fix17_dialog_tall_body_scrolls",
@@ -59,9 +59,9 @@
     "f17_tall_emboss_footer_inside",
     "f17_tall_emboss_footer_fixed_after_scroll"
    ],
-   "elapsed_ms": 51.802267,
-   "wall_s": 0.05,
-   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run2/cases/ui_fix17_dialog_tall_body_scrolls.json"
+   "elapsed_ms": 53.652871,
+   "wall_s": 0.06,
+   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run3/cases/ui_fix17_dialog_tall_body_scrolls.json"
   },
   {
    "case": "ui_fix17_dialog_error_line_keeps_footer",
@@ -76,9 +76,9 @@
     "f17_err_hollow_footer_inside",
     "f17_err_simplify_footer_inside"
    ],
-   "elapsed_ms": 178.352312,
+   "elapsed_ms": 178.622207,
    "wall_s": 0.18,
-   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run2/cases/ui_fix17_dialog_error_line_keeps_footer.json"
+   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run3/cases/ui_fix17_dialog_error_line_keeps_footer.json"
   },
   {
    "case": "ui_fix17_dialog_resize_relayout",
@@ -96,9 +96,9 @@
     "f17_resize_prefs_1280_ok",
     "f17_resize_prefs_back_960_ok"
    ],
-   "elapsed_ms": 57.911942,
+   "elapsed_ms": 57.672703,
    "wall_s": 0.06,
-   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run2/cases/ui_fix17_dialog_resize_relayout.json"
+   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run3/cases/ui_fix17_dialog_resize_relayout.json"
   },
   {
    "case": "ui_fix17_dialog_first_frame_geometry",
@@ -112,12 +112,12 @@
     "f17_first_emboss_following_frames_ok",
     "f17_first_tall_emboss_footer_inside"
    ],
-   "elapsed_ms": 63.99113200000001,
-   "wall_s": 0.07,
-   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run2/cases/ui_fix17_dialog_first_frame_geometry.json"
+   "elapsed_ms": 58.582884,
+   "wall_s": 0.06,
+   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run3/cases/ui_fix17_dialog_first_frame_geometry.json"
   }
  ],
- "started": "2026-12-29T08:25:57-0700",
+ "started": "2026-12-29T09:13:21-0700",
  "cases_passed": 0,
  "cases_failed": 5,
  "checks_passed": 19,

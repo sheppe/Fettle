@@ -41,7 +41,7 @@
         "busy_seen": true,
         "objects": 1,
         "status": "Boolean: Subtract (2 operands) — \"grid288\" − \"Box 1\" → \"grid288\" (1 object, 995,340 tris).",
-        "steps": 54837
+        "steps": 56870
       }
     },
     {
@@ -91,6 +91,6 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 27379.009826,
+  "elapsed_ms": 27789.04897,
   "data": null
 }

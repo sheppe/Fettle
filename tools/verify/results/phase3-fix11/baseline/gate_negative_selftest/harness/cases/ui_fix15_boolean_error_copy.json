@@ -52,7 +52,7 @@
         "status": "\"f15_open_sheet\" is not a closed solid — repair it before subtracting.",
         "status_error": true,
         "timed_out": false,
-        "wall_s": 0.080563329
+        "wall_s": 0.080198437
       }
     },
     {
@@ -103,7 +103,7 @@
         ],
         "status": "Boolean: Subtract (2 operands) — \"Box 1\" − \"Box 2\" → empty — nothing remains.",
         "status_error": false,
-        "wall_s": 0.083392232
+        "wall_s": 0.082105974
       }
     },
     {
@@ -117,7 +117,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 262.56422299999997,
+  "elapsed_ms": 243.49236599999998,
   "data": {
     "note_self_intersect_path": "No synthetic clean-operand fixture producing a self-intersecting result was found at baseline; the result-would-self-intersect copy mapping is verified via the engineer's unit tests and code inspection in VERIFICATION.md."
   }

@@ -10,36 +10,36 @@
       "detail": {
         "buttons": [
           {
-            "bottom_gap": 13.0,
-            "clip_cut_px": 4.0,
+            "bottom_gap": -14.0,
+            "clip_cut_px": 31.0,
             "disabled": false,
             "fill_full": false,
-            "in_modal_and_window": true,
+            "in_modal_and_window": false,
             "label": "Apply",
             "node": {
-              "b": 655.0,
+              "b": 714.0,
               "h": 32.0,
               "l": 816.0,
               "r": 904.0,
-              "t": 623.0,
+              "t": 682.0,
               "w": 88.0
             },
             "right_gap": 17.0,
             "visible": true
           },
           {
-            "bottom_gap": 13.0,
-            "clip_cut_px": 4.0,
+            "bottom_gap": -14.0,
+            "clip_cut_px": 31.0,
             "disabled": false,
             "fill_full": false,
-            "in_modal_and_window": true,
+            "in_modal_and_window": false,
             "label": "Cancel",
             "node": {
-              "b": 655.0,
+              "b": 714.0,
               "h": 32.0,
               "l": 720.0,
               "r": 808.0,
-              "t": 623.0,
+              "t": 682.0,
               "w": 88.0
             },
             "right_gap": 113.0,
@@ -47,11 +47,11 @@
           }
         ],
         "modal": {
-          "b": 668.0,
-          "h": 536.0,
+          "b": 700.0,
+          "h": 600.0,
           "l": 359.0,
           "r": 921.0,
-          "t": 132.0,
+          "t": 100.0,
           "w": 562.0
         },
         "window": {
@@ -70,39 +70,25 @@
       "detail": {
         "buttons": [
           {
-            "bottom_gap": -23.0,
-            "clip_cut_px": 32.0,
+            "bottom_gap": -1.0,
+            "clip_cut_px": 0.0,
             "disabled": false,
             "fill_full": false,
             "in_modal_and_window": false,
             "label": "Apply",
-            "node": {
-              "b": 573.0,
-              "h": 32.0,
-              "l": 656.0,
-              "r": 744.0,
-              "t": 541.0,
-              "w": 88.0
-            },
-            "right_gap": 17.0,
+            "node": null,
+            "right_gap": -1.0,
             "visible": false
           },
           {
-            "bottom_gap": -23.0,
-            "clip_cut_px": 32.0,
+            "bottom_gap": -1.0,
+            "clip_cut_px": 0.0,
             "disabled": false,
             "fill_full": false,
             "in_modal_and_window": false,
             "label": "Cancel",
-            "node": {
-              "b": 573.0,
-              "h": 32.0,
-              "l": 560.0,
-              "r": 648.0,
-              "t": 541.0,
-              "w": 88.0
-            },
-            "right_gap": 113.0,
+            "node": null,
+            "right_gap": -1.0,
             "visible": false
           }
         ],
@@ -208,36 +194,36 @@
       "detail": {
         "buttons": [
           {
-            "bottom_gap": 13.0,
-            "clip_cut_px": 4.0,
+            "bottom_gap": -14.0,
+            "clip_cut_px": 31.0,
             "disabled": false,
             "fill_full": false,
-            "in_modal_and_window": true,
+            "in_modal_and_window": false,
             "label": "Apply",
             "node": {
-              "b": 655.0,
+              "b": 714.0,
               "h": 32.0,
               "l": 816.0,
               "r": 904.0,
-              "t": 623.0,
+              "t": 682.0,
               "w": 88.0
             },
             "right_gap": 17.0,
             "visible": true
           },
           {
-            "bottom_gap": 13.0,
-            "clip_cut_px": 4.0,
+            "bottom_gap": -14.0,
+            "clip_cut_px": 31.0,
             "disabled": false,
             "fill_full": false,
-            "in_modal_and_window": true,
+            "in_modal_and_window": false,
             "label": "Cancel",
             "node": {
-              "b": 655.0,
+              "b": 714.0,
               "h": 32.0,
               "l": 720.0,
               "r": 808.0,
-              "t": 623.0,
+              "t": 682.0,
               "w": 88.0
             },
             "right_gap": 113.0,
@@ -245,11 +231,11 @@
           }
         ],
         "modal": {
-          "b": 668.0,
-          "h": 536.0,
+          "b": 700.0,
+          "h": 600.0,
           "l": 359.0,
           "r": 921.0,
-          "t": 132.0,
+          "t": 100.0,
           "w": 562.0
         },
         "window": {
@@ -446,6 +432,6 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 57.078314,
+  "elapsed_ms": 61.724676,
   "data": null
 }

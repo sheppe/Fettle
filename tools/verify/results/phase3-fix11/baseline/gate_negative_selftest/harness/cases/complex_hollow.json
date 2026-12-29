@@ -9,7 +9,7 @@
       "ok": true,
       "detail": {
         "import_busy": false,
-        "import_ms": 80.452139,
+        "import_ms": 81.381415,
         "import_steps": 1,
         "tris": 81920
       }
@@ -29,23 +29,22 @@
           "Hollowing… 0.5 s",
           "Hollowing… 0.6 s",
           "Hollowing… 0.7 s",
-          "Hollowing… 0.8 s",
-          "Hollowing… 0.9 s"
+          "Hollowing… 0.8 s"
         ],
         "cancel_operation_seen": false,
         "cancel_unavailable_seen": true,
-        "click_ms": 5.975844,
+        "click_ms": 6.172251,
         "clicked": true,
         "dialog_closed": true,
-        "max_step_ms": 47.678478000000005,
+        "max_step_ms": 46.760582,
         "opened": true,
         "status": "Hollowed \"multi_shell_80k\" — 1 mm wall (method: offset).",
-        "steps_during": 213,
+        "steps_during": 212,
         "tris_after": 163840,
         "tris_before": 81920,
         "undo_after": 2,
         "undo_before": 1,
-        "wall_s": 0.907797741
+        "wall_s": 0.894543531
       }
     },
     {
@@ -129,7 +128,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 4502.489653,
+  "elapsed_ms": 4510.334409,
   "data": {
     "busy_first": "Hollowing… 0.0 s",
     "busy_samples": [
@@ -141,20 +140,19 @@
       "Hollowing… 0.5 s",
       "Hollowing… 0.6 s",
       "Hollowing… 0.7 s",
-      "Hollowing… 0.8 s",
-      "Hollowing… 0.9 s"
+      "Hollowing… 0.8 s"
     ],
     "check_mesh_tris": 163840,
     "connected_components": 8,
     "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/complex_hollow/complex_hollow/multi_shell_80k.stl",
-    "max_step_ms": 47.678478000000005,
+    "max_step_ms": 46.760582,
     "op": "hollow",
     "status": "Hollowed \"multi_shell_80k\" — 1 mm wall (method: offset).",
-    "steps_during": 213,
+    "steps_during": 212,
     "tris_after": 163840,
     "tris_before": 81920,
     "volume": 4539.177622618224,
-    "wall_s": 0.907797741,
+    "wall_s": 0.894543531,
     "watertight": true
   }
 }

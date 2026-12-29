@@ -1,0 +1,292 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix17_dialog_tall_body_scrolls",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f17_tall_emboss_footer_inside",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Apply",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "modal": {
+          "b": 588.0,
+          "h": 576.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 12.0,
+          "w": 562.0
+        },
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_tall_emboss_body_scrolls",
+      "ok": true,
+      "detail": {
+        "after": null,
+        "before": {
+          "b": 101.0,
+          "h": 16.0,
+          "l": 216.0,
+          "r": 242.15625,
+          "t": 85.0,
+          "w": 26.15625
+        },
+        "body_pos": [
+          480.0,
+          132.0
+        ],
+        "marker": "Text",
+        "shift_px": 999.0
+      }
+    },
+    {
+      "name": "f17_tall_emboss_footer_fixed_after_scroll",
+      "ok": true,
+      "detail": {
+        "after": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Apply",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "before": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Apply",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "f17_tall_emboss_cancel_click_closes",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "dialog_after": "None"
+      }
+    },
+    {
+      "name": "f17_tall_report_footer_inside",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "modal": {
+          "b": 588.0,
+          "h": 576.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 12.0,
+          "w": 562.0
+        }
+      }
+    },
+    {
+      "name": "f17_tall_report_body_scrolls",
+      "ok": true,
+      "detail": {
+        "after": null,
+        "before": {
+          "b": 150.0,
+          "h": 16.0,
+          "l": 216.0,
+          "r": 345.6875,
+          "t": 134.0,
+          "w": 129.6875
+        },
+        "marker": "Fixing thin wall area 0",
+        "shift_px": 999.0
+      }
+    },
+    {
+      "name": "f17_tall_report_footer_fixed_after_scroll",
+      "ok": true,
+      "detail": {
+        "after": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "before": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "f17_tall_report_close_click_closes",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "dialog_after": "None"
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 50.170015,
+  "data": {
+    "emboss_shift_px": 999.0,
+    "report_shift_px": 999.0
+  }
+}

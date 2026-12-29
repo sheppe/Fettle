@@ -1,0 +1,62 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "owlbear_drag_smoke",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f3_large_drag_fixture_present",
+      "ok": true,
+      "detail": {
+        "expected_tris": 172800,
+        "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/owlbear_drag_smoke/owlbear_drag/large_drag_smoke.stl"
+      }
+    },
+    {
+      "name": "f3_large_drag_fixture_imported",
+      "ok": true,
+      "detail": {
+        "bytes": 8640084,
+        "expected": 172800,
+        "import_ms": 172.566818,
+        "tris": 172800
+      }
+    },
+    {
+      "name": "f3_large_drag_30_steps",
+      "ok": true,
+      "detail": {
+        "center_after": [
+          24.0,
+          16.0,
+          16.0
+        ],
+        "center_before": [
+          16.0,
+          16.0,
+          16.0
+        ],
+        "drag_s": 0.028355922,
+        "dx": 8.0,
+        "expected_dx": 8.0,
+        "live_changed": true,
+        "mesh_digest_after": 14156531875902378284,
+        "mesh_digest_before": 14156531875902378284,
+        "rebuild_after": 0,
+        "rebuild_before": 0,
+        "rebuild_during": 0,
+        "status": "Moved \"large_drag_smoke\" by (8, 0, 0) mm — origin (8, 0, 0) mm.",
+        "steps": 30,
+        "total_px": 38.400001525878906,
+        "tris": 172800,
+        "undo_after": 2,
+        "undo_before": 1
+      }
+    }
+  ],
+  "scene_digest_initial": "4ef4fcf84a057e00",
+  "scene_digest_final": "d8673c646de6bbe0",
+  "exports": [],
+  "elapsed_ms": 310.13199000000003,
+  "data": null
+}

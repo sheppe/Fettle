@@ -12,7 +12,7 @@
           "Simplifying… 0% · 0.1 s",
           "Simplifying… 5% · 0.3 s"
         ],
-        "max_step_ms": 15.391748,
+        "max_step_ms": 13.898515,
         "method": "painted 'Simplifying…' text rect + AccessKit Cancel rect inside viewport upper half, centre ±35% width",
         "progress_text": "Simplifying… 5% · 0.3 s",
         "steps_during": 17,
@@ -52,7 +52,7 @@
       "ok": true,
       "detail": {
         "cancel_clicked": true,
-        "cancel_latency_ms": 1.5443419999999999,
+        "cancel_latency_ms": 1.618825,
         "cancel_steps": 1,
         "digest_unchanged": true,
         "expected_status": "Cancelled. Scene unchanged.",
@@ -67,16 +67,16 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 1164.366485,
+  "elapsed_ms": 1134.8119780000002,
   "data": {
-    "cancel_latency_ms": 1.5443419999999999,
+    "cancel_latency_ms": 1.618825,
     "cancel_rect": [
       684.5,
       92.0,
       796.5,
       124.0
     ],
-    "max_step_ms": 15.391748,
+    "max_step_ms": 13.898515,
     "progress_rect": [
       464.21875,
       100.0,

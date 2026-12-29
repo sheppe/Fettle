@@ -17,7 +17,7 @@
       "ok": true,
       "detail": {
         "busy_seen": true,
-        "click_ms": 2.014282,
+        "click_ms": 2.0580279999999997,
         "dialog_closed": true,
         "digest_same": true,
         "expected": "Could not simplify: mesh is not watertight — run repair first.",
@@ -28,7 +28,7 @@
         "tris_before": 76798,
         "undo_after": 1,
         "undo_before": 1,
-        "wall_s": 0.033590869
+        "wall_s": 0.031867808
       }
     },
     {
@@ -36,7 +36,7 @@
       "ok": true,
       "detail": {
         "busy_after_sync": false,
-        "click_step_ms": 219.716103,
+        "click_step_ms": 219.937717,
         "diag_after": {
           "boundary_edges": 0,
           "degenerate_triangles": 0,
@@ -91,7 +91,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 536.3123549999999,
+  "elapsed_ms": 521.257173,
   "data": {
     "raw_owl": {
       "status": "Could not simplify: mesh is not watertight — run repair first.",

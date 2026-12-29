@@ -63,7 +63,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 63.772201,
+  "elapsed_ms": 63.929559999999995,
   "data": {
     "ctx_stl": {
       "digest_changed": true,

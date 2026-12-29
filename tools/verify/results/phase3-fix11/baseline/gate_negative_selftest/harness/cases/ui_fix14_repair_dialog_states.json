@@ -9,7 +9,7 @@
       "ok": true,
       "detail": {
         "dialog": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"f14_damaged_cube\\\"\", before: \"Before: 732 tris, not watert",
-        "import_wall_s": 0.018207293,
+        "import_wall_s": 0.018178488,
         "menu_opened": true,
         "tris_before": 732
       }
@@ -204,7 +204,7 @@
         "setup_ok": true,
         "status": "Unknown object \"f14_err_small\".",
         "timed_out": false,
-        "wall_s": 0.001146869
+        "wall_s": 0.000911611
       }
     },
     {
@@ -233,7 +233,7 @@
         "setup_ok": true,
         "status": "Unknown object \"f14_err_small\".",
         "timed_out": false,
-        "wall_s": 0.001146869
+        "wall_s": 0.000911611
       }
     },
     {
@@ -327,7 +327,7 @@
           "title": "Repair report — \"f14_err_small\""
         },
         "timed_out": false,
-        "wall_s": 0.000975761
+        "wall_s": 0.000770196
       }
     },
     {
@@ -359,7 +359,7 @@
         "setup_ok": true,
         "status": "Unknown object \"f14_err_small\".",
         "timed_out": false,
-        "wall_s": 0.001482107
+        "wall_s": 0.001437562
       }
     },
     {
@@ -401,7 +401,7 @@
         "setup_ok": true,
         "status": "Unknown object \"f14_err_small\".",
         "timed_out": false,
-        "wall_s": 0.001482107
+        "wall_s": 0.001437562
       }
     },
     {
@@ -480,7 +480,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 243.448415,
+  "elapsed_ms": 238.713572,
   "data": {
     "err_large": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_repair_dialog_states/ui_fix14_repair_dialog_states/f14_err_large.stl",
     "err_small": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_repair_dialog_states/ui_fix14_repair_dialog_states/f14_err_small.stl",

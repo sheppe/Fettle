@@ -20,11 +20,11 @@
         ],
         "cancel_operation": false,
         "cancel_unavailable": true,
-        "click_ms": 2.043668,
+        "click_ms": 1.825834,
         "dialog_closed": true,
-        "max_step_ms": 78.006978,
+        "max_step_ms": 76.849507,
         "status": "Cut: keep top at z = 33 mm — \"grid66\" → \"grid66 top\" (26,026 tris, 143,748.0 mm³).",
-        "steps_during": 197,
+        "steps_during": 191,
         "tris_after": 26026,
         "tris_before": 52272
       }
@@ -39,11 +39,11 @@
         ],
         "cancel_operation": false,
         "cancel_unavailable": true,
-        "click_ms": 2.0557790000000002,
+        "click_ms": 1.860287,
         "dialog_closed": true,
-        "max_step_ms": 1.709539,
+        "max_step_ms": 1.897104,
         "status": "Hollow failed: the wall thickness may be too thick for this part, or the mesh could not be offset.",
-        "steps_during": 8,
+        "steps_during": 7,
         "tris_after": 52272,
         "tris_before": 52272
       }
@@ -52,7 +52,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 854.4904300000001,
+  "elapsed_ms": 826.152604,
   "data": {
     "n": 66,
     "tris": 52272

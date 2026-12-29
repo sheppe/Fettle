@@ -13,7 +13,7 @@
         "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-dragon/dragon_head_1.stl",
         "fixture_label": "dragon_head_1 scratch copy",
         "import_timed_out": false,
-        "import_wall_s": 1.031509259,
+        "import_wall_s": 0.983310744,
         "sha256": "16f71859270dcfb87d82ef3e49bfe604fd0b1e639f0263f55801a115f2fcb253",
         "tris": 500037
       }
@@ -143,7 +143,7 @@
         "timed_out": false,
         "tris_after": 500040,
         "tris_before": 500037,
-        "wall_s": 2.720582352
+        "wall_s": 2.80245855
       }
     },
     {
@@ -305,7 +305,7 @@
   "scene_digest_initial": null,
   "scene_digest_final": null,
   "exports": [],
-  "elapsed_ms": 19117.342293,
+  "elapsed_ms": 17181.624001,
   "data": {
     "busy_samples": [
       "Repairing… 0.0 s",
@@ -428,6 +428,6 @@
     "timed_out": false,
     "tris_after": 500040,
     "tris_before": 500037,
-    "wall_s": 2.720582352
+    "wall_s": 2.80245855
   }
 }
