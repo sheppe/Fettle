@@ -3,10 +3,10 @@
 //!
 //! `orient_consistent` propagates a consistent winding across manifold edge
 //! adjacency using BFS parity, so no two faces traverse a shared edge in the
-//! same direction. `normalize_shell_orientation` then flips any closed
-//! component whose signed volume contradicts its nesting parity: closed shells
-//! at even nesting depth are expected to point outward (positive volume) and
-//! shells at odd depth are legitimate cavities (negative volume).
+//! same direction. `normalize_shell_orientation` uses negative-root nesting
+//! parity (D-F13-8): a closed negative-volume shell at odd nesting depth is a
+//! legitimate cavity; one at even depth is inverted and gets flipped;
+//! positive-volume shells are never flipped or counted inverted.
 //!
 //! `face_components_masked` finds face connected components via shared edges
 //! with a union-find.
@@ -178,6 +178,16 @@ pub fn face_components_masked(mesh: &Mesh, active: Option<&[bool]>) -> (usize, V
     face_components_from_edges(mesh.tris.len(), active, &edges)
 }
 
+/// [`face_components_masked`] reusing an already-built sorted edge table
+/// (keeps large repair diagnostics from sorting the same edges twice).
+pub fn face_components_masked_with_edges(
+    mesh: &Mesh,
+    active: Option<&[bool]>,
+    edges: &[EdgeRec],
+) -> (usize, Vec<u32>) {
+    face_components_from_edges(mesh.tris.len(), active, edges)
+}
+
 pub fn face_components(mesh: &Mesh) -> (usize, Vec<u32>) {
     face_components_masked(mesh, None)
 }
@@ -268,52 +278,68 @@ pub struct NormalizeStats {
     pub shells_flipped: usize,
     pub inverted_shells: usize,
     pub faces_flipped: usize,
-    /// Closed shells at odd nesting depth whose negative volume is legitimate.
+    /// Closed negative shells at odd nesting depth (legitimate cavities).
     pub legitimate_cavities: usize,
 }
 
-/// Per-shell nesting/orientation facts used by diagnostics and normalization.
-/// Numerical tolerances for parity classification:
-/// - closed shells with |volume| below `max(diag^3 * SCALE_EPS, total * REL)`
-///   are treated as degenerate debris (no flip, no inverted count);
-/// - containment requires a solid-angle winding magnitude above this margin
-///   to keep touching/coincident surfaces outside.
+/// Numerical tolerances and sampling for negative-root parity (D-F13-8):
+/// - closed shells with |volume| <= diag^3 * 1e-12 are treated as degenerate
+///   (no flip / no cavity classification);
+/// - depth samples the 5 largest-triangle centroids of each closed shell and
+///   classifies each candidate container by exact solid-angle winding
+///   (magnitude > 0.9 inside, < 0.1 outside, otherwise boundary/ambiguous);
+///   a strict majority of samples decides containment, ties/disagreement mark
+///   the shell ambiguous and leave its orientation untouched.
 const SHELL_DEGENERATE_SCALE_EPS: f64 = 1e-12;
-const SHELL_DEGENERATE_REL_VOL: f64 = 1e-7;
-const SHELL_CONTAINMENT_WINDING_THRESHOLD: f64 = 0.75;
+const SHELL_SAMPLE_COUNT: usize = 5;
+const SHELL_INSIDE_WINDING: f64 = 0.9;
+const SHELL_OUTSIDE_WINDING: f64 = 0.1;
+
+/// Containment classification for one sample point against one closed shell.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PointClass {
+    Inside,
+    Outside,
+    Ambiguous,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ShellNesting {
     /// Every active edge in the component belongs to exactly two faces of this
     /// component and the component has a valid non-degenerate triangle.
     pub closed: bool,
-    /// Number of other closed shells containing a representative point on this
-    /// shell (0 = outermost/disjoint solid).
+    /// Number of other closed shells containing this shell (majority of the
+    /// 5 largest-triangle centroid samples; 0 = outermost/disjoint solid).
+    /// Computed only when at least one negative closed shell exists; otherwise
+    /// the fast path leaves depths at 0 (positive shells need no containment).
     pub depth: usize,
     pub volume: f64,
     /// Even nesting depth expects positive volume; odd depth expects negative.
     pub expected_positive: bool,
-    /// Sign contradicts the nesting expectation (closed shells), or negative
-    /// volume for open shells (legacy handling; open shells are not cavities).
+    /// Negative-root mismatch (D-F13-8): a closed **negative-volume** shell at
+    /// even depth is inverted and gets flipped; positive closed shells are
+    /// never inverted. Negative open shells keep legacy inversion handling.
     pub inverted: bool,
-    /// Closed odd-depth shell whose negative volume matches its expectation.
+    /// Closed odd-depth shell with negative volume (legitimate cavity).
     pub legitimate_cavity: bool,
+    /// Multi-sample containment could not reach a clear majority for some
+    /// closed candidate container; orientation is left unchanged.
+    pub ambiguous: bool,
 }
 
 /// Point-in-closed-shell test by signed solid angle (winding number).
-/// The representative point lies on another shell, so for nested disjoint
-/// shells it is strictly inside its ancestors and strictly outside its
-/// descendants. `|winding| > 0.75` leaves a wide margin around the 0.5
-/// boundary value for touching/coincident surfaces (treated as outside).
-fn point_in_closed_shell(
+/// The sample point lies on another shell, so for nested disjoint shells it is
+/// strictly inside its ancestors and strictly outside its descendants.
+fn classify_point_in_closed_shell(
     point: Vec3,
     mesh: &Mesh,
     active: Option<&[bool]>,
     comp_of: &[u32],
     target: u32,
-) -> bool {
+) -> PointClass {
     let mut sum = 0.0f64;
     let mut compensation = 0.0f64;
+    let mut numeric_ambiguity = false;
     for (fi, t) in mesh.tris.iter().enumerate() {
         if let Some(a) = active
             && !a.get(fi).copied().unwrap_or(false)
@@ -340,13 +366,14 @@ fn point_in_closed_shell(
         let lb = b.length();
         let lc = c.length();
         if !(la > 0.0 && lb > 0.0 && lc > 0.0) {
-            // Coincident with a triangle vertex: boundary case, treat outside.
-            return false;
+            // Coincident with a triangle vertex: boundary/ambiguous.
+            return PointClass::Ambiguous;
         }
         let num = a.dot(b.cross(c));
         let den = la * lb * lc + a.dot(b) * lc + b.dot(c) * la + c.dot(a) * lb;
         let term = 2.0 * num.atan2(den);
         if !term.is_finite() {
+            numeric_ambiguity = true;
             continue;
         }
         // Kahan summation keeps a 1.6M-triangle closed shell well conditioned.
@@ -355,7 +382,93 @@ fn point_in_closed_shell(
         compensation = (next - sum) - y;
         sum = next;
     }
-    (sum / (4.0 * std::f64::consts::PI)).abs() > SHELL_CONTAINMENT_WINDING_THRESHOLD
+    let winding = (sum / (4.0 * std::f64::consts::PI)).abs();
+    if numeric_ambiguity {
+        PointClass::Ambiguous
+    } else if winding > SHELL_INSIDE_WINDING {
+        PointClass::Inside
+    } else if winding < SHELL_OUTSIDE_WINDING {
+        // A boundary point of a coincident/intersecting shell can integrate
+        // to ~0; distinguish it from a true outside point so coincident
+        // surfaces stay ambiguous instead of being flipped.
+        if point_on_shell_surface(point, mesh, active, comp_of, target) {
+            PointClass::Ambiguous
+        } else {
+            PointClass::Outside
+        }
+    } else {
+        PointClass::Ambiguous
+    }
+}
+
+/// True when `point` lies within a tiny scale-relative tolerance of any
+/// triangle of the target closed shell (boundary/coincident detection).
+fn point_on_shell_surface(
+    point: Vec3,
+    mesh: &Mesh,
+    active: Option<&[bool]>,
+    comp_of: &[u32],
+    target: u32,
+) -> bool {
+    let eps = (mesh.bbox().diagonal() * 1e-9).max(1e-9);
+    for (fi, t) in mesh.tris.iter().enumerate() {
+        if let Some(a) = active
+            && !a.get(fi).copied().unwrap_or(false)
+        {
+            continue;
+        }
+        if comp_of.get(fi).copied() != Some(target) {
+            continue;
+        }
+        if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
+            continue;
+        }
+        let (Some(&a), Some(&b), Some(&c)) = (
+            mesh.positions.get(t[0] as usize),
+            mesh.positions.get(t[1] as usize),
+            mesh.positions.get(t[2] as usize),
+        ) else {
+            continue;
+        };
+        let min = a.min(b).min(c);
+        let max = a.max(b).max(c);
+        if point.x < min.x - eps
+            || point.x > max.x + eps
+            || point.y < min.y - eps
+            || point.y > max.y + eps
+            || point.z < min.z - eps
+            || point.z > max.z + eps
+        {
+            continue;
+        }
+        let ab = b - a;
+        let ac = c - a;
+        let n = ab.cross(ac);
+        let n_len = n.length();
+        if n_len <= 0.0 {
+            continue;
+        }
+        let ap = point - a;
+        if ap.dot(n).abs() / n_len > eps {
+            continue;
+        }
+        let d00 = ab.dot(ab);
+        let d01 = ab.dot(ac);
+        let d11 = ac.dot(ac);
+        let denom = d00 * d11 - d01 * d01;
+        if denom <= 0.0 {
+            continue;
+        }
+        let d20 = ap.dot(ab);
+        let d21 = ap.dot(ac);
+        let u = (d11 * d20 - d01 * d21) / denom;
+        let v = (d00 * d21 - d01 * d20) / denom;
+        let tol = 1e-7;
+        if u >= -tol && v >= -tol && u + v <= 1.0 + tol {
+            return true;
+        }
+    }
+    false
 }
 
 fn bbox_contains_point(b: &Aabb, p: Vec3) -> bool {
@@ -368,13 +481,15 @@ fn bbox_contains_point(b: &Aabb, p: Vec3) -> bool {
         && p.z <= b.max.z
 }
 
-/// Shared parity analysis for a set of component ids.
+/// Shared negative-root parity analysis for a set of component ids.
 ///
 /// `edges` must be the sorted edge table for `mesh` under the same `active`
 /// mask; `comp_of` maps each face to `0..ncomp` (or `u32::MAX` for ignored
 /// faces). Closedness is topological (every edge has exactly two incident
-/// faces in the same component). Open and degenerate components keep the
-/// legacy signed-volume rule and are never counted as cavities.
+/// faces in the same component). Only closed negative-volume shells are
+/// examined: negative at odd depth is a cavity, negative at even depth is
+/// inverted; positive closed shells are never inverted. Open and degenerate
+/// components keep legacy handling and are never cavities.
 pub fn shell_nesting_for_components(
     mesh: &Mesh,
     active: Option<&[bool]>,
@@ -387,7 +502,8 @@ pub fn shell_nesting_for_components(
     }
     let mut closed = vec![true; ncomp];
     let mut has_face = vec![false; ncomp];
-    let mut reps: Vec<Option<Vec3>> = vec![None; ncomp];
+    // Largest-triangle centroid samples (descending area^2) per component.
+    let mut samples: Vec<Vec<(f64, Vec3)>> = vec![Vec::new(); ncomp];
     let mut vols = vec![0.0f64; ncomp];
     let mut bboxes = vec![Aabb::empty(); ncomp];
     for (fi, t) in mesh.tris.iter().enumerate() {
@@ -424,12 +540,21 @@ pub fn shell_nesting_for_components(
         bboxes[ci].expand_point(a);
         bboxes[ci].expand_point(b);
         bboxes[ci].expand_point(c);
-        if reps[ci].is_none() && (b - a).cross(c - a).length_sq() > 0.0 {
-            reps[ci] = Some(Vec3::new(
+        let area_sq = (b - a).cross(c - a).length_sq();
+        if area_sq > 0.0 && area_sq.is_finite() {
+            let centroid = Vec3::new(
                 (a.x + b.x + c.x) / 3.0,
                 (a.y + b.y + c.y) / 3.0,
                 (a.z + b.z + c.z) / 3.0,
-            ));
+            );
+            let list = &mut samples[ci];
+            if list.len() < SHELL_SAMPLE_COUNT {
+                list.push((area_sq, centroid));
+                list.sort_by(|x, y| y.0.total_cmp(&x.0));
+            } else if area_sq > list[SHELL_SAMPLE_COUNT - 1].0 {
+                list[SHELL_SAMPLE_COUNT - 1] = (area_sq, centroid);
+                list.sort_by(|x, y| y.0.total_cmp(&x.0));
+            }
         }
     }
     for g in edge_groups(edges) {
@@ -451,36 +576,61 @@ pub fn shell_nesting_for_components(
         }
     }
     for c in 0..ncomp {
-        if !has_face[c] || reps[c].is_none() {
+        if !has_face[c] || samples[c].is_empty() {
             closed[c] = false;
         }
     }
     let diag = mesh.bbox().diagonal();
-    let total_abs_vol: f64 = vols.iter().map(|v| v.abs()).sum();
     let eps = if diag.is_finite() && diag > 0.0 {
-        (diag * diag * diag * SHELL_DEGENERATE_SCALE_EPS)
-            .max(total_abs_vol * SHELL_DEGENERATE_REL_VOL)
+        diag * diag * diag * SHELL_DEGENERATE_SCALE_EPS
     } else {
         0.0
     };
-    // Degenerate / numerically negligible closed components (e.g. tiny debris
-    // shells inside a large solid) are not cavities and never drive flips.
     let closed_ids: Vec<usize> = (0..ncomp)
         .filter(|&c| closed[c] && vols[c].abs() > eps && vols[c].is_finite())
         .collect();
+    // Negative-root semantics (D-F13-8): only negative closed shells need a
+    // containment decision. Positive closed shells are never flipped/flagged,
+    // so skip all nesting queries when every closed shell is positive.
+    let has_negative_closed = closed_ids.iter().any(|&c| vols[c] < -eps);
     let mut depths = vec![0usize; ncomp];
-    for &a in &closed_ids {
-        let p = reps[a].expect("closed shell has a representative point");
-        let mut depth = 0usize;
-        for &b in &closed_ids {
-            if a == b || !bbox_contains_point(&bboxes[b], p) {
-                continue;
+    let mut ambiguous = vec![false; ncomp];
+    if has_negative_closed {
+        for &a in &closed_ids {
+            let mut depth = 0usize;
+            let mut amb = false;
+            let n = samples[a].len();
+            for &b in &closed_ids {
+                if a == b {
+                    continue;
+                }
+                let mut inside = 0usize;
+                let mut outside = 0usize;
+                for &(_, p) in &samples[a] {
+                    if !bbox_contains_point(&bboxes[b], p) {
+                        outside += 1;
+                        continue;
+                    }
+                    match classify_point_in_closed_shell(p, mesh, active, comp_of, b as u32) {
+                        PointClass::Inside => inside += 1,
+                        PointClass::Outside => outside += 1,
+                        PointClass::Ambiguous => {}
+                    }
+                }
+                if inside * 2 > n {
+                    depth += 1;
+                } else if outside * 2 > n {
+                    // Clear outside majority.
+                } else {
+                    // Tie / insufficient clear votes: touching or coincident
+                    // geometry (or samples disagreeing across a fold); leave
+                    // this shell's orientation untouched.
+                    amb = true;
+                }
             }
-            if point_in_closed_shell(p, mesh, active, comp_of, b as u32) {
-                depth += 1;
-            }
+            depths[a] = depth;
+            ambiguous[a] = amb;
         }
-        depths[a] = depth;
     }
     (0..ncomp)
         .map(|c| {
@@ -489,12 +639,14 @@ pub fn shell_nesting_for_components(
             let expected_positive = depth.is_multiple_of(2);
             let degenerate = !volume.is_finite() || volume.abs() <= eps;
             let (inverted, legitimate_cavity) = if closed[c] {
-                if degenerate {
+                // Negative-root rule: positive closed shells are never
+                // inverted or flipped, even when nested at odd depth.
+                if degenerate || ambiguous[c] || volume >= -eps {
                     (false, false)
                 } else if expected_positive {
-                    (volume < -eps, false)
+                    (true, false)
                 } else {
-                    (volume > eps, volume < -eps)
+                    (false, true)
                 }
             } else {
                 // Open shells are not cavities; retain legacy negative-volume
@@ -508,6 +660,7 @@ pub fn shell_nesting_for_components(
                 expected_positive,
                 inverted,
                 legitimate_cavity,
+                ambiguous: closed[c] && ambiguous[c],
             }
         })
         .collect()
@@ -521,9 +674,10 @@ pub fn shell_nesting(mesh: &Mesh) -> Vec<ShellNesting> {
     shell_nesting_for_components(mesh, None, &comp_of, ncomp, &edges)
 }
 
-/// Flip only closed shells whose signed volume contradicts their nesting
-/// parity (and negative-volume open shells, preserving legacy handling).
-/// Legitimate cavities (odd depth, negative volume) are left untouched.
+/// Flip negative-volume closed shells at even nesting depth (negative-root
+/// parity, D-F13-8) and negative-volume open shells (legacy handling).
+/// Legitimate cavities (negative at odd depth) and positive closed shells are
+/// left untouched.
 pub fn normalize_shell_orientation(mesh: &mut Mesh) -> NormalizeStats {
     let edges = build_edges(mesh);
     let (ncomp, comp_of) = face_components_from_edges(mesh.tris.len(), None, &edges);
@@ -549,18 +703,7 @@ pub fn normalize_shell_orientation(mesh: &mut Mesh) -> NormalizeStats {
         })
         .collect();
     let shells_flipped = flip.iter().filter(|&&b| b).count();
-    // Count cavities after normalization: an odd-depth closed shell that was
-    // already negative or was flipped to negative is a legitimate cavity.
-    let legitimate_cavities = shells
-        .iter()
-        .enumerate()
-        .filter(|(i, s)| {
-            s.closed
-                && !s.expected_positive
-                && s.volume.abs() > eps
-                && (s.volume < -eps || flip[*i])
-        })
-        .count();
+    let legitimate_cavities = shells.iter().filter(|s| s.legitimate_cavity).count();
     let mut faces_flipped = 0usize;
     for (fi, t) in mesh.tris.iter_mut().enumerate() {
         let c = comp_of[fi];

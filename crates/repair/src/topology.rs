@@ -14,8 +14,8 @@ use fettle_geom::diagnose::{DiagnoseOptions, SCALE_MAX_MM, SCALE_MIN_MM};
 use fettle_geom::edge::EdgeIndex;
 use fettle_geom::intersect::count_self_intersections;
 use fettle_geom::{
-    Diagnostics, Mesh, Vec3, build_edges_masked, edge_summary, shell_nesting_for_components,
-    vertex_components_masked,
+    Diagnostics, Mesh, Vec3, build_edges_masked, edge_summary, face_components_masked_with_edges,
+    shell_nesting_for_components, vertex_components_masked,
 };
 
 /// Cancellable equivalent of `fettle_geom::diagnose_welded_with`.
@@ -71,10 +71,11 @@ pub(crate) fn diagnose_welded_polled(
     d.non_manifold_edges = summary.non_manifold_edges;
     d.inconsistent_edges = summary.inconsistent_edges;
 
-    let (ncomp, comp_of) = vertex_components_masked(mesh, Some(&active));
+    let (ncomp, _comp_of) = vertex_components_masked(mesh, Some(&active));
     ctl.poll()?;
     d.shells = ncomp;
-    let nesting = shell_nesting_for_components(mesh, Some(&active), &comp_of, ncomp, &edges);
+    let (n_edge, edge_comp_of) = face_components_masked_with_edges(mesh, Some(&active), &edges);
+    let nesting = shell_nesting_for_components(mesh, Some(&active), &edge_comp_of, n_edge, &edges);
     ctl.poll()?;
     let mut inverted = 0usize;
     let mut total = 0.0;

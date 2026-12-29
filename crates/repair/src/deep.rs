@@ -240,10 +240,20 @@ fn partial_message(category: &str, count: usize, remaining: usize, post: &Diagno
 fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue> {
     let mut out = Vec::with_capacity(issues.len());
     for mut issue in issues {
+        let found_for_self = if issue.category == "self_intersections" {
+            issue
+                .detail
+                .get("found_pairs")
+                .and_then(|v| v.as_u64())
+                .map(|v| v as usize)
+                .unwrap_or(issue.count)
+        } else {
+            issue.count
+        };
         match residual_for(&issue.category, post) {
             Some(0) => {
                 if issue.outcome == "partial" || issue.outcome == "unfixed" {
-                    issue.fixed = Some(fixed_message(&issue.category, issue.count));
+                    issue.fixed = Some(fixed_message(&issue.category, found_for_self));
                 }
                 issue.outcome = "fixed".to_string();
                 for k in ["remaining", "boundary_edges"] {
@@ -251,11 +261,19 @@ fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue
                         issue.detail.insert(k.to_string(), serde_json::json!(0));
                     }
                 }
-                // `intersecting_pairs` keeps the pre-repair count (D-F13-2
-                // JSON contract); residual counts live in the issue copy.
-                if issue.category != "self_intersections"
-                    && issue.detail.contains_key("intersecting_pairs")
-                {
+                if issue.category == "self_intersections" {
+                    // D-F13-9: count / intersecting_pairs are remaining pairs;
+                    // preserve the pre-repair count when it differs.
+                    issue.count = 0;
+                    issue
+                        .detail
+                        .insert("intersecting_pairs".to_string(), serde_json::json!(0));
+                    if found_for_self != 0 {
+                        issue
+                            .detail
+                            .insert("found_pairs".to_string(), serde_json::json!(found_for_self));
+                    }
+                } else if issue.detail.contains_key("intersecting_pairs") {
                     issue
                         .detail
                         .insert("intersecting_pairs".to_string(), serde_json::json!(0));
@@ -280,7 +298,7 @@ fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue
                 }
                 if issue.outcome == "partial" || issue.outcome == "unfixed" {
                     issue.fixed = Some(if issue.category == "self_intersections" {
-                        crate::self_intersection_residual_sentence(issue.count, rem)
+                        crate::self_intersection_residual_sentence(found_for_self, rem)
                     } else {
                         partial_message(&issue.category, issue.count, rem, post)
                     });
@@ -290,9 +308,17 @@ fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue
                         issue.detail.insert(k.to_string(), serde_json::json!(rem));
                     }
                 }
-                if issue.category != "self_intersections"
-                    && issue.detail.contains_key("intersecting_pairs")
-                {
+                if issue.category == "self_intersections" {
+                    issue.count = rem;
+                    issue
+                        .detail
+                        .insert("intersecting_pairs".to_string(), serde_json::json!(rem));
+                    if found_for_self != rem {
+                        issue
+                            .detail
+                            .insert("found_pairs".to_string(), serde_json::json!(found_for_self));
+                    }
+                } else if issue.detail.contains_key("intersecting_pairs") {
                     issue
                         .detail
                         .insert("intersecting_pairs".to_string(), serde_json::json!(rem));

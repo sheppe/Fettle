@@ -4,7 +4,9 @@
 
 use fettle_geom::{
     DiagnoseOptions, Mesh, Vec3, diagnose_welded, diagnose_welded_with,
-    normalize_shell_orientation, shapes::box_mesh, shell_nesting, strict_watertight,
+    normalize_shell_orientation,
+    shapes::{box_mesh, icosphere},
+    shell_nesting, strict_watertight,
 };
 
 fn append(dst: &mut Mesh, src: &Mesh) {
@@ -93,42 +95,37 @@ fn valid_cavity_at_depth_one_is_negative_expected_and_preserved() {
 }
 
 #[test]
-fn inverted_cavity_positive_at_odd_depth_is_counted_and_flipped() {
-    // Reversed cavity with positive volume is the wrong orientation.
-    let mut m = nested(&[(-5.0, 5.0, false), (-2.0, 2.0, false)]);
+fn positive_shell_at_odd_depth_is_never_inverted_or_flipped() {
+    // Negative-root parity (D-F13-8): outer solid + positive embedded solid at
+    // depth 1 + a legitimate negative cavity at depth 1. The positive shell has
+    // the "wrong" sign for odd depth but must never be counted or flipped.
+    let mut m = nested(&[(-10.0, 10.0, false), (-4.0, 4.0, false), (-9.0, -8.0, true)]);
+    let before = m.signed_volume();
     let info = shell_nesting(&m);
-    let cavity = info.iter().find(|s| s.depth == 1).expect("cavity shell");
-    assert!(!cavity.expected_positive);
+    assert_eq!(info.len(), 3, "{info:?}");
+    let positive = info
+        .iter()
+        .find(|s| s.volume > 0.0 && s.depth == 1)
+        .expect("positive depth-1 shell");
+    assert!(!positive.expected_positive);
     assert!(
-        cavity.inverted,
-        "positive at odd depth is inverted: {cavity:?}"
+        !positive.inverted,
+        "positive shells are never inverted: {positive:?}"
     );
-    assert!(!cavity.legitimate_cavity);
+    assert!(!positive.legitimate_cavity);
+    let cavity = info
+        .iter()
+        .find(|s| s.volume < 0.0 && s.depth == 1)
+        .expect("negative cavity shell");
+    assert!(cavity.legitimate_cavity && !cavity.inverted, "{cavity:?}");
     let d = diagnose_welded(&m);
-    assert_eq!(d.inverted_shells, 1, "{d:?}");
-    assert_eq!(d.shells, 2);
-
-    let before_faces = m.tris.len();
+    assert_eq!(d.inverted_shells, 0, "{d:?}");
+    assert_eq!(d.shells, 3);
     let stats = normalize_shell_orientation(&mut m);
-    assert_eq!(stats.shells_flipped, 1);
-    assert_eq!(stats.faces_flipped, 12);
-    assert_eq!(stats.inverted_shells, 1);
-    assert_eq!(
-        stats.legitimate_cavities, 1,
-        "after flip the cavity is legitimate"
-    );
-    assert_eq!(m.tris.len(), before_faces);
-    let after = shell_nesting(&m);
-    let cavity_after = after.iter().find(|s| s.depth == 1).unwrap();
-    assert!(cavity_after.volume < 0.0);
-    assert!(!cavity_after.inverted);
-    let d = diagnose_welded(&m);
-    assert_eq!(d.inverted_shells, 0);
-    // Normalization is idempotent on the fixed mesh.
-    let mut again = m.clone();
-    let s2 = normalize_shell_orientation(&mut again);
-    assert_eq!(s2.shells_flipped, 0);
-    assert_eq!(again.tris, m.tris);
+    assert_eq!(stats.shells_flipped, 0);
+    assert_eq!(stats.faces_flipped, 0);
+    assert_eq!(stats.legitimate_cavities, 1);
+    assert!((m.signed_volume() - before).abs() < 1e-9);
 }
 
 #[test]
@@ -292,22 +289,21 @@ fn diagnose_options_bound_is_explicit_and_default_stays_50k() {
 }
 
 #[test]
-fn numerically_negligible_inner_shell_is_treated_as_degenerate_debris() {
-    // A 0.02 mm closed cube inside a 10 mm cube has ~8e-9 of the total volume:
-    // orientation sign on such debris is numerically meaningless and must not
-    // drive flips or be reported as an inverted cavity.
-    let mut m = nested(&[(-5.0, 5.0, false), (-2.0, -1.98, false)]);
+fn tiny_positive_inner_debris_is_never_flagged_even_beside_a_cavity() {
+    // Owlbear-like tiny positive inner components: negative-root parity must
+    // ignore them (no flip, no inverted count) regardless of tiny volume.
+    let mut m = nested(&[(-5.0, 5.0, false), (-2.0, -1.98, false), (-4.5, -4.0, true)]);
     let before = m.signed_volume();
     let info = shell_nesting(&m);
-    assert_eq!(info.len(), 2, "{info:?}");
+    assert_eq!(info.len(), 3, "{info:?}");
     let tiny = info
         .iter()
         .min_by(|a, b| a.volume.abs().total_cmp(&b.volume.abs()))
         .unwrap();
-    assert!(tiny.closed);
+    assert!(tiny.volume > 0.0 && tiny.closed);
     assert!(
         !tiny.inverted,
-        "negligible shell must not be inverted: {tiny:?}"
+        "positive debris must not be inverted: {tiny:?}"
     );
     assert!(!tiny.legitimate_cavity);
     let d = diagnose_welded(&m);
@@ -316,4 +312,63 @@ fn numerically_negligible_inner_shell_is_treated_as_degenerate_debris() {
     assert_eq!(stats.shells_flipped, 0, "{stats:?}");
     assert_eq!(stats.faces_flipped, 0);
     assert!((m.signed_volume() - before).abs() < 1e-9);
+}
+
+#[test]
+fn tangent_cavity_is_classified_by_majority_samples() {
+    let mut m = icosphere(10.0, 2);
+    let mut inner = icosphere(4.0, 2);
+    for p in &mut inner.positions {
+        p.z -= 6.0; // touches the outer south pole at z = -10
+        // Pitfall: modifying then flipping below; translate only here.
+    }
+    for t in &mut inner.tris {
+        t.swap(1, 2);
+    }
+    append(&mut m, &inner);
+    let info = shell_nesting(&m);
+    assert_eq!(info.len(), 2, "{info:?}");
+    let cavity = info
+        .iter()
+        .find(|s| s.volume < 0.0)
+        .expect("negative shell");
+    assert_eq!(
+        cavity.depth, 1,
+        "tangent cavity is still inside: {cavity:?}"
+    );
+    assert!(cavity.legitimate_cavity && !cavity.inverted, "{cavity:?}");
+    assert!(
+        !cavity.ambiguous,
+        "majority samples clear tangency: {cavity:?}"
+    );
+    assert_eq!(diagnose_welded(&m).inverted_shells, 0);
+    let before = m.signed_volume();
+    let stats = normalize_shell_orientation(&mut m);
+    assert_eq!(stats.shells_flipped, 0);
+    assert!((m.signed_volume() - before).abs() < 1e-9);
+}
+
+#[test]
+fn coincident_opposite_shells_are_ambiguous_and_left_unchanged() {
+    let mut m = cube(-5.0, 5.0, false);
+    append(&mut m, &cube(-5.0, 5.0, true));
+    let info = shell_nesting(&m);
+    assert_eq!(info.len(), 2, "{info:?}");
+    let negative = info
+        .iter()
+        .find(|s| s.volume < 0.0)
+        .expect("negative shell");
+    assert!(
+        negative.ambiguous,
+        "coincident boundary samples are ambiguous: {negative:?}"
+    );
+    assert!(!negative.inverted);
+    assert!(!negative.legitimate_cavity);
+    let d = diagnose_welded(&m);
+    assert_eq!(d.inverted_shells, 0, "{d:?}");
+    let before = m.tris.clone();
+    let stats = normalize_shell_orientation(&mut m);
+    assert_eq!(stats.shells_flipped, 0, "{stats:?}");
+    assert_eq!(stats.faces_flipped, 0);
+    assert_eq!(m.tris, before);
 }

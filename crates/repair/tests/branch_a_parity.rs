@@ -3,8 +3,8 @@
 //! parity through the repair pipeline.
 
 use fettle_geom::{
-    Mesh, Vec3, count_self_intersections,
-    shapes::{grid_cube, icosphere},
+    Mesh, Vec3, count_self_intersections, diagnose_welded,
+    shapes::{box_mesh, grid_cube, icosphere},
     strict_watertight, weld_exact,
 };
 use fettle_repair::{
@@ -237,12 +237,14 @@ fn cavity_repair_preserves_volume_and_winding() {
 }
 
 #[test]
-fn truly_inverted_inner_shell_is_fixed_by_repair() {
-    // Both spheres outward: the inner shell is at odd depth and must be flipped
-    // to a negative-volume cavity.
+fn embedded_positive_inner_shell_is_left_unchanged() {
+    // Negative-root parity (D-F13-8): a positive inner shell at odd depth is
+    // not a parity mismatch and must not be flipped into a cavity.
     let mesh = cavity_mesh(false);
     let outer_vol = icosphere(10.0, 2).signed_volume();
     let inner_vol = icosphere(5.0, 2).signed_volume();
+    let before_vol = mesh.signed_volume();
+    assert!((before_vol - (outer_vol + inner_vol)).abs() < 1e-6);
     let o = RepairOptions {
         validate_with_kernel: false,
         ..RepairOptions::default()
@@ -250,15 +252,61 @@ fn truly_inverted_inner_shell_is_fixed_by_repair() {
     let out = repair_with_options(&mesh, &o);
     let after_vol = out.mesh.signed_volume();
     assert!(
-        (after_vol - (outer_vol - inner_vol)).abs() < 1e-4,
-        "meshes with an inverted cavity must be corrected: {after_vol} vs {}",
-        outer_vol - inner_vol
+        (after_vol - before_vol).abs() < 1e-4,
+        "positive embedded shell must keep its sign: {before_vol} -> {after_vol}"
+    );
+    assert_eq!(out.report.pre.inverted_shells, 0);
+    assert_eq!(out.report.post.inverted_shells, 0);
+    assert!(
+        out.report
+            .actions_taken
+            .iter()
+            .all(|a| a.code != "flip_shells"),
+        "positive shell must not be flipped: {:?}",
+        out.report.actions_taken
     );
     let info = fettle_geom::shell_nesting(&out.mesh);
     assert_eq!(info.len(), 2);
-    let cavity = info.iter().find(|s| s.depth == 1).expect("cavity shell");
-    assert!(cavity.closed && cavity.volume < 0.0 && !cavity.inverted);
+    assert!(info.iter().all(|s| !s.inverted));
+    assert!(info.iter().all(|s| s.volume > 0.0));
+}
+
+#[test]
+fn truly_inverted_outer_shell_is_fixed_by_repair() {
+    // A closed negative shell at even depth (depth 0) is a real inverted root
+    // and must still be flipped outward.
+    let mut mesh = icosphere(10.0, 2);
+    flip_all(&mut mesh);
+    let before_vol = mesh.signed_volume();
+    assert!(before_vol < 0.0);
+    let o = RepairOptions {
+        validate_with_kernel: false,
+        ..RepairOptions::default()
+    };
+    let out = repair_with_options(&mesh, &o);
+    let after_vol = out.mesh.signed_volume();
+    assert!(
+        (after_vol + before_vol).abs() < 1e-4,
+        "inverted root must be flipped outward: {before_vol} -> {after_vol}"
+    );
+    assert!(after_vol > 0.0);
+    assert_eq!(out.report.pre.inverted_shells, 1);
     assert_eq!(out.report.post.inverted_shells, 0);
+    let issue = out
+        .report
+        .issues
+        .iter()
+        .find(|i| i.category == "flipped_normals")
+        .expect("inverted root must be fixed via flipped_normals");
+    assert_eq!(issue.outcome, "fixed");
+    assert!(
+        out.report
+            .actions_taken
+            .iter()
+            .any(|a| a.code == "flip_shells"),
+        "{:?}",
+        out.report.actions_taken
+    );
 }
 
 #[test]
@@ -334,4 +382,27 @@ fn boolean_cleanup_preserves_legitimate_cavity() {
     let cavity = info.iter().find(|s| s.depth == 1).expect("cavity shell");
     assert!(cavity.closed && cavity.volume < 0.0 && !cavity.inverted);
     assert_eq!(info.iter().filter(|s| s.inverted).count(), 0);
+}
+
+#[test]
+fn unoriented_face_count_skips_legitimate_cavity_but_flags_real_inversion() {
+    let mut m = box_mesh(Vec3::splat(-10.0), Vec3::splat(20.0));
+    let mut cavity = box_mesh(Vec3::splat(-7.0), Vec3::splat(14.0));
+    flip_all(&mut cavity);
+    append_mesh(&mut m, &cavity, Vec3::ZERO);
+    let mut separate = box_mesh(Vec3::new(25.0, 0.0, 0.0), Vec3::splat(2.0));
+    flip_all(&mut separate);
+    append_mesh(&mut m, &separate, Vec3::ZERO);
+    let d = diagnose_welded(&m);
+    assert_eq!(
+        d.inverted_shells, 1,
+        "only the separate depth-0 shell is inverted: {d:?}"
+    );
+    // Exactly the 12 faces of the separate inverted cube; the 12-face
+    // legitimate cavity must not be flagged.
+    assert_eq!(fettle_repair::count_unoriented_faces(&m, &d), 12, "{d:?}");
+    let stats = fettle_geom::normalize_shell_orientation(&mut m);
+    assert_eq!(stats.shells_flipped, 1);
+    assert_eq!(stats.legitimate_cavities, 1);
+    assert_eq!(stats.faces_flipped, 12);
 }

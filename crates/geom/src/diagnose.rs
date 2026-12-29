@@ -147,10 +147,20 @@ pub fn diagnose_welded_with(mesh: &Mesh, opts: &DiagnoseOptions) -> Diagnostics 
     // Connected components on active faces. Diagnostics report
     // vertex-connected components (independent checker definition); repair
     // uses edge-connected components internally for orientation/merging.
-    let (ncomp, comp_of) = vertex_components_masked(mesh, Some(&active));
+    let (ncomp, _comp_of) = vertex_components_masked(mesh, Some(&active));
     d.shells = ncomp;
-    let nesting =
-        crate::orient::shell_nesting_for_components(mesh, Some(&active), &comp_of, ncomp, &edges);
+    // Parity uses edge-connected face components so diagnostics agree with
+    // normalize_shell_orientation (the reported `shells` count keeps its
+    // existing vertex-connected independent-checker definition).
+    let (n_edge, edge_comp_of) =
+        crate::orient::face_components_masked_with_edges(mesh, Some(&active), &edges);
+    let nesting = crate::orient::shell_nesting_for_components(
+        mesh,
+        Some(&active),
+        &edge_comp_of,
+        n_edge,
+        &edges,
+    );
     let mut inverted = 0usize;
     let mut total = 0.0;
     for shell in &nesting {

@@ -29,9 +29,10 @@ pub use pinch::{
 };
 
 use fettle_geom::{
-    Diagnostics, FxHashMap, FxHashSet, Mesh, boundary_loops, build_edges, diagnose_welded,
-    edge_groups, face_components, find_intersecting_pairs, normalize_shell_orientation,
-    orient_consistent, weld_exact, weld_tolerance,
+    Diagnostics, FxHashMap, FxHashSet, Mesh, boundary_loops, build_edges, build_edges_masked,
+    diagnose_welded, edge_groups, face_components, face_components_masked_with_edges,
+    find_intersecting_pairs, normalize_shell_orientation, orient_consistent,
+    shell_nesting_for_components, weld_exact, weld_tolerance,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -510,11 +511,10 @@ pub(crate) fn self_intersection_residual_sentence(found: usize, remaining: usize
             found - remaining
         )
     } else {
-        // Only reachable before DR9-F2 (repair passes adding pairs): stay
-        // honest with both counts instead of claiming a negative resolved
-        // delta.
+        // Repair's own passes increased the pair count (e.g. before DR9-F2
+        // tuning lands): report both found and remaining explicitly.
         format!(
-            "Could not fix: {found} self-intersections (blocking) — {remaining} intersecting triangle pairs remain after repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair."
+            "Could not fix: {found} found, {remaining} remain after repair (blocking) — intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair."
         )
     }
 }
@@ -1386,24 +1386,24 @@ fn repair_with_control_impl(
                     Some("Fixed: self-intersections resolved.".to_string()),
                 )
             };
+            let found_pairs = pre.self_intersections;
+            let remaining_pairs = post.self_intersections;
+            let mut detail: Vec<(&str, serde_json::Value)> =
+                vec![("intersecting_pairs", serde_json::json!(remaining_pairs))];
+            if found_pairs != remaining_pairs {
+                detail.push(("found_pairs", serde_json::json!(found_pairs)));
+            }
             push(
                 "self_intersections",
                 "blocking",
-                pre.self_intersections,
+                remaining_pairs,
                 outcome,
                 format!(
                     "Found {} (blocking) — faces pass through each other.",
-                    plural(
-                        pre.self_intersections,
-                        "self-intersection",
-                        "self-intersections"
-                    )
+                    plural(found_pairs, "self-intersection", "self-intersections")
                 ),
                 fixed,
-                &[(
-                    "intersecting_pairs",
-                    serde_json::json!(pre.self_intersections),
-                )],
+                &detail,
             );
         }
 
@@ -1900,23 +1900,17 @@ pub fn count_unoriented_faces(mesh: &Mesh, post: &Diagnostics) -> usize {
         }
     }
     if post.inverted_shells > 0 {
-        let (ncomp, comp_of) = fettle_geom::vertex_components_masked(mesh, Some(&active));
-        let mut vols = vec![0.0f64; ncomp];
-        for (fi, t) in mesh.tris.iter().enumerate() {
-            if !active[fi] {
-                continue;
-            }
-            let c = comp_of[fi];
-            if c == u32::MAX {
-                continue;
-            }
-            let a = mesh.positions[t[0] as usize];
-            let b = mesh.positions[t[1] as usize];
-            let cp = mesh.positions[t[2] as usize];
-            vols[c as usize] += a.dot(b.cross(cp)) / 6.0;
-        }
+        // Flag only parity-mismatched shells (negative at even depth), not
+        // legitimate negative-volume cavities (D-F13-8).
+        let edges = build_edges_masked(mesh, Some(&active));
+        let (ncomp, comp_of) = face_components_masked_with_edges(mesh, Some(&active), &edges);
+        let nesting = shell_nesting_for_components(mesh, Some(&active), &comp_of, ncomp, &edges);
+        let wrong: Vec<bool> = nesting
+            .iter()
+            .map(|s| (s.closed && s.inverted) || (!s.closed && s.volume < 0.0))
+            .collect();
         for (fi, &c) in comp_of.iter().enumerate() {
-            if active[fi] && c != u32::MAX && vols[c as usize] < 0.0 {
+            if active[fi] && c != u32::MAX && wrong.get(c as usize).copied().unwrap_or(false) {
                 flagged.insert(fi as u32);
             }
         }
@@ -2603,6 +2597,22 @@ mod tests {
                 .actions_taken
                 .iter()
                 .any(|a| a.code == "merge_overlapping_shells")
+        );
+    }
+
+    #[test]
+    fn self_intersection_residual_copy_contract() {
+        assert_eq!(
+            self_intersection_residual_sentence(785, 785),
+            "Could not fix: 785 self-intersections (blocking) — repair left all 785 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair."
+        );
+        assert_eq!(
+            self_intersection_residual_sentence(900, 100),
+            "Could not fix: 100 self-intersections (blocking) — 800 of 900 intersecting triangle pairs resolved; 100 remain. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair."
+        );
+        assert_eq!(
+            self_intersection_residual_sentence(785, 1037),
+            "Could not fix: 785 found, 1037 remain after repair (blocking) — intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair."
         );
     }
 }
