@@ -53,6 +53,7 @@ fn first_run_onboarding_card_has_single_centred_surface_and_actions() {
         "Start a model",
         "Import a model or drop a file here",
         "Import a model…",
+        "Make a lithophane…",
         "Add primitive",
         "Box",
         "Cylinder",

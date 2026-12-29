@@ -661,6 +661,23 @@ pub struct LithophaneDlg {
     pub error: String,
 }
 
+impl Default for LithophaneDlg {
+    /// Shared image-to-lithophane defaults for the start card and the Modify
+    /// menu entry (D-F12-1): 50×50 mm, 0.8–3.0 mm thickness, 0.5 mm resolution.
+    fn default() -> Self {
+        Self {
+            image: String::new(),
+            width: "50".into(),
+            height: "50".into(),
+            min_t: "0.8".into(),
+            max_t: "3.0".into(),
+            resolution: "0.5".into(),
+            invert: false,
+            error: String::new(),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum SnapChoice {
     Grid,
@@ -983,6 +1000,11 @@ enum StatusLevel {
 /// D9 threshold: operations targeting a primary mesh with more than this
 /// many triangles run on the background worker (same rule as repair).
 const LONG_OP_TRI_THRESHOLD: usize = 50_000;
+
+/// Start-card outer dimensions (D-F12-2): 440 px wide at the default window
+/// and 264 px tall at both supported sizes, clamped to tiny viewports.
+const ONBOARDING_CARD_W: f32 = 440.0;
+const ONBOARDING_CARD_H: f32 = 264.0;
 
 /// Primitive palette shared by onboarding chips and the toolbar Add menu.
 fn primitive_catalog() -> [(&'static str, &'static str, PrimSpec); 6] {
@@ -4576,16 +4598,7 @@ impl FettleApp {
                         }
                         if menu_item(ui, "Image to Lithophane…", None, true, None, None) {
                             ui.close();
-                            self.dialog = Some(Dialog::Lithophane(LithophaneDlg {
-                                image: String::new(),
-                                width: "50".into(),
-                                height: "50".into(),
-                                min_t: "0.8".into(),
-                                max_t: "3.0".into(),
-                                resolution: "0.5".into(),
-                                invert: false,
-                                error: String::new(),
-                            }));
+                            self.dialog = Some(Dialog::Lithophane(LithophaneDlg::default()));
                         }
                     });
                     // ---- Help ----
@@ -7081,10 +7094,11 @@ impl FettleApp {
     }
 
     fn onboarding_card(&mut self, ui: &mut Ui, rect: egui::Rect) {
-        // UX_SPEC §3: 440x220 card, centred horizontally and vertically at 46%
-        // of the viewport height; 8 px radius, card scrim + subtle border.
-        let card_w = 440.0f32.min((rect.width() - 32.0).max(280.0));
-        let card_h = 220.0f32.min((rect.height() - 16.0).max(180.0));
+        // UX_SPEC §3: 440×264 card (extra height for the lithophane entry,
+        // D-F12-2), centred horizontally and vertically at 46% of the
+        // viewport height; 8 px radius, card scrim + subtle border.
+        let card_w = ONBOARDING_CARD_W.min((rect.width() - 32.0).max(280.0));
+        let card_h = ONBOARDING_CARD_H.min((rect.height() - 16.0).max(180.0));
         let center = egui::pos2(rect.center().x, rect.top() + rect.height() * 0.46);
         let card_rect = egui::Rect::from_center_size(center, Vec2::new(card_w, card_h));
         {
@@ -7155,6 +7169,21 @@ impl FettleApp {
                 .clicked()
             {
                 self.start_import();
+            }
+            let lithophane_btn = ui.add(
+                egui::Button::new(
+                    RichText::new("Make a lithophane…")
+                        .size(theme::BUTTON_SIZE)
+                        .color(theme::TEXT_PRIMARY),
+                )
+                .corner_radius(egui::CornerRadius::same(theme::RADIUS as u8))
+                .min_size(Vec2::new(176.0, 32.0)),
+            );
+            if lithophane_btn
+                .on_hover_text("Make a lithophane from an image (PNG)")
+                .clicked()
+            {
+                self.dialog = Some(Dialog::Lithophane(LithophaneDlg::default()));
             }
             ui.add(
                 egui::Label::new(
