@@ -37,3 +37,8 @@
   - **93 PASS** — card (401,259)–(840,522) 440×264 / (256,167)–(664,430) 409×264 inclusive, centres 620.5/460 = viewport centres, 46 % anchor; rows/gaps measured; resize back OK.
   - **UX-12-1 CLOSED**, no new findings, 0 open P0/P1/P2.
 - **R3 writer brief committed + dispatched** (`briefs/r3-writer.md`): CHANGELOG, `docs/user-guide.md` start-screen/lithophane update, `CLOSEOUT.md`.
+
+## 2026-12-28 — Writer R3 DONE (`381b8a1`) + coordinator final gate + STATUS
+- **@technical-writer** — `381b8a1` `docs(phase3-fix12): writer close-out — user guide, changelog, CLOSEOUT`: `CHANGELOG.md` (+1 Added: "Make a lithophane…" on the Start a model card), `docs/user-guide.md` (+2/−2: start-screen/lithophane mention), `docs/phase3-fix12/CLOSEOUT.md` (70 lines); check_docs 27/27.
+- **Coordinator final gate** on settled tree (`git diff 414f567 HEAD -- crates` empty): fmt OK; clippy `-D warnings` exit 0; workspace **315 passed / 0 failed / 0 ignored** (62 suites); SPDX **101/101**; layers OK; docs **27/27**.
+- **`STATUS.md` — Phase 3.8-fix 5 (phase3-fix12) PASS**, code pin `414f567`, 0 open P0/P1/P2. Push pending (notification-turn block; awaits the user).
