@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "pair_probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Tester geometry probe for phase3-fix13: ungated self-intersection pair count + shell summary of an STL (tester-owned)."
+
+[[bin]]
+name = "pair_probe"
+path = "src/main.rs"
+
+[dependencies]
+fettle-geom = { path = "../../../crates/geom" }
+fettle-io = { path = "../../../crates/io" }
+serde_json = "1"

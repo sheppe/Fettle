@@ -1,0 +1,303 @@
+{
+ "name": "cavity_sphere",
+ "group": "cavity",
+ "fixture": "sphere_cavity",
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/baseline_work/probes_work/generated/sphere_cavity.stl",
+ "input_sha256": "0f5d727b9be5e9cb6772d4050990541dff1e0f7504c8b1f72059986ae3a3eb5c",
+ "exit": 0,
+ "wall_s": 0.117,
+ "timeout": false,
+ "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/baseline_work/probes_work/repaired/cavity_sphere.repaired.stl",
+ "output_exists": true,
+ "output_sha256": "6dc4765a47e29e3bc4c67073953b29c90de386ca9467a5409e403a9fe7ed33d1",
+ "result_line": "Result: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.",
+ "stdout": "Found 2208 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong.\nFixed: reoriented 2208 faces.\nFound 2 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nLeft unchanged: 2 disconnected pieces (warning) \u2014 removing them could delete intended parts.\nResult: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.\n",
+ "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/baseline_work/probes_work/generated/sphere_cavity.stl\n[repair] repairing 6176 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/baseline_work/probes_work/repaired/cavity_sphere.repaired.stl\n",
+ "report_file": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/baseline_work/probes_work/repaired/cavity_sphere.repair.json",
+ "report": {
+  "verdict": "repaired",
+  "actions_taken": [
+   {
+    "code": "flip_shells",
+    "count": 1,
+    "message": "Flipped 1 inside-out shell(s) so their faces point outward."
+   }
+  ],
+  "result": {
+   "status": "repaired",
+   "triangles": 6176,
+   "watertight": true,
+   "volume_mm3": 35651.98985686715,
+   "issues_found": 1,
+   "issues_fixed": 1,
+   "issues_remaining": 0,
+   "warnings": 1,
+   "simplify": null
+  },
+  "issues": [
+   {
+    "category": "flipped_normals",
+    "severity": "warning",
+    "count": 2208,
+    "outcome": "fixed",
+    "found": "Found 2208 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong.",
+    "fixed": "Fixed: reoriented 2208 faces.",
+    "detail": {
+     "faces_flipped": 2208,
+     "inconsistent_edges": 0,
+     "inverted_shells": 1,
+     "remaining_inconsistent_edges": 0,
+     "remaining_inverted_shells": 0
+    }
+   },
+   {
+    "category": "disconnected_pieces",
+    "severity": "warning",
+    "count": 2,
+    "outcome": "unchanged",
+    "found": "Found 2 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.",
+    "fixed": "Left unchanged: 2 disconnected pieces (warning) \u2014 removing them could delete intended parts.",
+    "detail": {
+     "shells": 2
+    }
+   }
+  ],
+  "notes": [],
+  "warnings": [],
+  "geometry_changed": true,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 35651.989857)",
+  "triangles_before": 6176,
+  "triangles_after": 6176,
+  "volume_before": 31363.279354496583,
+  "volume_after": 35651.98985686715,
+  "pre": {
+   "input_vertices": 18528,
+   "vertices": 3092,
+   "triangles": 6176,
+   "bbox_min": [
+    -20.02626609802246,
+    -20.02626609802246,
+    -20.02626609802246
+   ],
+   "bbox_max": [
+    20.02626609802246,
+    20.02626609802246,
+    20.02626609802246
+   ],
+   "bbox_diag": 69.37302073533806,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 2,
+   "inverted_shells": 1,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 31363.279354496583,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 18528,
+   "vertices": 3092,
+   "triangles": 6176,
+   "bbox_min": [
+    -20.02626609802246,
+    -20.02626609802246,
+    -20.02626609802246
+   ],
+   "bbox_max": [
+    20.02626609802246,
+    20.02626609802246,
+    20.02626609802246
+   ],
+   "bbox_diag": 69.37302073533806,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 2,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 35651.98985686715,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues_found_legacy": [
+   {
+    "code": "orientation",
+    "count": 2208,
+    "message": "Found 2208 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong."
+   },
+   {
+    "code": "multiple_shells",
+    "count": 2,
+    "message": "Found 2 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional."
+   }
+  ]
+ },
+ "pair_input": {
+  "exit": 0,
+  "wall_s": 0.059,
+  "timeout": false,
+  "stderr_tail": "",
+  "data": {
+   "bytes": 308884,
+   "diag": {
+    "boundary_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "inconsistent_edges": 0,
+    "inverted_shells": 1,
+    "loose_vertices": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "shells": 2,
+    "triangles": 6176,
+    "volume": 31363.279354496583,
+    "watertight": true
+   },
+   "input_vertices": 18528,
+   "pairs": {
+    "cap": 200000,
+    "capped": false,
+    "count": 0,
+    "distinct_faces": 0,
+    "elapsed_s": 0.024865288,
+    "faces_bbox": null
+   },
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/baseline_work/probes_work/generated/sphere_cavity.stl",
+   "shell_stats": {
+    "components": 2,
+    "negative_volume_shells": 1,
+    "shells": [
+     {
+      "signed_volume": 33507.634605681866,
+      "triangles": 3968
+     },
+     {
+      "signed_volume": -2144.3552511852836,
+      "triangles": 2208
+     }
+    ]
+   },
+   "signed_volume": 31363.27935449661,
+   "strict_watertight": true,
+   "timing": {
+    "pairs_s": 0.024865288,
+    "total_s": 0.057292477,
+    "weld_s": 0.00106416
+   },
+   "triangles": 6176,
+   "vertices": 3092
+  }
+ },
+ "pair_output": {
+  "exit": 0,
+  "wall_s": 0.046,
+  "timeout": false,
+  "stderr_tail": "",
+  "data": {
+   "bytes": 308884,
+   "diag": {
+    "boundary_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "inconsistent_edges": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": true,
+    "shells": 2,
+    "triangles": 6176,
+    "volume": 35651.98985686715,
+    "watertight": true
+   },
+   "input_vertices": 18528,
+   "pairs": {
+    "cap": 200000,
+    "capped": false,
+    "count": 0,
+    "distinct_faces": 0,
+    "elapsed_s": 0.021193491,
+    "faces_bbox": null
+   },
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/baseline_work/probes_work/repaired/cavity_sphere.repaired.stl",
+   "shell_stats": {
+    "components": 2,
+    "negative_volume_shells": 0,
+    "shells": [
+     {
+      "signed_volume": 33507.634605681866,
+      "triangles": 3968
+     },
+     {
+      "signed_volume": 2144.3552511852836,
+      "triangles": 2208
+     }
+    ]
+   },
+   "signed_volume": 35651.989856867185,
+   "strict_watertight": true,
+   "timing": {
+    "pairs_s": 0.021193491,
+    "total_s": 0.04522818,
+    "weld_s": 0.001093395
+   },
+   "triangles": 6176,
+   "vertices": 3092
+  }
+ },
+ "check_mesh_input": {
+  "triangles": 6176,
+  "watertight": true,
+  "signed_volume": 31363.279354496583,
+  "connected_components": 2,
+  "inverted_shells": 0,
+  "cavity_shells": 1,
+  "boundary_edges": 0,
+  "non_manifold_edges": 0,
+  "non_manifold_vertices": 0,
+  "orientation_inconsistent_edges": 0,
+  "duplicate_faces": 0,
+  "degenerate_triangles": 0,
+  "loose_vertices": 0,
+  "strict": true,
+  "_wall_s": 0.281,
+  "_exit": 0
+ },
+ "check_mesh_output": {
+  "triangles": 6176,
+  "watertight": true,
+  "signed_volume": 35651.98985686715,
+  "connected_components": 2,
+  "inverted_shells": 0,
+  "cavity_shells": 0,
+  "boundary_edges": 0,
+  "non_manifold_edges": 0,
+  "non_manifold_vertices": 0,
+  "orientation_inconsistent_edges": 0,
+  "duplicate_faces": 0,
+  "degenerate_triangles": 0,
+  "loose_vertices": 0,
+  "strict": true,
+  "_wall_s": 0.346,
+  "_exit": 0
+ }
+}

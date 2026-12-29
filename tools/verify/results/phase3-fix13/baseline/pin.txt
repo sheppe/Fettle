@@ -1,0 +1,30 @@
+Phase 3.8-fix 6 (phase3-fix13) — baseline pin (DR13-T3)
+==========================================================
+
+Code pin:  33eb9a8892eaebf31a16f9f47fb49c103e479844  (`docs(phase3-fix12): STATUS — PASS at 414f567; TEAM_LOG close-out`)
+Brief HEAD: `33eb9a8` (confirmed); capture HEAD `ef24cab` adds `docs/phase3-fix13/**` only
+(`git diff --stat 33eb9a8..ef24cab` = 6 docs/brief files; `git diff 33eb9a8..ef24cab -- crates tools` empty).
+
+Baseline build: clean `git archive 33eb9a8` tree -> `baseline-src/`, `cargo build --release
+-p fettle-cli -p fettle-app`, 3m49s, BUILD_EXIT=0; pinned copies in scratch `tester/pin/`:
+
+  fettle      c316087d3bd6c2d61ebc6378aa448005f755c92c4edcc1b447d4713c886f64ed  (pin/fettle = fettle-baseline-33eb9a8)
+  fettle-app  dd480e5a7eb161312c76e623a0de894c7e82c4a8f1aa323e3436e7441b4ce426  (pin/fettle-app)
+  pair_probe  fb0bee75bd0b549bd41899799774c670e47d55c07ba9591e1b4d3898741a7fda  (pin/pair_probe-baseline-33eb9a8,
+              `tools/verify/pair_probe` built against the `33eb9a8` crates in baseline-src/)
+
+Owner fixtures (scratch copies `tester/fixtures/`, read-only originals in
+`~/.hermes/cache/scratch/fettle-bool/`, never committed; sha checked on every probe run):
+
+  dragon_head_1.stl           16f71859270dcfb87d82ef3e49bfe604fd0b1e639f0263f55801a115f2fcb253
+  dragon_repaired.stl         b972c440c25065b5b0e9883454afc664bda6da28f638bbfcb064694b85c3e3d0
+  Owlbear_Cub_01_32mm.stl     36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df
+  owlbear_repaired.stl        b4a92c1e0b8eba902abc278f89b492e0a0d1f90aef67340ee57aa33bdfbb5baf
+
+Generated fixtures (scratch `baseline_work/generated/`, sha pinned in summary.json):
+
+  cube_clean.stl        f6afb6e521950541f63ed981d79e85afd153d6fbf8410032d5ade6ba1924e684  120,000 tris
+  cube_spike_120k.stl   5eb96ded5044001cf89ccbe2dda2b6c4a657beb9402c9b6a8fd1bd62e1efdfd3  120,000 tris
+  sphere_cavity.stl     0f5d727b9be5e9cb6772d4050990541dff1e0f7504c8b1f72059986ae3a3eb5c  6,176 tris (r20 - r8)
+  sphere_inverted.stl   fdaa13d437a6ee00ff9e8bf06fb2479f50c0c06ee74ef7f353fe7aca3d290bfb  3,968 tris
+  owl_sub5_out.stl      7fb8e09a6e9910dcb8c3b895d741c760255c4a647143b8f0bceead9af14ecf98  1,600,970 tris

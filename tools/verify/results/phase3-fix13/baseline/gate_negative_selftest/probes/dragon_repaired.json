@@ -1,0 +1,299 @@
+{
+ "name": "dragon_repaired",
+ "group": "branch_a",
+ "fixture": "dragon_repaired",
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/fixtures/dragon_repaired.stl",
+ "input_sha256": "b972c440c25065b5b0e9883454afc664bda6da28f638bbfcb064694b85c3e3d0",
+ "exit": 0,
+ "wall_s": 2.268,
+ "timeout": false,
+ "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/baseline_work/probes_work/repaired/dragon_repaired.repaired.stl",
+ "output_exists": true,
+ "output_sha256": "809bef1a4ba9076b2fab2fbd3438de980b1a6d366585d136a2fe761ce44c5dd7",
+ "result_line": "Result: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+ "stdout": "Found 19 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Checked \u2014 1 warning, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.\n",
+ "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/fixtures/dragon_repaired.stl\n[repair] repairing 500040 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/baseline_work/probes_work/repaired/dragon_repaired.repaired.stl\n",
+ "report_file": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/baseline_work/probes_work/repaired/dragon_repaired.repair.json",
+ "report": {
+  "verdict": "checked",
+  "actions_taken": [],
+  "result": {
+   "status": "checked",
+   "triangles": 500040,
+   "watertight": true,
+   "volume_mm3": 352046.59502020566,
+   "issues_found": 0,
+   "issues_fixed": 0,
+   "issues_remaining": 0,
+   "warnings": 1,
+   "simplify": null
+  },
+  "issues": [
+   {
+    "category": "thin_walls",
+    "severity": "warning",
+    "count": 19,
+    "outcome": "unchanged",
+    "found": "Found 19 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+    "fixed": null,
+    "detail": {
+     "areas": 19,
+     "min_thickness_mm": 0.014,
+     "threshold_mm": 0.8
+    }
+   }
+  ],
+  "notes": [
+   {
+    "code": "self_intersections_unchecked",
+    "level": "info",
+    "message": "Note: self-intersections were not checked for meshes above 50,000 triangles."
+   }
+  ],
+  "warnings": [],
+  "geometry_changed": false,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 352046.595020)",
+  "triangles_before": 500040,
+  "triangles_after": 500040,
+  "volume_before": 352046.59502020566,
+  "volume_after": 352046.59502020566,
+  "pre": {
+   "input_vertices": 1500120,
+   "vertices": 250006,
+   "triangles": 500040,
+   "bbox_min": [
+    -1.2982309272047132e-07,
+    5.739428161177784e-06,
+    1.6100239008665085e-06
+   ],
+   "bbox_max": [
+    102.57644653320312,
+    199.99998474121094,
+    132.95114135742188
+   ],
+   "bbox_diag": 261.1473234993197,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": false,
+   "watertight": true,
+   "volume": 352046.59502020566,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 1500120,
+   "vertices": 250006,
+   "triangles": 500040,
+   "bbox_min": [
+    -1.2982309272047132e-07,
+    5.739428161177784e-06,
+    1.6100239008665085e-06
+   ],
+   "bbox_max": [
+    102.57644653320312,
+    199.99998474121094,
+    132.95114135742188
+   ],
+   "bbox_diag": 261.1473234993197,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": false,
+   "watertight": true,
+   "volume": 352046.59502020566,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues_found_legacy": [
+   {
+    "code": "issue",
+    "count": 19,
+    "message": "Found 19 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+   }
+  ]
+ },
+ "pair_input": {
+  "exit": 0,
+  "wall_s": 2.587,
+  "timeout": false,
+  "stderr_tail": "",
+  "data": {
+   "bytes": 25002084,
+   "diag": {
+    "boundary_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "inconsistent_edges": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": false,
+    "shells": 1,
+    "triangles": 500040,
+    "volume": 352046.59502020566,
+    "watertight": true
+   },
+   "input_vertices": 1500120,
+   "pairs": {
+    "cap": 200000,
+    "capped": false,
+    "count": 1401,
+    "distinct_faces": 1315,
+    "elapsed_s": 2.118330549,
+    "faces_bbox": [
+     [
+      22.049978256225586,
+      0.003953045699745417,
+      21.596572875976562
+     ],
+     [
+      73.10625457763672,
+      138.83168029785156,
+      125.9073257446289
+     ]
+    ]
+   },
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/fixtures/dragon_repaired.stl",
+   "shell_stats": {
+    "components": 1,
+    "negative_volume_shells": 0,
+    "shells": [
+     {
+      "signed_volume": 352046.59502020566,
+      "triangles": 500040
+     }
+    ]
+   },
+   "signed_volume": 352046.59502022265,
+   "strict_watertight": true,
+   "timing": {
+    "pairs_s": 2.118330549,
+    "total_s": 2.579737665,
+    "weld_s": 0.100225819
+   },
+   "triangles": 500040,
+   "vertices": 250006
+  }
+ },
+ "pair_output": {
+  "exit": 0,
+  "wall_s": 2.587,
+  "timeout": false,
+  "stderr_tail": "",
+  "data": {
+   "bytes": 25002084,
+   "diag": {
+    "boundary_edges": 0,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "inconsistent_edges": 0,
+    "inverted_shells": 0,
+    "loose_vertices": 0,
+    "non_manifold_edges": 0,
+    "non_manifold_vertices": 0,
+    "self_intersections": 0,
+    "self_intersections_checked": false,
+    "shells": 1,
+    "triangles": 500040,
+    "volume": 352046.59502020566,
+    "watertight": true
+   },
+   "input_vertices": 1500120,
+   "pairs": {
+    "cap": 200000,
+    "capped": false,
+    "count": 1401,
+    "distinct_faces": 1315,
+    "elapsed_s": 2.104795256,
+    "faces_bbox": [
+     [
+      22.049978256225586,
+      0.003953045699745417,
+      21.596572875976562
+     ],
+     [
+      73.10625457763672,
+      138.83168029785156,
+      125.9073257446289
+     ]
+    ]
+   },
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/baseline_work/probes_work/repaired/dragon_repaired.repaired.stl",
+   "shell_stats": {
+    "components": 1,
+    "negative_volume_shells": 0,
+    "shells": [
+     {
+      "signed_volume": 352046.59502020566,
+      "triangles": 500040
+     }
+    ]
+   },
+   "signed_volume": 352046.59502022265,
+   "strict_watertight": true,
+   "timing": {
+    "pairs_s": 2.104795256,
+    "total_s": 2.5809152969999998,
+    "weld_s": 0.101634662
+   },
+   "triangles": 500040,
+   "vertices": 250006
+  }
+ },
+ "check_mesh_input": {
+  "triangles": 500040,
+  "watertight": true,
+  "signed_volume": 352046.59502020566,
+  "connected_components": 1,
+  "inverted_shells": 0,
+  "cavity_shells": 0,
+  "boundary_edges": 0,
+  "non_manifold_edges": 0,
+  "non_manifold_vertices": 0,
+  "orientation_inconsistent_edges": 0,
+  "duplicate_faces": 0,
+  "degenerate_triangles": 0,
+  "loose_vertices": 0,
+  "strict": true,
+  "_wall_s": 14.249,
+  "_exit": 0
+ },
+ "check_mesh_output": {
+  "triangles": 500040,
+  "watertight": true,
+  "signed_volume": 352046.59502020566,
+  "connected_components": 1,
+  "inverted_shells": 0,
+  "cavity_shells": 0,
+  "boundary_edges": 0,
+  "non_manifold_edges": 0,
+  "non_manifold_vertices": 0,
+  "orientation_inconsistent_edges": 0,
+  "duplicate_faces": 0,
+  "degenerate_triangles": 0,
+  "loose_vertices": 0,
+  "strict": true,
+  "_wall_s": 13.592,
+  "_exit": 0
+ }
+}
