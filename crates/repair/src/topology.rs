@@ -10,19 +10,19 @@
 
 use crate::{RepairControl, RepairStop};
 use fettle_geom::FxHashMap;
-use fettle_geom::diagnose::{
-    SCALE_MAX_MM, SCALE_MIN_MM, SELF_INTERSECTION_MAX_PAIRS, SELF_INTERSECTION_MAX_TRIS,
-};
+use fettle_geom::diagnose::{DiagnoseOptions, SCALE_MAX_MM, SCALE_MIN_MM};
 use fettle_geom::edge::EdgeIndex;
 use fettle_geom::intersect::count_self_intersections;
 use fettle_geom::{
-    Diagnostics, Mesh, Vec3, build_edges_masked, edge_summary, vertex_components_masked,
+    Diagnostics, Mesh, Vec3, build_edges_masked, edge_summary, shell_nesting_for_components,
+    vertex_components_masked,
 };
 
-/// Cancellable equivalent of `fettle_geom::diagnose_welded`.
+/// Cancellable equivalent of `fettle_geom::diagnose_welded_with`.
 pub(crate) fn diagnose_welded_polled(
     mesh: &Mesh,
     ctl: &RepairControl<'_>,
+    opts: &DiagnoseOptions,
 ) -> Result<Diagnostics, RepairStop> {
     ctl.poll()?;
     let n_tris = mesh.tris.len();
@@ -74,30 +74,14 @@ pub(crate) fn diagnose_welded_polled(
     let (ncomp, comp_of) = vertex_components_masked(mesh, Some(&active));
     ctl.poll()?;
     d.shells = ncomp;
-    let mut vols = vec![0.0f64; ncomp];
-    for (fi, t) in mesh.tris.iter().enumerate() {
-        if fi & 0x3fff == 0 {
-            ctl.poll()?;
-        }
-        if !active[fi] {
-            continue;
-        }
-        let c = comp_of[fi];
-        if c == u32::MAX {
-            continue;
-        }
-        let a = mesh.positions[t[0] as usize];
-        let b = mesh.positions[t[1] as usize];
-        let cp = mesh.positions[t[2] as usize];
-        // Match the independent checker: per-face /6 accumulation in the same
-        // triangle order (important for tiny mixed-winding cancellation).
-        vols[c as usize] += a.dot(b.cross(cp)) / 6.0;
-    }
+    let nesting = shell_nesting_for_components(mesh, Some(&active), &comp_of, ncomp, &edges);
+    ctl.poll()?;
     let mut inverted = 0usize;
     let mut total = 0.0;
-    for v in &vols {
-        total += *v;
-        if *v < 0.0 {
+    for shell in &nesting {
+        // Same per-face /6 accumulation order as the geometry crate.
+        total += shell.volume;
+        if shell.inverted {
             inverted += 1;
         }
     }
@@ -130,10 +114,10 @@ pub(crate) fn diagnose_welded_polled(
     ctl.poll()?;
     d.non_manifold_vertices = count_vertex_fans_polled(mesh, ei, ctl)?;
 
-    if n_tris <= SELF_INTERSECTION_MAX_TRIS {
+    if opts.check_self_intersections && n_tris <= opts.self_intersection_max_tris {
         ctl.poll()?;
         d.self_intersections =
-            count_self_intersections(mesh, Some(&active), SELF_INTERSECTION_MAX_PAIRS);
+            count_self_intersections(mesh, Some(&active), opts.self_intersection_max_pairs);
         ctl.poll()?;
         d.self_intersections_checked = true;
     }
@@ -467,7 +451,8 @@ mod tests {
         let cancel = AtomicBool::new(false);
         let ctl = RepairControl::new(&cancel);
         let want = diagnose_welded(&a);
-        let got = diagnose_welded_polled(&a, &ctl).expect("not cancelled");
+        let got =
+            diagnose_welded_polled(&a, &ctl, &DiagnoseOptions::default()).expect("not cancelled");
         assert_eq!(
             serde_json::to_value(&want).unwrap(),
             serde_json::to_value(&got).unwrap()
@@ -479,7 +464,8 @@ mod tests {
         deg.positions.push(mid);
         deg.tris.push([0, 1, mi]);
         let want = diagnose_welded(&deg);
-        let got = diagnose_welded_polled(&deg, &ctl).expect("not cancelled");
+        let got =
+            diagnose_welded_polled(&deg, &ctl, &DiagnoseOptions::default()).expect("not cancelled");
         assert_eq!(
             serde_json::to_value(&want).unwrap(),
             serde_json::to_value(&got).unwrap()

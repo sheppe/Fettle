@@ -3,7 +3,9 @@
 //! convert. Human output follows docs/phase0/ux.md + docs/phase1/ux.md;
 //! `--json` writes `fettle.repair-report/1` / `fettle.convert-report/1`.
 
-use fettle_geom::{Diagnostics, Mesh, diagnose, diagnose_welded, strict_watertight};
+use fettle_geom::{
+    DiagnoseOptions, Diagnostics, Mesh, diagnose_welded, diagnose_with, strict_watertight,
+};
 use fettle_io::{Format, IoError, IoNote, ReadMesh, read_mesh_ex, write_mesh_colored};
 use fettle_ops::OpReason;
 use fettle_repair::{
@@ -287,10 +289,14 @@ struct Artifact {
 
 /// D5-style artifact check: serialize to binary STL and re-read in memory.
 fn artifact_from_mesh(mesh: &Mesh) -> Artifact {
+    artifact_from_mesh_with(mesh, &DiagnoseOptions::default())
+}
+
+fn artifact_from_mesh_with(mesh: &Mesh, diag_opts: &DiagnoseOptions) -> Artifact {
     let bytes = fettle_io::stl::write_binary(mesh);
     match fettle_io::stl::read_ex(&bytes) {
         Ok((m, _)) => {
-            let diag = diagnose(&m);
+            let diag = diagnose_with(&m, diag_opts);
             let unoriented_faces = fettle_repair::count_unoriented_faces(&m, &diag);
             Artifact {
                 strict: strict_watertight(&diag),
@@ -309,8 +315,12 @@ fn artifact_from_mesh(mesh: &Mesh) -> Artifact {
 }
 
 fn artifact_from_file(path: &str) -> Result<Artifact, String> {
+    artifact_from_file_with(path, &DiagnoseOptions::default())
+}
+
+fn artifact_from_file_with(path: &str, diag_opts: &DiagnoseOptions) -> Result<Artifact, String> {
     let rm = read_input(path)?;
-    let diag = diagnose(&rm.mesh);
+    let diag = diagnose_with(&rm.mesh, diag_opts);
     let unoriented_faces = fettle_repair::count_unoriented_faces(&rm.mesh, &diag);
     Ok(Artifact {
         strict: strict_watertight(&diag),
@@ -904,6 +914,7 @@ fn cmd_repair(args: &[String]) -> i32 {
         wall_thickness_mm: Some(thickness),
         ..RepairOptions::default()
     };
+    let diag_opts = fettle_repair::repair_diagnose_options(&opts);
     let (mut report, mut final_mesh) = if deep {
         let deep_opts = DeepRepairOptions {
             max_rounds,
@@ -999,7 +1010,7 @@ fn cmd_repair(args: &[String]) -> i32 {
         if let Err(e) = write_output(out, &final_mesh, None) {
             fail(&e);
         }
-        match artifact_from_file(out) {
+        match artifact_from_file_with(out, &diag_opts) {
             Ok(a) => a,
             Err(e) => {
                 let _ = std::fs::remove_file(out);
@@ -1007,7 +1018,7 @@ fn cmd_repair(args: &[String]) -> i32 {
             }
         }
     } else {
-        artifact_from_mesh(&final_mesh)
+        artifact_from_mesh_with(&final_mesh, &diag_opts)
     };
     reconcile_report(
         &mut report,

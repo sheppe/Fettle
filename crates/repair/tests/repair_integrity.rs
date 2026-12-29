@@ -110,11 +110,15 @@ fn residual_orientation_is_counted_as_blocking_remaining_issue() {
 }
 
 #[test]
-fn large_mesh_report_discloses_unchecked_self_intersections() {
+fn large_mesh_above_configured_bound_discloses_unchecked_self_intersections() {
     let mesh = fettle_geom::shapes::grid_cube(65, 20.0);
     assert!(mesh.tris.len() > 50_000, "fixture tris {}", mesh.tris.len());
     let mut o = opts();
     o.validate_with_kernel = false;
+    // Branch A's repair bound is 2,000,000 triangles by default; lower it for
+    // this fixture so the above-bound Branch B disclosure path stays covered
+    // without allocating a multi-million-triangle mesh.
+    o.self_intersection_max_tris = fettle_geom::diagnose::SELF_INTERSECTION_MAX_TRIS;
     let out = repair_with_options(&mesh, &o);
     let r = &out.report;
     assert!(!r.post.self_intersections_checked);
@@ -126,12 +130,12 @@ fn large_mesh_report_discloses_unchecked_self_intersections() {
     assert_eq!(note.level, "info");
     assert_eq!(
         note.message,
-        "Note: self-intersections were not checked for meshes above 50,000 triangles."
+        "Note: self-intersections were not checked for meshes above 2,000,000 triangles."
     );
     let sentence = fettle_repair::report_result_sentence(r, r.result.watertight);
     assert!(
         sentence.ends_with(
-            " Note: self-intersections were not checked for meshes above 50,000 triangles."
+            " Note: self-intersections were not checked for meshes above 2,000,000 triangles."
         ),
         "{sentence}"
     );
@@ -142,7 +146,7 @@ fn large_mesh_report_discloses_unchecked_self_intersections() {
     );
     assert_eq!(
         json["notes"][0]["message"],
-        "Note: self-intersections were not checked for meshes above 50,000 triangles."
+        "Note: self-intersections were not checked for meshes above 2,000,000 triangles."
     );
     assert_eq!(json["post"]["self_intersections_checked"], false);
 

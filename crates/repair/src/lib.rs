@@ -38,6 +38,10 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
+/// Repair's default self-intersection diagnostic triangle bound (D-F13-1
+/// Branch A). Non-repair callers keep the geometry crate's 50,000 default.
+pub const REPAIR_SELF_INTERSECTION_MAX_TRIS: usize = 2_000_000;
+
 /// Why a cancellable repair stopped before producing a result (internal; the
 /// public cancellable entry points return `None` for cancellation).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -255,6 +259,9 @@ pub struct RepairOptions {
     /// Upper triangle bound for the overlapping-shell merge (BVH intersection
     /// scan), keeping huge clean meshes on the fast path.
     pub overlap_merge_max_tris: usize,
+    /// Upper triangle bound for repair's self-intersection diagnostic check
+    /// (D-F13-1 Branch A). Non-repair diagnostics keep the 50,000 default.
+    pub self_intersection_max_tris: usize,
     /// Optional advisory wall-thickness threshold in millimetres. `None`
     /// disables the check (default); the CLI enables 0.8 mm by default.
     pub wall_thickness_mm: Option<f64>,
@@ -268,8 +275,18 @@ impl Default for RepairOptions {
             validate_with_kernel: true,
             kernel_validate_max_tris: 6_000_000,
             overlap_merge_max_tris: 500_000,
+            self_intersection_max_tris: REPAIR_SELF_INTERSECTION_MAX_TRIS,
             wall_thickness_mm: None,
         }
+    }
+}
+
+/// Explicit diagnostic options used by every repair pass (D-F13-1).
+pub fn repair_diagnose_options(opts: &RepairOptions) -> fettle_geom::DiagnoseOptions {
+    fettle_geom::DiagnoseOptions {
+        check_self_intersections: true,
+        self_intersection_max_tris: opts.self_intersection_max_tris,
+        self_intersection_max_pairs: fettle_geom::diagnose::SELF_INTERSECTION_MAX_PAIRS,
     }
 }
 
@@ -327,6 +344,10 @@ pub struct BooleanCleanupOutcome {
 pub fn cleanup_boolean_output(input: &Mesh) -> BooleanCleanupOutcome {
     let opts = RepairOptions {
         validate_with_kernel: false,
+        // Boolean cleanup is called by non-repair callers (booleans::finish);
+        // keep the historical 50k diagnostic budget instead of Branch A's
+        // larger repair bound.
+        self_intersection_max_tris: fettle_geom::diagnose::SELF_INTERSECTION_MAX_TRIS,
         ..RepairOptions::default()
     };
     let mut noop = |_phase: &str, _round: usize, _done: usize, _total: usize| {};
@@ -459,21 +480,42 @@ fn result_thin_wall_suffix(report: &RepairReport) -> String {
     String::new()
 }
 
-/// Exact UX D-F9-4 Branch B disclosure for meshes whose self-intersection
-/// check was skipped because the triangle count exceeds the diagnostic bound.
+/// Exact UX D-F13-1 Branch B disclosure for meshes whose self-intersection
+/// check was skipped because the triangle count exceeds repair's 2,000,000
+/// triangle bound.
 pub const SELF_INTERSECTIONS_UNCHECKED_NOTE: &str =
-    "Note: self-intersections were not checked for meshes above 50,000 triangles.";
+    "Note: self-intersections were not checked for meshes above 2,000,000 triangles.";
 
 pub(crate) fn sync_self_intersection_disclosure(notes: &mut Vec<ReportNote>, post: &Diagnostics) {
     notes.retain(|n| n.code != "self_intersections_unchecked");
-    if !post.self_intersections_checked
-        && post.triangles > fettle_geom::diagnose::SELF_INTERSECTION_MAX_TRIS
-    {
+    if !post.self_intersections_checked {
         notes.push(ReportNote {
             code: "self_intersections_unchecked".to_string(),
             level: "info".to_string(),
             message: SELF_INTERSECTIONS_UNCHECKED_NOTE.to_string(),
         });
+    }
+}
+
+/// Shared residual self-intersection copy for a checked repair (D-F13-2).
+/// `found` is the pre-repair pair count and `remaining` the post count.
+pub(crate) fn self_intersection_residual_sentence(found: usize, remaining: usize) -> String {
+    if remaining == found {
+        format!(
+            "Could not fix: {found} self-intersections (blocking) — repair left all {found} intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair."
+        )
+    } else if remaining < found {
+        format!(
+            "Could not fix: {remaining} self-intersections (blocking) — {} of {found} intersecting triangle pairs resolved; {remaining} remain. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+            found - remaining
+        )
+    } else {
+        // Only reachable before DR9-F2 (repair passes adding pairs): stay
+        // honest with both counts instead of claiming a negative resolved
+        // delta.
+        format!(
+            "Could not fix: {found} self-intersections (blocking) — {remaining} intersecting triangle pairs remain after repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair."
+        )
     }
 }
 
@@ -640,7 +682,8 @@ fn repair_with_control_impl(
     let (mut mesh, wstats) = weld_exact(input);
     ctl.poll()?;
     progress("diagnose");
-    let mut pre = topology::diagnose_welded_polled(&mesh, ctl)?;
+    let diag_opts = repair_diagnose_options(opts);
+    let mut pre = topology::diagnose_welded_polled(&mesh, ctl, &diag_opts)?;
     ctl.poll()?;
     pre.input_vertices = input.positions.len();
     pre.loose_vertices = wstats.loose_input_vertices;
@@ -1063,7 +1106,7 @@ fn repair_with_control_impl(
 
     // ---- 9. validate + report ----
     progress("validate");
-    let mut post = topology::diagnose_welded_polled(&mesh, ctl)?;
+    let mut post = topology::diagnose_welded_polled(&mesh, ctl, &diag_opts)?;
     ctl.poll()?;
     post.input_vertices = mesh.positions.len();
     post.loose_vertices = 0;
@@ -1331,9 +1374,9 @@ fn repair_with_control_impl(
                 } else {
                     (
                         "unfixed",
-                        Some(format!(
-                            "Could not fix: {} self-intersections (blocking) — overlapping shells were not merged ({} intersecting pair(s) remain). Still the mesh is not a clean solid. Try: inspect overlapping shell pairs and kernel boolean union.",
-                            pre.self_intersections, post.self_intersections
+                        Some(self_intersection_residual_sentence(
+                            pre.self_intersections,
+                            post.self_intersections,
                         )),
                     )
                 }
@@ -1661,7 +1704,6 @@ fn repair_with_control_impl(
     // only on a strictly watertight repaired mesh and skips wrong-scale files.
     if let Some(threshold_mm) = opts.wall_thickness_mm
         && !pre.scale_warning
-        && post.self_intersections == 0
         && strict_watertight(&post)
     {
         progress("thickness");

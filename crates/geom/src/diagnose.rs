@@ -16,6 +16,26 @@ pub const SELF_INTERSECTION_MAX_PAIRS: usize = 100_000;
 pub const SCALE_MIN_MM: f64 = 0.5;
 pub const SCALE_MAX_MM: f64 = 5000.0;
 
+/// Opt-in diagnostic bounds (D-F13-1). Non-repair callers keep the default
+/// 50,000-triangle / 100,000-pair self-intersection budget; repair passes an
+/// explicit option up to its larger bound so large meshes get an honest check.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DiagnoseOptions {
+    pub check_self_intersections: bool,
+    pub self_intersection_max_tris: usize,
+    pub self_intersection_max_pairs: usize,
+}
+
+impl Default for DiagnoseOptions {
+    fn default() -> Self {
+        Self {
+            check_self_intersections: true,
+            self_intersection_max_tris: SELF_INTERSECTION_MAX_TRIS,
+            self_intersection_max_pairs: SELF_INTERSECTION_MAX_PAIRS,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Diagnostics {
     pub input_vertices: usize,
@@ -48,9 +68,14 @@ pub struct Diagnostics {
 /// triangle soup with no shared indices), keeps unreferenced input vertices
 /// counted as `loose_vertices`, then runs all checks.
 pub fn diagnose(mesh: &Mesh) -> Diagnostics {
+    diagnose_with(mesh, &DiagnoseOptions::default())
+}
+
+/// [`diagnose`] with explicit self-intersection bounds (D-F13-1).
+pub fn diagnose_with(mesh: &Mesh, opts: &DiagnoseOptions) -> Diagnostics {
     let input_vertices = mesh.positions.len();
     let (welded, stats) = weld_exact(mesh);
-    let mut d = diagnose_welded(&welded);
+    let mut d = diagnose_welded_with(&welded, opts);
     d.input_vertices = input_vertices;
     d.loose_vertices = stats.loose_input_vertices;
     d
@@ -72,6 +97,11 @@ pub fn strict_watertight(d: &Diagnostics) -> bool {
 
 /// Diagnostics on an already-welded indexed mesh (no loose input vertices).
 pub fn diagnose_welded(mesh: &Mesh) -> Diagnostics {
+    diagnose_welded_with(mesh, &DiagnoseOptions::default())
+}
+
+/// [`diagnose_welded`] with explicit self-intersection bounds (D-F13-1).
+pub fn diagnose_welded_with(mesh: &Mesh, opts: &DiagnoseOptions) -> Diagnostics {
     let n_tris = mesh.tris.len();
     let n_verts = mesh.positions.len();
     let bbox = mesh.bbox();
@@ -119,27 +149,14 @@ pub fn diagnose_welded(mesh: &Mesh) -> Diagnostics {
     // uses edge-connected components internally for orientation/merging.
     let (ncomp, comp_of) = vertex_components_masked(mesh, Some(&active));
     d.shells = ncomp;
-    let mut vols = vec![0.0f64; ncomp];
-    for (fi, t) in mesh.tris.iter().enumerate() {
-        if !active[fi] {
-            continue;
-        }
-        let c = comp_of[fi];
-        if c == u32::MAX {
-            continue;
-        }
-        let a = mesh.positions[t[0] as usize];
-        let b = mesh.positions[t[1] as usize];
-        let cp = mesh.positions[t[2] as usize];
-        // Match the independent checker: per-face /6 accumulation in the same
-        // triangle order (important for tiny mixed-winding cancellation).
-        vols[c as usize] += a.dot(b.cross(cp)) / 6.0;
-    }
+    let nesting =
+        crate::orient::shell_nesting_for_components(mesh, Some(&active), &comp_of, ncomp, &edges);
     let mut inverted = 0usize;
     let mut total = 0.0;
-    for v in &vols {
-        total += *v;
-        if *v < 0.0 {
+    for shell in &nesting {
+        // Same per-face /6 accumulation order as the independent checker.
+        total += shell.volume;
+        if shell.inverted {
             inverted += 1;
         }
     }
@@ -173,10 +190,11 @@ pub fn diagnose_welded(mesh: &Mesh) -> Diagnostics {
     let (fan, _) = analyze_vertex_fans_with_edge_index(mesh, Some(ei), false);
     d.non_manifold_vertices = fan.nonmanifold_vertices;
 
-    // Self-intersections (bounded by triangle count for diagnostics).
-    if n_tris <= SELF_INTERSECTION_MAX_TRIS {
+    // Self-intersections (bounded by the caller's diagnostic budget; repair
+    // opts into a larger bound via DiagnoseOptions).
+    if opts.check_self_intersections && n_tris <= opts.self_intersection_max_tris {
         d.self_intersections =
-            count_self_intersections(mesh, Some(&active), SELF_INTERSECTION_MAX_PAIRS);
+            count_self_intersections(mesh, Some(&active), opts.self_intersection_max_pairs);
         d.self_intersections_checked = true;
     }
 

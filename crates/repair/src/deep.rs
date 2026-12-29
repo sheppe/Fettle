@@ -246,10 +246,19 @@ fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue
                     issue.fixed = Some(fixed_message(&issue.category, issue.count));
                 }
                 issue.outcome = "fixed".to_string();
-                for k in ["remaining", "boundary_edges", "intersecting_pairs"] {
+                for k in ["remaining", "boundary_edges"] {
                     if issue.detail.contains_key(k) {
                         issue.detail.insert(k.to_string(), serde_json::json!(0));
                     }
+                }
+                // `intersecting_pairs` keeps the pre-repair count (D-F13-2
+                // JSON contract); residual counts live in the issue copy.
+                if issue.category != "self_intersections"
+                    && issue.detail.contains_key("intersecting_pairs")
+                {
+                    issue
+                        .detail
+                        .insert("intersecting_pairs".to_string(), serde_json::json!(0));
                 }
                 if issue.category == "flipped_normals" {
                     for k in [
@@ -270,12 +279,23 @@ fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue
                     issue.outcome = "partial".to_string();
                 }
                 if issue.outcome == "partial" || issue.outcome == "unfixed" {
-                    issue.fixed = Some(partial_message(&issue.category, issue.count, rem, post));
+                    issue.fixed = Some(if issue.category == "self_intersections" {
+                        crate::self_intersection_residual_sentence(issue.count, rem)
+                    } else {
+                        partial_message(&issue.category, issue.count, rem, post)
+                    });
                 }
-                for k in ["remaining", "boundary_edges", "intersecting_pairs"] {
+                for k in ["remaining", "boundary_edges"] {
                     if issue.detail.contains_key(k) {
                         issue.detail.insert(k.to_string(), serde_json::json!(rem));
                     }
+                }
+                if issue.category != "self_intersections"
+                    && issue.detail.contains_key("intersecting_pairs")
+                {
+                    issue
+                        .detail
+                        .insert("intersecting_pairs".to_string(), serde_json::json!(rem));
                 }
                 if issue.category == "flipped_normals" {
                     if issue.detail.contains_key("inconsistent_edges")
@@ -383,6 +403,7 @@ fn deep_repair_impl(
     cancel: &AtomicBool,
 ) -> Result<DeepRepairOutcome, RepairStop> {
     let start = Instant::now();
+    let diag_opts = crate::repair_diagnose_options(opts);
     let max_rounds = deep.max_rounds.max(1);
     let max_time = if deep.max_time_s.is_finite() && deep.max_time_s > 0.0 {
         deep.max_time_s
@@ -492,7 +513,7 @@ fn deep_repair_impl(
         if ctl.should_stop() == Some(RepairStop::Cancelled) {
             return Err(RepairStop::Cancelled);
         }
-        let diag = match crate::topology::diagnose_welded_polled(&mesh, &ctl) {
+        let diag = match crate::topology::diagnose_welded_polled(&mesh, &ctl, &diag_opts) {
             Ok(d) => d,
             Err(RepairStop::Cancelled) => return Err(RepairStop::Cancelled),
             Err(RepairStop::TimedOut) => {
@@ -539,14 +560,14 @@ fn deep_repair_impl(
     let have_round = first_report.is_some();
     let final_ctl = RepairControl::new(cancel);
     let final_diag = if have_round {
-        crate::topology::diagnose_welded_polled(&final_mesh, &final_ctl)
+        crate::topology::diagnose_welded_polled(&final_mesh, &final_ctl, &diag_opts)
             .map_err(|_| RepairStop::Cancelled)?
     } else {
         let welded = weld_exact(&final_mesh).0;
         if cancel.load(Ordering::Relaxed) {
             return Err(RepairStop::Cancelled);
         }
-        crate::topology::diagnose_welded_polled(&welded, &final_ctl)
+        crate::topology::diagnose_welded_polled(&welded, &final_ctl, &diag_opts)
             .map_err(|_| RepairStop::Cancelled)?
     };
     let strict_post = strict_watertight(&final_diag);
@@ -563,7 +584,6 @@ fn deep_repair_impl(
     if have_round
         && let Some(threshold_mm) = opts.wall_thickness_mm
         && !final_diag.scale_warning
-        && final_diag.self_intersections == 0
         && strict_post
     {
         if cancel.load(Ordering::Relaxed) {
