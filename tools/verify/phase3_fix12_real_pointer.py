@@ -570,9 +570,9 @@ def click_xy(x, y, settle=0.7):
     time.sleep(settle)
 
 
-def click_win(b):
+def click_win(b, settle=0.7):
     """Click centre of a window-relative rect."""
-    click_xy(GEOM['X'] + (b['l'] + b['r']) / 2, GEOM['Y'] + (b['t'] + b['b']) / 2)
+    click_xy(GEOM['X'] + (b['l'] + b['r']) / 2, GEOM['Y'] + (b['t'] + b['b']) / 2, settle=settle)
 
 
 def fill_field_at(rect, text):
@@ -583,6 +583,18 @@ def fill_field_at(rect, text):
     time.sleep(0.2)
     xdo('type', '--delay', 4, text)
     time.sleep(0.3)
+
+
+def find_image_field(im, mroot):
+    """The `Image file` TextEdit: egui paints TextEdit backgrounds with
+    theme::VIEWPORT_BG (18,21,26); the Image file field is the only wide
+    edit (~250 px) in the dialog body (the five numeric fields are 90 px)."""
+    comps = color_components(im, (18, 21, 26), 2,
+                             (mroot['l'] + 2, mroot['t'] + 2, mroot['r'] - 2, mroot['b'] - 2),
+                             min_w=180, max_w=330, min_h=22, max_h=36, fill_ratio=0.8)
+    if not comps:
+        return None
+    return min(comps, key=lambda c: c['t'])
 
 
 def find_edit_near(im, modal_root, label_root):
@@ -683,18 +695,18 @@ def phase_after(results):
         card = card_capture(size, name, results, f'{name}_card')
         entry = card.get('entry_button')
         if entry:
-            # hover -> tooltip
-            xdo('mousemove', int(GEOM['X'] + (entry['l'] + entry['r']) / 2),
-                int(GEOM['Y'] + (entry['t'] + entry['b']) / 2))
-            time.sleep(0.3)
-            for _ in range(6):
-                xdo('mousemove_relative', '--', '1', '0')
-                time.sleep(0.25)
+            # hover -> tooltip: move once and let the pointer rest (egui shows
+            # the tooltip after ~0.5 s without pointer movement)
+            cx = int(GEOM['X'] + (entry['l'] + entry['r']) / 2)
+            cy = int(GEOM['Y'] + (entry['t'] + entry['b']) / 2)
+            xdo('mousemove', cx, cy)
+            time.sleep(1.4)
             tip_img = shot(f'{name}_entry_tooltip')
-            tip_lines = ocr_lines(tip_img, region=(GEOM['X'], GEOM['Y'] + 40, GEOM['X'] + GEOM['W'], GEOM['Y'] + GEOM['H'] - 40), scale=2)
-            tip_hits = [t['text'] for t in tip_lines if ('lithoph' in t['norm'] or 'image' in t['norm'] or 'png' in t['norm'])]
+            treg = (cx - 280, cy + 10, cx + 280, cy + 110)
+            tip_lines = ocr_lines(tip_img, region=treg, scale=2)
             results['captures'][f'{name}_entry_tooltip'] = dict(
                 shot=tip_img.name, hover=dict(x=entry['l'], y=entry['t'], w=entry['w'], h=entry['h']),
+                ocr_region_root=list(treg),
                 ocr_lithophane_or_image=[t['text'] for t in tip_lines if any(k in t['norm'] for k in ('lithoph', 'png', 'image'))],
                 all_lines=[t['text'] for t in tip_lines])
             log(f'[{name}] tooltip lines: {results["captures"][f"{name}_entry_tooltip"]["ocr_lithophane_or_image"]}')
@@ -715,10 +727,12 @@ def phase_after(results):
                          r=dlg['modal']['r'] + GEOM['X'], b=dlg['modal']['b'] + GEOM['Y'],
                          w=dlg['modal']['w'], h=dlg['modal']['h'])
             im = Image.open(img).convert('RGB')
-            for b in modal_buttons(im, mroot):
-                if b['kind'] == 'secondary' and b['w'] <= 120:
-                    cancel = rel(b)
-                    break
+            # Cancel is the bottom-most secondary fill in the dialog footer
+            # (Browse… sits in the body, above it).
+            sec = [b for b in modal_buttons(im, mroot)
+                   if b['kind'] == 'secondary' and b['w'] <= 120 and b['inside_modal']]
+            if sec:
+                cancel = rel(max(sec, key=lambda b: b['b']))
         if cancel:
             click_win(cancel, settle=0.9)
         else:
@@ -749,17 +763,11 @@ def phase_after(results):
             mroot = dict(l=dlg2['modal']['l'] + GEOM['X'], t=dlg2['modal']['t'] + GEOM['Y'],
                          r=dlg2['modal']['r'] + GEOM['X'], b=dlg2['modal']['b'] + GEOM['Y'],
                          w=dlg2['modal']['w'], h=dlg2['modal']['h'])
-            lab = None
-            for r in dlg2['rows']:
-                if r['norm'].startswith('image'):
-                    lab = dict(l=r['l'] + GEOM['X'], t=r['t'] + GEOM['Y'], r=r['r'] + GEOM['X'], b=r['b'] + GEOM['Y'])
-                    break
-            edit = find_edit_near(im, mroot, lab) if lab else None
+            edit = find_image_field(im, mroot)
             if edit:
                 fill_field_at(rel(edit), png_s)
             else:
                 log(f'[{name}] !! Image file edit field not found')
-            click_win(dlg2['buttons'][0], settle=0.0) if False else None
             prim = [b for b in dlg2['buttons'] if b['kind'] == 'primary']
             if prim:
                 click_win(prim[0], settle=0.4)
@@ -810,12 +818,7 @@ def phase_after(results):
             mroot = dict(l=d0['modal']['l'] + GEOM['X'], t=d0['modal']['t'] + GEOM['Y'],
                          r=d0['modal']['r'] + GEOM['X'], b=d0['modal']['b'] + GEOM['Y'],
                          w=d0['modal']['w'], h=d0['modal']['h'])
-            lab = None
-            for r in d0['rows']:
-                if r['norm'].startswith('image'):
-                    lab = dict(l=r['l'] + GEOM['X'], t=r['t'] + GEOM['Y'], r=r['r'] + GEOM['X'], b=r['b'] + GEOM['Y'])
-                    break
-            edit = find_edit_near(im, mroot, lab) if lab else None
+            edit = find_image_field(im, mroot)
             bad = '/nonexistent/missing-lithophane.png'
             if edit:
                 fill_field_at(rel(edit), bad)

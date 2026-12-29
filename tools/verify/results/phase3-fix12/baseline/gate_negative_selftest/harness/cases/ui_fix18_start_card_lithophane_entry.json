@@ -1,0 +1,987 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix18_start_card_lithophane_entry",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f18_1280x800_card_visible_empty_scene",
+      "ok": true,
+      "detail": {
+        "card": {
+          "b": 501.3800048828125,
+          "h": 220.0,
+          "l": 400.5,
+          "r": 840.5,
+          "t": 281.3800048828125,
+          "w": 440.0
+        },
+        "dialog": {
+          "kind": "None"
+        },
+        "empty_scene": true,
+        "title": {
+          "b": 353.375,
+          "h": 20.0,
+          "l": 569.84375,
+          "r": 671.1875,
+          "t": 333.375,
+          "w": 101.34375
+        },
+        "title_painted": true
+      }
+    },
+    {
+      "name": "f18_1280x800_card_rect_440x264_or_408x264_46pct",
+      "ok": false,
+      "detail": {
+        "anchor_y": 391.3800048828125,
+        "card": {
+          "b": 501.3800048828125,
+          "h": 220.0,
+          "l": 400.5,
+          "r": 840.5,
+          "t": 281.3800048828125,
+          "w": 440.0
+        },
+        "center_x": 620.5,
+        "center_y": 391.3800048828125,
+        "got_h": 220.0,
+        "got_w": 440.0,
+        "inside_viewport": true,
+        "vp_center_x": 620.5,
+        "want_h": 264.0,
+        "want_w": 440.0
+      }
+    },
+    {
+      "name": "f18_1280x800_existing_rows_labels_unchanged",
+      "ok": true,
+      "detail": {
+        "chips": 6,
+        "chips_missing": [],
+        "missing": []
+      }
+    },
+    {
+      "name": "f18_1280x800_entry_button_a11y_painted_single_line",
+      "ok": false,
+      "detail": {
+        "card": true,
+        "dialog": {
+          "kind": "None"
+        },
+        "entry_node": false
+      }
+    },
+    {
+      "name": "f18_1280x800_entry_secondary_176x32_single_primary",
+      "ok": false,
+      "detail": {
+        "entry": null,
+        "import": {
+          "b": 413.375,
+          "h": 32.0,
+          "l": 532.5,
+          "r": 708.5,
+          "t": 381.375,
+          "w": 176.0
+        }
+      }
+    },
+    {
+      "name": "f18_1280x800_entry_under_import_6px_above_add_primitive",
+      "ok": false,
+      "detail": {
+        "add_primitive": {
+          "b": 432.375,
+          "h": 13.0,
+          "l": 586.34375,
+          "r": 654.65625,
+          "t": 419.375,
+          "w": 68.3125
+        },
+        "entry": null,
+        "import": {
+          "b": 413.375,
+          "h": 32.0,
+          "l": 532.5,
+          "r": 708.5,
+          "t": 381.375,
+          "w": 176.0
+        }
+      }
+    },
+    {
+      "name": "f18_1280x800_rows_inside_card_no_overlap_formats_last",
+      "ok": false,
+      "detail": {
+        "card": {
+          "b": 501.3800048828125,
+          "h": 220.0,
+          "l": 400.5,
+          "r": 840.5,
+          "t": 281.3800048828125,
+          "w": 440.0
+        },
+        "chips_one_row": true,
+        "formats_last": true,
+        "inner": {
+          "b": 485.3800048828125,
+          "h": 188.0,
+          "l": 424.5,
+          "r": 816.5,
+          "t": 297.3800048828125,
+          "w": 392.0
+        },
+        "min_margin_to_card_px": 14.0050048828125,
+        "order_ok": false,
+        "outside_inner": [
+          "formats"
+        ],
+        "outside_viewport": [],
+        "overlaps": [],
+        "rows": [
+          {
+            "rect": {
+              "b": 318.875,
+              "h": 13.0,
+              "l": 609.03125,
+              "r": 639.4375,
+              "t": 305.875,
+              "w": 30.40625
+            },
+            "row": "logo"
+          },
+          {
+            "rect": {
+              "b": 353.375,
+              "h": 20.0,
+              "l": 569.84375,
+              "r": 671.1875,
+              "t": 333.375,
+              "w": 101.34375
+            },
+            "row": "title"
+          },
+          {
+            "rect": {
+              "b": 375.375,
+              "h": 16.0,
+              "l": 519.3125,
+              "r": 721.71875,
+              "t": 359.375,
+              "w": 202.40625
+            },
+            "row": "hint"
+          },
+          {
+            "rect": {
+              "b": 413.375,
+              "h": 32.0,
+              "l": 532.5,
+              "r": 708.5,
+              "t": 381.375,
+              "w": 176.0
+            },
+            "row": "import"
+          },
+          {
+            "rect": {
+              "b": 432.375,
+              "h": 13.0,
+              "l": 586.34375,
+              "r": 654.65625,
+              "t": 419.375,
+              "w": 68.3125
+            },
+            "row": "add_primitive"
+          },
+          {
+            "rect": {
+              "b": 468.375,
+              "h": 30.0,
+              "l": 424.5,
+              "r": 755.75,
+              "t": 438.375,
+              "w": 331.25
+            },
+            "row": "chips"
+          },
+          {
+            "rect": {
+              "b": 487.375,
+              "h": 13.0,
+              "l": 548.84375,
+              "r": 692.15625,
+              "t": 474.375,
+              "w": 143.3125
+            },
+            "row": "formats"
+          }
+        ]
+      }
+    },
+    {
+      "name": "f18_1280x800_tooltip_hover_only_exact_copy",
+      "ok": false,
+      "detail": {
+        "absent_before_hover": true,
+        "expected": "Make a lithophane from an image (PNG)",
+        "painted_on_hover": [],
+        "seen_on_hover": false,
+        "still_present_after_move_away": false,
+        "tooltip_is_button_a11y_name": false
+      }
+    },
+    {
+      "name": "f18_1280x800_tab_order_after_import",
+      "ok": false,
+      "detail": {
+        "entry": null,
+        "import": {
+          "b": 413.375,
+          "h": 32.0,
+          "l": 532.5,
+          "r": 708.5,
+          "t": 381.375,
+          "w": 176.0
+        }
+      }
+    },
+    {
+      "name": "f18_1280x800_keyboard_enter_and_space_activate",
+      "ok": false,
+      "detail": {
+        "after_enter": {
+          "kind": "None"
+        },
+        "after_space": {
+          "kind": "None"
+        },
+        "focused": null,
+        "focused_for_space": null,
+        "focused_is_entry": false
+      }
+    },
+    {
+      "name": "f18_1280x800_click_entry_opens_lithophane_defaults",
+      "ok": false,
+      "detail": {
+        "cancel_ok": false,
+        "card_hidden_under_dialog": false,
+        "clicked": false,
+        "create_ok": false,
+        "defaults_ok": false,
+        "dialog": {
+          "kind": "None"
+        },
+        "dialog_title_present": false,
+        "modal": null
+      }
+    },
+    {
+      "name": "f18_1280x800_menu_path_unchanged_same_defaults",
+      "ok": true,
+      "detail": {
+        "card_back_after_cancel": true,
+        "dialog": {
+          "error": "",
+          "height": "50",
+          "image": "",
+          "invert": false,
+          "kind": "Lithophane",
+          "max_t": "3.0",
+          "min_t": "0.8",
+          "resolution": "0.5",
+          "width": "50"
+        },
+        "menu_opened": true
+      }
+    },
+    {
+      "name": "f18_960x600_card_visible_empty_scene",
+      "ok": true,
+      "detail": {
+        "card": {
+          "b": 409.3800048828125,
+          "h": 220.0,
+          "l": 256.0,
+          "r": 665.0,
+          "t": 189.3800048828125,
+          "w": 409.0
+        },
+        "dialog": {
+          "kind": "None"
+        },
+        "empty_scene": true,
+        "title": {
+          "b": 261.375,
+          "h": 20.0,
+          "l": 409.84375,
+          "r": 511.1875,
+          "t": 241.375,
+          "w": 101.34375
+        },
+        "title_painted": true
+      }
+    },
+    {
+      "name": "f18_960x600_card_rect_440x264_or_408x264_46pct",
+      "ok": false,
+      "detail": {
+        "anchor_y": 299.3800048828125,
+        "card": {
+          "b": 409.3800048828125,
+          "h": 220.0,
+          "l": 256.0,
+          "r": 665.0,
+          "t": 189.3800048828125,
+          "w": 409.0
+        },
+        "center_x": 460.5,
+        "center_y": 299.3800048828125,
+        "got_h": 220.0,
+        "got_w": 409.0,
+        "inside_viewport": true,
+        "vp_center_x": 460.5,
+        "want_h": 264.0,
+        "want_w": 408.0
+      }
+    },
+    {
+      "name": "f18_960x600_existing_rows_labels_unchanged",
+      "ok": true,
+      "detail": {
+        "chips": 6,
+        "chips_missing": [],
+        "missing": []
+      }
+    },
+    {
+      "name": "f18_960x600_entry_button_a11y_painted_single_line",
+      "ok": false,
+      "detail": {
+        "card": true,
+        "dialog": {
+          "kind": "None"
+        },
+        "entry_node": false
+      }
+    },
+    {
+      "name": "f18_960x600_entry_secondary_176x32_single_primary",
+      "ok": false,
+      "detail": {
+        "entry": null,
+        "import": {
+          "b": 321.375,
+          "h": 32.0,
+          "l": 372.5,
+          "r": 548.5,
+          "t": 289.375,
+          "w": 176.0
+        }
+      }
+    },
+    {
+      "name": "f18_960x600_entry_under_import_6px_above_add_primitive",
+      "ok": false,
+      "detail": {
+        "add_primitive": {
+          "b": 340.375,
+          "h": 13.0,
+          "l": 426.34375,
+          "r": 494.65625,
+          "t": 327.375,
+          "w": 68.3125
+        },
+        "entry": null,
+        "import": {
+          "b": 321.375,
+          "h": 32.0,
+          "l": 372.5,
+          "r": 548.5,
+          "t": 289.375,
+          "w": 176.0
+        }
+      }
+    },
+    {
+      "name": "f18_960x600_rows_inside_card_no_overlap_formats_last",
+      "ok": false,
+      "detail": {
+        "card": {
+          "b": 409.3800048828125,
+          "h": 220.0,
+          "l": 256.0,
+          "r": 665.0,
+          "t": 189.3800048828125,
+          "w": 409.0
+        },
+        "chips_one_row": true,
+        "formats_last": true,
+        "inner": {
+          "b": 393.3800048828125,
+          "h": 188.0,
+          "l": 280.0,
+          "r": 641.0,
+          "t": 205.3800048828125,
+          "w": 361.0
+        },
+        "min_margin_to_card_px": 14.0050048828125,
+        "order_ok": false,
+        "outside_inner": [
+          "formats"
+        ],
+        "outside_viewport": [],
+        "overlaps": [],
+        "rows": [
+          {
+            "rect": {
+              "b": 226.875,
+              "h": 13.0,
+              "l": 449.03125,
+              "r": 479.4375,
+              "t": 213.875,
+              "w": 30.40625
+            },
+            "row": "logo"
+          },
+          {
+            "rect": {
+              "b": 261.375,
+              "h": 20.0,
+              "l": 409.84375,
+              "r": 511.1875,
+              "t": 241.375,
+              "w": 101.34375
+            },
+            "row": "title"
+          },
+          {
+            "rect": {
+              "b": 283.375,
+              "h": 16.0,
+              "l": 359.3125,
+              "r": 561.71875,
+              "t": 267.375,
+              "w": 202.40625
+            },
+            "row": "hint"
+          },
+          {
+            "rect": {
+              "b": 321.375,
+              "h": 32.0,
+              "l": 372.5,
+              "r": 548.5,
+              "t": 289.375,
+              "w": 176.0
+            },
+            "row": "import"
+          },
+          {
+            "rect": {
+              "b": 340.375,
+              "h": 13.0,
+              "l": 426.34375,
+              "r": 494.65625,
+              "t": 327.375,
+              "w": 68.3125
+            },
+            "row": "add_primitive"
+          },
+          {
+            "rect": {
+              "b": 376.375,
+              "h": 30.0,
+              "l": 280.0,
+              "r": 611.25,
+              "t": 346.375,
+              "w": 331.25
+            },
+            "row": "chips"
+          },
+          {
+            "rect": {
+              "b": 395.375,
+              "h": 13.0,
+              "l": 388.84375,
+              "r": 532.15625,
+              "t": 382.375,
+              "w": 143.3125
+            },
+            "row": "formats"
+          }
+        ]
+      }
+    },
+    {
+      "name": "f18_960x600_tooltip_hover_only_exact_copy",
+      "ok": false,
+      "detail": {
+        "absent_before_hover": true,
+        "expected": "Make a lithophane from an image (PNG)",
+        "painted_on_hover": [],
+        "seen_on_hover": false,
+        "still_present_after_move_away": false,
+        "tooltip_is_button_a11y_name": false
+      }
+    },
+    {
+      "name": "f18_960x600_tab_order_after_import",
+      "ok": false,
+      "detail": {
+        "entry": null,
+        "import": {
+          "b": 321.375,
+          "h": 32.0,
+          "l": 372.5,
+          "r": 548.5,
+          "t": 289.375,
+          "w": 176.0
+        }
+      }
+    },
+    {
+      "name": "f18_960x600_keyboard_enter_and_space_activate",
+      "ok": false,
+      "detail": {
+        "after_enter": {
+          "kind": "None"
+        },
+        "after_space": {
+          "kind": "None"
+        },
+        "focused": null,
+        "focused_for_space": null,
+        "focused_is_entry": false
+      }
+    },
+    {
+      "name": "f18_960x600_click_entry_opens_lithophane_defaults",
+      "ok": false,
+      "detail": {
+        "cancel_ok": false,
+        "card_hidden_under_dialog": false,
+        "clicked": false,
+        "create_ok": false,
+        "defaults_ok": false,
+        "dialog": {
+          "kind": "None"
+        },
+        "dialog_title_present": false,
+        "modal": null
+      }
+    },
+    {
+      "name": "f18_960x600_menu_path_unchanged_same_defaults",
+      "ok": true,
+      "detail": {
+        "card_back_after_cancel": true,
+        "dialog": {
+          "error": "",
+          "height": "50",
+          "image": "",
+          "invert": false,
+          "kind": "Lithophane",
+          "max_t": "3.0",
+          "min_t": "0.8",
+          "resolution": "0.5",
+          "width": "50"
+        },
+        "menu_opened": true
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 35.839224,
+  "data": {
+    "card_h": 264.0,
+    "entry_size": [
+      176.0,
+      32.0
+    ],
+    "label": "Make a lithophane…",
+    "sizes": [
+      {
+        "flags": {
+          "card": {
+            "b": 501.3800048828125,
+            "h": 220.0,
+            "l": 400.5,
+            "r": 840.5,
+            "t": 281.3800048828125,
+            "w": 440.0
+          },
+          "entry": null,
+          "import": {
+            "b": 413.375,
+            "h": 32.0,
+            "l": 532.5,
+            "r": 708.5,
+            "t": 381.375,
+            "w": 176.0
+          }
+        },
+        "rows": {
+          "card": {
+            "b": 501.3800048828125,
+            "h": 220.0,
+            "l": 400.5,
+            "r": 840.5,
+            "t": 281.3800048828125,
+            "w": 440.0
+          },
+          "chips": [
+            {
+              "chip": "Box",
+              "rect": {
+                "b": 468.375,
+                "h": 30.0,
+                "l": 424.5,
+                "r": 461.78125,
+                "t": 438.375,
+                "w": 37.28125
+              }
+            },
+            {
+              "chip": "Cylinder",
+              "rect": {
+                "b": 468.375,
+                "h": 30.0,
+                "l": 467.78125,
+                "r": 529.40625,
+                "t": 438.375,
+                "w": 61.625
+              }
+            },
+            {
+              "chip": "Sphere",
+              "rect": {
+                "b": 468.375,
+                "h": 30.0,
+                "l": 535.40625,
+                "r": 590.65625,
+                "t": 438.375,
+                "w": 55.25
+              }
+            },
+            {
+              "chip": "Cone",
+              "rect": {
+                "b": 468.375,
+                "h": 30.0,
+                "l": 596.65625,
+                "r": 641.5,
+                "t": 438.375,
+                "w": 44.84375
+              }
+            },
+            {
+              "chip": "Torus",
+              "rect": {
+                "b": 468.375,
+                "h": 30.0,
+                "l": 647.5,
+                "r": 694.21875,
+                "t": 438.375,
+                "w": 46.71875
+              }
+            },
+            {
+              "chip": "Wedge",
+              "rect": {
+                "b": 468.375,
+                "h": 30.0,
+                "l": 700.21875,
+                "r": 755.75,
+                "t": 438.375,
+                "w": 55.53125
+              }
+            }
+          ],
+          "rows": [
+            {
+              "rect": {
+                "b": 318.875,
+                "h": 13.0,
+                "l": 609.03125,
+                "r": 639.4375,
+                "t": 305.875,
+                "w": 30.40625
+              },
+              "row": "logo"
+            },
+            {
+              "rect": {
+                "b": 353.375,
+                "h": 20.0,
+                "l": 569.84375,
+                "r": 671.1875,
+                "t": 333.375,
+                "w": 101.34375
+              },
+              "row": "title"
+            },
+            {
+              "rect": {
+                "b": 375.375,
+                "h": 16.0,
+                "l": 519.3125,
+                "r": 721.71875,
+                "t": 359.375,
+                "w": 202.40625
+              },
+              "row": "hint"
+            },
+            {
+              "rect": {
+                "b": 413.375,
+                "h": 32.0,
+                "l": 532.5,
+                "r": 708.5,
+                "t": 381.375,
+                "w": 176.0
+              },
+              "row": "import"
+            },
+            {
+              "rect": {
+                "b": 432.375,
+                "h": 13.0,
+                "l": 586.34375,
+                "r": 654.65625,
+                "t": 419.375,
+                "w": 68.3125
+              },
+              "row": "add_primitive"
+            },
+            {
+              "rect": {
+                "b": 468.375,
+                "h": 30.0,
+                "l": 424.5,
+                "r": 755.75,
+                "t": 438.375,
+                "w": 331.25
+              },
+              "row": "chips"
+            },
+            {
+              "rect": {
+                "b": 487.375,
+                "h": 13.0,
+                "l": 548.84375,
+                "r": 692.15625,
+                "t": 474.375,
+                "w": 143.3125
+              },
+              "row": "formats"
+            }
+          ],
+          "viewport": {
+            "b": 771.0,
+            "h": 703.0,
+            "l": 240.0,
+            "r": 1001.0,
+            "t": 68.0,
+            "w": 761.0
+          }
+        },
+        "size": "1280x800"
+      },
+      {
+        "flags": {
+          "card": {
+            "b": 409.3800048828125,
+            "h": 220.0,
+            "l": 256.0,
+            "r": 665.0,
+            "t": 189.3800048828125,
+            "w": 409.0
+          },
+          "entry": null,
+          "import": {
+            "b": 321.375,
+            "h": 32.0,
+            "l": 372.5,
+            "r": 548.5,
+            "t": 289.375,
+            "w": 176.0
+          }
+        },
+        "rows": {
+          "card": {
+            "b": 409.3800048828125,
+            "h": 220.0,
+            "l": 256.0,
+            "r": 665.0,
+            "t": 189.3800048828125,
+            "w": 409.0
+          },
+          "chips": [
+            {
+              "chip": "Box",
+              "rect": {
+                "b": 376.375,
+                "h": 30.0,
+                "l": 280.0,
+                "r": 317.28125,
+                "t": 346.375,
+                "w": 37.28125
+              }
+            },
+            {
+              "chip": "Cylinder",
+              "rect": {
+                "b": 376.375,
+                "h": 30.0,
+                "l": 323.28125,
+                "r": 384.90625,
+                "t": 346.375,
+                "w": 61.625
+              }
+            },
+            {
+              "chip": "Sphere",
+              "rect": {
+                "b": 376.375,
+                "h": 30.0,
+                "l": 390.90625,
+                "r": 446.15625,
+                "t": 346.375,
+                "w": 55.25
+              }
+            },
+            {
+              "chip": "Cone",
+              "rect": {
+                "b": 376.375,
+                "h": 30.0,
+                "l": 452.15625,
+                "r": 497.0,
+                "t": 346.375,
+                "w": 44.84375
+              }
+            },
+            {
+              "chip": "Torus",
+              "rect": {
+                "b": 376.375,
+                "h": 30.0,
+                "l": 503.0,
+                "r": 549.71875,
+                "t": 346.375,
+                "w": 46.71875
+              }
+            },
+            {
+              "chip": "Wedge",
+              "rect": {
+                "b": 376.375,
+                "h": 30.0,
+                "l": 555.71875,
+                "r": 611.25,
+                "t": 346.375,
+                "w": 55.53125
+              }
+            }
+          ],
+          "rows": [
+            {
+              "rect": {
+                "b": 226.875,
+                "h": 13.0,
+                "l": 449.03125,
+                "r": 479.4375,
+                "t": 213.875,
+                "w": 30.40625
+              },
+              "row": "logo"
+            },
+            {
+              "rect": {
+                "b": 261.375,
+                "h": 20.0,
+                "l": 409.84375,
+                "r": 511.1875,
+                "t": 241.375,
+                "w": 101.34375
+              },
+              "row": "title"
+            },
+            {
+              "rect": {
+                "b": 283.375,
+                "h": 16.0,
+                "l": 359.3125,
+                "r": 561.71875,
+                "t": 267.375,
+                "w": 202.40625
+              },
+              "row": "hint"
+            },
+            {
+              "rect": {
+                "b": 321.375,
+                "h": 32.0,
+                "l": 372.5,
+                "r": 548.5,
+                "t": 289.375,
+                "w": 176.0
+              },
+              "row": "import"
+            },
+            {
+              "rect": {
+                "b": 340.375,
+                "h": 13.0,
+                "l": 426.34375,
+                "r": 494.65625,
+                "t": 327.375,
+                "w": 68.3125
+              },
+              "row": "add_primitive"
+            },
+            {
+              "rect": {
+                "b": 376.375,
+                "h": 30.0,
+                "l": 280.0,
+                "r": 611.25,
+                "t": 346.375,
+                "w": 331.25
+              },
+              "row": "chips"
+            },
+            {
+              "rect": {
+                "b": 395.375,
+                "h": 13.0,
+                "l": 388.84375,
+                "r": 532.15625,
+                "t": 382.375,
+                "w": 143.3125
+              },
+              "row": "formats"
+            }
+          ],
+          "viewport": {
+            "b": 571.0,
+            "h": 503.0,
+            "l": 240.0,
+            "r": 681.0,
+            "t": 68.0,
+            "w": 441.0
+          }
+        },
+        "size": "960x600"
+      }
+    ],
+    "tooltip": "Make a lithophane from an image (PNG)"
+  }
+}

@@ -1,0 +1,527 @@
+{
+ "schema": "fettle.verify.phase3_fix12_gate/1",
+ "started": "2026-12-29T11:38:40-0700",
+ "head": "40d4b3a",
+ "fettle_bin": "/home/sheppe/.hermes/cache/scratch/fettle-fix12/tester/pin/fettle",
+ "fettle_sha256": "bfe6e09ba7a9f5c93219f2af1f2f00a5d100d8c9b4f393be30675b2e8932d5ed",
+ "app_sha256": "018dd4edfe8d09ae9c9dd76d6de975d1fbb2e46c1d41cf1fb070132924de0c78",
+ "harness_sha256": "bbb64b040d8f53fedab92b01a0aaddbd77ec5f929d3de2258b23ec93c07cf992",
+ "git_status_at_start": " M docs/phase3-fix12/VERIFICATION.md\n M tools/verify/phase3_fix12_real_pointer.py\n M tools/verify/results/phase3-fix12/baseline/pin.txt\n M tools/verify/ui_harness/src/fix12.rs\n?? tools/verify/results/phase3-fix12/after/\n?? tools/verify/results/phase3-fix12/baseline/ui/_ocr_tmp.png\n?? tools/verify/results/phase3-fix12/baseline/ui/_tmp_before_menu.png\n?? tools/verify/results/phase3-fix12/baseline/ui/_tmp_menu_open.png\n",
+ "steps": {
+  "harness": {
+   "ok": false,
+   "checks": {
+    "runner_exit_zero": false,
+    "summary_written": true,
+    "cases_total_expected": true,
+    "all_cases_run": true,
+    "all_cases_passed": false,
+    "all_checks_passed": false,
+    "no_timeouts": true,
+    "ui_fix18_start_card_lithophane_entry_passed": false,
+    "ui_fix18_start_card_lithophane_flow_passed": false
+   },
+   "wall_s": 355.779,
+   "exit": 1,
+   "cases_total_in_binary": 87,
+   "cases_passed": 85,
+   "cases_failed": 2,
+   "checks_passed": 664,
+   "checks_total": 696,
+   "failed_cases": [
+    "ui_fix18_start_card_lithophane_entry",
+    "ui_fix18_start_card_lithophane_flow"
+   ],
+   "fix18_cases": {
+    "ui_fix18_start_card_lithophane_entry": {
+     "passed": false,
+     "failed_key_checks": [
+      "f18_1280x800_card_rect_440x264_or_408x264_46pct",
+      "f18_1280x800_entry_button_a11y_painted_single_line",
+      "f18_1280x800_entry_secondary_176x32_single_primary",
+      "f18_1280x800_entry_under_import_6px_above_add_primitive",
+      "f18_1280x800_rows_inside_card_no_overlap_formats_last",
+      "f18_1280x800_tooltip_hover_only_exact_copy",
+      "f18_1280x800_tab_order_after_import",
+      "f18_1280x800_keyboard_enter_and_space_activate",
+      "f18_1280x800_click_entry_opens_lithophane_defaults",
+      "f18_960x600_card_rect_440x264_or_408x264_46pct",
+      "f18_960x600_entry_button_a11y_painted_single_line",
+      "f18_960x600_entry_secondary_176x32_single_primary",
+      "f18_960x600_entry_under_import_6px_above_add_primitive",
+      "f18_960x600_rows_inside_card_no_overlap_formats_last",
+      "f18_960x600_tooltip_hover_only_exact_copy",
+      "f18_960x600_tab_order_after_import",
+      "f18_960x600_keyboard_enter_and_space_activate",
+      "f18_960x600_click_entry_opens_lithophane_defaults"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 24,
+     "checks_ok": 6,
+     "failed_checks": [
+      "f18_1280x800_card_rect_440x264_or_408x264_46pct",
+      "f18_1280x800_entry_button_a11y_painted_single_line",
+      "f18_1280x800_entry_secondary_176x32_single_primary",
+      "f18_1280x800_entry_under_import_6px_above_add_primitive",
+      "f18_1280x800_rows_inside_card_no_overlap_formats_last",
+      "f18_1280x800_tooltip_hover_only_exact_copy",
+      "f18_1280x800_tab_order_after_import",
+      "f18_1280x800_keyboard_enter_and_space_activate",
+      "f18_1280x800_click_entry_opens_lithophane_defaults",
+      "f18_960x600_card_rect_440x264_or_408x264_46pct",
+      "f18_960x600_entry_button_a11y_painted_single_line",
+      "f18_960x600_entry_secondary_176x32_single_primary",
+      "f18_960x600_entry_under_import_6px_above_add_primitive",
+      "f18_960x600_rows_inside_card_no_overlap_formats_last",
+      "f18_960x600_tooltip_hover_only_exact_copy",
+      "f18_960x600_tab_order_after_import",
+      "f18_960x600_keyboard_enter_and_space_activate",
+      "f18_960x600_click_entry_opens_lithophane_defaults"
+     ],
+     "data": {
+      "card_h": 264.0,
+      "entry_size": [
+       176.0,
+       32.0
+      ],
+      "label": "Make a lithophane\u2026",
+      "sizes": [
+       {
+        "flags": {
+         "card": {
+          "b": 501.3800048828125,
+          "h": 220.0,
+          "l": 400.5,
+          "r": 840.5,
+          "t": 281.3800048828125,
+          "w": 440.0
+         },
+         "entry": null,
+         "import": {
+          "b": 413.375,
+          "h": 32.0,
+          "l": 532.5,
+          "r": 708.5,
+          "t": 381.375,
+          "w": 176.0
+         }
+        },
+        "rows": {
+         "card": {
+          "b": 501.3800048828125,
+          "h": 220.0,
+          "l": 400.5,
+          "r": 840.5,
+          "t": 281.3800048828125,
+          "w": 440.0
+         },
+         "chips": [
+          {
+           "chip": "Box",
+           "rect": {
+            "b": 468.375,
+            "h": 30.0,
+            "l": 424.5,
+            "r": 461.78125,
+            "t": 438.375,
+            "w": 37.28125
+           }
+          },
+          {
+           "chip": "Cylinder",
+           "rect": {
+            "b": 468.375,
+            "h": 30.0,
+            "l": 467.78125,
+            "r": 529.40625,
+            "t": 438.375,
+            "w": 61.625
+           }
+          },
+          {
+           "chip": "Sphere",
+           "rect": {
+            "b": 468.375,
+            "h": 30.0,
+            "l": 535.40625,
+            "r": 590.65625,
+            "t": 438.375,
+            "w": 55.25
+           }
+          },
+          {
+           "chip": "Cone",
+           "rect": {
+            "b": 468.375,
+            "h": 30.0,
+            "l": 596.65625,
+            "r": 641.5,
+            "t": 438.375,
+            "w": 44.84375
+           }
+          },
+          {
+           "chip": "Torus",
+           "rect": {
+            "b": 468.375,
+            "h": 30.0,
+            "l": 647.5,
+            "r": 694.21875,
+            "t": 438.375,
+            "w": 46.71875
+           }
+          },
+          {
+           "chip": "Wedge",
+           "rect": {
+            "b": 468.375,
+            "h": 30.0,
+            "l": 700.21875,
+            "r": 755.75,
+            "t": 438.375,
+            "w": 55.53125
+           }
+          }
+         ],
+         "rows": [
+          {
+           "rect": {
+            "b": 318.875,
+            "h": 13.0,
+            "l": 609.03125,
+            "r": 639.4375,
+            "t": 305.875,
+            "w": 30.40625
+           },
+           "row": "logo"
+          },
+          {
+           "rect": {
+            "b": 353.375,
+            "h": 20.0,
+            "l": 569.84375,
+            "r": 671.1875,
+            "t": 333.375,
+            "w": 101.34375
+           },
+           "row": "title"
+          },
+          {
+           "rect": {
+            "b": 375.375,
+            "h": 16.0,
+            "l": 519.3125,
+            "r": 721.71875,
+            "t": 359.375,
+            "w": 202.40625
+           },
+           "row": "hint"
+          },
+          {
+           "rect": {
+            "b": 413.375,
+            "h": 32.0,
+            "l": 532.5,
+            "r": 708.5,
+            "t": 381.375,
+            "w": 176.0
+           },
+           "row": "import"
+          },
+          {
+           "rect": {
+            "b": 432.375,
+            "h": 13.0,
+            "l": 586.34375,
+            "r": 654.65625,
+            "t": 419.375,
+            "w": 68.3125
+           },
+           "row": "add_primitive"
+          },
+          {
+           "rect": {
+            "b": 468.375,
+            "h": 30.0,
+            "l": 424.5,
+            "r": 755.75,
+            "t": 438.375,
+            "w": 331.25
+           },
+           "row": "chips"
+          },
+          {
+           "rect": {
+            "b": 487.375,
+            "h": 13.0,
+            "l": 548.84375,
+            "r": 692.15625,
+            "t": 474.375,
+            "w": 143.3125
+           },
+           "row": "formats"
+          }
+         ],
+         "viewport": {
+          "b": 771.0,
+          "h": 703.0,
+          "l": 240.0,
+          "r": 1001.0,
+          "t": 68.0,
+          "w": 761.0
+         }
+        },
+        "size": "1280x800"
+       },
+       {
+        "flags": {
+         "card": {
+          "b": 409.3800048828125,
+          "h": 220.0,
+          "l": 256.0,
+          "r": 665.0,
+          "t": 189.3800048828125,
+          "w": 409.0
+         },
+         "entry": null,
+         "import": {
+          "b": 321.375,
+          "h": 32.0,
+          "l": 372.5,
+          "r": 548.5,
+          "t": 289.375,
+          "w": 176.0
+         }
+        },
+        "rows": {
+         "card": {
+          "b": 409.3800048828125,
+          "h": 220.0,
+          "l": 256.0,
+          "r": 665.0,
+          "t": 189.3800048828125,
+          "w": 409.0
+         },
+         "chips": [
+          {
+           "chip": "Box",
+           "rect": {
+            "b": 376.375,
+            "h": 30.0,
+            "l": 280.0,
+            "r": 317.28125,
+            "t": 346.375,
+            "w": 37.28125
+           }
+          },
+          {
+           "chip": "Cylinder",
+           "rect": {
+            "b": 376.375,
+            "h": 30.0,
+            "l": 323.28125,
+            "r": 384.90625,
+            "t": 346.375,
+            "w": 61.625
+           }
+          },
+          {
+           "chip": "Sphere",
+           "rect": {
+            "b": 376.375,
+            "h": 30.0,
+            "l": 390.90625,
+            "r": 446.15625,
+            "t": 346.375,
+            "w": 55.25
+           }
+          },
+          {
+           "chip": "Cone",
+           "rect": {
+            "b": 376.375,
+            "h": 30.0,
+            "l": 452.15625,
+            "r": 497.0,
+            "t": 346.375,
+            "w": 44.84375
+           }
+          },
+          {
+           "chip": "Torus",
+           "rect": {
+            "b": 376.375,
+            "h": 30.0,
+            "l": 503.0,
+            "r": 549.71875,
+            "t": 346.375,
+            "w": 46.71875
+           }
+          },
+          {
+           "chip": "Wedge",
+           "rect": {
+            "b": 376.375,
+            "h": 30.0,
+            "l": 555.71875,
+            "r": 611.25,
+            "t": 346.375,
+            "w": 55.53125
+           }
+          }
+         ],
+         "rows": [
+          {
+           "rect": {
+            "b": 226.875,
+            "h": 13.0,
+            "l": 449.03125,
+            "r": 479.4375,
+            "t": 213.875,
+            "w": 30.40625
+           },
+           "row": "logo"
+          },
+          {
+           "rect": {
+            "b": 261.375,
+            "h": 20.0,
+            "l": 409.84375,
+            "r": 511.1875,
+            "t": 241.375,
+            "w": 101.34375
+           },
+           "row": "title"
+          },
+          {
+           "rect": {
+            "b": 283.375,
+            "h": 16.0,
+            "l": 359.3125,
+            "r": 561.71875,
+            "t": 267.375,
+            "w": 202.40625
+           },
+           "row": "hint"
+          },
+          {
+           "rect": {
+            "b": 321.375,
+            "h": 32.0,
+            "l": 372.5,
+            "r": 548.5,
+            "t": 289.375,
+            "w": 176.0
+           },
+           "row": "import"
+          },
+          {
+           "rect": {
+            "b": 340.375,
+            "h": 13.0,
+            "l": 426.34375,
+            "r": 494.65625,
+            "t": 327.375,
+            "w": 68.3125
+           },
+           "row": "add_primitive"
+          },
+          {
+           "rect": {
+            "b": 376.375,
+            "h": 30.0,
+            "l": 280.0,
+            "r": 611.25,
+            "t": 346.375,
+            "w": 331.25
+           },
+           "row": "chips"
+          },
+          {
+           "rect": {
+            "b": 395.375,
+            "h": 13.0,
+            "l": 388.84375,
+            "r": 532.15625,
+            "t": 382.375,
+            "w": 143.3125
+           },
+           "row": "formats"
+          }
+         ],
+         "viewport": {
+          "b": 571.0,
+          "h": 503.0,
+          "l": 240.0,
+          "r": 681.0,
+          "t": 68.0,
+          "w": 441.0
+         }
+        },
+        "size": "960x600"
+       }
+      ],
+      "tooltip": "Make a lithophane from an image (PNG)"
+     }
+    },
+    "ui_fix18_start_card_lithophane_flow": {
+     "passed": false,
+     "failed_key_checks": [
+      "f18_flow_1280x800_start_empty_card_with_entry",
+      "f18_flow_1280x800_entry_opens_dialog_card_hidden",
+      "f18_flow_1280x800_cancel_returns_card_scene_unchanged",
+      "f18_flow_1280x800_invalid_image_inline_error_footer_inside_modal",
+      "f18_flow_1280x800_invalid_thickness_inline_error",
+      "f18_flow_1280x800_valid_png_create_adds_object_card_gone",
+      "f18_flow_1280x800_undo_restores_empty_card",
+      "f18_flow_960x600_start_empty_card_with_entry",
+      "f18_flow_960x600_entry_opens_dialog_card_hidden",
+      "f18_flow_960x600_cancel_returns_card_scene_unchanged",
+      "f18_flow_960x600_invalid_image_inline_error_footer_inside_modal",
+      "f18_flow_960x600_invalid_thickness_inline_error",
+      "f18_flow_960x600_valid_png_create_adds_object_card_gone",
+      "f18_flow_960x600_undo_restores_empty_card"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 14,
+     "checks_ok": 0,
+     "failed_checks": [
+      "f18_flow_1280x800_start_empty_card_with_entry",
+      "f18_flow_1280x800_entry_opens_dialog_card_hidden",
+      "f18_flow_1280x800_cancel_returns_card_scene_unchanged",
+      "f18_flow_1280x800_invalid_image_inline_error_footer_inside_modal",
+      "f18_flow_1280x800_invalid_thickness_inline_error",
+      "f18_flow_1280x800_valid_png_create_adds_object_card_gone",
+      "f18_flow_1280x800_undo_restores_empty_card",
+      "f18_flow_960x600_start_empty_card_with_entry",
+      "f18_flow_960x600_entry_opens_dialog_card_hidden",
+      "f18_flow_960x600_cancel_returns_card_scene_unchanged",
+      "f18_flow_960x600_invalid_image_inline_error_footer_inside_modal",
+      "f18_flow_960x600_invalid_thickness_inline_error",
+      "f18_flow_960x600_valid_png_create_adds_object_card_gone",
+      "f18_flow_960x600_undo_restores_empty_card"
+     ],
+     "data": {
+      "bad_path": "/nonexistent/fettle-fix12-missing.png",
+      "png": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png",
+      "sizes": [
+       {
+        "png": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png",
+        "size": "1280x800"
+       },
+       {
+        "png": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png",
+        "size": "960x600"
+       }
+      ]
+     }
+    }
+   },
+   "stdout_tail": "tivate', 'f18_1280x800_click_entry_opens_lithophane_defaults', 'f18_960x600_card_rect_440x264_or_408x264_46pct', 'f18_960x600_entry_button_a11y_painted_single_line', 'f18_960x600_entry_secondary_176x32_single_primary', 'f18_960x600_entry_under_import_6px_above_add_primitive', 'f18_960x600_rows_inside_card_no_overlap_formats_last', 'f18_960x600_tooltip_hover_only_exact_copy', 'f18_960x600_tab_order_after_import', 'f18_960x600_keyboard_enter_and_space_activate', 'f18_960x600_click_entry_opens_lithophane_defaults']\nFAIL ui_fix18_start_card_lithophane_flow 0/14 (0.06s) failed=['f18_flow_1280x800_start_empty_card_with_entry', 'f18_flow_1280x800_entry_opens_dialog_card_hidden', 'f18_flow_1280x800_cancel_returns_card_scene_unchanged', 'f18_flow_1280x800_invalid_image_inline_error_footer_inside_modal', 'f18_flow_1280x800_invalid_thickness_inline_error', 'f18_flow_1280x800_valid_png_create_adds_object_card_gone', 'f18_flow_1280x800_undo_restores_empty_card', 'f18_flow_960x600_start_empty_card_with_entry', 'f18_flow_960x600_entry_opens_dialog_card_hidden', 'f18_flow_960x600_cancel_returns_card_scene_unchanged', 'f18_flow_960x600_invalid_image_inline_error_footer_inside_modal', 'f18_flow_960x600_invalid_thickness_inline_error', 'f18_flow_960x600_valid_png_create_adds_object_card_gone', 'f18_flow_960x600_undo_restores_empty_card']\nHARNESS FAIL cases 85/87 checks 664/696 -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix12/baseline/gate_negative_selftest/harness/summary.json\n",
+   "stderr_tail": "",
+   "elapsed_s": 355.79
+  }
+ },
+ "finished": "2026-12-29T11:44:36-0700",
+ "passed": false
+}

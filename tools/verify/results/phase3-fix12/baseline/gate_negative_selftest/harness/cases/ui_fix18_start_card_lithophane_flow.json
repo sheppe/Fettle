@@ -1,0 +1,280 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix18_start_card_lithophane_flow",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f18_flow_1280x800_start_empty_card_with_entry",
+      "ok": false,
+      "detail": {
+        "card": {
+          "b": 501.3800048828125,
+          "h": 220.0,
+          "l": 400.5,
+          "r": 840.5,
+          "t": 281.3800048828125,
+          "w": 440.0
+        },
+        "dialog": {
+          "kind": "None"
+        },
+        "entry": null,
+        "objects": 0
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_entry_opens_dialog_card_hidden",
+      "ok": false,
+      "detail": {
+        "card_hidden": false,
+        "clicked": false,
+        "dialog": {
+          "kind": "None"
+        },
+        "footer_cancel_ok": false,
+        "footer_create_ok": false,
+        "modal": null
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_cancel_returns_card_scene_unchanged",
+      "ok": false,
+      "detail": {
+        "cancelled": false,
+        "card": {
+          "b": 501.3800048828125,
+          "h": 220.0,
+          "l": 400.5,
+          "r": 840.5,
+          "t": 281.3800048828125,
+          "w": 440.0
+        },
+        "dialog": {
+          "kind": "None"
+        },
+        "digest_same": true,
+        "entry": null,
+        "objects": 0,
+        "status": "Ready.",
+        "undo_depth": 0
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_invalid_image_inline_error_footer_inside_modal",
+      "ok": false,
+      "detail": {
+        "cancel": null,
+        "card_hidden": false,
+        "clicked": false,
+        "clicked_create": false,
+        "create": null,
+        "dialog": {
+          "kind": "None"
+        },
+        "error_painted_in_modal": false,
+        "filled_field": false,
+        "objects": 0
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_invalid_thickness_inline_error",
+      "ok": false,
+      "detail": {
+        "clicked_create": false,
+        "dialog": {
+          "kind": "None"
+        },
+        "error_painted_in_modal": false,
+        "filled_image": false,
+        "filled_max": false,
+        "objects": 0,
+        "png_ok": true
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_valid_png_create_adds_object_card_gone",
+      "ok": false,
+      "detail": {
+        "card_gone": false,
+        "clicked_create": false,
+        "created": false,
+        "dialog": {
+          "kind": "None"
+        },
+        "fixed_max": false,
+        "name": "",
+        "objects": 0,
+        "objects_panel_label": false,
+        "png_ok": true,
+        "status": "Ready.",
+        "steps": 8,
+        "tris": 0,
+        "wall_s": 0.017459905
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_undo_restores_empty_card",
+      "ok": false,
+      "detail": {
+        "card": {
+          "b": 501.3800048828125,
+          "h": 220.0,
+          "l": 400.5,
+          "r": 840.5,
+          "t": 281.3800048828125,
+          "w": 440.0
+        },
+        "digest_same": true,
+        "entry": null,
+        "objects": 0,
+        "tris_initial": 0
+      }
+    },
+    {
+      "name": "f18_flow_960x600_start_empty_card_with_entry",
+      "ok": false,
+      "detail": {
+        "card": {
+          "b": 409.3800048828125,
+          "h": 220.0,
+          "l": 256.0,
+          "r": 665.0,
+          "t": 189.3800048828125,
+          "w": 409.0
+        },
+        "dialog": {
+          "kind": "None"
+        },
+        "entry": null,
+        "objects": 0
+      }
+    },
+    {
+      "name": "f18_flow_960x600_entry_opens_dialog_card_hidden",
+      "ok": false,
+      "detail": {
+        "card_hidden": false,
+        "clicked": false,
+        "dialog": {
+          "kind": "None"
+        },
+        "footer_cancel_ok": false,
+        "footer_create_ok": false,
+        "modal": null
+      }
+    },
+    {
+      "name": "f18_flow_960x600_cancel_returns_card_scene_unchanged",
+      "ok": false,
+      "detail": {
+        "cancelled": false,
+        "card": {
+          "b": 409.3800048828125,
+          "h": 220.0,
+          "l": 256.0,
+          "r": 665.0,
+          "t": 189.3800048828125,
+          "w": 409.0
+        },
+        "dialog": {
+          "kind": "None"
+        },
+        "digest_same": true,
+        "entry": null,
+        "objects": 0,
+        "status": "Ready.",
+        "undo_depth": 0
+      }
+    },
+    {
+      "name": "f18_flow_960x600_invalid_image_inline_error_footer_inside_modal",
+      "ok": false,
+      "detail": {
+        "cancel": null,
+        "card_hidden": false,
+        "clicked": false,
+        "clicked_create": false,
+        "create": null,
+        "dialog": {
+          "kind": "None"
+        },
+        "error_painted_in_modal": false,
+        "filled_field": false,
+        "objects": 0
+      }
+    },
+    {
+      "name": "f18_flow_960x600_invalid_thickness_inline_error",
+      "ok": false,
+      "detail": {
+        "clicked_create": false,
+        "dialog": {
+          "kind": "None"
+        },
+        "error_painted_in_modal": false,
+        "filled_image": false,
+        "filled_max": false,
+        "objects": 0,
+        "png_ok": true
+      }
+    },
+    {
+      "name": "f18_flow_960x600_valid_png_create_adds_object_card_gone",
+      "ok": false,
+      "detail": {
+        "card_gone": false,
+        "clicked_create": false,
+        "created": false,
+        "dialog": {
+          "kind": "None"
+        },
+        "fixed_max": false,
+        "name": "",
+        "objects": 0,
+        "objects_panel_label": false,
+        "png_ok": true,
+        "status": "Ready.",
+        "steps": 8,
+        "tris": 0,
+        "wall_s": 0.017058377
+      }
+    },
+    {
+      "name": "f18_flow_960x600_undo_restores_empty_card",
+      "ok": false,
+      "detail": {
+        "card": {
+          "b": 409.3800048828125,
+          "h": 220.0,
+          "l": 256.0,
+          "r": 665.0,
+          "t": 189.3800048828125,
+          "w": 409.0
+        },
+        "digest_same": true,
+        "entry": null,
+        "objects": 0,
+        "tris_initial": 0
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 58.930593,
+  "data": {
+    "bad_path": "/nonexistent/fettle-fix12-missing.png",
+    "png": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png",
+    "sizes": [
+      {
+        "png": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png",
+        "size": "1280x800"
+      },
+      {
+        "png": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png",
+        "size": "960x600"
+      }
+    ]
+  }
+}

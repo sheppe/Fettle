@@ -1,5 +1,5 @@
-phase3-fix12 baseline pin: code 04166f83687605ffaaa6973a42303f52d151b5d6 (04166f8)
-baseline-src built in /home/sheppe/.hermes/cache/scratch/fettle-fix12/tester/baseline-src (git archive 04166f8) + tools/verify/ui_harness from final harness (87 cases)
-bfe6e09ba7a9f5c93219f2af1f2f00a5d100d8c9b4f393be30675b2e8932d5ed  /home/sheppe/.hermes/cache/scratch/fettle-fix12/tester/pin/fettle
-018dd4edfe8d09ae9c9dd76d6de975d1fbb2e46c1d41cf1fb070132924de0c78  /home/sheppe/.hermes/cache/scratch/fettle-fix12/tester/pin/fettle-app
-a7e812678242f9e95b07fd428b139b8122e37acb5438a22c7cde037bb754a461  /home/sheppe/.hermes/cache/scratch/fettle-fix12/tester/baseline-src/tools/verify/ui_harness/target/release/fettle-ui-harness
+phase3-fix12 baseline pin: code 04166f8 (04166f83687605ffaaa6973a42303f52d151b5d6)
+baseline-src = git archive 04166f8 + corpus symlink (generated corpus is gitignored) + final tools/verify/ui_harness source (87 cases, fix12 onboarding pin updated for D-F12-2)
+bfe6e09ba7a9f5c93219f2af1f2f00a5d100d8c9b4f393be30675b2e8932d5ed  pin/fettle
+018dd4edfe8d09ae9c9dd76d6de975d1fbb2e46c1d41cf1fb070132924de0c78  pin/fettle-app
+bbb64b040d8f53fedab92b01a0aaddbd77ec5f929d3de2258b23ec93c07cf992  baseline-src/tools/verify/ui_harness/target/release/fettle-ui-harness

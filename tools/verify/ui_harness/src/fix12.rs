@@ -192,24 +192,29 @@ pub fn p2_polish(r: &mut HarnessReport, out_dir: &Path) {
                     "distinct_label_letters": label_letters, "label_text_copies": labels.len(),
                     "labels": labels, "viewport_rect": [vp.min.x, vp.min.y, vp.max.x, vp.max.y]})));
 
-    // P2: onboarding card 408 px wide at 960x600, centred.
+    // P2: onboarding card 408 px wide at 960x600, centred. Deliberate pin
+    // change (phase3-fix12, D-F12-2): the card HEIGHT grew 220 -> 264 to fit
+    // the new `Make a lithophane…` row; the height assertion now lives in
+    // ui_fix18_start_card_lithophane_entry (card 408×264, 46 % anchor). This
+    // case keeps the width (408) + centring pin.
     let mut ho = f12_harness(dir.join("settings_onboarding.json"), 960.0, 600.0);
     ho.run();
     let vpo = f8_viewport(&ho);
     let (to, ro) = f8_texts_rects(&ho);
     let card = ro.iter().copied().filter(|r| {
-        r.width() >= 380.0 && r.width() <= 440.0 && r.height() >= 200.0 && r.height() <= 240.0
+        r.width() >= 380.0 && r.width() <= 440.0 && r.height() >= 200.0 && r.height() <= 280.0
             && r.center().x > vpo.min.x && r.center().x < vpo.max.x
             && r.center().y > vpo.min.y && r.center().y < vpo.max.y
     }).max_by(|a, b| (a.width() * a.height()).partial_cmp(&(b.width() * b.height())).unwrap_or(std::cmp::Ordering::Equal));
     let title_rect = f10_exact_text_rect(&to, "Start a model");
     let centre_err = card.map(|r| (r.center().x - vpo.center().x).abs());
     chk(r, "f12_p2_onboarding_card_408px_centred_at_960x600",
-        card.map(|r| (r.width() - 408.0).abs() <= 2.0 && (r.height() - 220.0).abs() <= 2.0).unwrap_or(false)
+        card.map(|r| (r.width() - 408.0).abs() <= 2.0 && (200.0..=280.0).contains(&r.height())).unwrap_or(false)
             && centre_err.map(|e| e <= 2.0).unwrap_or(false) && title_rect.is_some(),
         Some(json!({"card_rect": card.map(|r| [r.min.x, r.min.y, r.max.x, r.max.y]),
                     "card_width_px": card.map(|r| r.width()), "expected_width": 408.0,
-                    "card_height_px": card.map(|r| r.height()), "expected_height": 220.0,
+                    "card_height_px": card.map(|r| r.height()),
+                    "height_pin": "ui_fix18_start_card_lithophane_entry (264 after D-F12-2; was 220)",
                     "viewport_rect": [vpo.min.x, vpo.min.y, vpo.max.x, vpo.max.y],
                     "card_centre_x": card.map(|r| r.center().x), "viewport_centre_x": vpo.center().x,
                     "centre_err_px": centre_err, "tolerance_px": 2.0,

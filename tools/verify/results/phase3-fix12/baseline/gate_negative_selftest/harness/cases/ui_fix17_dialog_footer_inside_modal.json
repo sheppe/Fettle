@@ -1,0 +1,2363 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix17_dialog_footer_inside_modal",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f17_inside_importstl_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Import",
+            "node": {
+              "b": 510.0,
+              "h": 32.0,
+              "l": 776.0,
+              "r": 864.0,
+              "t": 478.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 510.0,
+              "h": 32.0,
+              "l": 680.0,
+              "r": 768.0,
+              "t": 478.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "ImportStl",
+        "expected_state": "ImportStl",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 526.0,
+          "h": 252.0,
+          "l": 399.0,
+          "r": 881.0,
+          "t": 274.0,
+          "w": 482.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_importstl_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Import",
+            "node": {
+              "b": 410.0,
+              "h": 32.0,
+              "l": 616.0,
+              "r": 704.0,
+              "t": 378.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 410.0,
+              "h": 32.0,
+              "l": 520.0,
+              "r": 608.0,
+              "t": 378.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "ImportStl",
+        "expected_state": "ImportStl",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 426.0,
+          "h": 252.0,
+          "l": 239.0,
+          "r": 721.0,
+          "t": 174.0,
+          "w": 482.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_export_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Export",
+            "node": {
+              "b": 551.0,
+              "h": 32.0,
+              "l": 796.0,
+              "r": 884.0,
+              "t": 519.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 551.0,
+              "h": 32.0,
+              "l": 700.0,
+              "r": 788.0,
+              "t": 519.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Export",
+        "expected_state": "Export",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 567.0,
+          "h": 334.0,
+          "l": 379.0,
+          "r": 901.0,
+          "t": 233.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_export_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Export",
+            "node": {
+              "b": 451.0,
+              "h": 32.0,
+              "l": 636.0,
+              "r": 724.0,
+              "t": 419.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 451.0,
+              "h": 32.0,
+              "l": 540.0,
+              "r": 628.0,
+              "t": 419.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Export",
+        "expected_state": "Export",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 467.0,
+          "h": 334.0,
+          "l": 219.0,
+          "r": 741.0,
+          "t": 133.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_exportwarn_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Repair first",
+            "node": {
+              "b": 562.0,
+              "h": 32.0,
+              "l": 796.0,
+              "r": 884.0,
+              "t": 530.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Export anyway",
+            "node": {
+              "b": 562.0,
+              "h": 32.0,
+              "l": 682.3125,
+              "r": 788.0,
+              "t": 530.0,
+              "w": 105.6875
+            },
+            "right_gap": 113.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 562.0,
+              "h": 32.0,
+              "l": 586.3125,
+              "r": 674.3125,
+              "t": 530.0,
+              "w": 88.0
+            },
+            "right_gap": 226.6875,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Export",
+        "expected_state": "Export",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 578.0,
+          "h": 356.0,
+          "l": 379.0,
+          "r": 901.0,
+          "t": 222.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_exportwarn_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Repair first",
+            "node": {
+              "b": 462.0,
+              "h": 32.0,
+              "l": 636.0,
+              "r": 724.0,
+              "t": 430.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Export anyway",
+            "node": {
+              "b": 462.0,
+              "h": 32.0,
+              "l": 522.3125,
+              "r": 628.0,
+              "t": 430.0,
+              "w": 105.6875
+            },
+            "right_gap": 113.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 462.0,
+              "h": 32.0,
+              "l": 426.3125,
+              "r": 514.3125,
+              "t": 430.0,
+              "w": 88.0
+            },
+            "right_gap": 226.6875,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Export",
+        "expected_state": "Export",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 478.0,
+          "h": 356.0,
+          "l": 219.0,
+          "r": 741.0,
+          "t": 122.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_exportempty_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": true,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Export",
+            "node": {
+              "b": 562.0,
+              "h": 32.0,
+              "l": 796.0,
+              "r": 884.0,
+              "t": 530.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 562.0,
+              "h": 32.0,
+              "l": 700.0,
+              "r": 788.0,
+              "t": 530.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Export",
+        "expected_state": "Export",
+        "export_disabled_expected_ok": true,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 578.0,
+          "h": 356.0,
+          "l": 379.0,
+          "r": 901.0,
+          "t": 222.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_exportempty_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": true,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Export",
+            "node": {
+              "b": 462.0,
+              "h": 32.0,
+              "l": 636.0,
+              "r": 724.0,
+              "t": 430.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 462.0,
+              "h": 32.0,
+              "l": 540.0,
+              "r": 628.0,
+              "t": 430.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Export",
+        "expected_state": "Export",
+        "export_disabled_expected_ok": true,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 478.0,
+          "h": 356.0,
+          "l": 219.0,
+          "r": 741.0,
+          "t": 122.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_cut_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cut",
+            "node": {
+              "b": 549.0,
+              "h": 32.0,
+              "l": 796.0,
+              "r": 884.0,
+              "t": 517.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 549.0,
+              "h": 32.0,
+              "l": 700.0,
+              "r": 788.0,
+              "t": 517.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Cut",
+        "expected_state": "Cut",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 565.0,
+          "h": 330.0,
+          "l": 379.0,
+          "r": 901.0,
+          "t": 235.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_cut_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cut",
+            "node": {
+              "b": 449.0,
+              "h": 32.0,
+              "l": 636.0,
+              "r": 724.0,
+              "t": 417.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 449.0,
+              "h": 32.0,
+              "l": 540.0,
+              "r": 628.0,
+              "t": 417.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Cut",
+        "expected_state": "Cut",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 465.0,
+          "h": 330.0,
+          "l": 219.0,
+          "r": 741.0,
+          "t": 135.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_cutcustom_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cut",
+            "node": {
+              "b": 621.0,
+              "h": 32.0,
+              "l": 796.0,
+              "r": 884.0,
+              "t": 589.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 621.0,
+              "h": 32.0,
+              "l": 700.0,
+              "r": 788.0,
+              "t": 589.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Cut",
+        "expected_state": "Cut",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 637.0,
+          "h": 474.0,
+          "l": 379.0,
+          "r": 901.0,
+          "t": 163.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_cutcustom_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cut",
+            "node": {
+              "b": 521.0,
+              "h": 32.0,
+              "l": 636.0,
+              "r": 724.0,
+              "t": 489.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 521.0,
+              "h": 32.0,
+              "l": 540.0,
+              "r": 628.0,
+              "t": 489.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Cut",
+        "expected_state": "Cut",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 537.0,
+          "h": 474.0,
+          "l": 219.0,
+          "r": 741.0,
+          "t": 63.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_hollow_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Hollow",
+            "node": {
+              "b": 503.0,
+              "h": 32.0,
+              "l": 776.0,
+              "r": 864.0,
+              "t": 471.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 503.0,
+              "h": 32.0,
+              "l": 680.0,
+              "r": 768.0,
+              "t": 471.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Hollow",
+        "expected_state": "Hollow",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 519.0,
+          "h": 238.0,
+          "l": 399.0,
+          "r": 881.0,
+          "t": 281.0,
+          "w": 482.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_hollow_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Hollow",
+            "node": {
+              "b": 403.0,
+              "h": 32.0,
+              "l": 616.0,
+              "r": 704.0,
+              "t": 371.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 403.0,
+              "h": 32.0,
+              "l": 520.0,
+              "r": 608.0,
+              "t": 371.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Hollow",
+        "expected_state": "Hollow",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 419.0,
+          "h": 238.0,
+          "l": 239.0,
+          "r": 721.0,
+          "t": 181.0,
+          "w": 482.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_simplify_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Simplify",
+            "node": {
+              "b": 523.0,
+              "h": 32.0,
+              "l": 796.0,
+              "r": 884.0,
+              "t": 491.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 523.0,
+              "h": 32.0,
+              "l": 700.0,
+              "r": 788.0,
+              "t": 491.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Simplify",
+        "expected_state": "Simplify",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 539.0,
+          "h": 277.0,
+          "l": 379.0,
+          "r": 901.0,
+          "t": 262.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_simplify_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Simplify",
+            "node": {
+              "b": 423.0,
+              "h": 32.0,
+              "l": 636.0,
+              "r": 724.0,
+              "t": 391.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 423.0,
+              "h": 32.0,
+              "l": 540.0,
+              "r": 628.0,
+              "t": 391.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Simplify",
+        "expected_state": "Simplify",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 439.0,
+          "h": 277.0,
+          "l": 219.0,
+          "r": 741.0,
+          "t": 162.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_emboss_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Apply",
+            "node": {
+              "b": 585.0,
+              "h": 32.0,
+              "l": 816.0,
+              "r": 904.0,
+              "t": 553.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 585.0,
+              "h": 32.0,
+              "l": 720.0,
+              "r": 808.0,
+              "t": 553.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Emboss",
+        "expected_state": "Emboss",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 601.0,
+          "h": 402.0,
+          "l": 359.0,
+          "r": 921.0,
+          "t": 199.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_emboss_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Apply",
+            "node": {
+              "b": 485.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 453.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 485.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 453.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Emboss",
+        "expected_state": "Emboss",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 501.0,
+          "h": 402.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 99.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_lithophane_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Create",
+            "node": {
+              "b": 592.0,
+              "h": 32.0,
+              "l": 816.0,
+              "r": 904.0,
+              "t": 560.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 592.0,
+              "h": 32.0,
+              "l": 720.0,
+              "r": 808.0,
+              "t": 560.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Lithophane",
+        "expected_state": "Lithophane",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 608.0,
+          "h": 416.0,
+          "l": 359.0,
+          "r": 921.0,
+          "t": 192.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_lithophane_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Create",
+            "node": {
+              "b": 492.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 460.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 492.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 460.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Lithophane",
+        "expected_state": "Lithophane",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 508.0,
+          "h": 416.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 92.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_about_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 533.0,
+              "h": 32.0,
+              "l": 776.0,
+              "r": 864.0,
+              "t": 501.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "About",
+        "expected_state": "About",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 549.0,
+          "h": 297.0,
+          "l": 399.0,
+          "r": 881.0,
+          "t": 252.0,
+          "w": 482.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_about_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 433.0,
+              "h": 32.0,
+              "l": 616.0,
+              "r": 704.0,
+              "t": 401.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "About",
+        "expected_state": "About",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 449.0,
+          "h": 297.0,
+          "l": 239.0,
+          "r": 721.0,
+          "t": 152.0,
+          "w": 482.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_preferences_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Reset to defaults",
+            "node": {
+              "b": 553.0,
+              "h": 32.0,
+              "l": 396.0,
+              "r": 507.125,
+              "t": 521.0,
+              "w": 111.125
+            },
+            "right_gap": 393.875,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 553.0,
+              "h": 32.0,
+              "l": 796.0,
+              "r": 884.0,
+              "t": 521.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Preferences",
+        "expected_state": "Preferences",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 569.0,
+          "h": 337.0,
+          "l": 379.0,
+          "r": 901.0,
+          "t": 232.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_preferences_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Reset to defaults",
+            "node": {
+              "b": 453.0,
+              "h": 32.0,
+              "l": 236.0,
+              "r": 347.125,
+              "t": 421.0,
+              "w": 111.125
+            },
+            "right_gap": 393.875,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 453.0,
+              "h": 32.0,
+              "l": 636.0,
+              "r": 724.0,
+              "t": 421.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Preferences",
+        "expected_state": "Preferences",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 469.0,
+          "h": 337.0,
+          "l": 219.0,
+          "r": 741.0,
+          "t": 132.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_kbdshortcuts_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 659.0,
+              "h": 32.0,
+              "l": 796.0,
+              "r": 884.0,
+              "t": 627.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "KeyboardShortcuts",
+        "expected_state": "KeyboardShortcuts",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 675.0,
+          "h": 550.0,
+          "l": 379.0,
+          "r": 901.0,
+          "t": 125.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_kbdshortcuts_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 559.0,
+              "h": 32.0,
+              "l": 636.0,
+              "r": 724.0,
+              "t": 527.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "KeyboardShortcuts",
+        "expected_state": "KeyboardShortcuts",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 575.0,
+          "h": 550.0,
+          "l": 219.0,
+          "r": 741.0,
+          "t": 25.0,
+          "w": 522.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_repairreport_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Try deep repair (slower)",
+            "node": {
+              "b": 628.0,
+              "h": 32.0,
+              "l": 652.25,
+              "r": 808.0,
+              "t": 596.0,
+              "w": 155.75
+            },
+            "right_gap": 113.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 628.0,
+              "h": 32.0,
+              "l": 816.0,
+              "r": 904.0,
+              "t": 596.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "RepairReport",
+        "expected_state": "RepairReport",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 644.0,
+          "h": 488.0,
+          "l": 359.0,
+          "r": 921.0,
+          "t": 156.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_repairreport_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Try deep repair (slower)",
+            "node": {
+              "b": 528.0,
+              "h": 32.0,
+              "l": 492.25,
+              "r": 648.0,
+              "t": 496.0,
+              "w": 155.75
+            },
+            "right_gap": 113.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 528.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 496.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "RepairReport",
+        "expected_state": "RepairReport",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 544.0,
+          "h": 488.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 56.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_savechanges_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Save",
+            "node": {
+              "b": 466.0,
+              "h": 32.0,
+              "l": 776.0,
+              "r": 864.0,
+              "t": 434.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Discard",
+            "node": {
+              "b": 466.0,
+              "h": 32.0,
+              "l": 680.0,
+              "r": 768.0,
+              "t": 434.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 466.0,
+              "h": 32.0,
+              "l": 584.0,
+              "r": 672.0,
+              "t": 434.0,
+              "w": 88.0
+            },
+            "right_gap": 209.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "SaveChanges",
+        "expected_state": "SaveChanges",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 482.0,
+          "h": 164.0,
+          "l": 399.0,
+          "r": 881.0,
+          "t": 318.0,
+          "w": 482.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_savechanges_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Save",
+            "node": {
+              "b": 366.0,
+              "h": 32.0,
+              "l": 616.0,
+              "r": 704.0,
+              "t": 334.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Discard",
+            "node": {
+              "b": 366.0,
+              "h": 32.0,
+              "l": 520.0,
+              "r": 608.0,
+              "t": 334.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 366.0,
+              "h": 32.0,
+              "l": 424.0,
+              "r": 512.0,
+              "t": 334.0,
+              "w": 88.0
+            },
+            "right_gap": 209.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "SaveChanges",
+        "expected_state": "SaveChanges",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 382.0,
+          "h": 164.0,
+          "l": 239.0,
+          "r": 721.0,
+          "t": 218.0,
+          "w": 482.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_emboss_long_err_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Apply",
+            "node": {
+              "b": 699.0,
+              "h": 32.0,
+              "l": 816.0,
+              "r": 904.0,
+              "t": 667.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 699.0,
+              "h": 32.0,
+              "l": 720.0,
+              "r": 808.0,
+              "t": 667.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Emboss",
+        "expected_state": "Emboss",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 715.0,
+          "h": 629.0,
+          "l": 359.0,
+          "r": 921.0,
+          "t": 86.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_emboss_long_err_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Apply",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Emboss",
+        "expected_state": "Emboss",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 588.0,
+          "h": 576.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 12.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_lithophane_long_err_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Create",
+            "node": {
+              "b": 706.0,
+              "h": 32.0,
+              "l": 816.0,
+              "r": 904.0,
+              "t": 674.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 706.0,
+              "h": 32.0,
+              "l": 720.0,
+              "r": 808.0,
+              "t": 674.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Lithophane",
+        "expected_state": "Lithophane",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 722.0,
+          "h": 643.0,
+          "l": 359.0,
+          "r": 921.0,
+          "t": 79.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_lithophane_long_err_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Create",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          },
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 113.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "Lithophane",
+        "expected_state": "Lithophane",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 588.0,
+          "h": 576.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 12.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_repairreport_long_1280x800",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 772.0,
+              "h": 32.0,
+              "l": 816.0,
+              "r": 904.0,
+              "t": 740.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "RepairReport",
+        "expected_state": "RepairReport",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 788.0,
+          "h": 776.0,
+          "l": 359.0,
+          "r": 921.0,
+          "t": 12.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 800.0,
+          "h": 800.0,
+          "l": 0.0,
+          "r": 1280.0,
+          "t": 0.0,
+          "w": 1280.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_repairreport_long_960x600",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "bottom_gap": 16.0,
+            "clip_cut_px": 0.0,
+            "disabled": false,
+            "fill_full": true,
+            "in_modal_and_window": true,
+            "label": "Close",
+            "node": {
+              "b": 572.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 540.0,
+              "w": 88.0
+            },
+            "right_gap": 17.0,
+            "visible": true
+          }
+        ],
+        "dialog_state": "RepairReport",
+        "expected_state": "RepairReport",
+        "export_disabled_expected_ok": null,
+        "footer_gaps_ok": true,
+        "modal": {
+          "b": 588.0,
+          "h": 576.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 12.0,
+          "w": 562.0
+        },
+        "modal_in_window": true,
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_inside_all_1280x800",
+      "ok": true,
+      "detail": {
+        "failing": []
+      }
+    },
+    {
+      "name": "f17_inside_all_960x600",
+      "ok": true,
+      "detail": {
+        "failing": []
+      }
+    },
+    {
+      "name": "f17_modal_fits_viewport_all",
+      "ok": true,
+      "detail": {
+        "all_inside_window": true
+      }
+    },
+    {
+      "name": "f17_footer_gaps_1280x800",
+      "ok": true,
+      "detail": {
+        "failing": [],
+        "rule": "bottom_gap >= 11 px (UX §2: <= modal.bottom-12); rightmost right_gap 16 +/-1.5"
+      }
+    },
+    {
+      "name": "f17_footer_gaps_960x600",
+      "ok": true,
+      "detail": {
+        "failing": [],
+        "rule": "bottom_gap >= 11 px (UX §2: <= modal.bottom-12); rightmost right_gap 16 +/-1.5"
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 3090.4551890000002,
+  "data": {
+    "failures": [],
+    "gap_failures_1280": [],
+    "gap_failures_960": [],
+    "scenarios": 18,
+    "sizes": [
+      "1280x800",
+      "960x600"
+    ]
+  }
+}
