@@ -7,3 +7,7 @@
 - **Plan committed:** `PLAN.md` — tickets **DR11-T1** (ux baseline + contract), **DR11-T2** (engineer), **DR11-T3** (tester), **DR11-T4** (writer); rulings **D-F11-1…5** (fixed footer for every dialog; only body scrolls; modal fits viewport; no stale/first-frame clipping; scope = dialog chrome; baseline before fix).
 - **Scratch:** `/home/sheppe/.hermes/cache/scratch/fettle-fix11/` with `desk.sh` → `:20`.
 - **Status:** R1 being dispatched to @ux-designer, @software-engineer, @application-tester.
+
+## 2026-12-28 — Owner steer: right-sized verification (D-F11-6)
+- Owner: for a dialog-size change, the tester need not check every feature — test the dialog box sizes (and anything else the diff actually touches).
+- Ruling **D-F11-6** added to `PLAN.md`: after-fix verification = fix11 dialog-geometry harness cases + real-pointer `:20` captures at 1280×800 / 960×600 / resize / error+warning states + affected tests (all workspace UI tests that drive dialogs, engineer's new tests) + cheap hygiene checks; **no** fix7/fix8/fix9/fix10 regression gates or unrelated feature sweeps unless the diff leaves dialog chrome. Negative self-test at `40e4a01` stays. R2 tester brief will carry this (R1 baseline run continues as briefed).
