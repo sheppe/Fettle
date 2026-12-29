@@ -1,0 +1,142 @@
+{
+ "schema": "fettle.verify.phase3_fix11_gate/1",
+ "started": "2026-12-29T08:12:32-0700",
+ "head": "78ce583",
+ "fettle_bin": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/pin/fettle-baseline-40e4a01",
+ "fettle_sha256": "c83a1f2d9b758eb93e1142492cbcaacc233e4669ef5a83b763c41925e8ef253a",
+ "app_sha256": "902c9ad6b79a141cef008ed162c74282a9977fec10fa9b35f0e74a77fdaf0992",
+ "harness_sha256": "39e8bc733964bf851cb25355ac02bf3a5a20a7344a95e4529f34d934f4ef403e",
+ "git_status_at_start": " M crates/app/src/lib.rs\n M crates/app/tests/ui_fix17_dialog_footers.rs\n M tools/verify/phase3_fix10_gate.py\n M tools/verify/phase3_fix8_gate.py\n M tools/verify/phase3_fix9_gate.py\n M tools/verify/ui_harness/src/lib.rs\n M tools/verify/ui_harness/src/scenarios.rs\n?? docs/phase3-fix11/VERIFICATION.md\n?? tools/verify/phase3_fix11_gate.py\n?? tools/verify/results/phase3-fix11/\n?? tools/verify/ui_harness/src/fix17.rs\n",
+ "steps": {
+  "harness": {
+   "ok": false,
+   "checks": {
+    "runner_exit_zero": false,
+    "summary_written": true,
+    "cases_total_expected": true,
+    "all_cases_run": true,
+    "all_cases_passed": false,
+    "all_checks_passed": false,
+    "no_timeouts": true,
+    "ui_fix17_dialog_footer_inside_modal_passed": false,
+    "ui_fix17_dialog_tall_body_scrolls_passed": false,
+    "ui_fix17_dialog_error_line_keeps_footer_passed": false,
+    "ui_fix17_dialog_resize_relayout_passed": false,
+    "ui_fix17_dialog_first_frame_geometry_passed": false
+   },
+   "wall_s": 582.887,
+   "exit": 1,
+   "cases_total_in_binary": 85,
+   "cases_passed": 79,
+   "cases_failed": 6,
+   "checks_passed": 644,
+   "checks_total": 656,
+   "failed_cases": [
+    "async_boolean",
+    "ui_fix17_dialog_footer_inside_modal",
+    "ui_fix17_dialog_tall_body_scrolls",
+    "ui_fix17_dialog_error_line_keeps_footer",
+    "ui_fix17_dialog_resize_relayout",
+    "ui_fix17_dialog_first_frame_geometry"
+   ],
+   "fix17_cases": {
+    "ui_fix17_dialog_footer_inside_modal": {
+     "passed": false,
+     "failed_key_checks": [
+      "f17_inside_exportempty_1280x800",
+      "f17_inside_exportempty_960x600",
+      "f17_inside_emboss_long_err_960x600",
+      "f17_inside_all_1280x800",
+      "f17_inside_all_960x600"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 39,
+     "checks_ok": 34,
+     "failed_checks": [
+      "f17_inside_exportempty_1280x800",
+      "f17_inside_exportempty_960x600",
+      "f17_inside_emboss_long_err_960x600",
+      "f17_inside_all_1280x800",
+      "f17_inside_all_960x600"
+     ],
+     "data": {
+      "failures": [
+       "exportempty@1280x800",
+       "exportempty@960x600",
+       "emboss_long_err@960x600"
+      ],
+      "scenarios": 18,
+      "sizes": [
+       "1280x800",
+       "960x600"
+      ]
+     }
+    },
+    "ui_fix17_dialog_tall_body_scrolls": {
+     "passed": false,
+     "failed_key_checks": [
+      "f17_tall_emboss_footer_inside",
+      "f17_tall_emboss_footer_fixed_after_scroll"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 8,
+     "checks_ok": 6,
+     "failed_checks": [
+      "f17_tall_emboss_footer_inside",
+      "f17_tall_emboss_footer_fixed_after_scroll"
+     ],
+     "data": {
+      "emboss_shift_px": 999.0,
+      "report_shift_px": 999.0
+     }
+    },
+    "ui_fix17_dialog_error_line_keeps_footer": {
+     "passed": false,
+     "failed_key_checks": [
+      "f17_err_emboss_long_footer_inside"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 6,
+     "checks_ok": 5,
+     "failed_checks": [
+      "f17_err_emboss_long_footer_inside"
+     ],
+     "data": null
+    },
+    "ui_fix17_dialog_resize_relayout": {
+     "passed": false,
+     "failed_key_checks": [
+      "f17_resize_emboss_to_960_ok",
+      "f17_resize_emboss_960_all_frames_ok"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 7,
+     "checks_ok": 5,
+     "failed_checks": [
+      "f17_resize_emboss_to_960_ok",
+      "f17_resize_emboss_960_all_frames_ok"
+     ],
+     "data": null
+    },
+    "ui_fix17_dialog_first_frame_geometry": {
+     "passed": false,
+     "failed_key_checks": [
+      "f17_first_tall_emboss_footer_inside"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 5,
+     "checks_ok": 4,
+     "failed_checks": [
+      "f17_first_tall_emboss_footer_inside"
+     ],
+     "data": null
+    }
+   },
+   "stdout_tail": "23 (202.07s)\nPASS ui_fix14_repair_dialog_states 21/21 (0.26s)\nPASS ui_fix14_recovery_deep 4/4 (0.51s)\nPASS ui_fix14_dragon_repair 6/6 (19.94s)\nPASS ui_fix15_boolean_dragon_subtract 11/11 (24.2s)\nPASS ui_fix15_boolean_owlbear_sphere 11/11 (93.58s)\nPASS ui_fix15_boolean_error_copy 6/6 (0.26s)\nPASS ui_fix15_boolean_sync_small 7/7 (0.2s)\nPASS ui_fix16_export_destination_on_open 10/10 (0.04s)\nPASS ui_fix16_export_destination_after_browse 9/9 (0.03s)\nPASS ui_fix16_export_absolute_filename 11/11 (0.06s)\nPASS ui_fix16_export_status_full_path 19/19 (0.13s)\nPASS ui_fix16_export_long_path_row 9/9 (0.08s)\nPASS ui_fix16_export_destination_states 6/6 (0.03s)\nFAIL ui_fix17_dialog_footer_inside_modal 34/39 (3.4s) failed=['f17_inside_exportempty_1280x800', 'f17_inside_exportempty_960x600', 'f17_inside_emboss_long_err_960x600', 'f17_inside_all_1280x800', 'f17_inside_all_960x600']\nFAIL ui_fix17_dialog_tall_body_scrolls 6/8 (0.05s) failed=['f17_tall_emboss_footer_inside', 'f17_tall_emboss_footer_fixed_after_scroll']\nFAIL ui_fix17_dialog_error_line_keeps_footer 5/6 (0.2s) failed=['f17_err_emboss_long_footer_inside']\nFAIL ui_fix17_dialog_resize_relayout 5/7 (0.06s) failed=['f17_resize_emboss_to_960_ok', 'f17_resize_emboss_960_all_frames_ok']\nFAIL ui_fix17_dialog_first_frame_geometry 4/5 (0.06s) failed=['f17_first_tall_emboss_footer_inside']\nHARNESS FAIL cases 79/85 checks 644/656 -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/summary.json\n",
+   "stderr_tail": "",
+   "elapsed_s": 582.9
+  }
+ },
+ "finished": "2026-12-29T08:22:15-0700",
+ "passed": false
+}

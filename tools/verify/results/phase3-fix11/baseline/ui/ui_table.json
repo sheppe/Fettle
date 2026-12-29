@@ -1,0 +1,1616 @@
+{
+ "app_sha": "902c9ad6b79a141cef008ed162c74282a9977fec10fa9b35f0e74a77fdaf0992",
+ "sizes": [
+  [
+   1280,
+   800
+  ],
+  [
+   960,
+   600
+  ]
+ ],
+ "results": [
+  {
+   "file": "1280x800_export.png",
+   "modal": {
+    "l": 385,
+    "t": 305,
+    "r": 906,
+    "b": 636,
+    "w": 522,
+    "h": 332
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 802,
+     "t": 592,
+     "r": 889,
+     "b": 619,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 696,
+     "t": 372,
+     "r": 769,
+     "b": 401,
+     "w": 74,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 706,
+     "t": 592,
+     "r": 793,
+     "b": 619,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     30,
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_export.png"
+  },
+  {
+   "file": "1280x800_cut.png",
+   "modal": {
+    "l": 385,
+    "t": 307,
+    "r": 906,
+    "b": 634,
+    "w": 522,
+    "h": 328
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 802,
+     "t": 590,
+     "r": 889,
+     "b": 617,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 706,
+     "t": 590,
+     "r": 793,
+     "b": 617,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_cut.png"
+  },
+  {
+   "file": "1280x800_cut_custom.png",
+   "modal": {
+    "l": 385,
+    "t": 234,
+    "r": 906,
+    "b": 706,
+    "w": 522,
+    "h": 473
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 802,
+     "t": 662,
+     "r": 887,
+     "b": 689,
+     "w": 86,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 706,
+     "t": 662,
+     "r": 793,
+     "b": 689,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_cut_custom.png"
+  },
+  {
+   "file": "1280x800_hollow.png",
+   "modal": {
+    "l": 405,
+    "t": 351,
+    "r": 886,
+    "b": 590,
+    "w": 482,
+    "h": 240
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 782,
+     "t": 544,
+     "r": 869,
+     "b": 571,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 686,
+     "t": 544,
+     "r": 773,
+     "b": 571,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_hollow.png"
+  },
+  {
+   "file": "1280x800_simplify.png",
+   "modal": {
+    "l": 385,
+    "t": 333,
+    "r": 906,
+    "b": 607,
+    "w": 522,
+    "h": 275
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 402,
+     "t": 402,
+     "r": 497,
+     "b": 431,
+     "w": 96,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "primary",
+     "l": 802,
+     "t": 565,
+     "r": 889,
+     "b": 585,
+     "w": 88,
+     "h": 21,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 500,
+     "t": 402,
+     "r": 595,
+     "b": 431,
+     "w": 96,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 706,
+     "t": 565,
+     "r": 793,
+     "b": 590,
+     "w": 88,
+     "h": 26,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     30,
+     21
+    ],
+    "raised_all": [
+     30,
+     26
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_simplify.png"
+  },
+  {
+   "file": "1280x800_emboss.png",
+   "modal": {
+    "l": 365,
+    "t": 271,
+    "r": 926,
+    "b": 670,
+    "w": 562,
+    "h": 400
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 822,
+     "t": 626,
+     "r": 909,
+     "b": 653,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 708,
+     "t": 374,
+     "r": 781,
+     "b": 403,
+     "w": 74,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 726,
+     "t": 626,
+     "r": 813,
+     "b": 653,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     30,
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_emboss.png"
+  },
+  {
+   "file": "1280x800_emboss_error.png",
+   "modal": {
+    "l": 365,
+    "t": 210,
+    "r": 926,
+    "b": 732,
+    "w": 562,
+    "h": 523
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 822,
+     "t": 688,
+     "r": 907,
+     "b": 715,
+     "w": 86,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 708,
+     "t": 313,
+     "r": 781,
+     "b": 342,
+     "w": 74,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 726,
+     "t": 688,
+     "r": 813,
+     "b": 715,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     30,
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_emboss_error.png"
+  },
+  {
+   "file": "1280x800_lithophane.png",
+   "modal": {
+    "l": 365,
+    "t": 264,
+    "r": 926,
+    "b": 678,
+    "w": 562,
+    "h": 415
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 822,
+     "t": 633,
+     "r": 909,
+     "b": 660,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 707,
+     "t": 331,
+     "r": 781,
+     "b": 360,
+     "w": 75,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 726,
+     "t": 633,
+     "r": 813,
+     "b": 660,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     30,
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_lithophane.png"
+  },
+  {
+   "file": "1280x800_preferences.png",
+   "modal": {
+    "l": 385,
+    "t": 304,
+    "r": 906,
+    "b": 638,
+    "w": 522,
+    "h": 335
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 802,
+     "t": 594,
+     "r": 889,
+     "b": 621,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 402,
+     "t": 594,
+     "r": 512,
+     "b": 621,
+     "w": 111,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_preferences.png"
+  },
+  {
+   "file": "1280x800_about.png",
+   "modal": {
+    "l": 405,
+    "t": 321,
+    "r": 886,
+    "b": 620,
+    "w": 482,
+    "h": 300
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 782,
+     "t": 574,
+     "r": 869,
+     "b": 601,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_about.png"
+  },
+  {
+   "file": "1280x800_kbdshortcuts.png",
+   "modal": {
+    "l": 385,
+    "t": 195,
+    "r": 906,
+    "b": 746,
+    "w": 522,
+    "h": 552
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 802,
+     "t": 698,
+     "r": 889,
+     "b": 729,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": true,
+    "accent": 1,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     32
+    ],
+    "raised_all": [],
+    "clipped": false,
+    "ok": true
+   },
+   "shot": "1280x800_kbdshortcuts.png"
+  },
+  {
+   "file": "1280x800_savechanges.png",
+   "modal": {
+    "l": 405,
+    "t": 388,
+    "r": 886,
+    "b": 553,
+    "w": 482,
+    "h": 166
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 782,
+     "t": 507,
+     "r": 869,
+     "b": 534,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 590,
+     "t": 507,
+     "r": 677,
+     "b": 534,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "danger",
+     "l": 686,
+     "t": 507,
+     "r": 773,
+     "b": 533,
+     "w": 88,
+     "h": 27,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_savechanges.png"
+  },
+  {
+   "file": "1280x800_exportwarn.png",
+   "modal": {
+    "l": 385,
+    "t": 294,
+    "r": 906,
+    "b": 647,
+    "w": 522,
+    "h": 354
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 688,
+     "t": 603,
+     "r": 793,
+     "b": 630,
+     "w": 106,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 696,
+     "t": 361,
+     "r": 769,
+     "b": 390,
+     "w": 74,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 592,
+     "t": 603,
+     "r": 679,
+     "b": 630,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 802,
+     "t": 603,
+     "r": 889,
+     "b": 630,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     30,
+     28,
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_exportwarn.png"
+  },
+  {
+   "file": "1280x800_repairreport.png",
+   "modal": {
+    "l": 365,
+    "t": 332,
+    "r": 926,
+    "b": 609,
+    "w": 562,
+    "h": 278
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 822,
+     "t": 561,
+     "r": 909,
+     "b": 592,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": true,
+    "accent": 1,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     32
+    ],
+    "raised_all": [],
+    "clipped": false,
+    "ok": true
+   },
+   "shot": "1280x800_repairreport.png"
+  },
+  {
+   "file": "1280x800_importstl.png",
+   "modal": {
+    "l": 405,
+    "t": 344,
+    "r": 886,
+    "b": 597,
+    "w": 482,
+    "h": 254
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 782,
+     "t": 551,
+     "r": 869,
+     "b": 578,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 686,
+     "t": 551,
+     "r": 773,
+     "b": 578,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "1280x800_importstl.png"
+  },
+  {
+   "file": "960x600_export.png",
+   "modal": {
+    "l": 225,
+    "t": 205,
+    "r": 746,
+    "b": 536,
+    "w": 522,
+    "h": 332
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 642,
+     "t": 492,
+     "r": 729,
+     "b": 519,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 536,
+     "t": 272,
+     "r": 609,
+     "b": 301,
+     "w": 74,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 546,
+     "t": 492,
+     "r": 633,
+     "b": 519,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     30,
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_export.png"
+  },
+  {
+   "file": "960x600_cut.png",
+   "modal": {
+    "l": 225,
+    "t": 206,
+    "r": 746,
+    "b": 534,
+    "w": 522,
+    "h": 329
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 642,
+     "t": 490,
+     "r": 729,
+     "b": 517,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 546,
+     "t": 490,
+     "r": 633,
+     "b": 517,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_cut.png"
+  },
+  {
+   "file": "960x600_cut_custom.png",
+   "modal": {
+    "l": 225,
+    "t": 135,
+    "r": 746,
+    "b": 606,
+    "w": 522,
+    "h": 472
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 642,
+     "t": 562,
+     "r": 727,
+     "b": 589,
+     "w": 86,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 546,
+     "t": 562,
+     "r": 633,
+     "b": 589,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_cut_custom.png"
+  },
+  {
+   "file": "960x600_hollow.png",
+   "modal": {
+    "l": 245,
+    "t": 253,
+    "r": 726,
+    "b": 488,
+    "w": 482,
+    "h": 236
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 622,
+     "t": 444,
+     "r": 709,
+     "b": 471,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 526,
+     "t": 444,
+     "r": 613,
+     "b": 471,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_hollow.png"
+  },
+  {
+   "file": "960x600_simplify.png",
+   "modal": {
+    "l": 225,
+    "t": 235,
+    "r": 746,
+    "b": 507,
+    "w": 522,
+    "h": 273
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 242,
+     "t": 302,
+     "r": 337,
+     "b": 331,
+     "w": 96,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "primary",
+     "l": 642,
+     "t": 465,
+     "r": 729,
+     "b": 485,
+     "w": 88,
+     "h": 21,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 340,
+     "t": 302,
+     "r": 435,
+     "b": 331,
+     "w": 96,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 546,
+     "t": 465,
+     "r": 633,
+     "b": 490,
+     "w": 88,
+     "h": 26,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     30,
+     21
+    ],
+    "raised_all": [
+     30,
+     26
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_simplify.png"
+  },
+  {
+   "file": "960x600_emboss.png",
+   "modal": {
+    "l": 205,
+    "t": 171,
+    "r": 766,
+    "b": 570,
+    "w": 562,
+    "h": 400
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 662,
+     "t": 526,
+     "r": 749,
+     "b": 553,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 548,
+     "t": 274,
+     "r": 621,
+     "b": 303,
+     "w": 74,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 566,
+     "t": 526,
+     "r": 653,
+     "b": 553,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     30,
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_emboss.png"
+  },
+  {
+   "file": "960x600_emboss_error.png",
+   "modal": {
+    "l": 205,
+    "t": 120,
+    "r": 766,
+    "b": 620,
+    "w": 562,
+    "h": 501
+   },
+   "buttons": [
+    {
+     "kind": "secondary",
+     "l": 548,
+     "t": 224,
+     "r": 621,
+     "b": 253,
+     "w": 74,
+     "h": 30,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [],
+    "raised_all": [
+     30
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_emboss_error.png"
+  },
+  {
+   "file": "960x600_lithophane.png",
+   "modal": {
+    "l": 205,
+    "t": 164,
+    "r": 766,
+    "b": 577,
+    "w": 562,
+    "h": 414
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 662,
+     "t": 533,
+     "r": 749,
+     "b": 560,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 547,
+     "t": 231,
+     "r": 621,
+     "b": 260,
+     "w": 75,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 566,
+     "t": 533,
+     "r": 653,
+     "b": 560,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     30,
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_lithophane.png"
+  },
+  {
+   "file": "960x600_preferences.png",
+   "modal": {
+    "l": 225,
+    "t": 203,
+    "r": 746,
+    "b": 538,
+    "w": 522,
+    "h": 336
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 642,
+     "t": 494,
+     "r": 729,
+     "b": 521,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 242,
+     "t": 494,
+     "r": 352,
+     "b": 521,
+     "w": 111,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_preferences.png"
+  },
+  {
+   "file": "960x600_about.png",
+   "modal": {
+    "l": 245,
+    "t": 223,
+    "r": 726,
+    "b": 519,
+    "w": 482,
+    "h": 297
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 622,
+     "t": 474,
+     "r": 709,
+     "b": 501,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_about.png"
+  },
+  {
+   "file": "960x600_kbdshortcuts.png",
+   "modal": {
+    "l": 225,
+    "t": 95,
+    "r": 746,
+    "b": 646,
+    "w": 522,
+    "h": 552
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 642,
+     "t": 598,
+     "r": 729,
+     "b": 629,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": true,
+    "accent": 1,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     32
+    ],
+    "raised_all": [],
+    "clipped": false,
+    "ok": true
+   },
+   "shot": "960x600_kbdshortcuts.png"
+  },
+  {
+   "file": "960x600_savechanges.png",
+   "modal": {
+    "l": 245,
+    "t": 289,
+    "r": 726,
+    "b": 452,
+    "w": 482,
+    "h": 164
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 622,
+     "t": 407,
+     "r": 709,
+     "b": 434,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 430,
+     "t": 407,
+     "r": 517,
+     "b": 434,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "danger",
+     "l": 526,
+     "t": 407,
+     "r": 613,
+     "b": 433,
+     "w": 88,
+     "h": 27,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_savechanges.png"
+  },
+  {
+   "file": "960x600_exportwarn.png",
+   "modal": {
+    "l": 225,
+    "t": 194,
+    "r": 746,
+    "b": 547,
+    "w": 522,
+    "h": 354
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 528,
+     "t": 503,
+     "r": 633,
+     "b": 530,
+     "w": 106,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 536,
+     "t": 261,
+     "r": 609,
+     "b": 290,
+     "w": 74,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 432,
+     "t": 503,
+     "r": 519,
+     "b": 530,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 642,
+     "t": 503,
+     "r": 729,
+     "b": 530,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     30,
+     28,
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_exportwarn.png"
+  },
+  {
+   "file": "960x600_repairreport.png",
+   "modal": {
+    "l": 205,
+    "t": 232,
+    "r": 766,
+    "b": 509,
+    "w": 562,
+    "h": 278
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 662,
+     "t": 461,
+     "r": 749,
+     "b": 492,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": true,
+    "accent": 1,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     32
+    ],
+    "raised_all": [],
+    "clipped": false,
+    "ok": true
+   },
+   "shot": "960x600_repairreport.png"
+  },
+  {
+   "file": "960x600_importstl.png",
+   "modal": {
+    "l": 245,
+    "t": 245,
+    "r": 726,
+    "b": 495,
+    "w": 482,
+    "h": 251
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 622,
+     "t": 451,
+     "r": 709,
+     "b": 478,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 526,
+     "t": 451,
+     "r": 613,
+     "b": 478,
+     "w": 88,
+     "h": 28,
+     "inside_modal": true
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "all_buttons_inside": true,
+    "counts_ok": false,
+    "accent": 0,
+    "raised": 0,
+    "danger": 0,
+    "accent_all": [
+     28
+    ],
+    "raised_all": [
+     28
+    ],
+    "clipped": true,
+    "ok": false
+   },
+   "shot": "960x600_importstl.png"
+  }
+ ]
+}

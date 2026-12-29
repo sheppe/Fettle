@@ -1,0 +1,16 @@
+phase3-fix11 baseline pin
+code pin 40e4a01 (docs/brief commit above: 4484ca8)
+40e4a0193932115a832672f70e63009540ca3263
+40e4a0193932115a832672f70e63009540ca3263 2026-12-28T17:03:42-07:00 docs(phase3-fix10): STATUS — PASS at 269d5fd; TEAM_LOG close-out
+HEAD code == 40e4a01: yes
+worktree release fettle-app sha256: d2ba969691153428e8114238051eac9c44b0f438dde58be28960262ff3edd95a
+worktree release fettle    sha256: 4dcdd7e0e878ee28d81563aeff64f306d3dc9152e6b51aa116101125911e9c31
+
+# baseline-src (git archive 40e4a01 + tools/verify/ui_harness + corpus symlink) build:
+c83a1f2d9b758eb93e1142492cbcaacc233e4669ef5a83b763c41925e8ef253a  /home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline-src/target/release/fettle
+902c9ad6b79a141cef008ed162c74282a9977fec10fa9b35f0e74a77fdaf0992  /home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline-src/target/release/fettle-app
+da6c9b7aab7acb6641d6c1fd1d6b0133360b8bae6c789bf888b0b21a01beb60b  /home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline-src/tools/verify/ui_harness/target/release/fettle-ui-harness
+# pinned copies in /home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/pin:
+c83a1f2d9b758eb93e1142492cbcaacc233e4669ef5a83b763c41925e8ef253a  /home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/pin/fettle-baseline-40e4a01
+902c9ad6b79a141cef008ed162c74282a9977fec10fa9b35f0e74a77fdaf0992  /home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/pin/fettle-app-baseline-40e4a01
+# harness cases: 85 (85 = 80 + 5 ui_fix17_*)

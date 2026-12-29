@@ -1,0 +1,124 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix15_boolean_error_copy",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f15_err_open_sheet_imported",
+      "ok": true,
+      "detail": [
+        {
+          "bbox_center": [
+            5.0,
+            5.0,
+            0.0
+          ],
+          "bbox_size": [
+            10.0,
+            10.0,
+            0.0
+          ],
+          "boundary_edges": 4,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "kind": "import",
+          "name": "f15_open_sheet",
+          "non_manifold_edges": 0,
+          "strict": false,
+          "tris": 2,
+          "volume": 0.0
+        }
+      ]
+    },
+    {
+      "name": "f15_err_operand_not_closed_specific",
+      "ok": true,
+      "detail": {
+        "added": true,
+        "busy_seen": false,
+        "clicked": true,
+        "contains_generic": false,
+        "expected": "\"f15_open_sheet\" is not a closed solid — repair it before subtracting.",
+        "selected": [
+          "f15_open_sheet",
+          "Box 1"
+        ],
+        "sentence_label_count": 2,
+        "sentence_labels": [
+          "\"f15_open_sheet\" is not a closed solid — repair it before subtracting.",
+          "\"f15_open_sheet\" is not a closed solid — repair it before subtracting."
+        ],
+        "status": "\"f15_open_sheet\" is not a closed solid — repair it before subtracting.",
+        "status_error": true,
+        "timed_out": false,
+        "wall_s": 0.080843171
+      }
+    },
+    {
+      "name": "f15_err_operand_not_closed_names_operand",
+      "ok": true,
+      "detail": {
+        "names_operand": true,
+        "status": "\"f15_open_sheet\" is not a closed solid — repair it before subtracting."
+      }
+    },
+    {
+      "name": "f15_err_operand_not_closed_scene_unchanged",
+      "ok": true,
+      "detail": {
+        "digest_after": "78fc33e20cb44993",
+        "digest_before": "78fc33e20cb44993",
+        "objects_after": 2,
+        "objects_before": 2
+      }
+    },
+    {
+      "name": "f15_err_empty_result_honest_line",
+      "ok": true,
+      "detail": {
+        "added": [
+          true,
+          true
+        ],
+        "busy_seen": false,
+        "clicked": true,
+        "fills": [
+          [
+            "Scale X",
+            true
+          ],
+          [
+            "Scale Y",
+            true
+          ],
+          [
+            "Scale Z",
+            true
+          ]
+        ],
+        "selected": [
+          "Box 1",
+          "Box 2"
+        ],
+        "status": "Boolean: Subtract (2 operands) — \"Box 1\" − \"Box 2\" → empty — nothing remains.",
+        "status_error": false,
+        "wall_s": 0.084064872
+      }
+    },
+    {
+      "name": "f15_err_empty_result_no_objects",
+      "ok": true,
+      "detail": {
+        "objects_after": 0
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 271.447589,
+  "data": {
+    "note_self_intersect_path": "No synthetic clean-operand fixture producing a self-intersecting result was found at baseline; the result-would-self-intersect copy mapping is verified via the engineer's unit tests and code inspection in VERIFICATION.md."
+  }
+}

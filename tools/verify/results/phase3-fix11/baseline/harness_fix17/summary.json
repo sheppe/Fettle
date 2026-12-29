@@ -1,0 +1,126 @@
+{
+ "schema": "fettle.verify.phase3_fix7_harness/1",
+ "harness": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline-src/tools/verify/ui_harness/target/release/fettle-ui-harness",
+ "cases_total_in_binary": 85,
+ "cases": [
+  {
+   "case": "ui_fix17_dialog_footer_inside_modal",
+   "passed": false,
+   "exit": 1,
+   "timed_out": false,
+   "checks_ok": 9,
+   "checks_total": 41,
+   "failed_checks": [
+    "f17_inside_importstl_1280x800",
+    "f17_inside_importstl_960x600",
+    "f17_inside_export_1280x800",
+    "f17_inside_export_960x600",
+    "f17_inside_exportwarn_1280x800",
+    "f17_inside_exportwarn_960x600",
+    "f17_inside_exportempty_1280x800",
+    "f17_inside_exportempty_960x600",
+    "f17_inside_cut_1280x800",
+    "f17_inside_cut_960x600",
+    "f17_inside_cutcustom_1280x800",
+    "f17_inside_cutcustom_960x600",
+    "f17_inside_hollow_1280x800",
+    "f17_inside_hollow_960x600",
+    "f17_inside_simplify_1280x800",
+    "f17_inside_simplify_960x600",
+    "f17_inside_emboss_1280x800",
+    "f17_inside_emboss_960x600",
+    "f17_inside_lithophane_1280x800",
+    "f17_inside_lithophane_960x600",
+    "f17_inside_about_1280x800",
+    "f17_inside_about_960x600",
+    "f17_inside_preferences_1280x800",
+    "f17_inside_preferences_960x600",
+    "f17_inside_savechanges_1280x800",
+    "f17_inside_savechanges_960x600",
+    "f17_inside_emboss_long_err_1280x800",
+    "f17_inside_emboss_long_err_960x600",
+    "f17_inside_all_1280x800",
+    "f17_inside_all_960x600",
+    "f17_footer_gaps_1280x800",
+    "f17_footer_gaps_960x600"
+   ],
+   "elapsed_ms": 3283.594704,
+   "wall_s": 3.29,
+   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run2/cases/ui_fix17_dialog_footer_inside_modal.json"
+  },
+  {
+   "case": "ui_fix17_dialog_tall_body_scrolls",
+   "passed": false,
+   "exit": 1,
+   "timed_out": false,
+   "checks_ok": 6,
+   "checks_total": 8,
+   "failed_checks": [
+    "f17_tall_emboss_footer_inside",
+    "f17_tall_emboss_footer_fixed_after_scroll"
+   ],
+   "elapsed_ms": 51.802267,
+   "wall_s": 0.05,
+   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run2/cases/ui_fix17_dialog_tall_body_scrolls.json"
+  },
+  {
+   "case": "ui_fix17_dialog_error_line_keeps_footer",
+   "passed": false,
+   "exit": 1,
+   "timed_out": false,
+   "checks_ok": 2,
+   "checks_total": 6,
+   "failed_checks": [
+    "f17_err_emboss_empty_footer_inside",
+    "f17_err_emboss_long_footer_inside",
+    "f17_err_hollow_footer_inside",
+    "f17_err_simplify_footer_inside"
+   ],
+   "elapsed_ms": 178.352312,
+   "wall_s": 0.18,
+   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run2/cases/ui_fix17_dialog_error_line_keeps_footer.json"
+  },
+  {
+   "case": "ui_fix17_dialog_resize_relayout",
+   "passed": false,
+   "exit": 1,
+   "timed_out": false,
+   "checks_ok": 0,
+   "checks_total": 7,
+   "failed_checks": [
+    "f17_resize_emboss_1280_ok",
+    "f17_resize_emboss_to_960_ok",
+    "f17_resize_emboss_960_all_frames_ok",
+    "f17_resize_emboss_back_1280_ok",
+    "f17_resize_prefs_960_ok",
+    "f17_resize_prefs_1280_ok",
+    "f17_resize_prefs_back_960_ok"
+   ],
+   "elapsed_ms": 57.911942,
+   "wall_s": 0.06,
+   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run2/cases/ui_fix17_dialog_resize_relayout.json"
+  },
+  {
+   "case": "ui_fix17_dialog_first_frame_geometry",
+   "passed": false,
+   "exit": 1,
+   "timed_out": false,
+   "checks_ok": 2,
+   "checks_total": 5,
+   "failed_checks": [
+    "f17_first_emboss_footer_inside_on_first_frame",
+    "f17_first_emboss_following_frames_ok",
+    "f17_first_tall_emboss_footer_inside"
+   ],
+   "elapsed_ms": 63.99113200000001,
+   "wall_s": 0.07,
+   "report": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/baseline/fix17_run2/cases/ui_fix17_dialog_first_frame_geometry.json"
+  }
+ ],
+ "started": "2026-12-29T08:25:57-0700",
+ "cases_passed": 0,
+ "cases_failed": 5,
+ "checks_passed": 19,
+ "checks_total": 67,
+ "passed": false
+}

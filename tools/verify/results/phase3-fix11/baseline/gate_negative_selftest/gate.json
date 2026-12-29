@@ -1,0 +1,238 @@
+{
+ "schema": "fettle.verify.phase3_fix11_gate/1",
+ "started": "2026-12-29T08:26:09-0700",
+ "head": "33bdf5f",
+ "fettle_bin": "/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/pin/fettle-baseline-40e4a01",
+ "fettle_sha256": "c83a1f2d9b758eb93e1142492cbcaacc233e4669ef5a83b763c41925e8ef253a",
+ "app_sha256": "902c9ad6b79a141cef008ed162c74282a9977fec10fa9b35f0e74a77fdaf0992",
+ "harness_sha256": "da6c9b7aab7acb6641d6c1fd1d6b0133360b8bae6c789bf888b0b21a01beb60b",
+ "git_status_at_start": " M tools/verify/phase3_fix10_gate.py\n M tools/verify/phase3_fix8_gate.py\n M tools/verify/phase3_fix9_gate.py\n M tools/verify/ui_harness/src/lib.rs\n M tools/verify/ui_harness/src/scenarios.rs\n?? docs/phase3-fix11/VERIFICATION.md\n?? tools/verify/phase3_fix11_gate.py\n?? tools/verify/results/phase3-fix11/\n?? tools/verify/ui_harness/src/fix17.rs\n",
+ "steps": {
+  "harness": {
+   "ok": false,
+   "checks": {
+    "runner_exit_zero": false,
+    "summary_written": true,
+    "cases_total_expected": true,
+    "all_cases_run": true,
+    "all_cases_passed": false,
+    "all_checks_passed": false,
+    "no_timeouts": true,
+    "ui_fix17_dialog_footer_inside_modal_passed": false,
+    "ui_fix17_dialog_tall_body_scrolls_passed": false,
+    "ui_fix17_dialog_error_line_keeps_footer_passed": false,
+    "ui_fix17_dialog_resize_relayout_passed": false,
+    "ui_fix17_dialog_first_frame_geometry_passed": false
+   },
+   "wall_s": 367.537,
+   "exit": 1,
+   "cases_total_in_binary": 85,
+   "cases_passed": 80,
+   "cases_failed": 5,
+   "checks_passed": 610,
+   "checks_total": 658,
+   "failed_cases": [
+    "ui_fix17_dialog_footer_inside_modal",
+    "ui_fix17_dialog_tall_body_scrolls",
+    "ui_fix17_dialog_error_line_keeps_footer",
+    "ui_fix17_dialog_resize_relayout",
+    "ui_fix17_dialog_first_frame_geometry"
+   ],
+   "fix17_cases": {
+    "ui_fix17_dialog_footer_inside_modal": {
+     "passed": false,
+     "failed_key_checks": [
+      "f17_inside_importstl_1280x800",
+      "f17_inside_importstl_960x600",
+      "f17_inside_export_1280x800",
+      "f17_inside_export_960x600",
+      "f17_inside_exportwarn_1280x800",
+      "f17_inside_exportwarn_960x600",
+      "f17_inside_exportempty_1280x800",
+      "f17_inside_exportempty_960x600",
+      "f17_inside_cut_960x600",
+      "f17_inside_cutcustom_960x600",
+      "f17_inside_hollow_960x600",
+      "f17_inside_simplify_960x600",
+      "f17_inside_emboss_1280x800",
+      "f17_inside_emboss_960x600",
+      "f17_inside_lithophane_960x600",
+      "f17_inside_about_960x600",
+      "f17_inside_preferences_960x600",
+      "f17_inside_savechanges_960x600",
+      "f17_inside_emboss_long_err_960x600",
+      "f17_inside_all_1280x800",
+      "f17_inside_all_960x600",
+      "f17_footer_gaps_1280x800",
+      "f17_footer_gaps_960x600"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 41,
+     "checks_ok": 9,
+     "failed_checks": [
+      "f17_inside_importstl_1280x800",
+      "f17_inside_importstl_960x600",
+      "f17_inside_export_1280x800",
+      "f17_inside_export_960x600",
+      "f17_inside_exportwarn_1280x800",
+      "f17_inside_exportwarn_960x600",
+      "f17_inside_exportempty_1280x800",
+      "f17_inside_exportempty_960x600",
+      "f17_inside_cut_1280x800",
+      "f17_inside_cut_960x600",
+      "f17_inside_cutcustom_1280x800",
+      "f17_inside_cutcustom_960x600",
+      "f17_inside_hollow_1280x800",
+      "f17_inside_hollow_960x600",
+      "f17_inside_simplify_1280x800",
+      "f17_inside_simplify_960x600",
+      "f17_inside_emboss_1280x800",
+      "f17_inside_emboss_960x600",
+      "f17_inside_lithophane_1280x800",
+      "f17_inside_lithophane_960x600",
+      "f17_inside_about_1280x800",
+      "f17_inside_about_960x600",
+      "f17_inside_preferences_1280x800",
+      "f17_inside_preferences_960x600",
+      "f17_inside_savechanges_1280x800",
+      "f17_inside_savechanges_960x600",
+      "f17_inside_emboss_long_err_1280x800",
+      "f17_inside_emboss_long_err_960x600",
+      "f17_inside_all_1280x800",
+      "f17_inside_all_960x600",
+      "f17_footer_gaps_1280x800",
+      "f17_footer_gaps_960x600"
+     ],
+     "data": {
+      "failures": [
+       "importstl@1280x800",
+       "importstl@960x600",
+       "export@1280x800",
+       "export@960x600",
+       "exportwarn@1280x800",
+       "exportwarn@960x600",
+       "exportempty@1280x800",
+       "exportempty@960x600",
+       "cut@1280x800",
+       "cut@960x600",
+       "cutcustom@1280x800",
+       "cutcustom@960x600",
+       "hollow@1280x800",
+       "hollow@960x600",
+       "simplify@1280x800",
+       "simplify@960x600",
+       "emboss@1280x800",
+       "emboss@960x600",
+       "lithophane@1280x800",
+       "lithophane@960x600",
+       "about@1280x800",
+       "about@960x600",
+       "preferences@1280x800",
+       "preferences@960x600",
+       "savechanges@1280x800",
+       "savechanges@960x600",
+       "emboss_long_err@1280x800",
+       "emboss_long_err@960x600"
+      ],
+      "gap_failures_1280": [
+       "exportempty@1280x800"
+      ],
+      "gap_failures_960": [
+       "exportempty@960x600",
+       "emboss_long_err@960x600"
+      ],
+      "scenarios": 18,
+      "sizes": [
+       "1280x800",
+       "960x600"
+      ]
+     }
+    },
+    "ui_fix17_dialog_tall_body_scrolls": {
+     "passed": false,
+     "failed_key_checks": [
+      "f17_tall_emboss_footer_inside",
+      "f17_tall_emboss_footer_fixed_after_scroll"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 8,
+     "checks_ok": 6,
+     "failed_checks": [
+      "f17_tall_emboss_footer_inside",
+      "f17_tall_emboss_footer_fixed_after_scroll"
+     ],
+     "data": {
+      "emboss_shift_px": 999.0,
+      "report_shift_px": 999.0
+     }
+    },
+    "ui_fix17_dialog_error_line_keeps_footer": {
+     "passed": false,
+     "failed_key_checks": [
+      "f17_err_emboss_empty_footer_inside",
+      "f17_err_emboss_long_footer_inside",
+      "f17_err_hollow_footer_inside",
+      "f17_err_simplify_footer_inside"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 6,
+     "checks_ok": 2,
+     "failed_checks": [
+      "f17_err_emboss_empty_footer_inside",
+      "f17_err_emboss_long_footer_inside",
+      "f17_err_hollow_footer_inside",
+      "f17_err_simplify_footer_inside"
+     ],
+     "data": null
+    },
+    "ui_fix17_dialog_resize_relayout": {
+     "passed": false,
+     "failed_key_checks": [
+      "f17_resize_emboss_1280_ok",
+      "f17_resize_emboss_to_960_ok",
+      "f17_resize_emboss_960_all_frames_ok",
+      "f17_resize_emboss_back_1280_ok",
+      "f17_resize_prefs_960_ok",
+      "f17_resize_prefs_1280_ok",
+      "f17_resize_prefs_back_960_ok"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 7,
+     "checks_ok": 0,
+     "failed_checks": [
+      "f17_resize_emboss_1280_ok",
+      "f17_resize_emboss_to_960_ok",
+      "f17_resize_emboss_960_all_frames_ok",
+      "f17_resize_emboss_back_1280_ok",
+      "f17_resize_prefs_960_ok",
+      "f17_resize_prefs_1280_ok",
+      "f17_resize_prefs_back_960_ok"
+     ],
+     "data": null
+    },
+    "ui_fix17_dialog_first_frame_geometry": {
+     "passed": false,
+     "failed_key_checks": [
+      "f17_first_emboss_footer_inside_on_first_frame",
+      "f17_first_emboss_following_frames_ok",
+      "f17_first_tall_emboss_footer_inside"
+     ],
+     "missing_key_checks": [],
+     "checks_total": 5,
+     "checks_ok": 2,
+     "failed_checks": [
+      "f17_first_emboss_footer_inside_on_first_frame",
+      "f17_first_emboss_following_frames_ok",
+      "f17_first_tall_emboss_footer_inside"
+     ],
+     "data": null
+    }
+   },
+   "stdout_tail": "inside_simplify_960x600', 'f17_inside_emboss_1280x800', 'f17_inside_emboss_960x600', 'f17_inside_lithophane_1280x800', 'f17_inside_lithophane_960x600', 'f17_inside_about_1280x800', 'f17_inside_about_960x600', 'f17_inside_preferences_1280x800', 'f17_inside_preferences_960x600', 'f17_inside_savechanges_1280x800', 'f17_inside_savechanges_960x600', 'f17_inside_emboss_long_err_1280x800', 'f17_inside_emboss_long_err_960x600', 'f17_inside_all_1280x800', 'f17_inside_all_960x600', 'f17_footer_gaps_1280x800', 'f17_footer_gaps_960x600']\nFAIL ui_fix17_dialog_tall_body_scrolls 6/8 (0.06s) failed=['f17_tall_emboss_footer_inside', 'f17_tall_emboss_footer_fixed_after_scroll']\nFAIL ui_fix17_dialog_error_line_keeps_footer 2/6 (0.2s) failed=['f17_err_emboss_empty_footer_inside', 'f17_err_emboss_long_footer_inside', 'f17_err_hollow_footer_inside', 'f17_err_simplify_footer_inside']\nFAIL ui_fix17_dialog_resize_relayout 0/7 (0.06s) failed=['f17_resize_emboss_1280_ok', 'f17_resize_emboss_to_960_ok', 'f17_resize_emboss_960_all_frames_ok', 'f17_resize_emboss_back_1280_ok', 'f17_resize_prefs_960_ok', 'f17_resize_prefs_1280_ok', 'f17_resize_prefs_back_960_ok']\nFAIL ui_fix17_dialog_first_frame_geometry 2/5 (0.08s) failed=['f17_first_emboss_footer_inside_on_first_frame', 'f17_first_emboss_following_frames_ok', 'f17_first_tall_emboss_footer_inside']\nHARNESS FAIL cases 80/85 checks 610/658 -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix11/baseline/gate_negative_selftest/harness/summary.json\n",
+   "stderr_tail": "",
+   "elapsed_s": 367.54
+  }
+ },
+ "finished": "2026-12-29T08:32:17-0700",
+ "passed": false
+}

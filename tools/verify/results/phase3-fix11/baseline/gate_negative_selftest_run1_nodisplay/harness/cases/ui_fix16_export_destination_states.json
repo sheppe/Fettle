@@ -1,0 +1,688 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix16_export_destination_states",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f16_states_fixture_imported",
+      "ok": true,
+      "detail": {
+        "case": "states",
+        "clicked": true,
+        "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g/f16_hole.stl",
+        "object_name": "f16_hole",
+        "objects": 1,
+        "opened": true,
+        "project_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g",
+        "project_dir_ok": true,
+        "timed_out": false,
+        "tris": 10,
+        "wall_s": 0.009863835
+      }
+    },
+    {
+      "name": "f16_states_warning_dialog",
+      "ok": true,
+      "detail": {
+        "banner": true,
+        "buttons": true,
+        "labels": [
+          {
+            "rect": {
+              "bottom": 262.0,
+              "height": 20.0,
+              "left": 396.0,
+              "right": 446.8125,
+              "top": 242.0,
+              "width": 50.8125
+            },
+            "text": "Export"
+          },
+          {
+            "rect": {
+              "bottom": 313.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 453.75,
+              "top": 297.0,
+              "width": 57.75
+            },
+            "text": "File name"
+          },
+          {
+            "rect": {
+              "bottom": 349.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.875,
+              "top": 333.0,
+              "width": 43.875
+            },
+            "text": "Save to"
+          },
+          {
+            "rect": {
+              "bottom": 349.0,
+              "height": 16.0,
+              "left": 447.875,
+              "right": 782.0625,
+              "top": 333.0,
+              "width": 334.1875
+            },
+            "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g"
+          },
+          {
+            "rect": {
+              "bottom": 385.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.6875,
+              "top": 369.0,
+              "width": 43.6875
+            },
+            "text": "Format"
+          },
+          {
+            "rect": {
+              "bottom": 421.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 427.0625,
+              "top": 405.0,
+              "width": 31.0625
+            },
+            "text": "Units"
+          },
+          {
+            "rect": {
+              "bottom": 457.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 432.3125,
+              "top": 441.0,
+              "width": 36.3125
+            },
+            "text": "Scope"
+          },
+          {
+            "rect": {
+              "bottom": 498.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 859.46875,
+              "top": 482.0,
+              "width": 463.46875
+            },
+            "text": "Warning: the model is not watertight — slicers may fail or produce bad prints."
+          }
+        ],
+        "open": true
+      }
+    },
+    {
+      "name": "f16_states_warning_row_shows_project_dir",
+      "ok": true,
+      "detail": {
+        "labels": [
+          {
+            "rect": {
+              "bottom": 262.0,
+              "height": 20.0,
+              "left": 396.0,
+              "right": 446.8125,
+              "top": 242.0,
+              "width": 50.8125
+            },
+            "text": "Export"
+          },
+          {
+            "rect": {
+              "bottom": 313.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 453.75,
+              "top": 297.0,
+              "width": 57.75
+            },
+            "text": "File name"
+          },
+          {
+            "rect": {
+              "bottom": 349.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.875,
+              "top": 333.0,
+              "width": 43.875
+            },
+            "text": "Save to"
+          },
+          {
+            "rect": {
+              "bottom": 349.0,
+              "height": 16.0,
+              "left": 447.875,
+              "right": 782.0625,
+              "top": 333.0,
+              "width": 334.1875
+            },
+            "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g"
+          },
+          {
+            "rect": {
+              "bottom": 385.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.6875,
+              "top": 369.0,
+              "width": 43.6875
+            },
+            "text": "Format"
+          },
+          {
+            "rect": {
+              "bottom": 421.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 427.0625,
+              "top": 405.0,
+              "width": 31.0625
+            },
+            "text": "Units"
+          },
+          {
+            "rect": {
+              "bottom": 457.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 432.3125,
+              "top": 441.0,
+              "width": 36.3125
+            },
+            "text": "Scope"
+          },
+          {
+            "rect": {
+              "bottom": 498.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 859.46875,
+              "top": 482.0,
+              "width": 463.46875
+            },
+            "text": "Warning: the model is not watertight — slicers may fail or produce bad prints."
+          }
+        ],
+        "project_dir": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g"
+      }
+    },
+    {
+      "name": "f16_states_repair_first_keeps_row",
+      "ok": true,
+      "detail": {
+        "clicked": true,
+        "dialog_still_export": true,
+        "file_name_after": "model.stl",
+        "file_name_before": "model.stl",
+        "labels": [
+          {
+            "rect": {
+              "bottom": 271.0,
+              "height": 20.0,
+              "left": 396.0,
+              "right": 446.8125,
+              "top": 251.0,
+              "width": 50.8125
+            },
+            "text": "Export"
+          },
+          {
+            "rect": {
+              "bottom": 322.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 453.75,
+              "top": 306.0,
+              "width": 57.75
+            },
+            "text": "File name"
+          },
+          {
+            "rect": {
+              "bottom": 358.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.875,
+              "top": 342.0,
+              "width": 43.875
+            },
+            "text": "Save to"
+          },
+          {
+            "rect": {
+              "bottom": 358.0,
+              "height": 16.0,
+              "left": 447.875,
+              "right": 782.0625,
+              "top": 342.0,
+              "width": 334.1875
+            },
+            "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g"
+          },
+          {
+            "rect": {
+              "bottom": 394.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.6875,
+              "top": 378.0,
+              "width": 43.6875
+            },
+            "text": "Format"
+          },
+          {
+            "rect": {
+              "bottom": 430.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 427.0625,
+              "top": 414.0,
+              "width": 31.0625
+            },
+            "text": "Units"
+          },
+          {
+            "rect": {
+              "bottom": 466.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 432.3125,
+              "top": 450.0,
+              "width": 36.3125
+            },
+            "text": "Scope"
+          }
+        ],
+        "status": "Repaired — ready to export."
+      }
+    },
+    {
+      "name": "f16_states_after_repair_export_state",
+      "ok": true,
+      "detail": {
+        "export_button": true,
+        "labels": [
+          {
+            "rect": {
+              "bottom": 271.0,
+              "height": 20.0,
+              "left": 396.0,
+              "right": 446.8125,
+              "top": 251.0,
+              "width": 50.8125
+            },
+            "text": "Export"
+          },
+          {
+            "rect": {
+              "bottom": 322.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 453.75,
+              "top": 306.0,
+              "width": 57.75
+            },
+            "text": "File name"
+          },
+          {
+            "rect": {
+              "bottom": 358.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.875,
+              "top": 342.0,
+              "width": 43.875
+            },
+            "text": "Save to"
+          },
+          {
+            "rect": {
+              "bottom": 358.0,
+              "height": 16.0,
+              "left": 447.875,
+              "right": 782.0625,
+              "top": 342.0,
+              "width": 334.1875
+            },
+            "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g"
+          },
+          {
+            "rect": {
+              "bottom": 394.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.6875,
+              "top": 378.0,
+              "width": 43.6875
+            },
+            "text": "Format"
+          },
+          {
+            "rect": {
+              "bottom": 430.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 427.0625,
+              "top": 414.0,
+              "width": 31.0625
+            },
+            "text": "Units"
+          },
+          {
+            "rect": {
+              "bottom": 466.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 432.3125,
+              "top": 450.0,
+              "width": 36.3125
+            },
+            "text": "Scope"
+          }
+        ],
+        "status": "Repaired — ready to export.",
+        "warning_banner": false
+      }
+    },
+    {
+      "name": "f16_states_empty_scope_row_present",
+      "ok": true,
+      "detail": {
+        "a11y_value": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g",
+        "empty_message": true,
+        "export_disabled": true,
+        "labels": [
+          {
+            "rect": {
+              "bottom": 271.0,
+              "height": 20.0,
+              "left": 396.0,
+              "right": 446.8125,
+              "top": 251.0,
+              "width": 50.8125
+            },
+            "text": "Export"
+          },
+          {
+            "rect": {
+              "bottom": 322.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 453.75,
+              "top": 306.0,
+              "width": 57.75
+            },
+            "text": "File name"
+          },
+          {
+            "rect": {
+              "bottom": 358.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.875,
+              "top": 342.0,
+              "width": 43.875
+            },
+            "text": "Save to"
+          },
+          {
+            "rect": {
+              "bottom": 358.0,
+              "height": 16.0,
+              "left": 447.875,
+              "right": 782.0625,
+              "top": 342.0,
+              "width": 334.1875
+            },
+            "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g"
+          },
+          {
+            "rect": {
+              "bottom": 394.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 439.6875,
+              "top": 378.0,
+              "width": 43.6875
+            },
+            "text": "Format"
+          },
+          {
+            "rect": {
+              "bottom": 430.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 427.0625,
+              "top": 414.0,
+              "width": 31.0625
+            },
+            "text": "Units"
+          },
+          {
+            "rect": {
+              "bottom": 466.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 432.3125,
+              "top": 450.0,
+              "width": 36.3125
+            },
+            "text": "Scope"
+          },
+          {
+            "rect": {
+              "bottom": 507.0,
+              "height": 16.0,
+              "left": 396.0,
+              "right": 638.625,
+              "top": 491.0,
+              "width": 242.625
+            },
+            "text": "Nothing to export — the scene is empty."
+          }
+        ],
+        "painted_value": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g",
+        "row_label_present": true
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 32.753662000000006,
+  "data": {
+    "empty_row": [
+      {
+        "rect": {
+          "bottom": 271.0,
+          "height": 20.0,
+          "left": 396.0,
+          "right": 446.8125,
+          "top": 251.0,
+          "width": 50.8125
+        },
+        "text": "Export"
+      },
+      {
+        "rect": {
+          "bottom": 322.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 453.75,
+          "top": 306.0,
+          "width": 57.75
+        },
+        "text": "File name"
+      },
+      {
+        "rect": {
+          "bottom": 358.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 439.875,
+          "top": 342.0,
+          "width": 43.875
+        },
+        "text": "Save to"
+      },
+      {
+        "rect": {
+          "bottom": 358.0,
+          "height": 16.0,
+          "left": 447.875,
+          "right": 782.0625,
+          "top": 342.0,
+          "width": 334.1875
+        },
+        "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g"
+      },
+      {
+        "rect": {
+          "bottom": 394.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 439.6875,
+          "top": 378.0,
+          "width": 43.6875
+        },
+        "text": "Format"
+      },
+      {
+        "rect": {
+          "bottom": 430.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 427.0625,
+          "top": 414.0,
+          "width": 31.0625
+        },
+        "text": "Units"
+      },
+      {
+        "rect": {
+          "bottom": 466.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 432.3125,
+          "top": 450.0,
+          "width": 36.3125
+        },
+        "text": "Scope"
+      },
+      {
+        "rect": {
+          "bottom": 507.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 638.625,
+          "top": 491.0,
+          "width": 242.625
+        },
+        "text": "Nothing to export — the scene is empty."
+      }
+    ],
+    "proj": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g",
+    "status_after_repair": "Repaired — ready to export.",
+    "warning_row": [
+      {
+        "rect": {
+          "bottom": 262.0,
+          "height": 20.0,
+          "left": 396.0,
+          "right": 446.8125,
+          "top": 242.0,
+          "width": 50.8125
+        },
+        "text": "Export"
+      },
+      {
+        "rect": {
+          "bottom": 313.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 453.75,
+          "top": 297.0,
+          "width": 57.75
+        },
+        "text": "File name"
+      },
+      {
+        "rect": {
+          "bottom": 349.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 439.875,
+          "top": 333.0,
+          "width": 43.875
+        },
+        "text": "Save to"
+      },
+      {
+        "rect": {
+          "bottom": 349.0,
+          "height": 16.0,
+          "left": 447.875,
+          "right": 782.0625,
+          "top": 333.0,
+          "width": 334.1875
+        },
+        "text": "/home/sheppe/.hermes/cache/scratch/fettle-fix10/t16g"
+      },
+      {
+        "rect": {
+          "bottom": 385.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 439.6875,
+          "top": 369.0,
+          "width": 43.6875
+        },
+        "text": "Format"
+      },
+      {
+        "rect": {
+          "bottom": 421.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 427.0625,
+          "top": 405.0,
+          "width": 31.0625
+        },
+        "text": "Units"
+      },
+      {
+        "rect": {
+          "bottom": 457.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 432.3125,
+          "top": 441.0,
+          "width": 36.3125
+        },
+        "text": "Scope"
+      },
+      {
+        "rect": {
+          "bottom": 498.0,
+          "height": 16.0,
+          "left": 396.0,
+          "right": 859.46875,
+          "top": 482.0,
+          "width": 463.46875
+        },
+        "text": "Warning: the model is not watertight — slicers may fail or produce bad prints."
+      }
+    ]
+  }
+}

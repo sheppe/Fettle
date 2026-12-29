@@ -1,0 +1,349 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix17_dialog_error_line_keeps_footer",
+  "passed": false,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f17_err_emboss_empty_footer_inside",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "disabled": false,
+            "in_modal_and_window": true,
+            "label": "Apply",
+            "node": {
+              "b": 497.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 465.0,
+              "w": 88.0
+            },
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 497.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 465.0,
+              "w": 88.0
+            },
+            "visible": true
+          }
+        ],
+        "dialog_state": "Emboss",
+        "error_label_present": true,
+        "error_needle": "Enter some text to emboss.",
+        "error_painted": true,
+        "modal": {
+          "b": 510.0,
+          "h": 419.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 91.0,
+          "w": 562.0
+        },
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_err_emboss_long_footer_inside",
+      "ok": false,
+      "detail": {
+        "buttons": [
+          {
+            "disabled": false,
+            "in_modal_and_window": false,
+            "label": "Apply",
+            "node": {
+              "b": 573.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 541.0,
+              "w": 88.0
+            },
+            "visible": false
+          },
+          {
+            "disabled": false,
+            "in_modal_and_window": false,
+            "label": "Cancel",
+            "node": {
+              "b": 573.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 541.0,
+              "w": 88.0
+            },
+            "visible": false
+          }
+        ],
+        "dialog_state": "Emboss",
+        "error_label_present": true,
+        "error_needle": "Cannot read font",
+        "error_painted": true,
+        "modal": {
+          "b": 550.0,
+          "h": 500.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 50.0,
+          "w": 562.0
+        },
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_err_hollow_footer_inside",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "disabled": false,
+            "in_modal_and_window": true,
+            "label": "Hollow",
+            "node": {
+              "b": 415.0,
+              "h": 32.0,
+              "l": 616.0,
+              "r": 704.0,
+              "t": 383.0,
+              "w": 88.0
+            },
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 415.0,
+              "h": 32.0,
+              "l": 520.0,
+              "r": 608.0,
+              "t": 383.0,
+              "w": 88.0
+            },
+            "visible": true
+          }
+        ],
+        "dialog_state": "Hollow",
+        "error_label_present": true,
+        "error_needle": "Wall thickness must be a positive number.",
+        "error_painted": true,
+        "modal": {
+          "b": 428.0,
+          "h": 255.0,
+          "l": 239.0,
+          "r": 721.0,
+          "t": 173.0,
+          "w": 482.0
+        },
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_err_simplify_footer_inside",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "disabled": false,
+            "in_modal_and_window": true,
+            "label": "Simplify",
+            "node": {
+              "b": 454.0,
+              "h": 32.0,
+              "l": 636.0,
+              "r": 724.0,
+              "t": 422.0,
+              "w": 88.0
+            },
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 454.0,
+              "h": 32.0,
+              "l": 540.0,
+              "r": 628.0,
+              "t": 422.0,
+              "w": 88.0
+            },
+            "visible": true
+          }
+        ],
+        "dialog_state": "Simplify",
+        "error_label_present": true,
+        "error_needle": "Target triangles must be a whole number of at least 2.",
+        "error_painted": true,
+        "modal": {
+          "b": 465.0,
+          "h": 330.0,
+          "l": 219.0,
+          "r": 741.0,
+          "t": 135.0,
+          "w": 522.0
+        },
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_err_lithophane_long_footer_inside",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "disabled": false,
+            "in_modal_and_window": true,
+            "label": "Create",
+            "node": {
+              "b": 451.0,
+              "h": 32.0,
+              "l": 656.0,
+              "r": 744.0,
+              "t": 419.0,
+              "w": 88.0
+            },
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 451.0,
+              "h": 32.0,
+              "l": 560.0,
+              "r": 648.0,
+              "t": 419.0,
+              "w": 88.0
+            },
+            "visible": true
+          }
+        ],
+        "dialog_state": "Lithophane",
+        "error_label_present": true,
+        "error_needle": "Cannot read image",
+        "error_painted": true,
+        "modal": {
+          "b": 550.0,
+          "h": 500.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 50.0,
+          "w": 562.0
+        },
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    },
+    {
+      "name": "f17_err_export_footer_inside",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "disabled": false,
+            "in_modal_and_window": true,
+            "label": "Export",
+            "node": {
+              "b": 444.0,
+              "h": 32.0,
+              "l": 636.0,
+              "r": 724.0,
+              "t": 412.0,
+              "w": 88.0
+            },
+            "visible": true
+          },
+          {
+            "disabled": false,
+            "in_modal_and_window": true,
+            "label": "Cancel",
+            "node": {
+              "b": 444.0,
+              "h": 32.0,
+              "l": 540.0,
+              "r": 628.0,
+              "t": 412.0,
+              "w": 88.0
+            },
+            "visible": true
+          }
+        ],
+        "dialog_state": "Export",
+        "error_label_present": true,
+        "error_needle": "Cannot write",
+        "error_painted": true,
+        "modal": {
+          "b": 476.0,
+          "h": 351.0,
+          "l": 219.0,
+          "r": 741.0,
+          "t": 125.0,
+          "w": 522.0
+        },
+        "window": {
+          "b": 600.0,
+          "h": 600.0,
+          "l": 0.0,
+          "r": 960.0,
+          "t": 0.0,
+          "w": 960.0
+        }
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 200.378278,
+  "data": null
+}

@@ -5,7 +5,7 @@ Tester-owned mechanical runner for docs/phase3-fix10/VERIFICATION.md. Never
 modifies crates/ or docs/. Writes every result under --out.
 
 Steps (run in order unless filtered by --only / --skip):
-  harness         full fettle-ui-harness suite (80 cases incl. ui_fix16_*):
+  harness         full fettle-ui-harness suite (85 cases incl. ui_fix16_*, ui_fix17_*):
                   destination row on open / after Browse / absolute path /
                   status path rule / long-path truncation / dialog states
   checks          fmt, clippy, layers, license, SPDX, docs 27/27, workspace
@@ -31,8 +31,9 @@ APP = ROOT / "target" / "release" / "fettle-app"
 HARNESS = ROOT / "tools" / "verify" / "ui_harness" / "target" / "release" / "fettle-ui-harness"
 HARNESS_RUN = ROOT / "tools" / "verify" / "phase3_fix7_harness_run.py"
 SCRATCH = Path("/home/sheppe/.hermes/cache/scratch/fettle-fix10")
-# 74 cases at phase3-fix9 close; phase3-fix10 added ui_fix16_* (6) -> 80.
-EXPECTED_HARNESS_CASES = 80
+# 74 cases at phase3-fix9 close; phase3-fix10 added ui_fix16_* (6) -> 80;
+# phase3-fix11 added ui_fix17_* (5) -> 85.
+EXPECTED_HARNESS_CASES = 85
 
 FIX16_CASES = [
     "ui_fix16_export_destination_on_open",
@@ -156,7 +157,7 @@ def step_harness(ctx):
     checks = {
         "runner_exit_zero": r["exit"] == 0,
         "summary_written": bool(summary),
-        "cases_total_80": summary.get("cases_total_in_binary") == EXPECTED_HARNESS_CASES,
+        "cases_total_expected": summary.get("cases_total_in_binary") == EXPECTED_HARNESS_CASES,
         "all_cases_run": len(cases) == EXPECTED_HARNESS_CASES,
         "all_cases_passed": summary.get("cases_passed") == EXPECTED_HARNESS_CASES
                             and summary.get("cases_failed") == 0 and summary.get("passed") is True,

@@ -1,0 +1,433 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix14_dragon_repair",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f14_dragon_fixture_loaded",
+      "ok": true,
+      "detail": {
+        "bytes": 25001934,
+        "expected_tris": 500037,
+        "fixture": "/home/sheppe/.hermes/cache/scratch/fettle-dragon/dragon_head_1.stl",
+        "fixture_label": "dragon_head_1 scratch copy",
+        "import_timed_out": false,
+        "import_wall_s": 1.031509259,
+        "sha256": "16f71859270dcfb87d82ef3e49bfe604fd0b1e639f0263f55801a115f2fcb253",
+        "tris": 500037
+      }
+    },
+    {
+      "name": "f14_dragon_repair_report_opens",
+      "ok": true,
+      "detail": {
+        "busy_samples": [
+          "Repairing… 0.0 s",
+          "Repairing… 0.1 s",
+          "Repairing… 0.2 s",
+          "Repairing… 0.3 s",
+          "Repairing… 0.4 s",
+          "Repairing… 0.5 s",
+          "Repairing… 0.6 s",
+          "Repairing… 0.7 s",
+          "Repairing… 0.8 s",
+          "Repairing… 0.9 s",
+          "Repairing… 1.0 s",
+          "Repairing… 1.1 s",
+          "Repairing… 1.2 s",
+          "Repairing… 1.3 s",
+          "Repairing… 1.4 s",
+          "Repairing… 1.5 s",
+          "Repairing… 1.6 s",
+          "Repairing… 1.7 s",
+          "Repairing… 1.8 s",
+          "Repairing… 1.9 s",
+          "Repairing… 2.0 s",
+          "Repairing… 2.1 s",
+          "Repairing… 2.2 s",
+          "Repairing… 2.3 s",
+          "Repairing… 2.4 s",
+          "Repairing… 2.5 s"
+        ],
+        "busy_seen": true,
+        "check_mesh": {
+          "bbox_diag": 261.1473234993197,
+          "bbox_max": [
+            102.57644653320312,
+            199.99998474121094,
+            132.95114135742188
+          ],
+          "bbox_min": [
+            -1.2982309272047132e-7,
+            5.739428161177784e-6,
+            1.6100239008665085e-6
+          ],
+          "boundary_edges": 0,
+          "bytes": 25002084,
+          "cavity_shells": 0,
+          "closed_manifold": true,
+          "component_triangles": [
+            500040
+          ],
+          "components": [],
+          "connected_components": 1,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "edges": 750060,
+          "euler_characteristic_sum": 0,
+          "format": "binary_stl",
+          "inverted": false,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_finite_triangles": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_consistent": true,
+          "orientation_inconsistent_edges": 0,
+          "parse_errors": [],
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_dragon_repair/ui_fix14_dragon_repair/f14_dragon_scene.stl",
+          "self_intersection_pairs": null,
+          "signed_volume": 352046.59502020566,
+          "surface_area": 70810.9694249452,
+          "triangles": 500040,
+          "vertices_welded": 250006,
+          "warnings": [],
+          "watertight": true,
+          "weld_eps": 0.0002611473234993197
+        },
+        "check_mesh_strict": true,
+        "clean": true,
+        "closed": true,
+        "deep_button_enabled": false,
+        "deep_button_present": false,
+        "dialog_after_close": true,
+        "fixture_label": "dragon_head_1 scratch copy",
+        "opened": true,
+        "report": {
+          "after": "After: 500,040 tris, watertight, volume 352,046.6 mm³",
+          "before": "Before: 500,037 tris, not watertight, volume 352,045.8 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 5 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 7 open holes (13 triangles).",
+            "Found 3 duplicate faces (warning) — the same surface appears more than once.",
+            "Fixed: removed 3 duplicate faces.",
+            "Found 7 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+            "Fixed: resolved 7 non-manifold edges (removed 7 fin/excess triangles, filled 7 holes).",
+            "Found 5 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+            "Fixed: separated 7 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+            "Found 19 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          ],
+          "result": "Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+          "title": "Repair report — \"dragon_head_1\""
+        },
+        "scene_diag": {
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "diagnostics_watertight": true,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "shells": 1,
+          "strict_watertight": true,
+          "triangles": 500040,
+          "volume": 352046.5950201754
+        },
+        "sha256": "16f71859270dcfb87d82ef3e49bfe604fd0b1e639f0263f55801a115f2fcb253",
+        "status": "Repaired \"dragon_head_1\" — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.",
+        "status_after_close": "Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+        "strict_scene": true,
+        "timed_out": false,
+        "tris_after": 500040,
+        "tris_before": 500037,
+        "wall_s": 2.720582352
+      }
+    },
+    {
+      "name": "f14_dragon_report_honest_vs_scene",
+      "ok": true,
+      "detail": {
+        "check_mesh": {
+          "bbox_diag": 261.1473234993197,
+          "bbox_max": [
+            102.57644653320312,
+            199.99998474121094,
+            132.95114135742188
+          ],
+          "bbox_min": [
+            -1.2982309272047132e-7,
+            5.739428161177784e-6,
+            1.6100239008665085e-6
+          ],
+          "boundary_edges": 0,
+          "bytes": 25002084,
+          "cavity_shells": 0,
+          "closed_manifold": true,
+          "component_triangles": [
+            500040
+          ],
+          "components": [],
+          "connected_components": 1,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "edges": 750060,
+          "euler_characteristic_sum": 0,
+          "format": "binary_stl",
+          "inverted": false,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_finite_triangles": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "orientation_consistent": true,
+          "orientation_inconsistent_edges": 0,
+          "parse_errors": [],
+          "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_dragon_repair/ui_fix14_dragon_repair/f14_dragon_scene.stl",
+          "self_intersection_pairs": null,
+          "signed_volume": 352046.59502020566,
+          "surface_area": 70810.9694249452,
+          "triangles": 500040,
+          "vertices_welded": 250006,
+          "warnings": [],
+          "watertight": true,
+          "weld_eps": 0.0002611473234993197
+        },
+        "check_mesh_strict": true,
+        "clean": true,
+        "honest": true,
+        "report": {
+          "after": "After: 500,040 tris, watertight, volume 352,046.6 mm³",
+          "before": "Before: 500,037 tris, not watertight, volume 352,045.8 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 5 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 7 open holes (13 triangles).",
+            "Found 3 duplicate faces (warning) — the same surface appears more than once.",
+            "Fixed: removed 3 duplicate faces.",
+            "Found 7 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+            "Fixed: resolved 7 non-manifold edges (removed 7 fin/excess triangles, filled 7 holes).",
+            "Found 5 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+            "Fixed: separated 7 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+            "Found 19 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          ],
+          "result": "Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+          "title": "Repair report — \"dragon_head_1\""
+        },
+        "scene_diag": {
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "diagnostics_watertight": true,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "shells": 1,
+          "strict_watertight": true,
+          "triangles": 500040,
+          "volume": 352046.5950201754
+        },
+        "strict_scene": true
+      }
+    },
+    {
+      "name": "f14_dragon_no_zero_remaining_nonwatertight",
+      "ok": true,
+      "detail": {
+        "not_watertight_text": false,
+        "report": {
+          "after": "After: 500,040 tris, watertight, volume 352,046.6 mm³",
+          "before": "Before: 500,037 tris, not watertight, volume 352,045.8 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 5 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 7 open holes (13 triangles).",
+            "Found 3 duplicate faces (warning) — the same surface appears more than once.",
+            "Fixed: removed 3 duplicate faces.",
+            "Found 7 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+            "Fixed: resolved 7 non-manifold edges (removed 7 fin/excess triangles, filled 7 holes).",
+            "Found 5 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+            "Fixed: separated 7 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+            "Found 19 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          ],
+          "result": "Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+          "title": "Repair report — \"dragon_head_1\""
+        },
+        "says_0_remaining": true,
+        "strict_scene": true
+      }
+    },
+    {
+      "name": "f14_dragon_deep_offer_rule",
+      "ok": true,
+      "detail": {
+        "clean": true,
+        "deep_button_enabled": false,
+        "deep_button_present": false,
+        "outcome": "repaired_no_offer_expected",
+        "report": {
+          "after": "After: 500,040 tris, watertight, volume 352,046.6 mm³",
+          "before": "Before: 500,037 tris, not watertight, volume 352,045.8 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 5 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 7 open holes (13 triangles).",
+            "Found 3 duplicate faces (warning) — the same surface appears more than once.",
+            "Fixed: removed 3 duplicate faces.",
+            "Found 7 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+            "Fixed: resolved 7 non-manifold edges (removed 7 fin/excess triangles, filled 7 holes).",
+            "Found 5 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+            "Fixed: separated 7 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+            "Found 19 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+          ],
+          "result": "Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+          "title": "Repair report — \"dragon_head_1\""
+        }
+      }
+    },
+    {
+      "name": "f14_dragon_status_thin_wall_digits",
+      "ok": true,
+      "detail": {
+        "closed": true,
+        "dialog_after_close": true,
+        "dialog_result": "Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+        "n1_ok": true,
+        "status_after_close": "Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+        "status_at_completion": "Repaired \"dragon_head_1\" — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.",
+        "suffix": " Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles."
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 19117.342293,
+  "data": {
+    "busy_samples": [
+      "Repairing… 0.0 s",
+      "Repairing… 0.1 s",
+      "Repairing… 0.2 s",
+      "Repairing… 0.3 s",
+      "Repairing… 0.4 s",
+      "Repairing… 0.5 s",
+      "Repairing… 0.6 s",
+      "Repairing… 0.7 s",
+      "Repairing… 0.8 s",
+      "Repairing… 0.9 s",
+      "Repairing… 1.0 s",
+      "Repairing… 1.1 s",
+      "Repairing… 1.2 s",
+      "Repairing… 1.3 s",
+      "Repairing… 1.4 s",
+      "Repairing… 1.5 s",
+      "Repairing… 1.6 s",
+      "Repairing… 1.7 s",
+      "Repairing… 1.8 s",
+      "Repairing… 1.9 s",
+      "Repairing… 2.0 s",
+      "Repairing… 2.1 s",
+      "Repairing… 2.2 s",
+      "Repairing… 2.3 s",
+      "Repairing… 2.4 s",
+      "Repairing… 2.5 s"
+    ],
+    "busy_seen": true,
+    "check_mesh": {
+      "bbox_diag": 261.1473234993197,
+      "bbox_max": [
+        102.57644653320312,
+        199.99998474121094,
+        132.95114135742188
+      ],
+      "bbox_min": [
+        -1.2982309272047132e-7,
+        5.739428161177784e-6,
+        1.6100239008665085e-6
+      ],
+      "boundary_edges": 0,
+      "bytes": 25002084,
+      "cavity_shells": 0,
+      "closed_manifold": true,
+      "component_triangles": [
+        500040
+      ],
+      "components": [],
+      "connected_components": 1,
+      "degenerate_triangles": 0,
+      "duplicate_faces": 0,
+      "edges": 750060,
+      "euler_characteristic_sum": 0,
+      "format": "binary_stl",
+      "inverted": false,
+      "inverted_shells": 0,
+      "loose_vertices": 0,
+      "non_finite_triangles": 0,
+      "non_manifold_edges": 0,
+      "non_manifold_vertices": 0,
+      "orientation_consistent": true,
+      "orientation_inconsistent_edges": 0,
+      "parse_errors": [],
+      "path": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_dragon_repair/ui_fix14_dragon_repair/f14_dragon_scene.stl",
+      "self_intersection_pairs": null,
+      "signed_volume": 352046.59502020566,
+      "surface_area": 70810.9694249452,
+      "triangles": 500040,
+      "vertices_welded": 250006,
+      "warnings": [],
+      "watertight": true,
+      "weld_eps": 0.0002611473234993197
+    },
+    "check_mesh_strict": true,
+    "clean": true,
+    "closed": true,
+    "deep_button_enabled": false,
+    "deep_button_present": false,
+    "dialog_after_close": true,
+    "fixture_label": "dragon_head_1 scratch copy",
+    "opened": true,
+    "report": {
+      "after": "After: 500,040 tris, watertight, volume 352,046.6 mm³",
+      "before": "Before: 500,037 tris, not watertight, volume 352,045.8 mm³",
+      "deep_offer": false,
+      "items": [
+        "Found 5 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+        "Fixed: filled 7 open holes (13 triangles).",
+        "Found 3 duplicate faces (warning) — the same surface appears more than once.",
+        "Fixed: removed 3 duplicate faces.",
+        "Found 7 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+        "Fixed: resolved 7 non-manifold edges (removed 7 fin/excess triangles, filled 7 holes).",
+        "Found 5 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+        "Fixed: separated 7 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+        "Found 19 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+      ],
+      "result": "Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+      "title": "Repair report — \"dragon_head_1\""
+    },
+    "scene_diag": {
+      "boundary_edges": 0,
+      "degenerate_triangles": 0,
+      "diagnostics_watertight": true,
+      "duplicate_faces": 0,
+      "inconsistent_edges": 0,
+      "inverted_shells": 0,
+      "non_manifold_edges": 0,
+      "non_manifold_vertices": 0,
+      "shells": 1,
+      "strict_watertight": true,
+      "triangles": 500040,
+      "volume": 352046.5950201754
+    },
+    "sha256": "16f71859270dcfb87d82ef3e49bfe604fd0b1e639f0263f55801a115f2fcb253",
+    "status": "Repaired \"dragon_head_1\" — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.",
+    "status_after_close": "Result: Repaired — 4 found, 4 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: self-intersections were not checked for meshes above 50,000 triangles.",
+    "strict_scene": true,
+    "timed_out": false,
+    "tris_after": 500040,
+    "tris_before": 500037,
+    "wall_s": 2.720582352
+  }
+}

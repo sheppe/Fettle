@@ -15,7 +15,7 @@ Steps (run in order unless filtered by --only / --skip):
   repair_honesty  D-F9-4: repair report checks self-intersections on the 500k /
                   1.6M owner models, or explicitly discloses that it did not
   corpus_boolean  20-file deterministic corpus sample, baseline vs after
-  harness         full fettle-ui-harness suite (80 cases incl. ui_fix15_*, ui_fix16_*)
+  harness         full fettle-ui-harness suite (85 cases incl. ui_fix15_*-ui_fix17_*)
   checks          fmt, clippy, layers, license, SPDX, docs 27/27, workspace
                   tests, static audit
 
@@ -41,7 +41,7 @@ CORPUS_BOOL = ROOT / "tools" / "verify" / "phase3_fix9_corpus_boolean.py"
 HARNESS_RUN = ROOT / "tools" / "verify" / "phase3_fix7_harness_run.py"
 SCRATCH = Path("/home/sheppe/.hermes/cache/scratch/fettle-bool")
 BASELINE_CORPUS = ROOT / "tools" / "verify" / "results" / "phase3-fix9" / "baseline" / "corpus_boolean.json"
-EXPECTED_HARNESS_CASES = 80
+EXPECTED_HARNESS_CASES = 85
 COORDINATOR_12 = [
     "dragon_sub", "dragon_sub2", "dragon_cyl", "dragon_merge", "dragon_merge_far",
     "dragon_sub_far", "owl_sub", "owl_sub2", "owl_sub3", "owl_sub4", "owl_sub5", "owl_merge",
@@ -501,7 +501,7 @@ def step_harness(ctx):
     checks = {
         "runner_exit_zero": r["exit"] == 0,
         "summary_written": bool(summary),
-        "cases_total_80": summary.get("cases_total_in_binary") == EXPECTED_HARNESS_CASES,
+        "cases_total_expected": summary.get("cases_total_in_binary") == EXPECTED_HARNESS_CASES,
         "all_cases_run": len(cases) == EXPECTED_HARNESS_CASES,
         "all_cases_passed": summary.get("cases_passed") == EXPECTED_HARNESS_CASES
                             and summary.get("cases_failed") == 0 and summary.get("passed") is True,

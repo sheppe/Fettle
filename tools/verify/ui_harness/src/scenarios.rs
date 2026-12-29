@@ -36,6 +36,9 @@ pub const CASES: &[&str] = &[
     "ui_fix16_export_destination_on_open", "ui_fix16_export_destination_after_browse",
     "ui_fix16_export_absolute_filename", "ui_fix16_export_status_full_path",
     "ui_fix16_export_long_path_row", "ui_fix16_export_destination_states",
+    "ui_fix17_dialog_footer_inside_modal", "ui_fix17_dialog_tall_body_scrolls",
+    "ui_fix17_dialog_error_line_keeps_footer", "ui_fix17_dialog_resize_relayout",
+    "ui_fix17_dialog_first_frame_geometry",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -121,6 +124,11 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "ui_fix16_export_status_full_path" => crate::fix16::export_status_full_path(&mut r, out_dir),
         "ui_fix16_export_long_path_row" => crate::fix16::export_long_path_row(&mut r, out_dir),
         "ui_fix16_export_destination_states" => crate::fix16::export_destination_states(&mut r, out_dir),
+        "ui_fix17_dialog_footer_inside_modal" => crate::fix17::dialog_footer_inside_modal(&mut r, out_dir),
+        "ui_fix17_dialog_tall_body_scrolls" => crate::fix17::dialog_tall_body_scrolls(&mut r, out_dir),
+        "ui_fix17_dialog_error_line_keeps_footer" => crate::fix17::dialog_error_line_keeps_footer(&mut r, out_dir),
+        "ui_fix17_dialog_resize_relayout" => crate::fix17::dialog_resize_relayout(&mut r, out_dir),
+        "ui_fix17_dialog_first_frame_geometry" => crate::fix17::dialog_first_frame_geometry(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

@@ -1,0 +1,490 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix14_repair_dialog_states",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f14_repaired_dialog_opens",
+      "ok": true,
+      "detail": {
+        "dialog": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"f14_damaged_cube\\\"\", before: \"Before: 732 tris, not watert",
+        "import_wall_s": 0.017314283,
+        "menu_opened": true,
+        "tris_before": 732
+      }
+    },
+    {
+      "name": "f14_repaired_result_and_scene_strict",
+      "ok": true,
+      "detail": {
+        "clean_ok": true,
+        "report": {
+          "after": "After: 768 tris, watertight, volume 512.0 mm³",
+          "before": "Before: 732 tris, not watertight, volume 444.0 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 32 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 36 open holes (39 triangles).",
+            "Found 32 flipped faces (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.",
+            "Fixed: reoriented 32 faces.",
+            "Found 3 duplicate faces (warning) — the same surface appears more than once.",
+            "Fixed: removed 3 duplicate faces.",
+            "Found 5 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+            "Fixed: resolved 5 non-manifold edges (filled 36 holes).",
+            "Found 3 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+            "Fixed: resolved 3 non-manifold vertices."
+          ],
+          "result": "Result: Repaired — 5 found, 5 fixed, 0 remaining. Mesh is watertight.",
+          "title": "Repair report — \"f14_damaged_cube\""
+        },
+        "scene_diag": {
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "diagnostics_watertight": true,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "shells": 1,
+          "strict_watertight": true,
+          "triangles": 768,
+          "volume": 511.99999999999704
+        },
+        "strict_scene": true,
+        "tris_after": 768
+      }
+    },
+    {
+      "name": "f14_repaired_no_deep_offer",
+      "ok": true,
+      "detail": {
+        "deep_button_enabled": false,
+        "deep_button_present": false,
+        "report": {
+          "after": "After: 768 tris, watertight, volume 512.0 mm³",
+          "before": "Before: 732 tris, not watertight, volume 444.0 mm³",
+          "deep_offer": false,
+          "items": [
+            "Found 32 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 36 open holes (39 triangles).",
+            "Found 32 flipped faces (warning) — faces point inward or have conflicting winding, so inside and outside are wrong.",
+            "Fixed: reoriented 32 faces.",
+            "Found 3 duplicate faces (warning) — the same surface appears more than once.",
+            "Fixed: removed 3 duplicate faces.",
+            "Found 5 non-manifold edges (blocking) — more than two faces meet at the same edge.",
+            "Fixed: resolved 5 non-manifold edges (filled 36 holes).",
+            "Found 3 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).",
+            "Fixed: resolved 3 non-manifold vertices."
+          ],
+          "result": "Result: Repaired — 5 found, 5 fixed, 0 remaining. Mesh is watertight.",
+          "title": "Repair report — \"f14_damaged_cube\""
+        }
+      }
+    },
+    {
+      "name": "f14_partial_zero_remaining_dialog_opens",
+      "ok": true,
+      "detail": {
+        "dialog": "Some(RepairReport(RepairReportDlg { title: \"Repair report — \\\"f14_open_squares\\\"\", before: \"Before: 4 tris, not watertig",
+        "menu_opened": true,
+        "tris_after": 4
+      }
+    },
+    {
+      "name": "f14_partial_zero_remaining_report_consistent",
+      "ok": true,
+      "detail": {
+        "clean": false,
+        "consistent": true,
+        "report": {
+          "after": "After: 8 tris, not watertight, volume 0.0 mm³",
+          "before": "Before: 4 tris, not watertight, volume 21.3 mm³",
+          "deep_offer": true,
+          "items": [
+            "Found 2 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 2 open holes (4 triangles).",
+            "Found 2 disconnected pieces (warning) — separate shells in one file; may be intentional.",
+            "Left unchanged: 2 disconnected pieces (warning) — removing them could delete intended parts.",
+            "Found 1 flipped face (blocking) — the repaired mesh has non-positive signed volume, so it is inside-out or empty.",
+            "Could not fix: 1 flipped face (blocking) — the repaired mesh is inside-out or empty. Try: check shell orientation."
+          ],
+          "result": "Result: Partially repaired — 2 found, 1 fixed, 1 remaining (flipped faces). Mesh is NOT watertight.",
+          "title": "Repair report — \"f14_open_squares\""
+        },
+        "scene_diag": {
+          "boundary_edges": 8,
+          "degenerate_triangles": 0,
+          "diagnostics_watertight": false,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "inverted_shells": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "shells": 2,
+          "strict_watertight": false,
+          "triangles": 4,
+          "volume": 21.333333333333332
+        },
+        "strict_scene": false
+      }
+    },
+    {
+      "name": "f14_partial_zero_remaining_no_zero_remaining_nonwatertight",
+      "ok": true,
+      "detail": {
+        "not_watertight_text": true,
+        "report": {
+          "after": "After: 8 tris, not watertight, volume 0.0 mm³",
+          "before": "Before: 4 tris, not watertight, volume 21.3 mm³",
+          "deep_offer": true,
+          "items": [
+            "Found 2 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 2 open holes (4 triangles).",
+            "Found 2 disconnected pieces (warning) — separate shells in one file; may be intentional.",
+            "Left unchanged: 2 disconnected pieces (warning) — removing them could delete intended parts.",
+            "Found 1 flipped face (blocking) — the repaired mesh has non-positive signed volume, so it is inside-out or empty.",
+            "Could not fix: 1 flipped face (blocking) — the repaired mesh is inside-out or empty. Try: check shell orientation."
+          ],
+          "result": "Result: Partially repaired — 2 found, 1 fixed, 1 remaining (flipped faces). Mesh is NOT watertight.",
+          "title": "Repair report — \"f14_open_squares\""
+        },
+        "says_0_remaining": false,
+        "strict_scene": false
+      }
+    },
+    {
+      "name": "f14_partial_zero_remaining_deep_offer_present_enabled",
+      "ok": true,
+      "detail": {
+        "clean": false,
+        "deep_button_enabled": true,
+        "deep_button_present": true,
+        "report": {
+          "after": "After: 8 tris, not watertight, volume 0.0 mm³",
+          "before": "Before: 4 tris, not watertight, volume 21.3 mm³",
+          "deep_offer": true,
+          "items": [
+            "Found 2 open holes (blocking) — the mesh is not closed; it cannot be sliced as one solid.",
+            "Fixed: filled 2 open holes (4 triangles).",
+            "Found 2 disconnected pieces (warning) — separate shells in one file; may be intentional.",
+            "Left unchanged: 2 disconnected pieces (warning) — removing them could delete intended parts.",
+            "Found 1 flipped face (blocking) — the repaired mesh has non-positive signed volume, so it is inside-out or empty.",
+            "Could not fix: 1 flipped face (blocking) — the repaired mesh is inside-out or empty. Try: check shell orientation."
+          ],
+          "result": "Result: Partially repaired — 2 found, 1 fixed, 1 remaining (flipped faces). Mesh is NOT watertight.",
+          "title": "Repair report — \"f14_open_squares\""
+        }
+      }
+    },
+    {
+      "name": "f14_error_sync_dialog_opens",
+      "ok": true,
+      "detail": {
+        "banner_after": true,
+        "banner_before": true,
+        "clicked": true,
+        "deep_button_enabled": true,
+        "deep_button_present": true,
+        "deleted": true,
+        "import_ok": true,
+        "objects_after": 0,
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        },
+        "scene_unchanged": true,
+        "setup_ok": true,
+        "status": "Unknown object \"f14_err_small\".",
+        "timed_out": false,
+        "wall_s": 0.000931825
+      }
+    },
+    {
+      "name": "f14_error_sync_result_line",
+      "ok": true,
+      "detail": {
+        "banner_after": true,
+        "banner_before": true,
+        "clicked": true,
+        "deep_button_enabled": true,
+        "deep_button_present": true,
+        "deleted": true,
+        "import_ok": true,
+        "objects_after": 0,
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        },
+        "scene_unchanged": true,
+        "setup_ok": true,
+        "status": "Unknown object \"f14_err_small\".",
+        "timed_out": false,
+        "wall_s": 0.000931825
+      }
+    },
+    {
+      "name": "f14_error_sync_error_sentence_item_visible",
+      "ok": true,
+      "detail": {
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        },
+        "sentence": "Unknown object \"f14_err_small\".",
+        "visible_in_dialog": true
+      }
+    },
+    {
+      "name": "f14_error_sync_deep_offer_enabled",
+      "ok": true,
+      "detail": {
+        "deep_button_enabled": true,
+        "deep_button_present": true,
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        }
+      }
+    },
+    {
+      "name": "f14_error_sync_no_invented_numbers",
+      "ok": true,
+      "detail": {
+        "no_fake_zeros": true,
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        },
+        "scene_unchanged": true
+      }
+    },
+    {
+      "name": "f14_error_sync_no_metrics_lines",
+      "ok": true,
+      "detail": {
+        "after_label_visible": false,
+        "before_label_visible": false,
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        }
+      }
+    },
+    {
+      "name": "f14_error_sync_deep_retry_rerenders_error_honestly",
+      "ok": true,
+      "detail": {
+        "busy_samples": [],
+        "deep_button_enabled": true,
+        "deep_button_present": true,
+        "deep_clicked": true,
+        "report_after_deep": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        },
+        "timed_out": false,
+        "wall_s": 0.000746396
+      }
+    },
+    {
+      "name": "f14_error_async_dialog_opens",
+      "ok": true,
+      "detail": {
+        "banner_all_after": true,
+        "banner_all_before": true,
+        "busy_samples": [],
+        "busy_seen": true,
+        "clicked": true,
+        "deep_button_enabled": true,
+        "deep_button_present": true,
+        "deleted_small": true,
+        "import_a": true,
+        "import_b": true,
+        "large_tris": 76798,
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        },
+        "scene_unchanged": true,
+        "setup_ok": true,
+        "status": "Unknown object \"f14_err_small\".",
+        "timed_out": false,
+        "wall_s": 0.001396338
+      }
+    },
+    {
+      "name": "f14_error_async_branch_async_total_over_50k",
+      "ok": true,
+      "detail": {
+        "busy_samples": [],
+        "busy_seen": true,
+        "large_tris": 76798,
+        "setup_ok": true
+      }
+    },
+    {
+      "name": "f14_error_async_result_line",
+      "ok": true,
+      "detail": {
+        "banner_all_after": true,
+        "banner_all_before": true,
+        "busy_samples": [],
+        "busy_seen": true,
+        "clicked": true,
+        "deep_button_enabled": true,
+        "deep_button_present": true,
+        "deleted_small": true,
+        "import_a": true,
+        "import_b": true,
+        "large_tris": 76798,
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        },
+        "scene_unchanged": true,
+        "setup_ok": true,
+        "status": "Unknown object \"f14_err_small\".",
+        "timed_out": false,
+        "wall_s": 0.001396338
+      }
+    },
+    {
+      "name": "f14_error_async_error_sentence_item_visible",
+      "ok": true,
+      "detail": {
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        },
+        "sentence": "Unknown object \"f14_err_small\".",
+        "visible_in_dialog": true
+      }
+    },
+    {
+      "name": "f14_error_async_deep_offer_enabled",
+      "ok": true,
+      "detail": {
+        "deep_button_enabled": true,
+        "deep_button_present": true,
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        }
+      }
+    },
+    {
+      "name": "f14_error_async_no_invented_numbers",
+      "ok": true,
+      "detail": {
+        "no_fake": true,
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        },
+        "scene_unchanged": true
+      }
+    },
+    {
+      "name": "f14_error_async_no_metrics_lines",
+      "ok": true,
+      "detail": {
+        "after_label_visible": false,
+        "before_label_visible": false,
+        "report": {
+          "after": "",
+          "before": "",
+          "deep_offer": true,
+          "items": [
+            "Unknown object \"f14_err_small\"."
+          ],
+          "result": "Result: Could not repair — Unknown object \"f14_err_small\".",
+          "title": "Repair report — \"f14_err_small\""
+        }
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 270.855548,
+  "data": {
+    "err_large": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_repair_dialog_states/ui_fix14_repair_dialog_states/f14_err_large.stl",
+    "err_small": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_repair_dialog_states/ui_fix14_repair_dialog_states/f14_err_small.stl",
+    "open_squares": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_repair_dialog_states/ui_fix14_repair_dialog_states/f14_open_squares.stl",
+    "repaired_fixture": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix14_repair_dialog_states/ui_fix14_repair_dialog_states/f14_damaged_cube.stl"
+  }
+}
