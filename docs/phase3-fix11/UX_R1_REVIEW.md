@@ -4,13 +4,15 @@
 
 ## Verdict
 
-**FAIL at `40e4a01`.** The dialog action rows are rendered inside the vertical `ScrollArea`, so the modal's scroll viewport cuts the bottom of the button row and the row moves with the scroll. Reproduced with the real pointer at **both** 1280×800 and 960×600: in 10 of 12 dialogs the primary action button is painted only 28 px (or 26 px, or 23 px) of its 32 px height, i.e. **4–9 px clipped**; the Export watertight-warning 3-button row is the worst (9 px clipped) and scrolls with the body; error lines in Cut / Cut Custom / Image to Lithophane / Export are drawn **below** the buttons and clip at the modal inner bottom. Only `Keyboard shortcuts` and `Repair report` (already outside the scroll) render their button row fully. Finding **UX-11-1 (P1)**.
+**FAIL at `40e4a01`.** The dialog action rows are rendered inside the vertical `ScrollArea`, so the modal's scroll viewport cuts the bottom of the button row and the row moves with the scroll. Reproduced with the real pointer at **both** 1280×800 and 960×600: in 10 of 12 dialogs the primary action button is painted only 28 px (or 26 px) of its 32 px height, i.e. **4–6 px clipped**; the Export watertight-warning 3-button row clips 4 px and scrolls with the body; error lines in Cut / Cut Custom / Image to Lithophane / Export are drawn **below** the buttons and clip at the modal inner bottom. Only `Keyboard shortcuts` and `Repair report` (already outside the scroll) render their button row fully. Finding **UX-11-1 (P1)**.
 
 **Baseline pin note:** captured with the tester's pinned baseline build `/home/sheppe/.hermes/cache/scratch/fettle-fix11/tester/pin/fettle-app-baseline-40e4a01` (`sha256 902c9ad6b79a141cef008ed162c74282a9977fec10fa9b35f0e74a77fdaf0992`, same as `pin_binaries.sha256`). The worktree `target/release/fettle-app` was being rebuilt by DR11-T2 during R1 (working tree dirty, `crates/app/src/lib.rs` modified 07:38), so it was **not** used for baseline.
 
+**R2 measurement correction (from `UX_R2_REVIEW.md`):** the R1 "painted fill" count used a 50 % row-coverage threshold, which undercounted the rows crossed by the wide `Export anyway` label. Re-measured as vertical accent extent on the same baseline screenshots: Export warning was **28/32 (4 px clipped)**, not 23/32 (9 px); Export warning + inline error buttons were **32/32 (0 px clipped; the error line below them was clipped 4 px)**. All other rows and the UX-11-1 verdict are unchanged; R2 uses the vertical-extent metric (32/32 = full button).
+
 | ID | Sev | Expected | Actual | Status |
 |---|---|---|---|---|
-| **UX-11-1** | P1 (owner report) | Every dialog's action row is a fixed footer outside the body scroll; every button fully visible inside the modal at 1280×800 and 960×600 in every state (D-F11-1/2) | Action rows live inside the `ScrollArea`: bottom 4–9 px of the button row clipped at both sizes (Import, Export, Export warning, Cut, Cut Custom, Hollow, Simplify, Emboss, Lithophane, Preferences, About, Save changes); Export warning row scrolls with the body; Cut/Cut Custom/Lithophane/Export error lines drawn below the button row and clipped at the inner bottom | **OPEN at `40e4a01`** |
+| **UX-11-1** | P1 (owner report) | Every dialog's action row is a fixed footer outside the body scroll; every button fully visible inside the modal at 1280×800 and 960×600 in every state (D-F11-1/2) | Action rows live inside the `ScrollArea`: bottom 4–6 px of the button row clipped at both sizes (Import, Export, Export warning, Cut, Cut Custom, Hollow, Simplify, Emboss, Lithophane, Preferences, About, Save changes); Export warning row scrolls with the body; Cut/Cut Custom/Lithophane/Export error lines drawn below the button row and clipped at the inner bottom | **OPEN at `40e4a01`** |
 
 ## Method
 
@@ -27,10 +29,10 @@ Fill height = painted primary-button height out of the button's 32 px a11y rect.
 | Import STL — units (fresh) | 960×600 | (239,175,720,424) | `Import` (616,380,88,32) | **28 px** | 4 px |
 | Export (fresh) | 1280×800 | (379,234,900,565) | `Export` (796,521,88,32) | **28 px** | 4 px |
 | Export (fresh) | 960×600 | (219,134,740,465) | `Export` (636,421,88,32) | **28 px** | 4 px |
-| **Export warning** (3-button row) | 1280×800 | (379,223,900,576) | `Export anyway` (682,532,105,32) | **23 px** | **9 px** |
-| **Export warning** (3-button row) | 960×600 | (219,123,740,476) | `Export anyway` (522,432,105,32) | **23 px** | **9 px** |
-| Export warning + inline error | 1280×800 | (379,214,900,586) | `Export anyway` (682,523,105,32) | 29 px | 3 px |
-| Export warning + inline error | 960×600 | (219,114,740,486) | `Export anyway` (522,423,105,32) | 29 px | 3 px |
+| Export warning (3-button row) | 1280×800 | (379,223,900,576) | `Export anyway` (682,532,105,32) | **28 px** | 4 px |
+| Export warning (3-button row) | 960×600 | (219,123,740,476) | `Export anyway` (522,432,105,32) | **28 px** | 4 px |
+| Export warning + inline error | 1280×800 | (379,214,900,586) | `Export anyway` (682,523,105,32) | 32 px | 0 px (error line below, 4 px clipped) |
+| Export warning + inline error | 960×600 | (219,114,740,486) | `Export anyway` (522,423,105,32) | 32 px | 0 px (error line below, 4 px clipped) |
 | Cut (axis, fresh) | 1280×800 | (379,236,900,563) | `Cut` (796,519,88,32) | **28 px** | 4 px |
 | Cut (axis, fresh) | 960×600 | (219,136,740,463) | `Cut` (636,419,88,32) | **28 px** | 4 px |
 | Cut Custom (fresh) | 1280×800 | (379,164,900,635) | `Cut` (796,591,88,32) | **28 px** | 4 px |
@@ -56,7 +58,7 @@ Fill height = painted primary-button height out of the button's 32 px a11y rect.
 | Repair report (footer already outside) | 1280×800 | (359,253,920,546) | `Close` (816,498,88,32) | **32 px** | 0 — PASS |
 | Repair report (footer already outside) | 960×600 | (199,153,760,446) | `Close` (656,398,88,32) | **32 px** | 0 — PASS |
 
-Why the clip: the action row sits inside the `ScrollArea`; its content is 4–9 px taller than the scroll viewport (the same overflow also raises a scrollbar in most dialogs, e.g. Import 1280 scrollbar (856,342,8,166); Simplify 960 (716,202,8,246); Export warning 1280 (876,290,8,270)). Example arithmetic: Hollow 1280 modal bottom 517 → inner content bottom 501, button rect bottom 505 → last 4 px cut; Simplify 960 modal bottom 436 → inner bottom 420, button bottom 426 → 6 px cut.
+Why the clip: the action row sits inside the `ScrollArea`; its content is 4–6 px taller than the scroll viewport (the same overflow also raises a scrollbar in most dialogs, e.g. Import 1280 scrollbar (856,342,8,166); Simplify 960 (716,202,8,246); Export warning 1280 (876,290,8,270)). Example arithmetic: Hollow 1280 modal bottom 517 → inner content bottom 501, button rect bottom 505 → last 4 px cut; Simplify 960 modal bottom 436 → inner bottom 420, button bottom 426 → 6 px cut.
 
 ### Error lines below the button row and clipped (same root cause)
 
@@ -78,14 +80,14 @@ When a dialog shows an inline error, some arms draw the error label **after** th
 
 - `r1-simplify-960.png` (+ `r1-simplify-960-button-crop.png`): `Simplify`/`Cancel` button bottoms cut; OCR reads the labels; pixel fill 26/32.
 - `r1-hollow-960.png` (+ crop), `r1-import-1280.png` (+ crop): fill 28/32 with visible bottom cut; modal outer border is 12 px below the button rect but the scroll viewport clips 4 px first.
-- `r1-export-warning-1280.png` / `-960.png` (+ crops): 3-button row `Repair first` / `Export anyway` / `Cancel`; `Export anyway` fill 23/32 (9 px cut); `r1-export-warning-error-960.png`, `r1-export-warning-wheel-960.png` show the error line below the buttons and the row moving with the wheel.
+- `r1-export-warning-1280.png` / `-960.png` (+ crops): 3-button row `Repair first` / `Export anyway` / `Cancel`; `Export anyway` fill 28/32 (4 px cut); `r1-export-warning-error-960.png`, `r1-export-warning-wheel-960.png` show the error line below the buttons and the row moving with the wheel.
 - `r1-cut-custom-error-960.png` (+ `-bottom-crop.png`), `r1-litho-longerr-960.png` (+ crop), `r1-cut-error-960.png`: error line sits below the buttons and is clipped at the inner bottom; scrollbar visible at the right edge.
 - `r1-shortcuts-960.png`, `r1-repair-report-1280.png` / `-960.png`: reference dialogs whose footer already lives outside the scroll — button fill 32/32, no clip.
 - `r1-resize-cutcustom-1280.png` / `-960.png`, `r1-firstframe-export.png`: resize and first-frame captures.
 
 ## Why it matters (UX)
 
-The owner's "in some cases it cuts off the buttons" is state- and size-dependent: the buttons are only fully painted when the dialog body happens to end >12 px above the inner edge; as soon as content grows by an error line, a warning banner or a status row, or the window is at the 960×600 minimum, the scroll viewport slices the bottom of the action row (up to 9 px in the Export warning state), and the row can scroll out of place. Error lines that should explain the failure can themselves be cut off below the buttons (Cut / Cut Custom / Lithophane / Export). Contract + checks 87–90: `UX_DELTA.md`; fix direction: fixed footer outside the `ScrollArea`, viewport-fit height policy, first-frame/next-frame geometry.
+The owner's "in some cases it cuts off the buttons" is state- and size-dependent: the buttons are only fully painted when the dialog body happens to end >12 px above the inner edge; as soon as content grows by an error line, a warning banner or a status row, or the window is at the 960×600 minimum, the scroll viewport slices the bottom of the action row (4–6 px), and the row can scroll out of place. Error lines that should explain the failure can themselves be cut off below the buttons (Cut / Cut Custom / Lithophane / Export). Contract + checks 87–90: `UX_DELTA.md`; fix direction: fixed footer outside the `ScrollArea`, viewport-fit height policy, first-frame/next-frame geometry.
 
 ## Captures (`docs/phase3-fix11/shots/`)
 
@@ -93,7 +95,7 @@ The owner's "in some cases it cuts off the buttons" is state- and size-dependent
 |---|---|
 | `r1-import-1280.png`, `r1-import-960.png`, `r1-import-1280-button-crop.png` | Import STL — units: buttons 28/32 painted at both sizes |
 | `r1-export-fresh-1280.png`, `r1-export-fresh-960.png` | Export fresh: Export button 28/32 at both sizes |
-| `r1-export-warning-1280.png`, `r1-export-warning-960.png`, `r1-export-warning-1280-button-crop.png`, `r1-export-warning-960-button-crop.png` | Export warning 3-button row: `Export anyway` 23/32 (9 px clipped) at both sizes |
+| `r1-export-warning-1280.png`, `r1-export-warning-960.png`, `r1-export-warning-1280-button-crop.png`, `r1-export-warning-960-button-crop.png` | Export warning 3-button row: `Export anyway` 28/32 (4 px clipped) at both sizes [R2 corrected metric] |
 | `r1-export-warning-error-1280.png`, `r1-export-warning-error-960.png`, `r1-export-warning-wheel-960.png` | Warning + inline error (error below buttons, clipped 4 px); one wheel tick moves the row up 4 px |
 | `r1-cut-custom-1280.png`, `r1-cut-custom-960.png`, `r1-cut-custom-960-button-crop.png` | Cut Custom fresh: Cut button 28/32 at both sizes |
 | `r1-cut-custom-error-1280.png`, `r1-cut-custom-error-960.png`, `r1-cut-custom-error-960-bottom-crop.png` | Cut Custom + `Normal must be a non-zero vector.` below buttons, 4 px clipped |
