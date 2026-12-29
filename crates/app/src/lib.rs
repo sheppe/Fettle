@@ -1709,36 +1709,78 @@ fn convex_hull_2d(mut pts: Vec<Pos2>) -> Vec<Pos2> {
     lower
 }
 
-fn dialog_layout_key(dlg: &Dialog, viewport_h: f32) -> u64 {
+/// Vertical space kept between the modal and the top/bottom viewport edges.
+const DIALOG_VIEWPORT_MARGIN_Y: f32 = 12.0;
+
+/// Vertical chrome outside the scrolling dialog body (D-F11-2):
+/// frame inner margins (2 × 16), title row (24), the header separator/spaces
+/// (6 + 6 + 8), and the fixed footer (spacing 6 + space 8 + separator 6 +
+/// spacing 6 + space 8 + 32 px action row). Keep in sync with `show_dialog`
+/// and `dialog_row`; the 960×600 layout tests pin the footer inside the modal.
+const DIALOG_CHROME_H: f32 = 148.0;
+
+/// Maximum modal content height for a viewport height: leaves the margin top
+/// and bottom, minus the 1 px frame stroke painted outside the content rect.
+fn dialog_modal_max_height(viewport_h: f32) -> f32 {
+    (viewport_h - 2.0 * DIALOG_VIEWPORT_MARGIN_Y - 2.0).max(0.0)
+}
+
+/// Maximum height available to the scrolling body; the header and fixed
+/// footer always fit inside `dialog_modal_max_height`.
+fn dialog_body_max_height(viewport_h: f32) -> f32 {
+    (dialog_modal_max_height(viewport_h) - DIALOG_CHROME_H).max(0.0)
+}
+
+fn dialog_layout_key(dlg: &Dialog, viewport_w: f32, viewport_h: f32) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
+    viewport_w.round().to_bits().hash(&mut h);
     viewport_h.round().to_bits().hash(&mut h);
     match dlg {
-        Dialog::ImportStl(d) => (1u8, d.units.clone(), d.repair_after).hash(&mut h),
+        Dialog::ImportStl(d) => (1u8, &d.units, d.repair_after, d.paths.len()).hash(&mut h),
         Dialog::RepairReport(d) => (
             2u8,
-            d.items.len(),
+            &d.title,
+            &d.before,
+            &d.after,
+            &d.items,
+            &d.result,
             d.deep_offer,
             d.error,
-            d.before.len(),
-            d.after.len(),
-            d.title.len(),
         )
             .hash(&mut h),
-        Dialog::Export(d) => {
-            (3u8, d.scope_all, d.error.clone(), d.browse_dir.is_empty()).hash(&mut h)
-        }
-        Dialog::Cut(d) => (4u8, d.plane.clone(), d.error.clone()).hash(&mut h),
-        Dialog::Hollow(d) => (5u8, d.error.clone()).hash(&mut h),
-        Dialog::Simplify(d) => (6u8, d.target_mode, d.error.clone(), d.current_tris).hash(&mut h),
-        Dialog::Emboss(d) => (7u8, d.error.clone()).hash(&mut h),
-        Dialog::Lithophane(d) => (8u8, d.error.clone()).hash(&mut h),
+        Dialog::Export(d) => (3u8, d.scope_all, &d.error, d.browse_dir.is_empty()).hash(&mut h),
+        Dialog::Cut(d) => (4u8, &d.plane, &d.error).hash(&mut h),
+        Dialog::Hollow(d) => (5u8, &d.error).hash(&mut h),
+        Dialog::Simplify(d) => (6u8, d.target_mode, &d.error, d.current_tris).hash(&mut h),
+        Dialog::Emboss(d) => (7u8, &d.error).hash(&mut h),
+        Dialog::Lithophane(d) => (8u8, &d.error).hash(&mut h),
         Dialog::About => 9u8.hash(&mut h),
         Dialog::Preferences => 10u8.hash(&mut h),
         Dialog::KeyboardShortcuts => 11u8.hash(&mut h),
-        Dialog::SaveChanges(d) => (12u8, d.error.clone()).hash(&mut h),
+        Dialog::SaveChanges(d) => (12u8, &d.error).hash(&mut h),
     }
     h.finish()
+}
+
+/// Stable per-dialog-kind tag used to give each dialog body its own
+/// ScrollArea state (switching dialogs starts at the top instead of
+/// inheriting the previous dialog's scroll offset).
+fn dialog_kind_id(dlg: &Dialog) -> u8 {
+    match dlg {
+        Dialog::ImportStl(_) => 1,
+        Dialog::RepairReport(_) => 2,
+        Dialog::Export(_) => 3,
+        Dialog::Cut(_) => 4,
+        Dialog::Hollow(_) => 5,
+        Dialog::Simplify(_) => 6,
+        Dialog::Emboss(_) => 7,
+        Dialog::Lithophane(_) => 8,
+        Dialog::About => 9,
+        Dialog::Preferences => 10,
+        Dialog::KeyboardShortcuts => 11,
+        Dialog::SaveChanges(_) => 12,
+    }
 }
 
 fn dialog_width(dlg: &Dialog) -> f32 {
@@ -1828,10 +1870,15 @@ fn dialog_danger_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
     )
 }
 
-fn dialog_row<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+/// Separator + spacing that starts every fixed dialog footer.
+fn dialog_footer_separator(ui: &mut egui::Ui) {
     ui.add_space(8.0);
     ui.separator();
     ui.add_space(8.0);
+}
+
+fn dialog_row<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    dialog_footer_separator(ui);
     ui.spacing_mut().interact_size.y = 32.0;
     ui.spacing_mut().button_padding = Vec2::new(12.0, 7.0);
     ui.horizontal(|ui| {
@@ -7990,15 +8037,28 @@ impl FettleApp {
             Dialog::KeyboardShortcuts => "Keyboard shortcuts".to_string(),
             Dialog::SaveChanges(_) => "Save changes?".to_string(),
         };
-        let width = dialog_width(dlg);
+        let viewport = ctx.content_rect();
+        let width = dialog_width(dlg).min((viewport.width() - 24.0).max(240.0));
         let inner_w = width - 32.0;
+        let modal_max_h = dialog_modal_max_height(viewport.height());
+        let body_max_h = dialog_body_max_height(viewport.height());
         let focus_first = self.dialog_focus_title.as_deref() != Some(title.as_str());
         if focus_first {
             self.dialog_focus_title = Some(title.clone());
         }
-        let max_h = (ctx.content_rect().height() * 0.7).clamp(200.0, 520.0);
         let modal_id = egui::Id::unique("fettle_modal");
-        let mut layout_key = dialog_layout_key(dlg, ctx.content_rect().height());
+        let mut layout_key = dialog_layout_key(dlg, viewport.width(), viewport.height());
+        if matches!(dlg, Dialog::Export(_)) {
+            // Export content height depends on the selection/watertightness
+            // state shown in the warning/empty-scope lines; scene changes
+            // (e.g. Repair first) must re-measure the modal.
+            let mut hsh = std::collections::hash_map::DefaultHasher::new();
+            use std::hash::{Hash, Hasher};
+            layout_key.hash(&mut hsh);
+            self.scene_version.hash(&mut hsh);
+            self.engine.scene.selection.len().hash(&mut hsh);
+            layout_key = hsh.finish();
+        }
         if matches!(dlg, Dialog::Preferences) {
             let idx = NavPreset::ALL
                 .iter()
@@ -8013,8 +8073,6 @@ impl FettleApp {
         }
         let mut keep = true;
         let mut close_after = false;
-        let keyboard_shortcuts = matches!(dlg, Dialog::KeyboardShortcuts);
-        let repair_report = matches!(dlg, Dialog::RepairReport(_));
         let mut modal = egui::Modal::new(modal_id).frame(
             egui::Frame::new()
                 .fill(theme::PANEL_BG)
@@ -8023,12 +8081,13 @@ impl FettleApp {
                 .inner_margin(egui::Margin::same(16))
                 .shadow(egui::Shadow::NONE),
         );
-        // Give the Area a first-frame max_rect tall enough for the capped
-        // scroll body plus header/footer/padding; otherwise egui's 600x400
-        // default clips tall dialogs (e.g. Keyboard shortcuts).
+        // During the sizing pass, use the full viewport-capped modal height as
+        // the measurement bound: the body ScrollArea has an explicit max_height
+        // and the header/footer are fixed, so one invisible sizing frame gives
+        // the exact content height; the next visible frame is already correct.
         modal.area = modal
             .area
-            .default_size(Vec2::new(width, max_h + 96.0))
+            .default_size(Vec2::new(width, modal_max_h))
             .sizing_pass(layout_changed);
         modal
             .show(ctx, |ui| {
@@ -8044,8 +8103,22 @@ impl FettleApp {
             );
             ui.separator();
             ui.add_space(8.0);
+            // Shared body/footer state: the action rows render after the
+            // ScrollArea (D-F11-1), so IDs and derived state live here.
+            let mut submit_on_enter = false;
+            let hollow_id = egui::Id::unique("dlg_hollow_thickness");
+            let ratio_id = egui::Id::unique("dlg_simplify_ratio");
+            let target_id = egui::Id::unique("dlg_simplify_target");
+            let emboss_text = egui::Id::unique("dlg_emboss_text");
+            let emboss_font = egui::Id::unique("dlg_emboss_font");
+            let emboss_size = egui::Id::unique("dlg_emboss_size");
+            let emboss_depth = egui::Id::unique("dlg_emboss_depth");
+            let mut export_empty_scope = false;
+            let mut export_watertight = true;
+            let mut export_non_wt: Vec<String> = Vec::new();
             egui::ScrollArea::vertical()
-                .max_height(max_h.max(120.0))
+                .id_salt(("fettle_dialog_body", dialog_kind_id(dlg)))
+                .max_height(body_max_h)
                 .auto_shrink([false, true])
                 .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded)
                 .show(ui, |ui| {
@@ -8060,26 +8133,6 @@ impl FettleApp {
                         }
                     });
                     ui.checkbox(&mut d.repair_after, "Repair after import");
-                    dialog_row(ui, |ui| {
-                        if dialog_primary_button(ui, "Import", true).clicked() {
-                            let paths = d.paths.clone();
-                            let units = d.units.clone();
-                            let repair = d.repair_after;
-                            self.dialog = None;
-                            close_after = true;
-                            self.perform_import(paths, &units, repair);
-                        }
-                        if dialog_secondary_button(ui, "Cancel").clicked() {
-                            self.dialog = None;
-                            close_after = true;
-                            self.pending_drop_note = None;
-                            self.pending_drop_followup = None;
-                            self.set_status("Cancelled. Scene unchanged.", false);
-                        }
-                    });
-                    if close_after {
-                        keep = false;
-                    }
                 }
                 Dialog::RepairReport(d) => {
                     if !d.before.is_empty() || !d.after.is_empty() {
@@ -8099,7 +8152,6 @@ impl FettleApp {
                 }
                 Dialog::Export(d) => {
                     let has_selection = !self.engine.scene.selection.is_empty();
-                    let mut export_enter = false;
                     let mut file_name_id = None;
                     ui.horizontal(|ui| {
                         let l = ui.label("File name");
@@ -8110,7 +8162,7 @@ impl FettleApp {
                             ui.memory_mut(|m| m.request_focus(r.id));
                         }
                         if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                            export_enter = true;
+                            submit_on_enter = true;
                         }
                         if ui.button("Browse…").clicked()
                             && let Some(p) = self.file_dialog.pick_save("Export", &d.file_name, &["stl", "obj", "3mf", "obj", "ply"])
@@ -8129,9 +8181,10 @@ impl FettleApp {
                     let destination = resolve_export_destination(d, &self.project_dir, &cwd);
                     ui.horizontal(|ui| {
                         // Keep the row at the dialog's standard control height
-                        // so the modal sizing pass and normal frames agree
-                        // (a bare label row measures shorter on the first pass
-                        // and clips the footer buttons below).
+                        // so the destination line aligns with the other field
+                        // rows and measures identically on the sizing pass and
+                        // steady-state frames. (The footer is now outside the
+                        // ScrollArea, so row height can no longer clip it.)
                         ui.set_min_height(ui.spacing().interact_size.y);
                         ui.label("Save to");
                         let shown = truncate_export_folder(ui, &destination.folder_display);
@@ -8192,78 +8245,21 @@ impl FettleApp {
                         .collect();
                     let empty_scope = scope_names.is_empty();
                     let wt = !empty_scope && scope_non_wt.is_empty();
+                    export_empty_scope = empty_scope;
+                    export_watertight = wt;
+                    export_non_wt = scope_non_wt;
                     ui.separator();
                     if empty_scope {
                         ui.label("Nothing to export — the scene is empty.");
                     }
                     if !empty_scope && !wt {
                         ui.label(RichText::new("Warning: the model is not watertight — slicers may fail or produce bad prints.").color(Color32::from_rgb(240, 150, 80)));
-                        dialog_row(ui, |ui| {
-                            if dialog_secondary_button(ui, "Repair first").clicked() {
-                                let names: Vec<String> = scope_non_wt.clone();
-                                for name in &names {
-                                    let _ = self.engine.execute(&Command::Repair { targets: Some(vec![name.clone()]), thickness_mm: 0.8 });
-                                }
-                                self.dirty = true;
-                                self.sync_after_change();
-                                let scope_flag2 = d.scope_all || !self.engine.scene.selection.is_empty();
-                                let remaining: usize = self
-                                    .export_scope_objects(scope_flag2)
-                                    .iter()
-                                    .filter(|o| !self.world_watertight(o))
-                                    .count();
-                                if remaining == 0 {
-                                    self.set_status("Repaired — ready to export.", false);
-                                } else {
-                                    self.set_status(format!("Repair left {remaining} issue(s) remaining; the export is still not watertight."), false);
-                                }
-                            }
-                            if (dialog_primary_button(ui, "Export anyway", true).clicked() || export_enter)
-                                && self.try_export(d, true)
-                            {
-                                self.dialog = None;
-                                close_after = true;
-                            }
-                            if dialog_secondary_button(ui, "Cancel").clicked() {
-                                self.dialog = None;
-                                close_after = true;
-                                self.set_status("Cancelled. Scene unchanged.", false);
-                            }
-                        });
-                    } else if empty_scope {
-                        dialog_row(ui, |ui| {
-                            dialog_primary_button(ui, "Export", false);
-                            if dialog_secondary_button(ui, "Cancel").clicked() {
-                                self.dialog = None;
-                                close_after = true;
-                                self.set_status("Cancelled. Scene unchanged.", false);
-                            }
-                        });
-                    } else {
-                        dialog_row(ui, |ui| {
-                            if (dialog_primary_button(ui, "Export", true).clicked()
-                                || export_enter)
-                                && self.try_export(d, false)
-                            {
-                                self.dialog = None;
-                                close_after = true;
-                            }
-                            if dialog_secondary_button(ui, "Cancel").clicked() {
-                                self.dialog = None;
-                                close_after = true;
-                                self.set_status("Cancelled. Scene unchanged.", false);
-                            }
-                        });
                     }
                     if !d.error.is_empty() {
                         dialog_error_label(ui, &d.error);
                     }
-                    if close_after {
-                        keep = false;
-                    }
                 }
                 Dialog::Cut(d) => {
-                    let mut cut_enter = false;
                     ui.horizontal(|ui| {
                         ui.label("Plane");
                         for p in ["X", "Y", "Z", "Custom"] {
@@ -8277,7 +8273,7 @@ impl FettleApp {
                                 let r = ui.add(egui::TextEdit::singleline(field).desired_width(90.0));
                                 let r = r.labelled_by(l.id);
                                 if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                                    cut_enter = true;
+                                    submit_on_enter = true;
                                 }
                             });
                         }
@@ -8290,7 +8286,7 @@ impl FettleApp {
                                 ui.memory_mut(|m| m.request_focus(r.id));
                             }
                             if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                                cut_enter = true;
+                                submit_on_enter = true;
                             }
                         });
                         let pos = parse_f64(&d.position).unwrap_or(0.0);
@@ -8308,58 +8304,11 @@ impl FettleApp {
                     });
                     ui.label("Top is the side the plane normal points to (+Z for Z cuts).");
                     ui.label(theme::secondary("Preview updates as you drag."));
-                    dialog_row(ui, |ui| {
-                        if dialog_primary_button(ui, "Cut", true).clicked() || cut_enter {
-                            let plane = if d.plane == "Custom" {
-                                match (parse_f64(&d.nx), parse_f64(&d.ny), parse_f64(&d.nz), parse_f64(&d.px), parse_f64(&d.py), parse_f64(&d.pz)) {
-                                    (Some(nx), Some(ny), Some(nz), Some(px), Some(py), Some(pz)) => {
-                                        let n = Vec3::new(nx, ny, nz);
-                                        if n.length() < 1e-9 {
-                                            d.error = "Normal must be a non-zero vector.".into();
-                                            None
-                                        } else {
-                                            Some(PlaneSpec::PointNormal { point: Vec3::new(px, py, pz), normal: n })
-                                        }
-                                    }
-                                    _ => { d.error = "Position must be a number.".into(); None }
-                                }
-                            } else {
-                                match parse_f64(&d.position) {
-                                    Some(pos) => Some(PlaneSpec::Axis { axis: d.plane.to_ascii_lowercase(), offset_mm: pos }),
-                                    None => { d.error = "Position must be a number.".into(); None }
-                                }
-                            };
-                            if let Some(pl) = plane {
-                                let tris = self.selected_primary_tris();
-                                match self.dispatch_command(
-                                    Command::Cut {
-                                        plane: pl,
-                                        keep: d.keep.to_ascii_lowercase(),
-                                        target: None,
-                                    },
-                                    BusyKind::Cut,
-                                    "Cutting",
-                                    tris,
-                                ) {
-                                    Ok(_) => { self.dialog = None; close_after = true; }
-                                    Err(e) => { d.error = e; }
-                                }
-                            }
-                        }
-                        if dialog_secondary_button(ui, "Cancel").clicked() {
-                            self.dialog = None;
-                            close_after = true;
-                            self.set_status("Cancelled. Scene unchanged.", false);
-                        }
-                    });
                     if !d.error.is_empty() {
                         dialog_error_label(ui, &d.error);
                     }
-                    if close_after { keep = false; }
                 }
                 Dialog::Hollow(d) => {
-                    let hollow_id = egui::Id::unique("dlg_hollow_thickness");
-                    let mut hollow_enter = false;
                     let l = ui.label("Wall thickness (mm)");
                     let r = ui.add(
                         egui::TextEdit::singleline(&mut d.thickness)
@@ -8371,7 +8320,7 @@ impl FettleApp {
                         ui.memory_mut(|m| m.request_focus(r.id));
                     }
                     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                        hollow_enter = true;
+                        submit_on_enter = true;
                     }
                     if !d.error.is_empty() {
                         ui.painter().rect_stroke(
@@ -8383,43 +8332,8 @@ impl FettleApp {
                         dialog_error_label(ui, &d.error);
                     }
                     ui.label("Hollowing works inward from the surface. A wall that leaves no cavity is rejected.");
-                    dialog_row(ui, |ui| {
-                        if dialog_primary_button(ui, "Hollow", true).clicked() || hollow_enter {
-                            match parse_f64(&d.thickness) {
-                                Some(t) if t > 0.0 => {
-                                    let tris = self.selected_primary_tris();
-                                    match self.dispatch_command(
-                                        Command::Hollow { thickness_mm: t, target: None },
-                                        BusyKind::Hollow,
-                                        "Hollowing",
-                                        tris,
-                                    ) {
-                                        Ok(_) => { self.dialog = None; close_after = true; }
-                                        Err(e) => {
-                                            d.error = e;
-                                            self.dialog_error_focus = Some(hollow_id);
-                                        }
-                                    }
-                                },
-                                _ => {
-                                    d.error = "Wall thickness must be a positive number.".into();
-                                    self.dialog_error_focus = Some(hollow_id);
-                                    self.set_status(d.error.clone(), true);
-                                }
-                            }
-                        }
-                        if dialog_secondary_button(ui, "Cancel").clicked() {
-                            self.dialog = None;
-                            close_after = true;
-                            self.set_status("Cancelled. Scene unchanged.", false);
-                        }
-                    });
-                    if close_after { keep = false; }
                 }
                 Dialog::Simplify(d) => {
-                    let mut simplify_enter = false;
-                    let ratio_id = egui::Id::unique("dlg_simplify_ratio");
-                    let target_id = egui::Id::unique("dlg_simplify_target");
                     let ratio_err = d.error == "Ratio must be a number between 1 and 99.";
                     let target_err =
                         d.error == "Target triangles must be a whole number of at least 2.";
@@ -8507,7 +8421,7 @@ impl FettleApp {
                             if r.lost_focus()
                                 && ui.input(|i| i.key_pressed(egui::Key::Enter))
                             {
-                                simplify_enter = true;
+                                submit_on_enter = true;
                             }
                         });
                         if ratio_err {
@@ -8541,7 +8455,7 @@ impl FettleApp {
                             if r.lost_focus()
                                 && ui.input(|i| i.key_pressed(egui::Key::Enter))
                             {
-                                simplify_enter = true;
+                                submit_on_enter = true;
                             }
                         });
                         // Accessible field label via labelled_by is supplied by
@@ -8590,65 +8504,8 @@ impl FettleApp {
                             );
                         },
                     );
-                    dialog_row(ui, |ui| {
-                        if dialog_primary_button(ui, "Simplify", true).clicked() || simplify_enter {
-                            d.error.clear();
-                            if d.target_mode {
-                                match d.target_text.trim().parse::<usize>() {
-                                    Ok(n) if n >= 2 => {
-                                        let tris = self.selected_primary_tris();
-                                        match self.dispatch_command(
-                                            Command::Simplify { spec: SimplifySpec::Target(n), target: None },
-                                            BusyKind::Simplify,
-                                            "Simplifying",
-                                            tris,
-                                        ) {
-                                            Ok(_) => { self.dialog = None; close_after = true; }
-                                            Err(e) => { d.error = e; }
-                                        }
-                                    }
-                                    _ => {
-                                        d.error = "Target triangles must be a whole number of at least 2.".into();
-                                        self.dialog_error_focus = Some(target_id);
-                                        self.set_status(d.error.clone(), true);
-                                    }
-                                }
-                            } else {
-                                match parse_f64(&d.ratio_text) {
-                                    Some(v) if (1.0..=99.0).contains(&v) => {
-                                        let tris = self.selected_primary_tris();
-                                        match self.dispatch_command(
-                                            Command::Simplify { spec: SimplifySpec::Ratio(v / 100.0), target: None },
-                                            BusyKind::Simplify,
-                                            "Simplifying",
-                                            tris,
-                                        ) {
-                                            Ok(_) => { self.dialog = None; close_after = true; }
-                                            Err(e) => { d.error = e; }
-                                        }
-                                    }
-                                    _ => {
-                                        d.error = "Ratio must be a number between 1 and 99.".into();
-                                        self.dialog_error_focus = Some(ratio_id);
-                                        self.set_status(d.error.clone(), true);
-                                    }
-                                }
-                            }
-                        }
-                        if dialog_secondary_button(ui, "Cancel").clicked() {
-                            self.dialog = None;
-                            close_after = true;
-                            self.set_status("Cancelled. Scene unchanged.", false);
-                        }
-                    });
-                    if close_after { keep = false; }
                 }
                 Dialog::Emboss(d) => {
-                    let mut emboss_enter = false;
-                    let emboss_text = egui::Id::unique("dlg_emboss_text");
-                    let emboss_font = egui::Id::unique("dlg_emboss_font");
-                    let emboss_size = egui::Id::unique("dlg_emboss_size");
-                    let emboss_depth = egui::Id::unique("dlg_emboss_depth");
                     let err_field = if d.error.is_empty() {
                         None
                     } else if d.error.starts_with("Cannot read font") {
@@ -8683,7 +8540,7 @@ impl FettleApp {
                             ui.memory_mut(|m| m.request_focus(r.id));
                         }
                         if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                            emboss_enter = true;
+                            submit_on_enter = true;
                         }
                     });
                     if err_field == Some(emboss_text) {
@@ -8699,7 +8556,7 @@ impl FettleApp {
                         let r = r.labelled_by(l.id);
                         err_paint(ui, &r, emboss_font);
                         if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                            emboss_enter = true;
+                            submit_on_enter = true;
                         }
                         if ui.button("Browse…").clicked()
                             && let Some(p) = self.file_dialog.pick_file("Font", &["ttf", "otf"])
@@ -8729,7 +8586,7 @@ impl FettleApp {
                             let r = r.labelled_by(l.id);
                             err_paint(ui, &r, fid);
                             if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                                emboss_enter = true;
+                                submit_on_enter = true;
                             }
                         });
                         if let Some(msg) = err_msg {
@@ -8749,61 +8606,6 @@ impl FettleApp {
                         }
                     });
                     ui.label("Top = +Z, Bottom = −Z, Left = −X, Right = +X, Front = +Y, Back = −Y.");
-                    dialog_row(ui, |ui| {
-                        if dialog_primary_button(ui, "Apply", true).clicked() || emboss_enter {
-                            d.error.clear();
-                            if d.text.trim().is_empty() {
-                                d.error = "Enter some text to emboss.".into();
-                            } else if parse_f64(&d.size).is_none_or(|v| v <= 0.0) {
-                                d.error = "Size must be a positive number.".into();
-                            } else if parse_f64(&d.depth).is_none_or(|v| v <= 0.0) {
-                                d.error = "Depth must be a positive number.".into();
-                            } else if !Path::new(&d.font).is_file() {
-                                d.error = format!("Cannot read font \"{}\": no such file. Check the path and try again.", d.font);
-                            } else {
-                                let size = parse_f64(&d.size).unwrap();
-                                let depth = parse_f64(&d.depth).unwrap();
-                                let cmd = Command::Emboss {
-                                    text: d.text.clone(),
-                                    font_path: PathBuf::from(&d.font),
-                                    font_display: d.font.clone(),
-                                    size_mm: size,
-                                    depth_mm: depth,
-                                    raised: d.raised,
-                                    placement: EmbossPlacement::Named(d.face.to_ascii_lowercase()),
-                                    target: None,
-                                };
-                                let tris = self.selected_primary_tris();
-                                match self.dispatch_command(
-                                    cmd,
-                                    BusyKind::Emboss,
-                                    "Embossing",
-                                    tris,
-                                ) {
-                                    Ok(_) => { self.dialog = None; close_after = true; }
-                                    Err(e) => { d.error = e; }
-                                }
-                            }
-                            if !d.error.is_empty() && !close_after {
-                                self.set_status(d.error.clone(), true);
-                                self.dialog_error_focus = Some(if d.error.starts_with("Cannot read font") {
-                                    emboss_font
-                                } else if d.error.starts_with("Size") {
-                                    emboss_size
-                                } else if d.error.starts_with("Depth") {
-                                    emboss_depth
-                                } else {
-                                    emboss_text
-                                });
-                            }
-                        }
-                        if dialog_secondary_button(ui, "Cancel").clicked() {
-                            self.dialog = None;
-                            close_after = true;
-                            self.set_status("Cancelled. Scene unchanged.", false);
-                        }
-                    });
-                    if close_after { keep = false; }
                 }
                 Dialog::Lithophane(d) => {
                     ui.horizontal(|ui| {
@@ -8834,62 +8636,9 @@ impl FettleApp {
                     }
                     ui.checkbox(&mut d.invert, "Invert");
                     ui.label("Lighter pixels print thinner; the model sits on the print bed.");
-                    dialog_row(ui, |ui| {
-                        if dialog_primary_button(ui, "Create", true).clicked() {
-                            d.error.clear();
-                            let w = parse_f64(&d.width).filter(|v| *v > 0.0);
-                            let h = parse_f64(&d.height).filter(|v| *v > 0.0);
-                            let min_t = parse_f64(&d.min_t);
-                            let max_t = parse_f64(&d.max_t);
-                            let res = parse_f64(&d.resolution).filter(|v| *v > 0.0);
-                            if w.is_none() {
-                                d.error = "Width must be a positive number.".into();
-                            } else if h.is_none() {
-                                d.error = "Height must be a positive number.".into();
-                            } else if min_t.is_none() || max_t.is_none() || max_t <= min_t {
-                                d.error = "Max thickness must be greater than min thickness.".into();
-                            } else if res.is_none() {
-                                d.error = "Resolution must be a positive number.".into();
-                            } else if d.image.trim().is_empty() || !Path::new(d.image.trim()).is_file() {
-                                d.error = format!("Cannot read image \"{}\": no such file. Check the path and try again.", d.image.trim());
-                            } else if let (Some(w), Some(h), Some(min_t), Some(max_t), Some(res)) = (w, h, min_t, max_t, res) {
-                                let font_name = d.image.trim().to_string();
-                                let cmd = Command::Lithophane {
-                                    image_path: PathBuf::from(&font_name),
-                                    image_display: font_name.clone(),
-                                    width_mm: w,
-                                    height_mm: h,
-                                    min_thickness_mm: min_t,
-                                    max_thickness_mm: max_t,
-                                    resolution_mm: res,
-                                    invert: d.invert,
-                                    name: None,
-                                };
-                                let out_tris = lithophane_estimated_tris(w, h, res);
-                                match self.dispatch_command(
-                                    cmd,
-                                    BusyKind::Lithophane,
-                                    "Creating lithophane",
-                                    out_tris,
-                                ) {
-                                    Ok(_) => { self.dialog = None; close_after = true; }
-                                    Err(e) => { d.error = e; }
-                                }
-                            }
-                            if !d.error.is_empty() && !close_after {
-                                self.set_status(d.error.clone(), true);
-                            }
-                        }
-                        if dialog_secondary_button(ui, "Cancel").clicked() {
-                            self.dialog = None;
-                            close_after = true;
-                            self.set_status("Cancelled. Scene unchanged.", false);
-                        }
-                    });
                     if !d.error.is_empty() {
                         dialog_error_label(ui, &d.error);
                     }
-                    if close_after { keep = false; }
                 }
                 Dialog::Preferences => {
                     let mut chosen = self.navigation_preset;
@@ -8966,34 +8715,13 @@ impl FettleApp {
                         self.set_invert_pan(invert);
                     }
                     ui.label(theme::small_muted("Applies immediately."));
-                    ui.add_space(8.0);
-                    ui.separator();
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
-                        if dialog_secondary_button(ui, "Reset to defaults").clicked() {
-                            self.set_navigation_preset(NavPreset::Fusion360);
-                            self.set_invert_pan(true);
-                            self.set_status("Preferences reset to defaults.", false);
-                        }
-                        ui.with_layout(
-                            egui::Layout::right_to_left(egui::Align::Center),
-                            |ui| {
-                                if dialog_primary_button(ui, "Close", true).clicked() {
-                                    self.dialog = None;
-                                    close_after = true;
-                                }
-                            },
-                        );
-                    });
-                    if close_after {
-                        keep = false;
-                    }
                 }
                 Dialog::KeyboardShortcuts => {
                     ui.set_min_width(480.0);
                     ui.spacing_mut().item_spacing.y = 2.0;
                     ui.spacing_mut().interact_size.y = 20.0;
                     ui.horizontal(|ui| {
+                        ui.set_min_height(20.0);
                         ui.spacing_mut().item_spacing.x = 16.0;
                         ui.add_sized(
                             [200.0, 18.0],
@@ -9015,6 +8743,7 @@ impl FettleApp {
                     ui.separator();
                     for (shortcut, action) in SHORTCUT_ROWS {
                         ui.horizontal(|ui| {
+                            ui.set_min_height(20.0);
                             ui.spacing_mut().item_spacing.x = 16.0;
                             ui.add_sized(
                                 [200.0, 20.0],
@@ -9137,18 +8866,402 @@ impl FettleApp {
                         open_external_url(LICENSE_URL);
                     }
                     ui.label(theme::small_muted("Copyright © 2026 Fettle contributors"));
+                }
+                Dialog::SaveChanges(_) => {
+                    ui.label("You have unsaved changes. Save them before continuing?");
+                }
+            }
+                });
+            // Fixed action footer, outside the ScrollArea (D-F11-1): body
+            // content can never push the buttons out of the modal.
+            match dlg {
+                Dialog::ImportStl(d) => {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Import", true).clicked() {
+                            let paths = d.paths.clone();
+                            let units = d.units.clone();
+                            let repair = d.repair_after;
+                            self.dialog = None;
+                            close_after = true;
+                            self.perform_import(paths, &units, repair);
+                        }
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.pending_drop_note = None;
+                            self.pending_drop_followup = None;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                }
+                Dialog::RepairReport(d) => {
+                    let busy_now = self.busy.is_some();
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Close", true).clicked() {
+                            if d.error {
+                                if let Some(s) = d.items.first() {
+                                    self.set_status(s.clone(), true);
+                                }
+                            } else if let Some(m) = &d.result.strip_prefix("Result: ") {
+                                self.set_status(format!("Result: {}", m), false);
+                            }
+                            self.dialog = None;
+                            close_after = true;
+                        }
+                        if d.deep_offer
+                            && dialog_secondary_button_enabled(
+                                ui,
+                                "Try deep repair (slower)",
+                                !busy_now,
+                            )
+                            .clicked()
+                            && let Some(name) = d.target_name.clone()
+                        {
+                            // Dialog stays open and re-renders in place when
+                            // the background deep repair completes.
+                            self.start_async_repair(name, true, 5, 600.0);
+                        }
+                    });
+                }
+                Dialog::Export(d) => match (export_empty_scope, export_watertight) {
+                    (true, _) => {
+                        dialog_row(ui, |ui| {
+                            dialog_primary_button(ui, "Export", false);
+                            if dialog_secondary_button(ui, "Cancel").clicked() {
+                                self.dialog = None;
+                                close_after = true;
+                                self.set_status("Cancelled. Scene unchanged.", false);
+                            }
+                        });
+                    }
+                    (false, false) => {
+                        dialog_row(ui, |ui| {
+                            if dialog_secondary_button(ui, "Repair first").clicked() {
+                                let names: Vec<String> = export_non_wt.clone();
+                                for name in &names {
+                                    let _ = self.engine.execute(&Command::Repair { targets: Some(vec![name.clone()]), thickness_mm: 0.8 });
+                                }
+                                self.dirty = true;
+                                self.sync_after_change();
+                                let scope_flag2 = d.scope_all || !self.engine.scene.selection.is_empty();
+                                let remaining: usize = self
+                                    .export_scope_objects(scope_flag2)
+                                    .iter()
+                                    .filter(|o| !self.world_watertight(o))
+                                    .count();
+                                if remaining == 0 {
+                                    self.set_status("Repaired — ready to export.", false);
+                                } else {
+                                    self.set_status(format!("Repair left {remaining} issue(s) remaining; the export is still not watertight."), false);
+                                }
+                            }
+                            if (dialog_primary_button(ui, "Export anyway", true).clicked() || submit_on_enter)
+                                && self.try_export(d, true)
+                            {
+                                self.dialog = None;
+                                close_after = true;
+                            }
+                            if dialog_secondary_button(ui, "Cancel").clicked() {
+                                self.dialog = None;
+                                close_after = true;
+                                self.set_status("Cancelled. Scene unchanged.", false);
+                            }
+                        });
+                    }
+                    (false, true) => {
+                        dialog_row(ui, |ui| {
+                            if (dialog_primary_button(ui, "Export", true).clicked() || submit_on_enter)
+                                && self.try_export(d, false)
+                            {
+                                self.dialog = None;
+                                close_after = true;
+                            }
+                            if dialog_secondary_button(ui, "Cancel").clicked() {
+                                self.dialog = None;
+                                close_after = true;
+                                self.set_status("Cancelled. Scene unchanged.", false);
+                            }
+                        });
+                    }
+                },
+                Dialog::Cut(d) => {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Cut", true).clicked() || submit_on_enter {
+                            let plane = if d.plane == "Custom" {
+                                match (parse_f64(&d.nx), parse_f64(&d.ny), parse_f64(&d.nz), parse_f64(&d.px), parse_f64(&d.py), parse_f64(&d.pz)) {
+                                    (Some(nx), Some(ny), Some(nz), Some(px), Some(py), Some(pz)) => {
+                                        let n = Vec3::new(nx, ny, nz);
+                                        if n.length() < 1e-9 {
+                                            d.error = "Normal must be a non-zero vector.".into();
+                                            None
+                                        } else {
+                                            Some(PlaneSpec::PointNormal { point: Vec3::new(px, py, pz), normal: n })
+                                        }
+                                    }
+                                    _ => { d.error = "Position must be a number.".into(); None }
+                                }
+                            } else {
+                                match parse_f64(&d.position) {
+                                    Some(pos) => Some(PlaneSpec::Axis { axis: d.plane.to_ascii_lowercase(), offset_mm: pos }),
+                                    None => { d.error = "Position must be a number.".into(); None }
+                                }
+                            };
+                            if let Some(pl) = plane {
+                                let tris = self.selected_primary_tris();
+                                match self.dispatch_command(
+                                    Command::Cut {
+                                        plane: pl,
+                                        keep: d.keep.to_ascii_lowercase(),
+                                        target: None,
+                                    },
+                                    BusyKind::Cut,
+                                    "Cutting",
+                                    tris,
+                                ) {
+                                    Ok(_) => { self.dialog = None; close_after = true; }
+                                    Err(e) => { d.error = e; }
+                                }
+                            }
+                        }
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                }
+                Dialog::Hollow(d) => {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Hollow", true).clicked() || submit_on_enter {
+                            match parse_f64(&d.thickness) {
+                                Some(t) if t > 0.0 => {
+                                    let tris = self.selected_primary_tris();
+                                    match self.dispatch_command(
+                                        Command::Hollow { thickness_mm: t, target: None },
+                                        BusyKind::Hollow,
+                                        "Hollowing",
+                                        tris,
+                                    ) {
+                                        Ok(_) => { self.dialog = None; close_after = true; }
+                                        Err(e) => {
+                                            d.error = e;
+                                            self.dialog_error_focus = Some(hollow_id);
+                                        }
+                                    }
+                                },
+                                _ => {
+                                    d.error = "Wall thickness must be a positive number.".into();
+                                    self.dialog_error_focus = Some(hollow_id);
+                                    self.set_status(d.error.clone(), true);
+                                }
+                            }
+                        }
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                }
+                Dialog::Simplify(d) => {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Simplify", true).clicked() || submit_on_enter {
+                            d.error.clear();
+                            if d.target_mode {
+                                match d.target_text.trim().parse::<usize>() {
+                                    Ok(n) if n >= 2 => {
+                                        let tris = self.selected_primary_tris();
+                                        match self.dispatch_command(
+                                            Command::Simplify { spec: SimplifySpec::Target(n), target: None },
+                                            BusyKind::Simplify,
+                                            "Simplifying",
+                                            tris,
+                                        ) {
+                                            Ok(_) => { self.dialog = None; close_after = true; }
+                                            Err(e) => { d.error = e; }
+                                        }
+                                    }
+                                    _ => {
+                                        d.error = "Target triangles must be a whole number of at least 2.".into();
+                                        self.dialog_error_focus = Some(target_id);
+                                        self.set_status(d.error.clone(), true);
+                                    }
+                                }
+                            } else {
+                                match parse_f64(&d.ratio_text) {
+                                    Some(v) if (1.0..=99.0).contains(&v) => {
+                                        let tris = self.selected_primary_tris();
+                                        match self.dispatch_command(
+                                            Command::Simplify { spec: SimplifySpec::Ratio(v / 100.0), target: None },
+                                            BusyKind::Simplify,
+                                            "Simplifying",
+                                            tris,
+                                        ) {
+                                            Ok(_) => { self.dialog = None; close_after = true; }
+                                            Err(e) => { d.error = e; }
+                                        }
+                                    }
+                                    _ => {
+                                        d.error = "Ratio must be a number between 1 and 99.".into();
+                                        self.dialog_error_focus = Some(ratio_id);
+                                        self.set_status(d.error.clone(), true);
+                                    }
+                                }
+                            }
+                        }
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                }
+                Dialog::Emboss(d) => {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Apply", true).clicked() || submit_on_enter {
+                            d.error.clear();
+                            if d.text.trim().is_empty() {
+                                d.error = "Enter some text to emboss.".into();
+                            } else if parse_f64(&d.size).is_none_or(|v| v <= 0.0) {
+                                d.error = "Size must be a positive number.".into();
+                            } else if parse_f64(&d.depth).is_none_or(|v| v <= 0.0) {
+                                d.error = "Depth must be a positive number.".into();
+                            } else if !Path::new(&d.font).is_file() {
+                                d.error = format!("Cannot read font \"{}\": no such file. Check the path and try again.", d.font);
+                            } else {
+                                let size = parse_f64(&d.size).unwrap();
+                                let depth = parse_f64(&d.depth).unwrap();
+                                let cmd = Command::Emboss {
+                                    text: d.text.clone(),
+                                    font_path: PathBuf::from(&d.font),
+                                    font_display: d.font.clone(),
+                                    size_mm: size,
+                                    depth_mm: depth,
+                                    raised: d.raised,
+                                    placement: EmbossPlacement::Named(d.face.to_ascii_lowercase()),
+                                    target: None,
+                                };
+                                let tris = self.selected_primary_tris();
+                                match self.dispatch_command(
+                                    cmd,
+                                    BusyKind::Emboss,
+                                    "Embossing",
+                                    tris,
+                                ) {
+                                    Ok(_) => { self.dialog = None; close_after = true; }
+                                    Err(e) => { d.error = e; }
+                                }
+                            }
+                            if !d.error.is_empty() && !close_after {
+                                self.set_status(d.error.clone(), true);
+                                self.dialog_error_focus = Some(if d.error.starts_with("Cannot read font") {
+                                    emboss_font
+                                } else if d.error.starts_with("Size") {
+                                    emboss_size
+                                } else if d.error.starts_with("Depth") {
+                                    emboss_depth
+                                } else {
+                                    emboss_text
+                                });
+                            }
+                        }
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                }
+                Dialog::Lithophane(d) => {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Create", true).clicked() {
+                            d.error.clear();
+                            let w = parse_f64(&d.width).filter(|v| *v > 0.0);
+                            let h = parse_f64(&d.height).filter(|v| *v > 0.0);
+                            let min_t = parse_f64(&d.min_t);
+                            let max_t = parse_f64(&d.max_t);
+                            let res = parse_f64(&d.resolution).filter(|v| *v > 0.0);
+                            if w.is_none() {
+                                d.error = "Width must be a positive number.".into();
+                            } else if h.is_none() {
+                                d.error = "Height must be a positive number.".into();
+                            } else if min_t.is_none() || max_t.is_none() || max_t <= min_t {
+                                d.error = "Max thickness must be greater than min thickness.".into();
+                            } else if res.is_none() {
+                                d.error = "Resolution must be a positive number.".into();
+                            } else if d.image.trim().is_empty() || !Path::new(d.image.trim()).is_file() {
+                                d.error = format!("Cannot read image \"{}\": no such file. Check the path and try again.", d.image.trim());
+                            } else if let (Some(w), Some(h), Some(min_t), Some(max_t), Some(res)) = (w, h, min_t, max_t, res) {
+                                let font_name = d.image.trim().to_string();
+                                let cmd = Command::Lithophane {
+                                    image_path: PathBuf::from(&font_name),
+                                    image_display: font_name.clone(),
+                                    width_mm: w,
+                                    height_mm: h,
+                                    min_thickness_mm: min_t,
+                                    max_thickness_mm: max_t,
+                                    resolution_mm: res,
+                                    invert: d.invert,
+                                    name: None,
+                                };
+                                let out_tris = lithophane_estimated_tris(w, h, res);
+                                match self.dispatch_command(
+                                    cmd,
+                                    BusyKind::Lithophane,
+                                    "Creating lithophane",
+                                    out_tris,
+                                ) {
+                                    Ok(_) => { self.dialog = None; close_after = true; }
+                                    Err(e) => { d.error = e; }
+                                }
+                            }
+                            if !d.error.is_empty() && !close_after {
+                                self.set_status(d.error.clone(), true);
+                            }
+                        }
+                        if dialog_secondary_button(ui, "Cancel").clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                            self.set_status("Cancelled. Scene unchanged.", false);
+                        }
+                    });
+                }
+                Dialog::Preferences => {
+                    dialog_footer_separator(ui);
+                    ui.horizontal(|ui| {
+                        if dialog_secondary_button(ui, "Reset to defaults").clicked() {
+                            self.set_navigation_preset(NavPreset::Fusion360);
+                            self.set_invert_pan(true);
+                            self.set_status("Preferences reset to defaults.", false);
+                        }
+                        ui.with_layout(
+                            egui::Layout::right_to_left(egui::Align::Center),
+                            |ui| {
+                                if dialog_primary_button(ui, "Close", true).clicked() {
+                                    self.dialog = None;
+                                    close_after = true;
+                                }
+                            },
+                        );
+                    });
+                }
+                Dialog::KeyboardShortcuts => {
                     dialog_row(ui, |ui| {
                         if dialog_primary_button(ui, "Close", true).clicked() {
                             self.dialog = None;
                             close_after = true;
                         }
                     });
-                    if close_after {
-                        keep = false;
-                    }
+                }
+                Dialog::About => {
+                    dialog_row(ui, |ui| {
+                        if dialog_primary_button(ui, "Close", true).clicked() {
+                            self.dialog = None;
+                            close_after = true;
+                        }
+                    });
                 }
                 Dialog::SaveChanges(d) => {
-                    ui.label("You have unsaved changes. Save them before continuing?");
                     dialog_row(ui, |ui| {
                         if dialog_primary_button(ui, "Save", true).clicked() {
                             let action = d.action.clone();
@@ -9180,55 +9293,10 @@ impl FettleApp {
                             self.set_status("Cancelled. Scene unchanged.", false);
                         }
                     });
-                    if close_after { keep = false; }
                 }
             }
-                });
-            if keyboard_shortcuts && keep {
-                dialog_row(ui, |ui| {
-                    if dialog_primary_button(ui, "Close", true).clicked() {
-                        self.dialog = None;
-                        close_after = true;
-                    }
-                });
-                if close_after {
-                    keep = false;
-                }
-            }
-            if repair_report
-                && keep
-                && let Dialog::RepairReport(d) = dlg
-            {
-                let busy_now = self.busy.is_some();
-                dialog_row(ui, |ui| {
-                    if dialog_primary_button(ui, "Close", true).clicked() {
-                        if d.error {
-                            if let Some(s) = d.items.first() {
-                                self.set_status(s.clone(), true);
-                            }
-                        } else if let Some(m) = &d.result.strip_prefix("Result: ") {
-                            self.set_status(format!("Result: {}", m), false);
-                        }
-                        self.dialog = None;
-                        close_after = true;
-                    }
-                    if d.deep_offer
-                        && dialog_secondary_button_enabled(
-                            ui,
-                            "Try deep repair (slower)",
-                            !busy_now,
-                        )
-                        .clicked()
-                        && let Some(name) = d.target_name.clone()
-                    {
-                        // Dialog stays open and re-renders in place when
-                        // the background deep repair completes.
-                        self.start_async_repair(name, true, 5, 600.0);
-                    }
-                });
-                if close_after {
-                    keep = false;
-                }
+            if close_after {
+                keep = false;
             }
         });
         keep
@@ -10570,5 +10638,80 @@ mod export_destination_tests {
         assert_eq!(abs_clean.path, PathBuf::from("/work/out/part.stl"));
         assert_eq!(abs_clean.folder_display, "/work/out");
         assert_eq!(abs_clean.status_display, "out/part.stl");
+    }
+
+    #[test]
+    fn dialog_height_policy_fits_supported_viewports_with_margins() {
+        // 600 px is the minimum window height: 12 px top/bottom margin plus
+        // the 1 px frame stroke per side, leaving 148 px chrome + body.
+        assert_eq!(dialog_modal_max_height(600.0), 574.0);
+        assert_eq!(dialog_body_max_height(600.0), 426.0);
+        assert_eq!(dialog_modal_max_height(800.0), 774.0);
+        assert_eq!(dialog_body_max_height(800.0), 626.0);
+        assert_eq!(dialog_modal_max_height(900.0), 874.0);
+        assert_eq!(dialog_body_max_height(900.0), 726.0);
+        // Tiny/zero-height surfaces never yield a negative body height.
+        assert_eq!(dialog_modal_max_height(100.0), 74.0);
+        assert_eq!(dialog_body_max_height(100.0), 0.0);
+        assert_eq!(dialog_modal_max_height(0.0), 0.0);
+        assert_eq!(dialog_body_max_height(0.0), 0.0);
+    }
+
+    #[test]
+    fn dialog_layout_key_tracks_viewport_and_content_height_drivers() {
+        let cut = Dialog::Cut(CutDlg {
+            plane: "Z".into(),
+            position: "10".into(),
+            nx: "0".into(),
+            ny: "0".into(),
+            nz: "1".into(),
+            px: "0".into(),
+            py: "0".into(),
+            pz: "10".into(),
+            keep: "Top".into(),
+            error: String::new(),
+        });
+        let base = dialog_layout_key(&cut, 960.0, 600.0);
+        // Resize width (re-wrap) and height (body cap) must both re-measure.
+        assert_ne!(base, dialog_layout_key(&cut, 1280.0, 600.0));
+        assert_ne!(base, dialog_layout_key(&cut, 960.0, 800.0));
+        let mut cut_custom = cut.clone();
+        if let Dialog::Cut(d) = &mut cut_custom {
+            d.plane = "Custom".into();
+        }
+        assert_ne!(base, dialog_layout_key(&cut_custom, 960.0, 600.0));
+        let mut cut_err = cut.clone();
+        if let Dialog::Cut(d) = &mut cut_err {
+            d.error = "Position must be a number.".into();
+        }
+        assert_ne!(base, dialog_layout_key(&cut_err, 960.0, 600.0));
+
+        // RepairReport keys include the full text, not just item counts.
+        let report_a = Dialog::RepairReport(RepairReportDlg {
+            title: "Repair report".into(),
+            before: "Before A".into(),
+            after: "After".into(),
+            items: vec!["Item".into()],
+            result: "Result: Repaired.".into(),
+            target_name: None,
+            deep_offer: false,
+            error: false,
+        });
+        let mut report_b = report_a.clone();
+        if let Dialog::RepairReport(d) = &mut report_b {
+            d.before = "Before B".into();
+        }
+        assert_ne!(
+            dialog_layout_key(&report_a, 960.0, 600.0),
+            dialog_layout_key(&report_b, 960.0, 600.0)
+        );
+        let mut report_deep = report_a.clone();
+        if let Dialog::RepairReport(d) = &mut report_deep {
+            d.deep_offer = true;
+        }
+        assert_ne!(
+            dialog_layout_key(&report_a, 960.0, 600.0),
+            dialog_layout_key(&report_deep, 960.0, 600.0)
+        );
     }
 }
