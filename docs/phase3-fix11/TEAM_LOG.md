@@ -45,3 +45,8 @@
   - **Measurement correction recorded:** R1's row-count fill metric undercounted rows crossed by the wide `Export anyway` label → corrected Export warning clip **4 px** (not 9) and warning+error buttons 32/32 (error line only clipped 4 px); **UX-11-1 verdict unchanged**; R1 review lines annotated.
   - **UX-11-1 CLOSED**, no new findings, 0 open P0/P1/P2.
 - **R3 writer brief committed + dispatched** (`briefs/r3-writer.md`): `CHANGELOG.md`, `docs/phase3-fix11/CLOSEOUT.md`, `docs/user-guide.md` only if contradicted; check_docs 27/27.
+
+## 2026-12-28 — Writer R3 DONE (`ae1d62a`) + coordinator final gate + STATUS
+- **@technical-writer** — `ae1d62a` `docs(phase3-fix11): writer close-out — user guide, changelog, CLOSEOUT`: `docs/user-guide.md` (+1/−1: Dialogs section shell sentence updated to scrollable body + fixed footer outside the scroll, height policy, errors/banners above footer); `CHANGELOG.md` (+1: Fixed "Dialogs no longer cut off their action buttons (phase3-fix11)"; R2-corrected 4 px figure); `docs/phase3-fix11/CLOSEOUT.md` (74 lines); check_docs 27/27.
+- **Coordinator final gate** on settled tree (`git diff 2e6eb44 HEAD -- crates` empty): fmt OK; clippy `-D warnings` exit 0; workspace **312 passed / 0 failed / 0 ignored** (61 suites); SPDX **100/100**; layers OK; docs **27/27**.
+- **`STATUS.md` — Phase 3.8-fix 4 (phase3-fix11) PASS**, code pin `2e6eb44`, 0 open P0/P1/P2. Push pending (notification-turn block; awaits the user).
