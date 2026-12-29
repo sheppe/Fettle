@@ -1,0 +1,31 @@
+# Phase 3.8-fix 6 (phase3-fix13) — RULINGS
+
+## Ruling D-F13-7 — DR9-F2 acceptance revised: watertight outcome is the hard constraint; bowtie/pinch offsets minimal, fill validates candidates but does not reject patches (answers RESEARCH Q1)
+
+- **Evidence (RESEARCH §A, §0.1):** all 270 net new owlbear pairs come from repair's own passes: fill +234 (round 1) +18 (deep round 2); bowtie split +87 new / −33 dropped (net +54); pinch +15. Fill patches sit in pre-existing self-intersection/thin-wall zones (198/207 patch-vs-old pairs hit old triangles already in a pre-fill pair; 3-vertex holes have only one planar triangle). Rejecting the 66/67 conflicting patches lowers pair count to 752–773 (≤ 785) **but opens 238–243 boundary edges** (`strict=false`, not watertight). All polygon triangulations + Steiner points reclaim only 8 of 234 fill pairs. So **`post ≤ 785` cannot coexist with watertight planar fill** on this fixture.
+- **Ruling:**
+  1. **Watertight/repair outcome is the hard constraint** (D-F13-4's "corpus outcomes unchanged" stays); the "post ≤ raw" numeric target is replaced by: *repair's own offset passes must not add net new pairs beyond the documented floors; the remaining fill-patch pairs are an accepted, honestly-reported residual; eliminating them (local remesh/boolean at the fill clusters) is a recorded follow-up, not this phase.*
+  2. **Bowtie split:** remove the unbounded `1 + 0.25*new_vertices` offset growth; use a bounded, validated minimal offset (zero if it survives the f32 STL round-trip, else the smallest constant epsilon that does). Measured expectation: zero offset → normal ~1,015; constant 0.25× eps → ~1,026 (baseline 1,037 normal); floor = 32 pre-existing hidden sibling crossings at zero offset. Verify round-trip survival.
+  3. **Pinch split:** shrink/validate the offset — zero removes 14/15 pairs (normal 1,037 → ~1,023), floor ≈ 1 pre-existing shared-edge crossing; same durability requirement.
+  4. **Fill:** add a reusable BVH candidate validation and a clean-alternative triangulation retry (choose a pair-clean triangulation when one exists; measured gain ~8 pairs), **do not reject patches by default** (rejection opens holes). Rejection may exist only behind an explicit opt-in (not default repair).
+  5. **Acceptance numbers after the fix (owlbear):** deep from 1,055 → expected ~1,025–1,044 (bowtie+pinch fixes, plus fill clean-alternative gain); normal ~1,015–1,026; dragon stays 1,401 (pre-existing, no pass adds). The report shows **both** pair counts honestly when they differ (found 785 / remaining actual) per D-F13-9. Target recorded in `VERIFICATION.md` as: post ≤ ~1,050 with every addition attributed (bowtie floor 32, pinch floor ~1, fill residual in pre-existing zones).
+  6. **Follow-up recorded (DR-F13-1):** local remesh/boolean resolution of fill patches inside pre-existing intersection zones if a future phase wants `post ≤ raw` with watertight output.
+
+## Ruling D-F13-8 — DR9-F1 parity rule: negative-root semantics (answers RESEARCH Q2)
+
+- Adopt **negative-root parity**: only closed shells with **negative signed volume** are examined; a negative shell at **odd** containment depth is a legitimate **cavity** (expected) — not flipped, not counted inverted; a negative shell at **even** depth is inverted — flipped by normalize and counted in `inverted_shells`. **Positive-volume shells are never flipped and never counted inverted** (two tiny positive depth-1 components in `owl_sub5_out` must not be flagged — matches `tools/verify/check_mesh.py:493–521` and D-F9-15 wording).
+- Depth = number of other closed (edge-connected) shells containing a representative point of the shell (5 largest-triangle centroids, 3 rays majority, BVH + bbox prefilter); open shells are neither containers nor cavities; coincident/ambiguous → leave unchanged; skip entirely when there is no negative closed shell (1-shell meshes).
+- This supersedes the literal "sign-vs-depth mismatch" reading of D-F13-3.
+- Acceptance: `owl_sub5_out.stl` — 5 shells, cavity 1 (960 tris, −267.997), `inverted_shells=0`, normalize flips 0 faces, volume **4,110.054449 preserved** (baseline flip 4,646.048498); synthetic 2-level/3-level/disjoint/open/tangent fixtures per RESEARCH §B.4; truly inverted negative shells at even depth still fixed.
+
+## Ruling D-F13-9 — Branch A copy when pre ≠ post counts; >2M disclosure (answers RESEARCH Q3)
+
+- **Disclosure sentence above the new bound (UX Q1 default adopted):** `Note: self-intersections were not checked for meshes above 2,000,000 triangles.` — JSON code stays `self_intersections_unchecked`; the 50,000 wording is replaced everywhere the note can appear (JSON message, dialog, CLI, docs) and the gating compares against the repair bound (2,000,000), not the 50k constant.
+- **Found vs remaining counts (pre ≠ post):** the report must show **both** numbers explicitly whenever repair's passes changed the pair count (owlbear 785 found → ~1,02x remain after fill): the blocking issue line must read as found and remaining, not "left all {n} unchanged" for the delta. Exact copy is the UX designer's (amend `UX_DELTA.md` §Branch A: e.g. `Found 785 self-intersections (blocking) — faces pass through each other.` + `Could not fix: 785 found, 1,02x remain after repair (blocking) — …`); engineer implements the UX wording; JSON `count` = remaining, `detail.intersecting_pairs` = remaining, with the found count preserved (e.g. `detail.found_pairs` or the issue count per existing convention — state in R2 report). One sentence source (CLI == dialog == status).
+- **Thin walls:** must be computed independently of `self_intersections` (fix both gates: normal `lib.rs:~1664`, deep `deep.rs:~566`) — owner meshes keep 19 (dragon) / 223 (owlbear) thin-wall warnings under Branch A.
+- **`merge_overlapping_shells` trigger:** keep the existing `pre.self_intersections` trigger/threshold as-is (benign; cross-shell only) — no change.
+- **Branch A bound/options:** `DiagnoseOptions`-style legacy 50k/100k default for non-repair callers, repair 2,000,000/100,000 (D-F13-1 stands).
+
+## Rulings carried from earlier phases / this phase
+
+- D-F13-1…6 as in `PLAN.md` (Branch A via options; honest verdicts; cavity parity; repair adds no avoidable pairs (amended by D-F13-7); right-sized verification; baseline before fix).
