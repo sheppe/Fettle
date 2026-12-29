@@ -1,0 +1,68 @@
+# Phase 3.8-fix 6 (phase3-fix13) — UX contract: Branch A repair honesty, cavity parity, residual-pair honesty
+
+**Ticket:** DR13-T1 · **Author:** @ux-designer · **Status:** R1 contract (baseline `33eb9a8`; DR13-T2 engineer + DR13-T3 tester in parallel) · **Rulings:** D-F13-1…6 (`PLAN.md`) + fix9 [`UX_DELTA.md` §4](../phase3-fix9/UX_DELTA.md) + `docs/phase3/ux.md` §16 check 81/82, check 73, D10 rules · **Baseline:** [`UX_R1_REVIEW.md`](UX_R1_REVIEW.md) · **Shots:** `docs/phase3-fix13/shots/r1-*.png` · **Normative destination:** `docs/phase3/ux.md` §3 repair report + §16 checks 81/82/94/95.
+
+## 0. Scope (D-F13-1…4)
+
+Repair quality bundle, app + CLI copy only (no new dialog/command): **Branch A** indexed self-intersection check for repair up to **2,000,000 tris** with honest residual verdicts; **DR9-F1** cavity shells are legitimate (never flipped, volume preserved); **DR9-F2** repair adds 0 intersecting pairs (owlbear 785, not 1,055). One sentence source: CLI `Result:` == dialog `Result:` == app status bar under Branch A (D-F8-11).
+
+## 1. Branch A — repair report copy for residual blocking self-intersections (D-F13-2)
+
+Applies when repair checks self-intersections (`tris ≤ 2,000,000`; `pre/post.self_intersections_checked = true`) and intersecting pairs remain after the pass. Existing report structure/order and `Before:`/`After:` lines unchanged; issue line(s) in the normal issue slot; thin-wall warning stays last (warning) and its Result suffix stays; **no** `self_intersections_unchecked` note.
+
+### 1.1 Item lines (exact)
+
+- Found line: `Found {n} self-intersections (blocking) — faces pass through each other.` (`1` → `Found 1 self-intersection (blocking) — faces pass through each other.`), `{n}` = pre-repair intersecting-pair count, unformatted integer (e.g. `Found 1401 self-intersections (blocking) — faces pass through each other.`, `Found 785 self-intersections (blocking) — faces pass through each other.`).
+- No pairs resolved (`post == pre`, the dragon/owlbear case):
+  `Could not fix: {n} self-intersections (blocking) — repair left all {n} intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.`
+  (dragon: `Could not fix: 1401 self-intersections (blocking) — repair left all 1401 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.`; owlbear after DR9-F2: same with `785`.)
+- Some pairs resolved (`0 < post < pre`): `Could not fix: {post} self-intersections (blocking) — {pre − post} of {pre} intersecting triangle pairs resolved; {post} remain. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.`
+- All pairs resolved (`post == 0`): existing `Fixed: self-intersections resolved.` (or deep `Fixed: resolved {n} self-intersections during deep repair.`).
+- **Never** print `overlapping shells were not merged …` for intra-shell / residual pairs (the old sentence is retired on this path); shell-merge copy (`merged {m} overlapping shell group(s) but … remain`) is allowed only when shells were actually merged.
+- Issue counts: `count` in `issues[]` = pre pair count; the Found/Could-not-fix lines carry real pair counts (`1401`/`785`). Result `issues_found`/`issues_fixed`/`issues_remaining` stay issue-category counts per existing D9 arithmetic (`found = fixed + partial + unfixed + flagged`) — dragon_repaired `1/0/1`; dragon raw `5/4/1`; owlbear_repaired `1/0/1`; owlbear raw `8/6/2`.
+
+### 1.2 `Result:` sentence (exact; shared sentence source, D-F8-11)
+
+Reuse `report_result_sentence` vocabulary (`partially_repaired` when some issue fixed and some remain; `could_not_repair` when none fixed; closing clause from strict watertightness/kernel):
+
+| Fixture (after Branch A + DR9-F2) | `result.status` | `Result:` sentence |
+|---|---|---|
+| `dragon_repaired.stl` (500,040 tris, 1 shell, 1401 pairs, 19 thin-wall areas) | `could_not_repair` | `Result: Could not repair — 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+| `dragon_head_1.stl` raw (500,037 → 500,040 tris, 1401 pairs, 19 thin-wall areas) | `partially_repaired` | `Result: Partially repaired — 5 found, 4 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+| `owlbear_repaired.stl` (1,600,010 tris, 4 shells, 785 pairs, 223 thin-wall areas) | `could_not_repair` | `Result: Could not repair — 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+| `Owlbear_Cub_01_32mm.stl` raw (1,599,871 → 1,600,004 tris, 785 pairs, open holes remain) | `partially_repaired` | `Result: Partially repaired — 8 found, 6 fixed, 2 remaining (open holes, self-intersections). Mesh is NOT watertight.` (+ thin-wall suffix only if warnings post > 0) |
+
+- **Never** `Repaired` / `Checked` / `Already clean` while residual intersecting pairs remain; `Mesh is watertight…` refers to strict topology and keeps the existing `but not cleanly printable.` clause for partial/could-not with watertight post; kernel-rejected keeps `Mesh is NOT watertight.`
+- Thin-wall warning (DR9-F2/D-F13-2 thin-wall gate): `Found 19 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.` (dragon; owlbear 223) remains listed and its `Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` suffix remains at the end of the Result sentence even when residual intersections exist; `deep.rs` must not suppress thin walls because `final_diag.self_intersections != 0`.
+- **Deep offer (check 73):** residual blocking issues make `deep_offer()` true → dialog shows enabled `Try deep repair (slower)` (155×32) left of `Close` (88×32, 8 px gap); deep completion re-renders honestly (resolved → `Repaired`/`Checked` and offer gone; unresolved → same `Could not fix`/remaining wording + offer again; never `Already clean`). Clean/advisory/checked reports stay `Close` only.
+- **Dialog title/geometry:** `Repair report — "{name}"` unchanged; body width 528 px — Result wraps to **2 lines** (dragon miss `1025 px` / hit `1030 px`, measured ~498–503 + ~524 px lines), `Could not fix` wraps to 3 lines (~1248 px), `Found` line 1 line (441 px); fix11 chrome: footer fixed, buttons fully visible, body scrolls if needed, no clipping.
+- **App status bar:** under Branch A repair the outcome is not ok → status-left shows the full canonical sentence `Result: {result_line}` exactly as the dialog/CLI (same string; e.g. `Result: Could not repair — … Warning: thin walls — thinnest 0.01 mm < 0.8 mm.`, ~1025 px > status cap ~724 px → visual ellipsis/hover tooltip shows full text per UI-T4; accessible name/tooltip = full message); after `Close` the same `Result:` line stays. Never `Repaired "{name}" …` for this outcome.
+- **JSON assertions:** `result.status` in `{could_not_repair, partially_repaired}` (never `repaired`/`checked`); `result.watertight` true for dragon/owlbear_repaired (still not repaired); `pre.self_intersections_checked == true && post.self_intersections_checked == true`; `pre.self_intersections == post.self_intersections == 1401` (dragon) / `785` (owlbear after DR9-F2; before DR9-F2 lands post may read 1055 — that is the DR9-F2 defect, not a copy pass); `issues[]` contains `{"category":"self_intersections","severity":"blocking","outcome":"unfixed"|"partial","count":<pre pairs>,"found":"Found …","fixed":"Could not fix: …","detail":{"intersecting_pairs":<pre pairs>}}`; legacy `issues_found[]` has `code:"self_intersection"` with the Found message; `notes[]` has **no** entry with `code:"self_intersections_unchecked"`; `result.warnings` still counts thin-wall (dragon 1; owlbear_repaired 2 incl. 4 disconnected pieces).
+
+## 2. Branch B — above the checked bound (D-F13-1)
+
+- Bound: repair checks self-intersections for **≤ 2,000,000 tris**; **> 2,000,000 tris** keeps Branch B (`pre/post.self_intersections_checked = false`, pair cap 100,000 unchanged). Non-repair callers (`booleans::check_solid`, `finish`, booleans cleanup) keep the 50,000 default.
+- Exact disclosure sentence (Q1 default — bound updated for truthfulness; D-F13-1 code `self_intersections_unchecked` unchanged): `Note: self-intersections were not checked for meshes above 2,000,000 triangles.` Appended as the last sentence of the canonical `Result:` sentence, shown in dialog `Result:` and CLI `Result:` identically; dialog opens for unchecked meshes even with 0 found/0 warnings; JSON `notes[]`: `{"code":"self_intersections_unchecked","level":"info","message":"Note: self-intersections were not checked for meshes above 2,000,000 triangles."}`; never `Already clean`/`Repaired … watertight` alone. Width 479 px → 1 line in the 528 px body. (If the coordinator overrules Q1 and keeps the old 50,000 sentence, only this string constant + JSON message + tests change; behaviour/fields identical.)
+
+## 3. Cavity repair (DR9-F1 — D-F13-3)
+
+- A closed shell nested at odd depth is a cavity (negative signed volume expected); at even depth expected outward. Valid cavity meshes have `inverted_shells == 0`; repair leaves them geometrically unchanged: **no** `Found … flipped faces` line, **no** `Fixed: reoriented … faces.`, no `flip_shells` action; `Before:`/`After:` volume identical (`owl_sub5_out`: 4,110.054 → 4,110.054 mm³; synthetic sphere r10−r5: 3,664.9 → 3,664.9 mm³), tris identical, 2 shells remain. Status is the existing warnings/checked status (no `partially`/`could_not` for a valid cavity).
+- **Copy:** no new or changed strings. Existing warning lines stay, e.g. `Found 2 disconnected pieces (warning) — separate shells in one file; may be intentional.` + `Left unchanged: 2 disconnected pieces (warning) — removing them could delete intended parts.`; `Result: Checked — 1 warning, 0 issues to fix. Mesh is watertight.` (or `Already clean` when 0 warnings); no thin-wall suffix unless thin walls exist. No deep offer. Truly inverted (non-nested/wrong-parity) shells still get the existing `Found … flipped faces` / `Fixed: reoriented …` copy.
+
+## 4. Residual-pair honesty after DR9-F2 (D-F13-4)
+
+- Repair adds **0** new intersecting pairs: owlbear 785 pre → **785** post (not 1,055; fill/bowtie/pinch +0), dragon 1,401 → **1,401**; report `Found`/`Could not fix` counts must display the actual pre/post pair counts and never show more remaining than found on the corpus. Before DR9-F2 lands (R1 pin), owlbear may still report post 1055 vs pre 785 — that is the DR9-F2 defect, not acceptable final copy; final R2 requires 785/785 and 1401/1401. Pair counts must be consistent with `pre/post.self_intersections`; no fabricated numbers.
+
+## 5. Boundary / unchanged (D-F13-4/D-F13-5)
+
+- Boolean copy unchanged (fix9 §2–§4 notes/failures stay; inherited-intersection note unchanged); no new dialogs/commands; repair report title/Before/After/format, dialog chrome (fix11), Repair summary center (`Repair: "{name}" — …`), Enter/Esc, deep progress card unchanged.
+- App dialog `Result:` == CLI `Result:` == status bar sentence under Branch A (one sentence source); status bar truncation + tooltip per UI-T4.
+- Branch B ≤50k checked path unchanged; Branch A replaces Branch B for 50,001–2,000,000; above 2,000,000 Branch B with §2 sentence.
+
+## 6. Acceptance checks (docs/phase3/ux.md §16)
+
+- **81 (active, Branch A)** — as in `docs/phase3/ux.md` §16 amended: dragon_repaired / dragon raw / owlbear_repaired / owlbear raw `fettle repair --json` + dialog + status: `self_intersections_checked=true`; Found/Could-not-fix lines per §1.1 with real pair counts (1401 / 785; no "overlapping shells were not merged"); Result per §1.2 (never `Repaired`/`Checked`, no unchecked note); thin-wall warning + suffix present; `Try deep repair (slower)` offered in dialog; JSON fields per §1.2. R1 baseline: **FAIL**.
+- **82 (superseded ≤ 2,000,000 by 81; kept for > 2,000,000)** — > 2,000,000-tri repairs end with the §2 exact sentence in CLI + dialog, JSON note code/message and `checked=false`; ≤ 2,000,000 show no unchecked note. R1 baseline: not reachable at baseline bound (50k); old Branch B behaviour observed on dragon/owlbear.
+- **94 (new)** — **Cavity repair preserves volume and honest copy (DR9-F1):** valid cavity fixture (`owl_sub5_out`/synthetic sphere-with-cavity): `pre/post.inverted_shells == 0`; report shows no `flipped faces`/`reoriented`/`flip_shells`; volume and geometry unchanged before/after (4,110.054 → 4,110.054; synthetic 3,664.9 → 3,664.9), 2 shells remain; status `checked`/`clean` (not `partially`/`could_not`, no deep offer); truly inverted shell still fixed. R1 baseline: **FAIL** (volume 3,664.9 → 4,712.0, 2208 flipped faces "fixed").
+- **95 (new)** — **Repair adds 0 intersecting pairs (DR9-F2):** owlbear 785 → 785, dragon 1,401 → 1,401 (post ≤ pre); per-pass fill/bowtie/pinch add 0; report/JSON pair counts consistent (`pre == post`, Found/Could-not-fix use them); corpus repair outcomes not regressed. R1 baseline: **FAIL** (owlbear branch A not yet on; DR9-F2 pending; fix9 measured 785 → 1,055).
+- **R1 status (`33eb9a8`, 2026-12-29):** FAIL — **UX-13-1** (P1) OPEN: Branch B still active on dragon/owlbear (`Checked`/`Repaired`, unchecked note, no deep offer; 1,401/1,055 pairs undetected/unreported); **UX-13-2** (P1) OPEN: cavity repair flips the inner shell, volume 3,664.9 → 4,712.0, reports 2208 flipped faces fixed; **DR9-F2** owlbear 785 → 1,055 pending. Contract + checks active; R2 verifies at the fix pins.
