@@ -37,7 +37,7 @@ HARNESS = ROOT / "tools" / "verify" / "ui_harness" / "target" / "release" / "fet
 HARNESS_RUN = ROOT / "tools" / "verify" / "phase3_fix7_harness_run.py"
 SCRATCH = Path("/home/sheppe/.hermes/cache/scratch/fettle-fix11")
 # 80 cases at phase3-fix10 close; phase3-fix11 added ui_fix17_* (5) -> 85.
-EXPECTED_HARNESS_CASES = 85
+EXPECTED_HARNESS_CASES = 87
 
 FIX17_CASES = [
     "ui_fix17_dialog_footer_inside_modal",

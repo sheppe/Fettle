@@ -606,7 +606,7 @@ fn f6_png_chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
     out.extend_from_slice(&f6_crc32(&crc_in).to_be_bytes());
 }
 
-fn f6_write_gray_png(path: &Path, w: u32, h: u32) -> bool {
+pub(crate) fn f6_write_gray_png(path: &Path, w: u32, h: u32) -> bool {
     let mut raw = Vec::new();
     for y in 0..h {
         raw.push(0u8); // filter none

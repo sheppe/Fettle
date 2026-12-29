@@ -41,7 +41,7 @@ CORPUS_BOOL = ROOT / "tools" / "verify" / "phase3_fix9_corpus_boolean.py"
 HARNESS_RUN = ROOT / "tools" / "verify" / "phase3_fix7_harness_run.py"
 SCRATCH = Path("/home/sheppe/.hermes/cache/scratch/fettle-bool")
 BASELINE_CORPUS = ROOT / "tools" / "verify" / "results" / "phase3-fix9" / "baseline" / "corpus_boolean.json"
-EXPECTED_HARNESS_CASES = 85
+EXPECTED_HARNESS_CASES = 87
 COORDINATOR_12 = [
     "dragon_sub", "dragon_sub2", "dragon_cyl", "dragon_merge", "dragon_merge_far",
     "dragon_sub_far", "owl_sub", "owl_sub2", "owl_sub3", "owl_sub4", "owl_sub5", "owl_merge",

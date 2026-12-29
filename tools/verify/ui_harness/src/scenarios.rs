@@ -39,6 +39,7 @@ pub const CASES: &[&str] = &[
     "ui_fix17_dialog_footer_inside_modal", "ui_fix17_dialog_tall_body_scrolls",
     "ui_fix17_dialog_error_line_keeps_footer", "ui_fix17_dialog_resize_relayout",
     "ui_fix17_dialog_first_frame_geometry",
+    "ui_fix18_start_card_lithophane_entry", "ui_fix18_start_card_lithophane_flow",
 ];
 
 pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -> HarnessReport {
@@ -129,6 +130,8 @@ pub fn run_case(case: &str, out_dir: &Path, fettle_bin: &Path, app_bin: &Path) -
         "ui_fix17_dialog_error_line_keeps_footer" => crate::fix17::dialog_error_line_keeps_footer(&mut r, out_dir),
         "ui_fix17_dialog_resize_relayout" => crate::fix17::dialog_resize_relayout(&mut r, out_dir),
         "ui_fix17_dialog_first_frame_geometry" => crate::fix17::dialog_first_frame_geometry(&mut r, out_dir),
+        "ui_fix18_start_card_lithophane_entry" => crate::fix18::start_card_lithophane_entry(&mut r, out_dir),
+        "ui_fix18_start_card_lithophane_flow" => crate::fix18::start_card_lithophane_flow(&mut r, out_dir),
         other => {
             r.check("known_case", false, Some(json!(other)));
         }

@@ -13,7 +13,7 @@ use serde_json::json;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-fn f8_harness(settings: PathBuf, w: f32, h: f32) -> AppHarness {
+pub(crate) fn f8_harness(settings: PathBuf, w: f32, h: f32) -> AppHarness {
     f8_harness_open(None, settings, w, h)
 }
 

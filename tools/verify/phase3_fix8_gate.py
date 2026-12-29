@@ -43,7 +43,7 @@ DRAGON_BYTES = 25_001_934
 OWL_ATT = Path.home() / ".hermes" / "attachments" / "Owlbear_Cub_01_32mm.stl"
 # 70 cases at phase3-fix8 close; phase3-fix9 added ui_fix15_* (4) -> 74;
 # phase3-fix10 added ui_fix16_* (6) -> 80; phase3-fix11 added ui_fix17_* (5) -> 85.
-EXPECTED_HARNESS_CASES = 85
+EXPECTED_HARNESS_CASES = 87
 STRICT_ZERO = [
     "boundary_edges", "non_manifold_edges", "non_manifold_vertices",
     "degenerate_triangles", "non_finite_triangles", "orientation_inconsistent_edges",

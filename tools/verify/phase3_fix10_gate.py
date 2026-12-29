@@ -33,7 +33,7 @@ HARNESS_RUN = ROOT / "tools" / "verify" / "phase3_fix7_harness_run.py"
 SCRATCH = Path("/home/sheppe/.hermes/cache/scratch/fettle-fix10")
 # 74 cases at phase3-fix9 close; phase3-fix10 added ui_fix16_* (6) -> 80;
 # phase3-fix11 added ui_fix17_* (5) -> 85.
-EXPECTED_HARNESS_CASES = 85
+EXPECTED_HARNESS_CASES = 87
 
 FIX16_CASES = [
     "ui_fix16_export_destination_on_open",

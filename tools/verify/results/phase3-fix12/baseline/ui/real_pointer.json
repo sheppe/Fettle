@@ -1,0 +1,1170 @@
+{
+ "schema": "fettle.verify.fix12_real_pointer/1",
+ "phase": "baseline",
+ "app": "/home/sheppe/.hermes/cache/scratch/fettle-fix12/tester/pin/fettle-app",
+ "app_sha256": "018dd4edfe8d09ae9c9dd76d6de975d1fbb2e46c1d41cf1fb070132924de0c78",
+ "method": "xdotool real pointer on :20; painted-colour frames/buttons; tesseract OCR (2x crop)",
+ "atspi": "unavailable on the bot desktop (same as phase3-fix11)",
+ "captures": {
+  "1280x800_start_card": {
+   "shot": "1280x800_start_card.png",
+   "window": {
+    "x": 6,
+    "y": 71,
+    "w": 1280,
+    "h": 800
+   },
+   "viewport": {
+    "w": 1280,
+    "h": 800
+   },
+   "card": {
+    "l": 401,
+    "t": 281,
+    "r": 840,
+    "b": 500,
+    "w": 440,
+    "h": 220,
+    "win": {
+     "l": 401,
+     "t": 281,
+     "r": 840,
+     "b": 500,
+     "w": 440,
+     "h": 220
+    },
+    "inner_fill": [
+     20,
+     24,
+     32
+    ],
+    "outer_fill": [
+     19,
+     22,
+     27
+    ]
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 533,
+     "t": 381,
+     "r": 708,
+     "b": 412,
+     "w": 176,
+     "h": 32
+    },
+    {
+     "kind": "secondary",
+     "l": 425,
+     "t": 438,
+     "r": 461,
+     "b": 467,
+     "w": 37,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 468,
+     "t": 438,
+     "r": 528,
+     "b": 467,
+     "w": 61,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 535,
+     "t": 438,
+     "r": 590,
+     "b": 467,
+     "w": 56,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 597,
+     "t": 438,
+     "r": 641,
+     "b": 467,
+     "w": 45,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 648,
+     "t": 438,
+     "r": 693,
+     "b": 467,
+     "w": 46,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 700,
+     "t": 438,
+     "r": 755,
+     "b": 467,
+     "w": 56,
+     "h": 30
+    }
+   ],
+   "rows": [
+    {
+     "l": 594.0,
+     "t": 308.0,
+     "r": 639.0,
+     "b": 320.0,
+     "w": 45.0,
+     "h": 12.0,
+     "text": "+ Fettle",
+     "norm": "fettle",
+     "conf": 55.6,
+     "words": [
+      {
+       "text": "+",
+       "l": 594.0,
+       "t": 308.5,
+       "r": 605.5,
+       "b": 320.0
+      },
+      {
+       "text": "Fettle",
+       "l": 610.0,
+       "t": 308.0,
+       "r": 639.0,
+       "b": 317.0
+      }
+     ]
+    },
+    {
+     "l": 570.5,
+     "t": 334.0,
+     "r": 671.0,
+     "b": 354.0,
+     "w": 100.5,
+     "h": 20.0,
+     "text": "Start a model",
+     "norm": "startamodel",
+     "conf": 91.7,
+     "words": [
+      {
+       "text": "Start",
+       "l": 570.5,
+       "t": 337.0,
+       "r": 618.5,
+       "b": 349.0
+      },
+      {
+       "text": "a",
+       "l": 616.0,
+       "t": 334.0,
+       "r": 622.5,
+       "b": 354.0
+      },
+      {
+       "text": "model",
+       "l": 624.0,
+       "t": 336.0,
+       "r": 671.0,
+       "b": 349.0
+      }
+     ]
+    },
+    {
+     "l": 521.0,
+     "t": 361.0,
+     "r": 722.0,
+     "b": 375.0,
+     "w": 201.0,
+     "h": 14.0,
+     "text": "Import a model or drop a file here",
+     "norm": "importamodelordropafilehere",
+     "conf": 88.2,
+     "words": [
+      {
+       "text": "Import",
+       "l": 521.0,
+       "t": 362.0,
+       "r": 561.0,
+       "b": 375.0
+      },
+      {
+       "text": "a",
+       "l": 564.5,
+       "t": 365.0,
+       "r": 570.0,
+       "b": 372.0
+      },
+      {
+       "text": "model",
+       "l": 575.0,
+       "t": 361.0,
+       "r": 612.0,
+       "b": 372.0
+      },
+      {
+       "text": "or",
+       "l": 616.0,
+       "t": 365.0,
+       "r": 628.5,
+       "b": 372.0
+      },
+      {
+       "text": "drop",
+       "l": 632.0,
+       "t": 361.0,
+       "r": 659.5,
+       "b": 375.0
+      },
+      {
+       "text": "a",
+       "l": 663.5,
+       "t": 365.0,
+       "r": 669.0,
+       "b": 372.0
+      },
+      {
+       "text": "file",
+       "l": 674.0,
+       "t": 361.0,
+       "r": 692.0,
+       "b": 372.0
+      },
+      {
+       "text": "here",
+       "l": 696.0,
+       "t": 361.0,
+       "r": 722.0,
+       "b": 372.0
+      }
+     ]
+    },
+    {
+     "l": 587.0,
+     "t": 421.0,
+     "r": 655.5,
+     "b": 432.0,
+     "w": 68.5,
+     "h": 11.0,
+     "text": "Add primitive",
+     "norm": "addprimitive",
+     "conf": 91.1,
+     "words": [
+      {
+       "text": "Add",
+       "l": 587.0,
+       "t": 421.0,
+       "r": 607.0,
+       "b": 430.0
+      },
+      {
+       "text": "primitive",
+       "l": 611.0,
+       "t": 421.0,
+       "r": 655.5,
+       "b": 432.0
+      }
+     ]
+    },
+    {
+     "l": 433.5,
+     "t": 447.0,
+     "r": 747.5,
+     "b": 459.5,
+     "w": 314.0,
+     "h": 12.5,
+     "text": "Box Cylinder Sphere Cone Torus Wedge",
+     "norm": "boxcylindersphereconetoruswedge",
+     "conf": 56.1,
+     "words": [
+      {
+       "text": "Box",
+       "l": 433.5,
+       "t": 447.5,
+       "r": 454.5,
+       "b": 457.5
+      },
+      {
+       "text": "Cylinder",
+       "l": 476.5,
+       "t": 447.0,
+       "r": 522.0,
+       "b": 459.5
+      },
+      {
+       "text": "Sphere",
+       "l": 543.0,
+       "t": 447.0,
+       "r": 582.0,
+       "b": 459.0
+      },
+      {
+       "text": "Cone",
+       "l": 605.5,
+       "t": 447.5,
+       "r": 634.0,
+       "b": 457.5
+      },
+      {
+       "text": "Torus",
+       "l": 656.0,
+       "t": 447.5,
+       "r": 686.5,
+       "b": 457.5
+      },
+      {
+       "text": "Wedge",
+       "l": 708.0,
+       "t": 447.0,
+       "r": 747.5,
+       "b": 459.5
+      }
+     ]
+    },
+    {
+     "l": 549.5,
+     "t": 474.0,
+     "r": 693.0,
+     "b": 490.0,
+     "w": 143.5,
+     "h": 16.0,
+     "text": "STL - OBJ - PLY - 3MF - .Fettle",
+     "norm": "stlobjply3mffettle",
+     "conf": 64.1,
+     "words": [
+      {
+       "text": "STL",
+       "l": 549.5,
+       "t": 477.0,
+       "r": 567.0,
+       "b": 485.0
+      },
+      {
+       "text": "-",
+       "l": 570.5,
+       "t": 481.0,
+       "r": 572.0,
+       "b": 482.0
+      },
+      {
+       "text": "OBJ",
+       "l": 575.5,
+       "t": 477.0,
+       "r": 596.0,
+       "b": 485.0
+      },
+      {
+       "text": "-",
+       "l": 600.0,
+       "t": 481.0,
+       "r": 601.5,
+       "b": 482.0
+      },
+      {
+       "text": "PLY",
+       "l": 606.0,
+       "t": 477.0,
+       "r": 627.5,
+       "b": 485.0
+      },
+      {
+       "text": "-",
+       "l": 625.5,
+       "t": 474.0,
+       "r": 630.5,
+       "b": 490.0
+      },
+      {
+       "text": "3MF",
+       "l": 632.0,
+       "t": 477.0,
+       "r": 653.0,
+       "b": 485.0
+      },
+      {
+       "text": "-",
+       "l": 657.0,
+       "t": 481.0,
+       "r": 658.0,
+       "b": 482.0
+      },
+      {
+       "text": ".Fettle",
+       "l": 662.0,
+       "t": 476.0,
+       "r": 693.0,
+       "b": 485.0
+      }
+     ]
+    }
+   ],
+   "has_lithophane_text": false,
+   "has_lithophane_button": false,
+   "entry_button": null,
+   "flags": {
+    "card_found": true,
+    "card_w": 440,
+    "card_h": 220,
+    "card_in_viewport": true,
+    "card_centre_x": 620.5,
+    "expected_centre_x": 620.0,
+    "centre_x_err_px": 0.5,
+    "card_centre_y": 390.5,
+    "expected_centre_y": 390.5,
+    "centre_y_err_px": 0.0,
+    "rows_inside_card": true,
+    "buttons_inside_card": true,
+    "rows_overlap": [],
+    "top_gap_px": 27.0,
+    "bottom_gap_px": 10.0,
+    "accent_buttons": 1,
+    "secondary_buttons": 6,
+    "has_lithophane_text": false,
+    "has_lithophane_button": false,
+    "ok": true
+   }
+  },
+  "1280x800_existing_lithophane_dialog": {
+   "shot": "1280x800_existing_lithophane_dialog.png",
+   "window": {
+    "x": 6,
+    "y": 71,
+    "w": 1280,
+    "h": 800
+   },
+   "modal": {
+    "l": 359,
+    "t": 192,
+    "r": 920,
+    "b": 607,
+    "w": 562,
+    "h": 416
+   },
+   "buttons": [
+    {
+     "l": 816,
+     "t": 560,
+     "r": 903,
+     "b": 591,
+     "w": 88,
+     "h": 32,
+     "kind": "primary",
+     "inside_modal": true
+    },
+    {
+     "l": 701,
+     "t": 258,
+     "r": 775,
+     "b": 287,
+     "w": 75,
+     "h": 30,
+     "kind": "secondary",
+     "inside_modal": true
+    },
+    {
+     "l": 720,
+     "t": 560,
+     "r": 807,
+     "b": 591,
+     "w": 88,
+     "h": 32,
+     "kind": "secondary",
+     "inside_modal": true
+    }
+   ],
+   "rows": [
+    {
+     "l": 377.0,
+     "t": 213.0,
+     "r": 532.0,
+     "b": 229.0,
+     "w": 155.0,
+     "h": 16.0,
+     "text": "Image to Lithophane",
+     "norm": "imagetolithophane",
+     "conf": 74.6
+    },
+    {
+     "l": 376.0,
+     "t": 303.0,
+     "r": 478.0,
+     "b": 317.0,
+     "w": 102.0,
+     "h": 14.0,
+     "text": "Width (mm) 50",
+     "norm": "widthmm50",
+     "conf": 87.1
+    },
+    {
+     "l": 377.0,
+     "t": 339.0,
+     "r": 482.0,
+     "b": 353.0,
+     "w": 105.0,
+     "h": 14.0,
+     "text": "Height (mm) 50",
+     "norm": "heightmm50",
+     "conf": 86.1
+    },
+    {
+     "l": 377.0,
+     "t": 375.0,
+     "r": 526.0,
+     "b": 389.0,
+     "w": 149.0,
+     "h": 14.0,
+     "text": "Min thickness (mm) 0.8",
+     "norm": "minthicknessmm08",
+     "conf": 80.8
+    },
+    {
+     "l": 377.0,
+     "t": 411.0,
+     "r": 529.0,
+     "b": 425.0,
+     "w": 152.0,
+     "h": 14.0,
+     "text": "Max thickness (mm) 3.0",
+     "norm": "maxthicknessmm30",
+     "conf": 75.6
+    },
+    {
+     "l": 377.0,
+     "t": 447.0,
+     "r": 509.0,
+     "b": 461.0,
+     "w": 132.0,
+     "h": 14.0,
+     "text": "Resolution (mm) 0.5",
+     "norm": "resolutionmm05",
+     "conf": 79.7
+    },
+    {
+     "l": 395.0,
+     "t": 484.0,
+     "r": 429.5,
+     "b": 494.0,
+     "w": 34.5,
+     "h": 10.0,
+     "text": "Invert",
+     "norm": "invert",
+     "conf": 91.1
+    },
+    {
+     "l": 377.0,
+     "t": 512.0,
+     "r": 730.0,
+     "b": 526.0,
+     "w": 353.0,
+     "h": 14.0,
+     "text": "Lighter pixels print thinner; the model sits on the print bed.",
+     "norm": "lighterpixelsprintthinnerthemodelsitsontheprintbed",
+     "conf": 89.2
+    },
+    {
+     "l": 746.5,
+     "t": 570.0,
+     "r": 783.0,
+     "b": 580.0,
+     "w": 36.5,
+     "h": 10.0,
+     "text": "Cancel",
+     "norm": "cancel",
+     "conf": 91.4
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "accent": 1,
+    "raised": 2,
+    "all_buttons_inside": true,
+    "ok": true
+   }
+  },
+  "960x600_start_card": {
+   "shot": "960x600_start_card.png",
+   "window": {
+    "x": 6,
+    "y": 71,
+    "w": 960,
+    "h": 600
+   },
+   "viewport": {
+    "w": 960,
+    "h": 600
+   },
+   "card": {
+    "l": 256,
+    "t": 189,
+    "r": 664,
+    "b": 408,
+    "w": 409,
+    "h": 220,
+    "win": {
+     "l": 256,
+     "t": 189,
+     "r": 664,
+     "b": 408,
+     "w": 409,
+     "h": 220
+    },
+    "inner_fill": [
+     19,
+     24,
+     32
+    ],
+    "outer_fill": [
+     19,
+     22,
+     27
+    ]
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 373,
+     "t": 289,
+     "r": 548,
+     "b": 320,
+     "w": 176,
+     "h": 32
+    },
+    {
+     "kind": "secondary",
+     "l": 280,
+     "t": 346,
+     "r": 316,
+     "b": 375,
+     "w": 37,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 323,
+     "t": 346,
+     "r": 384,
+     "b": 375,
+     "w": 62,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 391,
+     "t": 346,
+     "r": 445,
+     "b": 375,
+     "w": 55,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 452,
+     "t": 346,
+     "r": 496,
+     "b": 375,
+     "w": 45,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 503,
+     "t": 346,
+     "r": 549,
+     "b": 375,
+     "w": 47,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 556,
+     "t": 346,
+     "r": 610,
+     "b": 375,
+     "w": 55,
+     "h": 30
+    }
+   ],
+   "rows": [
+    {
+     "l": 434.0,
+     "t": 216.0,
+     "r": 479.0,
+     "b": 228.0,
+     "w": 45.0,
+     "h": 12.0,
+     "text": "+ Fettle",
+     "norm": "fettle",
+     "conf": 47.5,
+     "words": [
+      {
+       "text": "+",
+       "l": 434.0,
+       "t": 216.5,
+       "r": 445.5,
+       "b": 228.0
+      },
+      {
+       "text": "Fettle",
+       "l": 450.0,
+       "t": 216.0,
+       "r": 479.0,
+       "b": 225.0
+      }
+     ]
+    },
+    {
+     "l": 410.5,
+     "t": 242.0,
+     "r": 511.0,
+     "b": 262.0,
+     "w": 100.5,
+     "h": 20.0,
+     "text": "Start a model",
+     "norm": "startamodel",
+     "conf": 91.7,
+     "words": [
+      {
+       "text": "Start",
+       "l": 410.5,
+       "t": 245.0,
+       "r": 458.5,
+       "b": 257.0
+      },
+      {
+       "text": "a",
+       "l": 456.0,
+       "t": 242.0,
+       "r": 463.5,
+       "b": 262.0
+      },
+      {
+       "text": "model",
+       "l": 464.0,
+       "t": 244.0,
+       "r": 511.0,
+       "b": 257.0
+      }
+     ]
+    },
+    {
+     "l": 361.0,
+     "t": 269.0,
+     "r": 562.0,
+     "b": 283.0,
+     "w": 201.0,
+     "h": 14.0,
+     "text": "Import a model or drop a file here",
+     "norm": "importamodelordropafilehere",
+     "conf": 85.9,
+     "words": [
+      {
+       "text": "Import",
+       "l": 361.0,
+       "t": 270.0,
+       "r": 401.0,
+       "b": 283.0
+      },
+      {
+       "text": "a",
+       "l": 404.5,
+       "t": 273.0,
+       "r": 410.0,
+       "b": 280.0
+      },
+      {
+       "text": "model",
+       "l": 415.0,
+       "t": 269.0,
+       "r": 452.0,
+       "b": 280.0
+      },
+      {
+       "text": "or",
+       "l": 456.0,
+       "t": 273.0,
+       "r": 468.5,
+       "b": 280.0
+      },
+      {
+       "text": "drop",
+       "l": 472.0,
+       "t": 269.0,
+       "r": 499.5,
+       "b": 283.0
+      },
+      {
+       "text": "a",
+       "l": 503.5,
+       "t": 273.0,
+       "r": 509.0,
+       "b": 280.0
+      },
+      {
+       "text": "file",
+       "l": 514.0,
+       "t": 269.0,
+       "r": 532.0,
+       "b": 280.0
+      },
+      {
+       "text": "here",
+       "l": 536.0,
+       "t": 269.0,
+       "r": 562.0,
+       "b": 280.0
+      }
+     ]
+    },
+    {
+     "l": 427.0,
+     "t": 329.0,
+     "r": 495.5,
+     "b": 340.0,
+     "w": 68.5,
+     "h": 11.0,
+     "text": "Add primitive",
+     "norm": "addprimitive",
+     "conf": 91.1,
+     "words": [
+      {
+       "text": "Add",
+       "l": 427.0,
+       "t": 329.0,
+       "r": 447.0,
+       "b": 338.0
+      },
+      {
+       "text": "primitive",
+       "l": 451.0,
+       "t": 329.0,
+       "r": 495.5,
+       "b": 340.0
+      }
+     ]
+    },
+    {
+     "l": 288.5,
+     "t": 355.0,
+     "r": 603.5,
+     "b": 367.5,
+     "w": 315.0,
+     "h": 12.5,
+     "text": "Box Cylinder Sphere Cone Torus Wedge",
+     "norm": "boxcylindersphereconetoruswedge",
+     "conf": 43.2,
+     "words": [
+      {
+       "text": "Box",
+       "l": 288.5,
+       "t": 355.5,
+       "r": 309.0,
+       "b": 365.5
+      },
+      {
+       "text": "Cylinder",
+       "l": 331.5,
+       "t": 355.0,
+       "r": 377.0,
+       "b": 367.5
+      },
+      {
+       "text": "Sphere",
+       "l": 399.0,
+       "t": 355.0,
+       "r": 438.0,
+       "b": 367.0
+      },
+      {
+       "text": "Cone",
+       "l": 460.5,
+       "t": 356.0,
+       "r": 489.0,
+       "b": 365.5
+      },
+      {
+       "text": "Torus",
+       "l": 511.0,
+       "t": 355.5,
+       "r": 541.5,
+       "b": 365.5
+      },
+      {
+       "text": "Wedge",
+       "l": 564.0,
+       "t": 355.0,
+       "r": 603.5,
+       "b": 367.5
+      }
+     ]
+    },
+    {
+     "l": 389.5,
+     "t": 382.0,
+     "r": 533.0,
+     "b": 398.0,
+     "w": 143.5,
+     "h": 16.0,
+     "text": "STL - OBJ - PLY - 3MF - .Fettle",
+     "norm": "stlobjply3mffettle",
+     "conf": 66.3,
+     "words": [
+      {
+       "text": "STL",
+       "l": 389.5,
+       "t": 385.0,
+       "r": 407.0,
+       "b": 393.0
+      },
+      {
+       "text": "-",
+       "l": 410.5,
+       "t": 389.0,
+       "r": 412.0,
+       "b": 390.0
+      },
+      {
+       "text": "OBJ",
+       "l": 415.5,
+       "t": 385.0,
+       "r": 436.0,
+       "b": 393.0
+      },
+      {
+       "text": "-",
+       "l": 440.0,
+       "t": 389.0,
+       "r": 441.5,
+       "b": 390.0
+      },
+      {
+       "text": "PLY",
+       "l": 446.0,
+       "t": 385.0,
+       "r": 467.5,
+       "b": 393.0
+      },
+      {
+       "text": "-",
+       "l": 465.5,
+       "t": 382.0,
+       "r": 470.5,
+       "b": 398.0
+      },
+      {
+       "text": "3MF",
+       "l": 472.0,
+       "t": 385.0,
+       "r": 493.0,
+       "b": 393.0
+      },
+      {
+       "text": "-",
+       "l": 497.0,
+       "t": 389.0,
+       "r": 498.0,
+       "b": 390.0
+      },
+      {
+       "text": ".Fettle",
+       "l": 502.0,
+       "t": 384.0,
+       "r": 533.0,
+       "b": 393.0
+      }
+     ]
+    }
+   ],
+   "has_lithophane_text": false,
+   "has_lithophane_button": false,
+   "entry_button": null,
+   "flags": {
+    "card_found": true,
+    "card_w": 409,
+    "card_h": 220,
+    "card_in_viewport": true,
+    "card_centre_x": 460.0,
+    "expected_centre_x": 460.0,
+    "centre_x_err_px": 0.0,
+    "card_centre_y": 298.5,
+    "expected_centre_y": 298.5,
+    "centre_y_err_px": 0.0,
+    "rows_inside_card": true,
+    "buttons_inside_card": true,
+    "rows_overlap": [],
+    "top_gap_px": 27.0,
+    "bottom_gap_px": 10.0,
+    "accent_buttons": 1,
+    "secondary_buttons": 6,
+    "has_lithophane_text": false,
+    "has_lithophane_button": false,
+    "ok": true
+   }
+  },
+  "960x600_existing_lithophane_dialog": {
+   "shot": "960x600_existing_lithophane_dialog.png",
+   "window": {
+    "x": 6,
+    "y": 71,
+    "w": 960,
+    "h": 600
+   },
+   "modal": {
+    "l": 199,
+    "t": 92,
+    "r": 760,
+    "b": 507,
+    "w": 562,
+    "h": 416
+   },
+   "buttons": [
+    {
+     "l": 656,
+     "t": 460,
+     "r": 743,
+     "b": 491,
+     "w": 88,
+     "h": 32,
+     "kind": "primary",
+     "inside_modal": true
+    },
+    {
+     "l": 541,
+     "t": 158,
+     "r": 615,
+     "b": 187,
+     "w": 75,
+     "h": 30,
+     "kind": "secondary",
+     "inside_modal": true
+    },
+    {
+     "l": 560,
+     "t": 460,
+     "r": 647,
+     "b": 491,
+     "w": 88,
+     "h": 32,
+     "kind": "secondary",
+     "inside_modal": true
+    }
+   ],
+   "rows": [
+    {
+     "l": 217.0,
+     "t": 113.0,
+     "r": 372.0,
+     "b": 129.0,
+     "w": 155.0,
+     "h": 16.0,
+     "text": "Image to Lithophane",
+     "norm": "imagetolithophane",
+     "conf": 79.5
+    },
+    {
+     "l": 216.0,
+     "t": 203.0,
+     "r": 318.0,
+     "b": 217.0,
+     "w": 102.0,
+     "h": 14.0,
+     "text": "Width (mm) 50",
+     "norm": "widthmm50",
+     "conf": 85.6
+    },
+    {
+     "l": 217.0,
+     "t": 239.0,
+     "r": 322.0,
+     "b": 253.0,
+     "w": 105.0,
+     "h": 14.0,
+     "text": "Height (mm) 50",
+     "norm": "heightmm50",
+     "conf": 87.0
+    },
+    {
+     "l": 217.0,
+     "t": 275.0,
+     "r": 366.0,
+     "b": 289.0,
+     "w": 149.0,
+     "h": 14.0,
+     "text": "Min thickness (mm) 0.8",
+     "norm": "minthicknessmm08",
+     "conf": 85.1
+    },
+    {
+     "l": 217.0,
+     "t": 311.0,
+     "r": 369.0,
+     "b": 325.0,
+     "w": 152.0,
+     "h": 14.0,
+     "text": "Max thickness (mm) 3.0",
+     "norm": "maxthicknessmm30",
+     "conf": 75.5
+    },
+    {
+     "l": 217.0,
+     "t": 347.0,
+     "r": 349.0,
+     "b": 361.0,
+     "w": 132.0,
+     "h": 14.0,
+     "text": "Resolution (mm) 0.5",
+     "norm": "resolutionmm05",
+     "conf": 76.9
+    },
+    {
+     "l": 235.0,
+     "t": 384.0,
+     "r": 269.5,
+     "b": 394.0,
+     "w": 34.5,
+     "h": 10.0,
+     "text": "Invert",
+     "norm": "invert",
+     "conf": 91.5
+    },
+    {
+     "l": 217.0,
+     "t": 412.0,
+     "r": 570.0,
+     "b": 426.0,
+     "w": 353.0,
+     "h": 14.0,
+     "text": "Lighter pixels print thinner; the model sits on the print bed.",
+     "norm": "lighterpixelsprintthinnerthemodelsitsontheprintbed",
+     "conf": 90.1
+    },
+    {
+     "l": 586.5,
+     "t": 470.0,
+     "r": 623.0,
+     "b": 480.0,
+     "w": 36.5,
+     "h": 10.0,
+     "text": "Cancel",
+     "norm": "cancel",
+     "conf": 91.4
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "accent": 1,
+    "raised": 2,
+    "all_buttons_inside": true,
+    "ok": true
+   }
+  }
+ },
+ "baseline_finding_f12_1": {
+  "size": "960x600",
+  "card_no_lithophane_entry": true,
+  "accent_buttons": 1,
+  "secondary_buttons": 6,
+  "existing_dialog_reachable": true,
+  "existing_dialog_buttons_inside": true
+ }
+}
