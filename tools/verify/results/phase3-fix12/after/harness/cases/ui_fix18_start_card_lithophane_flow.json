@@ -1,0 +1,440 @@
+{
+  "schema": "fettle.ui-harness/1",
+  "case": "ui_fix18_start_card_lithophane_flow",
+  "passed": true,
+  "app_built": true,
+  "checks": [
+    {
+      "name": "f18_flow_1280x800_start_empty_card_with_entry",
+      "ok": true,
+      "detail": {
+        "card": {
+          "b": 523.3800048828125,
+          "h": 264.0,
+          "l": 400.5,
+          "r": 840.5,
+          "t": 259.3800048828125,
+          "w": 440.0
+        },
+        "dialog": {
+          "kind": "None"
+        },
+        "entry": {
+          "b": 429.375,
+          "h": 32.0,
+          "l": 532.5,
+          "r": 708.5,
+          "t": 397.375,
+          "w": 176.0
+        },
+        "objects": 0
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_entry_opens_dialog_card_hidden",
+      "ok": true,
+      "detail": {
+        "card_hidden": true,
+        "clicked": true,
+        "dialog": {
+          "error": "",
+          "height": "50",
+          "image": "",
+          "invert": false,
+          "kind": "Lithophane",
+          "max_t": "3.0",
+          "min_t": "0.8",
+          "resolution": "0.5",
+          "width": "50"
+        },
+        "footer_cancel_ok": true,
+        "footer_create_ok": true,
+        "modal": {
+          "b": 608.0,
+          "h": 416.0,
+          "l": 359.0,
+          "r": 921.0,
+          "t": 192.0,
+          "w": 562.0
+        }
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_cancel_returns_card_scene_unchanged",
+      "ok": true,
+      "detail": {
+        "cancelled": true,
+        "card": {
+          "b": 523.3800048828125,
+          "h": 264.0,
+          "l": 400.5,
+          "r": 840.5,
+          "t": 259.3800048828125,
+          "w": 440.0
+        },
+        "dialog": {
+          "kind": "None"
+        },
+        "digest_same": true,
+        "entry": {
+          "b": 429.375,
+          "h": 32.0,
+          "l": 532.5,
+          "r": 708.5,
+          "t": 397.375,
+          "w": 176.0
+        },
+        "objects": 0,
+        "status": "Cancelled. Scene unchanged.",
+        "undo_depth": 0
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_invalid_image_inline_error_footer_inside_modal",
+      "ok": true,
+      "detail": {
+        "cancel": {
+          "fill_full": true,
+          "fill_h": 32.0,
+          "inside_modal": true,
+          "inside_window": true,
+          "painted": true,
+          "rect": {
+            "b": 602.0,
+            "h": 32.0,
+            "l": 720.0,
+            "r": 808.0,
+            "t": 570.0,
+            "w": 88.0
+          }
+        },
+        "card_hidden": true,
+        "clicked": true,
+        "clicked_create": true,
+        "create": {
+          "fill_full": true,
+          "fill_h": 32.0,
+          "inside_modal": true,
+          "inside_window": true,
+          "painted": true,
+          "rect": {
+            "b": 602.0,
+            "h": 32.0,
+            "l": 816.0,
+            "r": 904.0,
+            "t": 570.0,
+            "w": 88.0
+          }
+        },
+        "dialog": {
+          "error": "Cannot read image \"/nonexistent/fettle-fix12-missing.png\": no such file. Check the path and try again.",
+          "height": "50",
+          "image": "/nonexistent/fettle-fix12-missing.png",
+          "invert": false,
+          "kind": "Lithophane",
+          "max_t": "3.0",
+          "min_t": "0.8",
+          "resolution": "0.5",
+          "width": "50"
+        },
+        "error_painted_in_modal": true,
+        "filled_field": true,
+        "objects": 0
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_invalid_thickness_inline_error",
+      "ok": true,
+      "detail": {
+        "clicked_create": true,
+        "dialog": {
+          "error": "Max thickness must be greater than min thickness.",
+          "height": "50",
+          "image": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png",
+          "invert": false,
+          "kind": "Lithophane",
+          "max_t": "0.5",
+          "min_t": "0.8",
+          "resolution": "0.5",
+          "width": "50"
+        },
+        "error_painted_in_modal": true,
+        "filled_image": true,
+        "filled_max": true,
+        "objects": 0,
+        "png_ok": true
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_valid_png_create_adds_object_card_gone",
+      "ok": true,
+      "detail": {
+        "card_gone": true,
+        "clicked_create": true,
+        "created": true,
+        "dialog": {
+          "kind": "None"
+        },
+        "fixed_max": true,
+        "name": "Lithophane 1",
+        "objects": 1,
+        "objects_panel_label": true,
+        "png_ok": true,
+        "status": "Lithophane \"Lithophane 1\" from /home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png — 50 × 50 mm, thickness 0.8–3.0 mm, 100 × 100 grid.",
+        "steps": 1,
+        "tris": 39996,
+        "wall_s": 0.002114663
+      }
+    },
+    {
+      "name": "f18_flow_1280x800_undo_restores_empty_card",
+      "ok": true,
+      "detail": {
+        "card": {
+          "b": 523.3800048828125,
+          "h": 264.0,
+          "l": 400.5,
+          "r": 840.5,
+          "t": 259.3800048828125,
+          "w": 440.0
+        },
+        "digest_same": true,
+        "entry": {
+          "b": 429.375,
+          "h": 32.0,
+          "l": 532.5,
+          "r": 708.5,
+          "t": 397.375,
+          "w": 176.0
+        },
+        "objects": 0,
+        "tris_initial": 0
+      }
+    },
+    {
+      "name": "f18_flow_960x600_start_empty_card_with_entry",
+      "ok": true,
+      "detail": {
+        "card": {
+          "b": 431.3800048828125,
+          "h": 264.0,
+          "l": 256.0,
+          "r": 665.0,
+          "t": 167.3800048828125,
+          "w": 409.0
+        },
+        "dialog": {
+          "kind": "None"
+        },
+        "entry": {
+          "b": 337.375,
+          "h": 32.0,
+          "l": 372.5,
+          "r": 548.5,
+          "t": 305.375,
+          "w": 176.0
+        },
+        "objects": 0
+      }
+    },
+    {
+      "name": "f18_flow_960x600_entry_opens_dialog_card_hidden",
+      "ok": true,
+      "detail": {
+        "card_hidden": true,
+        "clicked": true,
+        "dialog": {
+          "error": "",
+          "height": "50",
+          "image": "",
+          "invert": false,
+          "kind": "Lithophane",
+          "max_t": "3.0",
+          "min_t": "0.8",
+          "resolution": "0.5",
+          "width": "50"
+        },
+        "footer_cancel_ok": true,
+        "footer_create_ok": true,
+        "modal": {
+          "b": 508.0,
+          "h": 416.0,
+          "l": 199.0,
+          "r": 761.0,
+          "t": 92.0,
+          "w": 562.0
+        }
+      }
+    },
+    {
+      "name": "f18_flow_960x600_cancel_returns_card_scene_unchanged",
+      "ok": true,
+      "detail": {
+        "cancelled": true,
+        "card": {
+          "b": 431.3800048828125,
+          "h": 264.0,
+          "l": 256.0,
+          "r": 665.0,
+          "t": 167.3800048828125,
+          "w": 409.0
+        },
+        "dialog": {
+          "kind": "None"
+        },
+        "digest_same": true,
+        "entry": {
+          "b": 337.375,
+          "h": 32.0,
+          "l": 372.5,
+          "r": 548.5,
+          "t": 305.375,
+          "w": 176.0
+        },
+        "objects": 0,
+        "status": "Cancelled. Scene unchanged.",
+        "undo_depth": 0
+      }
+    },
+    {
+      "name": "f18_flow_960x600_invalid_image_inline_error_footer_inside_modal",
+      "ok": true,
+      "detail": {
+        "cancel": {
+          "fill_full": true,
+          "fill_h": 32.0,
+          "inside_modal": true,
+          "inside_window": true,
+          "painted": true,
+          "rect": {
+            "b": 502.0,
+            "h": 32.0,
+            "l": 560.0,
+            "r": 648.0,
+            "t": 470.0,
+            "w": 88.0
+          }
+        },
+        "card_hidden": true,
+        "clicked": true,
+        "clicked_create": true,
+        "create": {
+          "fill_full": true,
+          "fill_h": 32.0,
+          "inside_modal": true,
+          "inside_window": true,
+          "painted": true,
+          "rect": {
+            "b": 502.0,
+            "h": 32.0,
+            "l": 656.0,
+            "r": 744.0,
+            "t": 470.0,
+            "w": 88.0
+          }
+        },
+        "dialog": {
+          "error": "Cannot read image \"/nonexistent/fettle-fix12-missing.png\": no such file. Check the path and try again.",
+          "height": "50",
+          "image": "/nonexistent/fettle-fix12-missing.png",
+          "invert": false,
+          "kind": "Lithophane",
+          "max_t": "3.0",
+          "min_t": "0.8",
+          "resolution": "0.5",
+          "width": "50"
+        },
+        "error_painted_in_modal": true,
+        "filled_field": true,
+        "objects": 0
+      }
+    },
+    {
+      "name": "f18_flow_960x600_invalid_thickness_inline_error",
+      "ok": true,
+      "detail": {
+        "clicked_create": true,
+        "dialog": {
+          "error": "Max thickness must be greater than min thickness.",
+          "height": "50",
+          "image": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png",
+          "invert": false,
+          "kind": "Lithophane",
+          "max_t": "0.5",
+          "min_t": "0.8",
+          "resolution": "0.5",
+          "width": "50"
+        },
+        "error_painted_in_modal": true,
+        "filled_image": true,
+        "filled_max": true,
+        "objects": 0,
+        "png_ok": true
+      }
+    },
+    {
+      "name": "f18_flow_960x600_valid_png_create_adds_object_card_gone",
+      "ok": true,
+      "detail": {
+        "card_gone": true,
+        "clicked_create": true,
+        "created": true,
+        "dialog": {
+          "kind": "None"
+        },
+        "fixed_max": true,
+        "name": "Lithophane 1",
+        "objects": 1,
+        "objects_panel_label": true,
+        "png_ok": true,
+        "status": "Lithophane \"Lithophane 1\" from /home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png — 50 × 50 mm, thickness 0.8–3.0 mm, 100 × 100 grid.",
+        "steps": 1,
+        "tris": 39996,
+        "wall_s": 0.000654088
+      }
+    },
+    {
+      "name": "f18_flow_960x600_undo_restores_empty_card",
+      "ok": true,
+      "detail": {
+        "card": {
+          "b": 431.3800048828125,
+          "h": 264.0,
+          "l": 256.0,
+          "r": 665.0,
+          "t": 167.3800048828125,
+          "w": 409.0
+        },
+        "digest_same": true,
+        "entry": {
+          "b": 337.375,
+          "h": 32.0,
+          "l": 372.5,
+          "r": 548.5,
+          "t": 305.375,
+          "w": 176.0
+        },
+        "objects": 0,
+        "tris_initial": 0
+      }
+    }
+  ],
+  "scene_digest_initial": null,
+  "scene_digest_final": null,
+  "exports": [],
+  "elapsed_ms": 371.917101,
+  "data": {
+    "bad_path": "/nonexistent/fettle-fix12-missing.png",
+    "png": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png",
+    "sizes": [
+      {
+        "png": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png",
+        "size": "1280x800"
+      },
+      {
+        "png": "/home/sheppe/.hermes/cache/scratch/fettle-p38-harness/ui_fix18_start_card_lithophane_flow/fix18_flow/gray8.png",
+        "size": "960x600"
+      }
+    ]
+  }
+}

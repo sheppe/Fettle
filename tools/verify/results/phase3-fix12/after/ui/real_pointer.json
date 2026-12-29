@@ -1,0 +1,1917 @@
+{
+ "schema": "fettle.verify.fix12_real_pointer/1",
+ "phase": "after",
+ "app": "/home/sheppe/.hermes/cache/scratch/fettle-fix12/tester/after_pin/fettle-app",
+ "app_sha256": "450dbaa763ea759e522b314db92bb9b92eb1265653126db0d9c5a3275d8a1d91",
+ "method": "xdotool real pointer on :20; painted-colour frames/buttons; tesseract OCR (2x crop)",
+ "atspi": "unavailable on the bot desktop (same as phase3-fix11)",
+ "captures": {
+  "1280x800_start_card": {
+   "shot": "1280x800_start_card.png",
+   "window": {
+    "x": 6,
+    "y": 71,
+    "w": 1280,
+    "h": 800
+   },
+   "viewport": {
+    "w": 1280,
+    "h": 800
+   },
+   "card": {
+    "l": 401,
+    "t": 259,
+    "r": 840,
+    "b": 522,
+    "w": 440,
+    "h": 264,
+    "win": {
+     "l": 401,
+     "t": 259,
+     "r": 840,
+     "b": 522,
+     "w": 440,
+     "h": 264
+    },
+    "inner_fill": [
+     20,
+     24,
+     32
+    ],
+    "outer_fill": [
+     19,
+     22,
+     27
+    ]
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 533,
+     "t": 359,
+     "r": 708,
+     "b": 390,
+     "w": 176,
+     "h": 32
+    },
+    {
+     "kind": "secondary",
+     "l": 533,
+     "t": 397,
+     "r": 708,
+     "b": 428,
+     "w": 176,
+     "h": 32
+    },
+    {
+     "kind": "secondary",
+     "l": 425,
+     "t": 454,
+     "r": 461,
+     "b": 483,
+     "w": 37,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 468,
+     "t": 454,
+     "r": 528,
+     "b": 483,
+     "w": 61,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 535,
+     "t": 454,
+     "r": 590,
+     "b": 483,
+     "w": 56,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 597,
+     "t": 454,
+     "r": 641,
+     "b": 483,
+     "w": 45,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 648,
+     "t": 454,
+     "r": 693,
+     "b": 483,
+     "w": 46,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 700,
+     "t": 454,
+     "r": 755,
+     "b": 483,
+     "w": 56,
+     "h": 30
+    }
+   ],
+   "rows": [
+    {
+     "l": 594.0,
+     "t": 286.0,
+     "r": 639.0,
+     "b": 298.0,
+     "w": 45.0,
+     "h": 12.0,
+     "text": "+ Fettle",
+     "norm": "fettle",
+     "conf": 50.7,
+     "words": [
+      {
+       "text": "+",
+       "l": 594.0,
+       "t": 286.5,
+       "r": 605.5,
+       "b": 298.0
+      },
+      {
+       "text": "Fettle",
+       "l": 610.0,
+       "t": 286.0,
+       "r": 639.0,
+       "b": 295.0
+      }
+     ]
+    },
+    {
+     "l": 570.5,
+     "t": 312.0,
+     "r": 671.0,
+     "b": 332.0,
+     "w": 100.5,
+     "h": 20.0,
+     "text": "Start a model",
+     "norm": "startamodel",
+     "conf": 92.4,
+     "words": [
+      {
+       "text": "Start",
+       "l": 570.5,
+       "t": 315.0,
+       "r": 618.5,
+       "b": 327.0
+      },
+      {
+       "text": "a",
+       "l": 616.0,
+       "t": 312.0,
+       "r": 623.5,
+       "b": 332.0
+      },
+      {
+       "text": "model",
+       "l": 624.5,
+       "t": 314.0,
+       "r": 671.0,
+       "b": 327.0
+      }
+     ]
+    },
+    {
+     "l": 521.0,
+     "t": 339.0,
+     "r": 722.0,
+     "b": 353.0,
+     "w": 201.0,
+     "h": 14.0,
+     "text": "Import a model or drop a file here",
+     "norm": "importamodelordropafilehere",
+     "conf": 85.2,
+     "words": [
+      {
+       "text": "Import",
+       "l": 521.0,
+       "t": 340.0,
+       "r": 561.0,
+       "b": 353.0
+      },
+      {
+       "text": "a",
+       "l": 564.5,
+       "t": 343.0,
+       "r": 570.0,
+       "b": 350.0
+      },
+      {
+       "text": "model",
+       "l": 575.0,
+       "t": 339.0,
+       "r": 612.0,
+       "b": 350.0
+      },
+      {
+       "text": "or",
+       "l": 616.0,
+       "t": 343.0,
+       "r": 628.5,
+       "b": 350.0
+      },
+      {
+       "text": "drop",
+       "l": 632.0,
+       "t": 339.0,
+       "r": 659.5,
+       "b": 353.0
+      },
+      {
+       "text": "a",
+       "l": 663.5,
+       "t": 343.0,
+       "r": 669.0,
+       "b": 350.0
+      },
+      {
+       "text": "file",
+       "l": 674.0,
+       "t": 339.0,
+       "r": 692.0,
+       "b": 350.0
+      },
+      {
+       "text": "here",
+       "l": 696.0,
+       "t": 339.0,
+       "r": 722.0,
+       "b": 350.0
+      }
+     ]
+    },
+    {
+     "l": 573.0,
+     "t": 367.0,
+     "r": 669.0,
+     "b": 383.0,
+     "w": 96.0,
+     "h": 16.0,
+     "text": "Import a model...",
+     "norm": "importamodel",
+     "conf": 82.7,
+     "words": [
+      {
+       "text": "Import",
+       "l": 573.0,
+       "t": 370.0,
+       "r": 618.5,
+       "b": 381.0
+      },
+      {
+       "text": "a",
+       "l": 614.0,
+       "t": 367.0,
+       "r": 620.0,
+       "b": 383.0
+      },
+      {
+       "text": "model...",
+       "l": 633.0,
+       "t": 369.0,
+       "r": 669.0,
+       "b": 379.0
+      }
+     ]
+    },
+    {
+     "l": 563.5,
+     "t": 407.0,
+     "r": 677.0,
+     "b": 419.0,
+     "w": 113.5,
+     "h": 12.0,
+     "text": "Make a lithophane....",
+     "norm": "makealithophane",
+     "conf": 46.1,
+     "words": [
+      {
+       "text": "Make",
+       "l": 563.5,
+       "t": 407.0,
+       "r": 593.0,
+       "b": 417.5
+      },
+      {
+       "text": "a",
+       "l": 596.0,
+       "t": 409.5,
+       "r": 602.0,
+       "b": 417.5
+      },
+      {
+       "text": "lithophane....",
+       "l": 605.5,
+       "t": 407.0,
+       "r": 677.0,
+       "b": 419.0
+      }
+     ]
+    },
+    {
+     "l": 587.0,
+     "t": 437.0,
+     "r": 655.5,
+     "b": 448.0,
+     "w": 68.5,
+     "h": 11.0,
+     "text": "Add primitive",
+     "norm": "addprimitive",
+     "conf": 91.3,
+     "words": [
+      {
+       "text": "Add",
+       "l": 587.0,
+       "t": 437.0,
+       "r": 607.0,
+       "b": 446.0
+      },
+      {
+       "text": "primitive",
+       "l": 611.0,
+       "t": 437.0,
+       "r": 655.5,
+       "b": 448.0
+      }
+     ]
+    },
+    {
+     "l": 433.5,
+     "t": 463.0,
+     "r": 747.5,
+     "b": 475.5,
+     "w": 314.0,
+     "h": 12.5,
+     "text": "Box Cylinder Sphere Cone Torus Wedge",
+     "norm": "boxcylindersphereconetoruswedge",
+     "conf": 41.8,
+     "words": [
+      {
+       "text": "Box",
+       "l": 433.5,
+       "t": 463.5,
+       "r": 454.0,
+       "b": 473.5
+      },
+      {
+       "text": "Cylinder",
+       "l": 476.5,
+       "t": 463.0,
+       "r": 522.0,
+       "b": 475.5
+      },
+      {
+       "text": "Sphere",
+       "l": 543.0,
+       "t": 463.0,
+       "r": 582.0,
+       "b": 475.0
+      },
+      {
+       "text": "Cone",
+       "l": 605.5,
+       "t": 464.0,
+       "r": 634.0,
+       "b": 473.5
+      },
+      {
+       "text": "Torus",
+       "l": 656.0,
+       "t": 463.5,
+       "r": 686.5,
+       "b": 473.5
+      },
+      {
+       "text": "Wedge",
+       "l": 708.0,
+       "t": 463.0,
+       "r": 747.5,
+       "b": 475.5
+      }
+     ]
+    },
+    {
+     "l": 549.5,
+     "t": 490.0,
+     "r": 693.0,
+     "b": 506.0,
+     "w": 143.5,
+     "h": 16.0,
+     "text": "STL - OBJ - PLY - 3MF - .Fettle",
+     "norm": "stlobjply3mffettle",
+     "conf": 61.4,
+     "words": [
+      {
+       "text": "STL",
+       "l": 549.5,
+       "t": 493.0,
+       "r": 567.0,
+       "b": 501.0
+      },
+      {
+       "text": "-",
+       "l": 570.5,
+       "t": 497.0,
+       "r": 572.0,
+       "b": 498.0
+      },
+      {
+       "text": "OBJ",
+       "l": 575.5,
+       "t": 493.0,
+       "r": 596.0,
+       "b": 501.0
+      },
+      {
+       "text": "-",
+       "l": 600.0,
+       "t": 497.0,
+       "r": 601.5,
+       "b": 498.0
+      },
+      {
+       "text": "PLY",
+       "l": 606.0,
+       "t": 493.0,
+       "r": 627.5,
+       "b": 501.0
+      },
+      {
+       "text": "-",
+       "l": 625.5,
+       "t": 490.0,
+       "r": 630.5,
+       "b": 506.0
+      },
+      {
+       "text": "3MF",
+       "l": 632.0,
+       "t": 493.0,
+       "r": 653.0,
+       "b": 501.0
+      },
+      {
+       "text": "-",
+       "l": 657.0,
+       "t": 497.0,
+       "r": 658.0,
+       "b": 498.0
+      },
+      {
+       "text": ".Fettle",
+       "l": 662.0,
+       "t": 492.0,
+       "r": 693.0,
+       "b": 501.0
+      }
+     ]
+    }
+   ],
+   "has_lithophane_text": true,
+   "has_lithophane_button": true,
+   "entry_button": {
+    "kind": "secondary",
+    "l": 533,
+    "t": 397,
+    "r": 708,
+    "b": 428,
+    "w": 176,
+    "h": 32
+   },
+   "flags": {
+    "card_found": true,
+    "card_w": 440,
+    "card_h": 264,
+    "card_in_viewport": true,
+    "card_centre_x": 620.5,
+    "expected_centre_x": 620.0,
+    "centre_x_err_px": 0.5,
+    "card_centre_y": 390.5,
+    "expected_centre_y": 390.5,
+    "centre_y_err_px": 0.0,
+    "rows_inside_card": true,
+    "buttons_inside_card": true,
+    "rows_overlap": [],
+    "top_gap_px": 27.0,
+    "bottom_gap_px": 16.0,
+    "accent_buttons": 1,
+    "secondary_buttons": 7,
+    "has_lithophane_text": true,
+    "has_lithophane_button": true,
+    "ok": true
+   }
+  },
+  "1280x800_entry_tooltip": {
+   "shot": "1280x800_entry_tooltip.png",
+   "hover": {
+    "x": 533,
+    "y": 397,
+    "w": 176,
+    "h": 32
+   },
+   "ocr_region_root": [
+    346,
+    493,
+    906,
+    593
+   ],
+   "ocr_lithophane_or_image": [
+    "Make a lithophane from an image (PNG)"
+   ],
+   "all_lines": [
+    "b S",
+    "Make a lithophane from an image (PNG)",
+    "Box Cylinder spnere \u2014 Cone T0rus\u201d \u2014 weuge",
+    "STL - OBJ - PLY - 3MF - .Fettle"
+   ]
+  },
+  "1280x800_from_card_dialog": {
+   "shot": "1280x800_from_card_dialog.png",
+   "window": {
+    "x": 6,
+    "y": 71,
+    "w": 1280,
+    "h": 800
+   },
+   "modal": {
+    "l": 359,
+    "t": 192,
+    "r": 920,
+    "b": 607,
+    "w": 562,
+    "h": 416
+   },
+   "buttons": [
+    {
+     "l": 816,
+     "t": 560,
+     "r": 903,
+     "b": 591,
+     "w": 88,
+     "h": 32,
+     "kind": "primary",
+     "inside_modal": true
+    },
+    {
+     "l": 701,
+     "t": 258,
+     "r": 775,
+     "b": 287,
+     "w": 75,
+     "h": 30,
+     "kind": "secondary",
+     "inside_modal": true
+    },
+    {
+     "l": 720,
+     "t": 560,
+     "r": 807,
+     "b": 591,
+     "w": 88,
+     "h": 32,
+     "kind": "secondary",
+     "inside_modal": true
+    }
+   ],
+   "rows": [
+    {
+     "l": 377.0,
+     "t": 213.0,
+     "r": 532.0,
+     "b": 229.0,
+     "w": 155.0,
+     "h": 16.0,
+     "text": "Image to Lithophane",
+     "norm": "imagetolithophane",
+     "conf": 74.6
+    },
+    {
+     "l": 376.0,
+     "t": 303.0,
+     "r": 478.0,
+     "b": 317.0,
+     "w": 102.0,
+     "h": 14.0,
+     "text": "Width (mm) 50",
+     "norm": "widthmm50",
+     "conf": 87.1
+    },
+    {
+     "l": 377.0,
+     "t": 339.0,
+     "r": 482.0,
+     "b": 353.0,
+     "w": 105.0,
+     "h": 14.0,
+     "text": "Height (mm) 50",
+     "norm": "heightmm50",
+     "conf": 86.1
+    },
+    {
+     "l": 377.0,
+     "t": 375.0,
+     "r": 526.0,
+     "b": 389.0,
+     "w": 149.0,
+     "h": 14.0,
+     "text": "Min thickness (mm) 0.8",
+     "norm": "minthicknessmm08",
+     "conf": 80.8
+    },
+    {
+     "l": 377.0,
+     "t": 411.0,
+     "r": 529.0,
+     "b": 425.0,
+     "w": 152.0,
+     "h": 14.0,
+     "text": "Max thickness (mm) 3.0",
+     "norm": "maxthicknessmm30",
+     "conf": 75.6
+    },
+    {
+     "l": 377.0,
+     "t": 447.0,
+     "r": 509.0,
+     "b": 461.0,
+     "w": 132.0,
+     "h": 14.0,
+     "text": "Resolution (mm) 0.5",
+     "norm": "resolutionmm05",
+     "conf": 79.7
+    },
+    {
+     "l": 395.0,
+     "t": 484.0,
+     "r": 429.5,
+     "b": 494.0,
+     "w": 34.5,
+     "h": 10.0,
+     "text": "Invert",
+     "norm": "invert",
+     "conf": 91.1
+    },
+    {
+     "l": 377.0,
+     "t": 512.0,
+     "r": 730.0,
+     "b": 526.0,
+     "w": 353.0,
+     "h": 14.0,
+     "text": "Lighter pixels print thinner; the model sits on the print bed.",
+     "norm": "lighterpixelsprintthinnerthemodelsitsontheprintbed",
+     "conf": 89.2
+    },
+    {
+     "l": 746.5,
+     "t": 570.0,
+     "r": 783.0,
+     "b": 580.0,
+     "w": 36.5,
+     "h": 10.0,
+     "text": "Cancel",
+     "norm": "cancel",
+     "conf": 91.4
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "accent": 1,
+    "raised": 2,
+    "all_buttons_inside": true,
+    "ok": true
+   }
+  },
+  "1280x800_after_cancel": {
+   "shot": "1280x800_after_cancel.png",
+   "card_found": true,
+   "start_model_present": true,
+   "lithophane_entry_present": true,
+   "modal_absent": true,
+   "flags": {
+    "card_found": true,
+    "card_w": 440,
+    "card_h": 264,
+    "card_in_viewport": true,
+    "card_centre_x": 620.5,
+    "expected_centre_x": 620.0,
+    "centre_x_err_px": 0.5,
+    "card_centre_y": 390.5,
+    "expected_centre_y": 390.5,
+    "centre_y_err_px": 0.0,
+    "rows_inside_card": true,
+    "buttons_inside_card": true,
+    "rows_overlap": [],
+    "top_gap_px": 27.0,
+    "bottom_gap_px": 16.0,
+    "accent_buttons": 1,
+    "secondary_buttons": 7,
+    "has_lithophane_text": true,
+    "has_lithophane_button": true,
+    "ok": true
+   }
+  },
+  "1280x800_create_dialog": {
+   "shot": "1280x800_create_dialog.png",
+   "window": {
+    "x": 6,
+    "y": 71,
+    "w": 1280,
+    "h": 800
+   },
+   "modal": {
+    "l": 359,
+    "t": 192,
+    "r": 920,
+    "b": 607,
+    "w": 562,
+    "h": 416
+   },
+   "buttons": [
+    {
+     "l": 816,
+     "t": 560,
+     "r": 903,
+     "b": 591,
+     "w": 88,
+     "h": 32,
+     "kind": "primary",
+     "inside_modal": true
+    },
+    {
+     "l": 701,
+     "t": 258,
+     "r": 775,
+     "b": 287,
+     "w": 75,
+     "h": 30,
+     "kind": "secondary",
+     "inside_modal": true
+    },
+    {
+     "l": 720,
+     "t": 560,
+     "r": 807,
+     "b": 591,
+     "w": 88,
+     "h": 32,
+     "kind": "secondary",
+     "inside_modal": true
+    }
+   ],
+   "rows": [
+    {
+     "l": 377.0,
+     "t": 213.0,
+     "r": 532.0,
+     "b": 229.0,
+     "w": 155.0,
+     "h": 16.0,
+     "text": "Image to Lithophane",
+     "norm": "imagetolithophane",
+     "conf": 74.6
+    },
+    {
+     "l": 376.0,
+     "t": 303.0,
+     "r": 478.0,
+     "b": 317.0,
+     "w": 102.0,
+     "h": 14.0,
+     "text": "Width (mm) 50",
+     "norm": "widthmm50",
+     "conf": 87.1
+    },
+    {
+     "l": 377.0,
+     "t": 339.0,
+     "r": 482.0,
+     "b": 353.0,
+     "w": 105.0,
+     "h": 14.0,
+     "text": "Height (mm) 50",
+     "norm": "heightmm50",
+     "conf": 86.1
+    },
+    {
+     "l": 377.0,
+     "t": 375.0,
+     "r": 526.0,
+     "b": 389.0,
+     "w": 149.0,
+     "h": 14.0,
+     "text": "Min thickness (mm) 0.8",
+     "norm": "minthicknessmm08",
+     "conf": 80.8
+    },
+    {
+     "l": 377.0,
+     "t": 411.0,
+     "r": 529.0,
+     "b": 425.0,
+     "w": 152.0,
+     "h": 14.0,
+     "text": "Max thickness (mm) 3.0",
+     "norm": "maxthicknessmm30",
+     "conf": 75.6
+    },
+    {
+     "l": 377.0,
+     "t": 447.0,
+     "r": 509.0,
+     "b": 461.0,
+     "w": 132.0,
+     "h": 14.0,
+     "text": "Resolution (mm) 0.5",
+     "norm": "resolutionmm05",
+     "conf": 79.7
+    },
+    {
+     "l": 395.0,
+     "t": 484.0,
+     "r": 429.5,
+     "b": 494.0,
+     "w": 34.5,
+     "h": 10.0,
+     "text": "Invert",
+     "norm": "invert",
+     "conf": 91.1
+    },
+    {
+     "l": 377.0,
+     "t": 512.0,
+     "r": 730.0,
+     "b": 526.0,
+     "w": 353.0,
+     "h": 14.0,
+     "text": "Lighter pixels print thinner; the model sits on the print bed.",
+     "norm": "lighterpixelsprintthinnerthemodelsitsontheprintbed",
+     "conf": 89.2
+    },
+    {
+     "l": 746.5,
+     "t": 570.0,
+     "r": 783.0,
+     "b": 580.0,
+     "w": 36.5,
+     "h": 10.0,
+     "text": "Cancel",
+     "norm": "cancel",
+     "conf": 91.4
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "accent": 1,
+    "raised": 2,
+    "all_buttons_inside": true,
+    "ok": true
+   }
+  },
+  "1280x800_after_create": {
+   "shot": "1280x800_after_create.png",
+   "dialog_closed": true,
+   "card_present": false,
+   "start_model_present": false,
+   "objects_panel_text": [
+    "J Import T Export Ma",
+    "Objects (1) Lithopf",
+    "| Lithophane 1 V"
+   ],
+   "lithophane_in_objects": true,
+   "status_text": [
+    "50 mm \u00a9 Navigate: RMB orbit - MMB/wheel zoom - Shift+drag pan - F6 fit. X",
+    "e ]",
+    "\u00ae Lithophane \"Lithophane 1\" from litho_gray8.png \u2014 50 x 50 mm, thickness 0.8-3.0 mm, 100 x 100 grid. \u201d Repair: \"Lithophane 1\" \u2014 watertight idle | 39,996 tris | 1 objects",
+    "\u2014\u2014 [ \u2014-"
+   ],
+   "status_has_lithophane": true
+  },
+  "1280x800_error_dialog": {
+   "shot": "1280x800_error_dialog.png",
+   "modal": {
+    "l": 359,
+    "t": 183,
+    "r": 920,
+    "b": 617,
+    "w": 562,
+    "h": 435
+   },
+   "flags": {
+    "modal_found": true,
+    "accent": 1,
+    "raised": 2,
+    "all_buttons_inside": true,
+    "ok": true
+   },
+   "rows": [
+    "Image to Lithophane",
+    "Image file /nonexistent/missing-lichophane.png Browse...",
+    "Width (mm) 50",
+    "Height (mm) 50",
+    "Min thickness (mm) 0.8",
+    "Max thickness (mm) 3.0",
+    "Resolution (mm) 0.5",
+    "Invert",
+    "Lighter pixels print thinner; the model sits on the print bed.",
+    "Cannot read image \"/nonexistent/missing-lithophane.png\": no such file. Check the path and try again."
+   ],
+   "inline_error_present": true,
+   "footer_inside_modal": true,
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 816,
+     "t": 570,
+     "r": 903,
+     "b": 601,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 701,
+     "t": 249,
+     "r": 775,
+     "b": 278,
+     "w": 75,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 720,
+     "t": 570,
+     "r": 807,
+     "b": 601,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    }
+   ]
+  },
+  "960x600_start_card": {
+   "shot": "960x600_start_card.png",
+   "window": {
+    "x": 6,
+    "y": 71,
+    "w": 960,
+    "h": 600
+   },
+   "viewport": {
+    "w": 960,
+    "h": 600
+   },
+   "card": {
+    "l": 256,
+    "t": 167,
+    "r": 664,
+    "b": 430,
+    "w": 409,
+    "h": 264,
+    "win": {
+     "l": 256,
+     "t": 167,
+     "r": 664,
+     "b": 430,
+     "w": 409,
+     "h": 264
+    },
+    "inner_fill": [
+     19,
+     24,
+     32
+    ],
+    "outer_fill": [
+     19,
+     22,
+     27
+    ]
+   },
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 373,
+     "t": 267,
+     "r": 548,
+     "b": 298,
+     "w": 176,
+     "h": 32
+    },
+    {
+     "kind": "secondary",
+     "l": 373,
+     "t": 305,
+     "r": 548,
+     "b": 336,
+     "w": 176,
+     "h": 32
+    },
+    {
+     "kind": "secondary",
+     "l": 280,
+     "t": 362,
+     "r": 316,
+     "b": 391,
+     "w": 37,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 323,
+     "t": 362,
+     "r": 384,
+     "b": 391,
+     "w": 62,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 391,
+     "t": 362,
+     "r": 445,
+     "b": 391,
+     "w": 55,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 452,
+     "t": 362,
+     "r": 496,
+     "b": 391,
+     "w": 45,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 503,
+     "t": 362,
+     "r": 549,
+     "b": 391,
+     "w": 47,
+     "h": 30
+    },
+    {
+     "kind": "secondary",
+     "l": 556,
+     "t": 362,
+     "r": 610,
+     "b": 391,
+     "w": 55,
+     "h": 30
+    }
+   ],
+   "rows": [
+    {
+     "l": 434.0,
+     "t": 194.0,
+     "r": 479.0,
+     "b": 206.0,
+     "w": 45.0,
+     "h": 12.0,
+     "text": "+ Fettle",
+     "norm": "fettle",
+     "conf": 57.5,
+     "words": [
+      {
+       "text": "+",
+       "l": 434.0,
+       "t": 194.5,
+       "r": 445.5,
+       "b": 206.0
+      },
+      {
+       "text": "Fettle",
+       "l": 450.0,
+       "t": 194.0,
+       "r": 479.0,
+       "b": 203.0
+      }
+     ]
+    },
+    {
+     "l": 410.5,
+     "t": 220.0,
+     "r": 511.0,
+     "b": 240.0,
+     "w": 100.5,
+     "h": 20.0,
+     "text": "Start a model",
+     "norm": "startamodel",
+     "conf": 92.2,
+     "words": [
+      {
+       "text": "Start",
+       "l": 410.5,
+       "t": 223.0,
+       "r": 458.5,
+       "b": 235.0
+      },
+      {
+       "text": "a",
+       "l": 456.0,
+       "t": 220.0,
+       "r": 463.5,
+       "b": 240.0
+      },
+      {
+       "text": "model",
+       "l": 464.0,
+       "t": 222.0,
+       "r": 511.0,
+       "b": 235.0
+      }
+     ]
+    },
+    {
+     "l": 361.0,
+     "t": 247.0,
+     "r": 562.0,
+     "b": 261.0,
+     "w": 201.0,
+     "h": 14.0,
+     "text": "Import a model or drop a file here",
+     "norm": "importamodelordropafilehere",
+     "conf": 89.7,
+     "words": [
+      {
+       "text": "Import",
+       "l": 361.0,
+       "t": 248.0,
+       "r": 401.0,
+       "b": 261.0
+      },
+      {
+       "text": "a",
+       "l": 404.5,
+       "t": 251.0,
+       "r": 410.0,
+       "b": 258.0
+      },
+      {
+       "text": "model",
+       "l": 415.0,
+       "t": 247.0,
+       "r": 452.0,
+       "b": 258.0
+      },
+      {
+       "text": "or",
+       "l": 456.0,
+       "t": 251.0,
+       "r": 468.5,
+       "b": 258.0
+      },
+      {
+       "text": "drop",
+       "l": 472.0,
+       "t": 247.0,
+       "r": 499.5,
+       "b": 261.0
+      },
+      {
+       "text": "a",
+       "l": 503.5,
+       "t": 251.0,
+       "r": 509.0,
+       "b": 258.0
+      },
+      {
+       "text": "file",
+       "l": 514.0,
+       "t": 247.0,
+       "r": 532.0,
+       "b": 258.0
+      },
+      {
+       "text": "here",
+       "l": 536.0,
+       "t": 247.0,
+       "r": 562.0,
+       "b": 258.0
+      }
+     ]
+    },
+    {
+     "l": 413.0,
+     "t": 275.0,
+     "r": 509.0,
+     "b": 291.0,
+     "w": 96.0,
+     "h": 16.0,
+     "text": "Import a model...",
+     "norm": "importamodel",
+     "conf": 84.4,
+     "words": [
+      {
+       "text": "Import",
+       "l": 413.0,
+       "t": 278.0,
+       "r": 458.5,
+       "b": 289.0
+      },
+      {
+       "text": "a",
+       "l": 454.0,
+       "t": 275.0,
+       "r": 460.0,
+       "b": 291.0
+      },
+      {
+       "text": "model...",
+       "l": 463.0,
+       "t": 277.0,
+       "r": 509.0,
+       "b": 287.0
+      }
+     ]
+    },
+    {
+     "l": 403.5,
+     "t": 315.0,
+     "r": 517.0,
+     "b": 327.0,
+     "w": 113.5,
+     "h": 12.0,
+     "text": "Make a lithophane....",
+     "norm": "makealithophane",
+     "conf": 41.0,
+     "words": [
+      {
+       "text": "Make",
+       "l": 403.5,
+       "t": 315.0,
+       "r": 433.0,
+       "b": 325.5
+      },
+      {
+       "text": "a",
+       "l": 436.0,
+       "t": 317.5,
+       "r": 442.0,
+       "b": 325.5
+      },
+      {
+       "text": "lithophane....",
+       "l": 445.5,
+       "t": 315.0,
+       "r": 517.0,
+       "b": 327.0
+      }
+     ]
+    },
+    {
+     "l": 427.0,
+     "t": 345.0,
+     "r": 495.5,
+     "b": 356.0,
+     "w": 68.5,
+     "h": 11.0,
+     "text": "Add primitive",
+     "norm": "addprimitive",
+     "conf": 91.3,
+     "words": [
+      {
+       "text": "Add",
+       "l": 427.0,
+       "t": 345.0,
+       "r": 447.0,
+       "b": 354.0
+      },
+      {
+       "text": "primitive",
+       "l": 451.0,
+       "t": 345.0,
+       "r": 495.5,
+       "b": 356.0
+      }
+     ]
+    },
+    {
+     "l": 288.5,
+     "t": 371.0,
+     "r": 603.5,
+     "b": 383.5,
+     "w": 315.0,
+     "h": 12.5,
+     "text": "Box Cylinder Sphere Cone Torus Wedge",
+     "norm": "boxcylindersphereconetoruswedge",
+     "conf": 40.2,
+     "words": [
+      {
+       "text": "Box",
+       "l": 288.5,
+       "t": 371.5,
+       "r": 309.0,
+       "b": 381.5
+      },
+      {
+       "text": "Cylinder",
+       "l": 331.5,
+       "t": 371.0,
+       "r": 377.0,
+       "b": 383.5
+      },
+      {
+       "text": "Sphere",
+       "l": 399.0,
+       "t": 371.0,
+       "r": 438.0,
+       "b": 383.0
+      },
+      {
+       "text": "Cone",
+       "l": 460.5,
+       "t": 372.0,
+       "r": 489.0,
+       "b": 381.5
+      },
+      {
+       "text": "Torus",
+       "l": 511.0,
+       "t": 371.5,
+       "r": 541.5,
+       "b": 381.5
+      },
+      {
+       "text": "Wedge",
+       "l": 564.0,
+       "t": 371.0,
+       "r": 603.5,
+       "b": 383.5
+      }
+     ]
+    },
+    {
+     "l": 389.5,
+     "t": 398.0,
+     "r": 533.0,
+     "b": 414.0,
+     "w": 143.5,
+     "h": 16.0,
+     "text": "STL - OBJ - PLY - 3MF - .Fettle",
+     "norm": "stlobjply3mffettle",
+     "conf": 58.1,
+     "words": [
+      {
+       "text": "STL",
+       "l": 389.5,
+       "t": 401.0,
+       "r": 407.0,
+       "b": 409.0
+      },
+      {
+       "text": "-",
+       "l": 410.5,
+       "t": 405.0,
+       "r": 412.0,
+       "b": 406.0
+      },
+      {
+       "text": "OBJ",
+       "l": 415.5,
+       "t": 401.0,
+       "r": 436.0,
+       "b": 409.0
+      },
+      {
+       "text": "-",
+       "l": 440.0,
+       "t": 405.0,
+       "r": 441.5,
+       "b": 406.0
+      },
+      {
+       "text": "PLY",
+       "l": 446.0,
+       "t": 401.0,
+       "r": 467.5,
+       "b": 409.0
+      },
+      {
+       "text": "-",
+       "l": 465.5,
+       "t": 398.0,
+       "r": 470.5,
+       "b": 414.0
+      },
+      {
+       "text": "3MF",
+       "l": 472.0,
+       "t": 401.0,
+       "r": 493.0,
+       "b": 409.0
+      },
+      {
+       "text": "-",
+       "l": 497.0,
+       "t": 405.0,
+       "r": 498.0,
+       "b": 406.0
+      },
+      {
+       "text": ".Fettle",
+       "l": 502.0,
+       "t": 400.0,
+       "r": 533.0,
+       "b": 409.0
+      }
+     ]
+    }
+   ],
+   "has_lithophane_text": true,
+   "has_lithophane_button": true,
+   "entry_button": {
+    "kind": "secondary",
+    "l": 373,
+    "t": 305,
+    "r": 548,
+    "b": 336,
+    "w": 176,
+    "h": 32
+   },
+   "flags": {
+    "card_found": true,
+    "card_w": 409,
+    "card_h": 264,
+    "card_in_viewport": true,
+    "card_centre_x": 460.0,
+    "expected_centre_x": 460.0,
+    "centre_x_err_px": 0.0,
+    "card_centre_y": 298.5,
+    "expected_centre_y": 298.5,
+    "centre_y_err_px": 0.0,
+    "rows_inside_card": true,
+    "buttons_inside_card": true,
+    "rows_overlap": [],
+    "top_gap_px": 27.0,
+    "bottom_gap_px": 16.0,
+    "accent_buttons": 1,
+    "secondary_buttons": 7,
+    "has_lithophane_text": true,
+    "has_lithophane_button": true,
+    "ok": true
+   }
+  },
+  "960x600_entry_tooltip": {
+   "shot": "960x600_entry_tooltip.png",
+   "hover": {
+    "x": 373,
+    "y": 305,
+    "w": 176,
+    "h": 32
+   },
+   "ocr_region_root": [
+    186,
+    401,
+    746,
+    501
+   ],
+   "ocr_lithophane_or_image": [
+    "Make a lithophane from an image (PNG)"
+   ],
+   "all_lines": [
+    "N >S",
+    "Make a lithophane from an image (PNG)",
+    "Box Cylinder \u2014 spnere \u2014 Cone 10rus \u201d \u2014 wWeuge",
+    "STL - OBJ - PLY - 3MF - .Fettle"
+   ]
+  },
+  "960x600_from_card_dialog": {
+   "shot": "960x600_from_card_dialog.png",
+   "window": {
+    "x": 6,
+    "y": 71,
+    "w": 960,
+    "h": 600
+   },
+   "modal": {
+    "l": 199,
+    "t": 92,
+    "r": 760,
+    "b": 507,
+    "w": 562,
+    "h": 416
+   },
+   "buttons": [
+    {
+     "l": 656,
+     "t": 460,
+     "r": 743,
+     "b": 491,
+     "w": 88,
+     "h": 32,
+     "kind": "primary",
+     "inside_modal": true
+    },
+    {
+     "l": 541,
+     "t": 158,
+     "r": 615,
+     "b": 187,
+     "w": 75,
+     "h": 30,
+     "kind": "secondary",
+     "inside_modal": true
+    },
+    {
+     "l": 560,
+     "t": 460,
+     "r": 647,
+     "b": 491,
+     "w": 88,
+     "h": 32,
+     "kind": "secondary",
+     "inside_modal": true
+    }
+   ],
+   "rows": [
+    {
+     "l": 217.0,
+     "t": 113.0,
+     "r": 372.0,
+     "b": 129.0,
+     "w": 155.0,
+     "h": 16.0,
+     "text": "Image to Lithophane",
+     "norm": "imagetolithophane",
+     "conf": 79.5
+    },
+    {
+     "l": 216.0,
+     "t": 203.0,
+     "r": 318.0,
+     "b": 217.0,
+     "w": 102.0,
+     "h": 14.0,
+     "text": "Width (mm) 50",
+     "norm": "widthmm50",
+     "conf": 85.6
+    },
+    {
+     "l": 217.0,
+     "t": 239.0,
+     "r": 322.0,
+     "b": 253.0,
+     "w": 105.0,
+     "h": 14.0,
+     "text": "Height (mm) 50",
+     "norm": "heightmm50",
+     "conf": 87.0
+    },
+    {
+     "l": 217.0,
+     "t": 275.0,
+     "r": 366.0,
+     "b": 289.0,
+     "w": 149.0,
+     "h": 14.0,
+     "text": "Min thickness (mm) 0.8",
+     "norm": "minthicknessmm08",
+     "conf": 85.1
+    },
+    {
+     "l": 217.0,
+     "t": 311.0,
+     "r": 369.0,
+     "b": 325.0,
+     "w": 152.0,
+     "h": 14.0,
+     "text": "Max thickness (mm) 3.0",
+     "norm": "maxthicknessmm30",
+     "conf": 75.5
+    },
+    {
+     "l": 217.0,
+     "t": 347.0,
+     "r": 349.0,
+     "b": 361.0,
+     "w": 132.0,
+     "h": 14.0,
+     "text": "Resolution (mm) 0.5",
+     "norm": "resolutionmm05",
+     "conf": 76.9
+    },
+    {
+     "l": 235.0,
+     "t": 384.0,
+     "r": 269.5,
+     "b": 394.0,
+     "w": 34.5,
+     "h": 10.0,
+     "text": "Invert",
+     "norm": "invert",
+     "conf": 91.5
+    },
+    {
+     "l": 217.0,
+     "t": 412.0,
+     "r": 570.0,
+     "b": 426.0,
+     "w": 353.0,
+     "h": 14.0,
+     "text": "Lighter pixels print thinner; the model sits on the print bed.",
+     "norm": "lighterpixelsprintthinnerthemodelsitsontheprintbed",
+     "conf": 90.1
+    },
+    {
+     "l": 586.5,
+     "t": 470.0,
+     "r": 623.0,
+     "b": 480.0,
+     "w": 36.5,
+     "h": 10.0,
+     "text": "Cancel",
+     "norm": "cancel",
+     "conf": 91.4
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "accent": 1,
+    "raised": 2,
+    "all_buttons_inside": true,
+    "ok": true
+   }
+  },
+  "960x600_after_cancel": {
+   "shot": "960x600_after_cancel.png",
+   "card_found": true,
+   "start_model_present": true,
+   "lithophane_entry_present": true,
+   "modal_absent": true,
+   "flags": {
+    "card_found": true,
+    "card_w": 409,
+    "card_h": 264,
+    "card_in_viewport": true,
+    "card_centre_x": 460.0,
+    "expected_centre_x": 460.0,
+    "centre_x_err_px": 0.0,
+    "card_centre_y": 298.5,
+    "expected_centre_y": 298.5,
+    "centre_y_err_px": 0.0,
+    "rows_inside_card": true,
+    "buttons_inside_card": true,
+    "rows_overlap": [],
+    "top_gap_px": 27.0,
+    "bottom_gap_px": 16.0,
+    "accent_buttons": 1,
+    "secondary_buttons": 7,
+    "has_lithophane_text": true,
+    "has_lithophane_button": true,
+    "ok": true
+   }
+  },
+  "960x600_create_dialog": {
+   "shot": "960x600_create_dialog.png",
+   "window": {
+    "x": 6,
+    "y": 71,
+    "w": 960,
+    "h": 600
+   },
+   "modal": {
+    "l": 199,
+    "t": 92,
+    "r": 760,
+    "b": 507,
+    "w": 562,
+    "h": 416
+   },
+   "buttons": [
+    {
+     "l": 656,
+     "t": 460,
+     "r": 743,
+     "b": 491,
+     "w": 88,
+     "h": 32,
+     "kind": "primary",
+     "inside_modal": true
+    },
+    {
+     "l": 541,
+     "t": 158,
+     "r": 615,
+     "b": 187,
+     "w": 75,
+     "h": 30,
+     "kind": "secondary",
+     "inside_modal": true
+    },
+    {
+     "l": 560,
+     "t": 460,
+     "r": 647,
+     "b": 491,
+     "w": 88,
+     "h": 32,
+     "kind": "secondary",
+     "inside_modal": true
+    }
+   ],
+   "rows": [
+    {
+     "l": 217.0,
+     "t": 113.0,
+     "r": 372.0,
+     "b": 129.0,
+     "w": 155.0,
+     "h": 16.0,
+     "text": "Image to Lithophane",
+     "norm": "imagetolithophane",
+     "conf": 79.5
+    },
+    {
+     "l": 216.0,
+     "t": 203.0,
+     "r": 318.0,
+     "b": 217.0,
+     "w": 102.0,
+     "h": 14.0,
+     "text": "Width (mm) 50",
+     "norm": "widthmm50",
+     "conf": 85.6
+    },
+    {
+     "l": 217.0,
+     "t": 239.0,
+     "r": 322.0,
+     "b": 253.0,
+     "w": 105.0,
+     "h": 14.0,
+     "text": "Height (mm) 50",
+     "norm": "heightmm50",
+     "conf": 87.0
+    },
+    {
+     "l": 217.0,
+     "t": 275.0,
+     "r": 366.0,
+     "b": 289.0,
+     "w": 149.0,
+     "h": 14.0,
+     "text": "Min thickness (mm) 0.8",
+     "norm": "minthicknessmm08",
+     "conf": 85.1
+    },
+    {
+     "l": 217.0,
+     "t": 311.0,
+     "r": 369.0,
+     "b": 325.0,
+     "w": 152.0,
+     "h": 14.0,
+     "text": "Max thickness (mm) 3.0",
+     "norm": "maxthicknessmm30",
+     "conf": 75.5
+    },
+    {
+     "l": 217.0,
+     "t": 347.0,
+     "r": 349.0,
+     "b": 361.0,
+     "w": 132.0,
+     "h": 14.0,
+     "text": "Resolution (mm) 0.5",
+     "norm": "resolutionmm05",
+     "conf": 76.9
+    },
+    {
+     "l": 235.0,
+     "t": 384.0,
+     "r": 269.5,
+     "b": 394.0,
+     "w": 34.5,
+     "h": 10.0,
+     "text": "Invert",
+     "norm": "invert",
+     "conf": 91.5
+    },
+    {
+     "l": 217.0,
+     "t": 412.0,
+     "r": 570.0,
+     "b": 426.0,
+     "w": 353.0,
+     "h": 14.0,
+     "text": "Lighter pixels print thinner; the model sits on the print bed.",
+     "norm": "lighterpixelsprintthinnerthemodelsitsontheprintbed",
+     "conf": 90.1
+    },
+    {
+     "l": 586.5,
+     "t": 470.0,
+     "r": 623.0,
+     "b": 480.0,
+     "w": 36.5,
+     "h": 10.0,
+     "text": "Cancel",
+     "norm": "cancel",
+     "conf": 91.4
+    }
+   ],
+   "flags": {
+    "modal_found": true,
+    "accent": 1,
+    "raised": 2,
+    "all_buttons_inside": true,
+    "ok": true
+   }
+  },
+  "960x600_after_create": {
+   "shot": "960x600_after_create.png",
+   "dialog_closed": true,
+   "card_present": false,
+   "start_model_present": false,
+   "objects_panel_text": [
+    "J Import T Export Ma",
+    "Objects (1) Lithopf",
+    "| Lithophane 1 V"
+   ],
+   "lithophane_in_objects": true,
+   "status_text": [
+    "50 mm",
+    "z",
+    "\u00ae Lithophane \"Lithophane 1\u201d from litho_gray8.png \u2014 50 x 50 mm, t... / Repair: \"Lithophane 1\" \u2014 watertight idle | 39,996 tris | 1 objects"
+   ],
+   "status_has_lithophane": true
+  },
+  "960x600_error_dialog": {
+   "shot": "960x600_error_dialog.png",
+   "modal": {
+    "l": 199,
+    "t": 82,
+    "r": 760,
+    "b": 517,
+    "w": 562,
+    "h": 436
+   },
+   "flags": {
+    "modal_found": true,
+    "accent": 1,
+    "raised": 2,
+    "all_buttons_inside": true,
+    "ok": true
+   },
+   "rows": [
+    "Image to Lithophane",
+    "Image file /nonexistent/missing-lichophane.png Browse...",
+    "Width (mm) 50",
+    "Height (mm) 50",
+    "Min thickness (mm) 0.8",
+    "Max thickness (mm) 3.0",
+    "Resolution (mm) 0.5",
+    "Invert",
+    "Lighter pixels print thinner; the model sits on the print bed.",
+    "Cannot read image \"/nonexistent/missing-lithophane.png\": no such file. Check the path and try again."
+   ],
+   "inline_error_present": true,
+   "footer_inside_modal": true,
+   "buttons": [
+    {
+     "kind": "primary",
+     "l": 656,
+     "t": 470,
+     "r": 743,
+     "b": 501,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 541,
+     "t": 149,
+     "r": 615,
+     "b": 178,
+     "w": 75,
+     "h": 30,
+     "inside_modal": true
+    },
+    {
+     "kind": "secondary",
+     "l": 560,
+     "t": 470,
+     "r": 647,
+     "b": 501,
+     "w": 88,
+     "h": 32,
+     "inside_modal": true
+    }
+   ]
+  }
+ }
+}

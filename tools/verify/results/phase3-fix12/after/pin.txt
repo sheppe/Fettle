@@ -1,0 +1,7 @@
+phase3-fix12 after pin: code 414f567 (414f567a97f1b2e0150832e8691a5b530b503654)
+docs HEAD at build: 40d4b3a3f9dd382c1085e1fd89e238710d5738d5
+built with: cargo build --release -p fettle-cli -p fettle-app; harness: cargo build --release --manifest-path tools/verify/ui_harness/Cargo.toml
+4dcdd7e0e878ee28d81563aeff64f306d3dc9152e6b51aa116101125911e9c31  /home/sheppe/.hermes/cache/scratch/fettle-fix12/tester/after_pin/fettle
+450dbaa763ea759e522b314db92bb9b92eb1265653126db0d9c5a3275d8a1d91  /home/sheppe/.hermes/cache/scratch/fettle-fix12/tester/after_pin/fettle-app
+983f0f3c334b8708702ba9cc790c299ff26796610e1a47495457230006811221  tools/verify/ui_harness/target/release/fettle-ui-harness
+37f24c45a91b6215b4c4657cfbf9c9338db005214c79a83898cebc9d54f41b13  tools/verify/ui_harness/target/release/fettle-ui-harness (final: fix12 onboarding pin updated for D-F12-2)
