@@ -1,0 +1,7 @@
+[combine] a: reading /home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/fixtures/dragon_repaired.stl
+[combine] a: repairing 500040 triangles
+[combine] a: normal repair left blocking issues; running deep repair
+[combine] a: deep round 1/5
+[combine] a: deep repair finished: 1 round(s), 7.4 s, watertight=true
+[combine] b: reading box10.stl
+[combine] b: repairing 12 triangles

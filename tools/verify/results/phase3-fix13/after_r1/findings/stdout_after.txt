@@ -1,0 +1,2 @@
+Combine blocked: input a (/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/fixtures/dragon_repaired.stl) still has 1 issue after repair (self-intersections). No output written.
+Deep repair was used for dragon_repaired.stl.

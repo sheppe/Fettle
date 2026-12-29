@@ -1,0 +1,58 @@
+{
+  "commands": [
+    {
+      "cmd": "import",
+      "index": 1,
+      "object_ids": [
+        1
+      ],
+      "result": "Imported \"dragon_repaired\" — 500,040 tris (stl).",
+      "status": "ok"
+    },
+    {
+      "cmd": "add",
+      "index": 2,
+      "object_ids": [
+        2
+      ],
+      "result": "Added Box \"Box 1\" — 150 × 250 × 150 mm.",
+      "status": "ok"
+    },
+    {
+      "cmd": "boolean",
+      "empty": true,
+      "index": 3,
+      "inputs": [
+        "dragon_repaired",
+        "Box 1"
+      ],
+      "object_ids": [],
+      "result": "Boolean: Subtract (2 operands) — \"dragon_repaired\" − \"Box 1\" → empty — nothing remains.",
+      "status": "ok"
+    },
+    {
+      "cmd": "export",
+      "index": 4,
+      "object_ids": [],
+      "result": "nothing to export (the scene is empty).",
+      "status": "error"
+    }
+  ],
+  "commands_run": 3,
+  "commands_total": 4,
+  "errors": 1,
+  "failed_command": 4,
+  "outputs": [],
+  "redo_depth": 0,
+  "scene": {
+    "groups": [],
+    "objects": []
+  },
+  "schema": "fettle.run-report/1",
+  "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/cli_probes/scripts/dragon_sub_noop.json",
+  "status": "operation_failed",
+  "undo_depth": 3,
+  "unit": "mm",
+  "unit_scale_to_mm": 1.0,
+  "version": 1
+}

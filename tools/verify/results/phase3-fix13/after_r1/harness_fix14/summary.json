@@ -1,0 +1,25 @@
+{
+ "schema": "fettle.verify.phase3_fix7_harness/1",
+ "harness": "tools/verify/ui_harness/target/release/fettle-ui-harness",
+ "cases_total_in_binary": 87,
+ "cases": [
+  {
+   "case": "ui_fix14_dragon_repair",
+   "passed": true,
+   "exit": 0,
+   "timed_out": false,
+   "checks_ok": 6,
+   "checks_total": 6,
+   "failed_checks": [],
+   "elapsed_ms": 22782.185298999997,
+   "wall_s": 22.79,
+   "report": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/harness_fix14/cases/ui_fix14_dragon_repair.json"
+  }
+ ],
+ "started": "2026-12-29T14:00:59-0700",
+ "cases_passed": 1,
+ "cases_failed": 0,
+ "checks_passed": 6,
+ "checks_total": 6,
+ "passed": true
+}

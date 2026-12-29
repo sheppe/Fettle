@@ -1160,21 +1160,42 @@ pub fn dragon_repair(r: &mut HarnessReport, out_dir: &Path) {
         Some(detail.clone()),
     );
     // The report verdict must agree with the independent scene diagnostics
-    // and check_mesh.py on the saved scene mesh.
-    let honest = rep
+    // and check_mesh.py on the saved scene mesh. phase3-fix13 Branch A: a
+    // watertight mesh that still carries residual self-intersections is
+    // `Result: Partially repaired` / `Could not repair ... Mesh is watertight
+    // but not cleanly printable.` — not a `clean` (Repaired/Checked) report.
+    let residual_report = rep
         .as_ref()
         .map(|d| {
-            let says_wt = d.after.contains(", watertight, ") && !d.after.contains("not watertight");
-            (clean == strict_scene)
-                && (says_wt == strict_scene)
-                && (cm_strict == strict_scene)
-                && cm
-                    .as_ref()
-                    .and_then(|v| v.get("triangles"))
-                    .and_then(|v| v.as_u64())
-                    == Some(tris_after as u64)
+            d.result.starts_with("Result: Partially repaired")
+                || d.result.starts_with("Result: Could not repair")
         })
         .unwrap_or(false);
+    // Under Branch A the raw dragon repair is `Partially repaired` (residual
+    // self-intersections): per the engine's repair_for_ui contract the scene is
+    // mutated only when the repair succeeds, so the scene keeps the raw mesh
+    // (500,037 tris, not strict) while the dialog shows the computed result
+    // (After: 500,040 tris, watertight) and offers deep repair. Honest then
+    // means: report not clean, scene unchanged, scene measurement consistent.
+    let cm_tris = cm
+        .as_ref()
+        .and_then(|v| v.get("triangles"))
+        .and_then(|v| v.as_u64())
+        .unwrap_or(u64::MAX);
+    let honest = if residual_report {
+        !clean && tris_after == tris0 && !strict_scene && cm_strict == strict_scene
+            && cm_tris == tris_after as u64
+    } else {
+        rep.as_ref()
+            .map(|d| {
+                let says_wt = d.after.contains(", watertight, ") && !d.after.contains("not watertight");
+                (clean == strict_scene)
+                    && (says_wt == strict_scene)
+                    && (cm_strict == strict_scene)
+                    && cm_tris == tris_after as u64
+            })
+            .unwrap_or(false)
+    };
     chk(
         r,
         "f14_dragon_report_honest_vs_scene",
@@ -1226,27 +1247,26 @@ pub fn dragon_repair(r: &mut HarnessReport, out_dir: &Path) {
     // as the dialog Result (`0.01 mm < 0.8 mm`, never the old `0 mm`) both on
     // the completion line and after closing the dialog; the gate compares the
     // dialog Result against the CLI Result line verbatim.
-    // D-F9-4 Branch B appends an optional trailing disclosure sentence to the
-    // canonical Result (` Note: self-intersections were not checked for meshes
-    // above 50,000 triangles.`); the thin-wall sentence itself must be exact.
+    // phase3-fix13 Branch A: the raw dragon repair reports residual
+    // self-intersections (`Partially repaired — 5 found, 4 fixed, 1 remaining
+    // (self-intersections). Mesh is watertight but not cleanly printable.`) and
+    // NO unchecked-note suffix; the app status bar shows the canonical `Result:`
+    // sentence at completion and after Close (one sentence source).
     const THIN_SUFFIX: &str = " Warning: thin walls — thinnest 0.01 mm < 0.8 mm.";
-    let note_suffix = " Note: self-intersections were not checked for meshes above 50,000 triangles.";
     let suffix = rep.as_ref().and_then(|d| {
         d.result
             .find(" Warning: thin walls")
             .map(|i| d.result[i..].to_string())
     });
-    let thin_tail_exact = suffix
-        .as_deref()
-        .map(|s| s == THIN_SUFFIX || s == format!("{THIN_SUFFIX}{note_suffix}"))
-        .unwrap_or(false);
+    let thin_tail_exact = suffix.as_deref().map(|s| s == THIN_SUFFIX).unwrap_or(false);
     let n1_ok = thin_tail_exact
         && !suffix.as_deref().unwrap_or("").contains("thinnest 0 mm")
-        && status.starts_with("Repaired \"")
+        && !status.contains("not checked")
+        && status.starts_with("Result: Partially repaired — ")
         && status.ends_with(THIN_SUFFIX)
         && rep
             .as_ref()
-            .map(|d| status_after_close == d.result)
+            .map(|d| status == d.result && status_after_close == d.result)
             .unwrap_or(false);
     chk(
         r,

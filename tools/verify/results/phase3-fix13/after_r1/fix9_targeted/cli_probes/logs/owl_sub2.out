@@ -1,0 +1,7 @@
+fettle run — /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/cli_probes/scripts/owl_sub2.json (unit mm, 4 commands).
+Imported "owlbear_repaired" — 1,600,010 tris (stl).
+Added Box "Box 1" — 20 × 20 × 20 mm.
+Boolean: Subtract (2 operands) — "owlbear_repaired" − "Box 1" → "owlbear_repaired" (1 object, 675,358 tris).
+Note: the result inherits self-intersections from "owlbear_repaired".
+Exported "owlbear_repaired" → probes/owl_sub2_out.stl (675,358 tris).
+Script finished — 4 commands, 0 errors.

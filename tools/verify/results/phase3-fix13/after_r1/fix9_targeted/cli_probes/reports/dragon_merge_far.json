@@ -1,0 +1,103 @@
+{
+  "commands": [
+    {
+      "cmd": "import",
+      "index": 1,
+      "object_ids": [
+        1
+      ],
+      "result": "Imported \"dragon_repaired\" — 500,040 tris (stl).",
+      "status": "ok"
+    },
+    {
+      "cmd": "add",
+      "index": 2,
+      "object_ids": [
+        2
+      ],
+      "result": "Added Box \"Box 1\" — 10 × 10 × 10 mm.",
+      "status": "ok"
+    },
+    {
+      "cmd": "boolean",
+      "empty": false,
+      "extra_lines": [
+        "Note: the result inherits self-intersections from \"dragon_repaired\"."
+      ],
+      "index": 3,
+      "inputs": [
+        "dragon_repaired",
+        "Box 1"
+      ],
+      "object_ids": [
+        1
+      ],
+      "result": "Boolean: Merge (2 operands) — \"dragon_repaired\" + \"Box 1\" → \"dragon_repaired\" (1 object, 500,052 tris).",
+      "status": "ok"
+    },
+    {
+      "cmd": "export",
+      "index": 4,
+      "object_ids": [
+        1
+      ],
+      "result": "Exported \"dragon_repaired\" → probes/dragon_merge_far_out.stl (500,052 tris).",
+      "status": "ok"
+    }
+  ],
+  "commands_run": 4,
+  "commands_total": 4,
+  "errors": 0,
+  "failed_command": null,
+  "outputs": [
+    "probes/dragon_merge_far_out.stl"
+  ],
+  "redo_depth": 0,
+  "scene": {
+    "groups": [],
+    "objects": [
+      {
+        "bbox_mm": [
+          0.0,
+          0.0,
+          0.0,
+          405.0,
+          405.0,
+          132.951
+        ],
+        "colour": null,
+        "id": 1,
+        "kind": "boolean",
+        "name": "dragon_repaired",
+        "parent": null,
+        "transform": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "triangles": 500052,
+        "visible": true
+      }
+    ]
+  },
+  "schema": "fettle.run-report/1",
+  "script": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/cli_probes/scripts/dragon_merge_far.json",
+  "status": "ok",
+  "undo_depth": 3,
+  "unit": "mm",
+  "unit_scale_to_mm": 1.0,
+  "version": 1
+}

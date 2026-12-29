@@ -1,0 +1,6 @@
+fettle run — /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/cli_probes/scripts/dragon_intersect.json (unit mm, 4 commands).
+Imported "dragon_repaired" — 500,040 tris (stl).
+Added Box "Box 1" — 30 × 30 × 30 mm.
+Boolean: Intersect (2 operands) — "dragon_repaired" & "Box 1" → "dragon_repaired" (1 object, 17,842 tris).
+Exported "dragon_repaired" → probes/dragon_intersect_out.stl (17,842 tris).
+Script finished — 4 commands, 0 errors.

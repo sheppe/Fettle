@@ -60,7 +60,9 @@ ALL_PROBES = BRANCH_A + CAVITY + CONTROLS
 DRAGON_PAIRS = 1401
 OWLBEAR_RAW_PRE = 785
 OWLBEAR_REPAIRED_PRE = 1055
-OWLBEAR_RAW_POST = {"r1": 1037, "r2": 785}
+# D-F13-7: R2 target band for one-pass owlbear raw is ~1,015-1,026 (post <= raw was dropped:
+# fill patches in pre-existing intersection zones stay, watertight is the hard constraint).
+OWLBEAR_RAW_POST = {"r1": 1037}
 STRICT_EXPECTED = ["dragon_raw", "dragon_repaired", "owlbear_repaired", "cube_spike_120k",
                    "cavity_sphere", "cavity_owl_sub5", "inverted_sphere", "clean_cube"]
 CAVITY_OWL_VOLUME = 4110.054467
@@ -192,6 +194,12 @@ def _cnf_some(pre, post):
             f"overlapping faces in a modelling tool or run deep repair.")
 
 
+def _cnf_changed(found, remaining):
+    return (f"Could not fix: {found} found, {remaining} remain after repair (blocking) — intersecting "
+            f"triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the "
+            f"overlapping faces in a modelling tool or run deep repair.")
+
+
 THIN_SUFFIX = "Warning: thin walls — thinnest 0.01 mm < 0.8 mm."
 # UX_DELTA §1.2 exact Result sentences (fixture -> expected)
 RESULT_EXPECT = {
@@ -203,8 +211,8 @@ RESULT_EXPECT = {
                          "Mesh is watertight but not cleanly printable. " + THIN_SUFFIX),
     "cube_spike_120k": ("Result: Could not repair — 1 found, 0 fixed, 1 remaining (self-intersections). "
                         "Mesh is watertight but not cleanly printable."),
-    "owlbear_raw_r2": ("Result: Partially repaired — 8 found, 6 fixed, 2 remaining (open holes, "
-                       "self-intersections). Mesh is NOT watertight."),
+    "owlbear_raw": ("Result: Partially repaired — 8 found, 6 fixed, 2 remaining (open holes, "
+                    "self-intersections). Mesh is NOT watertight."),
 }
 ISSUE_COUNTS = {
     "dragon_repaired": (1, 0, 1), "dragon_raw": (5, 4, 1), "owlbear_repaired": (1, 0, 1),
@@ -246,18 +254,21 @@ def evaluate_probes(summary, stage="r1"):
             for n in BRANCH_A),
         str({n: (v[n]["pre_si"], v[n]["pair_in"]["count"], v[n]["post_si"], v[n]["pair_out"]["count"])
              for n in BRANCH_A}))
-    exp_post_raw = OWLBEAR_RAW_POST[stage]
-    exp_counts = {
-        "dragon_raw": (DRAGON_PAIRS, DRAGON_PAIRS),
-        "dragon_repaired": (DRAGON_PAIRS, DRAGON_PAIRS),
-        "owlbear_raw": (OWLBEAR_RAW_PRE, exp_post_raw),
-        "owlbear_repaired": (OWLBEAR_REPAIRED_PRE, OWLBEAR_REPAIRED_PRE),
-    }
-    ok_counts = True
-    for n, (pre_e, post_e) in exp_counts.items():
-        ok_counts &= v[n]["pair_in"]["count"] == pre_e and v[n]["pair_out"]["count"] == post_e
+    for n in ("dragon_raw", "dragon_repaired"):
+        okd = v[n]["pair_in"]["count"] == DRAGON_PAIRS and v[n]["pair_out"]["count"] == DRAGON_PAIRS
+        ok_counts = okd if n == "dragon_raw" else (ok_counts and okd)
     ok_counts &= v["cube_spike_120k"]["pair_in"]["count"] == v["cube_spike_120k"]["pair_out"]["count"] \
         and (v["cube_spike_120k"]["pair_in"]["count"] or 0) > 0
+    owl_raw = v["owlbear_raw"]
+    owl_rep = v["owlbear_repaired"]
+    if stage == "r1":
+        ok_counts &= owl_raw["pair_in"]["count"] == OWLBEAR_RAW_PRE and owl_raw["pair_out"]["count"] == OWLBEAR_RAW_POST["r1"]
+        ok_counts &= owl_rep["pair_in"]["count"] == OWLBEAR_REPAIRED_PRE and owl_rep["pair_out"]["count"] == OWLBEAR_REPAIRED_PRE
+    else:
+        post_raw = owl_raw["pair_out"]["count"] or 0
+        post_rep = owl_rep["pair_out"]["count"] or 0
+        ok_counts &= owl_raw["pair_in"]["count"] == OWLBEAR_RAW_PRE and 785 <= post_raw <= 1035 and post_raw < 1037
+        ok_counts &= owl_rep["pair_in"]["count"] == OWLBEAR_REPAIRED_PRE and 1020 <= post_rep <= OWLBEAR_REPAIRED_PRE
     add("branch_a_expected_pair_counts", ok_counts,
         str({n: (v[n]["pair_in"]["count"], v[n]["pair_out"]["count"]) for n in BRANCH_A}) + f" stage={stage}")
     add("branch_a_verdicts_not_repaired",
@@ -269,7 +280,7 @@ def evaluate_probes(summary, stage="r1"):
         x = v[n]
         si = x["si_issue"] or {}
         return (si.get("severity") == "blocking" and si.get("outcome") in ("unfixed", "partial")
-                and si.get("count") == x["pre_si"] and (x["issues_remaining"] or 0) >= 1)
+                and si.get("count") == x["post_si"] and (x["issues_remaining"] or 0) >= 1)
 
     add("branch_a_residual_blocking_issue", all(residual_ok(n) for n in BRANCH_A),
         str({n: ((v[n]["si_issue"] or {}).get("severity"), (v[n]["si_issue"] or {}).get("outcome"))
@@ -289,9 +300,7 @@ def evaluate_probes(summary, stage="r1"):
     add("branch_a_no_unchecked_note", no_note_ok)
 
     # ---------------- Branch A: exact copy (UX_DELTA §1.1/§1.2) ----------------
-    exact_targets = ["dragon_repaired", "dragon_raw", "owlbear_repaired", "cube_spike_120k"]
-    if stage == "r2":
-        exact_targets.append("owlbear_raw")
+    exact_targets = list(BRANCH_A)
     found_ok = True
     fixed_ok = True
     detail_ok = True
@@ -301,10 +310,20 @@ def evaluate_probes(summary, stage="r1"):
         pre = x["pre_si"]
         post = x["post_si"]
         si = x["si_issue"] or {}
-        found_ok &= si.get("found") == _found_text(pre) and (si.get("count") == pre)
-        exp_fixed = _cnf_all(pre) if post == pre else (_cnf_some(pre, post) if 0 < post < pre else None)
-        fixed_ok &= (exp_fixed is not None and si.get("fixed") == exp_fixed)
-        detail_ok &= (si.get("detail") or {}).get("intersecting_pairs") == pre
+        found_ok &= si.get("found") == _found_text(pre)
+        if post == pre:
+            exp_fixed = _cnf_all(pre)
+        elif 0 < post < pre:
+            exp_fixed = _cnf_some(pre, post)
+        elif post > pre:
+            exp_fixed = _cnf_changed(pre, post)   # D-F13-9 pre != post wording
+        else:
+            exp_fixed = "Fixed: self-intersections resolved."
+        fixed_ok &= si.get("fixed") == exp_fixed
+        det = si.get("detail") or {}
+        detail_ok &= det.get("intersecting_pairs") == post and si.get("count") == post
+        if pre != post:
+            detail_ok &= det.get("found_pairs") == pre
         leg = [i for i in (raw[n].get("issues_found_legacy") or []) if i.get("code") == "self_intersection"]
         legacy_ok &= len(leg) == 1 and leg[0].get("message") == _found_text(pre)
     add("branch_a_found_line_exact", found_ok,
@@ -314,19 +333,11 @@ def evaluate_probes(summary, stage="r1"):
     add("branch_a_issue_detail_intersecting_pairs", detail_ok)
     add("branch_a_legacy_issue_found_message", legacy_ok)
 
-    res_exact = {n: RESULT_EXPECT[n] for n in RESULT_EXPECT if not n.endswith("_r2")}
-    if stage == "r2":
-        res_exact["owlbear_raw"] = RESULT_EXPECT["owlbear_raw_r2"]
+    res_exact = dict(RESULT_EXPECT)
     add("branch_a_result_line_exact",
         all(v[n]["result_line"] == exp for n, exp in res_exact.items()),
         str({n: {"got": v[n]["result_line"], "want": exp} for n, exp in res_exact.items()
              if v[n]["result_line"] != exp}))
-    if stage == "r1":
-        owr = v["owlbear_raw"]["result_line"] or ""
-        add("r1_owlbear_raw_result_partial_honest",
-            owr.startswith("Result: Partially repaired — 8 found, 6 fixed, 2 remaining (open holes, self-intersections). ")
-            and "Repaired," not in owr and "Mesh is NOT watertight" in owr,
-            owr)
     add("branch_a_result_never_repaired",
         all("Result: Repaired" not in (v[n]["result_line"] or "")
             and "Result: Already clean" not in (v[n]["result_line"] or "")
@@ -353,9 +364,12 @@ def evaluate_probes(summary, stage="r1"):
         all(v[n]["cm_out"].get("strict") is True for n in BRANCH_A if n != "owlbear_raw"),
         str({n: v[n]["cm_out"].get("strict") for n in BRANCH_A}))
     if stage == "r2":
-        add("r2_repair_adds_no_pairs",
-            v["owlbear_raw"]["pair_out"]["count"] == v["owlbear_raw"]["pair_in"]["count"] == OWLBEAR_RAW_PRE
-            and v["owlbear_repaired"]["pair_out"]["count"] <= v["owlbear_repaired"]["pair_in"]["count"],
+        # D-F13-7: watertight is the hard constraint; the DR9-F2 fixes must beat the baseline
+        # one-pass count (1,037) and keep every addition attributable (fill residual floors).
+        add("r2_owlbear_pairs_reduced_with_watertight",
+            (v["owlbear_raw"]["pair_out"]["count"] or 9999) < 1037
+            and v["owlbear_raw"]["pair_out"]["count"] >= 785
+            and v["owlbear_repaired"]["pair_out"]["count"] <= OWLBEAR_REPAIRED_PRE,
             str((v["owlbear_raw"]["pair_in"]["count"], v["owlbear_raw"]["pair_out"]["count"],
                  v["owlbear_repaired"]["pair_in"]["count"], v["owlbear_repaired"]["pair_out"]["count"])))
 
@@ -393,15 +407,17 @@ def evaluate_probes(summary, stage="r1"):
              and "flip_shells" not in json.dumps(list(raw[n].get("actions_taken") or []))) for n in CAVITY),
         str({n: {"flip_issue": v[n]["flip_issue"], "actions": v[n]["actions"],
                  "issues": [(i.get("category"), i.get("outcome")) for i in v[n]["issues"]]} for n in CAVITY}))
+    # No geometry change: the repaired mesh must keep its triangles and volume. Exit code may be 1
+    # for cavity_owl_sub5 (it carries the owlbear's 1,055 residual pairs -> could_not_repair).
     add("cavity_no_geometry_change",
-        all(v[n]["geometry_changed"] is False and v[n]["exit"] == 0
+        all(v[n]["geometry_changed"] is False
             and v[n]["triangles_before"] == v[n]["triangles_after"] for n in CAVITY),
         str({n: (v[n]["geometry_changed"], v[n]["exit"], v[n]["triangles_before"], v[n]["triangles_after"])
              for n in CAVITY}))
     add("cavity_sphere_status_exact",
-        v["cavity_sphere"]["verdict"] in ("clean", "checked")
+        v["cavity_sphere"]["verdict"] in ("clean", "checked") and v["cavity_sphere"]["exit"] == 0
         and v["cavity_sphere"]["result_line"] == "Result: Checked — 1 warning, 0 issues to fix. Mesh is watertight.",
-        str((v["cavity_sphere"]["verdict"], v["cavity_sphere"]["result_line"])))
+        str((v["cavity_sphere"]["verdict"], v["cavity_sphere"]["exit"], v["cavity_sphere"]["result_line"])))
     # owl_sub5_out carries the owlbear's inherited 1,055 pairs: under Branch A it may honestly
     # stay could_not_repair (self-intersections residual) but must not flip the cavity.
     cw = v["cavity_owl_sub5"]

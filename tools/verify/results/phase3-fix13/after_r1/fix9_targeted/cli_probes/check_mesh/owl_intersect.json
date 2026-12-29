@@ -1,0 +1,50 @@
+{
+ "bbox_diag": 17.32050752508467,
+ "bbox_max": [
+  -47.70000076293945,
+  -8.800000190734863,
+  15.0
+ ],
+ "bbox_min": [
+  -57.70000076293945,
+  -18.799999237060547,
+  5.0
+ ],
+ "boundary_edges": 0,
+ "bytes": 2341384,
+ "cavity_shells": 0,
+ "closed_manifold": true,
+ "component_triangles": [
+  44556,
+  1302,
+  560,
+  356,
+  38,
+  14
+ ],
+ "components": [],
+ "connected_components": 6,
+ "degenerate_triangles": 0,
+ "duplicate_faces": 0,
+ "edges": 70239,
+ "euler_characteristic_sum": 0,
+ "format": "binary_stl",
+ "inverted": false,
+ "inverted_shells": 0,
+ "loose_vertices": 0,
+ "non_finite_triangles": 0,
+ "non_manifold_edges": 0,
+ "non_manifold_vertices": 0,
+ "orientation_consistent": true,
+ "orientation_inconsistent_edges": 0,
+ "parse_errors": [],
+ "path": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/probes/owl_intersect_out.stl",
+ "self_intersection_pairs": null,
+ "signed_volume": 981.9303227774191,
+ "surface_area": 604.6307007721251,
+ "triangles": 46826,
+ "vertices_welded": 23399,
+ "warnings": [],
+ "watertight": true,
+ "weld_eps": 1.8517005766818618e-07
+}

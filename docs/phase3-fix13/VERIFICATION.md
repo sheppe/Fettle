@@ -1,6 +1,9 @@
 # Phase 3.8-fix 6 (phase3-fix13) — Independent verification (DR13-T3)
 
-> **Status: IN PROGRESS — baseline recorded at `33eb9a8`; R1 fix pending.**
+> **Status: IN PROGRESS — baseline recorded at `33eb9a8`; R1 code `3cdf71f` verified: Branch A +
+> DR9-F1 PASS (probes 38/38, checks 334 tests, targeted harness 6/6, real-pointer dialog); ONE
+> OPEN P1 FINDING `F13-4` (`fettle combine` blocked on residual-intersection input — fix9
+> `combine_cli` contract regressed); R2 (DR9-F2, D-F13-7 amended) pending.**
 >
 > Scope (PLAN D-F13-1…6, right-sized verification D-F13-5): the repair quality bundle.
 > **A — Branch A**: repair diagnostics check self-intersections up to 2,000,000 triangles
@@ -11,11 +14,16 @@
 > `inverted_shells` counts only sign-vs-depth mismatches, `normalize_shell_orientation` flips only
 > mismatches, repairing a cavity mesh preserves volume/geometry; truly inverted shells still fixed.
 > **C — DR9-F2 (R2)**: repair adds **0** intersecting pairs (owlbear 785 → 785, was 1,037 one
-> pass / 1,055 deep; dragon 1,401 → 1,401).
+> pass / 1,055 deep; dragon 1,401 → 1,401) — **amended by ruling D-F13-7** (2026-12-29): watertight
+> outcome is the hard constraint; `post ≤ 785` was replaced by zero offset-pass growth + fill
+> validation/retry with the remaining fill pairs honestly counted (expected owlbear normal
+> ~1,015–1,026, deep ~1,025–1,044; target post ≤ ~1,050 with every addition attributed).
+> D-F13-8 (negative-root parity) and D-F13-9 (pre≠post copy: count = remaining, found_pairs
+> recorded) are folded into the checks.
 >
 > Independent of the engineer's diff: checks derive from the owner ask ("Let's tackle the repair
-> quality bundle next"), PLAN D-F13-1…4, `docs/phase3-fix13/UX_DELTA.md` §1–§4 and
-> `docs/phase3/ux.md` §16 check 81.
+> quality bundle next"), PLAN D-F13-1…4, rulings D-F13-7/8/9, `docs/phase3-fix13/UX_DELTA.md`
+> §1–§4 and `docs/phase3/ux.md` §16 check 81.
 
 ## 0. Deliverables
 
@@ -26,7 +34,7 @@
 | Pair probe helper | `tools/verify/pair_probe/` (`pair_probe <stl>`: ungated `find_intersecting_pairs` + shell stats) | DONE |
 | Gate | `tools/verify/phase3_fix13_gate.py` (`probes`, `fix9_targeted`, `checks`; `--stage r1\|r2`) | DONE — negative self-test at baseline: **GATE FAIL** (39 checks: 15 pass / 24 fail) |
 | Baseline evidence | `tools/verify/results/phase3-fix13/baseline/` | DONE (`pin.txt`, `probes/`, `gate_negative_selftest/`) |
-| After-R1 evidence | `tools/verify/results/phase3-fix13/after_r1/` | PENDING (engineer R1 pin) |
+| After-R1 evidence | `tools/verify/results/phase3-fix13/after_r1/` | DONE at code pin `3cdf71f` (§4): probes 38/38 PASS, checks PASS (334 tests), `fix9_targeted` **FAIL → F13-4**, harness 6/6, UI capture |
 | After-R2 evidence | `tools/verify/results/phase3-fix13/after_r2/` | PENDING (DR9-F2, R2) |
 
 ## 1. Contract and fixtures
@@ -187,6 +195,15 @@ so its kernel-validity is false at baseline and after) recorded 14 pass / 25 fai
 is kept in scratch (`neg_selftest_run1_gate.json`). The committed `gate.json` is the final-gate
 run.
 
+Gate edits made after that run (documented in `baseline/gate_negative_selftest/final_gate_eval_on_baseline.json`,
+a replay of the final `evaluate_probes()` on the recorded baseline probes summary):
+(a) `cavity_no_geometry_change` no longer requires exit 0 for `cavity_owl_sub5` (the 1.6M cavity
+fixture carries the owlbear's residual pairs and honestly exits 1 while keeping geometry
+unchanged) and `cavity_sphere_status_exact` also asserts exit 0; (b) the pre≠post copy branch
+(D-F13-9) and stage-r2 rules (D-F13-7) are parameterised by `--stage`. On the baseline summary
+the final gate still fails: 36 probe checks, 13 pass / 23 fail (all Branch A + cavity defect
+checks fail, controls pass).
+
 ## 3. Tooling design
 
 - **`tools/verify/pair_probe/`** (new crate, `[workspace]` detached; deps `fettle-geom`,
@@ -213,9 +230,142 @@ run.
   `<out>/gate.json`; supports arbitrary `--fettle-bin`/`--pair-probe` for the negative
   self-test. `pair_probe` cap 200,000 pairs; probe timeout 900 s.
 
-## 4. After-R1 verification (Branch A + DR9-F1)
+## 4. After-R1 verification (Branch A + DR9-F1) — code pin `3cdf71f` — **R1 FAIL: F13-4 P1 OPEN**
 
-(pending engineer R1 pin)
+### 4.1 Pin and build
+
+Code pin **`3cdf71f`** (`fix(repair): adopt negative-root cavity parity and pre/post pair
+reporting (DR13-T2)`, following `5008f69`; engineer report `b2dc8e1`). Built from a clean
+`git archive 3cdf71f` tree (`after_r1_src/`): release CLI + app 3m27s exit 0, `pair_probe`
+10.3 s exit 0, `mesh_inspect` (ui_harness bin) 2m51s exit 0. The full harness binary was not
+rebuilt for the suite (D-F13-5); only the targeted `ui_fix14_dragon_repair` case was run from
+the repo tree (harness sha `767d6754…`, below).
+
+| Binary | sha256 |
+|---|---|
+| `after_r1_pin/fettle` | `416ff1aa16c2ca8fc3592bfb1e60816bb26115708b41613c74a191dbdd80e61d` |
+| `after_r1_pin/fettle-app` | `e7186d0cabbe898616bb8e4bb6548509a8af8091bcf7239764402b149528f8cd` |
+| `after_r1_pin/pair_probe` | `5cc602d65769f95c27364d5416671259fc14cdd0e7b551cc0195bfa48e2399b1` |
+| `after_r1_pin/mesh_inspect` | `0da653471ca4b5dca2168ddb32daa8e901004bfb123a1649fa724f87cc760c01` |
+| repo-tree `fettle-ui-harness` (targeted case) | `767d6754842d915ec00da19ee310e5ea366524b2ff61cacd94771946d6339f14` |
+
+### 4.2 Gate run at `3cdf71f` (`after_r1/gate.json`, 13:34:28→13:58:0x) → **GATE FAIL**
+
+| Step | Result | Measured |
+|---|---|---|
+| `probes` (run 1) | FAIL (582.17 s) | 37/38 — sole failure a **tester-side check bug**: `cavity_no_geometry_change` required `exit == 0` for `cavity_owl_sub5`, which honestly exits 1 (residual 1,055 pairs) while keeping geometry unchanged. Gate fixed (exit condition; `cavity_sphere_status_exact` now also asserts exit 0) → **rerun PASS 542.36 s, 38/38** (`after_r1/probes_rerun_gate.json`; probe data identical) |
+| `fix9_targeted` | **FAIL** (629.86 s) | probes PASS 528.29 s (15/15 boolean probes: dragon 8.0–8.2 s, owlbear 26.6–39.0 s); kernel_validate PASS 37.51 s; repair_honesty PASS 37.31 s (branch `checked`: dragon partial 1,401; owlbear partial 1,037); corpus_boolean PASS 9.07 s; **combine_cli FAIL 16.83 s → F13-4** |
+| `checks` | PASS (187.12 s) | fmt ✓, clippy `-D warnings` ✓, layers ✓, license ✓, SPDX **103 files / 0 missing** ✓, docs **27/27** ✓, `cargo test --workspace` **334 passed / 0 failed / 0 ignored** ✓ (64 result lines, incl. `tests/shell_parity.rs`, `tests/branch_a_parity.rs`, `tests/repair_integrity.rs`, `phase35.rs`), `cargo build --release` ✓, static audit ✓ |
+
+### 4.3 After-R1 probe numbers (`after_r1/probes/summary.json`, 582 s; baseline in §2.1)
+
+| Probe | Exit | Wall s (base) | Verdict (base) | issues f/x/r · warn | Pairs in → out (base) | `Result:` line |
+|---|---|---|---|---|---|---|
+| `dragon_raw` | 1 | 15.77 (2.93) | `partially_repaired` (`repaired`) | 5/4/1 · 1 | 1401 → 1401 (1401 → 1401) | `Result: Partially repaired — 5 found, 4 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+| `dragon_repaired` | 1 | 13.93 (2.29) | `could_not_repair` (`checked`) | 1/0/1 · 1 | 1401 → 1401 | `Result: Could not repair — 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+| `owlbear_raw` | 1 | 26.73 (15.17) | `partially_repaired` (`partially_repaired`) | 8/6/2 · 0 | 785 → 1037 (785 → 1037) | `Result: Partially repaired — 8 found, 6 fixed, 2 remaining (open holes, self-intersections). Mesh is NOT watertight.` |
+| `owlbear_repaired` | 1 | 26.70 (15.05) | `could_not_repair` (`checked`) | 1/0/1 · 2 | 1055 → 1055 | `Result: Could not repair — 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+| `cube_spike_120k` | 1 | 1.12 (0.33) | `could_not_repair` (`clean`) | 1/0/1 · 0 | 6 → 6 | `Result: Could not repair — 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable.` |
+| `cavity_sphere` | 0 | 0.09 (0.12) | `checked` (`repaired`) | 0/0/0 · 1 | 0 → 0 | `Result: Checked — 1 warning, 0 issues to fix. Mesh is watertight.` |
+| `cavity_owl_sub5` | 1 | 24.45 (7.66) | `could_not_repair` (`repaired`) | 1/0/1 · 2 | 1055 → 1055 | `Result: Could not repair — 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` |
+| `inverted_sphere` | 0 | 0.05 (0.08) | `repaired` | 1/1/0 · 0 | 0 → 0 | `Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight.` |
+| `clean_cube` | 0 | 0.97 (0.39) | `clean` | 0/0/0 · 0 | 0 → 0 | `Result: Already clean — 0 issues found. Checked 120,000 triangles; the model was not changed.` |
+
+**Branch A (all 5, both `pre` and `post` `self_intersections_checked = true`, no
+`self_intersections_unchecked` note anywhere):** reported pair counts equal the independent
+ungated `pair_probe` counts; blocking `self_intersections` issue `outcome unfixed`, `count`
+= remaining pairs (1,401 / 1,401 / 1,037 / 1,055 / 6), `detail.intersecting_pairs` = remaining
+and `detail.found_pairs = 785` for the raw owlbear (pre≠post, D-F13-9); Found lines exactly
+`Found {found} self-intersections (blocking) — faces pass through each other.`; Could-not-fix
+lines exactly `… repair left all {n} intersecting triangle pairs unchanged. …` for the four
+pre==post fixtures and `Could not fix: 785 found, 1037 remain after repair (blocking) —
+intersecting triangle pairs changed during repair. …` for raw owlbear; legacy `issues_found[]`
+`self_intersection` message = Found line; thin-wall areas kept (dragon 19 both, owlbear_repaired
+223; owlbear raw not watertight so no thin-wall pass, as at baseline); no "overlapping shells"
+copy; kernel valid on all strict outputs; exit 1. **Timing:** the check adds 2 pair scans —
+dragon +11.6–12.8 s (1,401 pairs), owlbear +11.6 s (1.6M tris); all normal repairs stay under
+27 s.
+
+**DR9-F1 cavity (D-F13-8 negative-root parity):** `cavity_sphere` volume **31,363.279 →
+31,363.279 mm³** (baseline 35,651.990; +4,288.710), `cavity_owl_sub5` **4,110.054 → 4,110.054
+mm³** (baseline 4,646.048; +535.994); tri counts unchanged (6,176 / 1,600,970);
+`geometry_changed = false`; no `flipped_normals` issue, no `reoriented` / `flipped faces` /
+`flip_shells` copy, `actions_taken = []`; `pre/post.inverted_shells = 0/0` (baseline
+`cavity_sphere` pre 1); `check_mesh` `cavity_shells = 1` before **and after** (baseline 1 → 0);
+shells 2 and 5 preserved, negative-volume shell is the 2,144.355 / −267.997 mm³ cavity; outputs
+strict. `cavity_sphere` exact `Result: Checked — 1 warning, 0 issues to fix. Mesh is watertight.`
+`cavity_owl_sub5` is honestly `could_not_repair` (exit 1) because it carries the owlbear's
+1,055 inherited pairs — cavity parity itself holds (no flip, volume preserved). Control
+`inverted_sphere` still `Repaired`: `flipped_normals 3968 fixed`, −33,507.635 → +33,507.635,
+strict. Control `clean_cube` 120k: `clean`, checked true, 0 pairs, exact `Already clean` line,
+no note.
+
+**Probe-level verdict:** 38/38 checks pass on the rerun (Branch A 20 checks, cavity 12,
+controls 3, fixture/runner 3 → the full list in `after_r1/probes_rerun_gate.json`). The earlier
+baseline negative proof stands (§2.3): the same checks fail at `33eb9a8`.
+
+### 4.4 Targeted harness (`after_r1/harness_fix14/`) — `ui_fix14_dragon_repair` 6/6 PASS
+
+`tools/verify/ui_harness/src/fix14.rs` updated deliberately for Branch A (it encoded Branch B on
+the raw dragon):
+- `f14_dragon_report_honest_vs_scene`: a residual report (`Partially repaired` / `Could not
+  repair`) is honest when the report is not `clean`, the **scene is unchanged** (the engine's
+  `repair_for_ui` contract applies the repaired mesh only when the repair succeeds, so the raw
+  dragon stays 500,037 tris / not strict while the dialog shows `After: 500,040 tris, watertight,
+  …` and offers deep repair), and the harness scene measurement agrees with `check_mesh.py`.
+- `f14_dragon_status_thin_wall_digits`: status at completion == dialog `Result` == status after
+  `Close`, starting `Result: Partially repaired — ` and ending with the exact
+  ` Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` suffix; no unchecked-note suffix.
+
+Run against `after_r1_pin/{fettle,fettle-app}`: **PASS 6/6**, 22.79 s. Data: report `Result:
+Partially repaired — 5 found, 4 fixed, 1 remaining (self-intersections). Mesh is watertight but
+not cleanly printable. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.`; `items` include the
+exact Found/Could-not-fix lines and `Found 19 thin-wall areas …`; `deep_offer` true and
+`Try deep repair (slower)` present + enabled; `clean=false`; `strict_scene=false` (500,037 tris,
+unchanged); completion status == after-close status == dialog Result. Not run: the full 87-case
+suite (D-F13-5).
+
+### 4.5 Real-pointer capture on `:20` (`after_r1/ui/` — 8 PNGs + README)
+
+`cube_spike_120k.fettle` (120k-tri synthetic Branch A fixture) opened with `after_r1_pin/fettle-app`;
+real pointer: Objects row → `Modify ▸ Repair` → async busy `Repairing…` → report dialog →
+`Close`. Captured (OCR 2×): `Repair report — "cube_spike_120k"`; `Before:`/`After:` 120,000
+tris watertight; **`Found 6 self-intersections (blocking) — faces pass through each other.`**;
+**`Could not fix: 6 self-intersections (blocking) — repair left all 6 intersecting triangle
+pairs unchanged. … Try: fix the overlapping faces in a modelling tool or run deep repair.`**;
+**`Result: Could not repair — 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is
+watertight but not cleanly printable.`**; `Try deep repair (slower)` button visible; no
+"not checked" line; after `Close` the status bar shows the same canonical `Result:` sentence
+(visually truncated per UI-T4: `… watertight but not cl…`). Details/coordinates in
+`after_r1/ui/README.md`; OCR typos noted there (tesseract capitalises `Fix`/`Found`; CLI/JSON
+strings in `after_r1/probes/` are the exact source).
+
+### 4.6 OPEN FINDING F13-4 (P1) — `fettle combine` blocked on residual-intersection input
+
+`fix9_targeted` `combine_cli` (fix9 D-F9-1/D-F9-10, UX check 77, carried by PLAN D-F13-5)
+fails at `3cdf71f`: `fettle combine dragon_repaired.stl box10.stl --op merge` now exits 1 with
+`Combine blocked: input a (…/dragon_repaired.stl) still has 1 issue after repair
+(self-intersections). No output written.` and writes no output — baseline `33eb9a8` exits 0,
+writes the strict output (25,002,684 B) and prints `Note: the result inherits self-intersections
+from "dragon_repaired".` with `notes[]` `inherited_self_intersections`. Under Branch A the
+combine repair gate sees the residual `self_intersections` issue and blocks instead of
+tolerating *inherited* intersections per D-F9-1 (deep repair does not clear intra-shell pairs;
+observed: `deep repair finished: 1 round(s), 7.4 s, watertight=true` then blocked). The
+`fettle run` boolean probes (15/15) and `repair_honesty` pass, so the boolean engine path is
+fine; only the `combine` CLI gate regressed. Repro + outputs:
+`after_r1/findings/F13-4_combine_blocked.md`. **Needs an engineer fix commit; R1 cannot close
+while it is open.**
+
+### 4.7 Status after R1
+
+- Branch A (check 81, D-F13-1/2/9): **PASS** on probes (38/38), targeted harness 6/6 and the
+  real-pointer dialog; thin-wall gates fixed; copy matches UX_DELTA §1.1/§1.2 + D-F13-9.
+- DR9-F1 cavity parity (check 94, D-F13-3/8): **PASS** (volumes preserved 31,363.279 and
+  4,110.054, cavity_shells 1→1, inverted 0, no flip copy; truly inverted shell still fixed).
+- DR9-F2 (check 95, D-F13-4/7): **pending R2** — raw owlbear 785 → 1,037 one-pass, deep file
+  1,055, dragon 1,401 → 1,401; R2 target per D-F13-7 is a reduction vs 1,037 with every
+  addition attributed and watertight outcomes preserved.
+- **F13-4 (P1, OPEN)** blocks the R1 close.
 
 ## 5. After-R2 verification (DR9-F2)
 
@@ -225,10 +375,18 @@ run.
 
 | ID | Severity | Summary | Status |
 |---|---|---|---|
-| F13-1 | P1 (owner bundle / PLAN §2 DoD 1) | Branch A missing at `33eb9a8`: dragon (1,401 pairs) and owlbear (785→1,037 / 1,055 deep) report `Repaired`/`Checked` + `Note: self-intersections were not checked for meshes above 50,000 triangles.`; synthetic 120k single-shell fold (6 pairs) reports `Already clean`; pair counts never in the report | OPEN at baseline — R1 fix pending |
-| F13-2 | P1 (PLAN §2 DoD 2, DR9-F1) | Cavity repair flips the nested shell: `owl_sub5_out` 4,110.054 → 4,646.048 mm³ (960 flipped faces "fixed"), synthetic sphere-with-cavity 31,363.279 → 35,651.990 (2,208 flipped faces "fixed"); `inverted_shells` counts the legitimate cavity as inverted | OPEN at baseline — R1 fix pending |
-| F13-3 | P2 (PLAN §2 DoD 3, DR9-F2) | Repair adds intersecting pairs on the owlbear: raw 785 → 1,037 after one repair pass (deep file 1,055); `owlbear_repaired` kept at 1,055 | OPEN at baseline — R2 fix pending |
+| F13-1 | P1 (owner bundle / PLAN §2 DoD 1) | Branch A missing at `33eb9a8`: dragon (1,401 pairs) and owlbear (785→1,037 / 1,055 deep) report `Repaired`/`Checked` + `Note: self-intersections were not checked for meshes above 50,000 triangles.`; synthetic 120k single-shell fold (6 pairs) reports `Already clean`; pair counts never in the report | **CLOSED at `3cdf71f`** — rebuilt, checked=true, exact UX copy, residual blocking, no note, thin walls kept, verdict never Repaired; 38/38 probe checks (baseline 13 pass / 23 fail offline replay; full negative run 15/24), harness 6/6, dialog captured |
+| F13-2 | P1 (PLAN §2 DoD 2, DR9-F1) | Cavity repair flips the nested shell: `owl_sub5_out` 4,110.054 → 4,646.048 mm³ (960 flipped faces "fixed"), synthetic sphere-with-cavity 31,363.279 → 35,651.990 (2,208 flipped faces "fixed"); `inverted_shells` counts the legitimate cavity as inverted | **CLOSED at `3cdf71f`** — negative-root parity: volumes 31,363.279 → 31,363.279 and 4,110.054 → 4,110.054, cavity_shells 1→1, inverted 0/0, no flip copy, tris unchanged; inverted control still fixed |
+| F13-3 | P2 (PLAN §2 DoD 3, DR9-F2; D-F13-7) | Repair adds intersecting pairs on the owlbear: raw 785 → 1,037 after one repair pass (deep file 1,055); `owlbear_repaired` kept at 1,055 | OPEN — **R2** pending (D-F13-7: watertight is the hard constraint; target band normal ~1,015–1,026, deep ~1,025–1,044; no `post ≤ 785`) |
+| **F13-4** | **P1 OPEN (regression of fix9 check 77 / D-F9-1)** | `fettle combine dragon_repaired.stl box10.stl --op merge` at `3cdf71f` exits **1**, writes **no output**: `Combine blocked: input a (…) still has 1 issue after repair (self-intersections). No output written.` Baseline `33eb9a8`: exit 0, output written (25,002,684 B), `Note: the result inherits self-intersections from "dragon_repaired".` Combine blocks on the *inherited* residual pairs that Branch A now reports instead of carrying them through with the inherited note (D-F9-1). Repro: `after_r1/findings/F13-4_combine_blocked.md` | **OPEN at `3cdf71f`** — engineer fix needed; R1 cannot close |
 
 ## 7. Verdict
 
-IN PROGRESS — baseline recorded (all three workstreams fail at `33eb9a8`).
+**IN PROGRESS — R1 at `3cdf71f` NOT PASS: F13-4 (P1) open.** Baseline `33eb9a8` fails all three
+workstreams (F13-1/F13-2/F13-3, proven by the gate negative self-test). At `3cdf71f`:
+**Branch A (F13-1) and cavity parity (F13-2) verified fixed and closed** — probes 38/38 (from
+13 pass / 23 fail at baseline), workspace 334 tests 0 failed, targeted harness
+`ui_fix14_dragon_repair` 6/6, real-pointer dialog/status capture; hygiene checks pass.
+**Blocking:** **F13-4 (P1, OPEN)** — `fettle combine` regressed: it blocks on the inherited
+self-intersections (fix9 `combine_cli` step FAIL; baseline exits 0 + inherited note). **R2**
+(DR9-F2, D-F13-7 amended) not yet started. No verdict until F13-4 is fixed and R2 is verified.

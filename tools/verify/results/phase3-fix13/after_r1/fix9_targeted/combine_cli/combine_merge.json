@@ -1,0 +1,287 @@
+{
+  "combine": {
+    "a": "/home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl",
+    "b": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/combine_cli/box10.stl",
+    "error": null,
+    "error_reason": null,
+    "inputs": [
+      {
+        "actions_taken": [],
+        "combine": null,
+        "command": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/after_r1_pin/fettle combine /home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/combine_cli/box10.stl --op merge -o /home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/combine/combine_merge_out.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/combine_cli/combine_merge.json",
+        "deep": {
+          "elapsed_s": 7.147,
+          "rounds": 1,
+          "watertight": true
+        },
+        "file": "/home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl",
+        "geometry_changed": false,
+        "input": {
+          "triangles": 500040,
+          "volume_mm3": 352046.59502020566,
+          "watertight": true
+        },
+        "issues": [
+          {
+            "category": "self_intersections",
+            "count": 1401,
+            "detail": {
+              "intersecting_pairs": 1401
+            },
+            "fixed": "Could not fix: 1401 self-intersections (blocking) — repair left all 1401 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+            "found": "Found 1401 self-intersections (blocking) — faces pass through each other.",
+            "outcome": "unfixed",
+            "severity": "blocking"
+          }
+        ],
+        "issues_found": [
+          {
+            "code": "self_intersection",
+            "count": 1401,
+            "message": "Found 1401 self-intersections (blocking) — faces pass through each other."
+          }
+        ],
+        "kernel_checked": true,
+        "kernel_status": "NoError (volume 352046.595020)",
+        "kernel_valid": true,
+        "notes": [
+          {
+            "code": "deep_repair",
+            "level": "info",
+            "message": "Deep repair was used for dragon_repaired.stl."
+          }
+        ],
+        "post": {
+          "bbox_diag": 261.1473234993197,
+          "bbox_max": [
+            102.57644653320312,
+            199.99998474121094,
+            132.95114135742188
+          ],
+          "bbox_min": [
+            -1.2982309272047132e-7,
+            5.739428161177784e-6,
+            1.6100239008665085e-6
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 1500120,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": false,
+          "shells": 1,
+          "triangles": 500040,
+          "unit_warning": null,
+          "vertices": 250006,
+          "volume": 352046.59502020566,
+          "warnings": [],
+          "watertight": true
+        },
+        "pre": {
+          "bbox_diag": 261.1473234993197,
+          "bbox_max": [
+            102.57644653320312,
+            199.99998474121094,
+            132.95114135742188
+          ],
+          "bbox_min": [
+            -1.2982309272047132e-7,
+            5.739428161177784e-6,
+            1.6100239008665085e-6
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 1500120,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 1401,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 500040,
+          "unit_warning": null,
+          "vertices": 250006,
+          "volume": 352046.59502020566,
+          "warnings": [],
+          "watertight": true
+        },
+        "result": {
+          "issues_fixed": 0,
+          "issues_found": 1,
+          "issues_remaining": 1,
+          "simplify": null,
+          "status": "could_not_repair",
+          "triangles": 500040,
+          "volume_mm3": 352046.59502020566,
+          "warnings": 0,
+          "watertight": true
+        },
+        "schema": "fettle.repair-report/1",
+        "triangles_after": 500040,
+        "triangles_before": 500040,
+        "verdict": "could_not_repair",
+        "volume_after": 352046.59502020566,
+        "volume_before": 352046.59502020566,
+        "warnings": []
+      },
+      {
+        "actions_taken": [],
+        "combine": null,
+        "command": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/after_r1_pin/fettle combine /home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/combine_cli/box10.stl --op merge -o /home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/combine/combine_merge_out.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/combine_cli/combine_merge.json",
+        "file": "/home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/combine_cli/box10.stl",
+        "geometry_changed": false,
+        "input": {
+          "triangles": 12,
+          "volume_mm3": 1000.0000000000018,
+          "watertight": true
+        },
+        "issues": [],
+        "issues_found": [],
+        "kernel_checked": true,
+        "kernel_status": "NoError (volume 1000.000000)",
+        "kernel_valid": true,
+        "notes": [],
+        "post": {
+          "bbox_diag": 17.320508075688775,
+          "bbox_max": [
+            405.0,
+            405.0,
+            5.0
+          ],
+          "bbox_min": [
+            395.0,
+            395.0,
+            -5.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 36,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 12,
+          "unit_warning": null,
+          "vertices": 8,
+          "volume": 1000.0000000000018,
+          "warnings": [],
+          "watertight": true
+        },
+        "pre": {
+          "bbox_diag": 17.320508075688775,
+          "bbox_max": [
+            405.0,
+            405.0,
+            5.0
+          ],
+          "bbox_min": [
+            395.0,
+            395.0,
+            -5.0
+          ],
+          "boundary_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_faces": 0,
+          "inconsistent_edges": 0,
+          "input_vertices": 36,
+          "inverted_shells": 0,
+          "loose_vertices": 0,
+          "non_manifold_edges": 0,
+          "non_manifold_vertices": 0,
+          "scale_warning": false,
+          "self_intersections": 0,
+          "self_intersections_checked": true,
+          "shells": 1,
+          "triangles": 12,
+          "unit_warning": null,
+          "vertices": 8,
+          "volume": 1000.0000000000018,
+          "warnings": [],
+          "watertight": true
+        },
+        "result": {
+          "issues_fixed": 0,
+          "issues_found": 0,
+          "issues_remaining": 0,
+          "simplify": null,
+          "status": "clean",
+          "triangles": 12,
+          "volume_mm3": 1000.0000000000018,
+          "warnings": 0,
+          "watertight": true
+        },
+        "schema": "fettle.repair-report/1",
+        "triangles_after": 12,
+        "triangles_before": 12,
+        "verdict": "clean",
+        "volume_after": 1000.0000000000018,
+        "volume_before": 1000.0000000000018,
+        "warnings": []
+      }
+    ],
+    "minus": null,
+    "op": "merge",
+    "result": {
+      "triangles": 0,
+      "volume_mm3": 0.0,
+      "watertight": false
+    }
+  },
+  "command": "/home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/after_r1_pin/fettle combine /home/sheppe/.hermes/cache/scratch/fettle-bool/dragon_repaired.stl /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/combine_cli/box10.stl --op merge -o /home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/combine/combine_merge_out.stl --json /home/sheppe/projects/fettle/tools/verify/results/phase3-fix13/after_r1/fix9_targeted/combine_cli/combine_merge.json",
+  "file": "/home/sheppe/.hermes/cache/scratch/fettle-bool/tester/gate_outputs/fix9_targeted/combine/combine_merge_out.stl",
+  "input": {
+    "triangles": 500052,
+    "volume_mm3": 353046.59502020566,
+    "watertight": true
+  },
+  "issues": [
+    {
+      "category": "self_intersections",
+      "count": 1401,
+      "detail": {
+        "intersecting_pairs": 1401
+      },
+      "fixed": "Could not fix: 1401 self-intersections (blocking) — repair left all 1401 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "found": "Found 1401 self-intersections (blocking) — faces pass through each other.",
+      "input": "a",
+      "outcome": "unfixed",
+      "severity": "blocking"
+    }
+  ],
+  "notes": [
+    {
+      "code": "deep_repair",
+      "level": "info",
+      "message": "Deep repair was used for dragon_repaired.stl."
+    }
+  ],
+  "result": {
+    "issues_fixed": 0,
+    "issues_found": 1,
+    "issues_remaining": 1,
+    "simplify": null,
+    "status": "failed",
+    "triangles": 0,
+    "volume_mm3": 0.0,
+    "warnings": 0,
+    "watertight": false
+  },
+  "schema": "fettle.repair-report/1",
+  "simplify": null
+}

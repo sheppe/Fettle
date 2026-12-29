@@ -1,0 +1,5 @@
+  a: /home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/fixtures/dragon_repaired.stl — Already clean — 0 issues found.
+  b: box10.stl — Already clean — 0 issues found.
+Combine: merge (a, b): /home/sheppe/.hermes/cache/scratch/fettle-fix13/tester/fixtures/dragon_repaired.stl, box10.stl
+Result: Combined — merge; 500,052 triangles; volume 353,046.6 mm³; watertight.
+Note: the result inherits self-intersections from "dragon_repaired".
