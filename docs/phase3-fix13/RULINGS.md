@@ -29,3 +29,10 @@
 ## Rulings carried from earlier phases / this phase
 
 - D-F13-1…6 as in `PLAN.md` (Branch A via options; honest verdicts; cavity parity; repair adds no avoidable pairs (amended by D-F13-7); right-sized verification; baseline before fix).
+
+## Ruling D-F13-10 — F13-4: combine must still pass inherited residual self-intersections (fix9 D-F9-1 reinstated under Branch A)
+
+- **Tester R1 finding (P1):** at `3cdf71f`, `fettle combine dragon_repaired.stl box10.stl --op merge` exits 1 (`Combine blocked: input a (…) still has 1 issue after repair (self-intersections). No output written.`) where baseline `33eb9a8` exited 0, wrote the 25 MB output and carried `Note: the result inherits self-intersections from "dragon_repaired".` — because Branch A's honest repair report now has 1 remaining blocking issue and the combine gate treats any remaining issue as blocking (`F13-4`).
+- **Ruling:** D-F9-1 stands: **inherited self-intersections never block a boolean**. The combine gate must exempt residual self-intersections that were **already present in the operand before repair** (pre-repair pair count > 0): proceed with the boolean, write the output, and emit the inherited note (`inherited_self_intersections`, now on a checked/counted basis — 1,401 inherited pairs for the dragon). Other blocking issues (open holes etc.) and **new** self-intersections (pre == 0, post > 0) still block. Deep-repair attempt happens before deciding, as today, and its messaging must not say "blocked" when the gate proceeds.
+- Applies to `fettle combine` CLI gate and any shared combine policy helper; `fettle run`/app boolean paths already pass (fix9 probes `ui_fix15_boolean_dragon_subtract` still pass) — confirm no drift. Tester re-runs `fix9_targeted` (probes + combine_cli) at the R2 pin.
+
