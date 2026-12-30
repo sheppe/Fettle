@@ -1,0 +1,367 @@
+{
+ "name": "bowtie_thin",
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/baseline_gate/probes_work/fix15_fixtures/bowtie_thin.stl",
+ "input_sha256": "779400c7a408b8a8be076e828b62ccd6a901d0ecc82ef3e8b35a77eb66448e9a",
+ "deep_requested": false,
+ "max_rounds": null,
+ "max_time": null,
+ "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/baseline_gate/probes_work/fix15_fixtures/bowtie_thin.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repair.json",
+ "exit": 1,
+ "wall_s": 0.003,
+ "timeout": false,
+ "result_line": "Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (non-manifold vertices). Mesh is NOT watertight. Warning: thin walls \u2014 thinnest 0.4 mm < 0.8 mm.",
+ "stdout_tail": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nCould not fix: 1 non-manifold vertices (blocking) \u2014 fans were not separated (1 remain). Still the exported mesh is not watertight. Try: inspect bowtie vertex fans and re-run repair.\nFound 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Could not repair \u2014 1 found, 0 fixed, 1 remaining (non-manifold vertices). Mesh is NOT watertight. Warning: thin walls \u2014 thinnest 0.4 mm < 0.8 mm.\n",
+ "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/baseline_gate/probes_work/fix15_fixtures/bowtie_thin.stl\n[repair] repairing 56 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repaired.stl\n",
+ "report": {
+  "verdict": "could_not_repair",
+  "result": {
+   "status": "could_not_repair",
+   "triangles": 56,
+   "watertight": false,
+   "volume_mm3": 1999.9515302912632,
+   "issues_found": 1,
+   "issues_fixed": 0,
+   "issues_remaining": 1,
+   "warnings": 1,
+   "simplify": null
+  },
+  "pre": {
+   "input_vertices": 168,
+   "vertices": 31,
+   "triangles": 56,
+   "bbox_min": [
+    -10.0,
+    -10.0,
+    -10.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 34.64101615137755,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 1,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 1999.9515302912632,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 168,
+   "vertices": 31,
+   "triangles": 56,
+   "bbox_min": [
+    -10.0,
+    -10.0,
+    -10.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 34.64101615137755,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 1,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 1999.9515302912632,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues": [
+   {
+    "category": "nonmanifold_vertices",
+    "severity": "blocking",
+    "count": 1,
+    "outcome": "unfixed",
+    "found": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+    "fixed": "Could not fix: 1 non-manifold vertices (blocking) \u2014 fans were not separated (1 remain). Still the exported mesh is not watertight. Try: inspect bowtie vertex fans and re-run repair.",
+    "detail": {
+     "remaining": 1,
+     "separated": 0
+    }
+   },
+   {
+    "category": "thin_walls",
+    "severity": "warning",
+    "count": 2,
+    "outcome": "unchanged",
+    "found": "Found 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+    "fixed": null,
+    "detail": {
+     "areas": 2,
+     "min_thickness_mm": 0.4,
+     "threshold_mm": 0.8
+    }
+   }
+  ],
+  "notes": [],
+  "warnings": [],
+  "actions_taken": [],
+  "deep": null,
+  "triangles_before": 56,
+  "triangles_after": 56,
+  "volume_before": 1999.9515302912632,
+  "volume_after": 1999.9515302912632,
+  "geometry_changed": false,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 1999.951530)",
+  "issues_found": [
+   {
+    "code": "non_manifold_vertex",
+    "count": 1,
+    "message": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+   },
+   {
+    "code": "issue",
+    "count": 2,
+    "message": "Found 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+   }
+  ],
+  "issues_fixed": null,
+  "issues_remaining": null
+ },
+ "raw_deep": null,
+ "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repaired.stl",
+ "output_exists": true,
+ "output_sha256": "d7a63153bebc26c74a00dc87824146ff8f6853fda5924fefeccbbe6f098c29e1",
+ "pair_input": {
+  "triangles": 56,
+  "vertices": 31,
+  "strict_watertight": false,
+  "signed_volume": 1999.951530291263,
+  "thickness_ready": true,
+  "thickness_ready_expr": true,
+  "diag": {
+   "shells": 1,
+   "inverted_shells": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 1,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 1999.9515302912632
+  },
+  "pairs": {
+   "count": 0,
+   "distinct_faces": 0,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 2,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 999.9757651456316,
+     "triangles": 28
+    },
+    {
+     "signed_volume": 999.9757651456316,
+     "triangles": 28
+    }
+   ]
+  }
+ },
+ "pair_input_wall_s": 0.001,
+ "pairs_out": null,
+ "pair_output": {
+  "triangles": 56,
+  "vertices": 31,
+  "strict_watertight": false,
+  "signed_volume": 1999.951530291263,
+  "thickness_ready": true,
+  "thickness_ready_expr": true,
+  "diag": {
+   "shells": 1,
+   "inverted_shells": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 1,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 1999.9515302912632
+  },
+  "pairs": {
+   "count": 0,
+   "distinct_faces": 0,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 2,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 999.9757651456316,
+     "triangles": 28
+    },
+    {
+     "signed_volume": 999.9757651456316,
+     "triangles": 28
+    }
+   ]
+  }
+ },
+ "pair_output_wall_s": 0.001,
+ "new_vertex_stats": null,
+ "core_report": {
+  "verdict": "could_not_repair",
+  "result": {
+   "status": "could_not_repair",
+   "triangles": 56,
+   "watertight": false,
+   "volume_mm3": 1999.9515302912632,
+   "issues_found": 1,
+   "issues_fixed": 0,
+   "issues_remaining": 1,
+   "warnings": 1,
+   "simplify": null
+  },
+  "pre": {
+   "input_vertices": 168,
+   "vertices": 31,
+   "triangles": 56,
+   "bbox_min": [
+    -10.0,
+    -10.0,
+    -10.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 34.64101615137755,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 1,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 1999.9515302912632,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 168,
+   "vertices": 31,
+   "triangles": 56,
+   "bbox_min": [
+    -10.0,
+    -10.0,
+    -10.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 34.64101615137755,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 1,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 1999.9515302912632,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues": [
+   {
+    "category": "nonmanifold_vertices",
+    "severity": "blocking",
+    "count": 1,
+    "outcome": "unfixed",
+    "found": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+    "fixed": "Could not fix: 1 non-manifold vertices (blocking) \u2014 fans were not separated (1 remain). Still the exported mesh is not watertight. Try: inspect bowtie vertex fans and re-run repair.",
+    "detail": {
+     "remaining": 1,
+     "separated": 0
+    }
+   },
+   {
+    "category": "thin_walls",
+    "severity": "warning",
+    "count": 2,
+    "outcome": "unchanged",
+    "found": "Found 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+    "fixed": null,
+    "detail": {
+     "areas": 2,
+     "min_thickness_mm": 0.4,
+     "threshold_mm": 0.8
+    }
+   }
+  ],
+  "notes": [],
+  "warnings": [],
+  "actions_taken": [],
+  "deep": null,
+  "triangles_before": 56,
+  "triangles_after": 56,
+  "volume_before": 1999.9515302912632,
+  "volume_after": 1999.9515302912632,
+  "geometry_changed": false,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 1999.951530)",
+  "issues_found": [
+   {
+    "code": "non_manifold_vertex",
+    "count": 1,
+    "message": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+   },
+   {
+    "code": "issue",
+    "count": 2,
+    "message": "Found 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+   }
+  ],
+  "issues_fixed": null,
+  "issues_remaining": null
+ }
+}
