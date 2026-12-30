@@ -1,7 +1,13 @@
 # Phase 3.8-fix 7 (phase3-fix14) — Independent verification (DR14-T3)
 
-> **Status: IN PROGRESS — baseline recorded at `9cfd001` (fix13 code `919e0e3`); negative
-> self-test OK; R1 fix (DR14-T2) pending.**
+> **Status: R1 verified at engineer pin `d08c355` (`d09d076` + `d08c355`) — NOT PASS: one open
+> P1 finding F14-2 (thin-wall advisory dropped on the mixed owner outcome; UX check 96 expects
+> it; engineer report Q2 / coordinator ruling pending). Everything else in R1 (D-F14-3 deep-loop
+> honesty, D-F14-4 pair-validated bowtie split, D-F14-8 mixed outcome status/outcome) verified:
+> owner ship normal repair 29 → 25 pairs (0 new), NM 12 → 6, deep 2 rounds `no_progress` with
+> the exact UX sentence; gate at `d08c355`: probes 44/45 (only the thin-wall check fails),
+> fix13 re-baseline PASS, corpus unchanged, hygiene 359 tests PASS. R2 (research-gated 25
+> pre-existing pairs, DR-F14-1) pending.**
 >
 > Scope (PLAN D-F14-1…6, right-sized verification D-F14-5): the owner ship-model report —
 > normal repair of `DnD_-_Ship_2.stl` splits 12 bowtie vertices and **adds 28 intersecting
@@ -28,9 +34,9 @@
 | Gate | `tools/verify/phase3_fix14_gate.py` (`--stage baseline\|after`) | DONE |
 | Independent pair counter | `tools/verify/pair_probe/` (+ `--pairs-out` raw pair/vertex-bit dump) | DONE (sha `1e74728c…`) |
 | Baseline evidence | `tools/verify/results/phase3-fix14/baseline/` | DONE — gate PASS (negative self-test OK, 9/9 symptom checks fail, controls pass; hygiene 350 tests / SPDX 108/0 / docs 27/27) |
-| After-R1 evidence | `tools/verify/results/phase3-fix14/after_r1/` | PENDING (engineer DR14-T2 commits) |
+| After-R1 evidence | `tools/verify/results/phase3-fix14/after_r1/` | DONE at `d08c355`: gate FAIL (1 check: F14-2) — probes 44/45, fix13_rebaseline PASS, corpus PASS (0 deltas), checks PASS (359 tests / SPDX 108/0 / docs 27/27), UI capture |
 | After-R2 evidence | `tools/verify/results/phase3-fix14/after_r2/` | PENDING (R2) |
-| This report | `docs/phase3-fix14/VERIFICATION.md` | IN PROGRESS |
+| This report | `docs/phase3-fix14/VERIFICATION.md` | R1 section filled — R1 NOT PASS (F14-2 open) |
 
 ## 1. Method
 
@@ -149,29 +155,165 @@ ignored** ✓, release build ✓, static audit ✓. Baseline gate run: probes st
 38 pass / **9 fail = exactly the expected-fail list**; `negative_selftest.ok = true`;
 `GATE PASS` (exit 0) = the negative self-test holds.
 
-## 3. R1 expectations (filled after the DR14-T2 commits land)
+## 3. R1 expectations (from the rulings, not from the engineer's diff)
 
-- normal repair: pairs ≤ 29 (goal 29), NM vertices split or honestly left, honest verdict/copy;
-- deep: `rounds ≥ 2` with residual pairs, `stopped == "no_progress"`, honest sentence in the
-  report, `deep.watertight` = strict flag, verdict partial, exit 1;
-- budgets: `round_budget` on `--max-rounds 1`; honest no-crash on `--max-time 1`;
-- clean control: `stopped == "clean"`, rounds 1, exit 0, no warning;
-- `bowtie_thin`: 0 new pairs (clean split or honest unsplit), `bowtie_clear` / `pinch_3fan`
-  still clean, `cross_bowtie` no growth;
-- corpus deltas none or explained; hygiene green; real-pointer dialog/status capture.
+- D-F14-3: deep clean only when strict topology **and** checked self-intersections == 0 (unchecked →
+  strict topology as before); no-progress signature includes the pair count; `deep.rounds` counts
+  all rounds incl. the final no-progress one; additive `deep.stopped ∈ {clean, no_progress,
+  round_budget, time_budget}`; `deep.watertight` = strict flag only; on a no-progress stop with
+  blocking residual one sentence `Note: deep repair stopped after {rounds} round{s} — no further
+  progress: {residual}` through the shared builder (CLI == dialog == status, JSON `notes[]`
+  `deep_repair_no_progress`); verdict stays partial.
+- D-F14-4: bowtie split validates each candidate offset against the pair checker (face-id pairs,
+  no pair the pre-split mesh did not already have); if no candidate qualifies leave the vertex
+  unsplit; never increase the pair count; mixed copy per UX_DELTA §2; action count = vertices
+  actually split.
+- D-F14-8 (after R1-ruling): mixed outcome → NM issue outcome `partial` with
+  `{separated, remaining}`; decreased pair count → self_intersections outcome `partial`;
+  status `partially_repaired` when blocking remains and any issue is `partial`/`fixed`.
+- D-F14-2: honesty invariants unchanged (never Repaired while blocking; one sentence for
+  CLI/dialog/status; thin-wall warnings stay advisory); D-F14-7: the pre-existing pairs stay an
+  honest blocking residual in R1 (no geometry fix this phase); D-F14-9: fix13 owlbear raw numbers
+  may shift (re-baseline), dragon expected unchanged.
 
-## 4. After-R1 verification (DR14-T2 pin) — PENDING
+## 4. After-R1 verification (DR14-T2) — engineer code pin `d08c355` — **R1 NOT PASS: F14-2 open**
 
-*To be filled when the engineer's DR14-T2 commits land (code pin recorded, clean release
-rebuild with sha256s, full gate `--stage after`, findings with severity/evidence, verdict).*
+### 4.1 Pin and build
 
-## 5. Findings
+Engineer R1 commits: `d09d076` (`fix(repair): deep no-progress honesty + pair-validated bowtie
+split (DR14-T2)`) + `d08c355` (`fix(repair): D-F14-8 partial-progress verdict and self-pair
+outcome (DR14-T2)`), collected at `f5e20a2` (pin `d08c355`, `git diff d08c355 HEAD -- crates`
+empty at verification; report `docs/phase3-fix14/ENGINEER_R1_REPORT.md`). Built from clean
+`git archive d08c355` (`tester/after_r1_src2`, 2m30s, exit 0):
 
-| ID | Severity | Status |
+| Binary | sha256 |
+|---|---|
+| `after_r1_pin2/fettle` | `47766d993f1e5da790a6254dfe137a6a7d5ce45fc897227ce0d1f9e44c3369f6` |
+| `after_r1_pin2/fettle-app` | `55426d010a457cda06b0ef72188ac1cefb5772a717813a83f51273ec3385a2a6` |
+| `pair_probe` (same as baseline) | `1e74728c…` |
+
+An intermediate pin `d09d076` was also built and probed (fettle `3dceb67…`): it exposed F14-1
+(status derivation D-F14-8 not yet implemented) and F14-3 (deep NM copy) — both fixed in
+`d08c355` (below). All after-R1 evidence in `after_r1/` is for `d08c355`.
+
+### 4.2 Probes at `d08c355` (`after_r1/probes/summary.json`, 8.2 s)
+
+| Probe | Exit | Wall s (base) | Verdict | Pairs in → out (base) | NM 12→ | `Result:` / deep |
+|---|---|---|---|---|---|---|
+| `owner_normal` | 1 | 1.36 (1.65) | `partially_repaired` (`partially_repaired`) | **29 → 25** (29 → 57) | 12 → **6** | `Result: Partially repaired — 2 found, 0 fixed, 2 remaining (self-intersections, non-manifold vertices). Mesh is NOT watertight.` — **no** `Warning: thin walls …` (F14-2) |
+| `owner_deep` | 1 | 2.33 (2.11) | `partially_repaired` | 29 → 25 (29 → 57) | 12 → 6 | `deep {rounds: 2, watertight: false, elapsed_s: 1.316, stopped: "no_progress"}` → same Result + ` Note: deep repair stopped after 2 rounds — no further progress: 25 self-intersections (blocking) and non-manifold vertices remain.` |
+| `owner_deep_max1` | 1 | 1.71 | `partially_repaired` | 29 → 25 | 12 → 6 | `deep {rounds: 1, watertight: false, stopped: "round_budget"}` (no stop note) |
+| `owner_deep_time1` | 1 | 2.02 | `partially_repaired` | 29 → 25 | 12 → 6 | `deep {rounds: 1, watertight: false, stopped: "time_budget"}` |
+| `clean_box_repair` | 0 | 0.004 | `clean` | 0 → 0 | — | `Result: Already clean — 0 issues found. Checked 12 triangles; the model was not changed.` |
+| `clean_box_deep` | 0 | 0.003 | `clean` | 0 → 0 | — | `deep {rounds: 1, watertight: true, stopped: "clean"}`, no note |
+| `bowtie_clear` | 0 | 0.003 | `repaired` | 0 → 0 | 1 → 0 | `Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight.` |
+| `bowtie_thin` | 1 | 0.004 | `could_not_repair` | **0 → 0** (0 → 6) | 1 → 1 | split refused (all ladder candidates cross the slot wall → vertex left unsplit): `Could not fix: 1 non-manifold vertices (blocking) — fans were not separated (1 remain). …`, `Result: Could not repair — 1 found, 0 fixed, 1 remaining (non-manifold vertices). Mesh is NOT watertight.` |
+| `pinch_3fan` | 0 | 0.003 | `repaired` | 0 → 0 | 1 → 0 | `Result: Repaired — 1 found, 1 fixed, 0 remaining. Mesh is watertight.` |
+| `cross_bowtie` | 0 | 0.004 | `repaired` | 8 → 0 (8 → 0) | 1 → 0 | merge resolves the slab crossing + bowtie split; pairs 0 |
+
+**D-F14-4 / D-F14-8 verified on the owner file:** pairs **29 → 25** (0 new face pairs — the
+surviving 25 are pre-existing face pairs, 4 pre-existing pairs resolved; `pair_probe` agrees),
+NM **12 → 6** (`split_bowtie_vertices ×6` action; `detail {separated: 6, remaining: 6}`; mixed
+UX §2 sentence exact in JSON, CLI, dialog), `self_intersections` issue = `partial` (count 25,
+`detail {found_pairs: 29, intersecting_pairs: 25}`, copy `Could not fix: 25 self-intersections
+(blocking) — 4 of 29 intersecting triangle pairs resolved; 25 remain. …`), NM issue = `partial`,
+`found = fixed + remaining` arithmetic `2 = 0 + 2` (both partial), verdict/status
+`partially_repaired`, exit 1, never `Repaired`/`Checked`; volume 690,938.503 → 690,938.509
+(+0.006 mm³, 24,918 tris); output not strict (6 NM remain).
+**D-F14-3 verified:** deep `rounds 2` (`elapsed_s 1.316`), `stopped "no_progress"`,
+`watertight false` == strict topology flag (not a clean claim), `notes[]` =
+`deep_repair_no_progress / info` with the exact sentence, appended to the stdout Result line
+(`… Mesh is NOT watertight. Note: deep repair stopped after 2 rounds — no further progress: 25
+self-intersections (blocking) and non-manifold vertices remain.`), no duplicate warning; no
+`deep_repair_no_progress` note for the clean control or the budget stops; `--max-rounds 1` →
+`round_budget`, `--max-time 1` → `time_budget` (exit 1, valid JSON, no crash, rounds 1).
+**Controls:** clean box clean (repair + deep `stopped clean`); `bowtie_clear`, `pinch_3fan`
+split clean; `cross_bowtie` 8 → 0.
+
+**Probe checks: 44 / 45 PASS.** The single failure is `owner_normal_thin_walls_kept` (F14-2):
+no `thin_walls` issue in the report (baseline: 362), no `Warning: thin walls — thinnest 0.01 mm
+< 0.8 mm.` suffix in the Result sentence (baseline had it) — the repair thickness pass runs
+only on strict topology and the mixed output keeps 6 NM vertices.
+
+### 4.3 Gate at `d08c355` (`after_r1/gate.json`) — **GATE FAIL (exit 1): 1 check**
+
+| Step | Result | Measured |
 |---|---|---|
-| — | — | baseline findings are the owner symptoms (to be recorded as F14-N at R1 evaluation: F14-1 bowtie split adds pairs, F14-2 deep stops without honest stop reason) |
+| `probes` | **FAIL** (8.2 s) | 45 checks, 44 pass, **1 fail: `owner_normal_thin_walls_kept`** (F14-2) |
+| `fix13_rebaseline` | **PASS** | 10/11 probes re-run at the pin (781 s); only owlbear raw moved (see 4.4); dragon unchanged; honesty invariants ok (pairs ≤ recorded fix13-after reference, never Repaired/Checked with pairs); evaluated via `--reuse-fix13` on the same-binary summary (sha-checked) after fixing a tester-side predicate bug (the invariant had compared post pairs to the *raw* input, but owlbear raw legitimately grows vs 785 by design) |
+| `corpus_sweep` | **PASS** (1.3 s) | 321/321, **histogram identical to baseline** (`clean 26 · checked 20 · repaired 250 · flagged 25`), **0 deltas**, 0 timeouts/errors, no zero-remaining-nonwatertight, no partial-with-zero-remaining |
+| `checks` | **PASS** (301.8 s) | fmt ✓, clippy ✓, layers ✓, license ✓, SPDX **108/0** ✓, docs **27/27** ✓, workspace tests **359 passed / 0 failed / 0 ignored** (+9 new: 5 bowtie-split validation tests, 4 deep-loop tests) ✓, release build ✓, static audit ✓ (clean `git archive d08c355` tree, untracked corpus symlinked for check_docs) |
+
+### 4.4 fix13 re-baseline at the fix14 pin (D-F14-9) — `after_r1/fix13_probes/`
+
+Targeted fix13 probes re-run with the `d08c355` binary (same owner fixtures, same `pair_probe`):
+
+| probe | fix13 after (`919e0e3`) | at `d08c355` | cause |
+|---|---|---|---|
+| `dragon_raw` / `dragon_repaired` / `dragon_raw_deep` | 1,401 → 1,401 each | **unchanged** (1,401 → 1,401; NM 5 → 0; deep rounds 2 + exact note `…1401 self-intersections (blocking) remain.`) | 5/5 split candidates accepted |
+| `owlbear_raw` (normal) | 785 → 1,020; NM 24 → 0; split 20; `Partially repaired — 8 found, 6 fixed, 2 remaining` | **785 → 960; NM 24 → 12; split 8** (pinch 7 unchanged; fill 116); `Partially repaired — 8 found, 5 fixed, 3 remaining (open holes, self-intersections, non-manifold vertices). Mesh is NOT watertight.` | D-F14-4: vertices with no pair-safe ladder candidate stay unsplit (bowtie split validation) |
+| `owlbear_raw_deep` | 785 → 1,035; NM 24 → 0; rounds 2 stopped no_progress | **785 → 975; NM 24 → 12; rounds 3**, `stopped "no_progress"`, deep watertight false; Result `… 8 found, 6 fixed, 2 remaining (self-intersections, non-manifold vertices). Mesh is NOT watertight. Note: deep repair stopped after 3 rounds — no further progress: 975 self-intersections (blocking) and non-manifold vertices remain.` | same |
+| `owlbear_repaired` | 1,055 → 1,055 | unchanged (1,055 → 1,055) | no NM vertices |
+| `cube_spike_120k`, cavity probes, inverted, clean cube | 6, 0/4,110.054/31,363.279, 0 | unchanged | — |
+
+### 4.5 Real-pointer capture on `:20` (`after_r1/ui/` — 9 PNGs + README)
+
+Owner `DnD_-_Ship_2.stl` (via `.fettle` wrapper) in the `d08c355` app: `Modify ▸ Repair`
+(synchronous) → `Repair report — "DnD_-_Ship_2"`: `Before/After: 24,918 tris, not watertight,
+volume 690,938.5 mm³`; `Found 29 self-intersections (blocking) …`; `Could not fix: 25
+self-intersections (blocking) — 4 of 29 intersecting triangle pairs resolved; 25 remain. …`;
+`Found 12 non-manifold vertices (blocking) …`; `Could not fix: 12 non-manifold vertices
+(blocking) — separated 6 of 12; 6 still have touching fans after export. …` (UX §2);
+`Result: Partially repaired — 2 found, 0 fixed, 2 remaining (self-intersections, non-manifold
+vertices). Mesh is NOT watertight.`; `Try deep repair (slower)` + `Close`; busy card
+`Deep repairing… 2/5 rounds · 0.8 s`; deep dialog Result ends with the exact
+`Note: deep repair stopped after 2 rounds — no further progress: 25 self-intersections
+(blocking) and non-manifold vertices remain.`; `Close` → status bar shows the same
+`Result: Partially repaired — …` sentence (visually truncated per UI-T4). CLI == dialog ==
+status sentence; app and CLI numbers equal (Found 29, 25 remain, 12/6 NM — no ±1 difference at
+this pin). **No thin-wall line anywhere** (F14-2). README in that directory has coordinates.
+
+### 4.6 Findings at R1
+
+| ID | Severity | Status | Summary / evidence |
+|---|---|---|---|
+| F14-1 | P1 | **CLOSED at `d08c355`** (was open at `d09d076`) | D-F14-8 not implemented at `d09d076`: ship verdict `could_not_repair`, `self_intersections` outcome `unfixed` although 29 → 25. Fixed in `d08c355` (`progressed = fixed>0 || any partial`): verdict `partially_repaired`, si outcome `partial`; probes + dialog confirm |
+| F14-3 | P2 | **CLOSED at `d08c355`** (was open at `d09d076`) | deep report `issues[]` used the old deep fallback copy `Could not fix: 12 non-manifold vertices (blocking) — 6 vertex/vertices still have touching fans after deep repair. …` (dialog showed it). Fixed in `d08c355`: deep NM item uses the UX §2 mixed sentence (probe JSON + `08_deep_bottom.png`) |
+| **F14-2** | **P1 OPEN** | **open at `d08c355` — blocks R1 PASS** | **Thin-wall advisory dropped on the mixed owner outcome.** Baseline `9cfd001`: ship report had `thin_walls` (362 areas) + `Warning: thin walls — thinnest 0.01 mm < 0.8 mm.` in the Result/JSON/issues/dialog. At `d08c355`: no thin-wall pass (repair thickness pass runs only on strict topology; the mixed output keeps 6 NM vertices) → no `thin_walls` issue, no `Warning: thin walls …` suffix, dialog has no `Found 362 thin-wall areas …` line. UX_DELTA check 96 expects `Found 362 thin-wall areas (warning) …` + the Result suffix at this pin; D-F14-2 says thin-wall warnings stay advisory. Engineer report Q2 asks for a ruling. Repro: `after_r1/probes/owner_normal.json` (`thin_walls` issue absent; Result line without suffix), `after_r1/ui/04_dialog.png`. **Disposition needed:** either repair computes the thin-wall advisory despite remaining NM vertices (then this check passes), or the coordinator/UX rule that the owner thin-wall warning is conditional on full split and amend check 96 — then the test check is relaxed accordingly with the ruling cited |
+
+Residual (not a finding, per D-F14-7): the 25 (was 29) pre-existing pairs at the seam clusters
+remain the honest blocking residual (R2 research-gated, DR-F14-1); the 6 unsplit bowtie
+vertices are the honest D-F14-4 result; no geometry fix expected in R1.
+
+### 4.7 Status after R1
+
+- D-F14-3 deep-loop honesty (rounds 2, `stopped no_progress`, exact sentence, `watertight` =
+  strict flag, budgets, clean control): **PASS**.
+- D-F14-4 pair-validated bowtie split (29 → 25, 0 new pairs, NM 12 → 6 mixed, `bowtie_thin`
+  refuses cleanly, controls unchanged): **PASS**.
+- D-F14-8 mixed status/outcomes: **PASS** at `d08c355`.
+- D-F14-9 re-baseline (owlbear 960/975, dragon unchanged) and corpus unchanged: **PASS**.
+- **F14-2 thin-wall advisory: OPEN (P1)** → **R1 verdict NOT PASS** pending fix or ruling.
+
+## 5. Findings (all phases)
+
+| ID | Severity | Phase | Status |
+|---|---|---|---|
+| F14-B1 (owner symptom) | P1 | baseline | **CLOSED at `d08c355`** — bowtie split added 28 pairs (29 → 57); now 29 → 25, 0 new pairs (D-F14-4) |
+| F14-B2 (owner symptom) | P1 | baseline | **CLOSED at `d08c355`** — deep stopped after 1 round with no reason; now rounds 2, `stopped no_progress`, exact UX sentence, `watertight` = strict flag (D-F14-3) |
+| F14-1 | P1 | R1 `d09d076` | **CLOSED in `d08c355`** — D-F14-8 verdict/outcome not implemented at `d09d076` |
+| F14-3 | P2 | R1 `d09d076` | **CLOSED in `d08c355`** — deep NM item used the old `vertex/vertices … after deep repair` copy |
+| **F14-2** | **P1** | R1 `d08c355` | **OPEN** — thin-wall advisory (362 areas + `Warning: thin walls …` suffix; UX check 96) dropped on the mixed owner outcome; repro `after_r1/probes/owner_normal.json`, `after_r1/ui/04_dialog.png`; fix (compute advisory despite NM residue) or coordinator/UX ruling amending check 96 needed |
 
 ## 6. Verdict
 
-**IN PROGRESS** — baseline `9cfd001` reproduces the owner symptoms exactly (negative
-self-test OK); R1 verification pending.
+**R1 at `d08c355`: NOT PASS — 1 open P1 finding (F14-2).** Baseline `9cfd001` reproduced the
+owner symptoms (negative self-test OK: 9/9 expected-fail checks, controls pass). At `d08c355`
+the owner's two complaints are verified fixed: the bowtie split no longer adds pairs (29 → 25,
+0 new; NM 12 → 6 with exact UX §2 mixed copy; `partially_repaired` per D-F14-8) and deep runs 2
+rounds to an honest `no_progress` stop with the exact UX §1 sentence (budget stops and the clean
+control correct). Gate: probes 44/45 (only the thin-wall check fails), fix13 re-baseline PASS
+(owlbear 960/975 per D-F14-9, dragon unchanged), corpus unchanged (321 cases), hygiene 359
+tests / SPDX 108/0 / docs 27/27. **R1 cannot pass while F14-2 is open**; after the engineer's
+fix (or a coordinator/UX ruling on the owner thin-wall advisory) re-run the gate at the new pin.
+R2 remains research-gated (25 pre-existing seam pairs; DR-F14-1).
