@@ -9,6 +9,7 @@
 //! `face_components`.
 //!
 //! Usage: pair_probe <file.stl> [--cap N] [--max-shells N] [--pairs-out FILE]
+//!        pair_probe --predicate-check    (D-F14-10 thickness_ready truth table)
 //! Prints one JSON object on stdout. `--pairs-out` additionally writes the raw
 //! pair list [(face_a, face_b)] with the f32-bit vertex coordinates of every
 //! face involved, so callers can tell which pairs touch vertices that did not
@@ -29,8 +30,62 @@ fn arg_num(args: &[String], flag: &str, default: usize) -> usize {
         .unwrap_or(default)
 }
 
+fn predicate_check() {
+    // Independent truth table for fettle_geom::thickness_ready (D-F14-10) and
+    // strict_watertight, from the tester's own binary.
+    let valid = fettle_geom::Diagnostics {
+        triangles: 12,
+        volume: 1.0,
+        ..fettle_geom::Diagnostics::default()
+    };
+    let mut rows: Vec<serde_json::Value> = Vec::new();
+    let mut push = |name: &str, d: &fettle_geom::Diagnostics, want_tr: bool, want_strict: bool| {
+        let tr = fettle_geom::thickness_ready(d);
+        let st = fettle_geom::strict_watertight(d);
+        rows.push(json!({
+            "case": name, "thickness_ready": tr, "strict_watertight": st,
+            "want_thickness_ready": want_tr, "want_strict_watertight": want_strict,
+            "ok": tr == want_tr && st == want_strict,
+        }));
+    };
+    push("valid", &valid, true, true);
+    let mut nmv = valid.clone();
+    nmv.non_manifold_vertices = 1;
+    push("nm_vertex_only", &nmv, true, false);
+    let mut nmv_si = nmv.clone();
+    nmv_si.self_intersections = 5;
+    nmv_si.self_intersections_checked = true;
+    push("nm_vertex_plus_pairs", &nmv_si, true, false);
+    let mut si = valid.clone();
+    si.self_intersections = 5;
+    si.self_intersections_checked = true;
+    push("pairs_only", &si, true, true);
+    for (name, mut f) in [
+        ("triangles_zero", (|d: &mut fettle_geom::Diagnostics| d.triangles = 0) as fn(&mut fettle_geom::Diagnostics)),
+        ("boundary_edges", |d: &mut fettle_geom::Diagnostics| d.boundary_edges = 1),
+        ("non_manifold_edges", |d: &mut fettle_geom::Diagnostics| d.non_manifold_edges = 1),
+        ("inconsistent_edges", |d: &mut fettle_geom::Diagnostics| d.inconsistent_edges = 1),
+        ("degenerate_triangles", |d: &mut fettle_geom::Diagnostics| d.degenerate_triangles = 1),
+        ("volume_zero", |d: &mut fettle_geom::Diagnostics| d.volume = 0.0),
+        ("volume_negative", |d: &mut fettle_geom::Diagnostics| d.volume = -1.0),
+    ] {
+        let mut d = valid.clone();
+        f(&mut d);
+        push(name, &d, false, false);
+    }
+    let all_ok = rows.iter().all(|r| r["ok"].as_bool() == Some(true));
+    println!("{}", json!({"predicate_check": "thickness_ready", "all_ok": all_ok, "rows": rows}));
+    if !all_ok {
+        std::process::exit(1);
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--predicate-check") {
+        predicate_check();
+        return;
+    }
     let path = match args.first() {
         Some(p) if !p.starts_with("--") => p.clone(),
         _ => {
@@ -185,6 +240,14 @@ fn main() {
             "volume": d.volume,
         },
         "strict_watertight": strict,
+        // D-F14-10 predicate: library fn + tester's inline copy (must agree).
+        "thickness_ready": fettle_geom::thickness_ready(&d),
+        "thickness_ready_expr": d.triangles > 0
+            && d.degenerate_triangles == 0
+            && d.boundary_edges == 0
+            && d.non_manifold_edges == 0
+            && d.inconsistent_edges == 0
+            && d.volume > 0.0,
         "signed_volume": volume,
         // ungated pair count via fettle_geom::find_intersecting_pairs
         "pairs": {

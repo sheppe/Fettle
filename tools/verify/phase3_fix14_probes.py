@@ -264,12 +264,31 @@ def fx_cross_bowtie():
     return tris
 
 
+def fx_closed_pin_thin():
+    """Closed mesh whose only defect is a residual vertex-only pinch: two 10 mm cubes
+    touching at the corner (10,10,10) (2-fan bowtie) plus a tiny 0.03 mm cube tucked
+    inside the second cube next to that corner (blocks every ladder placement, so the
+    vertex stays unsplit).  closed + NM vertices + a 0.03 mm wall -> D-F14-10 says the
+    thin-wall advisory must be present."""
+    return (box((0.0, 0.0, 0.0), (10.0, 10.0, 10.0))
+            + box((10.0, 10.0, 10.0), (20.0, 20.0, 20.0))
+            + box((10.0001, 10.0001, 10.0001), (10.0301, 10.0301, 10.0301)))
+
+
+def fx_open_thick_box():
+    """Open box (bottom face missing, 8 tris, boundary edges) that is 10 mm thick:
+    repair closes it; the closed thick result must carry no thin-wall advisory."""
+    return box((0.0, 0.0, 0.0), (10.0, 10.0, 10.0))[4:]
+
+
 FIXTURES = {
     "clean_box": fx_clean_box,
     "bowtie_clear": fx_bowtie_clear,
     "bowtie_thin": fx_bowtie_thin,
     "pinch_3fan": fx_pinch_3fan,
     "cross_bowtie": fx_cross_bowtie,
+    "closed_pin_thin": fx_closed_pin_thin,
+    "open_thick_box": fx_open_thick_box,
 }
 
 
@@ -308,6 +327,8 @@ def compact_pair(d):
     return {
         "triangles": d.get("triangles"), "vertices": d.get("vertices"),
         "strict_watertight": d.get("strict_watertight"), "signed_volume": d.get("signed_volume"),
+        "thickness_ready": d.get("thickness_ready"),
+        "thickness_ready_expr": d.get("thickness_ready_expr"),
         "diag": {k: diag.get(k) for k in (
             "shells", "inverted_shells", "self_intersections", "self_intersections_checked",
             "watertight", "boundary_edges", "non_manifold_edges", "non_manifold_vertices",
@@ -506,7 +527,7 @@ def main():
 
     # ---- synthetic fixtures (needed for P4/P6) ----
     if any(want(n) for n in ("clean_box_repair", "clean_box_deep", "bowtie_clear", "bowtie_thin",
-                             "pinch_3fan", "cross_bowtie")):
+                             "pinch_3fan", "cross_bowtie", "closed_pin_thin", "open_thick_box")):
         summary["fixtures"] = gen_fixtures(work / "gen")
         for k, f in summary["fixtures"].items():
             print(f"[fixture {k}] {f['triangles']} tris {f['bytes']} B sha {f['sha256'][:16]}", flush=True)
@@ -563,7 +584,8 @@ def main():
             fettle, pair_bin, "clean_box_deep", cb, work, args.timeout, deep=True))
 
     # P6 — synthetic bowtie / pinch / crossing fixtures
-    for fx in ("bowtie_clear", "bowtie_thin", "pinch_3fan", "cross_bowtie"):
+    for fx in ("bowtie_clear", "bowtie_thin", "pinch_3fan", "cross_bowtie",
+               "closed_pin_thin", "open_thick_box"):
         if fx in summary["fixtures"]:
             path = Path(summary["fixtures"][fx]["path"])
             run(fx, lambda fx=fx, path=path: record_repair_probe(

@@ -372,6 +372,52 @@ def deep_no_progress_text(rec):
     return bool(note_ok and line_ok)
 
 
+def thin_found_text(areas, min_mm, threshold):
+    label = "thin-wall area" if areas == 1 else "thin-wall areas"
+    return (f"Found {areas} {label} (warning) — thinnest wall {min_mm:.2f} mm, below the "
+            f"{threshold:.2f} mm threshold; the print may be fragile or fail.")
+
+
+def thin_suffix(min_mm, threshold):
+    return (f"Warning: thin walls — thinnest {parse_number(min_mm)} mm < "
+            f"{parse_number(threshold)} mm.")
+
+
+def thin_issue_ok(rec, expect_areas=None, expect_min=None, expect_thr=0.8):
+    """D-F14-10 / UX thin-wall advisory issue: warning, unchanged, exact counts/detail/found
+    sentence; never a blocking outcome and never auto-fixed."""
+    issue = issue_by(rec, "thin_walls")
+    if issue is None:
+        return False, "no thin_walls issue"
+    det = issue.get("detail") or {}
+    areas, mn, thr = det.get("areas"), det.get("min_thickness_mm"), det.get("threshold_mm")
+    detail = {"severity": issue.get("severity"), "outcome": issue.get("outcome"),
+              "count": issue.get("count"), "detail": det, "found": issue.get("found"),
+              "fixed": issue.get("fixed")}
+    ok = (issue.get("severity") == "warning" and issue.get("outcome") == "unchanged"
+          and areas is not None and issue.get("count") == areas and thr == expect_thr
+          and mn is not None)
+    if expect_areas is not None:
+        ok &= areas == expect_areas
+    if expect_min is not None:
+        ok &= abs(float(mn) - expect_min) < 1e-9
+    if ok:
+        ok &= issue.get("found") == thin_found_text(areas, float(mn), float(thr))
+        ok &= not (issue.get("fixed") or "")
+    return bool(ok), detail
+
+
+# Checks added for phase3-fix14 R2 (D-F14-10 thin-wall scope); they need the R2 binaries and
+# are not part of the baseline negative self-test (baseline gate.json was recorded with the
+# 45-check probe set at 9cfd001 and stays untouched).
+R2_ONLY_CHECKS = {
+    "owner_normal_notes_empty", "owner_deep_thin_walls_kept", "owner_deep_suffix_order",
+    "owner_deep_notes_exact", "owner_deep_thin_is_issue_not_warning",
+    "clean_box_no_thin_advisory", "bowtie_thin_thin_advisory", "closed_pin_thin_scope",
+    "open_thick_box_control", "thin_advisory_matches_thickness_ready",
+}
+
+
 def evaluate_probes(summary, stage="baseline"):
     probes = summary.get("probes") or {}
     checks = {}
@@ -467,10 +513,17 @@ def evaluate_probes(summary, stage="baseline"):
         str({**{k: diag_out(n, k) for k in ("boundary_edges", "non_manifold_edges",
                                             "non_manifold_vertices", "inconsistent_edges")},
              "strict": out_strict}))
-    thin = issue_by(n, "thin_walls")
+    ok_thin, thin_detail = thin_issue_ok(n, expect_areas=OWNER_THIN_AREAS, expect_min=0.01)
+    suffix = thin_suffix(0.01, 0.8) if ok_thin else None
     add("owner_normal_thin_walls_kept",
-        thin is not None and thin.get("count") == OWNER_THIN_AREAS and thin.get("outcome") == "unchanged",
-        str(None if thin is None else (thin.get("count"), thin.get("outcome"))))
+        ok_thin and suffix is not None and (n.get("result_line") or "").endswith(" " + suffix)
+        and "Note:" not in (n.get("result_line") or ""),
+        str(thin_detail) + f" | suffix_ok={bool(suffix and (n.get('result_line') or '').endswith(' ' + suffix))}")
+    if ok_thin and suffix:
+        n_notes = rep.get("notes") or []
+        add("owner_normal_notes_empty",
+            not any(x.get("code") == "deep_repair_no_progress" for x in n_notes if isinstance(x, dict))
+            and not rep.get("notes"), str(n_notes))
     add("owner_normal_split_reported", post_nm == max(0, OWNER_NM_VERTS - split)
         and 0 <= split <= OWNER_NM_VERTS,
         f"split_action={split} post_nm={post_nm}")
@@ -517,6 +570,25 @@ def evaluate_probes(summary, stage="baseline"):
     add("owner_deep_report_matches_probe",
         get(drep, "post", "self_intersections") == diag_out(d, "self_intersections") == pair_out(d),
         f"report {get(drep, 'post', 'self_intersections')} probe {pair_out(d)}")
+    ok_dthin, dthin_detail = thin_issue_ok(d, expect_areas=OWNER_THIN_AREAS, expect_min=0.01)
+    dsuffix = thin_suffix(0.01, 0.8) if ok_dthin else None
+    dl = d.get("result_line") or ""
+    order_ok = bool(dsuffix and dl.endswith(" " + dsuffix + " " + (want_note or "\x00")))
+    add("owner_deep_thin_walls_kept", ok_dthin and bool(dsuffix) and (dsuffix in dl),
+        str(dthin_detail))
+    add("owner_deep_suffix_order", order_ok,
+        f"line={dl!r} want_note={want_note!r}")
+    d_notes = drep.get("notes") or []
+    d_warn = drep.get("warnings") or []
+    add("owner_deep_notes_exact",
+        len(d_notes) == 1 and d_notes[0].get("code") == "deep_repair_no_progress"
+        and d_notes[0].get("level") == "info"
+        and not any("further progress" in str(w).lower() or "deep repair stopped" in str(w).lower()
+                    for w in d_warn),
+        f"notes={d_notes} warnings={d_warn}")
+    add("owner_deep_thin_is_issue_not_warning",
+        issue_by(d, "thin_walls") is not None and not any("thin wall" in str(w).lower() for w in d_warn),
+        f"warnings={d_warn}")
 
     # ---------------- P5 budgets ----------------
     m1 = p("owner_deep_max1")
@@ -555,6 +627,11 @@ def evaluate_probes(summary, stage="baseline"):
         str((cbd.get("exit"), cbdrep.get("verdict"), cbdeep)))
     add("clean_box_deep_stopped_clean", cbdeep.get("stopped") == "clean",
         f"stopped={cbdeep.get('stopped')!r}")
+    add("clean_box_no_thin_advisory",
+        issue_by(cb, "thin_walls") is None and issue_by(cbd, "thin_walls") is None
+        and "Warning: thin walls" not in (cb.get("result_line") or "")
+        and "Warning: thin walls" not in (cbd.get("result_line") or ""),
+        f"{cb.get('result_line')!r} / {cbd.get('result_line')!r}")
     cbd_notes = cbdrep.get("notes") or []
     add("clean_box_deep_no_false_no_progress",
         not any(n.get("code") == "deep_repair_no_progress" for n in cbd_notes if isinstance(n, dict))
@@ -600,6 +677,57 @@ def evaluate_probes(summary, stage="baseline"):
         and split_action(p3) == 1,
         str((p3.get("exit"), p3rep.get("verdict"), pair_out(p3),
              diag_out(p3, "non_manifold_vertices"), split_action(p3))))
+    ok_bthin, bthin_detail = thin_issue_ok(bt, expect_areas=2, expect_min=0.4)
+    bsuf = thin_suffix(0.4, 0.8) if ok_bthin else None
+    add("bowtie_thin_thin_advisory",
+        ok_bthin and bool(bsuf) and (bt.get("result_line") or "").endswith(" " + bsuf),
+        str(bthin_detail) + f" | result={bt.get('result_line')!r}")
+    cpt = p("closed_pin_thin")
+    cptrep = cpt.get("report") or {}
+    ok_cpt_thin, cpt_thin_detail = thin_issue_ok(cpt, expect_areas=None, expect_min=0.03)
+    cpt_suf = thin_suffix(0.03, 0.8)
+    add("closed_pin_thin_scope",
+        cpt.get("exit") == 1 and cptrep.get("verdict") == "could_not_repair"
+        and pair_in(cpt) == 0 and pair_out(cpt) == 0
+        and diag_out(cpt, "non_manifold_vertices") == 1 and split_action(cpt) == 0
+        and ok_cpt_thin and cpt_suf in (cpt.get("result_line") or "")
+        and result_sentence_ok(cpt)[0],
+        str({"exit": cpt.get("exit"), "verdict": cptrep.get("verdict"), "pairs": [pair_in(cpt), pair_out(cpt)],
+             "nm_out": diag_out(cpt, "non_manifold_vertices"), "split": split_action(cpt),
+             "thin": cpt_thin_detail, "result": cpt.get("result_line")}))
+    otb = p("open_thick_box")
+    otbrep = otb.get("report") or {}
+    add("open_thick_box_control",
+        otb.get("exit") == 0 and otbrep.get("verdict") == "repaired"
+        and get(otb, "pair_output", "strict_watertight") is True
+        and issue_by(otb, "thin_walls") is None
+        and "Warning: thin walls" not in (otb.get("result_line") or ""),
+        str({"exit": otb.get("exit"), "verdict": otbrep.get("verdict"),
+             "strict": get(otb, "pair_output", "strict_watertight"),
+             "result": otb.get("result_line")}))
+    # D-F14-10 predicate consistency over every repair probe that has pair_probe predicate
+    # fields: thin advisory only when thickness_ready(post); never when not ready.
+    any_pred = False
+    pred_bad = []
+    for name, rec in probes.items():
+        po = rec.get("pair_output") or {}
+        thr = po.get("thickness_ready")
+        if thr is None:
+            continue
+        any_pred = True
+        expr = po.get("thickness_ready_expr")
+        thin_present = issue_by(rec, "thin_walls") is not None
+        has_suffix = "Warning: thin walls" in (rec.get("result_line") or "")
+        if thr != expr or thin_present != has_suffix:
+            pred_bad.append({"probe": name, "thickness_ready": thr, "expr": expr,
+                             "thin_present": thin_present, "suffix": has_suffix})
+        elif (not thr) and (thin_present or has_suffix):
+            pred_bad.append({"probe": name, "thickness_ready": thr, "thin_present": thin_present})
+        elif thin_present and not thin_issue_ok(rec)[0]:
+            pred_bad.append({"probe": name, "thin_issue_bad": True})
+    add("thin_advisory_matches_thickness_ready",
+        (not any_pred) or not pred_bad,
+        f"predicate_fields_present={any_pred} bad={pred_bad}")
     xb = p("cross_bowtie")
     xbrep = xb.get("report") or {}
     add("cross_bowtie_no_growth",
@@ -608,6 +736,10 @@ def evaluate_probes(summary, stage="baseline"):
         and diag_out(xb, "non_manifold_vertices") == 0 and "Result: Repaired" in (xb.get("result_line") or ""),
         str((pair_in(xb), pair_out(xb), xbrep.get("verdict"), xb.get("result_line"))))
 
+    if stage == "baseline":
+        for name in R2_ONLY_CHECKS:
+            checks.pop(name, None)
+            notes.pop(name, None)
     return {"ok": all(checks.values()), "checks": checks, "notes": notes}
 
 
@@ -625,6 +757,15 @@ def step_probes(ctx):
     checks = dict(ev["checks"])
     checks["runner_exit_zero"] = r["exit"] == 0
     checks["summary_written"] = bool(summary)
+    # D-F14-10 predicate truth table from the tester's own binary (library fn call).
+    pc = run_cmd([ctx["pair_probe"], "--predicate-check"], 60)
+    pcj = None
+    try:
+        pcj = json.loads(pc["stdout"])
+    except Exception:
+        pcj = None
+    checks["predicate_truth_table"] = bool(pc["exit"] == 0 and pcj and pcj.get("all_ok") is True
+                                           and len(pcj.get("rows") or []) == 11)
     res = {"ok": all(checks.values()), "checks": checks, "notes": ev["notes"],
            "wall_s": r["wall_s"], "exit": r["exit"], "stage": ctx["stage"],
            "summary_path": str(out / "summary.json"),
@@ -633,6 +774,7 @@ def step_probes(ctx):
            "owner": summary.get("owner"),
            "fixtures": {k: {"sha256": v.get("sha256"), "triangles": v.get("triangles"),
                             "bytes": v.get("bytes")} for k, v in (summary.get("fixtures") or {}).items()},
+           "predicate_truth_table": pcj,
            "probe_views": {name: {
                "exit": rec.get("exit"), "wall_s": rec.get("wall_s"), "verdict": get(rec, "report", "verdict"),
                "result_line": rec.get("result_line"), "deep": rec.get("raw_deep"),

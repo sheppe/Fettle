@@ -1,0 +1,217 @@
+{
+ "name": "open_thick_box",
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/after_r2_gate/probes_work/gen/open_thick_box.stl",
+ "input_sha256": "dd08b20abe95b5966ca4b28e57d1f2432dfc729ffd50501ad062e10e41a3e7ae",
+ "deep_requested": false,
+ "max_rounds": null,
+ "max_time": null,
+ "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/after_r2_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/after_r2_gate/probes_work/gen/open_thick_box.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/after_r2_gate/probes_work/repaired/open_thick_box.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/after_r2_gate/probes_work/repaired/open_thick_box.repair.json",
+ "exit": 0,
+ "wall_s": 0.003,
+ "timeout": false,
+ "result_line": "Result: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.",
+ "stdout_tail": "Found 2 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid.\nFixed: filled 2 open holes (4 triangles).\nResult: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.\n",
+ "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/after_r2_gate/probes_work/gen/open_thick_box.stl\n[repair] repairing 8 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/after_r2_gate/probes_work/repaired/open_thick_box.repaired.stl\n",
+ "report": {
+  "verdict": "repaired",
+  "result": {
+   "status": "repaired",
+   "triangles": 12,
+   "watertight": true,
+   "volume_mm3": 999.9999999999999,
+   "issues_found": 1,
+   "issues_fixed": 1,
+   "issues_remaining": 0,
+   "warnings": 0,
+   "simplify": null
+  },
+  "pre": {
+   "input_vertices": 24,
+   "vertices": 8,
+   "triangles": 8,
+   "bbox_min": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 17.320508075688775,
+   "boundary_edges": 8,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": false,
+   "volume": 666.6666666666666,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 36,
+   "vertices": 8,
+   "triangles": 12,
+   "bbox_min": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 17.320508075688775,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 999.9999999999999,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues": [
+   {
+    "category": "open_holes",
+    "severity": "blocking",
+    "count": 2,
+    "outcome": "fixed",
+    "found": "Found 2 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid.",
+    "fixed": "Fixed: filled 2 open holes (4 triangles).",
+    "detail": {
+     "boundary_edges": 8,
+     "triangles_added": 4
+    }
+   }
+  ],
+  "notes": [],
+  "warnings": [],
+  "actions_taken": [
+   {
+    "code": "fill_holes",
+    "count": 2,
+    "message": "Filled 2 hole(s) with 4 new triangles."
+   }
+  ],
+  "deep": null,
+  "triangles_before": 8,
+  "triangles_after": 12,
+  "volume_before": 666.6666666666666,
+  "volume_after": 999.9999999999999,
+  "geometry_changed": true,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 1000.000000)",
+  "issues_found": [
+   {
+    "code": "open_boundary",
+    "count": 2,
+    "message": "Found 2 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid."
+   }
+  ],
+  "issues_fixed": null,
+  "issues_remaining": null
+ },
+ "raw_deep": null,
+ "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/after_r2_gate/probes_work/repaired/open_thick_box.repaired.stl",
+ "output_exists": true,
+ "output_sha256": "fcd5bdb07b47a327076a9d3853c43886748f78d3aebb06b40b86bcd912da62c4",
+ "pair_input": {
+  "triangles": 8,
+  "vertices": 8,
+  "strict_watertight": false,
+  "signed_volume": 666.6666666666666,
+  "thickness_ready": false,
+  "thickness_ready_expr": false,
+  "diag": {
+   "shells": 1,
+   "inverted_shells": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": false,
+   "boundary_edges": 8,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 666.6666666666666
+  },
+  "pairs": {
+   "count": 0,
+   "distinct_faces": 0,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 1,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 666.6666666666666,
+     "triangles": 8
+    }
+   ]
+  }
+ },
+ "pair_input_wall_s": 0.001,
+ "pairs_out": null,
+ "pair_output": {
+  "triangles": 12,
+  "vertices": 8,
+  "strict_watertight": true,
+  "signed_volume": 1000.0,
+  "thickness_ready": true,
+  "thickness_ready_expr": true,
+  "diag": {
+   "shells": 1,
+   "inverted_shells": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 999.9999999999999
+  },
+  "pairs": {
+   "count": 0,
+   "distinct_faces": 0,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 1,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 999.9999999999999,
+     "triangles": 12
+    }
+   ]
+  }
+ },
+ "pair_output_wall_s": 0.001,
+ "new_vertex_stats": null
+}
