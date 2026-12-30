@@ -77,3 +77,8 @@
   - Checks PASS: **383 tests** (+5 `phase38_summary_tests`), SPDX 111/0, docs 27/27, fmt, clippy -D warnings, layers, license, release build, static audit; `fettle-app --help` exit 0.
   - **VERIFICATION: PASS at final pin `0253c38`; 0 open P0/P1/P2.**
 - **Writer R5 brief dispatched** (`briefs/r5-writer.md`): CHANGELOG, user guide, `CLOSEOUT.md`.
+
+## 2026-12-30 — Writer R5 DONE (`4f4ec46`) + coordinator final gate + STATUS
+- **@technical-writer R5** — `4f4ec46` `docs(phase3-fix16): writer close-out — user guide, changelog, CLOSEOUT`: `CHANGELOG.md` (+2), `docs/user-guide.md` (29 changed lines: deep bowtie completion, "watertight but not cleanly printable", dense-pair models, summary line), `docs/phase3-fix16/CLOSEOUT.md` (96 lines); check_docs 27/27.
+- **Coordinator final gate** on settled tree (`git diff 0253c38 HEAD -- crates` empty): fmt OK; clippy `-D warnings` exit 0; workspace **383 passed / 0 failed / 0 ignored** (70 suites); SPDX **111/111**; layers OK (10 core crates); docs **27/27**.
+- **`STATUS.md` — Phase 3.8-fix 9 (phase3-fix16) PASS**, final code pin `0253c38`, **0 open P0/P1/P2**; true-clean NO-GO recorded (D-F16-9); UX-16-1 fixed/resolved. Push pending (user-present turn).
