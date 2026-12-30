@@ -1,0 +1,65 @@
+{
+ "pin": "0253c38",
+ "parent": "afcea12",
+ "above": "d86e85e",
+ "crates_diff_stat": "crates/app/src/lib.rs | 323 ++++++++++++++++++++++++++++++++++++++++++++++++--\n 1 file changed, 311 insertions(+), 12 deletions(-)",
+ "build": {
+  "r4_pin_fettle_sha256": "fd92306fab366ed08938700a9c0afbba9cc01b2b25e3567911716b63785322ec",
+  "r4_pin_fettle_app_sha256": "610828716d10de0e9054ffb84d7ff140a8ac1e8ed379603a0901fbfd436339e5",
+  "r3_pin_fettle_sha256": "db18aacd83e091fcdc03ddadf20fa0c88617b05eff2d415ef0a3c420fcbfb97e",
+  "note": "CLI binary sha differs from R3 only by embedded build-dir path (debuginfo); code diff is app-only"
+ },
+ "deep_comparison": {
+  "output_sha256": "d52afb4d2556a6a0faaab52c1f7753d1da95998d6a7f21a422cb10abfc1d9dd2",
+  "output_sha_equal_r3": true,
+  "output_sha_matches_claim_d52afb4d": true,
+  "core_report_equal_r3": true,
+  "report_equal_r3_timing_aside": true,
+  "result_line_equal_r3": true,
+  "result_equal_r3": true,
+  "issues_equal_r3": true,
+  "notes_equal_r3": true,
+  "actions_equal_r3": true,
+  "post_equal_r3": true,
+  "pre_equal_r3": true,
+  "pairs_equal_r3": true,
+  "strict_equal_r3": true,
+  "shells_equal_r3": true,
+  "volume_dV_equal_r3": true,
+  "exit_equal_r3": true
+ },
+ "deep_run": {
+  "exit": 1,
+  "wall_s": 100.869,
+  "deep": {
+   "rounds": 3,
+   "watertight": true,
+   "elapsed_s": 74.092,
+   "stopped": "no_progress"
+  },
+  "output_sha256": "d52afb4d2556a6a0faaab52c1f7753d1da95998d6a7f21a422cb10abfc1d9dd2",
+  "pairs": {
+   "count": 1029,
+   "distinct_faces": 823,
+   "capped": false
+  },
+  "strict": true,
+  "shells": 4,
+  "nm_vertices": 0,
+  "volume_mm3": 4378.051471398857,
+  "dV": -0.03597485283444257
+ },
+ "checks": {
+  "ok": true,
+  "workspace_tests": {
+   "passed": 383,
+   "failed": 0,
+   "ignored": 0
+  },
+  "spdx_files_checked": 111,
+  "spdx_missing": 0,
+  "docs": "27/27",
+  "elapsed_s": 301.75
+ },
+ "app_sanity": "fettle-app --help exit 0 headless (usage block); GUI evidence is UX R4's"
+}

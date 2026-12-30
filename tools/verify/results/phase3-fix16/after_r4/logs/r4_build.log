@@ -1,0 +1,7 @@
+fix16 R4 delta build 2026-12-30T15:06:48-07:00 pin=0253c38
+   Compiling eframe v0.37.0
+   Compiling fettle-cli v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/r4_src/crates/cli)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 44s
+BUILD_EXIT=0
+fd92306fab366ed08938700a9c0afbba9cc01b2b25e3567911716b63785322ec  ../r4_pin/fettle
+610828716d10de0e9054ffb84d7ff140a8ac1e8ed379603a0901fbfd436339e5  ../r4_pin/fettle-app

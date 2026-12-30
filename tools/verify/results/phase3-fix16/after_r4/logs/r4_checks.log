@@ -1,0 +1,4 @@
+fix16 R4 checks step 2026-12-30T15:12:07-07:00 pin=0253c38
+PASS checks (301.75s)
+GATE INCOMPLETE (staged run; recorded steps: ['checks']) -> /home/sheppe/projects/fettle/tools/verify/results/phase3-fix16/after_r4/gate.json
+CHECKS_EXIT=2
