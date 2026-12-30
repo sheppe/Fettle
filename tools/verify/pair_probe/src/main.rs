@@ -8,8 +8,11 @@
 //! a per-shell summary (triangle count, signed volume) from
 //! `face_components`.
 //!
-//! Usage: pair_probe <file.stl> [--cap N] [--max-shells N]
-//! Prints one JSON object on stdout.
+//! Usage: pair_probe <file.stl> [--cap N] [--max-shells N] [--pairs-out FILE]
+//! Prints one JSON object on stdout. `--pairs-out` additionally writes the raw
+//! pair list [(face_a, face_b)] with the f32-bit vertex coordinates of every
+//! face involved, so callers can tell which pairs touch vertices that did not
+//! exist in another mesh (phase3-fix14 "split adds no new pairs" evidence).
 
 use std::time::Instant;
 
@@ -37,6 +40,10 @@ fn main() {
     };
     let cap = arg_num(&args, "--cap", 200_000);
     let max_shells = arg_num(&args, "--max-shells", 40);
+    let pairs_out: Option<String> = args
+        .iter()
+        .position(|a| a == "--pairs-out")
+        .and_then(|i| args.get(i + 1).cloned());
 
     let t0 = Instant::now();
     let bytes = match std::fs::read(&path) {
@@ -92,6 +99,43 @@ fn main() {
     } else {
         json!([[bx0, by0, bz0], [bx1, by1, bz1]])
     };
+
+    if let Some(po) = &pairs_out {
+        // Raw pair list + f32-bit vertex coordinates of every face involved.
+        let mut ids: Vec<u32> = pairs.iter().flat_map(|&(a, b)| [a, b]).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        let mut face_bits = serde_json::Map::new();
+        for &f in &ids {
+            if let Some(t) = mesh.tris.get(f as usize) {
+                let mut bits: Vec<u32> = Vec::with_capacity(9);
+                for &vi in t {
+                    if let Some(pos) = mesh.positions.get(vi as usize) {
+                        bits.push((pos.x as f32).to_bits());
+                        bits.push((pos.y as f32).to_bits());
+                        bits.push((pos.z as f32).to_bits());
+                    }
+                }
+                face_bits.insert(f.to_string(), json!(bits));
+            }
+        }
+        let all_vertex_bits: Vec<[u32; 3]> = mesh
+            .positions
+            .iter()
+            .map(|p| [(p.x as f32).to_bits(), (p.y as f32).to_bits(), (p.z as f32).to_bits()])
+            .collect();
+        let pj = json!({
+            "path": path,
+            "triangles": mesh.tris.len(),
+            "vertices": mesh.positions.len(),
+            "pair_count": pairs.len(),
+            "capped": pairs.len() >= cap,
+            "pairs": pairs.iter().map(|&(a, b)| json!([a, b])).collect::<Vec<_>>(),
+            "face_vertex_bits": face_bits,
+            "all_vertex_bits": all_vertex_bits,
+        });
+        let _ = std::fs::write(po, serde_json::to_string(&pj).unwrap_or_default());
+    }
 
     // Per-shell summary (face-connected components, like the repair pipeline).
     let (ncomp, comp_of) = face_components(&mesh);

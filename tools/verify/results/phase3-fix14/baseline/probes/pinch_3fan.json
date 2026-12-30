@@ -1,0 +1,229 @@
+{
+ "name": "pinch_3fan",
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/pinch_3fan.stl",
+ "input_sha256": "b0101c0e5ba7ecb82bfa6be1e56e335ed3bf2460f158f68b9fa35080334ea4ab",
+ "deep_requested": false,
+ "max_rounds": null,
+ "max_time": null,
+ "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/pinch_3fan.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/pinch_3fan.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/pinch_3fan.repair.json",
+ "exit": 0,
+ "wall_s": 0.004,
+ "timeout": false,
+ "result_line": "Result: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.",
+ "stdout_tail": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).\nResult: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.\n",
+ "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/pinch_3fan.stl\n[repair] repairing 12 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/pinch_3fan.repaired.stl\n",
+ "report": {
+  "verdict": "repaired",
+  "result": {
+   "status": "repaired",
+   "triangles": 12,
+   "watertight": true,
+   "volume_mm3": 51.95974998820577,
+   "issues_found": 1,
+   "issues_fixed": 1,
+   "issues_remaining": 0,
+   "warnings": 0,
+   "simplify": null
+  },
+  "pre": {
+   "input_vertices": 36,
+   "vertices": 10,
+   "triangles": 12,
+   "bbox_min": [
+    -1.7320507764816284,
+    -1.7320507764816284,
+    -2.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 20.476377385755672,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 1,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 51.96152329444885,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 36,
+   "vertices": 12,
+   "triangles": 12,
+   "bbox_min": [
+    -1.7320507764816284,
+    -1.7320507764816284,
+    -2.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 20.476377385755672,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 3,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 51.95974998820577,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues": [
+   {
+    "category": "nonmanifold_vertices",
+    "severity": "blocking",
+    "count": 1,
+    "outcome": "fixed",
+    "found": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+    "fixed": "Fixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).",
+    "detail": {
+     "remaining": 0,
+     "separated": 1
+    }
+   }
+  ],
+  "notes": [],
+  "warnings": [],
+  "actions_taken": [
+   {
+    "code": "split_bowtie_vertices",
+    "count": 1,
+    "message": "Separated 1 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+   }
+  ],
+  "deep": null,
+  "triangles_before": 12,
+  "triangles_after": 12,
+  "volume_before": 51.96152329444885,
+  "volume_after": 51.95974998820577,
+  "geometry_changed": true,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 51.959750)",
+  "issues_found": [
+   {
+    "code": "non_manifold_vertex",
+    "count": 1,
+    "message": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+   }
+  ],
+  "issues_fixed": null,
+  "issues_remaining": null
+ },
+ "raw_deep": null,
+ "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/pinch_3fan.repaired.stl",
+ "output_exists": true,
+ "output_sha256": "f434986addf532d0a04a50d1c97aab2191896d7d1dd742d53638a6d3505c0b8f",
+ "pair_input": {
+  "triangles": 12,
+  "vertices": 10,
+  "strict_watertight": false,
+  "signed_volume": 51.96152329444885,
+  "diag": {
+   "shells": 1,
+   "inverted_shells": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 1,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 51.96152329444885
+  },
+  "pairs": {
+   "count": 0,
+   "distinct_faces": 0,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 3,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 17.320507764816284,
+     "triangles": 4
+    },
+    {
+     "signed_volume": 17.320507764816284,
+     "triangles": 4
+    },
+    {
+     "signed_volume": 17.320507764816284,
+     "triangles": 4
+    }
+   ]
+  }
+ },
+ "pair_input_wall_s": 0.001,
+ "pairs_out": null,
+ "pair_output": {
+  "triangles": 12,
+  "vertices": 12,
+  "strict_watertight": true,
+  "signed_volume": 51.95974998820577,
+  "diag": {
+   "shells": 3,
+   "inverted_shells": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 51.95974998820577
+  },
+  "pairs": {
+   "count": 0,
+   "distinct_faces": 0,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 3,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 17.320507764816284,
+     "triangles": 4
+    },
+    {
+     "signed_volume": 17.319621111694747,
+     "triangles": 4
+    },
+    {
+     "signed_volume": 17.319621111694747,
+     "triangles": 4
+    }
+   ]
+  }
+ },
+ "pair_output_wall_s": 0.001,
+ "new_vertex_stats": null
+}

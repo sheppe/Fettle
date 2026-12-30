@@ -1,0 +1,251 @@
+{
+ "name": "bowtie_thin",
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/bowtie_thin.stl",
+ "input_sha256": "779400c7a408b8a8be076e828b62ccd6a901d0ecc82ef3e8b35a77eb66448e9a",
+ "deep_requested": false,
+ "max_rounds": null,
+ "max_time": null,
+ "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/bowtie_thin.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repair.json",
+ "exit": 1,
+ "wall_s": 0.006,
+ "timeout": false,
+ "result_line": "Result: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.4 mm < 0.8 mm.",
+ "stdout_tail": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).\nFound 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nFound 0 self-intersections (blocking) \u2014 faces pass through each other.\nCould not fix: 0 found, 6 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.\nResult: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.4 mm < 0.8 mm.\n",
+ "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/bowtie_thin.stl\n[repair] repairing 56 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repaired.stl\n",
+ "report": {
+  "verdict": "partially_repaired",
+  "result": {
+   "status": "partially_repaired",
+   "triangles": 56,
+   "watertight": true,
+   "volume_mm3": 1999.931947393428,
+   "issues_found": 2,
+   "issues_fixed": 1,
+   "issues_remaining": 1,
+   "warnings": 1,
+   "simplify": null
+  },
+  "pre": {
+   "input_vertices": 168,
+   "vertices": 31,
+   "triangles": 56,
+   "bbox_min": [
+    -10.0,
+    -10.0,
+    -10.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 34.64101615137755,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 1,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 1999.9515302912632,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 168,
+   "vertices": 32,
+   "triangles": 56,
+   "bbox_min": [
+    -10.0,
+    -10.0,
+    -10.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 34.64101615137755,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 2,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 6,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 1999.931947393428,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues": [
+   {
+    "category": "nonmanifold_vertices",
+    "severity": "blocking",
+    "count": 1,
+    "outcome": "fixed",
+    "found": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+    "fixed": "Fixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).",
+    "detail": {
+     "remaining": 0,
+     "separated": 1
+    }
+   },
+   {
+    "category": "thin_walls",
+    "severity": "warning",
+    "count": 2,
+    "outcome": "unchanged",
+    "found": "Found 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+    "fixed": null,
+    "detail": {
+     "areas": 2,
+     "min_thickness_mm": 0.4,
+     "threshold_mm": 0.8
+    }
+   },
+   {
+    "category": "self_intersections",
+    "severity": "blocking",
+    "count": 6,
+    "outcome": "unfixed",
+    "found": "Found 0 self-intersections (blocking) \u2014 faces pass through each other.",
+    "fixed": "Could not fix: 0 found, 6 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+    "detail": {
+     "found_pairs": 0,
+     "intersecting_pairs": 6
+    }
+   }
+  ],
+  "notes": [],
+  "warnings": [],
+  "actions_taken": [
+   {
+    "code": "split_bowtie_vertices",
+    "count": 1,
+    "message": "Separated 1 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+   }
+  ],
+  "deep": null,
+  "triangles_before": 56,
+  "triangles_after": 56,
+  "volume_before": 1999.9515302912632,
+  "volume_after": 1999.931947393428,
+  "geometry_changed": true,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 1999.931947)",
+  "issues_found": [
+   {
+    "code": "non_manifold_vertex",
+    "count": 1,
+    "message": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+   },
+   {
+    "code": "issue",
+    "count": 2,
+    "message": "Found 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+   }
+  ],
+  "issues_fixed": null,
+  "issues_remaining": null
+ },
+ "raw_deep": null,
+ "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repaired.stl",
+ "output_exists": true,
+ "output_sha256": "224d136815ce7d5b6a8ff3701304e36740c69491c341435b23ca2f71bd544ee3",
+ "pair_input": {
+  "triangles": 56,
+  "vertices": 31,
+  "strict_watertight": false,
+  "signed_volume": 1999.951530291263,
+  "diag": {
+   "shells": 1,
+   "inverted_shells": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 1,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 1999.9515302912632
+  },
+  "pairs": {
+   "count": 0,
+   "distinct_faces": 0,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 2,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 999.9757651456316,
+     "triangles": 28
+    },
+    {
+     "signed_volume": 999.9757651456316,
+     "triangles": 28
+    }
+   ]
+  }
+ },
+ "pair_input_wall_s": 0.002,
+ "pairs_out": null,
+ "pair_output": {
+  "triangles": 56,
+  "vertices": 32,
+  "strict_watertight": true,
+  "signed_volume": 1999.9319473934277,
+  "diag": {
+   "shells": 2,
+   "inverted_shells": 0,
+   "self_intersections": 6,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 1999.931947393428
+  },
+  "pairs": {
+   "count": 6,
+   "distinct_faces": 6,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 2,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 999.9757651456316,
+     "triangles": 28
+    },
+    {
+     "signed_volume": 999.9561822477964,
+     "triangles": 28
+    }
+   ]
+  }
+ },
+ "pair_output_wall_s": 0.001,
+ "new_vertex_stats": null
+}

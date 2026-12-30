@@ -1,0 +1,8 @@
+$ cargo clippy --workspace --all-targets -- -D warnings
+exit=0 wall_s=2.013
+--- stdout ---
+
+--- stderr ---
+   Compiling fettle-app v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_src/crates/app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.95s
+

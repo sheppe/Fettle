@@ -1,0 +1,4101 @@
+{
+ "schema": "fettle.verify.phase3_fix14_probes/1",
+ "started": "2026-12-30T08:53:53-0700",
+ "fettle_bin": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle",
+ "fettle_sha256": "7489447036c0eefed28ce15ee7492662f3b85b56ce85dcba5cedef1fd2b70220",
+ "pair_probe_bin": "/home/sheppe/projects/fettle/tools/verify/pair_probe/target/release/pair_probe",
+ "pair_probe_sha256": "1e74728cc024b427b5e1d3a970b2590e76e309f19c6956ee2181b8d035058e3f",
+ "owner": {
+  "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl",
+  "sha256": "8caa4f02769b5708807e181774aaa2dc383f98bc853b67cbb361b274f753e670",
+  "expected_sha256": "8caa4f02769b5708807e181774aaa2dc383f98bc853b67cbb361b274f753e670",
+  "match": true
+ },
+ "fixtures": {
+  "clean_box": {
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/clean_box.stl",
+   "sha256": "e4737ab140bdabe955f956765264a55979d18d9ce64e5271be428d79408b4f9f",
+   "bytes": 684,
+   "triangles": 12
+  },
+  "bowtie_clear": {
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/bowtie_clear.stl",
+   "sha256": "2280c6873ba49c9fde8d8ac845b9d37c3037f677aadd33da5f52a3a491a47c61",
+   "bytes": 484,
+   "triangles": 8
+  },
+  "bowtie_thin": {
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/bowtie_thin.stl",
+   "sha256": "779400c7a408b8a8be076e828b62ccd6a901d0ecc82ef3e8b35a77eb66448e9a",
+   "bytes": 2884,
+   "triangles": 56
+  },
+  "pinch_3fan": {
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/pinch_3fan.stl",
+   "sha256": "b0101c0e5ba7ecb82bfa6be1e56e335ed3bf2460f158f68b9fa35080334ea4ab",
+   "bytes": 684,
+   "triangles": 12
+  },
+  "cross_bowtie": {
+   "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/cross_bowtie.stl",
+   "sha256": "f2c819ca2c358b4dd0cfb4e4fd77cdca6ae0a3577e0267f51fd646a9bd333926",
+   "bytes": 1684,
+   "triangles": 32
+  }
+ },
+ "probes": {
+  "owner_raw": {
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl",
+   "input_sha256": "8caa4f02769b5708807e181774aaa2dc383f98bc853b67cbb361b274f753e670",
+   "exit": 0,
+   "pair_probe": {
+    "triangles": 24918,
+    "vertices": 11799,
+    "strict_watertight": false,
+    "signed_volume": 690938.5033161043,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 29,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 12,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 690938.5033161108
+    },
+    "pairs": {
+     "count": 29,
+     "distinct_faces": 37,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 689576.1714428372,
+       "triangles": 20050
+      },
+      {
+       "signed_volume": 681.1649628220091,
+       "triangles": 2436
+      },
+      {
+       "signed_volume": 681.166910451597,
+       "triangles": 2432
+      }
+     ]
+    }
+   },
+   "pair_probe_wall_s": 0.341,
+   "name": "owner_raw",
+   "wall_s": 0.341
+  },
+  "owner_normal": {
+   "name": "owner_normal",
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl",
+   "input_sha256": "8caa4f02769b5708807e181774aaa2dc383f98bc853b67cbb361b274f753e670",
+   "deep_requested": false,
+   "max_rounds": null,
+   "max_time": null,
+   "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_normal.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_normal.repair.json",
+   "exit": 1,
+   "wall_s": 1.387,
+   "timeout": false,
+   "result_line": "Result: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+   "stdout_tail": "Found 29 self-intersections (blocking) \u2014 faces pass through each other.\nCould not fix: 29 found, 57 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.\nFound 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\nFound 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nLeft unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.\nFound 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl\n[repair] repairing 24918 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_normal.repaired.stl\n",
+   "report": {
+    "verdict": "partially_repaired",
+    "result": {
+     "status": "partially_repaired",
+     "triangles": 24918,
+     "watertight": true,
+     "volume_mm3": 690938.5093356377,
+     "issues_found": 2,
+     "issues_fixed": 1,
+     "issues_remaining": 1,
+     "warnings": 2,
+     "simplify": null
+    },
+    "pre": {
+     "input_vertices": 74754,
+     "vertices": 11799,
+     "triangles": 24918,
+     "bbox_min": [
+      -142.0,
+      -46.00062942504883,
+      0.0
+     ],
+     "bbox_max": [
+      158.0,
+      78.99937438964844,
+      125.00000762939453
+     ],
+     "bbox_diag": 348.2097110377926,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 12,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 3,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 29,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 690938.5033161108,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "post": {
+     "input_vertices": 74754,
+     "vertices": 11811,
+     "triangles": 24918,
+     "bbox_min": [
+      -142.0,
+      -46.00062942504883,
+      0.0
+     ],
+     "bbox_max": [
+      158.0,
+      78.99937438964844,
+      125.00000762939453
+     ],
+     "bbox_diag": 348.2097110377926,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 3,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 57,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 690938.5093356377,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "issues": [
+     {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 57,
+      "outcome": "unfixed",
+      "found": "Found 29 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 29 found, 57 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "found_pairs": 29,
+       "intersecting_pairs": 57
+      }
+     },
+     {
+      "category": "nonmanifold_vertices",
+      "severity": "blocking",
+      "count": 12,
+      "outcome": "fixed",
+      "found": "Found 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+      "fixed": "Fixed: separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+      "detail": {
+       "remaining": 0,
+       "separated": 12
+      }
+     },
+     {
+      "category": "disconnected_pieces",
+      "severity": "warning",
+      "count": 3,
+      "outcome": "unchanged",
+      "found": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.",
+      "fixed": "Left unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.",
+      "detail": {
+       "shells": 3
+      }
+     },
+     {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 362,
+      "outcome": "unchanged",
+      "found": "Found 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+       "areas": 362,
+       "min_thickness_mm": 0.01,
+       "threshold_mm": 0.8
+      }
+     }
+    ],
+    "notes": [],
+    "warnings": [],
+    "actions_taken": [
+     {
+      "code": "split_bowtie_vertices",
+      "count": 12,
+      "message": "Separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+     }
+    ],
+    "deep": null,
+    "triangles_before": 24918,
+    "triangles_after": 24918,
+    "volume_before": 690938.5033161108,
+    "volume_after": 690938.5093356377,
+    "geometry_changed": true,
+    "kernel_valid": true,
+    "kernel_status": "NoError (volume 690938.509257)",
+    "issues_found": [
+     {
+      "code": "self_intersection",
+      "count": 58,
+      "message": "Found 29 self-intersections (blocking) \u2014 faces pass through each other."
+     },
+     {
+      "code": "non_manifold_vertex",
+      "count": 12,
+      "message": "Found 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+     },
+     {
+      "code": "multiple_shells",
+      "count": 3,
+      "message": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional."
+     },
+     {
+      "code": "issue",
+      "count": 362,
+      "message": "Found 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+     }
+    ],
+    "issues_fixed": null,
+    "issues_remaining": null
+   },
+   "raw_deep": null,
+   "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_normal.repaired.stl",
+   "output_exists": true,
+   "output_sha256": "ca78ba98b6e17a78153c7dccbd5dbb236101dbbf2e60fb5396e78601d5b63c4f",
+   "pair_input": {
+    "triangles": 24918,
+    "vertices": 11799,
+    "strict_watertight": false,
+    "signed_volume": 690938.5033161043,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 29,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 12,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 690938.5033161108
+    },
+    "pairs": {
+     "count": 29,
+     "distinct_faces": 37,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 689576.1714428372,
+       "triangles": 20050
+      },
+      {
+       "signed_volume": 681.1649628220091,
+       "triangles": 2436
+      },
+      {
+       "signed_volume": 681.166910451597,
+       "triangles": 2432
+      }
+     ]
+    }
+   },
+   "pair_input_wall_s": 0.334,
+   "pairs_out": {
+    "capped": false,
+    "face_vertex_bits": {
+     "10768": [
+      1122233222,
+      1116738338,
+      1101775503,
+      1122235582,
+      1116737814,
+      1101775503,
+      1122232436,
+      1116709240,
+      1101793330
+     ],
+     "12206": [
+      1123365683,
+      3256285300,
+      1104455663,
+      1123408675,
+      3256721507,
+      1108608025,
+      1123387704,
+      3256507074,
+      1107232293
+     ],
+     "12207": [
+      1123365683,
+      3256285300,
+      1104455663,
+      1123387704,
+      3256507074,
+      1107232293,
+      1123384035,
+      3256468800,
+      1106742609
+     ],
+     "12225": [
+      1123398192,
+      3256614028,
+      1107936412,
+      1123387788,
+      3256507941,
+      1107236501,
+      1123387704,
+      3256507598,
+      1107232293
+     ],
+     "12232": [
+      1123387669,
+      3256507238,
+      1107227788,
+      1123387443,
+      3256507598,
+      1107231245,
+      1123385867,
+      3256487675,
+      1106987975
+     ],
+     "12240": [
+      1123387443,
+      3256508122,
+      1107231245,
+      1123387704,
+      3256507074,
+      1107232293,
+      1123408675,
+      3256721507,
+      1108608025
+     ],
+     "2355": [
+      1123403171,
+      1116758524,
+      1107185107,
+      1123413656,
+      1116812264,
+      1107912295,
+      1123408675,
+      1116786836,
+      1108608025
+     ],
+     "2379": [
+      1122726840,
+      1116907422,
+      1106693325,
+      1123292808,
+      1116786312,
+      1107180913,
+      1123289139,
+      1116766650,
+      1106693325
+     ],
+     "2391": [
+      1123424144,
+      1116865740,
+      1108583383,
+      1123271312,
+      1116675424,
+      1104406381,
+      1123313779,
+      1116893528,
+      1108583383
+     ],
+     "2392": [
+      1123424144,
+      1116865740,
+      1108583383,
+      1123381411,
+      1116647638,
+      1104406381,
+      1123271312,
+      1116675424,
+      1104406381
+     ],
+     "2393": [
+      1123381411,
+      1116647638,
+      1104406381,
+      1123424144,
+      1116865740,
+      1108583383,
+      1123403135,
+      1116758354,
+      1107180596
+     ],
+     "2396": [
+      1123402908,
+      1116758262,
+      1107179865,
+      1123403432,
+      1116758262,
+      1107180913,
+      1123381411,
+      1116647638,
+      1104406381
+     ],
+     "2397": [
+      1123381411,
+      1116647638,
+      1104406381,
+      1123403432,
+      1116758262,
+      1107180913,
+      1123399500,
+      1116738864,
+      1106693325
+     ],
+     "2404": [
+      1123399500,
+      1116738864,
+      1106693325,
+      1123961799,
+      1116598354,
+      1106693325,
+      1123384035,
+      1116659958,
+      1106742609
+     ],
+     "2419": [
+      1123403171,
+      1116758524,
+      1107183011,
+      1123402959,
+      1116757419,
+      1107181660,
+      1123403991,
+      1116758206,
+      1107184885
+     ],
+     "2420": [
+      1123403171,
+      1116758524,
+      1107185107,
+      1123403171,
+      1116758524,
+      1107183011,
+      1123403991,
+      1116758206,
+      1107184885
+     ],
+     "2422": [
+      1123403171,
+      1116758524,
+      1107180913,
+      1123403171,
+      1116758000,
+      1107179865,
+      1123965472,
+      1116617490,
+      1107180913
+     ],
+     "2424": [
+      1123403171,
+      1116758000,
+      1107179865,
+      1123403171,
+      1116758524,
+      1107180913,
+      1123424144,
+      1116865740,
+      1108583383
+     ],
+     "2428": [
+      1123403432,
+      1116758262,
+      1107180913,
+      1123402908,
+      1116758262,
+      1107179865,
+      1123399500,
+      1116738864,
+      1106693325
+     ],
+     "2429": [
+      1123402908,
+      1116758262,
+      1107179865,
+      1123403171,
+      1116758524,
+      1107180913,
+      1123399500,
+      1116738864,
+      1106693325
+     ],
+     "2430": [
+      1123403171,
+      1116758524,
+      1107180913,
+      1123403135,
+      1116758354,
+      1107180596,
+      1123424144,
+      1116865740,
+      1108583383
+     ],
+     "2432": [
+      1123413656,
+      1116812264,
+      1107912295,
+      1123403171,
+      1116758524,
+      1107185107,
+      1123403991,
+      1116758206,
+      1107184885
+     ],
+     "2581": [
+      1122077772,
+      1117007298,
+      1107232293,
+      1121456752,
+      1117163012,
+      1107231245,
+      1120842810,
+      1117316628,
+      1107232293
+     ],
+     "2584": [
+      1121405110,
+      1117176120,
+      1107230197,
+      1121456490,
+      1117163012,
+      1107231245,
+      1121435256,
+      1117281240,
+      1108608025
+     ],
+     "3992": [
+      1122233222,
+      1116738338,
+      1101775503,
+      1122232436,
+      1116709240,
+      1101793330,
+      1120360466,
+      1117177954,
+      1101793330
+     ],
+     "3993": [
+      1121299466,
+      1116972434,
+      1101775503,
+      1122233222,
+      1116738338,
+      1101775503,
+      1120360466,
+      1117177954,
+      1101793330
+     ],
+     "3998": [
+      1120365707,
+      1117206266,
+      1101775503,
+      1122436907,
+      1116693774,
+      1101928596,
+      1122468892,
+      1116679094,
+      1101775503
+     ],
+     "4009": [
+      1122468892,
+      1116679094,
+      1101775503,
+      1122470200,
+      1116685386,
+      1101928596,
+      1122469676,
+      1116678832,
+      1101775503
+     ],
+     "4010": [
+      1124191306,
+      1116224536,
+      1101928596,
+      1122469676,
+      1116678832,
+      1101775503,
+      1122470200,
+      1116685386,
+      1101928596
+     ],
+     "4019": [
+      1122469995,
+      1116678803,
+      1101775511,
+      1122295612,
+      1116722610,
+      1101775503,
+      1124207298,
+      1116210380,
+      1101775503
+     ],
+     "4020": [
+      1122469416,
+      1116679094,
+      1101775503,
+      1122469995,
+      1116678803,
+      1101775511,
+      1124207298,
+      1116210380,
+      1101775503
+     ],
+     "4021": [
+      1122470781,
+      1116678547,
+      1101775508,
+      1122469416,
+      1116679094,
+      1101775503,
+      1124207298,
+      1116210380,
+      1101775503
+     ],
+     "4023": [
+      1122469416,
+      1116679094,
+      1101775503,
+      1122470781,
+      1116678547,
+      1101775508,
+      1124179248,
+      1116194914,
+      1101791233
+     ],
+     "4024": [
+      1122469995,
+      1116678803,
+      1101775511,
+      1122469416,
+      1116679094,
+      1101775503,
+      1124179248,
+      1116194914,
+      1101791233
+     ],
+     "4025": [
+      1122244547,
+      1116735415,
+      1101775518,
+      1122469995,
+      1116678803,
+      1101775511,
+      1124179248,
+      1116194914,
+      1101791233
+     ],
+     "4026": [
+      1122232436,
+      1116708716,
+      1101791233,
+      1122244547,
+      1116735415,
+      1101775518,
+      1124179248,
+      1116194914,
+      1101791233
+     ],
+     "4027": [
+      1122232436,
+      1116708716,
+      1101791233,
+      1122236823,
+      1116737251,
+      1101775536,
+      1122244547,
+      1116735415,
+      1101775518
+     ],
+     "4028": [
+      1122236823,
+      1116737251,
+      1101775536,
+      1122353547,
+      1116708192,
+      1101775503,
+      1122244547,
+      1116735415,
+      1101775518
+     ],
+     "4029": [
+      1122236823,
+      1116737251,
+      1101775536,
+      1120989874,
+      1117049766,
+      1101775503,
+      1122353547,
+      1116708192,
+      1101775503
+     ],
+     "4032": [
+      1121417430,
+      1116942812,
+      1101775503,
+      1122469995,
+      1116678803,
+      1101775511,
+      1122353547,
+      1116708192,
+      1101775503
+     ],
+     "4034": [
+      1122236823,
+      1116737251,
+      1101775536,
+      1122235582,
+      1116737814,
+      1101775503,
+      1120989874,
+      1117049766,
+      1101775503
+     ],
+     "4036": [
+      1122235582,
+      1116737814,
+      1101775503,
+      1122236823,
+      1116737251,
+      1101775536,
+      1122232436,
+      1116709240,
+      1101793330
+     ],
+     "4037": [
+      1122353547,
+      1116708192,
+      1101775503,
+      1122469995,
+      1116678803,
+      1101775511,
+      1122244547,
+      1116735415,
+      1101775518
+     ],
+     "4038": [
+      1122469995,
+      1116678803,
+      1101775511,
+      1121417430,
+      1116942812,
+      1101775503,
+      1122295612,
+      1116722610,
+      1101775503
+     ],
+     "4042": [
+      1123405532,
+      1116444738,
+      1101775503,
+      1122469676,
+      1116678832,
+      1101775503,
+      1124191306,
+      1116224536,
+      1101928596
+     ],
+     "4049": [
+      1122470200,
+      1116685386,
+      1101928596,
+      1122468892,
+      1116679094,
+      1101775503,
+      1122436907,
+      1116693774,
+      1101928596
+     ]
+    },
+    "pair_count": 57,
+    "pairs": [
+     [
+      2379,
+      2391
+     ],
+     [
+      4025,
+      4042
+     ],
+     [
+      4019,
+      4042
+     ],
+     [
+      4024,
+      4042
+     ],
+     [
+      4023,
+      4042
+     ],
+     [
+      4020,
+      4042
+     ],
+     [
+      4021,
+      4042
+     ],
+     [
+      2396,
+      2424
+     ],
+     [
+      2424,
+      2428
+     ],
+     [
+      2355,
+      2393
+     ],
+     [
+      2355,
+      2392
+     ],
+     [
+      2419,
+      2424
+     ],
+     [
+      2420,
+      2424
+     ],
+     [
+      2424,
+      2432
+     ],
+     [
+      2430,
+      2432
+     ],
+     [
+      2355,
+      2430
+     ],
+     [
+      2392,
+      2429
+     ],
+     [
+      2397,
+      2422
+     ],
+     [
+      2396,
+      2404
+     ],
+     [
+      2396,
+      2422
+     ],
+     [
+      2393,
+      2429
+     ],
+     [
+      2422,
+      2428
+     ],
+     [
+      3993,
+      3998
+     ],
+     [
+      3993,
+      4034
+     ],
+     [
+      3993,
+      4032
+     ],
+     [
+      2581,
+      2584
+     ],
+     [
+      3998,
+      4026
+     ],
+     [
+      3998,
+      4025
+     ],
+     [
+      3998,
+      4027
+     ],
+     [
+      4025,
+      4029
+     ],
+     [
+      4009,
+      4032
+     ],
+     [
+      4009,
+      4038
+     ],
+     [
+      3998,
+      4019
+     ],
+     [
+      3998,
+      4028
+     ],
+     [
+      3998,
+      4037
+     ],
+     [
+      4019,
+      4049
+     ],
+     [
+      4009,
+      4019
+     ],
+     [
+      4009,
+      4037
+     ],
+     [
+      4009,
+      4025
+     ],
+     [
+      4010,
+      4025
+     ],
+     [
+      4019,
+      4023
+     ],
+     [
+      3998,
+      4032
+     ],
+     [
+      3998,
+      4038
+     ],
+     [
+      3998,
+      4029
+     ],
+     [
+      4032,
+      4034
+     ],
+     [
+      4032,
+      10768
+     ],
+     [
+      3992,
+      4032
+     ],
+     [
+      4034,
+      4038
+     ],
+     [
+      3998,
+      4034
+     ],
+     [
+      3998,
+      10768
+     ],
+     [
+      3998,
+      4036
+     ],
+     [
+      3992,
+      3998
+     ],
+     [
+      3992,
+      4034
+     ],
+     [
+      4029,
+      4038
+     ],
+     [
+      12207,
+      12232
+     ],
+     [
+      12225,
+      12240
+     ],
+     [
+      12206,
+      12225
+     ]
+    ],
+    "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_normal.repaired.stl",
+    "triangles": 24918,
+    "vertices": 11811
+   },
+   "pair_output": {
+    "triangles": 24918,
+    "vertices": 11811,
+    "strict_watertight": true,
+    "signed_volume": 690938.5093356313,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 57,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 690938.5093356377
+    },
+    "pairs": {
+     "count": 57,
+     "distinct_faces": 46,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 689576.1774623641,
+       "triangles": 20050
+      },
+      {
+       "signed_volume": 681.1649628220091,
+       "triangles": 2436
+      },
+      {
+       "signed_volume": 681.166910451597,
+       "triangles": 2432
+      }
+     ]
+    }
+   },
+   "pair_output_wall_s": 0.335,
+   "new_vertex_stats": {
+    "post_pairs": 57,
+    "pairs_touching_new_vertices": 57,
+    "distinct_new_vertex_positions_in_pairs": 63,
+    "new_positions_count": 63
+   }
+  },
+  "owner_deep": {
+   "name": "owner_deep",
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl",
+   "input_sha256": "8caa4f02769b5708807e181774aaa2dc383f98bc853b67cbb361b274f753e670",
+   "deep_requested": true,
+   "max_rounds": null,
+   "max_time": null,
+   "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep.repair.json --deep",
+   "exit": 1,
+   "wall_s": 1.725,
+   "timeout": false,
+   "result_line": "Result: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+   "stdout_tail": "Found 29 self-intersections (blocking) \u2014 faces pass through each other.\nCould not fix: 29 found, 57 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.\nFound 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\nFound 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nLeft unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.\nFound 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl\n[repair] repairing 24918 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n[repair] deep repair finished: 1 round(s), 0.7 s, watertight=true\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep.repaired.stl\n",
+   "report": {
+    "verdict": "partially_repaired",
+    "result": {
+     "status": "partially_repaired",
+     "triangles": 24918,
+     "watertight": true,
+     "volume_mm3": 690938.5093356377,
+     "issues_found": 2,
+     "issues_fixed": 1,
+     "issues_remaining": 1,
+     "warnings": 2,
+     "simplify": null
+    },
+    "pre": {
+     "input_vertices": 74754,
+     "vertices": 11799,
+     "triangles": 24918,
+     "bbox_min": [
+      -142.0,
+      -46.00062942504883,
+      0.0
+     ],
+     "bbox_max": [
+      158.0,
+      78.99937438964844,
+      125.00000762939453
+     ],
+     "bbox_diag": 348.2097110377926,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 12,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 3,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 29,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 690938.5033161108,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "post": {
+     "input_vertices": 74754,
+     "vertices": 11811,
+     "triangles": 24918,
+     "bbox_min": [
+      -142.0,
+      -46.00062942504883,
+      0.0
+     ],
+     "bbox_max": [
+      158.0,
+      78.99937438964844,
+      125.00000762939453
+     ],
+     "bbox_diag": 348.2097110377926,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 3,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 57,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 690938.5093356377,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "issues": [
+     {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 57,
+      "outcome": "unfixed",
+      "found": "Found 29 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 29 found, 57 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "found_pairs": 29,
+       "intersecting_pairs": 57
+      }
+     },
+     {
+      "category": "nonmanifold_vertices",
+      "severity": "blocking",
+      "count": 12,
+      "outcome": "fixed",
+      "found": "Found 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+      "fixed": "Fixed: separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+      "detail": {
+       "remaining": 0,
+       "separated": 12
+      }
+     },
+     {
+      "category": "disconnected_pieces",
+      "severity": "warning",
+      "count": 3,
+      "outcome": "unchanged",
+      "found": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.",
+      "fixed": "Left unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.",
+      "detail": {
+       "shells": 3
+      }
+     },
+     {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 362,
+      "outcome": "unchanged",
+      "found": "Found 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+       "areas": 362,
+       "min_thickness_mm": 0.01,
+       "threshold_mm": 0.8
+      }
+     }
+    ],
+    "notes": [],
+    "warnings": [],
+    "actions_taken": [
+     {
+      "code": "split_bowtie_vertices",
+      "count": 12,
+      "message": "Separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+     }
+    ],
+    "deep": {
+     "rounds": 1,
+     "watertight": true,
+     "elapsed_s": 0.677
+    },
+    "triangles_before": 24918,
+    "triangles_after": 24918,
+    "volume_before": 690938.5033161108,
+    "volume_after": 690938.5093356377,
+    "geometry_changed": true,
+    "kernel_valid": true,
+    "kernel_status": "NoError (volume 690938.509257)",
+    "issues_found": [
+     {
+      "code": "self_intersection",
+      "count": 58,
+      "message": "Found 29 self-intersections (blocking) \u2014 faces pass through each other."
+     },
+     {
+      "code": "non_manifold_vertex",
+      "count": 12,
+      "message": "Found 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+     },
+     {
+      "code": "multiple_shells",
+      "count": 3,
+      "message": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional."
+     },
+     {
+      "code": "issue",
+      "count": 362,
+      "message": "Found 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+     }
+    ],
+    "issues_fixed": null,
+    "issues_remaining": null
+   },
+   "raw_deep": {
+    "rounds": 1,
+    "watertight": true,
+    "elapsed_s": 0.677
+   },
+   "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep.repaired.stl",
+   "output_exists": true,
+   "output_sha256": "ca78ba98b6e17a78153c7dccbd5dbb236101dbbf2e60fb5396e78601d5b63c4f",
+   "pair_input": {
+    "triangles": 24918,
+    "vertices": 11799,
+    "strict_watertight": false,
+    "signed_volume": 690938.5033161043,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 29,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 12,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 690938.5033161108
+    },
+    "pairs": {
+     "count": 29,
+     "distinct_faces": 37,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 689576.1714428372,
+       "triangles": 20050
+      },
+      {
+       "signed_volume": 681.1649628220091,
+       "triangles": 2436
+      },
+      {
+       "signed_volume": 681.166910451597,
+       "triangles": 2432
+      }
+     ]
+    }
+   },
+   "pair_input_wall_s": 0.333,
+   "pairs_out": {
+    "capped": false,
+    "face_vertex_bits": {
+     "10768": [
+      1122233222,
+      1116738338,
+      1101775503,
+      1122235582,
+      1116737814,
+      1101775503,
+      1122232436,
+      1116709240,
+      1101793330
+     ],
+     "12206": [
+      1123365683,
+      3256285300,
+      1104455663,
+      1123408675,
+      3256721507,
+      1108608025,
+      1123387704,
+      3256507074,
+      1107232293
+     ],
+     "12207": [
+      1123365683,
+      3256285300,
+      1104455663,
+      1123387704,
+      3256507074,
+      1107232293,
+      1123384035,
+      3256468800,
+      1106742609
+     ],
+     "12225": [
+      1123398192,
+      3256614028,
+      1107936412,
+      1123387788,
+      3256507941,
+      1107236501,
+      1123387704,
+      3256507598,
+      1107232293
+     ],
+     "12232": [
+      1123387669,
+      3256507238,
+      1107227788,
+      1123387443,
+      3256507598,
+      1107231245,
+      1123385867,
+      3256487675,
+      1106987975
+     ],
+     "12240": [
+      1123387443,
+      3256508122,
+      1107231245,
+      1123387704,
+      3256507074,
+      1107232293,
+      1123408675,
+      3256721507,
+      1108608025
+     ],
+     "2355": [
+      1123403171,
+      1116758524,
+      1107185107,
+      1123413656,
+      1116812264,
+      1107912295,
+      1123408675,
+      1116786836,
+      1108608025
+     ],
+     "2379": [
+      1122726840,
+      1116907422,
+      1106693325,
+      1123292808,
+      1116786312,
+      1107180913,
+      1123289139,
+      1116766650,
+      1106693325
+     ],
+     "2391": [
+      1123424144,
+      1116865740,
+      1108583383,
+      1123271312,
+      1116675424,
+      1104406381,
+      1123313779,
+      1116893528,
+      1108583383
+     ],
+     "2392": [
+      1123424144,
+      1116865740,
+      1108583383,
+      1123381411,
+      1116647638,
+      1104406381,
+      1123271312,
+      1116675424,
+      1104406381
+     ],
+     "2393": [
+      1123381411,
+      1116647638,
+      1104406381,
+      1123424144,
+      1116865740,
+      1108583383,
+      1123403135,
+      1116758354,
+      1107180596
+     ],
+     "2396": [
+      1123402908,
+      1116758262,
+      1107179865,
+      1123403432,
+      1116758262,
+      1107180913,
+      1123381411,
+      1116647638,
+      1104406381
+     ],
+     "2397": [
+      1123381411,
+      1116647638,
+      1104406381,
+      1123403432,
+      1116758262,
+      1107180913,
+      1123399500,
+      1116738864,
+      1106693325
+     ],
+     "2404": [
+      1123399500,
+      1116738864,
+      1106693325,
+      1123961799,
+      1116598354,
+      1106693325,
+      1123384035,
+      1116659958,
+      1106742609
+     ],
+     "2419": [
+      1123403171,
+      1116758524,
+      1107183011,
+      1123402959,
+      1116757419,
+      1107181660,
+      1123403991,
+      1116758206,
+      1107184885
+     ],
+     "2420": [
+      1123403171,
+      1116758524,
+      1107185107,
+      1123403171,
+      1116758524,
+      1107183011,
+      1123403991,
+      1116758206,
+      1107184885
+     ],
+     "2422": [
+      1123403171,
+      1116758524,
+      1107180913,
+      1123403171,
+      1116758000,
+      1107179865,
+      1123965472,
+      1116617490,
+      1107180913
+     ],
+     "2424": [
+      1123403171,
+      1116758000,
+      1107179865,
+      1123403171,
+      1116758524,
+      1107180913,
+      1123424144,
+      1116865740,
+      1108583383
+     ],
+     "2428": [
+      1123403432,
+      1116758262,
+      1107180913,
+      1123402908,
+      1116758262,
+      1107179865,
+      1123399500,
+      1116738864,
+      1106693325
+     ],
+     "2429": [
+      1123402908,
+      1116758262,
+      1107179865,
+      1123403171,
+      1116758524,
+      1107180913,
+      1123399500,
+      1116738864,
+      1106693325
+     ],
+     "2430": [
+      1123403171,
+      1116758524,
+      1107180913,
+      1123403135,
+      1116758354,
+      1107180596,
+      1123424144,
+      1116865740,
+      1108583383
+     ],
+     "2432": [
+      1123413656,
+      1116812264,
+      1107912295,
+      1123403171,
+      1116758524,
+      1107185107,
+      1123403991,
+      1116758206,
+      1107184885
+     ],
+     "2581": [
+      1122077772,
+      1117007298,
+      1107232293,
+      1121456752,
+      1117163012,
+      1107231245,
+      1120842810,
+      1117316628,
+      1107232293
+     ],
+     "2584": [
+      1121405110,
+      1117176120,
+      1107230197,
+      1121456490,
+      1117163012,
+      1107231245,
+      1121435256,
+      1117281240,
+      1108608025
+     ],
+     "3992": [
+      1122233222,
+      1116738338,
+      1101775503,
+      1122232436,
+      1116709240,
+      1101793330,
+      1120360466,
+      1117177954,
+      1101793330
+     ],
+     "3993": [
+      1121299466,
+      1116972434,
+      1101775503,
+      1122233222,
+      1116738338,
+      1101775503,
+      1120360466,
+      1117177954,
+      1101793330
+     ],
+     "3998": [
+      1120365707,
+      1117206266,
+      1101775503,
+      1122436907,
+      1116693774,
+      1101928596,
+      1122468892,
+      1116679094,
+      1101775503
+     ],
+     "4009": [
+      1122468892,
+      1116679094,
+      1101775503,
+      1122470200,
+      1116685386,
+      1101928596,
+      1122469676,
+      1116678832,
+      1101775503
+     ],
+     "4010": [
+      1124191306,
+      1116224536,
+      1101928596,
+      1122469676,
+      1116678832,
+      1101775503,
+      1122470200,
+      1116685386,
+      1101928596
+     ],
+     "4019": [
+      1122469995,
+      1116678803,
+      1101775511,
+      1122295612,
+      1116722610,
+      1101775503,
+      1124207298,
+      1116210380,
+      1101775503
+     ],
+     "4020": [
+      1122469416,
+      1116679094,
+      1101775503,
+      1122469995,
+      1116678803,
+      1101775511,
+      1124207298,
+      1116210380,
+      1101775503
+     ],
+     "4021": [
+      1122470781,
+      1116678547,
+      1101775508,
+      1122469416,
+      1116679094,
+      1101775503,
+      1124207298,
+      1116210380,
+      1101775503
+     ],
+     "4023": [
+      1122469416,
+      1116679094,
+      1101775503,
+      1122470781,
+      1116678547,
+      1101775508,
+      1124179248,
+      1116194914,
+      1101791233
+     ],
+     "4024": [
+      1122469995,
+      1116678803,
+      1101775511,
+      1122469416,
+      1116679094,
+      1101775503,
+      1124179248,
+      1116194914,
+      1101791233
+     ],
+     "4025": [
+      1122244547,
+      1116735415,
+      1101775518,
+      1122469995,
+      1116678803,
+      1101775511,
+      1124179248,
+      1116194914,
+      1101791233
+     ],
+     "4026": [
+      1122232436,
+      1116708716,
+      1101791233,
+      1122244547,
+      1116735415,
+      1101775518,
+      1124179248,
+      1116194914,
+      1101791233
+     ],
+     "4027": [
+      1122232436,
+      1116708716,
+      1101791233,
+      1122236823,
+      1116737251,
+      1101775536,
+      1122244547,
+      1116735415,
+      1101775518
+     ],
+     "4028": [
+      1122236823,
+      1116737251,
+      1101775536,
+      1122353547,
+      1116708192,
+      1101775503,
+      1122244547,
+      1116735415,
+      1101775518
+     ],
+     "4029": [
+      1122236823,
+      1116737251,
+      1101775536,
+      1120989874,
+      1117049766,
+      1101775503,
+      1122353547,
+      1116708192,
+      1101775503
+     ],
+     "4032": [
+      1121417430,
+      1116942812,
+      1101775503,
+      1122469995,
+      1116678803,
+      1101775511,
+      1122353547,
+      1116708192,
+      1101775503
+     ],
+     "4034": [
+      1122236823,
+      1116737251,
+      1101775536,
+      1122235582,
+      1116737814,
+      1101775503,
+      1120989874,
+      1117049766,
+      1101775503
+     ],
+     "4036": [
+      1122235582,
+      1116737814,
+      1101775503,
+      1122236823,
+      1116737251,
+      1101775536,
+      1122232436,
+      1116709240,
+      1101793330
+     ],
+     "4037": [
+      1122353547,
+      1116708192,
+      1101775503,
+      1122469995,
+      1116678803,
+      1101775511,
+      1122244547,
+      1116735415,
+      1101775518
+     ],
+     "4038": [
+      1122469995,
+      1116678803,
+      1101775511,
+      1121417430,
+      1116942812,
+      1101775503,
+      1122295612,
+      1116722610,
+      1101775503
+     ],
+     "4042": [
+      1123405532,
+      1116444738,
+      1101775503,
+      1122469676,
+      1116678832,
+      1101775503,
+      1124191306,
+      1116224536,
+      1101928596
+     ],
+     "4049": [
+      1122470200,
+      1116685386,
+      1101928596,
+      1122468892,
+      1116679094,
+      1101775503,
+      1122436907,
+      1116693774,
+      1101928596
+     ]
+    },
+    "pair_count": 57,
+    "pairs": [
+     [
+      2379,
+      2391
+     ],
+     [
+      4025,
+      4042
+     ],
+     [
+      4019,
+      4042
+     ],
+     [
+      4024,
+      4042
+     ],
+     [
+      4023,
+      4042
+     ],
+     [
+      4020,
+      4042
+     ],
+     [
+      4021,
+      4042
+     ],
+     [
+      2396,
+      2424
+     ],
+     [
+      2424,
+      2428
+     ],
+     [
+      2355,
+      2393
+     ],
+     [
+      2355,
+      2392
+     ],
+     [
+      2419,
+      2424
+     ],
+     [
+      2420,
+      2424
+     ],
+     [
+      2424,
+      2432
+     ],
+     [
+      2430,
+      2432
+     ],
+     [
+      2355,
+      2430
+     ],
+     [
+      2392,
+      2429
+     ],
+     [
+      2397,
+      2422
+     ],
+     [
+      2396,
+      2404
+     ],
+     [
+      2396,
+      2422
+     ],
+     [
+      2393,
+      2429
+     ],
+     [
+      2422,
+      2428
+     ],
+     [
+      3993,
+      3998
+     ],
+     [
+      3993,
+      4034
+     ],
+     [
+      3993,
+      4032
+     ],
+     [
+      2581,
+      2584
+     ],
+     [
+      3998,
+      4026
+     ],
+     [
+      3998,
+      4025
+     ],
+     [
+      3998,
+      4027
+     ],
+     [
+      4025,
+      4029
+     ],
+     [
+      4009,
+      4032
+     ],
+     [
+      4009,
+      4038
+     ],
+     [
+      3998,
+      4019
+     ],
+     [
+      3998,
+      4028
+     ],
+     [
+      3998,
+      4037
+     ],
+     [
+      4019,
+      4049
+     ],
+     [
+      4009,
+      4019
+     ],
+     [
+      4009,
+      4037
+     ],
+     [
+      4009,
+      4025
+     ],
+     [
+      4010,
+      4025
+     ],
+     [
+      4019,
+      4023
+     ],
+     [
+      3998,
+      4032
+     ],
+     [
+      3998,
+      4038
+     ],
+     [
+      3998,
+      4029
+     ],
+     [
+      4032,
+      4034
+     ],
+     [
+      4032,
+      10768
+     ],
+     [
+      3992,
+      4032
+     ],
+     [
+      4034,
+      4038
+     ],
+     [
+      3998,
+      4034
+     ],
+     [
+      3998,
+      10768
+     ],
+     [
+      3998,
+      4036
+     ],
+     [
+      3992,
+      3998
+     ],
+     [
+      3992,
+      4034
+     ],
+     [
+      4029,
+      4038
+     ],
+     [
+      12207,
+      12232
+     ],
+     [
+      12225,
+      12240
+     ],
+     [
+      12206,
+      12225
+     ]
+    ],
+    "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep.repaired.stl",
+    "triangles": 24918,
+    "vertices": 11811
+   },
+   "pair_output": {
+    "triangles": 24918,
+    "vertices": 11811,
+    "strict_watertight": true,
+    "signed_volume": 690938.5093356313,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 57,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 690938.5093356377
+    },
+    "pairs": {
+     "count": 57,
+     "distinct_faces": 46,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 689576.1774623641,
+       "triangles": 20050
+      },
+      {
+       "signed_volume": 681.1649628220091,
+       "triangles": 2436
+      },
+      {
+       "signed_volume": 681.166910451597,
+       "triangles": 2432
+      }
+     ]
+    }
+   },
+   "pair_output_wall_s": 0.335,
+   "new_vertex_stats": {
+    "post_pairs": 57,
+    "pairs_touching_new_vertices": 57,
+    "distinct_new_vertex_positions_in_pairs": 63,
+    "new_positions_count": 63
+   }
+  },
+  "owner_deep_max1": {
+   "name": "owner_deep_max1",
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl",
+   "input_sha256": "8caa4f02769b5708807e181774aaa2dc383f98bc853b67cbb361b274f753e670",
+   "deep_requested": true,
+   "max_rounds": 1,
+   "max_time": null,
+   "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep_max1.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep_max1.repair.json --deep --max-rounds 1",
+   "exit": 1,
+   "wall_s": 1.771,
+   "timeout": false,
+   "result_line": "Result: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+   "stdout_tail": "Found 29 self-intersections (blocking) \u2014 faces pass through each other.\nCould not fix: 29 found, 57 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.\nFound 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\nFound 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nLeft unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.\nFound 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl\n[repair] repairing 24918 triangles\n[repair] deep repair (max 1 rounds, 600 s)\n[repair] deep round 1/1\n[repair] deep repair finished: 1 round(s), 0.7 s, watertight=true\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep_max1.repaired.stl\n",
+   "report": {
+    "verdict": "partially_repaired",
+    "result": {
+     "status": "partially_repaired",
+     "triangles": 24918,
+     "watertight": true,
+     "volume_mm3": 690938.5093356377,
+     "issues_found": 2,
+     "issues_fixed": 1,
+     "issues_remaining": 1,
+     "warnings": 2,
+     "simplify": null
+    },
+    "pre": {
+     "input_vertices": 74754,
+     "vertices": 11799,
+     "triangles": 24918,
+     "bbox_min": [
+      -142.0,
+      -46.00062942504883,
+      0.0
+     ],
+     "bbox_max": [
+      158.0,
+      78.99937438964844,
+      125.00000762939453
+     ],
+     "bbox_diag": 348.2097110377926,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 12,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 3,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 29,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 690938.5033161108,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "post": {
+     "input_vertices": 74754,
+     "vertices": 11811,
+     "triangles": 24918,
+     "bbox_min": [
+      -142.0,
+      -46.00062942504883,
+      0.0
+     ],
+     "bbox_max": [
+      158.0,
+      78.99937438964844,
+      125.00000762939453
+     ],
+     "bbox_diag": 348.2097110377926,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 3,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 57,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 690938.5093356377,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "issues": [
+     {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 57,
+      "outcome": "unfixed",
+      "found": "Found 29 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 29 found, 57 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "found_pairs": 29,
+       "intersecting_pairs": 57
+      }
+     },
+     {
+      "category": "nonmanifold_vertices",
+      "severity": "blocking",
+      "count": 12,
+      "outcome": "fixed",
+      "found": "Found 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+      "fixed": "Fixed: separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+      "detail": {
+       "remaining": 0,
+       "separated": 12
+      }
+     },
+     {
+      "category": "disconnected_pieces",
+      "severity": "warning",
+      "count": 3,
+      "outcome": "unchanged",
+      "found": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.",
+      "fixed": "Left unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.",
+      "detail": {
+       "shells": 3
+      }
+     },
+     {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 362,
+      "outcome": "unchanged",
+      "found": "Found 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+       "areas": 362,
+       "min_thickness_mm": 0.01,
+       "threshold_mm": 0.8
+      }
+     }
+    ],
+    "notes": [],
+    "warnings": [],
+    "actions_taken": [
+     {
+      "code": "split_bowtie_vertices",
+      "count": 12,
+      "message": "Separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+     }
+    ],
+    "deep": {
+     "rounds": 1,
+     "watertight": true,
+     "elapsed_s": 0.679
+    },
+    "triangles_before": 24918,
+    "triangles_after": 24918,
+    "volume_before": 690938.5033161108,
+    "volume_after": 690938.5093356377,
+    "geometry_changed": true,
+    "kernel_valid": true,
+    "kernel_status": "NoError (volume 690938.509257)",
+    "issues_found": [
+     {
+      "code": "self_intersection",
+      "count": 58,
+      "message": "Found 29 self-intersections (blocking) \u2014 faces pass through each other."
+     },
+     {
+      "code": "non_manifold_vertex",
+      "count": 12,
+      "message": "Found 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+     },
+     {
+      "code": "multiple_shells",
+      "count": 3,
+      "message": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional."
+     },
+     {
+      "code": "issue",
+      "count": 362,
+      "message": "Found 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+     }
+    ],
+    "issues_fixed": null,
+    "issues_remaining": null
+   },
+   "raw_deep": {
+    "rounds": 1,
+    "watertight": true,
+    "elapsed_s": 0.679
+   },
+   "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep_max1.repaired.stl",
+   "output_exists": true,
+   "output_sha256": "ca78ba98b6e17a78153c7dccbd5dbb236101dbbf2e60fb5396e78601d5b63c4f",
+   "pair_input": {
+    "triangles": 24918,
+    "vertices": 11799,
+    "strict_watertight": false,
+    "signed_volume": 690938.5033161043,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 29,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 12,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 690938.5033161108
+    },
+    "pairs": {
+     "count": 29,
+     "distinct_faces": 37,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 689576.1714428372,
+       "triangles": 20050
+      },
+      {
+       "signed_volume": 681.1649628220091,
+       "triangles": 2436
+      },
+      {
+       "signed_volume": 681.166910451597,
+       "triangles": 2432
+      }
+     ]
+    }
+   },
+   "pair_input_wall_s": 0.342,
+   "pairs_out": null,
+   "pair_output": {
+    "triangles": 24918,
+    "vertices": 11811,
+    "strict_watertight": true,
+    "signed_volume": 690938.5093356313,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 57,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 690938.5093356377
+    },
+    "pairs": {
+     "count": 57,
+     "distinct_faces": 46,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 689576.1774623641,
+       "triangles": 20050
+      },
+      {
+       "signed_volume": 681.1649628220091,
+       "triangles": 2436
+      },
+      {
+       "signed_volume": 681.166910451597,
+       "triangles": 2432
+      }
+     ]
+    }
+   },
+   "pair_output_wall_s": 0.363,
+   "new_vertex_stats": null
+  },
+  "owner_deep_time1": {
+   "name": "owner_deep_time1",
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl",
+   "input_sha256": "8caa4f02769b5708807e181774aaa2dc383f98bc853b67cbb361b274f753e670",
+   "deep_requested": true,
+   "max_rounds": null,
+   "max_time": 1,
+   "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep_time1.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep_time1.repair.json --deep --max-time 1",
+   "exit": 1,
+   "wall_s": 1.745,
+   "timeout": false,
+   "result_line": "Result: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+   "stdout_tail": "Found 29 self-intersections (blocking) \u2014 faces pass through each other.\nCould not fix: 29 found, 57 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.\nFound 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\nFound 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nLeft unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.\nFound 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl\n[repair] repairing 24918 triangles\n[repair] deep repair (max 5 rounds, 1 s)\n[repair] deep round 1/5\n[repair] deep repair finished: 1 round(s), 0.7 s, watertight=true\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep_time1.repaired.stl\n",
+   "report": {
+    "verdict": "partially_repaired",
+    "result": {
+     "status": "partially_repaired",
+     "triangles": 24918,
+     "watertight": true,
+     "volume_mm3": 690938.5093356377,
+     "issues_found": 2,
+     "issues_fixed": 1,
+     "issues_remaining": 1,
+     "warnings": 2,
+     "simplify": null
+    },
+    "pre": {
+     "input_vertices": 74754,
+     "vertices": 11799,
+     "triangles": 24918,
+     "bbox_min": [
+      -142.0,
+      -46.00062942504883,
+      0.0
+     ],
+     "bbox_max": [
+      158.0,
+      78.99937438964844,
+      125.00000762939453
+     ],
+     "bbox_diag": 348.2097110377926,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 12,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 3,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 29,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 690938.5033161108,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "post": {
+     "input_vertices": 74754,
+     "vertices": 11811,
+     "triangles": 24918,
+     "bbox_min": [
+      -142.0,
+      -46.00062942504883,
+      0.0
+     ],
+     "bbox_max": [
+      158.0,
+      78.99937438964844,
+      125.00000762939453
+     ],
+     "bbox_diag": 348.2097110377926,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 3,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 57,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 690938.5093356377,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "issues": [
+     {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 57,
+      "outcome": "unfixed",
+      "found": "Found 29 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 29 found, 57 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "found_pairs": 29,
+       "intersecting_pairs": 57
+      }
+     },
+     {
+      "category": "nonmanifold_vertices",
+      "severity": "blocking",
+      "count": 12,
+      "outcome": "fixed",
+      "found": "Found 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+      "fixed": "Fixed: separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+      "detail": {
+       "remaining": 0,
+       "separated": 12
+      }
+     },
+     {
+      "category": "disconnected_pieces",
+      "severity": "warning",
+      "count": 3,
+      "outcome": "unchanged",
+      "found": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.",
+      "fixed": "Left unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.",
+      "detail": {
+       "shells": 3
+      }
+     },
+     {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 362,
+      "outcome": "unchanged",
+      "found": "Found 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+       "areas": 362,
+       "min_thickness_mm": 0.01,
+       "threshold_mm": 0.8
+      }
+     }
+    ],
+    "notes": [],
+    "warnings": [],
+    "actions_taken": [
+     {
+      "code": "split_bowtie_vertices",
+      "count": 12,
+      "message": "Separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+     }
+    ],
+    "deep": {
+     "rounds": 1,
+     "watertight": true,
+     "elapsed_s": 0.678
+    },
+    "triangles_before": 24918,
+    "triangles_after": 24918,
+    "volume_before": 690938.5033161108,
+    "volume_after": 690938.5093356377,
+    "geometry_changed": true,
+    "kernel_valid": true,
+    "kernel_status": "NoError (volume 690938.509257)",
+    "issues_found": [
+     {
+      "code": "self_intersection",
+      "count": 58,
+      "message": "Found 29 self-intersections (blocking) \u2014 faces pass through each other."
+     },
+     {
+      "code": "non_manifold_vertex",
+      "count": 12,
+      "message": "Found 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+     },
+     {
+      "code": "multiple_shells",
+      "count": 3,
+      "message": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional."
+     },
+     {
+      "code": "issue",
+      "count": 362,
+      "message": "Found 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+     }
+    ],
+    "issues_fixed": null,
+    "issues_remaining": null
+   },
+   "raw_deep": {
+    "rounds": 1,
+    "watertight": true,
+    "elapsed_s": 0.678
+   },
+   "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_deep_time1.repaired.stl",
+   "output_exists": true,
+   "output_sha256": "ca78ba98b6e17a78153c7dccbd5dbb236101dbbf2e60fb5396e78601d5b63c4f",
+   "pair_input": {
+    "triangles": 24918,
+    "vertices": 11799,
+    "strict_watertight": false,
+    "signed_volume": 690938.5033161043,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 29,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 12,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 690938.5033161108
+    },
+    "pairs": {
+     "count": 29,
+     "distinct_faces": 37,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 689576.1714428372,
+       "triangles": 20050
+      },
+      {
+       "signed_volume": 681.1649628220091,
+       "triangles": 2436
+      },
+      {
+       "signed_volume": 681.166910451597,
+       "triangles": 2432
+      }
+     ]
+    }
+   },
+   "pair_input_wall_s": 0.348,
+   "pairs_out": null,
+   "pair_output": {
+    "triangles": 24918,
+    "vertices": 11811,
+    "strict_watertight": true,
+    "signed_volume": 690938.5093356313,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 57,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 690938.5093356377
+    },
+    "pairs": {
+     "count": 57,
+     "distinct_faces": 46,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 689576.1774623641,
+       "triangles": 20050
+      },
+      {
+       "signed_volume": 681.1649628220091,
+       "triangles": 2436
+      },
+      {
+       "signed_volume": 681.166910451597,
+       "triangles": 2432
+      }
+     ]
+    }
+   },
+   "pair_output_wall_s": 0.335,
+   "new_vertex_stats": null
+  },
+  "clean_box_repair": {
+   "name": "clean_box_repair",
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/clean_box.stl",
+   "input_sha256": "e4737ab140bdabe955f956765264a55979d18d9ce64e5271be428d79408b4f9f",
+   "deep_requested": false,
+   "max_rounds": null,
+   "max_time": null,
+   "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/clean_box.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/clean_box_repair.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/clean_box_repair.repair.json",
+   "exit": 0,
+   "wall_s": 0.004,
+   "timeout": false,
+   "result_line": "Result: Already clean \u2014 0 issues found. Checked 12 triangles; the model was not changed.",
+   "stdout_tail": "Result: Already clean \u2014 0 issues found. Checked 12 triangles; the model was not changed.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/clean_box.stl\n[repair] repairing 12 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/clean_box_repair.repaired.stl\n",
+   "report": {
+    "verdict": "clean",
+    "result": {
+     "status": "clean",
+     "triangles": 12,
+     "watertight": true,
+     "volume_mm3": 999.9999999999999,
+     "issues_found": 0,
+     "issues_fixed": 0,
+     "issues_remaining": 0,
+     "warnings": 0,
+     "simplify": null
+    },
+    "pre": {
+     "input_vertices": 36,
+     "vertices": 8,
+     "triangles": 12,
+     "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+     ],
+     "bbox_diag": 17.320508075688775,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 1,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 999.9999999999999,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "post": {
+     "input_vertices": 36,
+     "vertices": 8,
+     "triangles": 12,
+     "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+     ],
+     "bbox_diag": 17.320508075688775,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 1,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 999.9999999999999,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "issues": [],
+    "notes": [],
+    "warnings": [],
+    "actions_taken": [],
+    "deep": null,
+    "triangles_before": 12,
+    "triangles_after": 12,
+    "volume_before": 999.9999999999999,
+    "volume_after": 999.9999999999999,
+    "geometry_changed": false,
+    "kernel_valid": true,
+    "kernel_status": "NoError (volume 1000.000000)",
+    "issues_found": [],
+    "issues_fixed": null,
+    "issues_remaining": null
+   },
+   "raw_deep": null,
+   "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/clean_box_repair.repaired.stl",
+   "output_exists": true,
+   "output_sha256": "54575b14fb307c98a981c4ea654f9f019eedd44efc7bcf8397996c4253f2040f",
+   "pair_input": {
+    "triangles": 12,
+    "vertices": 8,
+    "strict_watertight": true,
+    "signed_volume": 1000.0,
+    "diag": {
+     "shells": 1,
+     "inverted_shells": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 999.9999999999999
+    },
+    "pairs": {
+     "count": 0,
+     "distinct_faces": 0,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 1,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 999.9999999999999,
+       "triangles": 12
+      }
+     ]
+    }
+   },
+   "pair_input_wall_s": 0.001,
+   "pairs_out": null,
+   "pair_output": {
+    "triangles": 12,
+    "vertices": 8,
+    "strict_watertight": true,
+    "signed_volume": 1000.0,
+    "diag": {
+     "shells": 1,
+     "inverted_shells": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 999.9999999999999
+    },
+    "pairs": {
+     "count": 0,
+     "distinct_faces": 0,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 1,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 999.9999999999999,
+       "triangles": 12
+      }
+     ]
+    }
+   },
+   "pair_output_wall_s": 0.001,
+   "new_vertex_stats": null
+  },
+  "clean_box_deep": {
+   "name": "clean_box_deep",
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/clean_box.stl",
+   "input_sha256": "e4737ab140bdabe955f956765264a55979d18d9ce64e5271be428d79408b4f9f",
+   "deep_requested": true,
+   "max_rounds": null,
+   "max_time": null,
+   "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/clean_box.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/clean_box_deep.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/clean_box_deep.repair.json --deep",
+   "exit": 0,
+   "wall_s": 0.004,
+   "timeout": false,
+   "result_line": "Result: Already clean \u2014 0 issues found. Checked 12 triangles; the model was not changed.",
+   "stdout_tail": "Result: Already clean \u2014 0 issues found. Checked 12 triangles; the model was not changed.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/clean_box.stl\n[repair] repairing 12 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n[repair] deep repair finished: 1 round(s), 0.0 s, watertight=true\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/clean_box_deep.repaired.stl\n",
+   "report": {
+    "verdict": "clean",
+    "result": {
+     "status": "clean",
+     "triangles": 12,
+     "watertight": true,
+     "volume_mm3": 999.9999999999999,
+     "issues_found": 0,
+     "issues_fixed": 0,
+     "issues_remaining": 0,
+     "warnings": 0,
+     "simplify": null
+    },
+    "pre": {
+     "input_vertices": 36,
+     "vertices": 8,
+     "triangles": 12,
+     "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+     ],
+     "bbox_diag": 17.320508075688775,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 1,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 999.9999999999999,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "post": {
+     "input_vertices": 36,
+     "vertices": 8,
+     "triangles": 12,
+     "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+     ],
+     "bbox_diag": 17.320508075688775,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 1,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 999.9999999999999,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "issues": [],
+    "notes": [],
+    "warnings": [],
+    "actions_taken": [],
+    "deep": {
+     "rounds": 1,
+     "watertight": true,
+     "elapsed_s": 0.0
+    },
+    "triangles_before": 12,
+    "triangles_after": 12,
+    "volume_before": 999.9999999999999,
+    "volume_after": 999.9999999999999,
+    "geometry_changed": false,
+    "kernel_valid": true,
+    "kernel_status": "NoError (volume 1000.000000)",
+    "issues_found": [],
+    "issues_fixed": null,
+    "issues_remaining": null
+   },
+   "raw_deep": {
+    "rounds": 1,
+    "watertight": true,
+    "elapsed_s": 0.0
+   },
+   "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/clean_box_deep.repaired.stl",
+   "output_exists": true,
+   "output_sha256": "54575b14fb307c98a981c4ea654f9f019eedd44efc7bcf8397996c4253f2040f",
+   "pair_input": {
+    "triangles": 12,
+    "vertices": 8,
+    "strict_watertight": true,
+    "signed_volume": 1000.0,
+    "diag": {
+     "shells": 1,
+     "inverted_shells": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 999.9999999999999
+    },
+    "pairs": {
+     "count": 0,
+     "distinct_faces": 0,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 1,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 999.9999999999999,
+       "triangles": 12
+      }
+     ]
+    }
+   },
+   "pair_input_wall_s": 0.001,
+   "pairs_out": null,
+   "pair_output": {
+    "triangles": 12,
+    "vertices": 8,
+    "strict_watertight": true,
+    "signed_volume": 1000.0,
+    "diag": {
+     "shells": 1,
+     "inverted_shells": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 999.9999999999999
+    },
+    "pairs": {
+     "count": 0,
+     "distinct_faces": 0,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 1,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 999.9999999999999,
+       "triangles": 12
+      }
+     ]
+    }
+   },
+   "pair_output_wall_s": 0.001,
+   "new_vertex_stats": null
+  },
+  "bowtie_clear": {
+   "name": "bowtie_clear",
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/bowtie_clear.stl",
+   "input_sha256": "2280c6873ba49c9fde8d8ac845b9d37c3037f677aadd33da5f52a3a491a47c61",
+   "deep_requested": false,
+   "max_rounds": null,
+   "max_time": null,
+   "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/bowtie_clear.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_clear.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_clear.repair.json",
+   "exit": 0,
+   "wall_s": 0.004,
+   "timeout": false,
+   "result_line": "Result: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.",
+   "stdout_tail": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).\nResult: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/bowtie_clear.stl\n[repair] repairing 8 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_clear.repaired.stl\n",
+   "report": {
+    "verdict": "repaired",
+    "result": {
+     "status": "repaired",
+     "triangles": 8,
+     "watertight": true,
+     "volume_mm3": 34.640119706048964,
+     "issues_found": 1,
+     "issues_fixed": 1,
+     "issues_remaining": 0,
+     "warnings": 0,
+     "simplify": null
+    },
+    "pre": {
+     "input_vertices": 24,
+     "vertices": 7,
+     "triangles": 8,
+     "bbox_min": [
+      -10.0,
+      -1.7320507764816284,
+      -2.0
+     ],
+     "bbox_max": [
+      10.0,
+      1.7320507764816284,
+      2.0
+     ],
+     "bbox_diag": 20.688160855166476,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 1,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 1,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 34.64101552963257,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "post": {
+     "input_vertices": 24,
+     "vertices": 8,
+     "triangles": 8,
+     "bbox_min": [
+      -10.0,
+      -1.7320507764816284,
+      -2.0
+     ],
+     "bbox_max": [
+      10.0,
+      1.7320507764816284,
+      2.0
+     ],
+     "bbox_diag": 20.688160855166476,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 2,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 34.640119706048964,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "issues": [
+     {
+      "category": "nonmanifold_vertices",
+      "severity": "blocking",
+      "count": 1,
+      "outcome": "fixed",
+      "found": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+      "fixed": "Fixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).",
+      "detail": {
+       "remaining": 0,
+       "separated": 1
+      }
+     }
+    ],
+    "notes": [],
+    "warnings": [],
+    "actions_taken": [
+     {
+      "code": "split_bowtie_vertices",
+      "count": 1,
+      "message": "Separated 1 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+     }
+    ],
+    "deep": null,
+    "triangles_before": 8,
+    "triangles_after": 8,
+    "volume_before": 34.64101552963257,
+    "volume_after": 34.640119706048964,
+    "geometry_changed": true,
+    "kernel_valid": true,
+    "kernel_status": "NoError (volume 34.640120)",
+    "issues_found": [
+     {
+      "code": "non_manifold_vertex",
+      "count": 1,
+      "message": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+     }
+    ],
+    "issues_fixed": null,
+    "issues_remaining": null
+   },
+   "raw_deep": null,
+   "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_clear.repaired.stl",
+   "output_exists": true,
+   "output_sha256": "cfc24f2ad64c0c199fd1de80f0d745607b81e0d91b888d07cec59115bf57ab84",
+   "pair_input": {
+    "triangles": 8,
+    "vertices": 7,
+    "strict_watertight": false,
+    "signed_volume": 34.64101552963257,
+    "diag": {
+     "shells": 1,
+     "inverted_shells": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 1,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 34.64101552963257
+    },
+    "pairs": {
+     "count": 0,
+     "distinct_faces": 0,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 2,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 17.320507764816284,
+       "triangles": 4
+      },
+      {
+       "signed_volume": 17.320507764816284,
+       "triangles": 4
+      }
+     ]
+    }
+   },
+   "pair_input_wall_s": 0.001,
+   "pairs_out": null,
+   "pair_output": {
+    "triangles": 8,
+    "vertices": 8,
+    "strict_watertight": true,
+    "signed_volume": 34.640119706048964,
+    "diag": {
+     "shells": 2,
+     "inverted_shells": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 34.640119706048964
+    },
+    "pairs": {
+     "count": 0,
+     "distinct_faces": 0,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 2,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 17.320507764816284,
+       "triangles": 4
+      },
+      {
+       "signed_volume": 17.319611941232683,
+       "triangles": 4
+      }
+     ]
+    }
+   },
+   "pair_output_wall_s": 0.001,
+   "new_vertex_stats": null
+  },
+  "bowtie_thin": {
+   "name": "bowtie_thin",
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/bowtie_thin.stl",
+   "input_sha256": "779400c7a408b8a8be076e828b62ccd6a901d0ecc82ef3e8b35a77eb66448e9a",
+   "deep_requested": false,
+   "max_rounds": null,
+   "max_time": null,
+   "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/bowtie_thin.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repair.json",
+   "exit": 1,
+   "wall_s": 0.006,
+   "timeout": false,
+   "result_line": "Result: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.4 mm < 0.8 mm.",
+   "stdout_tail": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).\nFound 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nFound 0 self-intersections (blocking) \u2014 faces pass through each other.\nCould not fix: 0 found, 6 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.\nResult: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.4 mm < 0.8 mm.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/bowtie_thin.stl\n[repair] repairing 56 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repaired.stl\n",
+   "report": {
+    "verdict": "partially_repaired",
+    "result": {
+     "status": "partially_repaired",
+     "triangles": 56,
+     "watertight": true,
+     "volume_mm3": 1999.931947393428,
+     "issues_found": 2,
+     "issues_fixed": 1,
+     "issues_remaining": 1,
+     "warnings": 1,
+     "simplify": null
+    },
+    "pre": {
+     "input_vertices": 168,
+     "vertices": 31,
+     "triangles": 56,
+     "bbox_min": [
+      -10.0,
+      -10.0,
+      -10.0
+     ],
+     "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+     ],
+     "bbox_diag": 34.64101615137755,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 1,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 1,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 1999.9515302912632,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "post": {
+     "input_vertices": 168,
+     "vertices": 32,
+     "triangles": 56,
+     "bbox_min": [
+      -10.0,
+      -10.0,
+      -10.0
+     ],
+     "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+     ],
+     "bbox_diag": 34.64101615137755,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 2,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 6,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 1999.931947393428,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "issues": [
+     {
+      "category": "nonmanifold_vertices",
+      "severity": "blocking",
+      "count": 1,
+      "outcome": "fixed",
+      "found": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+      "fixed": "Fixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).",
+      "detail": {
+       "remaining": 0,
+       "separated": 1
+      }
+     },
+     {
+      "category": "thin_walls",
+      "severity": "warning",
+      "count": 2,
+      "outcome": "unchanged",
+      "found": "Found 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+      "fixed": null,
+      "detail": {
+       "areas": 2,
+       "min_thickness_mm": 0.4,
+       "threshold_mm": 0.8
+      }
+     },
+     {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 6,
+      "outcome": "unfixed",
+      "found": "Found 0 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Could not fix: 0 found, 6 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+      "detail": {
+       "found_pairs": 0,
+       "intersecting_pairs": 6
+      }
+     }
+    ],
+    "notes": [],
+    "warnings": [],
+    "actions_taken": [
+     {
+      "code": "split_bowtie_vertices",
+      "count": 1,
+      "message": "Separated 1 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+     }
+    ],
+    "deep": null,
+    "triangles_before": 56,
+    "triangles_after": 56,
+    "volume_before": 1999.9515302912632,
+    "volume_after": 1999.931947393428,
+    "geometry_changed": true,
+    "kernel_valid": true,
+    "kernel_status": "NoError (volume 1999.931947)",
+    "issues_found": [
+     {
+      "code": "non_manifold_vertex",
+      "count": 1,
+      "message": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+     },
+     {
+      "code": "issue",
+      "count": 2,
+      "message": "Found 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+     }
+    ],
+    "issues_fixed": null,
+    "issues_remaining": null
+   },
+   "raw_deep": null,
+   "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/bowtie_thin.repaired.stl",
+   "output_exists": true,
+   "output_sha256": "224d136815ce7d5b6a8ff3701304e36740c69491c341435b23ca2f71bd544ee3",
+   "pair_input": {
+    "triangles": 56,
+    "vertices": 31,
+    "strict_watertight": false,
+    "signed_volume": 1999.951530291263,
+    "diag": {
+     "shells": 1,
+     "inverted_shells": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 1,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 1999.9515302912632
+    },
+    "pairs": {
+     "count": 0,
+     "distinct_faces": 0,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 2,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 999.9757651456316,
+       "triangles": 28
+      },
+      {
+       "signed_volume": 999.9757651456316,
+       "triangles": 28
+      }
+     ]
+    }
+   },
+   "pair_input_wall_s": 0.002,
+   "pairs_out": null,
+   "pair_output": {
+    "triangles": 56,
+    "vertices": 32,
+    "strict_watertight": true,
+    "signed_volume": 1999.9319473934277,
+    "diag": {
+     "shells": 2,
+     "inverted_shells": 0,
+     "self_intersections": 6,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 1999.931947393428
+    },
+    "pairs": {
+     "count": 6,
+     "distinct_faces": 6,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 2,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 999.9757651456316,
+       "triangles": 28
+      },
+      {
+       "signed_volume": 999.9561822477964,
+       "triangles": 28
+      }
+     ]
+    }
+   },
+   "pair_output_wall_s": 0.001,
+   "new_vertex_stats": null
+  },
+  "pinch_3fan": {
+   "name": "pinch_3fan",
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/pinch_3fan.stl",
+   "input_sha256": "b0101c0e5ba7ecb82bfa6be1e56e335ed3bf2460f158f68b9fa35080334ea4ab",
+   "deep_requested": false,
+   "max_rounds": null,
+   "max_time": null,
+   "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/pinch_3fan.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/pinch_3fan.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/pinch_3fan.repair.json",
+   "exit": 0,
+   "wall_s": 0.004,
+   "timeout": false,
+   "result_line": "Result: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.",
+   "stdout_tail": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).\nResult: Repaired \u2014 1 found, 1 fixed, 0 remaining. Mesh is watertight.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/pinch_3fan.stl\n[repair] repairing 12 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/pinch_3fan.repaired.stl\n",
+   "report": {
+    "verdict": "repaired",
+    "result": {
+     "status": "repaired",
+     "triangles": 12,
+     "watertight": true,
+     "volume_mm3": 51.95974998820577,
+     "issues_found": 1,
+     "issues_fixed": 1,
+     "issues_remaining": 0,
+     "warnings": 0,
+     "simplify": null
+    },
+    "pre": {
+     "input_vertices": 36,
+     "vertices": 10,
+     "triangles": 12,
+     "bbox_min": [
+      -1.7320507764816284,
+      -1.7320507764816284,
+      -2.0
+     ],
+     "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+     ],
+     "bbox_diag": 20.476377385755672,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 1,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 1,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 51.96152329444885,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "post": {
+     "input_vertices": 36,
+     "vertices": 12,
+     "triangles": 12,
+     "bbox_min": [
+      -1.7320507764816284,
+      -1.7320507764816284,
+      -2.0
+     ],
+     "bbox_max": [
+      10.0,
+      10.0,
+      10.0
+     ],
+     "bbox_diag": 20.476377385755672,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 3,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 51.95974998820577,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "issues": [
+     {
+      "category": "nonmanifold_vertices",
+      "severity": "blocking",
+      "count": 1,
+      "outcome": "fixed",
+      "found": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+      "fixed": "Fixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).",
+      "detail": {
+       "remaining": 0,
+       "separated": 1
+      }
+     }
+    ],
+    "notes": [],
+    "warnings": [],
+    "actions_taken": [
+     {
+      "code": "split_bowtie_vertices",
+      "count": 1,
+      "message": "Separated 1 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+     }
+    ],
+    "deep": null,
+    "triangles_before": 12,
+    "triangles_after": 12,
+    "volume_before": 51.96152329444885,
+    "volume_after": 51.95974998820577,
+    "geometry_changed": true,
+    "kernel_valid": true,
+    "kernel_status": "NoError (volume 51.959750)",
+    "issues_found": [
+     {
+      "code": "non_manifold_vertex",
+      "count": 1,
+      "message": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+     }
+    ],
+    "issues_fixed": null,
+    "issues_remaining": null
+   },
+   "raw_deep": null,
+   "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/pinch_3fan.repaired.stl",
+   "output_exists": true,
+   "output_sha256": "f434986addf532d0a04a50d1c97aab2191896d7d1dd742d53638a6d3505c0b8f",
+   "pair_input": {
+    "triangles": 12,
+    "vertices": 10,
+    "strict_watertight": false,
+    "signed_volume": 51.96152329444885,
+    "diag": {
+     "shells": 1,
+     "inverted_shells": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 1,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 51.96152329444885
+    },
+    "pairs": {
+     "count": 0,
+     "distinct_faces": 0,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 17.320507764816284,
+       "triangles": 4
+      },
+      {
+       "signed_volume": 17.320507764816284,
+       "triangles": 4
+      },
+      {
+       "signed_volume": 17.320507764816284,
+       "triangles": 4
+      }
+     ]
+    }
+   },
+   "pair_input_wall_s": 0.001,
+   "pairs_out": null,
+   "pair_output": {
+    "triangles": 12,
+    "vertices": 12,
+    "strict_watertight": true,
+    "signed_volume": 51.95974998820577,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 51.95974998820577
+    },
+    "pairs": {
+     "count": 0,
+     "distinct_faces": 0,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 17.320507764816284,
+       "triangles": 4
+      },
+      {
+       "signed_volume": 17.319621111694747,
+       "triangles": 4
+      },
+      {
+       "signed_volume": 17.319621111694747,
+       "triangles": 4
+      }
+     ]
+    }
+   },
+   "pair_output_wall_s": 0.001,
+   "new_vertex_stats": null
+  },
+  "cross_bowtie": {
+   "name": "cross_bowtie",
+   "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/cross_bowtie.stl",
+   "input_sha256": "f2c819ca2c358b4dd0cfb4e4fd77cdca6ae0a3577e0267f51fd646a9bd333926",
+   "deep_requested": false,
+   "max_rounds": null,
+   "max_time": null,
+   "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/cross_bowtie.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/cross_bowtie.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/cross_bowtie.repair.json",
+   "exit": 0,
+   "wall_s": 0.004,
+   "timeout": false,
+   "result_line": "Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight.",
+   "stdout_tail": "Found 8 self-intersections (blocking) \u2014 faces pass through each other.\nFixed: resolved 8 self-intersections (merged 1 overlapping shell group into single solids with boolean union).\nFound 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).\nFound 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nLeft unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.\nResult: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight.\n",
+   "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/gen/cross_bowtie.stl\n[repair] repairing 32 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/cross_bowtie.repaired.stl\n",
+   "report": {
+    "verdict": "repaired",
+    "result": {
+     "status": "repaired",
+     "triangles": 36,
+     "watertight": true,
+     "volume_mm3": 1375.5874698793327,
+     "issues_found": 2,
+     "issues_fixed": 2,
+     "issues_remaining": 0,
+     "warnings": 1,
+     "simplify": null
+    },
+    "pre": {
+     "input_vertices": 96,
+     "vertices": 23,
+     "triangles": 32,
+     "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox_max": [
+      38.0,
+      10.0,
+      10.0
+     ],
+     "bbox_diag": 40.54626986542659,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 1,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 3,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 8,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 1379.188470363617,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "post": {
+     "input_vertices": 108,
+     "vertices": 24,
+     "triangles": 36,
+     "bbox_min": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox_max": [
+      38.0,
+      10.0,
+      10.0
+     ],
+     "bbox_diag": 40.54626986542659,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "shells": 3,
+     "inverted_shells": 0,
+     "loose_vertices": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "volume": 1375.5874698793327,
+     "scale_warning": false,
+     "unit_warning": null,
+     "warnings": []
+    },
+    "issues": [
+     {
+      "category": "self_intersections",
+      "severity": "blocking",
+      "count": 0,
+      "outcome": "fixed",
+      "found": "Found 8 self-intersections (blocking) \u2014 faces pass through each other.",
+      "fixed": "Fixed: resolved 8 self-intersections (merged 1 overlapping shell group into single solids with boolean union).",
+      "detail": {
+       "found_pairs": 8,
+       "intersecting_pairs": 0
+      }
+     },
+     {
+      "category": "nonmanifold_vertices",
+      "severity": "blocking",
+      "count": 1,
+      "outcome": "fixed",
+      "found": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+      "fixed": "Fixed: separated 1 bowtie vertex into independent surface fans (small inward offset so the split survives STL export).",
+      "detail": {
+       "remaining": 0,
+       "separated": 1
+      }
+     },
+     {
+      "category": "disconnected_pieces",
+      "severity": "warning",
+      "count": 3,
+      "outcome": "unchanged",
+      "found": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.",
+      "fixed": "Left unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.",
+      "detail": {
+       "shells": 3
+      }
+     }
+    ],
+    "notes": [],
+    "warnings": [],
+    "actions_taken": [
+     {
+      "code": "split_bowtie_vertices",
+      "count": 1,
+      "message": "Separated 1 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+     },
+     {
+      "code": "merge_overlapping_shells",
+      "count": 1,
+      "message": "Merged 1 group(s) of overlapping shells into single solids with boolean union."
+     }
+    ],
+    "deep": null,
+    "triangles_before": 32,
+    "triangles_after": 36,
+    "volume_before": 1379.188470363617,
+    "volume_after": 1375.5874698793327,
+    "geometry_changed": true,
+    "kernel_valid": true,
+    "kernel_status": "NoError (volume 1375.587469)",
+    "issues_found": [
+     {
+      "code": "self_intersection",
+      "count": 0,
+      "message": "Found 8 self-intersections (blocking) \u2014 faces pass through each other."
+     },
+     {
+      "code": "non_manifold_vertex",
+      "count": 1,
+      "message": "Found 1 non-manifold vertex (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+     },
+     {
+      "code": "multiple_shells",
+      "count": 3,
+      "message": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional."
+     }
+    ],
+    "issues_fixed": null,
+    "issues_remaining": null
+   },
+   "raw_deep": null,
+   "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/cross_bowtie.repaired.stl",
+   "output_exists": true,
+   "output_sha256": "5a7e3b847801304208ec4174ff5a3f458a32103a5644ff12fc39ef48294b1be2",
+   "pair_input": {
+    "triangles": 32,
+    "vertices": 23,
+    "strict_watertight": false,
+    "signed_volume": 1379.188470363617,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 8,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 1,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 1379.188470363617
+    },
+    "pairs": {
+     "count": 8,
+     "distinct_faces": 10,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 4,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 999.9999999999999,
+       "triangles": 12
+      },
+      {
+       "signed_volume": 363.60001373291016,
+       "triangles": 12
+      },
+      {
+       "signed_volume": 7.794228315353395,
+       "triangles": 4
+      },
+      {
+       "signed_volume": 7.7942283153533936,
+       "triangles": 4
+      }
+     ]
+    }
+   },
+   "pair_input_wall_s": 0.001,
+   "pairs_out": null,
+   "pair_output": {
+    "triangles": 36,
+    "vertices": 24,
+    "strict_watertight": true,
+    "signed_volume": 1375.5874698793325,
+    "diag": {
+     "shells": 3,
+     "inverted_shells": 0,
+     "self_intersections": 0,
+     "self_intersections_checked": true,
+     "watertight": true,
+     "boundary_edges": 0,
+     "non_manifold_edges": 0,
+     "non_manifold_vertices": 0,
+     "inconsistent_edges": 0,
+     "degenerate_triangles": 0,
+     "duplicate_faces": 0,
+     "loose_vertices": 0,
+     "volume": 1375.5874698793327
+    },
+    "pairs": {
+     "count": 0,
+     "distinct_faces": 0,
+     "capped": false
+    },
+    "shell_stats": {
+     "components": 3,
+     "negative_volume_shells": 0,
+     "shells": [
+      {
+       "signed_volume": 1360.0,
+       "triangles": 28
+      },
+      {
+       "signed_volume": 7.794228315353395,
+       "triangles": 4
+      },
+      {
+       "signed_volume": 7.793241563979279,
+       "triangles": 4
+      }
+     ]
+    }
+   },
+   "pair_output_wall_s": 0.001,
+   "new_vertex_stats": null
+  }
+ },
+ "errors": [],
+ "ok": true,
+ "total_wall_s": 7.2
+}

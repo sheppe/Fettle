@@ -1,0 +1,1029 @@
+{
+ "name": "owner_normal",
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl",
+ "input_sha256": "8caa4f02769b5708807e181774aaa2dc383f98bc853b67cbb361b274f753e670",
+ "deep_requested": false,
+ "max_rounds": null,
+ "max_time": null,
+ "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/base_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_normal.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_normal.repair.json",
+ "exit": 1,
+ "wall_s": 1.387,
+ "timeout": false,
+ "result_line": "Result: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.",
+ "stdout_tail": "Found 29 self-intersections (blocking) \u2014 faces pass through each other.\nCould not fix: 29 found, 57 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.\nFound 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nFixed: separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\nFound 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nLeft unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.\nFound 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Partially repaired \u2014 2 found, 1 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.\n",
+ "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl\n[repair] repairing 24918 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_normal.repaired.stl\n",
+ "report": {
+  "verdict": "partially_repaired",
+  "result": {
+   "status": "partially_repaired",
+   "triangles": 24918,
+   "watertight": true,
+   "volume_mm3": 690938.5093356377,
+   "issues_found": 2,
+   "issues_fixed": 1,
+   "issues_remaining": 1,
+   "warnings": 2,
+   "simplify": null
+  },
+  "pre": {
+   "input_vertices": 74754,
+   "vertices": 11799,
+   "triangles": 24918,
+   "bbox_min": [
+    -142.0,
+    -46.00062942504883,
+    0.0
+   ],
+   "bbox_max": [
+    158.0,
+    78.99937438964844,
+    125.00000762939453
+   ],
+   "bbox_diag": 348.2097110377926,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 12,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 3,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 29,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 690938.5033161108,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 74754,
+   "vertices": 11811,
+   "triangles": 24918,
+   "bbox_min": [
+    -142.0,
+    -46.00062942504883,
+    0.0
+   ],
+   "bbox_max": [
+    158.0,
+    78.99937438964844,
+    125.00000762939453
+   ],
+   "bbox_diag": 348.2097110377926,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 3,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 57,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 690938.5093356377,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues": [
+   {
+    "category": "self_intersections",
+    "severity": "blocking",
+    "count": 57,
+    "outcome": "unfixed",
+    "found": "Found 29 self-intersections (blocking) \u2014 faces pass through each other.",
+    "fixed": "Could not fix: 29 found, 57 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+    "detail": {
+     "found_pairs": 29,
+     "intersecting_pairs": 57
+    }
+   },
+   {
+    "category": "nonmanifold_vertices",
+    "severity": "blocking",
+    "count": 12,
+    "outcome": "fixed",
+    "found": "Found 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+    "fixed": "Fixed: separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).",
+    "detail": {
+     "remaining": 0,
+     "separated": 12
+    }
+   },
+   {
+    "category": "disconnected_pieces",
+    "severity": "warning",
+    "count": 3,
+    "outcome": "unchanged",
+    "found": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.",
+    "fixed": "Left unchanged: 3 disconnected pieces (warning) \u2014 removing them could delete intended parts.",
+    "detail": {
+     "shells": 3
+    }
+   },
+   {
+    "category": "thin_walls",
+    "severity": "warning",
+    "count": 362,
+    "outcome": "unchanged",
+    "found": "Found 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+    "fixed": null,
+    "detail": {
+     "areas": 362,
+     "min_thickness_mm": 0.01,
+     "threshold_mm": 0.8
+    }
+   }
+  ],
+  "notes": [],
+  "warnings": [],
+  "actions_taken": [
+   {
+    "code": "split_bowtie_vertices",
+    "count": 12,
+    "message": "Separated 12 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+   }
+  ],
+  "deep": null,
+  "triangles_before": 24918,
+  "triangles_after": 24918,
+  "volume_before": 690938.5033161108,
+  "volume_after": 690938.5093356377,
+  "geometry_changed": true,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 690938.509257)",
+  "issues_found": [
+   {
+    "code": "self_intersection",
+    "count": 58,
+    "message": "Found 29 self-intersections (blocking) \u2014 faces pass through each other."
+   },
+   {
+    "code": "non_manifold_vertex",
+    "count": 12,
+    "message": "Found 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+   },
+   {
+    "code": "multiple_shells",
+    "count": 3,
+    "message": "Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional."
+   },
+   {
+    "code": "issue",
+    "count": 362,
+    "message": "Found 362 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+   }
+  ],
+  "issues_fixed": null,
+  "issues_remaining": null
+ },
+ "raw_deep": null,
+ "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_normal.repaired.stl",
+ "output_exists": true,
+ "output_sha256": "ca78ba98b6e17a78153c7dccbd5dbb236101dbbf2e60fb5396e78601d5b63c4f",
+ "pair_input": {
+  "triangles": 24918,
+  "vertices": 11799,
+  "strict_watertight": false,
+  "signed_volume": 690938.5033161043,
+  "diag": {
+   "shells": 3,
+   "inverted_shells": 0,
+   "self_intersections": 29,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 12,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 690938.5033161108
+  },
+  "pairs": {
+   "count": 29,
+   "distinct_faces": 37,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 3,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 689576.1714428372,
+     "triangles": 20050
+    },
+    {
+     "signed_volume": 681.1649628220091,
+     "triangles": 2436
+    },
+    {
+     "signed_volume": 681.166910451597,
+     "triangles": 2432
+    }
+   ]
+  }
+ },
+ "pair_input_wall_s": 0.334,
+ "pairs_out": {
+  "capped": false,
+  "face_vertex_bits": {
+   "10768": [
+    1122233222,
+    1116738338,
+    1101775503,
+    1122235582,
+    1116737814,
+    1101775503,
+    1122232436,
+    1116709240,
+    1101793330
+   ],
+   "12206": [
+    1123365683,
+    3256285300,
+    1104455663,
+    1123408675,
+    3256721507,
+    1108608025,
+    1123387704,
+    3256507074,
+    1107232293
+   ],
+   "12207": [
+    1123365683,
+    3256285300,
+    1104455663,
+    1123387704,
+    3256507074,
+    1107232293,
+    1123384035,
+    3256468800,
+    1106742609
+   ],
+   "12225": [
+    1123398192,
+    3256614028,
+    1107936412,
+    1123387788,
+    3256507941,
+    1107236501,
+    1123387704,
+    3256507598,
+    1107232293
+   ],
+   "12232": [
+    1123387669,
+    3256507238,
+    1107227788,
+    1123387443,
+    3256507598,
+    1107231245,
+    1123385867,
+    3256487675,
+    1106987975
+   ],
+   "12240": [
+    1123387443,
+    3256508122,
+    1107231245,
+    1123387704,
+    3256507074,
+    1107232293,
+    1123408675,
+    3256721507,
+    1108608025
+   ],
+   "2355": [
+    1123403171,
+    1116758524,
+    1107185107,
+    1123413656,
+    1116812264,
+    1107912295,
+    1123408675,
+    1116786836,
+    1108608025
+   ],
+   "2379": [
+    1122726840,
+    1116907422,
+    1106693325,
+    1123292808,
+    1116786312,
+    1107180913,
+    1123289139,
+    1116766650,
+    1106693325
+   ],
+   "2391": [
+    1123424144,
+    1116865740,
+    1108583383,
+    1123271312,
+    1116675424,
+    1104406381,
+    1123313779,
+    1116893528,
+    1108583383
+   ],
+   "2392": [
+    1123424144,
+    1116865740,
+    1108583383,
+    1123381411,
+    1116647638,
+    1104406381,
+    1123271312,
+    1116675424,
+    1104406381
+   ],
+   "2393": [
+    1123381411,
+    1116647638,
+    1104406381,
+    1123424144,
+    1116865740,
+    1108583383,
+    1123403135,
+    1116758354,
+    1107180596
+   ],
+   "2396": [
+    1123402908,
+    1116758262,
+    1107179865,
+    1123403432,
+    1116758262,
+    1107180913,
+    1123381411,
+    1116647638,
+    1104406381
+   ],
+   "2397": [
+    1123381411,
+    1116647638,
+    1104406381,
+    1123403432,
+    1116758262,
+    1107180913,
+    1123399500,
+    1116738864,
+    1106693325
+   ],
+   "2404": [
+    1123399500,
+    1116738864,
+    1106693325,
+    1123961799,
+    1116598354,
+    1106693325,
+    1123384035,
+    1116659958,
+    1106742609
+   ],
+   "2419": [
+    1123403171,
+    1116758524,
+    1107183011,
+    1123402959,
+    1116757419,
+    1107181660,
+    1123403991,
+    1116758206,
+    1107184885
+   ],
+   "2420": [
+    1123403171,
+    1116758524,
+    1107185107,
+    1123403171,
+    1116758524,
+    1107183011,
+    1123403991,
+    1116758206,
+    1107184885
+   ],
+   "2422": [
+    1123403171,
+    1116758524,
+    1107180913,
+    1123403171,
+    1116758000,
+    1107179865,
+    1123965472,
+    1116617490,
+    1107180913
+   ],
+   "2424": [
+    1123403171,
+    1116758000,
+    1107179865,
+    1123403171,
+    1116758524,
+    1107180913,
+    1123424144,
+    1116865740,
+    1108583383
+   ],
+   "2428": [
+    1123403432,
+    1116758262,
+    1107180913,
+    1123402908,
+    1116758262,
+    1107179865,
+    1123399500,
+    1116738864,
+    1106693325
+   ],
+   "2429": [
+    1123402908,
+    1116758262,
+    1107179865,
+    1123403171,
+    1116758524,
+    1107180913,
+    1123399500,
+    1116738864,
+    1106693325
+   ],
+   "2430": [
+    1123403171,
+    1116758524,
+    1107180913,
+    1123403135,
+    1116758354,
+    1107180596,
+    1123424144,
+    1116865740,
+    1108583383
+   ],
+   "2432": [
+    1123413656,
+    1116812264,
+    1107912295,
+    1123403171,
+    1116758524,
+    1107185107,
+    1123403991,
+    1116758206,
+    1107184885
+   ],
+   "2581": [
+    1122077772,
+    1117007298,
+    1107232293,
+    1121456752,
+    1117163012,
+    1107231245,
+    1120842810,
+    1117316628,
+    1107232293
+   ],
+   "2584": [
+    1121405110,
+    1117176120,
+    1107230197,
+    1121456490,
+    1117163012,
+    1107231245,
+    1121435256,
+    1117281240,
+    1108608025
+   ],
+   "3992": [
+    1122233222,
+    1116738338,
+    1101775503,
+    1122232436,
+    1116709240,
+    1101793330,
+    1120360466,
+    1117177954,
+    1101793330
+   ],
+   "3993": [
+    1121299466,
+    1116972434,
+    1101775503,
+    1122233222,
+    1116738338,
+    1101775503,
+    1120360466,
+    1117177954,
+    1101793330
+   ],
+   "3998": [
+    1120365707,
+    1117206266,
+    1101775503,
+    1122436907,
+    1116693774,
+    1101928596,
+    1122468892,
+    1116679094,
+    1101775503
+   ],
+   "4009": [
+    1122468892,
+    1116679094,
+    1101775503,
+    1122470200,
+    1116685386,
+    1101928596,
+    1122469676,
+    1116678832,
+    1101775503
+   ],
+   "4010": [
+    1124191306,
+    1116224536,
+    1101928596,
+    1122469676,
+    1116678832,
+    1101775503,
+    1122470200,
+    1116685386,
+    1101928596
+   ],
+   "4019": [
+    1122469995,
+    1116678803,
+    1101775511,
+    1122295612,
+    1116722610,
+    1101775503,
+    1124207298,
+    1116210380,
+    1101775503
+   ],
+   "4020": [
+    1122469416,
+    1116679094,
+    1101775503,
+    1122469995,
+    1116678803,
+    1101775511,
+    1124207298,
+    1116210380,
+    1101775503
+   ],
+   "4021": [
+    1122470781,
+    1116678547,
+    1101775508,
+    1122469416,
+    1116679094,
+    1101775503,
+    1124207298,
+    1116210380,
+    1101775503
+   ],
+   "4023": [
+    1122469416,
+    1116679094,
+    1101775503,
+    1122470781,
+    1116678547,
+    1101775508,
+    1124179248,
+    1116194914,
+    1101791233
+   ],
+   "4024": [
+    1122469995,
+    1116678803,
+    1101775511,
+    1122469416,
+    1116679094,
+    1101775503,
+    1124179248,
+    1116194914,
+    1101791233
+   ],
+   "4025": [
+    1122244547,
+    1116735415,
+    1101775518,
+    1122469995,
+    1116678803,
+    1101775511,
+    1124179248,
+    1116194914,
+    1101791233
+   ],
+   "4026": [
+    1122232436,
+    1116708716,
+    1101791233,
+    1122244547,
+    1116735415,
+    1101775518,
+    1124179248,
+    1116194914,
+    1101791233
+   ],
+   "4027": [
+    1122232436,
+    1116708716,
+    1101791233,
+    1122236823,
+    1116737251,
+    1101775536,
+    1122244547,
+    1116735415,
+    1101775518
+   ],
+   "4028": [
+    1122236823,
+    1116737251,
+    1101775536,
+    1122353547,
+    1116708192,
+    1101775503,
+    1122244547,
+    1116735415,
+    1101775518
+   ],
+   "4029": [
+    1122236823,
+    1116737251,
+    1101775536,
+    1120989874,
+    1117049766,
+    1101775503,
+    1122353547,
+    1116708192,
+    1101775503
+   ],
+   "4032": [
+    1121417430,
+    1116942812,
+    1101775503,
+    1122469995,
+    1116678803,
+    1101775511,
+    1122353547,
+    1116708192,
+    1101775503
+   ],
+   "4034": [
+    1122236823,
+    1116737251,
+    1101775536,
+    1122235582,
+    1116737814,
+    1101775503,
+    1120989874,
+    1117049766,
+    1101775503
+   ],
+   "4036": [
+    1122235582,
+    1116737814,
+    1101775503,
+    1122236823,
+    1116737251,
+    1101775536,
+    1122232436,
+    1116709240,
+    1101793330
+   ],
+   "4037": [
+    1122353547,
+    1116708192,
+    1101775503,
+    1122469995,
+    1116678803,
+    1101775511,
+    1122244547,
+    1116735415,
+    1101775518
+   ],
+   "4038": [
+    1122469995,
+    1116678803,
+    1101775511,
+    1121417430,
+    1116942812,
+    1101775503,
+    1122295612,
+    1116722610,
+    1101775503
+   ],
+   "4042": [
+    1123405532,
+    1116444738,
+    1101775503,
+    1122469676,
+    1116678832,
+    1101775503,
+    1124191306,
+    1116224536,
+    1101928596
+   ],
+   "4049": [
+    1122470200,
+    1116685386,
+    1101928596,
+    1122468892,
+    1116679094,
+    1101775503,
+    1122436907,
+    1116693774,
+    1101928596
+   ]
+  },
+  "pair_count": 57,
+  "pairs": [
+   [
+    2379,
+    2391
+   ],
+   [
+    4025,
+    4042
+   ],
+   [
+    4019,
+    4042
+   ],
+   [
+    4024,
+    4042
+   ],
+   [
+    4023,
+    4042
+   ],
+   [
+    4020,
+    4042
+   ],
+   [
+    4021,
+    4042
+   ],
+   [
+    2396,
+    2424
+   ],
+   [
+    2424,
+    2428
+   ],
+   [
+    2355,
+    2393
+   ],
+   [
+    2355,
+    2392
+   ],
+   [
+    2419,
+    2424
+   ],
+   [
+    2420,
+    2424
+   ],
+   [
+    2424,
+    2432
+   ],
+   [
+    2430,
+    2432
+   ],
+   [
+    2355,
+    2430
+   ],
+   [
+    2392,
+    2429
+   ],
+   [
+    2397,
+    2422
+   ],
+   [
+    2396,
+    2404
+   ],
+   [
+    2396,
+    2422
+   ],
+   [
+    2393,
+    2429
+   ],
+   [
+    2422,
+    2428
+   ],
+   [
+    3993,
+    3998
+   ],
+   [
+    3993,
+    4034
+   ],
+   [
+    3993,
+    4032
+   ],
+   [
+    2581,
+    2584
+   ],
+   [
+    3998,
+    4026
+   ],
+   [
+    3998,
+    4025
+   ],
+   [
+    3998,
+    4027
+   ],
+   [
+    4025,
+    4029
+   ],
+   [
+    4009,
+    4032
+   ],
+   [
+    4009,
+    4038
+   ],
+   [
+    3998,
+    4019
+   ],
+   [
+    3998,
+    4028
+   ],
+   [
+    3998,
+    4037
+   ],
+   [
+    4019,
+    4049
+   ],
+   [
+    4009,
+    4019
+   ],
+   [
+    4009,
+    4037
+   ],
+   [
+    4009,
+    4025
+   ],
+   [
+    4010,
+    4025
+   ],
+   [
+    4019,
+    4023
+   ],
+   [
+    3998,
+    4032
+   ],
+   [
+    3998,
+    4038
+   ],
+   [
+    3998,
+    4029
+   ],
+   [
+    4032,
+    4034
+   ],
+   [
+    4032,
+    10768
+   ],
+   [
+    3992,
+    4032
+   ],
+   [
+    4034,
+    4038
+   ],
+   [
+    3998,
+    4034
+   ],
+   [
+    3998,
+    10768
+   ],
+   [
+    3998,
+    4036
+   ],
+   [
+    3992,
+    3998
+   ],
+   [
+    3992,
+    4034
+   ],
+   [
+    4029,
+    4038
+   ],
+   [
+    12207,
+    12232
+   ],
+   [
+    12225,
+    12240
+   ],
+   [
+    12206,
+    12225
+   ]
+  ],
+  "path": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/work/baseline_gate/probes_work/repaired/owner_normal.repaired.stl",
+  "triangles": 24918,
+  "vertices": 11811
+ },
+ "pair_output": {
+  "triangles": 24918,
+  "vertices": 11811,
+  "strict_watertight": true,
+  "signed_volume": 690938.5093356313,
+  "diag": {
+   "shells": 3,
+   "inverted_shells": 0,
+   "self_intersections": 57,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 690938.5093356377
+  },
+  "pairs": {
+   "count": 57,
+   "distinct_faces": 46,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 3,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 689576.1774623641,
+     "triangles": 20050
+    },
+    {
+     "signed_volume": 681.1649628220091,
+     "triangles": 2436
+    },
+    {
+     "signed_volume": 681.166910451597,
+     "triangles": 2432
+    }
+   ]
+  }
+ },
+ "pair_output_wall_s": 0.335,
+ "new_vertex_stats": {
+  "post_pairs": 57,
+  "pairs_touching_new_vertices": 57,
+  "distinct_new_vertex_positions_in_pairs": 63,
+  "new_positions_count": 63
+ }
+}
