@@ -497,8 +497,10 @@ fn recompute_status(report: &mut RepairReport, strict: bool) {
     report.result.issues_remaining = remaining;
     report.result.warnings = warnings;
     report.result.issues_found = found;
+    let partial_progress = report.issues.iter().any(|i| i.outcome == "partial");
+    let progressed = fixed > 0 || partial_progress;
     let status = if remaining > 0 {
-        if fixed > 0 {
+        if progressed {
             "partially_repaired"
         } else {
             "could_not_repair"
@@ -513,7 +515,7 @@ fn recompute_status(report: &mut RepairReport, strict: bool) {
         } else {
             "checked"
         }
-    } else if fixed > 0 {
+    } else if progressed {
         "partially_repaired"
     } else {
         "could_not_repair"
@@ -596,6 +598,9 @@ fn reconcile_report(
                 let issue = &mut report.issues[idx];
                 if issue.outcome == "fixed" {
                     issue.outcome = "unfixed".to_string();
+                }
+                if post_pairs < found {
+                    issue.outcome = "partial".to_string();
                 }
                 issue.count = post_pairs;
                 issue.fixed = Some(fixed_msg);

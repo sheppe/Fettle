@@ -1496,6 +1496,15 @@ fn repair_with_control_impl(
                             pre.self_intersections, merge_groups, post.self_intersections
                         )),
                     )
+                } else if post.self_intersections < pre.self_intersections {
+                    // D-F14-8: a decreased pair count is partial progress.
+                    (
+                        "partial",
+                        Some(self_intersection_residual_sentence(
+                            pre.self_intersections,
+                            post.self_intersections,
+                        )),
+                    )
                 } else {
                     (
                         "unfixed",
@@ -1922,8 +1931,10 @@ fn repair_with_control_impl(
     let strict_pre = strict_watertight(&pre);
     let mut notes: Vec<ReportNote> = Vec::new();
     sync_self_intersection_disclosure(&mut notes, &post);
+    let partial_progress = issues.iter().any(|i| i.outcome == "partial");
+    let progressed = issues_fixed_count > 0 || partial_progress;
     let status = if issues_remaining_count > 0 {
-        if issues_fixed_count > 0 {
+        if progressed {
             "partially_repaired".to_string()
         } else {
             "could_not_repair".to_string()
@@ -1938,7 +1949,7 @@ fn repair_with_control_impl(
         } else {
             "checked".to_string()
         }
-    } else if issues_fixed_count > 0 {
+    } else if progressed {
         "partially_repaired".to_string()
     } else {
         "could_not_repair".to_string()

@@ -222,11 +222,24 @@ fn partial_message(category: &str, count: usize, remaining: usize, post: &Diagno
             plural(count, "non-manifold edge", "non-manifold edges"),
             remaining
         ),
-        "nonmanifold_vertices" => format!(
-            "Could not fix: {} (blocking) — {} vertex/vertices still have touching fans after deep repair. Still the exported mesh is not watertight.",
-            plural(count, "non-manifold vertex", "non-manifold vertices"),
-            remaining
-        ),
+        "nonmanifold_vertices" => {
+            let split = count.saturating_sub(remaining);
+            if split > 0 {
+                format!(
+                    "Could not fix: {} non-manifold vertices (blocking) — separated {} of {}; {} still {} touching fans after export. Still the exported mesh is not watertight. Try: inspect the remaining bowtie vertices and re-run repair.",
+                    count,
+                    split,
+                    count,
+                    remaining,
+                    if remaining == 1 { "has" } else { "have" }
+                )
+            } else {
+                format!(
+                    "Could not fix: {} non-manifold vertices (blocking) — fans were not separated ({} remain). Still the exported mesh is not watertight. Try: inspect bowtie vertex fans and re-run repair.",
+                    count, remaining
+                )
+            }
+        }
         "loose_vertices" => format!(
             "Could not fix: {} (info) — {} remain after deep repair.",
             plural(count, "loose vertex", "loose vertices"),
@@ -751,8 +764,10 @@ fn deep_repair_impl(
         .filter(|i| i.outcome == "unchanged")
         .count();
     let found_count = fixed_count + remaining_count + flagged_count;
+    let partial_progress = report.issues.iter().any(|i| i.outcome == "partial");
+    let progressed = fixed_count > 0 || partial_progress;
     let status = if remaining_count > 0 {
-        if fixed_count > 0 {
+        if progressed {
             "partially_repaired".to_string()
         } else {
             "could_not_repair".to_string()
@@ -767,7 +782,7 @@ fn deep_repair_impl(
         } else {
             "checked".to_string()
         }
-    } else if fixed_count > 0 {
+    } else if progressed {
         "partially_repaired".to_string()
     } else {
         "could_not_repair".to_string()

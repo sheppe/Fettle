@@ -76,23 +76,28 @@ Baseline at `9cfd001`: raw 29 pairs, 12 NM vertices, volume 690,938.503316; norm
 pairs 29->57, strict, NM0; deep rounds1, 57 pairs.
 
 At R1:
-- Normal repair: exit 1, verdict `could_not_repair`, wall **1.01 s** (base binary same file
-  ~0.85–1.0 s; candidate checks at most 72 ladder placements for 12 two-fan vertices, local BVH
-  built once).
+- Normal repair: exit 1, verdict `partially_repaired` (D-F14-8 partial progress), wall **1.01 s**
+  (base binary same file ~0.85–1.0 s; candidate checks at most 72 ladder placements for 12
+  two-fan vertices, local BVH built once). `self_intersections` issue outcome `partial`
+  (29->25, `_cnf_some` wording), `nonmanifold_vertices` outcome `partial` (mixed UX §2
+  sentence).
   - pairs **29 -> 25** (independent pair_probe **25**; report post 25, detail found_pairs29 /
     intersecting_pairs25; 4 pre-existing pairs resolved, **0 new face pairs**; all 25 surviving
     pairs are pre-existing face pairs whose faces include moved split copies).
   - NM vertices **12 -> 6**; action `split_bowtie_vertices ×6`; detail separated6/remaining6;
-    mixed UX §2 sentence exact; 6 vertices skipped because every ladder candidate along the
-    current inward centroid direction creates a new crossing with the stationary fan (checked
-    both fan/anchor choices: 5 vertices have no safe candidate for either anchor).
+    mixed UX §2 sentence exact (normal and deep); 6 vertices skipped because every ladder
+    candidate along the current inward centroid direction creates a new crossing with the
+    stationary fan (checked both fan/anchor choices: 5 vertices have no safe candidate for
+    either anchor). `issues_remaining=2`, `issues_fixed=0` with both partial outcomes;
+    `issues_found = fixed + partial + unfixed + flagged` holds.
   - volume 690,938.509336 (+0.006), 24,918 tris; output is **not strict** (6 NM vertices remain).
-  - Result: `Could not repair — 2 found, 0 fixed, 2 remaining (self-intersections, non-manifold
-    vertices). Mesh is NOT watertight.` (thin-wall advisory is not computed because existing
-    thickness pass only runs on strict topology; see Questions).
-- Deep repair: exit 1, wall **2.31–2.48 s** (deep elapsed **1.30–1.95 s**), **2 rounds**,
-  `deep = {rounds: 2, watertight: false, elapsed_s: 1.953, stopped: "no_progress"}`; output
-  identical 25 pairs / 6 NM; `notes[]` = `deep_repair_no_progress / info` with exact
+  - Result: `Partially repaired — 2 found, 0 fixed, 2 remaining (self-intersections,
+    non-manifold vertices). Mesh is NOT watertight.` (thin-wall advisory is not computed
+    because existing thickness pass only runs on strict topology; see Questions).
+- Deep repair: exit 1, verdict `partially_repaired`, wall **2.31–2.97 s** (deep elapsed
+  **1.30–1.95 s**), **2 rounds**, `deep = {rounds: 2, watertight: false, elapsed_s: 1.953,
+  stopped: "no_progress"}`; output identical 25 pairs / 6 NM; mixed UX §2 copy in deep too;
+  `notes[]` = `deep_repair_no_progress / info` with exact
   `Note: deep repair stopped after 2 rounds — no further progress: 25 self-intersections
   (blocking) and non-manifold vertices remain.`; Result sentence ends with the same note; no
   duplicate warning. `--max-rounds 1` -> `rounds1, stopped "round_budget"`, exit1;
@@ -129,16 +134,19 @@ local BVH AABB/leaf queries; deterministic order and `RepairControl` polls retai
 - Total workspace tests **359 passed / 0 failed / 0 ignored** (was 350).
 
 ## Copy or behaviour the tester must re-baseline
-1. Owner ship normal/deep at R1 is **mixed honest** (`could_not_repair`, pairs 29->25, NM 12->6,
-   non-strict) because 6 vertices have no pair-safe ladder candidate; `split_bowtie_vertices`
-   count is 6, not 12; mixed UX §2 sentence and Result non-watertight line apply. Deep is
-   rounds2/no_progress, `deep.watertight=false` (strict flag), Result ends with the exact note
-   including both residual categories. Committed gate checks that hard-code owner
-   strict/NM0/partial/split12/watertight-strict (e.g. `owner_normal_exit_partial`,
-   `owner_normal_output_strict`, `owner_normal_split_reported`, `owner_normal_thin_walls_kept`,
-   `owner_deep_watertight_flag_strict`, `budget_max_rounds_partial`) conflict with D-F14-4's
-   unsplit rule and need the mixed allowance (UX_DELTA §2 already defines mixed copy); this is a
-   genuine gate expectation conflict, not a silent failure.
+1. Owner ship normal/deep at R1 is **mixed honest** (`partially_repaired` per D-F14-8,
+   pairs 29->25, NM 12->6, non-strict) because 6 vertices have no pair-safe ladder candidate;
+   `split_bowtie_vertices` count is 6, not 12; mixed UX §2 sentence and Result non-watertight
+   line apply. Deep is rounds2/no_progress, `deep.watertight=false` (strict flag), Result ends
+   with the exact note including both residual categories. Committed gate checks that hard-code
+   owner strict/NM0/split12/watertight-strict (e.g. `owner_normal_output_strict`,
+   `owner_normal_split_reported`, `owner_normal_thin_walls_kept`,
+   `owner_deep_watertight_flag_strict`, `owner_normal/deep_result_honest` tail expecting
+   watertight, `owner_deep_watertight_flag_strict`) conflict with D-F14-4's unsplit rule and
+   need the mixed allowance (UX_DELTA §2 already defines mixed copy; D-F14-8 status/partial
+   changes make `owner_normal_exit_partial`, `owner_deep_exit_partial`,
+   `budget_max_rounds_partial` pass). This is a genuine gate expectation conflict, not a silent
+   failure.
 2. `nonmanifold_vertices` Result category label is now always plural (`non-manifold vertices`)
    per UX §2; e.g. `bowtie_thin` (skipped, 0 pairs, NM1) Result is `Could not repair — 1 found,
    0 fixed, 1 remaining (non-manifold vertices). Mesh is NOT watertight.` — gate
@@ -147,9 +155,9 @@ local BVH AABB/leaf queries; deterministic order and `RepairControl` polls retai
    message; no `warnings[]` entry. `deep.stopped` is additive to JSON.
 4. Owners with checked residual self-intersections now run >=2 deep rounds and stop
    `no_progress` (previously 1 round): applies to dragon/owlbear/corpus and internal combine
-   deep-repair path. F13-4 combine repro still passes: exit0, 25,002,684 B (not re-measured size
-   now? output written), inherited note present; top-level combine notes now also include
-   `deep_repair_no_progress` and `deep_repair`; inherited check still passes.
+   deep-repair path. F13-4 combine repro still passes: exit0, output written, inherited note present;
+   top-level combine notes now also include `deep_repair_no_progress` and `deep_repair`;
+   inherited check still passes.
 5. Owlbear raw normal: pairs 785->960 (was 1020), NM 24->12, status partial 8/5/3 (was 8/6/2),
    non-strict; generated corpus unchanged; fix13 targeted probes may need pair/NM re-baseline
    where bowtie counts moved (D-F14-5 says targeted only).
@@ -171,13 +179,16 @@ local BVH AABB/leaf queries; deterministic order and `RepairControl` polls retai
    run when only residual NM/self-intersection topology remains (D-F13-9 said independent of
    self-intersections, not NM), or is owner thin-warning expectation conditioned on all-12
    split?
-3. Mixed verdict example in UX §2 says `Partially repaired — 2 found, 1 fixed, 1 remaining`
-   with both categories remaining; existing issue accounting (`fixed = outcome fixed`,
-   `remaining = partial|unfixed`) yields `0 fixed, 2 remaining` / `could_not_repair`. We kept
-   existing D-F14-2 accounting; confirm whether `partial` should count as fixed in the verdict
-   or the example is illustrative.
-4. Deep task text mentioned "one warnings/report line"; UX_DELTA §1 and gate require `notes[]`
-   `deep_repair_no_progress` + Result clause, no warnings entry. We followed UX contract; confirm.
+3. D-F14-8 implemented: `partially_repaired` when blocking remains but any issue outcome is
+   `partial` (or fixed > 0); self-intersections outcome is `partial` when pairs decreased
+   (29->25), `unfixed` when equal/increased; mixed NM issue outcome `partial`. Existing
+   D-F14-2 arithmetic keeps `issues_fixed = count(outcome fixed) = 0`, `issues_remaining = 2`
+   for owner (`2 found, 0 fixed, 2 remaining`) although UX §2 example text says `1 fixed,
+   1 remaining`; confirm whether the example is illustrative or `issues_fixed` should include
+   partial progress (we kept D-F14-2 arithmetic unchanged).
+4. Deep task text mentioned "one warnings/report line"; UX_DELTA §1/RULINGS D-F14-7 and gate
+   require `notes[]` `deep_repair_no_progress` + Result clause, no warnings entry. We followed
+   the UX/coordinator contract; confirm.
 
 ## Next
 - Tester: re-baseline owner mixed expectations / gate assertions, run probe+gate at the final

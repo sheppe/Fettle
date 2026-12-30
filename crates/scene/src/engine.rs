@@ -322,8 +322,10 @@ fn add_export_self_intersection_issue(report: &mut fettle_repair::RepairReport, 
     report.result.issues_remaining = remaining;
     report.result.issues_found = fixed + remaining + flagged;
     report.result.warnings = warnings;
+    let partial_progress = report.issues.iter().any(|i| i.outcome == "partial");
+    let progressed = fixed > 0 || partial_progress;
     let status = if remaining > 0 || !report.result.watertight {
-        if fixed > 0 {
+        if progressed {
             "partially_repaired"
         } else {
             "could_not_repair"
