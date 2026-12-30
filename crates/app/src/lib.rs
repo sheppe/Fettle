@@ -1150,6 +1150,59 @@ struct UiCache {
     repair_summary: String,
 }
 
+/// Last repair report's blocking-issue state for an object, tied to the exact
+/// mesh content it describes (UX-16-1). The map entry is only used while the
+/// object's current mesh digest matches; edits invalidate it automatically.
+#[derive(Clone, Debug)]
+struct RepairSummaryState {
+    object_id: ObjId,
+    mesh_digest: String,
+    remaining: usize,
+    remaining_category: Option<String>,
+}
+
+impl RepairSummaryState {
+    fn matches(&self, o: &Object) -> bool {
+        self.object_id == o.id && self.mesh_digest == o.mesh_digest()
+    }
+}
+
+fn diag_summary_category(diag: &fettle_geom::Diagnostics) -> &'static str {
+    if diag.self_intersections > 0 {
+        "self-intersection"
+    } else if diag.non_manifold_vertices > 0 {
+        "non-manifold vertex"
+    } else if diag.boundary_edges > 0 {
+        "open hole"
+    } else if diag.non_manifold_edges > 0 {
+        "non-manifold edge"
+    } else {
+        "issue"
+    }
+}
+
+fn report_summary_category(
+    category: Option<&str>,
+    diag: &fettle_geom::Diagnostics,
+) -> &'static str {
+    match category {
+        Some("self_intersections") => "self-intersection",
+        Some("non_manifold_vertices") => "non-manifold vertex",
+        Some("open_holes") => "open hole",
+        Some("non_manifold_edges") => "non-manifold edge",
+        Some(_) => "issue",
+        None => diag_summary_category(diag),
+    }
+}
+
+fn remaining_issue_phrase(remaining: usize) -> String {
+    if remaining == 1 {
+        "1 issue remaining".to_string()
+    } else {
+        format!("{remaining} issues remaining")
+    }
+}
+
 fn axis_index(ax: Axis3) -> usize {
     match ax {
         Axis3::X => 0,
@@ -1502,6 +1555,7 @@ pub struct FettleApp {
     frame_counter: u64,
     fonts_installed: bool,
     ui_cache: Option<UiCache>,
+    repair_summaries: Vec<RepairSummaryState>,
     scene_version: u64,
     tf_stale: bool,
     navigation_preset: NavPreset,
@@ -2203,6 +2257,7 @@ impl FettleApp {
             frame_counter: 0,
             fonts_installed: false,
             ui_cache: None,
+            repair_summaries: Vec::new(),
             scene_version: 0,
             tf_stale: false,
             navigation_preset: settings.navigation_preset,
@@ -2363,6 +2418,7 @@ impl FettleApp {
                 if cmd.cmd_name() == "boolean" {
                     self.last_boolean_ms = Some(started.elapsed().as_secs_f64() * 1000.0);
                 }
+                self.record_repair_outcome(&out);
                 let note = out.notes.first().cloned();
                 self.set_status(out.result.clone(), false);
                 self.note_banner = note;
@@ -2581,6 +2637,47 @@ impl FettleApp {
         self.ui_cache = None;
         self.tf_stale = true;
         self.scene_version = self.scene_version.wrapping_add(1);
+        let scene = &self.engine.scene;
+        self.repair_summaries
+            .retain(|r| scene.object(r.object_id).is_some_and(|o| r.matches(o)));
+    }
+
+    /// Record the last repair report only when it describes the object's
+    /// current mesh. A partial repair leaves the scene mesh unchanged, so its
+    /// candidate report is only tied to this object when the candidate's
+    /// triangle/volume state equals the current mesh; otherwise it is stale
+    /// and must not drive the selection summary (UX-16-1).
+    fn record_repair_outcome(&mut self, out: &Outcome) {
+        let Some(meta) = &out.repair else {
+            return;
+        };
+        for &id in &out.object_ids {
+            let Some(o) = self.engine.scene.object(id) else {
+                self.repair_summaries.retain(|r| r.object_id != id);
+                continue;
+            };
+            let tris = o.mesh.tris.len();
+            let volume = if transform_is_identity(&o.transform) {
+                o.mesh.signed_volume()
+            } else {
+                o.world_mesh().signed_volume()
+            };
+            let tol = 1e-6 * meta.after_volume.abs().max(1.0);
+            let same_state = tris == meta.after_tris && (volume - meta.after_volume).abs() <= tol;
+            self.repair_summaries.retain(|r| r.object_id != id);
+            if same_state && meta.remaining > 0 {
+                self.repair_summaries.push(RepairSummaryState {
+                    object_id: id,
+                    mesh_digest: o.mesh_digest().to_string(),
+                    remaining: meta.remaining,
+                    remaining_category: meta.remaining_category.clone(),
+                });
+            }
+        }
+    }
+
+    fn repair_summary_for(&self, o: &Object) -> Option<&RepairSummaryState> {
+        self.repair_summaries.iter().rev().find(|r| r.matches(o))
     }
 
     fn ensure_ui_cache(&mut self) {
@@ -2641,22 +2738,24 @@ impl FettleApp {
                 tris_txt: fmt_int(total_tris),
                 center,
             });
-            let wt_primary = strict_watertight(&primary_diag);
+            let primary_report = self.repair_summary_for(primary);
+            let primary_report_blocking = primary_report.is_some_and(|r| r.remaining > 0);
+            let wt_primary = !primary_report_blocking && strict_watertight(&primary_diag);
             if sel_objs.len() == 1 {
                 if wt_primary {
                     repair_summary = format!("Repair: \"{}\" — watertight", primary.name);
+                } else if let Some(r) = primary_report.filter(|r| r.remaining > 0) {
+                    // A current report's blocking issues remain even when the
+                    // fast diagnostic skipped self-intersections (>size bound).
+                    let cat =
+                        report_summary_category(r.remaining_category.as_deref(), &primary_diag);
+                    repair_summary = format!(
+                        "Repair: \"{}\" — {} ({cat})",
+                        primary.name,
+                        remaining_issue_phrase(r.remaining)
+                    );
                 } else {
-                    let cat = if primary_diag.self_intersections > 0 {
-                        "self-intersection"
-                    } else if primary_diag.non_manifold_vertices > 0 {
-                        "non-manifold vertex"
-                    } else if primary_diag.boundary_edges > 0 {
-                        "open hole"
-                    } else if primary_diag.non_manifold_edges > 0 {
-                        "non-manifold edge"
-                    } else {
-                        "issue"
-                    };
+                    let cat = diag_summary_category(&primary_diag);
                     repair_summary =
                         format!("Repair: \"{}\" — 1 issue remaining ({cat})", primary.name);
                 }
@@ -2665,6 +2764,8 @@ impl FettleApp {
                 for (i, o) in sel_objs.iter().enumerate() {
                     let wt = if i == 0 {
                         wt_primary
+                    } else if self.repair_summary_for(o).is_some_and(|r| r.remaining > 0) {
+                        false
                     } else if transform_is_identity(&o.transform) {
                         strict_watertight(&diagnose(&o.mesh))
                     } else {
@@ -2881,6 +2982,7 @@ impl FettleApp {
             {
                 Ok(out) => {
                     any |= out.undoable;
+                    self.record_repair_outcome(&out);
                     if let Some(meta) = &out.repair
                         && should_open_repair_report(meta, false)
                     {
@@ -3601,6 +3703,7 @@ impl FettleApp {
                 match msg.result {
                     Ok((engine, out)) => {
                         self.engine = engine;
+                        self.record_repair_outcome(&out);
                         let out_note = out.notes.first().cloned();
                         let mut open_report: Option<RepairReportDlg> = None;
                         if let Some(meta) = &out.repair {
@@ -10739,6 +10842,202 @@ mod export_destination_tests {
         assert_ne!(
             dialog_layout_key(&report_a, 960.0, 600.0),
             dialog_layout_key(&report_deep, 960.0, 600.0)
+        );
+    }
+}
+
+#[cfg(test)]
+mod phase38_summary_tests {
+    use super::*;
+    use fettle_geom::shapes::box_mesh;
+
+    const BOX_TRIS: usize = 12;
+    const BOX_VOL: f64 = 8.0;
+
+    fn box_app(names: &[&str]) -> (FettleApp, Vec<ObjId>) {
+        let mut app = FettleApp::with_options(AppOptions::default());
+        app.engine.scene.objects.clear();
+        let mut ids = Vec::new();
+        for name in names {
+            let id = app.engine.scene.alloc_id();
+            app.engine.scene.objects.push(Object::new(
+                id,
+                *name,
+                "test",
+                None,
+                box_mesh(Vec3::splat(-1.0), Vec3::splat(2.0)),
+                Mat4::IDENTITY,
+                None,
+                true,
+            ));
+            ids.push(id);
+        }
+        app.engine.scene.selection = ids.clone();
+        app.update_scene_cache();
+        (app, ids)
+    }
+
+    fn report_meta(
+        after_tris: usize,
+        after_volume: f64,
+        remaining: usize,
+        remaining_category: Option<&str>,
+    ) -> RepairMeta {
+        RepairMeta {
+            before_tris: after_tris,
+            before_watertight: true,
+            before_volume: after_volume,
+            after_tris,
+            after_watertight: true,
+            after_volume,
+            status: if remaining > 0 {
+                "could_not_repair".to_string()
+            } else {
+                "repaired".to_string()
+            },
+            found: if remaining > 0 { 1 } else { 0 },
+            fixed: 0,
+            remaining,
+            warnings: 0,
+            remaining_category: remaining_category.map(str::to_string),
+            item_lines: Vec::new(),
+            result_line: String::new(),
+            kernel_rejected: false,
+            self_intersections_checked: true,
+        }
+    }
+
+    fn outcome_with(id: ObjId, meta: RepairMeta) -> Outcome {
+        Outcome {
+            result: String::new(),
+            object_ids: vec![id],
+            extra_lines: Vec::new(),
+            notes: Vec::new(),
+            inputs: None,
+            empty: None,
+            title: None,
+            undoable: false,
+            repair: Some(meta),
+        }
+    }
+
+    #[test]
+    fn report_with_remaining_overrides_fast_watertight_summary() {
+        let (mut app, ids) = box_app(&["owlbear_deep"]);
+        assert!(strict_watertight(&diagnose(
+            &app.engine.scene.object(ids[0]).unwrap().mesh
+        )));
+        let out = outcome_with(
+            ids[0],
+            report_meta(BOX_TRIS, BOX_VOL, 1, Some("self_intersections")),
+        );
+        app.record_repair_outcome(&out);
+        app.sync_after_change();
+        let cache = app.build_ui_cache();
+        assert_eq!(
+            cache.repair_summary,
+            "Repair: \"owlbear_deep\" — 1 issue remaining (self-intersection)"
+        );
+    }
+
+    #[test]
+    fn no_report_and_clean_report_keep_watertight() {
+        let (app, ids) = box_app(&["plain"]);
+        assert_eq!(
+            app.build_ui_cache().repair_summary,
+            "Repair: \"plain\" — watertight"
+        );
+        let (mut app, ids2) = box_app(&["repaired"]);
+        let out = outcome_with(ids2[0], report_meta(BOX_TRIS, BOX_VOL, 0, None));
+        app.record_repair_outcome(&out);
+        app.sync_after_change();
+        assert_eq!(
+            app.build_ui_cache().repair_summary,
+            "Repair: \"repaired\" — watertight"
+        );
+        assert_eq!(ids.len(), ids2.len());
+    }
+
+    #[test]
+    fn stale_or_mismatched_report_is_ignored_after_mesh_edit() {
+        let (mut app, ids) = box_app(&["edited"]);
+        let out = outcome_with(
+            ids[0],
+            report_meta(BOX_TRIS, BOX_VOL, 1, Some("self_intersections")),
+        );
+        app.record_repair_outcome(&out);
+        app.sync_after_change();
+        assert_eq!(
+            app.build_ui_cache().repair_summary,
+            "Repair: \"edited\" — 1 issue remaining (self-intersection)"
+        );
+        // Edit the mesh: digest changes, so the old report is stale and must
+        // not drive the summary (the replacement box is clean/watertight).
+        if let Some(o) = app.engine.scene.object_mut(ids[0]) {
+            o.set_mesh(box_mesh(Vec3::splat(-2.0), Vec3::splat(4.0)));
+        }
+        app.update_scene_cache();
+        assert_eq!(
+            app.build_ui_cache().repair_summary,
+            "Repair: \"edited\" — watertight"
+        );
+        // A mismatched candidate (different triangle count than current mesh)
+        // is not recorded even before any edit.
+        let (mut app2, ids2) = box_app(&["mismatch"]);
+        let bad = outcome_with(
+            ids2[0],
+            report_meta(BOX_TRIS + 1, BOX_VOL, 1, Some("self_intersections")),
+        );
+        app2.record_repair_outcome(&bad);
+        app2.sync_after_change();
+        assert_eq!(
+            app2.build_ui_cache().repair_summary,
+            "Repair: \"mismatch\" — watertight"
+        );
+    }
+
+    #[test]
+    fn multi_selection_excludes_objects_with_blocking_report_issues() {
+        let (mut app, ids) = box_app(&["clean", "blocked"]);
+        let out = outcome_with(
+            ids[1],
+            report_meta(BOX_TRIS, BOX_VOL, 1, Some("self_intersections")),
+        );
+        app.record_repair_outcome(&out);
+        app.sync_after_change();
+        app.engine.scene.selection = ids.clone();
+        let cache = app.build_ui_cache();
+        assert_eq!(
+            cache.repair_summary,
+            "Repair: 1 of 2 selected objects watertight"
+        );
+        // Single-selection of the unblocked object stays watertight.
+        app.engine.scene.selection = vec![ids[0]];
+        assert_eq!(
+            app.build_ui_cache().repair_summary,
+            "Repair: \"clean\" — watertight"
+        );
+        // With no blocking report, both count as watertight.
+        let (mut app2, ids2) = box_app(&["a", "b"]);
+        app2.engine.scene.selection = ids2;
+        assert_eq!(
+            app2.build_ui_cache().repair_summary,
+            "Repair: 2 of 2 selected objects watertight"
+        );
+    }
+
+    #[test]
+    fn multiple_remaining_issues_use_count_and_existing_category_vocabulary() {
+        let (mut app, ids) = box_app(&["multi"]);
+        let out = outcome_with(
+            ids[0],
+            report_meta(BOX_TRIS, BOX_VOL, 3, Some("open_holes")),
+        );
+        app.record_repair_outcome(&out);
+        app.sync_after_change();
+        assert_eq!(
+            app.build_ui_cache().repair_summary,
+            "Repair: \"multi\" — 3 issues remaining (open hole)"
         );
     }
 }
