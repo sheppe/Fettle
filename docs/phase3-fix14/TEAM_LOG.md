@@ -71,3 +71,8 @@
   - **R2 verdict PASS at `8ee9867`; F14-1/F14-2/F14-3 CLOSED; 0 open P0/P1/P2.** Residuals (not findings): 25 pre-existing seam pairs + 6 unsplit bowties honest (D-F14-7, DR-F14-1); owlbear re-baseline documented (D-F14-9). Docs nit: `ENGINEER_R2_REPORT.md` committed empty (0 B) — coordinator removes it in the STATUS commit.
 - **R3 writer brief committed + dispatched** (`briefs/r3-writer.md`): `CHANGELOG.md`, `docs/user-guide.md` repair/deep/JSON sections, `docs/phase3-fix14/CLOSEOUT.md`.
 
+## 2026-12-30 — Writer R3 DONE (`a0b4993`) + coordinator final gate + STATUS
+- **@technical-writer R3** — `a0b4993` `docs(phase3-fix14): writer close-out — user guide, changelog, CLOSEOUT`: `CHANGELOG.md` (+5), `docs/user-guide.md` (+22/−? repair/deep/JSON sections), `docs/phase3-fix14/CLOSEOUT.md` (87 lines); check_docs 27/27.
+- **Coordinator final gate** on settled tree (`git diff 8ee9867 HEAD -- crates` empty): fmt OK; clippy `-D warnings` exit 0; workspace **364 passed / 0 failed / 0 ignored** (69 suites); SPDX **109/109**; layers OK (10 core crates); docs **27/27**. Stray empty `docs/phase3-fix14/ENGINEER_R2_REPORT.md` (0 B, docs nit from the engineer's R2 commit) removed in this commit.
+- **`STATUS.md` — Phase 3.8-fix 7 (phase3-fix14) PASS**, code pin `8ee9867`, 0 open P0/P1/P2. Push pending (user-present turn).
+
