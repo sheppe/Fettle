@@ -1,30 +1,45 @@
 # Phase 3.8-fix 7 (phase3-fix14) — Independent verification (DR14-T3)
 
-> **Status: R1 verified at engineer pin `d08c355` (`d09d076` + `d08c355`) — NOT PASS: one open
-> P1 finding F14-2 (thin-wall advisory dropped on the mixed owner outcome; UX check 96 expects
-> it; engineer report Q2 / coordinator ruling pending). Everything else in R1 (D-F14-3 deep-loop
-> honesty, D-F14-4 pair-validated bowtie split, D-F14-8 mixed outcome status/outcome) verified:
-> owner ship normal repair 29 → 25 pairs (0 new), NM 12 → 6, deep 2 rounds `no_progress` with
-> the exact UX sentence; gate at `d08c355`: probes 44/45 (only the thin-wall check fails),
-> fix13 re-baseline PASS, corpus unchanged, hygiene 359 tests PASS. R2 (research-gated 25
-> pre-existing pairs, DR-F14-1) pending.**
+> ## R2 verdict — **PASS at `8ee9867`** (final code pin; 0 open P0/P1/P2)
 >
-> Scope (PLAN D-F14-1…6, right-sized verification D-F14-5): the owner ship-model report —
-> normal repair of `DnD_-_Ship_2.stl` splits 12 bowtie vertices and **adds 28 intersecting
-> pairs (29 → 57)**; `--deep` **stops after 1 round** (`deep: {rounds: 1, watertight: true}`)
-> while the blocking pairs remain, with no explanation of why it stopped.
-> R1 fixes to verify: **(D-F14-3)** deep-loop honesty — a round is clean only when
-> `strict_watertight(diag)` and the checked self-intersection state is clean; no-progress
-> signature includes self-intersections; `deep.rounds` counts all executed rounds; additive
-> `deep.stopped ∈ {clean, no_progress, round_budget, time_budget}`; `deep.watertight` keeps
-> meaning the strict topology flag; one honest sentence on a no-progress stop; verdict stays
-> partial. **(D-F14-4)** bowtie split placement rule — candidate placements validated on the
-> pair checker before committing; no intersecting pair the pre-split mesh did not already
-> have; if no candidate qualifies leave the vertex unsplit with honest `Could not fix` copy;
-> never worsen the pair count. R2 (research-gated, not here): the 29 pre-existing pairs.
+> Verified at the final pin by clean-archive rebuild (`fettle` `93315871…`, `fettle-app`
+> `609c59cf…`) and `phase3_fix14_gate.py --stage after` → **exit 0**: probes **58/58 PASS**,
+> fix13 re-baseline PASS (owlbear 960 / 975, dragon 1,401 unchanged), corpus sweep 321 identical
+> (0 deltas), checks PASS (364 workspace tests, SPDX 109/0, docs 27/27, fmt/clippy/layers/
+> license/release build/static audit). **F14-2 CLOSED**: owner ship normal + deep carry
+> `thin_walls` 362 areas (min 0.01, threshold 0.8) and the suffix `Warning: thin walls —
+> thinnest 0.01 mm < 0.8 mm.` in the Result sentence — order verdict → `Mesh is NOT watertight.`
+> → thin suffix → deep `Note:` clause; `notes[]` holds `deep_repair_no_progress` only (no
+> `warnings[]` duplicate). **D-F14-10 scope**: closed mesh with residual NM vertices gets the
+> advisory (owner, `bowtie_thin` 2 areas, `closed_pin_thin` 1 area 0.03 mm, owlbear raw deep
+> 223); open/edge-manifold shapes do not (`thickness_ready` truth table 11/11 from the tester's
+> own `pair_probe --predicate-check`; owlbear raw normal has 8 boundary edges → suppressed);
+> clean thick box has none. **No drift vs R1**: pairs 29 → 25, NM 12 → 6, volumes, `deep`
+> object, budget stops identical. Residuals (not findings): 25 pre-existing seam pairs and
+> 6 unsplit bowtie vertices reported honestly; DR-F14-1 follow-up; owlbear re-baseline
+> documented (D-F14-9).
 >
-> Independent of the engineer's diff: checks derive from the owner complaint, PLAN rulings
-> D-F14-1…6 and the shipped UX copy (read from the same binary's output).
+> **History**: baseline `9cfd001` — negative self-test OK (9/9 reported-symptom checks fail,
+> 36 controls pass). R1 at `d08c355` — **NOT PASS**, 1 open P1 (F14-2; F14-1/F14-3 closed in
+> `d08c355`). R2 at `8ee9867` — F14-2 fixed by `thickness_ready(d)` (D-F14-10): **PASS**.
+>
+> Scope: (PLAN D-F14-1…6, D-F14-7…11, right-sized verification D-F14-5) — the owner ship-model
+> report: normal repair split 12 bowtie vertices and added 28 pairs (29 → 57); `--deep` stopped
+> after 1 round (`deep: {rounds: 1, watertight: true}`) with blocking pairs remaining and no
+> explanation. R1 verified **D-F14-3** (deep-loop honesty: round clean only when strict
+> topology AND checked self-intersections == 0; signature includes pairs; `deep.rounds` all
+> executed rounds; additive `deep.stopped ∈ {clean, no_progress, round_budget, time_budget}`;
+> `deep.watertight` = strict topology flag; one honest `Note:` sentence; verdict stays partial),
+> **D-F14-4** (bowtie split validates each candidate against the pair checker; never adds a
+> pair; leave unsplit honestly; mixed copy per UX §2) and **D-F14-8** (partial outcomes,
+> `partially_repaired` on real progress). R2 verified **D-F14-10** (`thickness_ready` = strict
+> minus the NM-vertex term; both thickness gates) and **D-F14-11** (arithmetic unchanged; UX
+> check 96/97 amended to the mixed outcome). R1's 25 pre-existing seam pairs stay the honest
+> research-gated residual (D-F14-7, DR-F14-1; no geometry fix this phase).
+>
+> Independent of the engineer's diff: every check derives from the owner complaint, the PLAN
+> rulings and the shipped UX copy, measured with the tester's own `pair_probe` and CLI/JSON
+> output (never copied from coordinator or engineer tables).
 
 ## 0. Deliverables
 
@@ -32,11 +47,11 @@
 |---|---|---|
 | Probes | `tools/verify/phase3_fix14_probes.py` | DONE |
 | Gate | `tools/verify/phase3_fix14_gate.py` (`--stage baseline\|after`) | DONE |
-| Independent pair counter | `tools/verify/pair_probe/` (+ `--pairs-out` raw pair/vertex-bit dump) | DONE (sha `1e74728c…`) |
+| Independent pair/predicate probe | `tools/verify/pair_probe/` (+ `--pairs-out` raw pair/vertex-bit dump; R2: `thickness_ready` fields + `--predicate-check` truth table) | DONE — `1e74728c…` (baseline/R1); `7c26ebfd…` (R2, pair counting unchanged) |
 | Baseline evidence | `tools/verify/results/phase3-fix14/baseline/` | DONE — gate PASS (negative self-test OK, 9/9 symptom checks fail, controls pass; hygiene 350 tests / SPDX 108/0 / docs 27/27) |
 | After-R1 evidence | `tools/verify/results/phase3-fix14/after_r1/` | DONE at `d08c355`: gate FAIL (1 check: F14-2) — probes 44/45, fix13_rebaseline PASS, corpus PASS (0 deltas), checks PASS (359 tests / SPDX 108/0 / docs 27/27), UI capture |
-| After-R2 evidence | `tools/verify/results/phase3-fix14/after_r2/` | PENDING (R2) |
-| This report | `docs/phase3-fix14/VERIFICATION.md` | R1 section filled — R1 NOT PASS (F14-2 open) |
+| After-R2 evidence | `tools/verify/results/phase3-fix14/after_r2/` | DONE at `8ee9867`: **gate PASS exit 0** — probes 58/58, fix13_rebaseline PASS, corpus PASS (0 deltas), checks PASS (364 tests / SPDX 109/0 / docs 27/27), UI capture |
+| This report | `docs/phase3-fix14/VERIFICATION.md` | FINAL — **PASS at `8ee9867`** (F14-2 closed; 0 open P0/P1/P2) |
 
 ## 1. Method
 
@@ -295,25 +310,191 @@ vertices are the honest D-F14-4 result; no geometry fix expected in R1.
 - D-F14-9 re-baseline (owlbear 960/975, dragon unchanged) and corpus unchanged: **PASS**.
 - **F14-2 thin-wall advisory: OPEN (P1)** → **R1 verdict NOT PASS** pending fix or ruling.
 
-## 5. Findings (all phases)
+## 5. After-R2 verification (final code pin `8ee9867`) — **PASS**
+
+### 5.1 Pin, diff, build
+
+Final code pin **`8ee9867`** — `fix(repair): thin-wall advisories on closed meshes with residual
+bowtie pins (DR14-T2 R2)` (parent `ca3c0c2`); above it only docs (`058659b` engineer R2
+collected + R2 briefs, `a4ed30b` UX R2 PASS). `git diff 8ee9867 HEAD -- crates` empty at
+verification start. Diff of the pin (read from `git show 8ee9867`): `crates/geom/src/diagnose.rs`
+(+`thickness_ready(d)` + `thickness_ready_truth_table` unit test), `crates/geom/src/lib.rs`
+(export), `crates/repair/src/lib.rs` (normal thickness gate `&& thickness_ready(&post)`),
+`crates/repair/src/deep.rs` (deep gate), `crates/repair/tests/thin_walls_thickness_ready.rs`
+(new, 4 tests), `docs/phase3-fix14/ENGINEER_R2_REPORT.md` (0 bytes — empty file, docs nit, see
+5.7). Nothing else changed: verdict/status/strict_post/arithmetic/done predicate untouched.
+
+Build from clean `git archive 8ee9867` (`tester/after_r2_src`, `cargo build --release -p
+fettle-cli -p fettle-app`, 2m37s, exit 0):
+
+| Binary | sha256 |
+|---|---|
+| `after_r2_pin/fettle` | `93315871c74d4fa8336890f5e44cc6bc305c9ecc45500daf32213347529d738d` |
+| `after_r2_pin/fettle-app` | `609c59cf147737b4077af4035dc899d28e542a4e0c092e46a7100cf5b0fd0ad7` |
+| `pair_probe` (extended: `thickness_ready` fields + `--predicate-check`) | `7c26ebfd4d002198d872adc31eabd537b344cfd1a313886b01f3b260f3d3b9bd` |
+
+`pair_probe` extension: every probe JSON now carries `thickness_ready` (library fn) and
+`thickness_ready_expr` (tester's inline copy of the predicate — must agree), and
+`pair_probe --predicate-check` prints an 11-row truth table over synthetic `Diagnostics`.
+Pair counting code untouched (owner raw still 29 pairs, 24,918 tris, 12 NM vertices).
+
+### 5.2 F14-2 CLOSED — owner ship normal + deep carry the thin-wall advisory (`after_r2/probes/`)
+
+| | normal (`owner_normal.json`) | deep (`owner_deep.json`) |
+|---|---|---|
+| exit / verdict / wall | 1 / `partially_repaired` / 1.37 s | 1 / `partially_repaired` / 2.42 s |
+| pairs in → out (own probe) | 29 → **25** (unchanged from R1) | 29 → **25** |
+| NM vertices pre → post | 12 → **6** | 12 → **6** |
+| volume mm³ | 690,938.509 (Δ +0.006) | 690,938.509 |
+| `deep` object | — | `{rounds: 2, watertight: false, elapsed_s: 1.325, stopped: "no_progress"}` |
+| `thin_walls` issue | **warning, unchanged, count 362**, detail `{areas: 362, min_thickness_mm: 0.01, threshold_mm: 0.8}`, found `Found 362 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.` | **same (362 / 0.01 / 0.8)** |
+| other issues | self_intersections blocking partial 25 `{found_pairs: 29, intersecting_pairs: 25}`; nonmanifold_vertices blocking partial 12 `{remaining: 6, separated: 6}`; disconnected_pieces warning unchanged 3 | same |
+| `result` | found 2 = fixed 0 + remaining 2 (both partial); warnings 2 (disconnected + thin) | same |
+| `notes[]` / `warnings[]` | `[]` / `[]` | `[deep_repair_no_progress, level info]` only / `[]` (no duplicate) |
+
+Exact Result sentences (stdout, byte-compared by the gate):
+
+- normal: `Result: Partially repaired — 2 found, 0 fixed, 2 remaining (self-intersections, non-manifold vertices). Mesh is NOT watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.`
+- deep: `Result: Partially repaired — 2 found, 0 fixed, 2 remaining (self-intersections, non-manifold vertices). Mesh is NOT watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: deep repair stopped after 2 rounds — no further progress: 25 self-intersections (blocking) and non-manifold vertices remain.`
+
+Order verified: verdict sentence → `Mesh is NOT watertight.` → thin suffix → deep `Note:`
+clause (`owner_deep_suffix_order`); thin advisory is an `issues[]` warning, never in
+`warnings[]`; `issues_found = fixed + partial + unfixed + flagged` = 2 = 0 + 2 holds; exit codes
+unchanged (ship 1; clean box 0). Budget stops keep the thin suffix and no stop note:
+`--max-rounds 1` → `rounds 1, stopped "round_budget"` (1.75 s); `--max-time 1` → `rounds 1,
+stopped "time_budget"` (2.05 s).
+
+### 5.3 D-F14-10 predicate scope — `thickness_ready(d)` verified independently
+
+**Truth table (tester's own binary, `pair_probe --predicate-check`, 11/11 ok; library fn and
+inline expression agree on every probe output):**
+
+| case | thickness_ready | strict_watertight |
+|---|---|---|
+| valid (12 tris, volume 1) | true | true |
+| `non_manifold_vertices = 1` | **true** | false |
+| NM vertex + 5 self-intersection pairs | true | false |
+| self-intersection pairs only | true | true |
+| triangles = 0 | false | false |
+| boundary_edges = 1 | false | false |
+| non_manifold_edges = 1 | false | false |
+| inconsistent_edges = 1 | false | false |
+| degenerate_triangles = 1 | false | false |
+| volume = 0 / −1 | false | false |
+
+**End-to-end (CLI repair at `8ee9867`, new/old synthetic fixtures in `after_r2/probes/`):**
+
+| case | what it shows | measured |
+|---|---|---|
+| `closed_pin_thin` (new: two 10 mm cubes corner-touching + 0.03 mm cube inside; 36 tris `b51857d9…`) | closed + residual NM vertex → advisory present | exit 1 `could_not_repair`, pairs 0 → 0, NM 1 unfixed (`Could not fix: 1 non-manifold vertices (blocking) — fans were not separated (1 remain). …`), **`thin_walls` 1 area min 0.03**, Result `Could not repair — 1 found, 0 fixed, 1 remaining (non-manifold vertices). Mesh is NOT watertight. Warning: thin walls — thinnest 0.03 mm < 0.8 mm.` |
+| `bowtie_thin` (56 tris `779400c7…`) | closed + NM 1 (split refused) → advisory present | exit 1 `could_not_repair`, pairs 0 → 0, NM 1, **`thin_walls` 2 areas min 0.40**, Result `… Mesh is NOT watertight. Warning: thin walls — thinnest 0.4 mm < 0.8 mm.` |
+| `open_thick_box` (new: 10 mm box, bottom face missing; 8 tris `dd08b20a…`) | open input is closed by repair → thick closed → no advisory | exit 0 `repaired`, `fill_holes` 2, strict true, no `thin_walls` issue, no suffix |
+| `clean_box` (12 tris) repair + deep | clean thick control | `clean`, exit 0; no thin issue, no suffix (repair & deep) |
+| **`owlbear_raw` normal** (fix13 probe at pin) | **boundary edges suppress at scale** | pairs 785 → 960, NM 24 → 12, post **boundary_edges 8** → `thickness_ready false` → **no thin walls** (fix13's 223 NOT regained), Result `… 3 remaining (open holes, self-intersections, non-manifold vertices). Mesh is NOT watertight.` — D-F14-10 boundary term confirmed end-to-end on 1.6M tris |
+| **`owlbear_raw_deep`** (fix13 probe at pin) | **deep path with residual NM vertices regains the advisory** | pairs 785 → 975, NM 24 → 12, post closed (boundary 0, NM edges 0) → `thickness_ready true` → **`thin_walls` 223 areas min 0.008**, Result `… Mesh is NOT watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. Note: deep repair stopped after 3 rounds — no further progress: 975 self-intersections (blocking) and non-manifold vertices remain.` |
+
+Non-manifold-edge suppression is verified at predicate level (truth table row
+`non_manifold_edges` → false; engineer's tests `boundary_edges_suppress_thin_wall_advisory` and
+the `thickness_ready_truth_table` unit test pass in the 364-test run): no CLI fixture keeps a
+non-manifold edge through repair (a `box + slab` NM-edge probe at the pin is repaired to strict:
+`remove_nonmanifold_faces 2`, `fill_holes`, `split_pinch_vertices 2` → thin walls 2 areas as a
+strict mesh). Cross-check `thin_advisory_matches_thickness_ready` over every probe output:
+0 exceptions (never a thin advisory or suffix when `thickness_ready` is false; every thin issue
+has `thickness_ready` true and the exact found sentence / detail / suffix).
+
+### 5.4 No drift vs R1 (D-F14-11) — `after_r2/probes/` + `after_r2/fix13_probes/`
+
+| quantity | R1 `d08c355` | R2 `8ee9867` |
+|---|---|---|
+| owner normal pairs / NM / volume | 29 → 25 / 12 → 6 / 690,938.509 | identical (no thin issue at R1 → now 362 present) |
+| owner deep `deep` object | rounds 2, watertight false, stopped no_progress, elapsed 1.316 | rounds 2, watertight false, stopped no_progress, elapsed 1.325 |
+| budgets | round_budget / time_budget, rounds 1 | identical |
+| clean control | clean, deep rounds 1 stopped clean | identical (+ no thin) |
+| `bowtie_clear` / `pinch_3fan` / `cross_bowtie` | repaired 0→0 / repaired 0→0 / repaired 8→0 | identical (bowtie_thin: 0→0 NM 1 + thin 2 areas 0.40) |
+| `dragon_raw`, `dragon_repaired`, `dragon_raw_deep` | 1,401 → 1,401 each; deep rounds 2 | unchanged; thin 19 areas (min 0.014) each; deep Result has thin suffix before note |
+| `owlbear_raw` normal | 785 → 960, NM 24 → 12 | same; boundary 8 → thin suppressed |
+| `owlbear_raw_deep` | 785 → 975, NM 24 → 12, rounds 3 | same; thin **223** now present (closed mesh) |
+| `owlbear_repaired` | 1,055 → 1,055 | unchanged; thin 223 (min 0.008) |
+| `cube_spike_120k` / cavities / inverted / clean cube | 6→6 / 0→0, 4,110.054449, 31,363.279 / 0 | unchanged (cavity volumes identical; cube no thin) |
+| corpus/generated (321 STL) | histogram identical to baseline | **identical** (`clean 26 · checked 20 · repaired 250 · flagged 25`), **0 deltas**, 0 errors/timeouts |
+
+### 5.5 Gate `--stage after` at `8ee9867` (`after_r2/gate.json`) — **PASS, exit 0**
+
+| Step | Result | Measured |
+|---|---|---|
+| `probes` | **PASS** (8.1 s) | **58/58 checks** (55 probe checks incl. 10 R2-only D-F14-10 checks + runner/summary + `predicate_truth_table` 11/11) |
+| `fix13_rebaseline` | **PASS** (757.6 s, re-run at the pin — not reused) | 6/6 checks; deltas vs the recorded fix13-after reference only `owlbear_raw` 1,020 → 960 and `owlbear_raw_deep` 1,035 → 975 (bowtie split validation, D-F14-9; identical to `d08c355`); dragon/cavity/cube/repaired unchanged; honesty invariants (pairs ≤ fix13-after reference, never Repaired/Checked with pairs) |
+| `corpus_sweep` | **PASS** (1.4 s) | 321/321, histogram identical, 0 unexplained deltas, no zero-remaining-nonwatertight, no partial-with-zero-remaining |
+| `checks` | **PASS** (323.6 s, clean `after_r2_src` tree, untracked corpus symlinked) | fmt ✓, clippy ✓, layers ✓, license ✓, SPDX **109 files / 0 missing** ✓, docs **27/27** ✓, `cargo test --workspace` **364 passed / 0 failed / 0 ignored** (was 359; +1 geom `thickness_ready_truth_table`, +4 `thin_walls_thickness_ready`) ✓, release build ✓, static audit ✓ |
+
+Gate verdict: `passed: true`, `GATE14_R2_EXIT=0`.
+
+### 5.6 Real-pointer capture at `8ee9867` (`after_r2/ui/` — 10 PNGs + README)
+
+`DnD_-_Ship_2` in the `8ee9867` app on `:20`: dialog now shows `Found 362 thin-wall areas
+(warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold …` and the Result ends
+`… Mesh is NOT watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.`; deep dialog Result
+is `Result: Partially repaired — 2 found, 0 fixed, 2 remaining (self-intersections,
+non-manifold vertices). Mesh is NOT watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.
+Note: deep repair stopped after 2 rounds — no further progress: 25 self-intersections
+(blocking) and non-manifold vertices remain.` — exact order and wording; busy
+`Deep repairing… 2/5 rounds · 0.8 s`; status bar after Close shows the same Result sentence
+(visually truncated); app == CLI numbers (Found 29, 25 remain, 12/6 NM, 362 thin areas). Dialog
+grew taller with the thin-wall lines (footer at y ≈ 697–712 at 1280×800, reachable); layout at
+960×600 is UX R2's call (UX R2 PASS collected at `a4ed30b`).
+
+### 5.7 Findings after R2 — 0 open P0/P1/P2
+
+- **F14-2 (P1, opened at R1 `d08c355`) — CLOSED at `8ee9867`:** owner normal + deep carry
+  `thin_walls` 362 (min 0.01, threshold 0.8) + the exact `Warning: thin walls — thinnest
+  0.01 mm < 0.8 mm.` suffix in the right position; deep `Note:` clause after the suffix;
+  `notes[]` = `deep_repair_no_progress` only; `issues[]` has the advisory as `warning /
+  unchanged` with the exact found sentence; arithmetic and exit codes unchanged; scope per
+  D-F14-10 verified (§5.3).
+- F14-1 (P1, `d09d076` only) — closed in `d08c355`; F14-3 (P2, `d09d076` only) — closed in
+  `d08c355`.
+- Docs nit (not a product finding): `docs/phase3-fix14/ENGINEER_R2_REPORT.md` is a 0-byte file
+  at `058659b` — writer/coordinator should fill or drop it at close-out.
+
+### 5.8 Residuals at the final pin (expected, per rulings — not findings)
+
+- **25 pre-existing seam pairs** in shell 0 (was 29) remain the honest blocking
+  `self_intersections` residual (`partial`, `{found_pairs: 29, intersecting_pairs: 25}`) — D-F14-7
+  says no safe general pass exists; follow-up **DR-F14-1** (future local remesh/boolean at the
+  seam clusters). 4 pre-existing pairs were resolved by the pair-validated split.
+- **6 of 12 bowtie vertices stay unsplit** (both anchor choices have no pair-safe ladder
+  candidate) — honest D-F14-4 outcome, mixed UX §2 copy, NM 12 → 6.
+- **Owlbear re-baseline (D-F14-9):** raw normal 1,020 → 960 (NM 12, thin suppressed: 8 boundary
+  edges), raw deep 1,035 → 975 (NM 12, thin 223 restored), rounds 3; dragon unchanged 1,401
+  (thin 19). Not regressions.
+- App == CLI numbers at the pin (no ±1 pair difference; UX-14-3 observation closed by the
+  pair-validated split's determinism).
+
+## 6. Findings (all phases)
 
 | ID | Severity | Phase | Status |
 |---|---|---|---|
-| F14-B1 (owner symptom) | P1 | baseline | **CLOSED at `d08c355`** — bowtie split added 28 pairs (29 → 57); now 29 → 25, 0 new pairs (D-F14-4) |
-| F14-B2 (owner symptom) | P1 | baseline | **CLOSED at `d08c355`** — deep stopped after 1 round with no reason; now rounds 2, `stopped no_progress`, exact UX sentence, `watertight` = strict flag (D-F14-3) |
+| F14-B1 (owner symptom) | P1 | baseline `9cfd001` | **CLOSED at `d08c355`** — bowtie split added 28 pairs (29 → 57); now 29 → 25, 0 new pairs (D-F14-4) |
+| F14-B2 (owner symptom) | P1 | baseline `9cfd001` | **CLOSED at `d08c355`** — deep stopped after 1 round with no reason; now rounds 2, `stopped no_progress`, exact UX sentence, `watertight` = strict flag (D-F14-3) |
 | F14-1 | P1 | R1 `d09d076` | **CLOSED in `d08c355`** — D-F14-8 verdict/outcome not implemented at `d09d076` |
 | F14-3 | P2 | R1 `d09d076` | **CLOSED in `d08c355`** — deep NM item used the old `vertex/vertices … after deep repair` copy |
-| **F14-2** | **P1** | R1 `d08c355` | **OPEN** — thin-wall advisory (362 areas + `Warning: thin walls …` suffix; UX check 96) dropped on the mixed owner outcome; repro `after_r1/probes/owner_normal.json`, `after_r1/ui/04_dialog.png`; fix (compute advisory despite NM residue) or coordinator/UX ruling amending check 96 needed |
+| F14-2 | P1 | R1 `d08c355` | **CLOSED at `8ee9867`** — thin-wall advisory (362 areas + `Warning: thin walls — thinnest 0.01 mm < 0.8 mm.`) restored on the mixed owner outcome, normal + deep, via `thickness_ready(d)` (D-F14-10); predicate scope verified independently |
 
-## 6. Verdict
+Open at the final pin: **none (0 P0 / 0 P1 / 0 P2)**.
 
-**R1 at `d08c355`: NOT PASS — 1 open P1 finding (F14-2).** Baseline `9cfd001` reproduced the
-owner symptoms (negative self-test OK: 9/9 expected-fail checks, controls pass). At `d08c355`
-the owner's two complaints are verified fixed: the bowtie split no longer adds pairs (29 → 25,
-0 new; NM 12 → 6 with exact UX §2 mixed copy; `partially_repaired` per D-F14-8) and deep runs 2
-rounds to an honest `no_progress` stop with the exact UX §1 sentence (budget stops and the clean
-control correct). Gate: probes 44/45 (only the thin-wall check fails), fix13 re-baseline PASS
-(owlbear 960/975 per D-F14-9, dragon unchanged), corpus unchanged (321 cases), hygiene 359
-tests / SPDX 108/0 / docs 27/27. **R1 cannot pass while F14-2 is open**; after the engineer's
-fix (or a coordinator/UX ruling on the owner thin-wall advisory) re-run the gate at the new pin.
-R2 remains research-gated (25 pre-existing seam pairs; DR-F14-1).
+## 7. Final verdict
+
+**PASS at `8ee9867` (final code pin).** The owner's two complaints are verified fixed and
+nothing regressed: normal repair of `DnD_-_Ship_2.stl` no longer adds self-intersection pairs
+(29 → 25, 0 new face pairs, 4 pre-existing resolved; NM 12 → 6 with the exact UX §2 mixed copy;
+`partially_repaired`; `Mesh is NOT watertight. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.`),
+and `--deep` runs 2 rounds to an honest `no_progress` stop with the exact UX §1 `Note:` clause
+after the thin-wall suffix (`deep.watertight=false` = strict topology flag; budget stops
+`round_budget`/`time_budget`; clean control `clean` in one round). D-F14-10's predicate scope
+holds on synthetic fixtures, the owner file and real fixtures alike (closed-with-NM → advisory;
+boundary/NM-edge → suppressed; clean thick → none), independently checked with the tester's
+`pair_probe` truth table. Gate `--stage after` at `8ee9867`: **exit 0** — probes 58/58,
+fix13 re-baseline PASS, corpus 321 identical / 0 deltas, checks PASS (364 tests, SPDX 109/0,
+docs 27/27). Residuals are the documented, honest ones: 25 pre-existing seam pairs + 6 unsplit
+bowtie vertices (R2 research-gated, DR-F14-1) and the D-F14-9 owlbear re-baseline. Baseline
+negative self-test and R1 history are preserved above. **0 open P0/P1/P2.**
