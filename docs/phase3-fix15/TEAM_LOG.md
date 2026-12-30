@@ -51,3 +51,8 @@
   - **Controls byte-identical** to baseline (clean_box, bowtie_thin, closed_pin_thin, cross_bowtie, cube_spike_120k); **fixtures 0 deltas** (dragon 1,401/1,401; owlbear raw 960/975; owlbear_repaired 1,055; cube 6; cavities); **corpus 321 identical** (0 deltas); **checks PASS** — 374 tests / 0 failed / 0 ignored, SPDX 111/0 missing, docs 27/27, fmt/clippy/layers/license/release/static audit. **0 open P0/P1/P2; VERIFICATION R3 PASS at `12be96c`.**
 - **R4 writer brief committed + dispatched** (`briefs/r4-writer.md`): `CHANGELOG.md`, `docs/user-guide.md`, `docs/phase3-fix15/CLOSEOUT.md`.
 
+## 2026-12-30 — Writer R4 DONE (`3d25ff7`) + coordinator final gate + STATUS
+- **@technical-writer R4** — `3d25ff7` `docs(phase3-fix15): writer close-out — user guide, changelog, CLOSEOUT`: `CHANGELOG.md` (+3), `docs/user-guide.md` (+22/−? seam-zone rebuild sections), `docs/phase3-fix15/CLOSEOUT.md` (89 lines); check_docs 27/27.
+- **Coordinator final gate** on settled tree (`git diff 12be96c HEAD -- crates` empty): fmt OK; clippy `-D warnings` exit 0; workspace **374 passed / 0 failed / 0 ignored** (70 suites); SPDX **111/111**; layers OK (10 core crates); docs **27/27**.
+- **`STATUS.md` — Phase 3.8-fix 8 (phase3-fix15) PASS**, code pin `12be96c`, **DR-F14-1 RESOLVED**, 0 open P0/P1/P2. Push pending (user-present turn).
+
