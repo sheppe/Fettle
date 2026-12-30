@@ -1,0 +1,327 @@
+{
+ "name": "cube_spike_120k_rerun",
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/after_r3_gate/probes_work/fix15_fixtures/cube_spike_120k.stl",
+ "input_sha256": "30adb464fae1749424fc99cdf84684e763e6815db0a37d3b97d9a3fe9db1178b",
+ "deep_requested": false,
+ "max_rounds": null,
+ "max_time": null,
+ "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/r3_pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/after_r3_gate/probes_work/fix15_fixtures/cube_spike_120k.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/after_r3_gate/probes_work/repaired/cube_spike_120k_rerun.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/after_r3_gate/probes_work/repaired/cube_spike_120k_rerun.repair.json",
+ "exit": 1,
+ "wall_s": 1.325,
+ "timeout": false,
+ "result_line": "Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable.",
+ "stdout_tail": "Found 6 self-intersections (blocking) \u2014 faces pass through each other.\nCould not fix: 6 self-intersections (blocking) \u2014 repair left all 6 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.\nResult: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable.\n",
+ "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/after_r3_gate/probes_work/fix15_fixtures/cube_spike_120k.stl\n[repair] repairing 120000 triangles\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/after_r3_gate/probes_work/repaired/cube_spike_120k_rerun.repaired.stl\n",
+ "report": {
+  "verdict": "could_not_repair",
+  "result": {
+   "status": "could_not_repair",
+   "triangles": 120000,
+   "watertight": true,
+   "volume_mm3": 999.8800002287117,
+   "issues_found": 1,
+   "issues_fixed": 0,
+   "issues_remaining": 1,
+   "warnings": 0,
+   "simplify": null
+  },
+  "pre": {
+   "input_vertices": 360000,
+   "vertices": 60002,
+   "triangles": 120000,
+   "bbox_min": [
+    0.0,
+    0.0,
+    -2.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 18.547236990991408,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 6,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 999.8800002287117,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 360000,
+   "vertices": 60002,
+   "triangles": 120000,
+   "bbox_min": [
+    0.0,
+    0.0,
+    -2.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 18.547236990991408,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 6,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 999.8800002287117,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues": [
+   {
+    "category": "self_intersections",
+    "severity": "blocking",
+    "count": 6,
+    "outcome": "unfixed",
+    "found": "Found 6 self-intersections (blocking) \u2014 faces pass through each other.",
+    "fixed": "Could not fix: 6 self-intersections (blocking) \u2014 repair left all 6 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+    "detail": {
+     "intersecting_pairs": 6
+    }
+   }
+  ],
+  "notes": [],
+  "warnings": [],
+  "actions_taken": [],
+  "deep": null,
+  "triangles_before": 120000,
+  "triangles_after": 120000,
+  "volume_before": 999.8800002287117,
+  "volume_after": 999.8800002287117,
+  "geometry_changed": false,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 999.880000)",
+  "issues_found": [
+   {
+    "code": "self_intersection",
+    "count": 6,
+    "message": "Found 6 self-intersections (blocking) \u2014 faces pass through each other."
+   }
+  ],
+  "issues_fixed": null,
+  "issues_remaining": null
+ },
+ "raw_deep": null,
+ "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/work/after_r3_gate/probes_work/repaired/cube_spike_120k_rerun.repaired.stl",
+ "output_exists": true,
+ "output_sha256": "ddcb5e0420053838efce208336c67b4e27f28c96ebf50722d48c440ddcadb8e4",
+ "pair_input": {
+  "triangles": 120000,
+  "vertices": 60002,
+  "strict_watertight": true,
+  "signed_volume": 999.8800002282363,
+  "thickness_ready": true,
+  "thickness_ready_expr": true,
+  "diag": {
+   "shells": 1,
+   "inverted_shells": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": false,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 999.8800002287117
+  },
+  "pairs": {
+   "count": 6,
+   "distinct_faces": 7,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 1,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 999.8800002287117,
+     "triangles": 120000
+    }
+   ]
+  }
+ },
+ "pair_input_wall_s": 0.316,
+ "pairs_out": null,
+ "pair_output": {
+  "triangles": 120000,
+  "vertices": 60002,
+  "strict_watertight": true,
+  "signed_volume": 999.8800002282363,
+  "thickness_ready": true,
+  "thickness_ready_expr": true,
+  "diag": {
+   "shells": 1,
+   "inverted_shells": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": false,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 999.8800002287117
+  },
+  "pairs": {
+   "count": 6,
+   "distinct_faces": 7,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 1,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 999.8800002287117,
+     "triangles": 120000
+    }
+   ]
+  }
+ },
+ "pair_output_wall_s": 0.325,
+ "new_vertex_stats": null,
+ "core_report": {
+  "verdict": "could_not_repair",
+  "result": {
+   "status": "could_not_repair",
+   "triangles": 120000,
+   "watertight": true,
+   "volume_mm3": 999.8800002287117,
+   "issues_found": 1,
+   "issues_fixed": 0,
+   "issues_remaining": 1,
+   "warnings": 0,
+   "simplify": null
+  },
+  "pre": {
+   "input_vertices": 360000,
+   "vertices": 60002,
+   "triangles": 120000,
+   "bbox_min": [
+    0.0,
+    0.0,
+    -2.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 18.547236990991408,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 6,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 999.8800002287117,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 360000,
+   "vertices": 60002,
+   "triangles": 120000,
+   "bbox_min": [
+    0.0,
+    0.0,
+    -2.0
+   ],
+   "bbox_max": [
+    10.0,
+    10.0,
+    10.0
+   ],
+   "bbox_diag": 18.547236990991408,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 1,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 6,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 999.8800002287117,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues": [
+   {
+    "category": "self_intersections",
+    "severity": "blocking",
+    "count": 6,
+    "outcome": "unfixed",
+    "found": "Found 6 self-intersections (blocking) \u2014 faces pass through each other.",
+    "fixed": "Could not fix: 6 self-intersections (blocking) \u2014 repair left all 6 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+    "detail": {
+     "intersecting_pairs": 6
+    }
+   }
+  ],
+  "notes": [],
+  "warnings": [],
+  "actions_taken": [],
+  "deep": null,
+  "triangles_before": 120000,
+  "triangles_after": 120000,
+  "volume_before": 999.8800002287117,
+  "volume_after": 999.8800002287117,
+  "geometry_changed": false,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 999.880000)",
+  "issues_found": [
+   {
+    "code": "self_intersection",
+    "count": 6,
+    "message": "Found 6 self-intersections (blocking) \u2014 faces pass through each other."
+   }
+  ],
+  "issues_fixed": null,
+  "issues_remaining": null
+ },
+ "kernel": {
+  "kernel_checked": true,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 999.880000)",
+  "geometry_changed": false
+ }
+}

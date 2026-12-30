@@ -1,0 +1,447 @@
+{
+ "schema": "fettle.verify.phase3_fix15_gate/1",
+ "started": "2026-12-30T12:26:53-0700",
+ "stage": "after",
+ "head": "e8ec688",
+ "fettle_bin": "/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/r3_pin/fettle",
+ "fettle_sha256": "3af88907d77b8a465c4d28feb006c3f6e1ebc7a09208666ebcdda4cfa472699b",
+ "pair_probe_sha256": "7c26ebfd4d002198d872adc31eabd537b344cfd1a313886b01f3b260f3d3b9bd",
+ "expected_fail_at_baseline": [
+  "owner_normal_exit0",
+  "owner_normal_status_repaired",
+  "owner_normal_counts",
+  "owner_normal_pairs_zero",
+  "owner_normal_strict_topology",
+  "owner_normal_result_sentence",
+  "owner_normal_idempotent",
+  "owner_normal_roundtrip",
+  "owner_deep_original_clean",
+  "owner_deep_repaired_noop"
+ ],
+ "git_status_at_start": " M tools/verify/phase3_fix15_gate.py\n M tools/verify/phase3_fix15_probes.py\n?? tools/verify/results/phase3-fix15/after_r3/\n",
+ "steps": {
+  "probes": {
+   "ok": true,
+   "checks": {
+    "owner_raw_facts": true,
+    "owner_normal_exit0": true,
+    "owner_normal_status_repaired": true,
+    "owner_normal_counts": true,
+    "owner_normal_pairs_zero": true,
+    "owner_normal_strict_topology": true,
+    "owner_normal_result_sentence": true,
+    "owner_normal_volume_tolerance": true,
+    "owner_normal_shells_intact": true,
+    "owner_normal_thin_advisory": true,
+    "owner_normal_thin_count": true,
+    "owner_normal_no_residue_notes": true,
+    "owner_normal_runtime_budget": true,
+    "owner_normal_deterministic": true,
+    "owner_normal_idempotent": true,
+    "owner_normal_roundtrip": true,
+    "owner_deep_original_clean": true,
+    "owner_deep_original_volume_tolerance": true,
+    "owner_deep_repaired_noop": true,
+    "clean_box_clean": true,
+    "bowtie_thin_advisory_unchanged": true,
+    "closed_pin_thin_advisory_unchanged": true,
+    "cross_bowtie_repaired": true,
+    "cross_bowtie_deterministic_idempotent": true,
+    "cube_spike_deterministic_honest": true,
+    "owner_normal_issues_order": true,
+    "owner_normal_copy_found_lines": true,
+    "owner_normal_copy_fixed_lines": true,
+    "owner_normal_issue_details": true,
+    "owner_normal_action_exact": true,
+    "owner_normal_kernel_valid": true,
+    "owner_normal_outside_zone": true,
+    "owner_deep_original_rounds1": true,
+    "owner_deep_original_same_result": true,
+    "owner_normal_rerun_copy": true,
+    "owner_deep_repaired_copy": true,
+    "controls_byte_identical": true,
+    "wavy_dent_rollback": true,
+    "wavy_dent_geometry_kept": true,
+    "runner_exit_zero": true,
+    "summary_written": true
+   },
+   "notes": {
+    "owner_raw_facts": "raw={'shells': 3, 'non_manifold_vertices': 12, 'boundary_edges': 0, 'non_manifold_edges': 0} pairs=29 vol=690938.5033161043",
+    "owner_normal_exit0": "exit=0",
+    "owner_normal_status_repaired": "verdict=repaired status=repaired issues=[('self_intersections', 'fixed'), ('nonmanifold_vertices', 'fixed'), ('disconnected_pieces', 'unchanged'), ('thin_walls', 'unchanged')]",
+    "owner_normal_counts": "found=2 fixed=2 remaining=0 warnings=2",
+    "owner_normal_pairs_zero": "pairs=0 diag_si=0 strict=True",
+    "owner_normal_strict_topology": "{'strict_watertight': None, 'boundary_edges': 0, 'non_manifold_edges': 0, 'non_manifold_vertices': 0, 'inconsistent_edges': 0, 'degenerate_triangles': 0, 'duplicate_faces': 0}",
+    "owner_normal_result_sentence": "got='Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.' want='Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.' thin={'severity': 'warning', 'outcome': 'unchanged', 'count': 360, 'detail': {'areas': 360, 'min_thickness_mm': 0.012, 'threshold_mm': 0.8}, 'found': 'Found 360 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.'}",
+    "owner_normal_volume_tolerance": "dV=-0.04994203359819949 abs_tol=69.0938503316 ppm=-0.07228144524947831",
+    "owner_normal_shells_intact": "counts=3->3 per_shell=[(689576.1714428372, 689576.121500804, 19990), (681.166910451597, 681.166910451597, 2432), (681.1649628220091, 681.1649628220091, 2436)]",
+    "owner_normal_thin_advisory": "{'severity': 'warning', 'outcome': 'unchanged', 'count': 360, 'detail': {'areas': 360, 'min_thickness_mm': 0.012, 'threshold_mm': 0.8}, 'found': 'Found 360 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.'}",
+    "owner_normal_thin_count": "got=(360, 0.012) want=(360, 0.012) detail={'severity': 'warning', 'outcome': 'unchanged', 'count': 360, 'detail': {'areas': 360, 'min_thickness_mm': 0.012, 'threshold_mm': 0.8}, 'found': 'Found 360 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.'}",
+    "owner_normal_no_residue_notes": "notes=[]",
+    "owner_normal_runtime_budget": "wall_s=2.094 budget=10.0",
+    "owner_normal_deterministic": "out_equal=True report_equal=True sha=492287c0518e7eb751166155490984c882a010ee3d2b529c415696e547dad1b0 rerun=492287c0518e7eb751166155490984c882a010ee3d2b529c415696e547dad1b0",
+    "owner_normal_idempotent": "exit=0 status=checked actions=[] pairs=0 result='Result: Checked \u2014 2 warnings, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.'",
+    "owner_normal_roundtrip": "saved STL re-read by pair_probe: pairs=0 strict=True",
+    "owner_deep_original_clean": "exit=0 verdict=repaired pairs=0 deep={'rounds': 1, 'watertight': True, 'elapsed_s': 2.051, 'stopped': 'clean'} result='Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.'",
+    "owner_deep_original_volume_tolerance": "dV=-0.04994203359819949",
+    "owner_deep_repaired_noop": "exit=0 status=checked deep={'rounds': 1, 'watertight': True, 'elapsed_s': 0.69, 'stopped': 'clean'} pairs=0 result='Result: Checked \u2014 2 warnings, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.'",
+    "clean_box_clean": "repair='Result: Already clean \u2014 0 issues found. Checked 12 triangles; the model was not changed.' deep={'rounds': 1, 'watertight': True, 'elapsed_s': 0.0, 'stopped': 'clean'} deep_result='Result: Already clean \u2014 0 issues found. Checked 12 triangles; the model was not changed.'",
+    "bowtie_thin_advisory_unchanged": "exit=1 verdict=could_not_repair thin={'severity': 'warning', 'outcome': 'unchanged', 'count': 2, 'detail': {'areas': 2, 'min_thickness_mm': 0.4, 'threshold_mm': 0.8}, 'found': 'Found 2 thin-wall areas (warning) \u2014 thinnest wall 0.40 mm, below the 0.80 mm threshold; the print may be fragile or fail.'} result='Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (non-manifold vertices). Mesh is NOT watertight. Warning: thin walls \u2014 thinnest 0.4 mm < 0.8 mm.'",
+    "closed_pin_thin_advisory_unchanged": "exit=1 verdict=could_not_repair thin={'severity': 'warning', 'outcome': 'unchanged', 'count': 1, 'detail': {'areas': 1, 'min_thickness_mm': 0.03, 'threshold_mm': 0.8}, 'found': 'Found 1 thin-wall area (warning) \u2014 thinnest wall 0.03 mm, below the 0.80 mm threshold; the print may be fragile or fail.'} result='Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (non-manifold vertices). Mesh is NOT watertight. Warning: thin walls \u2014 thinnest 0.03 mm < 0.8 mm.'",
+    "cross_bowtie_repaired": "exit=0 verdict=repaired result='Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight.'",
+    "cross_bowtie_deterministic_idempotent": "rerun_out_eq=True rerun_rep_eq=True idem_exit=0 idem_status=checked idem_actions=[]",
+    "cube_spike_deterministic_honest": "in=6 out=6 out_eq=True rep_eq=True result='Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is wat'",
+    "owner_normal_issues_order": "['self_intersections', 'nonmanifold_vertices', 'disconnected_pieces', 'thin_walls']",
+    "owner_normal_copy_found_lines": "{'self_intersections': 'Found 29 self-intersections (blocking) \u2014 faces pass through each other.', 'nonmanifold_vertices': 'Found 12 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).', 'disconnected_pieces': 'Found 3 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.', 'thin_walls': 'Found 360 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.'}",
+    "owner_normal_copy_fixed_lines": "si_fixed='Fixed: resolved 29 self-intersections (rebuilt 4 seam zones).' nm_fixed='Fixed: resolved 12 non-manifold vertices.'",
+    "owner_normal_issue_details": "si={'found_pairs': 29, 'intersecting_pairs': 0} nm={'remaining': 0, 'separated': 0}",
+    "owner_normal_action_exact": "[{\"code\": \"remesh_seam_zones\", \"count\": 4, \"message\": \"Rebuilt 4 seam zones \u2014 replaced 155 faces with 95 clean faces.\"}]",
+    "owner_normal_kernel_valid": "kernel={'kernel_checked': True, 'kernel_valid': True, 'kernel_status': 'NoError (volume 690938.453370)', 'geometry_changed': True} report_valid=True status=NoError (volume 690938.453370)",
+    "owner_normal_outside_zone": "identical=24763 removed=155 added=95 components=8 sizes=[63, 28, 20, 18, 10, 7, 5, 4] anchored=8 unanchored=0 pair_faces=36 nm_faces=95",
+    "owner_deep_original_rounds1": "{'rounds': 1, 'watertight': True, 'elapsed_s': 2.051, 'stopped': 'clean'}",
+    "owner_deep_original_same_result": "line='Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.' acts=[('remesh_seam_zones', 4)]",
+    "owner_normal_rerun_copy": "got='Result: Checked \u2014 2 warnings, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.' want='Result: Checked \u2014 2 warnings, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.'",
+    "owner_deep_repaired_copy": "got='Result: Checked \u2014 2 warnings, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.' status=checked acts=[]",
+    "controls_byte_identical": "[]",
+    "wavy_dent_rollback": "exit=1 verdict=could_not_repair acts=[] si=unfixed pairs=12->12 tris=1200->1200 result=Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin w",
+    "wavy_dent_geometry_kept": "tris_in=1200 tris_out=1200 pairs=12->12"
+   },
+   "wall_s": 69.788,
+   "exit": 0,
+   "stage": "after",
+   "fettle_sha256": "3af88907d77b8a465c4d28feb006c3f6e1ebc7a09208666ebcdda4cfa472699b",
+   "owner_sha256": "8caa4f02769b5708807e181774aaa2dc383f98bc853b67cbb361b274f753e670",
+   "rollback_stub": {
+    "status": "covered_by_fixture",
+    "fixture": "wavy_dent_rollback",
+    "reason": "R3: the seam pass now exists; the rollback E2E fixture is a port of the R2 integration fixture wavy_dented_grid_cube(10) (crates/repair/tests/seam_splice.rs): strict closed grid cube with a wavy dent that passes the seam trigger and gets a clean kernel reference but the raw boundary loops do not match -> seam pass must return None (no remesh_seam_zones action) and the normal pipeline must report the honest residual"
+   },
+   "stdout_tail": "[owner_raw] tris=24918 shells=3 nm_v=12 pairs=29 vol=690938.5033161043\n[owner_normal] exit=0 wall=2.094s verdict=repaired pairs=0 strict=True result=Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.\n[owner_deep_original] exit=0 wall=2.481s verdict=repaired pairs=0 strict=True result=Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.\n[owner_deep_repaired] exit=0 wall=1.074s verdict=checked pairs=0 strict=True result=Result: Checked \u2014 2 warnings, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.\n[clean_box_repair] exit=0 verdict=clean pairs=0 out=54575b14fb30\n[clean_box_deep] exit=0 verdict=clean pairs=0 out=54575b14fb30\n[bowtie_thin] exit=1 verdict=could_not_repair pairs=0 out=d7a63153bebc\n[closed_pin_thin] exit=1 verdict=could_not_repair pairs=0 out=837697388440\n[cross_bowtie] exit=0 verdict=repaired pairs=0 out=5a7e3b847801\n[cross_bowtie_rerun] exit=0 verdict=repaired pairs=0 out=5a7e3b847801\n[cube_spike_120k] exit=1 verdict=could_not_repair pairs=6 out=ddcb5e042005\n[cube_spike_120k_rerun] exit=1 verdict=could_not_repair pairs=6 out=ddcb5e042005\nPROBES_OK wall=69.72s\n",
+   "stderr_tail": "",
+   "elapsed_s": 69.79
+  },
+  "corpus_sweep": {
+   "ok": true,
+   "checks": {
+    "sweep_exit_zero": true,
+    "all_files_attempted": true,
+    "no_timeouts": true,
+    "no_errors": true,
+    "baseline_sweep_present": true,
+    "no_unexplained_status_deltas": true,
+    "no_zero_remaining_nonwatertight": true,
+    "no_partial_with_zero_remaining": true,
+    "all_deltas_listed": true
+   },
+   "wall_s": 1.37,
+   "corpus_files": 321,
+   "attempted": 321,
+   "status_histogram": {
+    "checked": 20,
+    "clean": 26,
+    "flagged": 25,
+    "repaired": 250
+   },
+   "verdict_histogram": {
+    "checked": 20,
+    "clean": 26,
+    "flagged": 25,
+    "repaired": 250
+   },
+   "exit_histogram": {
+    "0": 321
+   },
+   "kernel_valid_histogram": {
+    "True": 321
+   },
+   "timeouts": [],
+   "errors": [],
+   "zero_remaining_nonwatertight_or_kernel_invalid": [],
+   "partial_or_could_not_with_zero_remaining": [],
+   "baseline_histogram": {
+    "checked": 20,
+    "clean": 26,
+    "flagged": 25,
+    "repaired": 250
+   },
+   "baseline_sweep_fettle_sha256": "374a6f20d4bb834db5222a5eb6315d2e758e50bc6f7ff69fae206f3487233b7f",
+   "deltas": [],
+   "unexplained_deltas": [],
+   "elapsed_s": 1.38
+  },
+  "checks": {
+   "ok": true,
+   "checks": {
+    "fmt": true,
+    "clippy": true,
+    "layers": true,
+    "license": true,
+    "spdx_pass": true,
+    "docs_pass": true,
+    "docs_27": true,
+    "workspace_tests": true,
+    "release_build": true,
+    "static_audit": true
+   },
+   "checks_root": "/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/r3_src",
+   "corpus_symlinked_for_docs": true,
+   "docs_summary": "27/27",
+   "spdx_files_checked": 111,
+   "spdx_missing": 0,
+   "workspace_tests": {
+    "passed": 374,
+    "failed": 0,
+    "ignored": 0
+   },
+   "items": {
+    "fmt": {
+     "exit": 0,
+     "wall_s": 0.84,
+     "tail": ""
+    },
+    "clippy": {
+     "exit": 0,
+     "wall_s": 61.528,
+     "tail": "x v0.8.12\n    Checking core_detect v1.0.0\n   Compiling crossbeam-epoch v0.9.21\n   Compiling crossbeam-deque v0.8.8\n   Compiling rayon-core v1.13.0\n    Checking fettle-cli v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/r3_src/crates/cli)\n    Checking rayon v1.12.0\n    Checking egui-wgpu v0.37.0\n    Checking proptest v1.12.0\n    Checking eframe v0.37.0\n    Checking egui_kittest v0.37.0\n    Checking fettle-bench v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/r3_src/crates/bench)\n    Checking fettle-corpusgen v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/r3_src/crates/corpusgen)\n    Checking xtask v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/r3_src/xtask)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 01s\n"
+    },
+    "layers": {
+     "exit": 0,
+     "wall_s": 3.188,
+     "tail": "xtask layers: OK \u2014 10 core crate(s) checked, no UI dependencies (fettle-bench, fettle-cli, fettle-corpusgen, fettle-geom, fettle-io, fettle-kernel, fettle-ops, fettle-repair, fettle-scene, xtask).\n  rule: core crates must not depend on egui/eframe/wgpu/winit or UI shell crates\n"
+    },
+    "license": {
+     "exit": 0,
+     "wall_s": 0.104,
+     "tail": "license-headers: scanned 111 Rust files under crates, xtask, fuzz/ (target/ excluded)\nPASS Cargo.toml [workspace.package] license = \"MIT\"\nPASS LICENSE contains 'MIT License'\nRESULT: PASS \u2014 111/111 files with SPDX, 0 missing\n"
+    },
+    "spdx": {
+     "exit": 0,
+     "wall_s": 0.068,
+     "tail": "PASS directory_exists:crates \nPASS directory_exists:xtask \nPASS directory_exists:fuzz \nPASS spdx_header_all_rs_first_2_lines \nPASS workspace_package_license_mit \nPASS license_file_exists \nPASS license_contains_MIT_License \nSPDX CHECK: PASS \u2014 111 rs files, 0 missing headers\n"
+    },
+    "docs": {
+     "exit": 0,
+     "wall_s": 0.114,
+     "tail": " code_of_conduct_mentions_Contributor_Covenant \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/bug_report.yml \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/feature_request.yml \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/config.yml \nPASS bug_report_yaml_parses \nPASS bug_report_has_crash_yes_no_field \nPASS bug_report_has_repair_outcome_field \nPASS issue_config_yaml_parses \nPASS changelog_has_unreleased \nPASS changelog_has_0_1_0 \nPASS readme_hero_image_exists_nonempty \nPASS doc_exists:docs/phase4/BETA_PLAN.md \nPASS doc_exists:docs/RELEASE_CHECKLIST.md \nPASS doc_exists:docs/releases/v1.0.0.md \nPASS beta_plan_states_95pct_crash_free \nPASS beta_plan_states_85pct_repair_success \nPASS beta_plan_states_P0_data_loss \nPASS beta_plan_states_no_telemetry \nDOCS CHECK: PASS \u2014 27/27 checks\n"
+    },
+    "test": {
+     "exit": 0,
+     "wall_s": 360.22,
+     "tail": "out/project-6fb9532d2da3f1d4)\n     Running tests/proptest_scene.rs (target/debug/build/fettle-scene/7e392684a25c694e/out/proptest_scene-7e392684a25c694e)\n     Running tests/repair_cancel.rs (target/debug/build/fettle-scene/1991e53ab5cc8919/out/repair_cancel-1991e53ab5cc8919)\n     Running tests/repair_meta.rs (target/debug/build/fettle-scene/4dadaaef7f20e179/out/repair_meta-4dadaaef7f20e179)\n     Running tests/simplify_guard.rs (target/debug/build/fettle-scene/1a15284da08fd9ce/out/simplify_guard-1a15284da08fd9ce)\n     Running unittests src/main.rs (target/debug/build/xtask/92f4ee82a1cb3d8e/out/xtask-92f4ee82a1cb3d8e)\n   Doc-tests fettle_app\n   Doc-tests fettle_geom\n   Doc-tests fettle_io\n   Doc-tests fettle_kernel\n   Doc-tests fettle_ops\n   Doc-tests fettle_repair\n   Doc-tests fettle_scene\n"
+    },
+    "release_build": {
+     "exit": 0,
+     "wall_s": 14.718,
+     "tail": "   Compiling fettle-app v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix15/tester/r3_src/crates/app)\n    Finished `release` profile [optimized + debuginfo] target(s) in 14.54s\n"
+    },
+    "static_audit": {
+     "exit": 0,
+     "wall_s": 0.251,
+     "tail": "f OpReason reason enum (D-F9-12 error mapping; no geometry call)\n  ALLOWED lib.rs:1072 /// `fettle_ops::relief::lithophane` grid clamp + `heightfield_mesh` layout). \u2014 doc/comment reference (not a call)\n  ALLOWED lib.rs:10219 let mut a = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap(); \u2014 test-only code (#[cfg(test)] module)\n  ALLOWED lib.rs:10220 let mut b = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap(); \u2014 test-only code (#[cfg(test)] module)\n  ALLOWED viewport.rs:1566 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings) \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n  ALLOWED viewport.rs:1685 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings).unwrap(); \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n"
+    }
+   },
+   "elapsed_s": 441.04
+  },
+  "fixtures": {
+   "ok": true,
+   "checks": {
+    "fixtures_exit_zero": true,
+    "fixtures_present": true,
+    "fixtures_no_problems": true,
+    "fixtures_no_timeouts": true,
+    "fixtures_exit_dragon_raw": true,
+    "fixtures_exit_dragon_repaired": true,
+    "fixtures_exit_owlbear_raw": true,
+    "fixtures_exit_owlbear_repaired": true,
+    "fixtures_exit_cube_spike_120k": true,
+    "fixtures_exit_owlbear_raw_deep": true,
+    "fixtures_exit_dragon_raw_deep": true,
+    "fixtures_exit_cavity_sphere": true,
+    "fixtures_exit_cavity_owl_sub5": true,
+    "fixtures_exit_inverted_sphere": true,
+    "fixtures_exit_clean_cube": true
+   },
+   "exit": 0,
+   "wall_s": 0.0,
+   "reused_summary": true,
+   "deltas": {
+    "dragon_raw": {
+     "ref": [
+      1401,
+      1401
+     ],
+     "now": [
+      1401,
+      1401
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 17.977,
+     "thin": [
+      19
+     ],
+     "changed": false
+    },
+    "dragon_repaired": {
+     "ref": [
+      1401,
+      1401
+     ],
+     "now": [
+      1401,
+      1401
+     ],
+     "verdict": "could_not_repair",
+     "wall_s": 13.703,
+     "thin": [
+      19
+     ],
+     "changed": false
+    },
+    "dragon_raw_deep": {
+     "ref": [
+      1401,
+      1401
+     ],
+     "now": [
+      1401,
+      1401
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 26.09,
+     "thin": [
+      19
+     ],
+     "changed": false
+    },
+    "owlbear_raw": {
+     "ref": [
+      785,
+      960
+     ],
+     "now": [
+      785,
+      960
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 40.267,
+     "thin": [],
+     "changed": false
+    },
+    "owlbear_raw_deep": {
+     "ref": [
+      785,
+      975
+     ],
+     "now": [
+      785,
+      975
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 128.324,
+     "thin": [
+      223
+     ],
+     "changed": false
+    },
+    "owlbear_repaired": {
+     "ref": [
+      1055,
+      1055
+     ],
+     "now": [
+      1055,
+      1055
+     ],
+     "verdict": "could_not_repair",
+     "wall_s": 41.304,
+     "thin": [
+      223
+     ],
+     "changed": false
+    },
+    "cube_spike_120k": {
+     "ref": [
+      6,
+      6
+     ],
+     "now": [
+      6,
+      6
+     ],
+     "verdict": "could_not_repair",
+     "wall_s": 1.457,
+     "thin": [],
+     "changed": false
+    },
+    "cavity_sphere": {
+     "ref": {
+      "volume": 31363.279354496583,
+      "verdict": "checked",
+      "shells": 2
+     },
+     "now": {
+      "volume": 31363.279354496583,
+      "verdict": "checked",
+      "shells": 2
+     },
+     "changed": false
+    },
+    "cavity_owl_sub5": {
+     "ref": {
+      "volume": 4110.054449226217,
+      "verdict": "could_not_repair",
+      "shells": 5
+     },
+     "now": {
+      "volume": 4110.054449226217,
+      "verdict": "could_not_repair",
+      "shells": 5
+     },
+     "changed": false
+    },
+    "inverted_sphere": {
+     "ref": {
+      "volume": 33507.634605681844,
+      "verdict": "repaired",
+      "shells": 1
+     },
+     "now": {
+      "volume": 33507.634605681844,
+      "verdict": "repaired",
+      "shells": 1
+     },
+     "changed": false
+    },
+    "clean_cube": {
+     "ref": {
+      "volume": 999.9999999998299,
+      "verdict": "clean",
+      "shells": 1
+     },
+     "now": {
+      "volume": 999.9999999998299,
+      "verdict": "clean",
+      "shells": 1
+     },
+     "changed": false
+    }
+   },
+   "changed": {},
+   "problems": [],
+   "allowed_deltas_keys": [],
+   "fettle_sha256": "3af88907d77b8a465c4d28feb006c3f6e1ebc7a09208666ebcdda4cfa472699b",
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "elapsed_s": 0.17
+  }
+ },
+ "resumed_from": "2026-12-30T12:15:15-0700",
+ "steps_expected": [
+  "probes",
+  "fixtures",
+  "corpus_sweep",
+  "checks"
+ ],
+ "finished": "2026-12-30T12:26:53-0700",
+ "passed": true
+}

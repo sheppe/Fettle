@@ -60,9 +60,11 @@ VOL_TOL_ABS = OWNER_VOL * 1e-4  # D-F15-4: 0.01% of input volume (69.093850 mm3)
 SMALL_SHELL_TOL = 0.01          # mm3 (D-F15-4: non-zone shells unchanged to <= 0.01)
 SMALL_SHELL_TRIS = (2432, 2436)  # sorted by signed volume desc (681.166910 > 681.164963)
 RUNTIME_BUDGET_S = 10.0         # D-F15-5 (initial)
-THIN_AREAS = 362
-THIN_MIN = 0.01
 THIN_THR = 0.8
+# Thin-wall advisory expectation: baseline 362 areas / detail min 0.01; after the seam
+# repair (D-F15-11) 360 areas with detail min 0.012 mm (display 0.01 mm, fmt_mm_short).
+THIN_BASELINE = (362, 0.01)
+THIN_AFTER = (360, 0.012)
 
 # The state the phase must not regress: fix14 final pin 8ee9867 (tools/verify/results/
 # phase3-fix14/after_r2/fix13_probes/summary.json) - (pairs before, pairs after).
@@ -99,6 +101,19 @@ EXPECTED_FAIL_AT_BASELINE = [
 # evaluation helpers
 # ----------------------------------------------------------------------------------
 
+def fmt_mm_short(v):
+    """fettle_repair::fmt_mm_short: {:.2} then strip trailing zeros / dot."""
+    s_ = f"{float(v):.2f}"
+    if "." in s_:
+        s_ = s_.rstrip("0").rstrip(".")
+    return "0" if s_ == "-0" else s_
+
+
+def thin_suffix15(min_mm, thr):
+    return (f"Warning: thin walls — thinnest {fmt_mm_short(min_mm)} mm < "
+            f"{fmt_mm_short(thr)} mm.")
+
+
 def build_result_sentence(rep, thin=None):
     """Expected Result sentence for a clean repair (rebuilt from the report, not the
     report's own stdout): `Result: Repaired — {f} found, {x} fixed, 0 remaining. Mesh is
@@ -110,7 +125,7 @@ def build_result_sentence(rep, thin=None):
     base = f"Result: Repaired — {f} found, {x} fixed, 0 remaining. Mesh is watertight."
     if thin:
         det = thin.get("detail") or {}
-        base += " " + g14.thin_suffix(det.get("min_thickness_mm"), det.get("threshold_mm"))
+        base += " " + thin_suffix15(det.get("min_thickness_mm"), det.get("threshold_mm"))
     return base
 
 
@@ -166,7 +181,7 @@ def clean_state(rec):
     return out
 
 
-def evaluate_probes(summary, stage="baseline"):
+def evaluate_probes(summary, stage="baseline", baseline_summary=None):
     p = summary.get("probes") or {}
     checks = {}
     notes = {}
@@ -226,9 +241,10 @@ def evaluate_probes(summary, stage="baseline"):
     add("owner_normal_thin_advisory", cs["_thin_ok"], str(cs["_thin_detail"]))
     th_detail = cs["_thin_detail"] if isinstance(cs["_thin_detail"], dict) else {}
     th_min = ((th_detail.get("detail") or {}).get("min_thickness_mm") or 0.0)
-    add("owner_normal_thin_362",
-        th_detail.get("count") == THIN_AREAS and abs(th_min - THIN_MIN) < 1e-9,
-        str(th_detail))
+    exp_areas, exp_min = THIN_AFTER if stage == "after" else THIN_BASELINE
+    add("owner_normal_thin_count",
+        th_detail.get("count") == exp_areas and abs(th_min - exp_min) < 1e-9,
+        f"got=({th_detail.get('count')}, {th_min}) want=({exp_areas}, {exp_min}) detail={th_detail}")
     add("owner_normal_no_residue_notes",
         not (rep.get("notes") or [])
         and "self_intersections_unchecked" not in json.dumps(rep.get("notes") or [])
@@ -364,6 +380,111 @@ def evaluate_probes(summary, stage="baseline"):
         f"in={cs_pairs_in} out={cs_pairs_out} out_eq={cs_rr.get('output_equal')} "
         f"rep_eq={cs_rr.get('report_equal')} result={(cs_.get('result_line') or '')[:90]!r}")
 
+    if stage == "after":
+        issues = rep.get("issues") or []
+        order = [i.get("category") for i in issues]
+        by = {i.get("category"): i for i in issues}
+        si, nmv = by.get("self_intersections") or {}, by.get("nonmanifold_vertices") or {}
+        disc, thin_i = by.get("disconnected_pieces") or {}, by.get("thin_walls") or {}
+        add("owner_normal_issues_order",
+            order == ["self_intersections", "nonmanifold_vertices", "disconnected_pieces",
+                      "thin_walls"], str(order))
+        add("owner_normal_copy_found_lines",
+            si.get("found") == "Found 29 self-intersections (blocking) — faces pass through each other."
+            and nmv.get("found") == "Found 12 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie)."
+            and disc.get("found") == "Found 3 disconnected pieces (warning) — separate shells in one file; may be intentional."
+            and disc.get("fixed") == "Left unchanged: 3 disconnected pieces (warning) — removing them could delete intended parts."
+            and thin_i.get("found") == g14.thin_found_text(360, 0.012, 0.8),
+            str({k: (by.get(k) or {}).get("found") for k in by})[:600])
+        add("owner_normal_copy_fixed_lines",
+            si.get("outcome") == "fixed" and nmv.get("outcome") == "fixed"
+            and si.get("fixed") == "Fixed: resolved 29 self-intersections (rebuilt 4 seam zones)."
+            and nmv.get("fixed") == "Fixed: resolved 12 non-manifold vertices."
+            and si.get("count") == 29 and nmv.get("count") == 12
+            and disc.get("outcome") == "unchanged" and thin_i.get("outcome") == "unchanged",
+            f"si_fixed={si.get('fixed')!r} nm_fixed={nmv.get('fixed')!r}")
+        add("owner_normal_issue_details",
+            get(si, "detail", "found_pairs") == 29 and get(si, "detail", "intersecting_pairs") == 0
+            and get(nmv, "detail", "remaining") == 0,
+            f"si={si.get('detail')} nm={nmv.get('detail')}")
+        acts = rep.get("actions_taken") or []
+        add("owner_normal_action_exact",
+            len(acts) == 1 and acts[0].get("code") == "remesh_seam_zones"
+            and acts[0].get("count") == 4
+            and acts[0].get("message") == "Rebuilt 4 seam zones — replaced 155 faces with 95 clean faces.",
+            json.dumps(acts, ensure_ascii=False)[:400])
+        kn = n.get("kernel") or {}
+        add("owner_normal_kernel_valid",
+            kn.get("kernel_checked") is True and kn.get("kernel_valid") is True
+            and rep.get("kernel_valid") is True
+            and str(rep.get("kernel_status") or "").startswith("NoError"),
+            f"kernel={kn} report_valid={rep.get('kernel_valid')} status={rep.get('kernel_status')}")
+        fs = n.get("face_stats") or {}
+        rc = fs.get("removed_components") or {}
+        add("owner_normal_outside_zone",
+            fs.get("identical") == 24763 and fs.get("removed") == 155 and fs.get("added") == 95
+            and rc.get("unanchored_components") == 0 and (rc.get("count") or 0) >= 1,
+            f"identical={fs.get('identical')} removed={fs.get('removed')} added={fs.get('added')} "
+            f"components={rc.get('count')} sizes={rc.get('sizes')} "
+            f"anchored={rc.get('anchored_components')} unanchored={rc.get('unanchored_components')} "
+            f"pair_faces={rc.get('anchored_pair_faces')} nm_faces={rc.get('anchored_nm_faces')}")
+        add("owner_deep_original_rounds1",
+            ddeep.get("rounds") == 1 and ddeep.get("stopped") == "clean"
+            and ddeep.get("watertight") is True, str(ddeep))
+        d_acts = drep.get("actions_taken") or []
+        add("owner_deep_original_same_result",
+            d.get("result_line") == n.get("result_line")
+            and len(d_acts) == 1 and d_acts[0].get("code") == "remesh_seam_zones"
+            and d_acts[0].get("count") == 4,
+            f"line={d.get('result_line')!r} acts={[(a.get('code'), a.get('count')) for a in d_acts]}")
+        want_checked = ("Result: Checked — 2 warnings, 0 issues to fix. Mesh is watertight."
+                        + " " + thin_suffix15(0.012, 0.8))
+        add("owner_normal_rerun_copy",
+            (idem.get("result_line") or "") == want_checked
+            and get(idem, "result", "status") == "checked"
+            and get(idem, "result", "issues_found") == 0
+            and get(idem, "result", "issues_remaining") == 0,
+            f"got={idem.get('result_line')!r} want={want_checked!r}")
+        add("owner_deep_repaired_copy",
+            (dr.get("result_line") or "") == want_checked and drres.get("status") == "checked"
+            and not (drrep.get("actions_taken") or []),
+            f"got={dr.get('result_line')!r} status={drres.get('status')} "
+            f"acts={drrep.get('actions_taken')}")
+        # controls byte-identical to the baseline probes at 400fca3
+        base_probes = (baseline_summary or {}).get("probes") or {}
+        ctrl_names = ("clean_box_repair", "clean_box_deep", "bowtie_thin", "closed_pin_thin",
+                      "cross_bowtie", "cube_spike_120k")
+        diffs = []
+        for cname in ctrl_names:
+            a_, b_ = p.get(cname) or {}, base_probes.get(cname) or {}
+            for key in ("exit", "output_sha256"):
+                if a_.get(key) != b_.get(key):
+                    diffs.append([cname, key, a_.get(key), b_.get(key)])
+            if (a_.get("report") or {}).get("verdict") != (b_.get("report") or {}).get("verdict"):
+                diffs.append([cname, "verdict"])
+        add("controls_byte_identical", bool(base_probes) and not diffs, str(diffs)[:500])
+        # P5 rollback E2E (wavy dent: trigger+reference pass, loop mismatch -> rollback)
+        wd = p.get("wavy_dent_rollback") or {}
+        wdrep = wd.get("report") or {}
+        wdacts = wdrep.get("actions_taken") or []
+        wdsi = issue_by(wd, "self_intersections") or {}
+        add("wavy_dent_rollback",
+            wd.get("exit") == 1 and not any(a.get("code") == "remesh_seam_zones" for a in wdacts)
+            and wdsi.get("outcome") in ("unfixed", "partial")
+            and not (wd.get("result_line") or "").startswith(("Result: Repaired", "Result: Checked")),
+            f"exit={wd.get('exit')} verdict={wdrep.get('verdict')} "
+            f"acts={[a.get('code') for a in wdacts]} si={wdsi.get('outcome')} "
+            f"pairs={get(wd, 'pair_input', 'pairs', 'count')}->{get(wd, 'pair_output', 'pairs', 'count')} "
+            f"tris={get(wd, 'pair_input', 'triangles')}->{get(wd, 'pair_output', 'triangles')} "
+            f"result={str(wd.get('result_line'))[:140]}")
+        add("wavy_dent_geometry_kept",
+            wd.get("output_exists") is True
+            and get(wd, "pair_output", "triangles") == get(wd, "pair_input", "triangles") == 1200
+            and get(wd, "pair_output", "pairs", "count") == get(wd, "pair_input", "pairs", "count"),
+            f"tris_in={get(wd, 'pair_input', 'triangles')} "
+            f"tris_out={get(wd, 'pair_output', 'triangles')} "
+            f"pairs={get(wd, 'pair_input', 'pairs', 'count')}->{get(wd, 'pair_output', 'pairs', 'count')}")
+
     for k in list(checks):
         if k.startswith("_"):
             checks.pop(k)
@@ -406,7 +527,8 @@ def step_probes(ctx):
         cmd += ["--only", n]
     r = run_cmd(cmd, ctx["timeout"] * 8 + 300)
     summ = load_json(out / "summary.json") or {}
-    ev = evaluate_probes(summ, stage=ctx["stage"])
+    base_summ = load_json(ctx.get("baseline_probes") or "") if ctx.get("baseline_probes") else None
+    ev = evaluate_probes(summ, stage=ctx["stage"], baseline_summary=base_summ)
     checks = dict(ev["checks"])
     checks["runner_exit_zero"] = r["exit"] == 0
     checks["summary_written"] = bool(summ) and bool(summ.get("probes"))
@@ -531,6 +653,9 @@ def main():
     ap.add_argument("--allowed-deltas", default=None,
                     help="JSON {key: reason} of ruled regression-fixture deltas (after stage); "
                          "keys: '<probe>:pairs' or '<probe>:verdict'")
+    ap.add_argument("--baseline-probes", default=str(
+        ROOT / "tools" / "verify" / "results" / "phase3-fix15" / "baseline" / "probes" / "summary.json"),
+        help="baseline probe summary (controls byte-identical comparison at --stage after)")
     ap.add_argument("--reuse-fixtures", action="store_true",
                     help="evaluate an existing <out>/fixtures/summary.json instead of running "
                          "the fix13 fixture probes (sha must match --fettle-bin)")
@@ -560,6 +685,7 @@ def main():
            "work_dir": work_dir, "timeout": args.timeout, "baseline_sweep": base_sweep,
            "checks_root": str(Path(args.checks_root).resolve()) if args.checks_root else str(ROOT),
            "allowed_deltas": allowed, "reuse_fixtures": args.reuse_fixtures,
+           "baseline_probes": args.baseline_probes,
            "only_probes": args.only_probe}
     gate = {
         "schema": "fettle.verify.phase3_fix15_gate/1",
