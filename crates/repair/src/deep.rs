@@ -278,8 +278,16 @@ fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue
                 }
                 if issue.category == "self_intersections" {
                     // D-F13-9: count / intersecting_pairs are remaining pairs;
-                    // preserve the pre-repair count when it differs.
-                    issue.count = 0;
+                    // preserve the pre-repair count when it differs. The seam
+                    // splice contract (DR15-T2/UX §2) keeps the found count on
+                    // its seam-rebuilt fixed line instead of zeroing it.
+                    let seam_fixed = issue
+                        .fixed
+                        .as_deref()
+                        .is_some_and(|s| s.contains("(rebuilt "));
+                    if !seam_fixed {
+                        issue.count = 0;
+                    }
                     issue
                         .detail
                         .insert("intersecting_pairs".to_string(), serde_json::json!(0));

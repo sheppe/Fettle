@@ -139,12 +139,20 @@ pub(crate) fn diagnose_welded_polled(
 
 /// Cancellable equivalent of `fettle_geom::analyze_vertex_fans(...,
 /// collect_fixes=false).nonmanifold_vertices`: counts vertices with exactly
-/// two edge-connected fans (the diagnostics definition).
-fn count_vertex_fans_polled(
+/// two edge-connected fans (the diagnostics definition). Optionally collects
+/// the face indices incident to every vertex with more than one fan (used by
+/// the seam-zone zone selector, D-F15-9).
+struct FanScan {
+    nonmanifold_vertices: usize,
+    bowtie_faces: Vec<u32>,
+}
+
+fn scan_vertex_fans_polled(
     mesh: &Mesh,
     ei: EdgeIndex,
     ctl: &RepairControl<'_>,
-) -> Result<usize, RepairStop> {
+    collect_bowtie_faces: bool,
+) -> Result<FanScan, RepairStop> {
     let n_verts = mesh.positions.len();
     let n_faces = mesh.tris.len();
     // Match `analyze_vertex_fans_with_edge_index`, which filters invalid
@@ -197,6 +205,7 @@ fn count_vertex_fans_polled(
     let mut stamp = 0u32;
     let mut queue: Vec<u32> = Vec::new();
     let mut nonmanifold_vertices = 0usize;
+    let mut bowtie_faces: Vec<u32> = Vec::new();
     let mut poll_counter = 0u32;
     for v in 0..n_verts {
         if v & 0x3ff == 0 {
@@ -250,13 +259,60 @@ fn count_vertex_fans_polled(
                     }
                 }
             }
+        }
+        if fans > 1 {
             if fans == 2 {
                 nonmanifold_vertices += 1;
+            }
+            if collect_bowtie_faces {
+                bowtie_faces.extend_from_slice(&vfaces[start..end]);
             }
         }
     }
     ctl.poll()?;
-    Ok(nonmanifold_vertices)
+    if collect_bowtie_faces {
+        bowtie_faces.sort_unstable();
+        bowtie_faces.dedup();
+    }
+    Ok(FanScan {
+        nonmanifold_vertices,
+        bowtie_faces,
+    })
+}
+
+fn count_vertex_fans_polled(
+    mesh: &Mesh,
+    ei: EdgeIndex,
+    ctl: &RepairControl<'_>,
+) -> Result<usize, RepairStop> {
+    Ok(scan_vertex_fans_polled(mesh, ei, ctl, false)?.nonmanifold_vertices)
+}
+
+/// Face indices incident to any vertex with more than one edge-connected fan,
+/// using the same fan traversal as the diagnostics/bowtie splitter.
+pub(crate) fn bowtie_incident_faces_polled(
+    mesh: &Mesh,
+    ctl: &RepairControl<'_>,
+) -> Result<Vec<u32>, RepairStop> {
+    let n_verts = mesh.positions.len();
+    let n_faces = mesh.tris.len();
+    let mut active = vec![true; n_faces];
+    for (f, t) in mesh.tris.iter().enumerate() {
+        if f & 0x3fff == 0 {
+            ctl.poll()?;
+        }
+        active[f] = t[0] != t[1]
+            && t[1] != t[2]
+            && t[0] != t[2]
+            && (t[0] as usize) < n_verts
+            && (t[1] as usize) < n_verts
+            && (t[2] as usize) < n_verts;
+    }
+    let edges = build_edges_masked(mesh, Some(&active));
+    ctl.poll()?;
+    let ei = EdgeIndex::from_sorted_edges(edges, n_faces);
+    ctl.poll()?;
+    Ok(scan_vertex_fans_polled(mesh, ei, ctl, true)?.bowtie_faces)
 }
 
 fn fan_inward_dir(mesh: &Mesh, fan: &[u32], v: u32, p_v: Vec3) -> Vec3 {

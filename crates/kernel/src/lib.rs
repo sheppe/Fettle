@@ -4,7 +4,7 @@
 
 use fettle_geom::{Mesh, Vec3};
 use manifold_rust::manifold::Manifold;
-use manifold_rust::types::{Error as MError, MeshGL64};
+use manifold_rust::types::{Error as MError, MeshGL64, WindingRule};
 use std::fmt;
 
 pub mod decimate;
@@ -138,6 +138,48 @@ pub fn boolean_with_volume(a: &Mesh, b: &Mesh, op: BoolOp) -> Result<(Mesh, f64)
     }
     let vol = r.volume();
     Ok((export(&r), vol))
+}
+
+/// Rebuild a closed triangle soup into a positive-winding solid with
+/// manifold-rust's robust rebuild, then simplify short edges by
+/// `simplify_tol`. Used by the repair seam-zone reference oracle
+/// (D-F15-9/D-F15-10); every status is checked and empty output is an error.
+pub fn rebuild_solid_positive_simplified(
+    mesh: &Mesh,
+    simplify_tol: f64,
+) -> Result<Mesh, KernelError> {
+    if !simplify_tol.is_finite() || simplify_tol < 0.0 {
+        return Err(KernelError::Kernel("invalid simplify tolerance".into()));
+    }
+    if mesh.positions.is_empty() || mesh.tris.is_empty() {
+        return Err(KernelError::Kernel("empty mesh".into()));
+    }
+    let gl = to_mesh_gl(mesh)?;
+    let m = Manifold::from_mesh_gl64(&gl);
+    let st = m.status();
+    if st != MError::NoError {
+        return Err(map_status(st));
+    }
+    let r = m.rebuild_solid(WindingRule::Positive);
+    let st = r.status();
+    if st != MError::NoError {
+        return Err(map_status(st));
+    }
+    let s = r.simplify(simplify_tol);
+    let st = s.status();
+    if st != MError::NoError {
+        return Err(map_status(st));
+    }
+    if s.is_empty() {
+        return Err(KernelError::Kernel(
+            "simplify produced an empty solid".into(),
+        ));
+    }
+    let out = export(&s);
+    if out.tris.is_empty() || out.positions.is_empty() {
+        return Err(KernelError::Kernel("rebuild produced an empty mesh".into()));
+    }
+    Ok(out)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -326,5 +368,83 @@ mod tests {
         let (d, vd) = boolean_with_volume(&a, &b, BoolOp::Subtract).unwrap();
         assert!((vd - 720.0).abs() < 1e-6, "subtract volume {vd}");
         validate(&d).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod rebuild_tests {
+    use super::*;
+
+    fn box_mesh(lo: Vec3, hi: Vec3) -> Mesh {
+        let p = |x: f64, y: f64, z: f64| Vec3::new(x, y, z);
+        let x0 = lo.x;
+        let y0 = lo.y;
+        let z0 = lo.z;
+        let x1 = hi.x;
+        let y1 = hi.y;
+        let z1 = hi.z;
+        let positions = vec![
+            p(x0, y0, z0),
+            p(x1, y0, z0),
+            p(x1, y1, z0),
+            p(x0, y1, z0),
+            p(x0, y0, z1),
+            p(x1, y0, z1),
+            p(x1, y1, z1),
+            p(x0, y1, z1),
+        ];
+        let tris = vec![
+            [0, 2, 1],
+            [0, 3, 2],
+            [4, 5, 6],
+            [4, 6, 7],
+            [0, 1, 5],
+            [0, 5, 4],
+            [1, 2, 6],
+            [1, 6, 5],
+            [2, 3, 7],
+            [2, 7, 6],
+            [3, 0, 4],
+            [3, 4, 7],
+        ];
+        Mesh { positions, tris }
+    }
+
+    #[test]
+    fn rebuilds_clean_and_overlapping_fixture() {
+        let b = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+        let r = rebuild_solid_positive_simplified(&b, 0.001).unwrap();
+        assert!(!r.tris.is_empty());
+        assert!(!inspect(&r).unwrap().self_intersecting);
+        // Two overlapping boxes rebuild to one clean positive solid.
+        let mut two = b.clone();
+        let base = two.positions.len() as u32;
+        let other = box_mesh(Vec3::new(5.0, 2.0, 3.0), Vec3::new(15.0, 12.0, 13.0));
+        two.positions.extend(other.positions);
+        two.tris.extend(
+            other
+                .tris
+                .iter()
+                .map(|t| [t[0] + base, t[1] + base, t[2] + base]),
+        );
+        let r = rebuild_solid_positive_simplified(&two, 0.001).unwrap();
+        let ins = inspect(&r).unwrap();
+        assert!(!ins.self_intersecting);
+        assert!(
+            ins.volume > 1000.0 && ins.volume < 2000.0,
+            "vol {}",
+            ins.volume
+        );
+    }
+
+    #[test]
+    fn rejects_open_mesh() {
+        let mut b = box_mesh(Vec3::ZERO, Vec3::splat(1.0));
+        b.tris.pop();
+        let err = rebuild_solid_positive_simplified(&b, 0.001).unwrap_err();
+        assert!(
+            matches!(err, KernelError::NotClosed | KernelError::Kernel(_)),
+            "unexpected {err:?}"
+        );
     }
 }

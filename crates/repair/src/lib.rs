@@ -18,6 +18,7 @@
 pub mod deep;
 pub mod fill;
 pub mod pinch;
+mod seam;
 pub mod simplify;
 pub mod thickness;
 mod topology;
@@ -771,6 +772,33 @@ fn repair_with_control_impl(
         warnings.push(w.clone());
     }
 
+    // ---- 0. local seam-zone splice (D-F15-9/D-F15-10) ----
+    // Guarded early pass: the kernel clean reference is only an oracle; the
+    // shipped mesh replaces just the tiny raw zone components and keeps every
+    // face outside it bit-identically. On any failure the mesh is untouched.
+    let seam_result = seam::try_rebuild_seam_zones(&mesh, &pre, ctl);
+    ctl.poll()?;
+    let mut seam_applied = false;
+    let mut seam_clusters = 0usize;
+    if let Some(seam_out) = seam_result {
+        mesh = seam_out.mesh;
+        seam_clusters = seam_out.clusters;
+        actions.push(item(
+            "remesh_seam_zones",
+            seam_out.clusters,
+            format!(
+                "Rebuilt {} — replaced {} with {}.",
+                plural(seam_out.clusters, "seam zone", "seam zones"),
+                plural(seam_out.removed_faces, "face", "faces"),
+                plural(seam_out.new_faces, "clean face", "clean faces")
+            ),
+        ));
+        // components/reference are kept on SeamOutcome for tests and reports
+        // (no extra report schema); read them so the fields stay live.
+        let _stats = (seam_out.components, seam_out.reference);
+        seam_applied = true;
+    }
+
     // ---- 1. weld ----
     if wstats.loose_input_vertices > 0 {
         actions.push(item(
@@ -786,7 +814,7 @@ fn repair_with_control_impl(
     // Optional tolerance weld when the raw mesh is open (near-coincident
     // vertices from noisy exporters), limited to small/medium meshes.
     let mut tolerance_merged = 0usize;
-    if pre.boundary_edges > 0 && mesh.tris.len() <= 300_000 {
+    if !seam_applied && pre.boundary_edges > 0 && mesh.tris.len() <= 300_000 {
         let diag = mesh.bbox().diagonal();
         let eps = diag * opts.weld_rel_tol;
         if eps > 0.0 {
@@ -881,7 +909,7 @@ fn repair_with_control_impl(
 
     // ---- 3. non-manifold fins / excess faces ----
     progress("nonmanifold");
-    let removed_nm = if pre.non_manifold_edges > 0 || tolerance_merged > 0 {
+    let removed_nm = if !seam_applied && (pre.non_manifold_edges > 0 || tolerance_merged > 0) {
         remove_non_manifold_faces(&mut mesh, ctl)?
     } else {
         0
@@ -904,13 +932,14 @@ fn repair_with_control_impl(
     // ---- 4. consistent orientation ----
     progress("orient");
     let topology_removed = removed_degen > 0 || removed_dup > 0 || tolerance_merged > 0;
-    let orient = if pre.inconsistent_edges > 0 || removed_nm > 0 || topology_removed {
-        let s = orient_consistent(&mut mesh);
-        ctl.poll()?;
-        s
-    } else {
-        fettle_geom::OrientStats::default()
-    };
+    let orient =
+        if !seam_applied && (pre.inconsistent_edges > 0 || removed_nm > 0 || topology_removed) {
+            let s = orient_consistent(&mut mesh);
+            ctl.poll()?;
+            s
+        } else {
+            fettle_geom::OrientStats::default()
+        };
     if orient.faces_flipped > 0 {
         actions.push(item(
             "reorient_faces",
@@ -941,7 +970,7 @@ fn repair_with_control_impl(
         || removed_nm > 0
         || tolerance_merged > 0;
     progress("dangling");
-    let removed_dangling = if dangling_relevant {
+    let removed_dangling = if !seam_applied && dangling_relevant {
         remove_dangling_faces(&mut mesh, ctl)?
     } else {
         0
@@ -959,12 +988,13 @@ fn repair_with_control_impl(
 
     // ---- 5. hole filling ----
     progress("fill");
-    let fill_relevant = pre.boundary_edges > 0
-        || removed_degen > 0
-        || removed_dup > 0
-        || removed_nm > 0
-        || removed_dangling > 0
-        || tolerance_merged > 0;
+    let fill_relevant = !seam_applied
+        && (pre.boundary_edges > 0
+            || removed_degen > 0
+            || removed_dup > 0
+            || removed_nm > 0
+            || removed_dangling > 0
+            || tolerance_merged > 0);
     let loops = if fill_relevant {
         ctl.poll()?;
         let l = boundary_loops(&mesh);
@@ -1091,7 +1121,7 @@ fn repair_with_control_impl(
         || tolerance_merged > 0
         || filled_loops > 0
         || orient.faces_flipped > 0;
-    let split = if pre.non_manifold_vertices > 0 || faces_changed {
+    let split = if !seam_applied && (pre.non_manifold_vertices > 0 || faces_changed) {
         topology::split_nonmanifold_vertices_polled(&mut mesh, ctl)?
     } else {
         0
@@ -1113,7 +1143,8 @@ fn repair_with_control_impl(
     // Unlike bowtie splitting, faces are not connected through non-manifold
     // edges, so the two sheets become independent manifold edges.
     progress("pinch");
-    let pinch_splits = if pre.non_manifold_edges > 0 || removed_nm > 0 || faces_changed || split > 0
+    let pinch_splits = if !seam_applied
+        && (pre.non_manifold_edges > 0 || removed_nm > 0 || faces_changed || split > 0)
     {
         let should_continue = || ctl.running();
         let s = split_pinch_vertices(&mut mesh, 8, 4096, &should_continue);
@@ -1163,11 +1194,12 @@ fn repair_with_control_impl(
 
     // ---- 7. shell orientation by signed volume ----
     progress("orient_shells");
-    let norm = if pre.inverted_shells > 0
-        || faces_changed
-        || split > 0
-        || pinch_splits > 0
-        || orient_after.faces_flipped > 0
+    let norm = if !seam_applied
+        && (pre.inverted_shells > 0
+            || faces_changed
+            || split > 0
+            || pinch_splits > 0
+            || orient_after.faces_flipped > 0)
     {
         let s = normalize_shell_orientation(&mut mesh);
         ctl.poll()?;
@@ -1188,11 +1220,12 @@ fn repair_with_control_impl(
 
     // ---- 8. merge overlapping shells via kernel union ----
     progress("merge");
-    let overlap_relevant = pre.shells > 1
-        || split > 0
-        || pinch_splits > 0
-        || (pre.self_intersections_checked && pre.self_intersections > 0)
-        || pre.non_manifold_edges > 0;
+    let overlap_relevant = !seam_applied
+        && (pre.shells > 1
+            || split > 0
+            || pinch_splits > 0
+            || (pre.self_intersections_checked && pre.self_intersections > 0)
+            || pre.non_manifold_edges > 0);
     let mut merge_groups = 0usize;
     if overlap_relevant {
         ctl.poll()?;
@@ -1470,7 +1503,20 @@ fn repair_with_control_impl(
 
         if pre.self_intersections > 0 {
             let remaining = post.self_intersections > 0;
-            let (outcome, fixed) = if !remaining && merge_groups > 0 {
+            let (outcome, fixed) = if !remaining && seam_applied {
+                (
+                    "fixed",
+                    Some(format!(
+                        "Fixed: resolved {} (rebuilt {}).",
+                        plural(
+                            pre.self_intersections,
+                            "self-intersection",
+                            "self-intersections"
+                        ),
+                        plural(seam_clusters, "seam zone", "seam zones")
+                    )),
+                )
+            } else if !remaining && merge_groups > 0 {
                 (
                     "fixed",
                     Some(format!(
@@ -1530,7 +1576,11 @@ fn repair_with_control_impl(
             push(
                 "self_intersections",
                 "blocking",
-                remaining_pairs,
+                if seam_applied && !remaining {
+                    found_pairs
+                } else {
+                    remaining_pairs
+                },
                 outcome,
                 format!(
                     "Found {} (blocking) — faces pass through each other.",
