@@ -1,0 +1,934 @@
+{
+ "name": "owlbear_deep",
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/fixtures/Owlbear_Cub_01_32mm.stl",
+ "input_sha256": "36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df",
+ "deep_requested": true,
+ "max_rounds": null,
+ "max_time": null,
+ "cmd": "/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/pin/fettle repair /home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/fixtures/Owlbear_Cub_01_32mm.stl -o /home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/work/baseline_probes/repaired/owlbear_deep.repaired.stl --json /home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/work/baseline_probes/repaired/owlbear_deep.repair.json --deep",
+ "exit": 1,
+ "wall_s": 101.492,
+ "timeout": false,
+ "result_line": "Result: Partially repaired \u2014 8 found, 6 fixed, 2 remaining (self-intersections, non-manifold vertices). Mesh is NOT watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm. Note: deep repair stopped after 3 rounds \u2014 no further progress: 975 self-intersections (blocking) and non-manifold vertices remain.",
+ "stdout_tail": "Found 115 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid.\nFixed: closed 115 open holes during deep repair.\nFound 64 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong.\nFixed: reoriented 64 faces.\nFound 4 duplicate faces (warning) \u2014 the same surface appears more than once.\nFixed: removed 4 duplicate faces.\nFound 785 self-intersections (blocking) \u2014 faces pass through each other.\nCould not fix: 785 found, 975 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.\nFound 1 degenerate triangle (info) \u2014 zero-area or collapsed faces.\nFixed: removed 1 degenerate triangle.\nFound 13 non-manifold edges (blocking) \u2014 more than two faces meet at the same edge.\nFixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).\nFound 24 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).\nCould not fix: 24 non-manifold vertices (blocking) \u2014 separated 12 of 24; 12 still have touching fans after export. Still the exported mesh is not watertight. Try: inspect the remaining bowtie vertices and re-run repair.\nFound 14 overlapping/disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\nFixed: removed isolated single-triangle flakes and separated pinched sheets; 3 shells remain.\nFound 223 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.\nResult: Partially repaired \u2014 8 found, 6 fixed, 2 remaining (self-intersections, non-manifold vertices). Mesh is NOT watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm. Note: deep repair stopped after 3 rounds \u2014 no further progress: 975 self-intersections (blocking) and non-manifold vertices remain.\n",
+ "stderr_tail": "[repair] reading /home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/fixtures/Owlbear_Cub_01_32mm.stl\n[repair] repairing 1599871 triangles\n[repair] deep repair (max 5 rounds, 600 s)\n[repair] deep round 1/5\n[repair] deep round 2/5\n[repair] deep round 3/5\n[repair] deep repair finished: 3 round(s), 81.1 s, watertight=false\n[repair] writing /home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/work/baseline_probes/repaired/owlbear_deep.repaired.stl\n",
+ "report": {
+  "verdict": "partially_repaired",
+  "result": {
+   "status": "partially_repaired",
+   "triangles": 1600010,
+   "watertight": false,
+   "volume_mm3": 4378.051471239498,
+   "issues_found": 8,
+   "issues_fixed": 6,
+   "issues_remaining": 2,
+   "warnings": 1,
+   "simplify": null
+  },
+  "pre": {
+   "input_vertices": 4799613,
+   "vertices": 799901,
+   "triangles": 1599871,
+   "bbox_min": [
+    -65.02545166015625,
+    -25.25112533569336,
+    0.0
+   ],
+   "bbox_max": [
+    -40.40559005737305,
+    -2.438992500305176,
+    22.863048553466797
+   ],
+   "bbox_diag": 40.61095885346435,
+   "boundary_edges": 430,
+   "non_manifold_edges": 13,
+   "non_manifold_vertices": 24,
+   "inconsistent_edges": 8,
+   "degenerate_triangles": 1,
+   "duplicate_faces": 4,
+   "shells": 14,
+   "inverted_shells": 8,
+   "loose_vertices": 0,
+   "self_intersections": 785,
+   "self_intersections_checked": true,
+   "watertight": false,
+   "volume": 4378.087446251694,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 4800030,
+   "vertices": 799871,
+   "triangles": 1600010,
+   "bbox_min": [
+    -65.02545166015625,
+    -25.25112533569336,
+    0.0
+   ],
+   "bbox_max": [
+    -40.40559005737305,
+    -2.438992500305176,
+    22.863048553466797
+   ],
+   "bbox_diag": 40.61095885346435,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 12,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 3,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 975,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 4378.051471239498,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues": [
+   {
+    "category": "open_holes",
+    "severity": "blocking",
+    "count": 115,
+    "outcome": "fixed",
+    "found": "Found 115 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid.",
+    "fixed": "Fixed: closed 115 open holes during deep repair.",
+    "detail": {
+     "boundary_edges": 0,
+     "triangles_added": 174
+    }
+   },
+   {
+    "category": "flipped_normals",
+    "severity": "warning",
+    "count": 64,
+    "outcome": "fixed",
+    "found": "Found 64 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong.",
+    "fixed": "Fixed: reoriented 64 faces.",
+    "detail": {
+     "faces_flipped": 64,
+     "inconsistent_edges": 0,
+     "inverted_shells": 0,
+     "remaining_inconsistent_edges": 0,
+     "remaining_inverted_shells": 0
+    }
+   },
+   {
+    "category": "duplicate_shells",
+    "severity": "warning",
+    "count": 4,
+    "outcome": "fixed",
+    "found": "Found 4 duplicate faces (warning) \u2014 the same surface appears more than once.",
+    "fixed": "Fixed: removed 4 duplicate faces.",
+    "detail": {
+     "duplicate_faces": 4
+    }
+   },
+   {
+    "category": "self_intersections",
+    "severity": "blocking",
+    "count": 975,
+    "outcome": "unfixed",
+    "found": "Found 785 self-intersections (blocking) \u2014 faces pass through each other.",
+    "fixed": "Could not fix: 785 found, 975 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+    "detail": {
+     "found_pairs": 785,
+     "intersecting_pairs": 975
+    }
+   },
+   {
+    "category": "degenerate_triangles",
+    "severity": "info",
+    "count": 1,
+    "outcome": "fixed",
+    "found": "Found 1 degenerate triangle (info) \u2014 zero-area or collapsed faces.",
+    "fixed": "Fixed: removed 1 degenerate triangle.",
+    "detail": {
+     "removed": 1
+    }
+   },
+   {
+    "category": "nonmanifold_edges",
+    "severity": "blocking",
+    "count": 13,
+    "outcome": "fixed",
+    "found": "Found 13 non-manifold edges (blocking) \u2014 more than two faces meet at the same edge.",
+    "fixed": "Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).",
+    "detail": {
+     "remaining": 0,
+     "removed_triangles": 19
+    }
+   },
+   {
+    "category": "nonmanifold_vertices",
+    "severity": "blocking",
+    "count": 24,
+    "outcome": "partial",
+    "found": "Found 24 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+    "fixed": "Could not fix: 24 non-manifold vertices (blocking) \u2014 separated 12 of 24; 12 still have touching fans after export. Still the exported mesh is not watertight. Try: inspect the remaining bowtie vertices and re-run repair.",
+    "detail": {
+     "remaining": 12,
+     "separated": 8
+    }
+   },
+   {
+    "category": "disconnected_pieces",
+    "severity": "warning",
+    "count": 11,
+    "outcome": "fixed",
+    "found": "Found 14 overlapping/disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.",
+    "fixed": "Fixed: removed isolated single-triangle flakes and separated pinched sheets; 3 shells remain.",
+    "detail": {
+     "shells_after": 3,
+     "shells_before": 14
+    }
+   },
+   {
+    "category": "thin_walls",
+    "severity": "warning",
+    "count": 223,
+    "outcome": "unchanged",
+    "found": "Found 223 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+    "fixed": null,
+    "detail": {
+     "areas": 223,
+     "min_thickness_mm": 0.008,
+     "threshold_mm": 0.8
+    }
+   }
+  ],
+  "notes": [
+   {
+    "code": "deep_repair_no_progress",
+    "level": "info",
+    "message": "Note: deep repair stopped after 3 rounds \u2014 no further progress: 975 self-intersections (blocking) and non-manifold vertices remain."
+   }
+  ],
+  "warnings": [],
+  "actions_taken": [
+   {
+    "code": "remove_degenerate_triangles",
+    "count": 1,
+    "message": "Removed 1 zero-area or collapsed triangles."
+   },
+   {
+    "code": "remove_duplicate_faces",
+    "count": 4,
+    "message": "Removed 4 duplicate faces."
+   },
+   {
+    "code": "remove_nonmanifold_faces",
+    "count": 19,
+    "message": "Removed 19 triangles that made edges non-manifold (fins/excess faces)."
+   },
+   {
+    "code": "reorient_faces",
+    "count": 12,
+    "message": "Reoriented 12 faces so shared edges run in opposite directions."
+   },
+   {
+    "code": "remove_dangling_faces",
+    "count": 17,
+    "message": "Removed 17 isolated flake or zero-volume duplicate fragment(s)."
+   },
+   {
+    "code": "fill_holes",
+    "count": 116,
+    "message": "Filled 116 hole(s) with 174 new triangles."
+   },
+   {
+    "code": "fill_geometry_validation",
+    "count": 66,
+    "message": "Validated fill patches against the mesh and accepted patches: chose 0 clean alternative triangulation(s); 66 patch(es) retain 234 intersecting pair(s) to keep the mesh watertight."
+   },
+   {
+    "code": "split_bowtie_vertices",
+    "count": 8,
+    "message": "Separated 8 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+   },
+   {
+    "code": "split_pinch_vertices",
+    "count": 7,
+    "message": "Separated 7 pinch-edge vertex fan(s) so non-manifold edges became independent surface sheets."
+   },
+   {
+    "code": "flip_shells",
+    "count": 2,
+    "message": "Flipped 2 inside-out shell(s) so their faces point outward."
+   },
+   {
+    "code": "remove_loose_vertices",
+    "count": 45,
+    "message": "Removed 45 stray vertices that were not part of any triangle."
+   },
+   {
+    "code": "fill_holes",
+    "count": 1,
+    "message": "Filled 1 hole(s) with 6 new triangles."
+   },
+   {
+    "code": "fill_geometry_validation",
+    "count": 1,
+    "message": "Validated fill patches against the mesh and accepted patches: chose 0 clean alternative triangulation(s); 1 patch(es) retain 15 intersecting pair(s) to keep the mesh watertight."
+   }
+  ],
+  "deep": {
+   "rounds": 3,
+   "watertight": false,
+   "elapsed_s": 81.131,
+   "stopped": "no_progress"
+  },
+  "triangles_before": 1599871,
+  "triangles_after": 1600010,
+  "volume_before": 4378.087446251694,
+  "volume_after": 4378.051471239498,
+  "geometry_changed": true,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 4378.051471)",
+  "issues_found": [
+   {
+    "code": "open_boundary",
+    "count": 115,
+    "message": "Found 115 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid."
+   },
+   {
+    "code": "orientation",
+    "count": 64,
+    "message": "Found 64 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong."
+   },
+   {
+    "code": "duplicate_faces",
+    "count": 4,
+    "message": "Found 4 duplicate faces (warning) \u2014 the same surface appears more than once."
+   },
+   {
+    "code": "self_intersection",
+    "count": 975,
+    "message": "Found 785 self-intersections (blocking) \u2014 faces pass through each other."
+   },
+   {
+    "code": "degenerate_triangles",
+    "count": 1,
+    "message": "Found 1 degenerate triangle (info) \u2014 zero-area or collapsed faces."
+   },
+   {
+    "code": "non_manifold_edge",
+    "count": 13,
+    "message": "Found 13 non-manifold edges (blocking) \u2014 more than two faces meet at the same edge."
+   },
+   {
+    "code": "non_manifold_vertex",
+    "count": 24,
+    "message": "Found 24 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+   },
+   {
+    "code": "multiple_shells",
+    "count": 11,
+    "message": "Found 14 overlapping/disconnected pieces (warning) \u2014 separate shells in one file; may be intentional."
+   },
+   {
+    "code": "issue",
+    "count": 223,
+    "message": "Found 223 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+   }
+  ],
+  "issues_fixed": null,
+  "issues_remaining": null
+ },
+ "raw_deep": {
+  "rounds": 3,
+  "watertight": false,
+  "elapsed_s": 81.131,
+  "stopped": "no_progress"
+ },
+ "output": "/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/work/baseline_probes/repaired/owlbear_deep.repaired.stl",
+ "output_exists": true,
+ "output_sha256": "d2c775683eed401abf5ad211e0ed32a578558e50b67e855a0eeb03413f3a3196",
+ "pair_input": {
+  "triangles": 1599871,
+  "vertices": 799901,
+  "strict_watertight": false,
+  "signed_volume": 4378.087446251624,
+  "thickness_ready": false,
+  "thickness_ready_expr": false,
+  "diag": {
+   "shells": 14,
+   "inverted_shells": 8,
+   "self_intersections": 0,
+   "self_intersections_checked": false,
+   "watertight": false,
+   "boundary_edges": 430,
+   "non_manifold_edges": 13,
+   "non_manifold_vertices": 24,
+   "inconsistent_edges": 8,
+   "degenerate_triangles": 1,
+   "duplicate_faces": 4,
+   "loose_vertices": 0,
+   "volume": 4378.087446251694
+  },
+  "pairs": {
+   "count": 785,
+   "distinct_faces": 726,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 22,
+   "negative_volume_shells": 8,
+   "shells": [
+    {
+     "signed_volume": 4378.063575249463,
+     "triangles": 1599791
+    },
+    {
+     "signed_volume": -0.0001972549262397481,
+     "triangles": 38
+    },
+    {
+     "signed_volume": -0.0001700123684010707,
+     "triangles": 14
+    },
+    {
+     "signed_volume": 0.017139373092332526,
+     "triangles": 7
+    },
+    {
+     "signed_volume": 0.0,
+     "triangles": 2
+    },
+    {
+     "signed_volume": 1.8505975831611954e-17,
+     "triangles": 2
+    },
+    {
+     "signed_volume": 1.3877787807814457e-17,
+     "triangles": 2
+    },
+    {
+     "signed_volume": 1.4325225344687572e-05,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -3.247184832562885e-05,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -0.0010804296662359307,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.0011320177390155006,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -0.0007430159852731913,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 1.3147144971858982e-06,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.0,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.002732201628010744,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.0009927944621290763,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.002528756689785361,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.0029984716599680272,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.00023927876486636487,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -0.001498016691812894,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -1.5686905282308317e-05,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -0.00017064335323920451,
+     "triangles": 1
+    }
+   ]
+  }
+ },
+ "pair_input_wall_s": 7.706,
+ "pairs_out": null,
+ "pair_output": {
+  "triangles": 1600010,
+  "vertices": 799871,
+  "strict_watertight": false,
+  "signed_volume": 4378.0514712394315,
+  "thickness_ready": true,
+  "thickness_ready_expr": true,
+  "diag": {
+   "shells": 3,
+   "inverted_shells": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": false,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 12,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 4378.051471239498
+  },
+  "pairs": {
+   "count": 975,
+   "distinct_faces": 799,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 4,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 4378.051096947393,
+     "triangles": 1599948
+    },
+    {
+     "signed_volume": 0.0001972549262397481,
+     "triangles": 38
+    },
+    {
+     "signed_volume": 0.0001700123684010707,
+     "triangles": 14
+    },
+    {
+     "signed_volume": 7.024810898717537e-06,
+     "triangles": 10
+    }
+   ]
+  }
+ },
+ "pair_output_wall_s": 8.462,
+ "new_vertex_stats": null,
+ "core_report": {
+  "verdict": "partially_repaired",
+  "result": {
+   "status": "partially_repaired",
+   "triangles": 1600010,
+   "watertight": false,
+   "volume_mm3": 4378.051471239498,
+   "issues_found": 8,
+   "issues_fixed": 6,
+   "issues_remaining": 2,
+   "warnings": 1,
+   "simplify": null
+  },
+  "pre": {
+   "input_vertices": 4799613,
+   "vertices": 799901,
+   "triangles": 1599871,
+   "bbox_min": [
+    -65.02545166015625,
+    -25.25112533569336,
+    0.0
+   ],
+   "bbox_max": [
+    -40.40559005737305,
+    -2.438992500305176,
+    22.863048553466797
+   ],
+   "bbox_diag": 40.61095885346435,
+   "boundary_edges": 430,
+   "non_manifold_edges": 13,
+   "non_manifold_vertices": 24,
+   "inconsistent_edges": 8,
+   "degenerate_triangles": 1,
+   "duplicate_faces": 4,
+   "shells": 14,
+   "inverted_shells": 8,
+   "loose_vertices": 0,
+   "self_intersections": 785,
+   "self_intersections_checked": true,
+   "watertight": false,
+   "volume": 4378.087446251694,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "post": {
+   "input_vertices": 4800030,
+   "vertices": 799871,
+   "triangles": 1600010,
+   "bbox_min": [
+    -65.02545166015625,
+    -25.25112533569336,
+    0.0
+   ],
+   "bbox_max": [
+    -40.40559005737305,
+    -2.438992500305176,
+    22.863048553466797
+   ],
+   "bbox_diag": 40.61095885346435,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 12,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "shells": 3,
+   "inverted_shells": 0,
+   "loose_vertices": 0,
+   "self_intersections": 975,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "volume": 4378.051471239498,
+   "scale_warning": false,
+   "unit_warning": null,
+   "warnings": []
+  },
+  "issues": [
+   {
+    "category": "open_holes",
+    "severity": "blocking",
+    "count": 115,
+    "outcome": "fixed",
+    "found": "Found 115 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid.",
+    "fixed": "Fixed: closed 115 open holes during deep repair.",
+    "detail": {
+     "boundary_edges": 0,
+     "triangles_added": 174
+    }
+   },
+   {
+    "category": "flipped_normals",
+    "severity": "warning",
+    "count": 64,
+    "outcome": "fixed",
+    "found": "Found 64 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong.",
+    "fixed": "Fixed: reoriented 64 faces.",
+    "detail": {
+     "faces_flipped": 64,
+     "inconsistent_edges": 0,
+     "inverted_shells": 0,
+     "remaining_inconsistent_edges": 0,
+     "remaining_inverted_shells": 0
+    }
+   },
+   {
+    "category": "duplicate_shells",
+    "severity": "warning",
+    "count": 4,
+    "outcome": "fixed",
+    "found": "Found 4 duplicate faces (warning) \u2014 the same surface appears more than once.",
+    "fixed": "Fixed: removed 4 duplicate faces.",
+    "detail": {
+     "duplicate_faces": 4
+    }
+   },
+   {
+    "category": "self_intersections",
+    "severity": "blocking",
+    "count": 975,
+    "outcome": "unfixed",
+    "found": "Found 785 self-intersections (blocking) \u2014 faces pass through each other.",
+    "fixed": "Could not fix: 785 found, 975 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.",
+    "detail": {
+     "found_pairs": 785,
+     "intersecting_pairs": 975
+    }
+   },
+   {
+    "category": "degenerate_triangles",
+    "severity": "info",
+    "count": 1,
+    "outcome": "fixed",
+    "found": "Found 1 degenerate triangle (info) \u2014 zero-area or collapsed faces.",
+    "fixed": "Fixed: removed 1 degenerate triangle.",
+    "detail": {
+     "removed": 1
+    }
+   },
+   {
+    "category": "nonmanifold_edges",
+    "severity": "blocking",
+    "count": 13,
+    "outcome": "fixed",
+    "found": "Found 13 non-manifold edges (blocking) \u2014 more than two faces meet at the same edge.",
+    "fixed": "Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes).",
+    "detail": {
+     "remaining": 0,
+     "removed_triangles": 19
+    }
+   },
+   {
+    "category": "nonmanifold_vertices",
+    "severity": "blocking",
+    "count": 24,
+    "outcome": "partial",
+    "found": "Found 24 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).",
+    "fixed": "Could not fix: 24 non-manifold vertices (blocking) \u2014 separated 12 of 24; 12 still have touching fans after export. Still the exported mesh is not watertight. Try: inspect the remaining bowtie vertices and re-run repair.",
+    "detail": {
+     "remaining": 12,
+     "separated": 8
+    }
+   },
+   {
+    "category": "disconnected_pieces",
+    "severity": "warning",
+    "count": 11,
+    "outcome": "fixed",
+    "found": "Found 14 overlapping/disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.",
+    "fixed": "Fixed: removed isolated single-triangle flakes and separated pinched sheets; 3 shells remain.",
+    "detail": {
+     "shells_after": 3,
+     "shells_before": 14
+    }
+   },
+   {
+    "category": "thin_walls",
+    "severity": "warning",
+    "count": 223,
+    "outcome": "unchanged",
+    "found": "Found 223 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.",
+    "fixed": null,
+    "detail": {
+     "areas": 223,
+     "min_thickness_mm": 0.008,
+     "threshold_mm": 0.8
+    }
+   }
+  ],
+  "notes": [
+   {
+    "code": "deep_repair_no_progress",
+    "level": "info",
+    "message": "Note: deep repair stopped after 3 rounds \u2014 no further progress: 975 self-intersections (blocking) and non-manifold vertices remain."
+   }
+  ],
+  "warnings": [],
+  "actions_taken": [
+   {
+    "code": "remove_degenerate_triangles",
+    "count": 1,
+    "message": "Removed 1 zero-area or collapsed triangles."
+   },
+   {
+    "code": "remove_duplicate_faces",
+    "count": 4,
+    "message": "Removed 4 duplicate faces."
+   },
+   {
+    "code": "remove_nonmanifold_faces",
+    "count": 19,
+    "message": "Removed 19 triangles that made edges non-manifold (fins/excess faces)."
+   },
+   {
+    "code": "reorient_faces",
+    "count": 12,
+    "message": "Reoriented 12 faces so shared edges run in opposite directions."
+   },
+   {
+    "code": "remove_dangling_faces",
+    "count": 17,
+    "message": "Removed 17 isolated flake or zero-volume duplicate fragment(s)."
+   },
+   {
+    "code": "fill_holes",
+    "count": 116,
+    "message": "Filled 116 hole(s) with 174 new triangles."
+   },
+   {
+    "code": "fill_geometry_validation",
+    "count": 66,
+    "message": "Validated fill patches against the mesh and accepted patches: chose 0 clean alternative triangulation(s); 66 patch(es) retain 234 intersecting pair(s) to keep the mesh watertight."
+   },
+   {
+    "code": "split_bowtie_vertices",
+    "count": 8,
+    "message": "Separated 8 bowtie vertices into independent surface fans (small inward offset so the split survives STL export)."
+   },
+   {
+    "code": "split_pinch_vertices",
+    "count": 7,
+    "message": "Separated 7 pinch-edge vertex fan(s) so non-manifold edges became independent surface sheets."
+   },
+   {
+    "code": "flip_shells",
+    "count": 2,
+    "message": "Flipped 2 inside-out shell(s) so their faces point outward."
+   },
+   {
+    "code": "remove_loose_vertices",
+    "count": 45,
+    "message": "Removed 45 stray vertices that were not part of any triangle."
+   },
+   {
+    "code": "fill_holes",
+    "count": 1,
+    "message": "Filled 1 hole(s) with 6 new triangles."
+   },
+   {
+    "code": "fill_geometry_validation",
+    "count": 1,
+    "message": "Validated fill patches against the mesh and accepted patches: chose 0 clean alternative triangulation(s); 1 patch(es) retain 15 intersecting pair(s) to keep the mesh watertight."
+   }
+  ],
+  "deep": {
+   "rounds": 3,
+   "watertight": false,
+   "stopped": "no_progress"
+  },
+  "triangles_before": 1599871,
+  "triangles_after": 1600010,
+  "volume_before": 4378.087446251694,
+  "volume_after": 4378.051471239498,
+  "geometry_changed": true,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 4378.051471)",
+  "issues_found": [
+   {
+    "code": "open_boundary",
+    "count": 115,
+    "message": "Found 115 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid."
+   },
+   {
+    "code": "orientation",
+    "count": 64,
+    "message": "Found 64 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong."
+   },
+   {
+    "code": "duplicate_faces",
+    "count": 4,
+    "message": "Found 4 duplicate faces (warning) \u2014 the same surface appears more than once."
+   },
+   {
+    "code": "self_intersection",
+    "count": 975,
+    "message": "Found 785 self-intersections (blocking) \u2014 faces pass through each other."
+   },
+   {
+    "code": "degenerate_triangles",
+    "count": 1,
+    "message": "Found 1 degenerate triangle (info) \u2014 zero-area or collapsed faces."
+   },
+   {
+    "code": "non_manifold_edge",
+    "count": 13,
+    "message": "Found 13 non-manifold edges (blocking) \u2014 more than two faces meet at the same edge."
+   },
+   {
+    "code": "non_manifold_vertex",
+    "count": 24,
+    "message": "Found 24 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie)."
+   },
+   {
+    "code": "multiple_shells",
+    "count": 11,
+    "message": "Found 14 overlapping/disconnected pieces (warning) \u2014 separate shells in one file; may be intentional."
+   },
+   {
+    "code": "issue",
+    "count": 223,
+    "message": "Found 223 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail."
+   }
+  ],
+  "issues_fixed": null,
+  "issues_remaining": null
+ },
+ "kernel": {
+  "kernel_checked": true,
+  "kernel_valid": true,
+  "kernel_status": "NoError (volume 4378.051471)",
+  "geometry_changed": true
+ },
+ "volume": {
+  "in": 4378.087446251624,
+  "out": 4378.0514712394315,
+  "dV": -0.03597501219246624,
+  "dV_ppm_of_in": -8.217061133227677,
+  "shells": {
+   "count_in": 22,
+   "count_out": 4,
+   "per_shell": [
+    {
+     "in": {
+      "triangles": 1599791,
+      "signed_volume": 4378.063575249463
+     },
+     "out": {
+      "triangles": 1599948,
+      "signed_volume": 4378.051096947393
+     },
+     "dV": -0.012478302070121572
+    },
+    {
+     "in": {
+      "triangles": 7,
+      "signed_volume": 0.017139373092332526
+     },
+     "out": {
+      "triangles": 38,
+      "signed_volume": 0.0001972549262397481
+     },
+     "dV": -0.016942118166092777
+    },
+    {
+     "in": {
+      "triangles": 1,
+      "signed_volume": 0.0029984716599680272
+     },
+     "out": {
+      "triangles": 14,
+      "signed_volume": 0.0001700123684010707
+     },
+     "dV": -0.0028284592915669565
+    },
+    {
+     "in": {
+      "triangles": 1,
+      "signed_volume": 0.002732201628010744
+     },
+     "out": {
+      "triangles": 10,
+      "signed_volume": 7.024810898717537e-06
+     },
+     "dV": -0.0027251768171120266
+    }
+   ],
+   "small_shells_dV": [
+    0.016942118166092777,
+    0.0028284592915669565,
+    0.0027251768171120266
+   ]
+  }
+ },
+ "rerun": {
+  "output_sha256": "d2c775683eed401abf5ad211e0ed32a578558e50b67e855a0eeb03413f3a3196",
+  "exit": 1,
+  "wall_s": 97.041,
+  "deep": {
+   "rounds": 3,
+   "watertight": false,
+   "elapsed_s": 78.598,
+   "stopped": "no_progress"
+  },
+  "output_equal": true,
+  "report_equal": true
+ },
+ "_elapsed_s": 229.8
+}

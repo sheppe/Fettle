@@ -1,0 +1,418 @@
+{
+ "schema": "fettle.verify.phase3_fix16_gate/1",
+ "started": "2026-12-30T13:27:15-0700",
+ "stage": "baseline",
+ "head": "2d50fe1",
+ "fettle_bin": "/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/pin/fettle",
+ "fettle_sha256": "df52322abd055a53a63afb748d2e35414d2a79869842321ed4b96eda0323764d",
+ "pair_probe_sha256": "7c26ebfd4d002198d872adc31eabd537b344cfd1a313886b01f3b260f3d3b9bd",
+ "vol_tol_pct": 0.1,
+ "expected_fail_at_baseline": [
+  "owlbear_deep_exit0",
+  "owlbear_deep_status_repaired",
+  "owlbear_deep_counts_consistent",
+  "owlbear_deep_pairs_zero",
+  "owlbear_deep_strict_topology",
+  "owlbear_deep_stopped_clean",
+  "owlbear_deep_idempotent"
+ ],
+ "git_status_at_start": "?? docs/phase3-fix16/RESEARCH.md\n?? docs/phase3-fix16/VERIFICATION.md\n?? tools/verify/phase3_fix16_gate.py\n?? tools/verify/phase3_fix16_probes.py\n?? tools/verify/results/phase3-fix16/\n",
+ "steps": {
+  "probes": {
+   "ok": false,
+   "checks": {
+    "owlbear_raw_facts": true,
+    "owlbear_normal_pairs_not_worse": true,
+    "owlbear_normal_no_new_blocking_class": true,
+    "owlbear_normal_honest": true,
+    "owlbear_deep_exit0": false,
+    "owlbear_deep_status_repaired": false,
+    "owlbear_deep_counts_consistent": false,
+    "owlbear_deep_pairs_zero": false,
+    "owlbear_deep_strict_topology": false,
+    "owlbear_deep_stopped_clean": false,
+    "owlbear_deep_idempotent": false,
+    "owlbear_deep_kernel_valid": true,
+    "owlbear_deep_volume_tolerance": true,
+    "owlbear_deep_deterministic": true,
+    "owlbear_deep_rounds_le5": true,
+    "owlbear_deep_within_budget": true,
+    "owlbear_deep_copy_consistent": true,
+    "owlbear_fix7_recorded": true,
+    "ship_normal_ok": true,
+    "ship_normal_thin_360": true,
+    "ship_deep_raw_ok": true,
+    "ship_rerun_checked": true,
+    "dragon_raw_pairs_unchanged": true,
+    "dragon_repaired_pairs_unchanged": true,
+    "clean_box_ok": true,
+    "runner_exit_zero": true,
+    "summary_written": true
+   },
+   "notes": {
+    "owlbear_raw_facts": "facts={'triangles': 1599871, 'shells': 14, 'boundary_edges': 430, 'non_manifold_edges': 13, 'non_manifold_vertices': 24, 'duplicate_faces': 4, 'degenerate_triangles': 1, 'inconsistent_edges': 8, 'pairs': 785, 'distinct_faces': 726, 'volume': 4378.087446251624} match=True",
+    "owlbear_normal_pairs_not_worse": "pairs_out=960 baseline=960 (pre 785)",
+    "owlbear_normal_no_new_blocking_class": "new=[] now=['nonmanifold_edges', 'nonmanifold_vertices', 'open_holes', 'self_intersections'] base=['nonmanifold_edges', 'nonmanifold_vertices', 'open_holes', 'self_intersections']",
+    "owlbear_normal_honest": "status=partially_repaired pairs_out=960 boundary=8 nm_vertices=12 result='Result: Partially repaired \u2014 8 found, 5 fixed, 3 remaining (open holes, self-intersections, non-manifold vertices). Mesh is NOT watertight.'",
+    "owlbear_deep_exit0": "exit=1",
+    "owlbear_deep_status_repaired": "verdict=partially_repaired status=partially_repaired remaining=2 unresolved=['self_intersections', 'nonmanifold_vertices']",
+    "owlbear_deep_counts_consistent": "found=8 fixed=6 remaining=2 warnings=1",
+    "owlbear_deep_pairs_zero": "pairs=975 diag_si=0 strict=False",
+    "owlbear_deep_strict_topology": "{'boundary_edges': 0, 'non_manifold_edges': 0, 'non_manifold_vertices': 12, 'inconsistent_edges': 0, 'degenerate_triangles': 0, 'duplicate_faces': 0} strict=False",
+    "owlbear_deep_stopped_clean": "deep={'rounds': 3, 'watertight': False, 'elapsed_s': 81.131, 'stopped': 'no_progress'}",
+    "owlbear_deep_idempotent": "exit=1 status=could_not_repair actions=[] pairs=975 result='Result: Could not repair \u2014 2 found, 0 fixed, 2 remaining (self-intersections, non-manifold vertices). Mesh is NOT watertight. Warning: thin '",
+    "owlbear_deep_kernel_valid": "kernel={'kernel_checked': True, 'kernel_valid': True, 'kernel_status': 'NoError (volume 4378.051471)', 'geometry_changed': True} status=NoError (volume 4378.051471)",
+    "owlbear_deep_volume_tolerance": "dV=-0.03597501219246624 abs_tol=4.378087446 (0.1% of 4378.087446) ppm=-8.217061133227677",
+    "owlbear_deep_deterministic": "out_equal=True report_equal=True sha=d2c775683eed401abf5ad211e0ed32a578558e50b67e855a0eeb03413f3a3196 rerun=d2c775683eed401abf5ad211e0ed32a578558e50b67e855a0eeb03413f3a3196",
+    "owlbear_deep_rounds_le5": "rounds=3 max=5",
+    "owlbear_deep_within_budget": "wall_s=101.492 deep_elapsed_s=81.131 budget=600.0",
+    "owlbear_deep_copy_consistent": "status=partially_repaired notes=['deep_repair_no_progress'] result='Result: Partially repaired \u2014 8 found, 6 fixed, 2 remaining (self-intersections, non-manifold vertices). Mesh is NOT watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm. Note: deep repair stopp'",
+    "owlbear_fix7_recorded": "sha=b4a92c1e0b8eba902abc278f89b492e0a0d1f90aef67340ee57aa33bdfbb5baf pairs=1055 shells=4 vol=4378.051473729137",
+    "ship_normal_ok": "exit=0 tris=24858 vol=690938.4533740707 result='Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.'",
+    "ship_normal_thin_360": "{'areas': 360, 'min_thickness_mm': 0.012, 'threshold_mm': 0.8}",
+    "ship_deep_raw_ok": "exit=0 deep={'rounds': 1, 'watertight': True, 'elapsed_s': 1.902, 'stopped': 'clean'} result='Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.'",
+    "ship_rerun_checked": "exit=0 status=checked result='Result: Checked \u2014 2 warnings, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.'",
+    "dragon_raw_pairs_unchanged": "pairs=1401->1401 verdict=partially_repaired",
+    "dragon_repaired_pairs_unchanged": "pairs=1401->1401",
+    "clean_box_ok": "repair=clean deep={'rounds': 1, 'watertight': True, 'elapsed_s': 0.0, 'stopped': 'clean'}"
+   },
+   "wall_s": 0.0,
+   "exit": 0,
+   "stage": "baseline",
+   "reused_summary": true,
+   "fettle_sha256": "df52322abd055a53a63afb748d2e35414d2a79869842321ed4b96eda0323764d",
+   "owner_sha256": "36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df",
+   "vol_tol_abs": 4.378087446,
+   "vol_tol_pct": 0.1,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "elapsed_s": 0.14
+  },
+  "corpus_sweep": {
+   "ok": true,
+   "checks": {
+    "sweep_exit_zero": true,
+    "all_files_attempted": true,
+    "no_timeouts": true,
+    "no_errors": true
+   },
+   "wall_s": 1.31,
+   "corpus_files": 321,
+   "attempted": 321,
+   "status_histogram": {
+    "checked": 20,
+    "clean": 26,
+    "flagged": 25,
+    "repaired": 250
+   },
+   "verdict_histogram": {
+    "checked": 20,
+    "clean": 26,
+    "flagged": 25,
+    "repaired": 250
+   },
+   "exit_histogram": {
+    "0": 321
+   },
+   "kernel_valid_histogram": {
+    "True": 321
+   },
+   "timeouts": [],
+   "errors": [],
+   "zero_remaining_nonwatertight_or_kernel_invalid": [],
+   "partial_or_could_not_with_zero_remaining": [],
+   "elapsed_s": 1.31
+  },
+  "checks": {
+   "ok": true,
+   "checks": {
+    "fmt": true,
+    "clippy": true,
+    "layers": true,
+    "license": true,
+    "spdx_pass": true,
+    "docs_pass": true,
+    "docs_27": true,
+    "workspace_tests": true,
+    "release_build": true,
+    "static_audit": true
+   },
+   "checks_root": "/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/pin_src",
+   "corpus_symlinked_for_docs": true,
+   "docs_summary": "27/27",
+   "spdx_files_checked": 111,
+   "spdx_missing": 0,
+   "workspace_tests": {
+    "passed": 374,
+    "failed": 0,
+    "ignored": 0
+   },
+   "items": {
+    "fmt": {
+     "exit": 0,
+     "wall_s": 1.416,
+     "tail": ""
+    },
+    "clippy": {
+     "exit": 0,
+     "wall_s": 53.301,
+     "tail": "1.4\n    Checking regex-syntax v0.8.12\n   Compiling crossbeam-epoch v0.9.21\n   Compiling crossbeam-deque v0.8.8\n   Compiling rayon-core v1.13.0\n    Checking fettle-cli v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/pin_src/crates/cli)\n    Checking rayon v1.12.0\n    Checking egui-wgpu v0.37.0\n    Checking eframe v0.37.0\n    Checking proptest v1.12.0\n    Checking egui_kittest v0.37.0\n    Checking fettle-bench v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/pin_src/crates/bench)\n    Checking fettle-corpusgen v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/pin_src/crates/corpusgen)\n    Checking xtask v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/pin_src/xtask)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 53.15s\n"
+    },
+    "layers": {
+     "exit": 0,
+     "wall_s": 3.121,
+     "tail": "xtask layers: OK \u2014 10 core crate(s) checked, no UI dependencies (fettle-bench, fettle-cli, fettle-corpusgen, fettle-geom, fettle-io, fettle-kernel, fettle-ops, fettle-repair, fettle-scene, xtask).\n  rule: core crates must not depend on egui/eframe/wgpu/winit or UI shell crates\n"
+    },
+    "license": {
+     "exit": 0,
+     "wall_s": 0.081,
+     "tail": "license-headers: scanned 111 Rust files under crates, xtask, fuzz/ (target/ excluded)\nPASS Cargo.toml [workspace.package] license = \"MIT\"\nPASS LICENSE contains 'MIT License'\nRESULT: PASS \u2014 111/111 files with SPDX, 0 missing\n"
+    },
+    "spdx": {
+     "exit": 0,
+     "wall_s": 0.064,
+     "tail": "PASS directory_exists:crates \nPASS directory_exists:xtask \nPASS directory_exists:fuzz \nPASS spdx_header_all_rs_first_2_lines \nPASS workspace_package_license_mit \nPASS license_file_exists \nPASS license_contains_MIT_License \nSPDX CHECK: PASS \u2014 111 rs files, 0 missing headers\n"
+    },
+    "docs": {
+     "exit": 0,
+     "wall_s": 0.103,
+     "tail": " code_of_conduct_mentions_Contributor_Covenant \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/bug_report.yml \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/feature_request.yml \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/config.yml \nPASS bug_report_yaml_parses \nPASS bug_report_has_crash_yes_no_field \nPASS bug_report_has_repair_outcome_field \nPASS issue_config_yaml_parses \nPASS changelog_has_unreleased \nPASS changelog_has_0_1_0 \nPASS readme_hero_image_exists_nonempty \nPASS doc_exists:docs/phase4/BETA_PLAN.md \nPASS doc_exists:docs/RELEASE_CHECKLIST.md \nPASS doc_exists:docs/releases/v1.0.0.md \nPASS beta_plan_states_95pct_crash_free \nPASS beta_plan_states_85pct_repair_success \nPASS beta_plan_states_P0_data_loss \nPASS beta_plan_states_no_telemetry \nDOCS CHECK: PASS \u2014 27/27 checks\n"
+    },
+    "test": {
+     "exit": 0,
+     "wall_s": 283.499,
+     "tail": "out/project-6fb9532d2da3f1d4)\n     Running tests/proptest_scene.rs (target/debug/build/fettle-scene/7e392684a25c694e/out/proptest_scene-7e392684a25c694e)\n     Running tests/repair_cancel.rs (target/debug/build/fettle-scene/1991e53ab5cc8919/out/repair_cancel-1991e53ab5cc8919)\n     Running tests/repair_meta.rs (target/debug/build/fettle-scene/4dadaaef7f20e179/out/repair_meta-4dadaaef7f20e179)\n     Running tests/simplify_guard.rs (target/debug/build/fettle-scene/1a15284da08fd9ce/out/simplify_guard-1a15284da08fd9ce)\n     Running unittests src/main.rs (target/debug/build/xtask/92f4ee82a1cb3d8e/out/xtask-92f4ee82a1cb3d8e)\n   Doc-tests fettle_app\n   Doc-tests fettle_geom\n   Doc-tests fettle_io\n   Doc-tests fettle_kernel\n   Doc-tests fettle_ops\n   Doc-tests fettle_repair\n   Doc-tests fettle_scene\n"
+    },
+    "release_build": {
+     "exit": 0,
+     "wall_s": 9.997,
+     "tail": "   Compiling fettle-app v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/pin_src/crates/app)\n    Finished `release` profile [optimized + debuginfo] target(s) in 9.93s\n"
+    },
+    "static_audit": {
+     "exit": 0,
+     "wall_s": 0.198,
+     "tail": "f OpReason reason enum (D-F9-12 error mapping; no geometry call)\n  ALLOWED lib.rs:1072 /// `fettle_ops::relief::lithophane` grid clamp + `heightfield_mesh` layout). \u2014 doc/comment reference (not a call)\n  ALLOWED lib.rs:10219 let mut a = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap(); \u2014 test-only code (#[cfg(test)] module)\n  ALLOWED lib.rs:10220 let mut b = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap(); \u2014 test-only code (#[cfg(test)] module)\n  ALLOWED viewport.rs:1566 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings) \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n  ALLOWED viewport.rs:1685 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings).unwrap(); \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n"
+    }
+   },
+   "elapsed_s": 351.79
+  },
+  "fixtures": {
+   "ok": true,
+   "checks": {
+    "fixtures_exit_zero": true,
+    "fixtures_present": true,
+    "fixtures_no_problems": true,
+    "fixtures_no_timeouts": true,
+    "fixtures_exit_dragon_raw": true,
+    "fixtures_exit_dragon_repaired": true,
+    "fixtures_exit_owlbear_raw": true,
+    "fixtures_exit_owlbear_repaired": true,
+    "fixtures_exit_cube_spike_120k": true,
+    "fixtures_exit_owlbear_raw_deep": true,
+    "fixtures_exit_dragon_raw_deep": true,
+    "fixtures_exit_cavity_sphere": true,
+    "fixtures_exit_cavity_owl_sub5": true,
+    "fixtures_exit_inverted_sphere": true,
+    "fixtures_exit_clean_cube": true
+   },
+   "exit": 0,
+   "wall_s": 0.0,
+   "reused_summary": true,
+   "deltas": {
+    "dragon_raw": {
+     "ref": [
+      1401,
+      1401
+     ],
+     "now": [
+      1401,
+      1401
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 16.86,
+     "thin": [
+      19
+     ],
+     "changed": false
+    },
+    "dragon_repaired": {
+     "ref": [
+      1401,
+      1401
+     ],
+     "now": [
+      1401,
+      1401
+     ],
+     "verdict": "could_not_repair",
+     "wall_s": 11.364,
+     "thin": [
+      19
+     ],
+     "changed": false
+    },
+    "dragon_raw_deep": {
+     "ref": [
+      1401,
+      1401
+     ],
+     "now": [
+      1401,
+      1401
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 23.02,
+     "thin": [
+      19
+     ],
+     "changed": false
+    },
+    "owlbear_raw": {
+     "ref": [
+      785,
+      960
+     ],
+     "now": [
+      785,
+      960
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 42.823,
+     "thin": [],
+     "changed": false
+    },
+    "owlbear_raw_deep": {
+     "ref": [
+      785,
+      975
+     ],
+     "now": [
+      785,
+      975
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 96.68,
+     "thin": [
+      223
+     ],
+     "changed": false
+    },
+    "owlbear_repaired": {
+     "ref": [
+      1055,
+      1055
+     ],
+     "now": [
+      1055,
+      1055
+     ],
+     "verdict": "could_not_repair",
+     "wall_s": 30.359,
+     "thin": [
+      223
+     ],
+     "changed": false
+    },
+    "cube_spike_120k": {
+     "ref": [
+      6,
+      6
+     ],
+     "now": [
+      6,
+      6
+     ],
+     "verdict": "could_not_repair",
+     "wall_s": 1.228,
+     "thin": [],
+     "changed": false
+    },
+    "cavity_sphere": {
+     "ref": {
+      "volume": 31363.279354496583,
+      "verdict": "checked",
+      "shells": 2
+     },
+     "now": {
+      "volume": 31363.279354496583,
+      "verdict": "checked",
+      "shells": 2
+     },
+     "changed": false
+    },
+    "cavity_owl_sub5": {
+     "ref": {
+      "volume": 4110.054449226217,
+      "verdict": "could_not_repair",
+      "shells": 5
+     },
+     "now": {
+      "volume": 4110.054449226217,
+      "verdict": "could_not_repair",
+      "shells": 5
+     },
+     "changed": false
+    },
+    "inverted_sphere": {
+     "ref": {
+      "volume": 33507.634605681844,
+      "verdict": "repaired",
+      "shells": 1
+     },
+     "now": {
+      "volume": 33507.634605681844,
+      "verdict": "repaired",
+      "shells": 1
+     },
+     "changed": false
+    },
+    "clean_cube": {
+     "ref": {
+      "volume": 999.9999999998299,
+      "verdict": "clean",
+      "shells": 1
+     },
+     "now": {
+      "volume": 999.9999999998299,
+      "verdict": "clean",
+      "shells": 1
+     },
+     "changed": false
+    }
+   },
+   "changed": {},
+   "problems": [],
+   "allowed_deltas_keys": [],
+   "fettle_sha256": "df52322abd055a53a63afb748d2e35414d2a79869842321ed4b96eda0323764d",
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "elapsed_s": 0.13
+  }
+ },
+ "resumed_from": "2026-12-30T13:18:00-0700",
+ "steps_expected": [
+  "probes",
+  "fixtures",
+  "corpus_sweep",
+  "checks"
+ ],
+ "finished": "2026-12-30T13:27:15-0700",
+ "negative_selftest": {
+  "ok": true,
+  "expected_fail_all_false": true,
+  "expected_fail_values": {
+   "owlbear_deep_exit0": false,
+   "owlbear_deep_status_repaired": false,
+   "owlbear_deep_counts_consistent": false,
+   "owlbear_deep_pairs_zero": false,
+   "owlbear_deep_strict_topology": false,
+   "owlbear_deep_stopped_clean": false,
+   "owlbear_deep_idempotent": false
+  },
+  "other_checks_all_true": true,
+  "other_failures": [],
+  "probes_ran": true,
+  "other_steps_ok": true
+ },
+ "passed": true
+}
