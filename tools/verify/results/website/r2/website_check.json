@@ -1,0 +1,526 @@
+{
+ "schema": "fettle.verify.website_check/1",
+ "generated": "2026-12-30T16:09:16-0700",
+ "repo": "/home/sheppe/projects/fettle",
+ "head": "8345469",
+ "results": {
+  "site_index": {
+   "path": "site/index.html",
+   "bytes": 58078,
+   "sha256": "ecb20a303cad1b82838b74f066a0c49695baf57cd6170cd88dc58e2ec2a6e5eb"
+  },
+  "assets": [
+   {
+    "name": "favicon-16.png",
+    "bytes": 575,
+    "sha256": "6fb5826ad751e6fad3573eb94a6bc0eece85460082964ce7e5774673b34d1cca"
+   },
+   {
+    "name": "favicon-32.png",
+    "bytes": 1123,
+    "sha256": "9fc763ad8376a520d4dd5b25543d2c2165a34c9f02c2ed63e312beceffc8dec0"
+   },
+   {
+    "name": "hero.png",
+    "bytes": 263919,
+    "sha256": "a19db02a79ed34fa11e0e8ea0efb4d4cb246f170f94be7e897641052154a600f"
+   },
+   {
+    "name": "logo-lockup-dark.svg",
+    "bytes": 2126,
+    "sha256": "5aecc92df3852ca19d632ca41f91856a4bbcd567a575220d3d02cd46ec1d4bfb"
+   },
+   {
+    "name": "workflow.png",
+    "bytes": 247722,
+    "sha256": "a67816751100f009e1a0b2765b52b91bd84e74f3e94fc2f9690d9ccf5d69dcfa"
+   }
+  ],
+  "site_total_bytes": 573543,
+  "external_anchor_count": 24,
+  "internal_anchor_count": 26,
+  "local_refs": 6,
+  "img_count": 4,
+  "heading_count": 32,
+  "heading_levels": [
+   1,
+   2,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   2,
+   3,
+   3,
+   2,
+   2,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4,
+   2,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   2,
+   3
+  ],
+  "ids": 35,
+  "external_unique_urls": [
+   "https://github.com/sheppe/Fettle",
+   "https://github.com/sheppe/Fettle/blob/main/CHANGELOG.md",
+   "https://github.com/sheppe/Fettle/blob/main/LICENSE",
+   "https://github.com/sheppe/Fettle/blob/main/docs/development.md",
+   "https://github.com/sheppe/Fettle/blob/main/docs/user-guide.md",
+   "https://github.com/sheppe/Fettle/issues",
+   "https://github.com/sheppe/Fettle/releases",
+   "https://ko-fi.com/sheppe"
+  ],
+  "allowed_extra_blob": "docs/development.md"
+ },
+ "checks": [
+  {
+   "id": "A.site_index_exists",
+   "ok": true,
+   "detail": "site/index.html 58078 B sha256 ecb20a303cad1b82\u2026"
+  },
+  {
+   "id": "A.assets_expected_5",
+   "ok": true,
+   "detail": "['favicon-16.png', 'favicon-32.png', 'hero.png', 'logo-lockup-dark.svg', 'workflow.png']"
+  },
+  {
+   "id": "A.site_files_only_expected",
+   "ok": true,
+   "detail": "['assets/favicon-16.png', 'assets/favicon-32.png', 'assets/hero.png', 'assets/logo-lockup-dark.svg', 'assets/workflow.png', 'index.html']"
+  },
+  {
+   "id": "A.local_refs_resolve",
+   "ok": true,
+   "detail": "6 local refs resolve: ['assets/favicon-16.png', 'assets/favicon-32.png', 'assets/hero.png', 'assets/logo-lockup-dark.svg', 'assets/workflow.png']; bad=[]"
+  },
+  {
+   "id": "A.no_refs_escape_site",
+   "ok": true,
+   "detail": "escaping=[]"
+  },
+  {
+   "id": "A.internal_anchors_resolve",
+   "ok": true,
+   "detail": "26 #anchors; missing=[]"
+  },
+  {
+   "id": "A.css_urls_all_local",
+   "ok": true,
+   "detail": "css url() count=0 values=[]"
+  },
+  {
+   "id": "B.no_script",
+   "ok": true,
+   "detail": "script tags=0"
+  },
+  {
+   "id": "B.no_iframe_object_embed",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "B.no_stylesheet_link",
+   "ok": true,
+   "detail": "link rels=['canonical', 'icon', 'icon']"
+  },
+  {
+   "id": "B.no_at_import",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B.no_font_face",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B.no_css_url_http",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B.no_attr_src_http",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B.no_http_in_style",
+   "ok": true,
+   "detail": "http in style=0"
+  },
+  {
+   "id": "B.img_all_local",
+   "ok": true,
+   "detail": "4 imgs: ['assets/logo-lockup-dark.svg', 'assets/hero.png', 'assets/workflow.png', 'assets/logo-lockup-dark.svg']"
+  },
+  {
+   "id": "B.fonts_system_stacks_only",
+   "ok": true,
+   "detail": "--font-sans='system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans\", Cantarell, Ubuntu, \"Liberation Sans\", \"Helvetica Neue\", Arial, sans-serif'; --font-mono='ui-monospace, \"JetBrains Mono\", \"Cascadia Code\", \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", \"DejaVu Sans Mono\", monospace'; bad=[] web_fonts=[]"
+  },
+  {
+   "id": "B.external_links_navigation_only",
+   "ok": true,
+   "detail": "external <a> links=24 (unique 8); no external resource tags"
+  },
+  {
+   "id": "C.doctype",
+   "ok": true,
+   "detail": "<!DOCTYPE html>"
+  },
+  {
+   "id": "C.html_lang_en",
+   "ok": true,
+   "detail": "lang=en"
+  },
+  {
+   "id": "C.charset_utf8",
+   "ok": true,
+   "detail": "['utf-8']"
+  },
+  {
+   "id": "C.viewport",
+   "ok": true,
+   "detail": "['width=device-width, initial-scale=1']"
+  },
+  {
+   "id": "C.title_contains_fettle",
+   "ok": true,
+   "detail": "'Fettle \u2014 Repair. Reshape. Print.'"
+  },
+  {
+   "id": "C.meta_description",
+   "ok": true,
+   "detail": "'Fettle is an open-source (MIT) desktop tool for fixing, combining and lightly editing 3D-p'"
+  },
+  {
+   "id": "C.canonical",
+   "ok": true,
+   "detail": "['https://sheppe.github.io/Fettle/']"
+  },
+  {
+   "id": "C.og_basic",
+   "ok": true,
+   "detail": "og:type=['website'] og:url=['https://sheppe.github.io/Fettle/'] title_nonempty=True"
+  },
+  {
+   "id": "C.og_image_absolute",
+   "ok": true,
+   "detail": "['https://sheppe.github.io/Fettle/assets/hero.png']"
+  },
+  {
+   "id": "C.twitter_card",
+   "ok": true,
+   "detail": "twitter:card=['summary_large_image'] twitter:image=['https://sheppe.github.io/Fettle/assets/hero.png']"
+  },
+  {
+   "id": "C.favicons_local_exist",
+   "ok": true,
+   "detail": "[('icon', 'assets/favicon-32.png'), ('icon', 'assets/favicon-16.png')]"
+  },
+  {
+   "id": "C.exactly_one_h1",
+   "ok": true,
+   "detail": "h1 count=1 first=[1]"
+  },
+  {
+   "id": "C.heading_order_no_skips",
+   "ok": true,
+   "detail": "32 headings, skips=[]"
+  },
+  {
+   "id": "C.ids_unique",
+   "ok": true,
+   "detail": "35 ids, dups=[]"
+  },
+  {
+   "id": "C.skip_link_first_focusable",
+   "ok": true,
+   "detail": "first focusable=a class=skip-link href=#main text='Skip to content'"
+  },
+  {
+   "id": "C.landmarks",
+   "ok": true,
+   "detail": "main=1 id=main header=6 footer=1"
+  },
+  {
+   "id": "C.section_aria_labelledby_resolve",
+   "ok": true,
+   "detail": "7 sections; missing=[]"
+  },
+  {
+   "id": "C.img_alt_nonempty",
+   "ok": true,
+   "detail": "imgs=4 missing_alt=[]"
+  },
+  {
+   "id": "C.kofi_links_named",
+   "ok": true,
+   "detail": "3 ko-fi anchors; unnamed=[]"
+  },
+  {
+   "id": "C.aria_hidden_not_focusable",
+   "ok": true,
+   "detail": "violations=[]"
+  },
+  {
+   "id": "C.no_positive_tabindex",
+   "ok": true,
+   "detail": "tabindex values=[0] bad=[]"
+  },
+  {
+   "id": "C.prefers_reduced_motion",
+   "ok": true,
+   "detail": "count=1"
+  },
+  {
+   "id": "C.focus_visible",
+   "ok": true,
+   "detail": ":focus-visible count=4"
+  },
+  {
+   "id": "D.copy_tagline",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_status",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_mit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_no_telemetry",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_ship_24858",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_ship_zero_pairs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_owlbear_1029",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_ship_result",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_never_called_clean",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_seam_zone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_make_build",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_cargo_build",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "D.copy_recent_updates_section",
+   "ok": true,
+   "detail": "#updates len=2053 missing=[]"
+  },
+  {
+   "id": "D.link_kofi_ge2",
+   "ok": true,
+   "detail": "ko-fi anchors=3"
+  },
+  {
+   "id": "D.link_core_targets",
+   "ok": true,
+   "detail": "{'repo': True, 'releases': True, 'issues': True, 'user_guide': True, 'changelog': True, 'license': True}"
+  },
+  {
+   "id": "D.neg_owlbear_not_claimed_repaired",
+   "ok": true,
+   "detail": "4 owlbear sentences; bad=[]"
+  },
+  {
+   "id": "D.neg_no_ci_green_claim",
+   "ok": true,
+   "detail": "ci_claims=[] badge_urls=[] (CI mentions in text are only 'release CI' build provenance)"
+  },
+  {
+   "id": "D.neg_no_telemetry_contradiction",
+   "ok": true,
+   "detail": "4 telemetry sentences; bad=[]"
+  },
+  {
+   "id": "D.neg_no_placeholders",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "E.external_allowlist",
+   "ok": true,
+   "detail": "24 external anchors, 8 unique; disallowed=[]"
+  },
+  {
+   "id": "E.allowlist_dev_doc_exists",
+   "ok": true,
+   "detail": "docs/development.md (PLAN D-WEB-2 development-reference link) exists in repo"
+  },
+  {
+   "id": "E.blank_targets_have_noopener",
+   "ok": true,
+   "detail": "target=_blank anchors=0; missing rel=[]"
+  },
+  {
+   "id": "F.readme_homepage_top",
+   "ok": true,
+   "detail": "line=14"
+  },
+  {
+   "id": "F.readme_support_top",
+   "ok": true,
+   "detail": "line=15"
+  },
+  {
+   "id": "F.readme_recent_updates_facts",
+   "ok": true,
+   "detail": "missing=[]"
+  },
+  {
+   "id": "F.readme_website_in_documentation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "F.readme_support_before_license",
+   "ok": true,
+   "detail": "support@16752 license@17132"
+  },
+  {
+   "id": "F.readme_stale_limits_gone",
+   "ok": true,
+   "detail": "count 'not scrollable'=0"
+  },
+  {
+   "id": "F.changelog_website_bullet",
+   "ok": true,
+   "detail": "1 website bullets"
+  },
+  {
+   "id": "F.funding_yml",
+   "ok": true,
+   "detail": "{'ko_fi': 'sheppe'}"
+  },
+  {
+   "id": "F.wf_triggers",
+   "ok": true,
+   "detail": "branches=['main'] paths=['site/**', '.github/workflows/pages.yml'] dispatch=True"
+  },
+  {
+   "id": "F.wf_permissions",
+   "ok": true,
+   "detail": "{'contents': 'read', 'pages': 'write', 'id-token': 'write'}"
+  },
+  {
+   "id": "F.wf_concurrency",
+   "ok": true,
+   "detail": "{'group': 'pages', 'cancel-in-progress': True}"
+  },
+  {
+   "id": "F.wf_job",
+   "ok": true,
+   "detail": "runs-on=ubuntu-latest environment='github-pages'"
+  },
+  {
+   "id": "F.wf_steps_order",
+   "ok": true,
+   "detail": "steps=['actions/checkout@v7', 'actions/configure-pages@v6', 'actions/upload-pages-artifact@v5', 'actions/deploy-pages@v5'] order=(0,1,2,3)"
+  },
+  {
+   "id": "F.wf_configure_pages_enablement",
+   "ok": true,
+   "detail": "enablement=True (type bool)"
+  },
+  {
+   "id": "F.wf_upload_path_site",
+   "ok": true,
+   "detail": "path='site'"
+  },
+  {
+   "id": "F.wf_deploy_id",
+   "ok": true,
+   "detail": "id='deployment'"
+  },
+  {
+   "id": "G.no_crates_change",
+   "ok": true,
+   "detail": "diff crates: ''"
+  },
+  {
+   "id": "G.crates_tree_clean",
+   "ok": true,
+   "detail": "''"
+  },
+  {
+   "id": "G.check_docs_27",
+   "ok": true,
+   "detail": "DOCS CHECK: PASS \u2014 27/27 checks"
+  },
+  {
+   "id": "G.spdx_111",
+   "ok": true,
+   "detail": "RESULT: PASS \u2014 111/111 files with SPDX, 0 missing"
+  },
+  {
+   "id": "G.site_types_and_size",
+   "ok": true,
+   "detail": "total=573543 B (< 1500000); files=6; bad_ext=[]"
+  },
+  {
+   "id": "G.docs_website_files",
+   "ok": true,
+   "detail": "missing=[] shots=4"
+  }
+ ],
+ "counts": {
+  "total": 85,
+  "passed": 85,
+  "failed": 0
+ },
+ "failed": [],
+ "verdict": "PASS"
+}

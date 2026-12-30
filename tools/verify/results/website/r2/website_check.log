@@ -1,0 +1,86 @@
+PASS A.site_index_exists — site/index.html 58078 B sha256 ecb20a303cad1b82…
+PASS A.assets_expected_5 — ['favicon-16.png', 'favicon-32.png', 'hero.png', 'logo-lockup-dark.svg', 'workflow.png']
+PASS A.site_files_only_expected — ['assets/favicon-16.png', 'assets/favicon-32.png', 'assets/hero.png', 'assets/logo-lockup-dark.svg', 'assets/workflow.png', 'index.html']
+PASS A.local_refs_resolve — 6 local refs resolve: ['assets/favicon-16.png', 'assets/favicon-32.png', 'assets/hero.png', 'assets/logo-lockup-dark.svg', 'assets/workflow.png']; bad=[]
+PASS A.no_refs_escape_site — escaping=[]
+PASS A.internal_anchors_resolve — 26 #anchors; missing=[]
+PASS A.css_urls_all_local — css url() count=0 values=[]
+PASS B.no_script — script tags=0
+PASS B.no_iframe_object_embed — []
+PASS B.no_stylesheet_link — link rels=['canonical', 'icon', 'icon']
+PASS B.no_at_import
+PASS B.no_font_face
+PASS B.no_css_url_http
+PASS B.no_attr_src_http
+PASS B.no_http_in_style — http in style=0
+PASS B.img_all_local — 4 imgs: ['assets/logo-lockup-dark.svg', 'assets/hero.png', 'assets/workflow.png', 'assets/logo-lockup-dark.svg']
+PASS B.fonts_system_stacks_only — --font-sans='system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Cantarell, Ubuntu, "Liberation Sans", "Helvetica Neue", Arial, sans-serif'; --font-mono='ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace'; bad=[] web_fonts=[]
+PASS B.external_links_navigation_only — external <a> links=24 (unique 8); no external resource tags
+PASS C.doctype — <!DOCTYPE html>
+PASS C.html_lang_en — lang=en
+PASS C.charset_utf8 — ['utf-8']
+PASS C.viewport — ['width=device-width, initial-scale=1']
+PASS C.title_contains_fettle — 'Fettle — Repair. Reshape. Print.'
+PASS C.meta_description — 'Fettle is an open-source (MIT) desktop tool for fixing, combining and lightly editing 3D-p'
+PASS C.canonical — ['https://sheppe.github.io/Fettle/']
+PASS C.og_basic — og:type=['website'] og:url=['https://sheppe.github.io/Fettle/'] title_nonempty=True
+PASS C.og_image_absolute — ['https://sheppe.github.io/Fettle/assets/hero.png']
+PASS C.twitter_card — twitter:card=['summary_large_image'] twitter:image=['https://sheppe.github.io/Fettle/assets/hero.png']
+PASS C.favicons_local_exist — [('icon', 'assets/favicon-32.png'), ('icon', 'assets/favicon-16.png')]
+PASS C.exactly_one_h1 — h1 count=1 first=[1]
+PASS C.heading_order_no_skips — 32 headings, skips=[]
+PASS C.ids_unique — 35 ids, dups=[]
+PASS C.skip_link_first_focusable — first focusable=a class=skip-link href=#main text='Skip to content'
+PASS C.landmarks — main=1 id=main header=6 footer=1
+PASS C.section_aria_labelledby_resolve — 7 sections; missing=[]
+PASS C.img_alt_nonempty — imgs=4 missing_alt=[]
+PASS C.kofi_links_named — 3 ko-fi anchors; unnamed=[]
+PASS C.aria_hidden_not_focusable — violations=[]
+PASS C.no_positive_tabindex — tabindex values=[0] bad=[]
+PASS C.prefers_reduced_motion — count=1
+PASS C.focus_visible — :focus-visible count=4
+PASS D.copy_tagline
+PASS D.copy_status
+PASS D.copy_mit
+PASS D.copy_no_telemetry
+PASS D.copy_ship_24858
+PASS D.copy_ship_zero_pairs
+PASS D.copy_owlbear_1029
+PASS D.copy_ship_result
+PASS D.copy_never_called_clean
+PASS D.copy_seam_zone
+PASS D.copy_make_build
+PASS D.copy_cargo_build
+PASS D.copy_recent_updates_section — #updates len=2053 missing=[]
+PASS D.link_kofi_ge2 — ko-fi anchors=3
+PASS D.link_core_targets — {'repo': True, 'releases': True, 'issues': True, 'user_guide': True, 'changelog': True, 'license': True}
+PASS D.neg_owlbear_not_claimed_repaired — 4 owlbear sentences; bad=[]
+PASS D.neg_no_ci_green_claim — ci_claims=[] badge_urls=[] (CI mentions in text are only 'release CI' build provenance)
+PASS D.neg_no_telemetry_contradiction — 4 telemetry sentences; bad=[]
+PASS D.neg_no_placeholders — []
+PASS E.external_allowlist — 24 external anchors, 8 unique; disallowed=[]
+PASS E.allowlist_dev_doc_exists — docs/development.md (PLAN D-WEB-2 development-reference link) exists in repo
+PASS E.blank_targets_have_noopener — target=_blank anchors=0; missing rel=[]
+PASS F.readme_homepage_top — line=14
+PASS F.readme_support_top — line=15
+PASS F.readme_recent_updates_facts — missing=[]
+PASS F.readme_website_in_documentation
+PASS F.readme_support_before_license — support@16752 license@17132
+PASS F.readme_stale_limits_gone — count 'not scrollable'=0
+PASS F.changelog_website_bullet — 1 website bullets
+PASS F.funding_yml — {'ko_fi': 'sheppe'}
+PASS F.wf_triggers — branches=['main'] paths=['site/**', '.github/workflows/pages.yml'] dispatch=True
+PASS F.wf_permissions — {'contents': 'read', 'pages': 'write', 'id-token': 'write'}
+PASS F.wf_concurrency — {'group': 'pages', 'cancel-in-progress': True}
+PASS F.wf_job — runs-on=ubuntu-latest environment='github-pages'
+PASS F.wf_steps_order — steps=['actions/checkout@v7', 'actions/configure-pages@v6', 'actions/upload-pages-artifact@v5', 'actions/deploy-pages@v5'] order=(0,1,2,3)
+PASS F.wf_configure_pages_enablement — enablement=True (type bool)
+PASS F.wf_upload_path_site — path='site'
+PASS F.wf_deploy_id — id='deployment'
+PASS G.no_crates_change — diff crates: ''
+PASS G.crates_tree_clean — ''
+PASS G.check_docs_27 — DOCS CHECK: PASS — 27/27 checks
+PASS G.spdx_111 — RESULT: PASS — 111/111 files with SPDX, 0 missing
+PASS G.site_types_and_size — total=573543 B (< 1500000); files=6; bad_ext=[]
+PASS G.docs_website_files — missing=[] shots=4
+WEBSITE_CHECK PASS — 85/85 checks passed; json=/home/sheppe/projects/fettle/tools/verify/results/website/r2/website_check.json
