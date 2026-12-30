@@ -21,7 +21,8 @@
 > actions / post all equal to the R3 record (`R4_DELTA OK`, 16/16 comparisons). Determinism
 > stands from R3 (same code path; R3 ran it twice). App binary sanity: `fettle-app --help`
 > exit 0 headless (GUI check is UX R4's). UX R4 on `:20` — see `docs/phase3-fix16/UX_R3_REVIEW.md`
-> and `UX_R4_REVIEW.md` (UX evidence, not claimed here). Details §6. R3 at `d86e85e` below.
+> (“R4 delta”: UX-16-1 RESOLVED at `0253c38`, check 100 PASS) and `TEAM_LOG.md` (UX evidence,
+> not claimed here). Details §6. R3 at `d86e85e` below.
 >
 > ## R3 verdict — **PASS at `d86e85e`** (R3 code pin, carried to final `0253c38`; 0 open P0/P1/P2)
 >
@@ -465,8 +466,8 @@ byte-identical at the same code path; the R4 run reproduces the same sha).
 - fmt ✓, clippy `-D warnings` ✓, layers ✓, license ✓, SPDX **111 / 0 missing** ✓, docs
   **27/27** ✓, release build ✓, static audit ✓.
 - App sanity (non-GUI): `fettle-app --help` exits 0 headless and prints the usage block.
-  GUI/real-pointer evidence for UX-16-1 is UX R4's (`docs/phase3-fix16/UX_R3_REVIEW.md`,
-  `UX_R4_REVIEW.md`).
+  GUI/real-pointer evidence for UX-16-1 is UX R4's (`docs/phase3-fix16/UX_R3_REVIEW.md`
+  “R4 delta” — UX-16-1 RESOLVED at `0253c38`, check 100 PASS; `TEAM_LOG.md`).
 
 ### 6.4 Verdict
 
