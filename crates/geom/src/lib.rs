@@ -19,7 +19,7 @@ pub mod weld;
 pub use bowtie::{analyze_vertex_fans, count_nonmanifold_vertices, split_nonmanifold_vertices};
 pub use diagnose::{
     DiagnoseOptions, Diagnostics, diagnose, diagnose_welded, diagnose_welded_with, diagnose_with,
-    strict_watertight,
+    strict_watertight, thickness_ready,
 };
 pub use edge::{
     EdgeRec, EdgeSummary, build_edges, build_edges_masked, edge_groups, edge_summary, is_watertight,

@@ -634,11 +634,12 @@ fn deep_repair_impl(
     report.actions_taken = actions_all;
     report.issues = patch_issues(std::mem::take(&mut report.issues), &final_diag);
 
-    // Advisory wall-thickness check on the final strictly-watertight mesh.
+    // Advisory wall-thickness check on the final closed, consistently wound,
+    // positive-volume mesh (vertex-only non-manifold pins allowed, D-F14-10).
     if have_round
         && let Some(threshold_mm) = opts.wall_thickness_mm
         && !final_diag.scale_warning
-        && strict_post
+        && crate::thickness_ready(&final_diag)
     {
         if cancel.load(Ordering::Relaxed) {
             return Err(RepairStop::Cancelled);

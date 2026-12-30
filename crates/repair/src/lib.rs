@@ -193,7 +193,7 @@ pub struct RepairReport {
     pub deep: Option<DeepRepairSummary>,
 }
 
-pub use fettle_geom::strict_watertight;
+pub use fettle_geom::{strict_watertight, thickness_ready};
 
 fn empty_report(input: &Mesh) -> RepairOutcome {
     let pre = diagnose_welded(&Mesh::default());
@@ -1843,10 +1843,11 @@ fn repair_with_control_impl(
     }
 
     // Advisory wall-thickness check (never blocking, never auto-fixed). Runs
-    // only on a strictly watertight repaired mesh and skips wrong-scale files.
+    // on a closed, consistently wound, positive-volume repaired mesh; vertex-only
+    // non-manifold pins are allowed (D-F14-10). Skips wrong-scale files.
     if let Some(threshold_mm) = opts.wall_thickness_mm
         && !pre.scale_warning
-        && strict_watertight(&post)
+        && thickness_ready(&post)
     {
         progress("thickness");
         ctl.poll()?;

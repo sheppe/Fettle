@@ -95,6 +95,21 @@ pub fn strict_watertight(d: &Diagnostics) -> bool {
         && d.volume > 0.0
 }
 
+/// Thickness-advisory readiness predicate (D-F14-10): a closed, consistently
+/// wound, positive-volume solid is enough for ray-cast wall thickness; unlike
+/// [`strict_watertight`], vertex-only non-manifold pins are allowed because
+/// every edge still has exactly two faces. Boundary/non-manifold edges,
+/// inconsistent winding, degenerate triangles or non-positive volume still
+/// suppress the advisory. Never changes verdicts or blocking counts.
+pub fn thickness_ready(d: &Diagnostics) -> bool {
+    d.triangles > 0
+        && d.degenerate_triangles == 0
+        && d.boundary_edges == 0
+        && d.non_manifold_edges == 0
+        && d.inconsistent_edges == 0
+        && d.volume > 0.0
+}
+
 /// Diagnostics on an already-welded indexed mesh (no loose input vertices).
 pub fn diagnose_welded(mesh: &Mesh) -> Diagnostics {
     diagnose_welded_with(mesh, &DiagnoseOptions::default())
@@ -221,4 +236,50 @@ pub fn diagnose_welded_with(mesh: &Mesh, opts: &DiagnoseOptions) -> Diagnostics 
         ));
     }
     d
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn valid() -> Diagnostics {
+        Diagnostics {
+            triangles: 1,
+            volume: 1.0,
+            ..Diagnostics::default()
+        }
+    }
+
+    #[test]
+    fn thickness_ready_truth_table() {
+        let d = valid();
+        assert!(strict_watertight(&d));
+        assert!(thickness_ready(&d));
+
+        // Vertex-only non-manifold pins remain thickness-ready (D-F14-10).
+        let mut pin = valid();
+        pin.non_manifold_vertices = 1;
+        assert!(!strict_watertight(&pin));
+        assert!(thickness_ready(&pin));
+
+        // Residual self-intersections are independent of thickness (D-F13-9).
+        let mut si = pin.clone();
+        si.self_intersections = 5;
+        si.self_intersections_checked = true;
+        assert!(thickness_ready(&si));
+
+        for mutate in [
+            |d: &mut Diagnostics| d.triangles = 0,
+            |d: &mut Diagnostics| d.boundary_edges = 1,
+            |d: &mut Diagnostics| d.non_manifold_edges = 1,
+            |d: &mut Diagnostics| d.inconsistent_edges = 1,
+            |d: &mut Diagnostics| d.degenerate_triangles = 1,
+            |d: &mut Diagnostics| d.volume = 0.0,
+            |d: &mut Diagnostics| d.volume = -1.0,
+        ] {
+            let mut bad = valid();
+            mutate(&mut bad);
+            assert!(!thickness_ready(&bad), "{bad:?}");
+        }
+    }
 }
