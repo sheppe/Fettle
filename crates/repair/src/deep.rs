@@ -11,8 +11,8 @@ use crate::{
     item, plural,
 };
 use fettle_geom::{
-    Diagnostics, Mesh, normalize_shell_orientation, orient_consistent, strict_watertight,
-    triangle_area, weld_exact,
+    DiagnoseOptions, Diagnostics, Mesh, normalize_shell_orientation, orient_consistent,
+    strict_watertight, triangle_area, weld_exact,
 };
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -252,9 +252,131 @@ fn partial_message(category: &str, count: usize, remaining: usize, post: &Diagno
     }
 }
 
-fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue> {
+/// D-F16-10: the forced bowtie-completion gate. General and scale-free: only
+/// when the mesh is closed-edge clean and consistently wound but still has
+/// checked self-intersections and bowtie (vertex-only non-manifold) pins.
+fn completion_gate(d: &Diagnostics) -> bool {
+    d.boundary_edges == 0
+        && d.non_manifold_edges == 0
+        && d.inconsistent_edges == 0
+        && d.degenerate_triangles == 0
+        && d.duplicate_faces == 0
+        && d.self_intersections_checked
+        && d.self_intersections > 0
+        && d.non_manifold_vertices > 0
+}
+
+/// Complete residual bowtie vertices at deep finalization when
+/// [`completion_gate`] holds (D-F16-10). Splits all remaining fans with the
+/// existing durable, deterministic geometry splitter, re-diagnoses with the
+/// repair-budget polled diagnostician, and accepts only a fully closed strict
+/// topology (NM vertices 0 and all topology counters 0). Any failure restores
+/// the pre-pass mesh and diagnostics unchanged (rollback), returning `None`.
+/// Residual self-intersections are recomputed honestly in `diag`; they are
+/// never cleared or hidden here.
+fn complete_residual_bowties_if_topology_closed(
+    mesh: &mut Mesh,
+    diag: &mut Diagnostics,
+    diag_opts: &DiagnoseOptions,
+    ctl: &RepairControl<'_>,
+) -> Result<Option<usize>, RepairStop> {
+    complete_residual_bowties_with(
+        mesh,
+        diag,
+        diag_opts,
+        ctl,
+        fettle_geom::split_nonmanifold_vertices,
+    )
+}
+
+fn complete_residual_bowties_with(
+    mesh: &mut Mesh,
+    diag: &mut Diagnostics,
+    diag_opts: &DiagnoseOptions,
+    ctl: &RepairControl<'_>,
+    split: impl FnOnce(&mut Mesh) -> usize,
+) -> Result<Option<usize>, RepairStop> {
+    ctl.poll()?;
+    if !completion_gate(diag) {
+        return Ok(None);
+    }
+    // Rollback snapshot without duplicating the position table:
+    // `split_nonmanifold_vertices` only appends new fan-copy positions and
+    // rewrites triangle vertex slots; it never mutates existing positions or
+    // face order. Keep the original triangle array and position length so a
+    // rejected split restores both tables exactly.
+    let before_pos_len = mesh.positions.len();
+    let mut before_tris = mesh.tris.clone();
+    let before_diag = diag.clone();
+    let restore = |mesh: &mut Mesh, diag: &mut Diagnostics, tris: &mut Vec<[u32; 3]>| {
+        mesh.positions.truncate(before_pos_len);
+        mesh.tris = std::mem::take(tris);
+        *diag = before_diag.clone();
+    };
+    let split_vertices = split(mesh);
+    if split_vertices == 0 {
+        restore(mesh, diag, &mut before_tris);
+        return Ok(None);
+    }
+    let after = match crate::topology::diagnose_welded_polled(mesh, ctl, diag_opts) {
+        Ok(d) => d,
+        Err(e) => {
+            restore(mesh, diag, &mut before_tris);
+            return Err(e);
+        }
+    };
+    if ctl.poll().is_err() {
+        restore(mesh, diag, &mut before_tris);
+        return Err(RepairStop::Cancelled);
+    }
+    let accepted = after.non_manifold_vertices == 0
+        && after.boundary_edges == 0
+        && after.non_manifold_edges == 0
+        && after.inconsistent_edges == 0
+        && after.degenerate_triangles == 0
+        && after.duplicate_faces == 0
+        && after.self_intersections_checked
+        && strict_watertight(&after);
+    if !accepted {
+        restore(mesh, diag, &mut before_tris);
+        return Ok(None);
+    }
+    *diag = after;
+    Ok(Some(split_vertices))
+}
+
+fn patch_issues(
+    issues: Vec<ReportIssue>,
+    post: &Diagnostics,
+    completion_splits: Option<usize>,
+) -> Vec<ReportIssue> {
     let mut out = Vec::with_capacity(issues.len());
     for mut issue in issues {
+        if issue.category == "disconnected_pieces"
+            && issue.outcome == "fixed"
+            && let (Some(before), Some(after)) = (
+                issue.detail.get("shells_before").and_then(|v| v.as_u64()),
+                issue.detail.get("shells_after").and_then(|v| v.as_u64()),
+            )
+            && before > after
+            && (post.shells as u64) != after
+            && (post.shells as u64) < before
+        {
+            let cleanup = issue
+                .fixed
+                .as_deref()
+                .and_then(|s| s.strip_prefix("Fixed: "))
+                .and_then(|s| s.rsplit_once("; ").map(|(c, _)| c.to_string()))
+                .unwrap_or_else(|| "cleaned up shell fragments".to_string());
+            issue.count = before as usize - post.shells;
+            issue.fixed = Some(format!(
+                "Fixed: {cleanup}; {} remain.",
+                plural(post.shells, "shell", "shells")
+            ));
+            issue
+                .detail
+                .insert("shells_after".to_string(), serde_json::json!(post.shells));
+        }
         let found_for_self = if issue.category == "self_intersections" {
             issue
                 .detail
@@ -267,7 +389,15 @@ fn patch_issues(issues: Vec<ReportIssue>, post: &Diagnostics) -> Vec<ReportIssue
         };
         match residual_for(&issue.category, post) {
             Some(0) => {
-                if issue.outcome == "partial" || issue.outcome == "unfixed" {
+                if issue.category == "nonmanifold_vertices"
+                    && let Some(n) = completion_splits
+                {
+                    issue.fixed = Some(format!(
+                        "Fixed: resolved {} ({} split at completion to close topology).",
+                        plural(issue.count, "non-manifold vertex", "non-manifold vertices"),
+                        n
+                    ));
+                } else if issue.outcome == "partial" || issue.outcome == "unfixed" {
                     issue.fixed = Some(fixed_message(&issue.category, found_for_self));
                 }
                 issue.outcome = "fixed".to_string();
@@ -618,10 +748,10 @@ fn deep_repair_impl(
         return Err(RepairStop::Cancelled);
     }
     let elapsed_s = start.elapsed().as_secs_f64();
-    let final_mesh = current.unwrap_or_else(|| input.clone());
+    let mut final_mesh = current.unwrap_or_else(|| input.clone());
     let have_round = first_report.is_some();
     let final_ctl = RepairControl::new(cancel);
-    let final_diag = if have_round {
+    let mut final_diag = if have_round {
         crate::topology::diagnose_welded_polled(&final_mesh, &final_ctl, &diag_opts)
             .map_err(|_| RepairStop::Cancelled)?
     } else {
@@ -632,6 +762,30 @@ fn deep_repair_impl(
         crate::topology::diagnose_welded_polled(&welded, &final_ctl, &diag_opts)
             .map_err(|_| RepairStop::Cancelled)?
     };
+    // D-F16-10: deep-only finalization fallback. When topology is otherwise
+    // closed (edge-manifold, consistently wound, no degenerate/duplicate
+    // faces) but checked residual pairs coexist with bowtie vertices, split
+    // the remaining fans so topology closes; accept only a fully validated
+    // strict result, otherwise roll back. Never hides residual pairs.
+    let mut completion_splits = None;
+    if have_round && completion_gate(&final_diag) {
+        completion_splits = complete_residual_bowties_if_topology_closed(
+            &mut final_mesh,
+            &mut final_diag,
+            &diag_opts,
+            &final_ctl,
+        )?;
+        if let Some(n) = completion_splits {
+            actions_all.push(item(
+                "complete_bowtie_splits",
+                n,
+                format!(
+                    "Split {} to close topology; intersecting pairs remain blocking.",
+                    plural(n, "remaining bowtie vertex", "remaining bowtie vertices")
+                ),
+            ));
+        }
+    }
     let strict_post = strict_watertight(&final_diag);
     let mut report = match first_report {
         Some(report) => report,
@@ -640,7 +794,11 @@ fn deep_repair_impl(
 
     // Update the report to describe original input -> final deep result.
     report.actions_taken = actions_all;
-    report.issues = patch_issues(std::mem::take(&mut report.issues), &final_diag);
+    report.issues = patch_issues(
+        std::mem::take(&mut report.issues),
+        &final_diag,
+        completion_splits,
+    );
 
     // Advisory wall-thickness check on the final closed, consistently wound,
     // positive-volume mesh (vertex-only non-manifold pins allowed, D-F14-10).
@@ -925,5 +1083,233 @@ fn timeout_report(
             elapsed_s: (elapsed_s * 1000.0).round() / 1000.0,
             stopped: "time_budget".to_string(),
         }),
+    }
+}
+
+#[cfg(test)]
+mod completion_tests {
+    use super::*;
+    use fettle_geom::{Vec3, shapes::box_mesh, weld_exact};
+    use std::sync::atomic::AtomicBool;
+
+    fn append(dst: &mut Mesh, src: &Mesh) {
+        let base = dst.positions.len() as u32;
+        dst.positions.extend(src.positions.iter().copied());
+        dst.tris.extend(
+            src.tris
+                .iter()
+                .map(|t| [t[0] + base, t[1] + base, t[2] + base]),
+        );
+    }
+
+    /// Closed edge-manifold triple-box fixture: two cubes touch only at one
+    /// corner (one 2-fan bowtie vertex) and a small third cube pokes through
+    /// the first cube's top face (checked self-intersections > 0).
+    fn closed_bowtie_with_pairs() -> Mesh {
+        let mut m = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+        append(&mut m, &box_mesh(Vec3::splat(10.0), Vec3::splat(10.0)));
+        append(
+            &mut m,
+            &box_mesh(Vec3::new(4.0, 4.0, 9.0), Vec3::splat(2.0)),
+        );
+        let (welded, _) = weld_exact(&m);
+        welded
+    }
+
+    fn diag_for(mesh: &Mesh, cancel: &AtomicBool) -> Diagnostics {
+        let ctl = RepairControl::new(cancel);
+        let opts = crate::repair_diagnose_options(&RepairOptions::default());
+        crate::topology::diagnose_welded_polled(mesh, &ctl, &opts).unwrap()
+    }
+
+    #[test]
+    fn gate_truth_table() {
+        let base = Diagnostics {
+            triangles: 12,
+            volume: 1.0,
+            boundary_edges: 0,
+            non_manifold_edges: 0,
+            inconsistent_edges: 0,
+            degenerate_triangles: 0,
+            duplicate_faces: 0,
+            self_intersections_checked: true,
+            self_intersections: 3,
+            non_manifold_vertices: 1,
+            ..Diagnostics::default()
+        };
+        assert!(completion_gate(&base));
+        type GateCase = (&'static str, Box<dyn Fn(&mut Diagnostics)>);
+        let cases: Vec<GateCase> = vec![
+            ("nm0", Box::new(|d| d.non_manifold_vertices = 0)),
+            ("boundary", Box::new(|d| d.boundary_edges = 1)),
+            ("nm_edges", Box::new(|d| d.non_manifold_edges = 1)),
+            ("inconsistent", Box::new(|d| d.inconsistent_edges = 1)),
+            ("degenerate", Box::new(|d| d.degenerate_triangles = 1)),
+            ("duplicate", Box::new(|d| d.duplicate_faces = 1)),
+            ("pairs0", Box::new(|d| d.self_intersections = 0)),
+            (
+                "unchecked",
+                Box::new(|d| d.self_intersections_checked = false),
+            ),
+        ];
+        for (name, mutate) in cases {
+            let mut d = base.clone();
+            mutate(&mut d);
+            assert!(!completion_gate(&d), "gate must be false for {name}");
+        }
+    }
+
+    #[test]
+    fn accepted_completion_closes_topology_honestly_and_is_deterministic() {
+        let mesh = closed_bowtie_with_pairs();
+        let cancel = AtomicBool::new(false);
+        let ctl = RepairControl::new(&cancel);
+        let opts = crate::repair_diagnose_options(&RepairOptions::default());
+        let pre = diag_for(&mesh, &cancel);
+        assert!(completion_gate(&pre), "{pre:?}");
+        assert!(pre.non_manifold_vertices >= 1);
+        assert!(pre.self_intersections > 0);
+        let mut m1 = mesh.clone();
+        let mut d1 = pre.clone();
+        let n1 = complete_residual_bowties_if_topology_closed(&mut m1, &mut d1, &opts, &ctl)
+            .unwrap()
+            .expect("completion should accept");
+        assert_eq!(n1, pre.non_manifold_vertices);
+        assert_eq!(d1.non_manifold_vertices, 0);
+        assert_eq!(d1.boundary_edges, 0);
+        assert_eq!(d1.non_manifold_edges, 0);
+        assert_eq!(d1.inconsistent_edges, 0);
+        assert_eq!(d1.degenerate_triangles, 0);
+        assert_eq!(d1.duplicate_faces, 0);
+        assert!(d1.self_intersections_checked);
+        assert!(strict_watertight(&d1), "{d1:?}");
+        assert_eq!(d1.triangles, pre.triangles);
+        assert!(d1.self_intersections > 0, "pairs must stay honest");
+        // Determinism: second fresh fixture yields identical mesh and diag.
+        let mut m2 = mesh.clone();
+        let mut d2 = pre.clone();
+        let n2 = complete_residual_bowties_if_topology_closed(&mut m2, &mut d2, &opts, &ctl)
+            .unwrap()
+            .expect("second completion should accept");
+        assert_eq!(n1, n2);
+        assert_eq!(m1.positions, m2.positions);
+        assert_eq!(m1.tris, m2.tris);
+        assert_eq!(d1.self_intersections, d2.self_intersections);
+        // Running completion again on the now-closed result is a no-op (gate
+        // requires NM vertices > 0).
+        let mut m3 = m1.clone();
+        let mut d3 = d1.clone();
+        assert_eq!(
+            complete_residual_bowties_if_topology_closed(&mut m3, &mut d3, &opts, &ctl).unwrap(),
+            None
+        );
+        assert_eq!(m3.positions, m1.positions);
+    }
+
+    #[test]
+    fn rollback_on_zero_split_and_failed_validation_restores_mesh_and_diag() {
+        let mesh = closed_bowtie_with_pairs();
+        let cancel = AtomicBool::new(false);
+        let ctl = RepairControl::new(&cancel);
+        let opts = crate::repair_diagnose_options(&RepairOptions::default());
+        let pre = diag_for(&mesh, &cancel);
+        assert!(completion_gate(&pre));
+
+        // Splitter does nothing -> reject without change.
+        let mut m = mesh.clone();
+        let mut d = pre.clone();
+        let out = complete_residual_bowties_with(&mut m, &mut d, &opts, &ctl, |_| 0).unwrap();
+        assert_eq!(out, None);
+        assert_eq!(m.positions, mesh.positions);
+        assert_eq!(m.tris, mesh.tris);
+        assert_eq!(
+            serde_json::to_value(&d).unwrap(),
+            serde_json::to_value(&pre).unwrap()
+        );
+
+        // Splitter corrupts topology (opens a boundary) -> post diagnosis not
+        // strict-closed -> rollback to the exact pre-pass mesh and diag.
+        let mut m = mesh.clone();
+        let mut d = pre.clone();
+        let out = complete_residual_bowties_with(&mut m, &mut d, &opts, &ctl, |mesh| {
+            mesh.positions.push(Vec3::new(1.0, 2.0, 3.0));
+            mesh.tris.pop();
+            1
+        })
+        .unwrap();
+        assert_eq!(out, None);
+        assert_eq!(m.positions, mesh.positions);
+        assert_eq!(m.tris, mesh.tris);
+        assert_eq!(
+            serde_json::to_value(&d).unwrap(),
+            serde_json::to_value(&pre).unwrap()
+        );
+    }
+    #[test]
+    fn completion_patch_updates_nm_and_disconnected_ux_copy() {
+        let mut nm_detail = BTreeMap::new();
+        nm_detail.insert("remaining".to_string(), serde_json::json!(12));
+        nm_detail.insert("separated".to_string(), serde_json::json!(8));
+        let nm = ReportIssue {
+            category: "nonmanifold_vertices".to_string(),
+            severity: "blocking".to_string(),
+            count: 24,
+            outcome: "partial".to_string(),
+            found: "Found 24 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).".to_string(),
+            fixed: Some("Could not fix: 24 non-manifold vertices (blocking) — separated 8 of 24; 12 still have touching fans after export. Still the exported mesh is not watertight. Try: inspect the remaining bowtie vertices and re-run repair.".to_string()),
+            detail: nm_detail,
+        };
+        let mut disc_detail = BTreeMap::new();
+        disc_detail.insert("shells_before".to_string(), serde_json::json!(14));
+        disc_detail.insert("shells_after".to_string(), serde_json::json!(3));
+        let disc = ReportIssue {
+            category: "disconnected_pieces".to_string(),
+            severity: "warning".to_string(),
+            count: 11,
+            outcome: "fixed".to_string(),
+            found: "Found 14 overlapping/disconnected pieces (warning) — separate shells in one file; may be intentional.".to_string(),
+            fixed: Some("Fixed: removed isolated single-triangle flakes and separated pinched sheets; 3 shells remain.".to_string()),
+            detail: disc_detail,
+        };
+        let post = Diagnostics {
+            triangles: 1_600_010,
+            shells: 4,
+            self_intersections: 1029,
+            self_intersections_checked: true,
+            volume: 4378.051471398,
+            ..Diagnostics::default()
+        };
+        let patched = patch_issues(vec![nm, disc], &post, Some(12));
+        let nm = patched
+            .iter()
+            .find(|i| i.category == "nonmanifold_vertices")
+            .unwrap();
+        assert_eq!(nm.outcome, "fixed");
+        assert_eq!(
+            nm.fixed.as_deref(),
+            Some(
+                "Fixed: resolved 24 non-manifold vertices (12 split at completion to close topology)."
+            )
+        );
+        assert_eq!(nm.detail.get("remaining").and_then(|v| v.as_u64()), Some(0));
+        let disc = patched
+            .iter()
+            .find(|i| i.category == "disconnected_pieces")
+            .unwrap();
+        assert_eq!(disc.count, 10);
+        assert_eq!(
+            disc.fixed.as_deref(),
+            Some(
+                "Fixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain."
+            )
+        );
+        assert_eq!(
+            disc.detail.get("shells_after").and_then(|v| v.as_u64()),
+            Some(4)
+        );
+        assert_eq!(
+            disc.detail.get("shells_before").and_then(|v| v.as_u64()),
+            Some(14)
+        );
     }
 }
