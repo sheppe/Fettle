@@ -11,6 +11,9 @@ Fettle is an open-source (MIT) desktop tool for fixing, combining, and making sm
 
 > **Status: 0.2.0 preview (beta).** The app, CLI, and modeling core are feature-complete for the 0.2.0 series. **v1.0** follows the human beta field trial (see [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) and [docs/phase4/PHASE4_REPORT.md](docs/phase4/PHASE4_REPORT.md)). No telemetry: Fettle makes no network calls.
 
+**Homepage:** https://sheppe.github.io/Fettle/
+**Support:** https://ko-fi.com/sheppe
+
 ![Fettle desktop app with a box and cylinder on the print bed](docs/images/hero.png)
 
 ## What it does
@@ -32,6 +35,20 @@ Fettle is an open-source (MIT) desktop tool for fixing, combining, and making sm
 - **Local and private.** Everything runs on your machine — no accounts, no cloud, no telemetry, no network code in the app. Your models are ordinary files on disk.
 - **One command engine, two surfaces.** Every UI action goes through the same transactional command engine as the headless CLI, so what you do interactively can be reproduced in a `fettle run` script or benchmark.
 - **Built for 3D-printing reality.** STL is unitless, 3MF files are often messy, and slicers are unforgiving: Fettle asks about STL units, tolerates incomplete 3MF packages, and checks watertightness before export.
+
+## Recent updates
+
+- **Honest self-intersection checks on large meshes** — repair checks intersecting faces on meshes up to 2,000,000 triangles and reports remaining pairs as blocking issues, so a mesh is never called `Repaired` while any remain.
+- **Local seam-zone rebuild (`remesh_seam_zones`)** — small, localized overlapping-seam defects on closed meshes are rebuilt from a clean internal reference, validated for watertightness, shell count and volume, and rolled back on any mismatch. The ship model (`DnD_-_Ship_2.stl`, 24,918 tris) now repairs fully clean: `Repaired — 2 found, 2 fixed, 0 remaining`, 24,858 tris, 0 intersecting pairs, 0 non-manifold vertices, ~2.1 s.
+- **Deep repair closes residual topology** — remaining bowtie vertices are split at deep finalization when everything else is topologically closed (`complete_bowtie_splits`). The 1.6M-triangle owlbear cub now ends topologically watertight (0 non-manifold vertices, 0 boundary/non-manifold edges) with 1,029 intersecting pairs still reported blocking: `Partially repaired — 8 found, 7 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable.` Never called clean — a pair-free result for dense-pair meshes like this one is recorded research R&D.
+- **Bowtie splits no longer add intersecting pairs** — each moved fan is validated against the face-pair checker before it is applied; a vertex with no safe placement stays unsplit and is reported honestly. Thin-wall advisories still appear on closed meshes with residual bowties.
+- **Deep repair says why it stopped** — a no-progress stop ends with an honest `Note: deep repair stopped after N rounds — no further progress: …`, and the JSON report carries `deep.stopped` (`clean`, `no_progress`, `round_budget`, `time_budget`).
+- **Repair cancels cleanly** — `Cancel operation` works for Repair, Deep repair and large Import (not just Simplify and Boolean): `Cancelled. Scene unchanged.`, with the scene, selection and undo untouched. While a deep repair runs from the repair report dialog, the progress card stays visible and clickable above the dialog and the dialog's retry button is disabled.
+- **Dialogs never clip their buttons** — every dialog scrolls its body with a fixed action footer, fits the window, and shows inline errors above the buttons; the Export dialog now shows the destination in a live `Save to` row and the status bar.
+- **Lithophane from the start screen** — the empty-scene start card now offers `Make a lithophane…` (same defaults and dialog as `Modify ▸ Image to Lithophane…`).
+- **Honest selection summary** — after a repair report with blocking issues, the summary reads `Repair: "{name}" — 1 issue remaining (self-intersection)` instead of `watertight`, and multi-select excludes it from the watertight count.
+
+See the [CHANGELOG](CHANGELOG.md) for the full list.
 
 ## Install
 
@@ -137,6 +154,7 @@ Deep technical reference — architecture, benchmarks, fuzz targets, corpus scri
 
 ## Documentation
 
+- [Project homepage](https://sheppe.github.io/Fettle/) — features, screenshots, recent updates, and install links.
 - [User guide](docs/user-guide.md) — installing, every dialog and feature, navigation presets, shortcuts, CLI reference, troubleshooting.
 - [Development reference](docs/development.md) — architecture, build/test/bench, corpus, fuzzing, CI, full `fettle run` schema and `.fettle` format.
 - [CHANGELOG](CHANGELOG.md) — release history and the v1.0.0 draft.
@@ -147,10 +165,10 @@ Deep technical reference — architecture, benchmarks, fuzz targets, corpus scri
 
 ## Status & roadmap
 
-- **Now (0.2.0 preview):** Phase 0–3.7 are complete and independently verified: repair/combine/modeling core, all four formats, the desktop app with navigation presets and Preferences, `--fps-probe`/`--stats`, the headless CLI, and complex-model operations (Simplify, Hollow, Cut, Emboss working on 1.68M-tri meshes). The workspace version stays `0.2.0` until the beta closes.
+- **Now (0.2.0 preview):** Phase 0–3.8 fixes (fix1–fix16) are complete and independently verified: repair/combine/modeling core, all four formats, the desktop app with navigation presets and Preferences, `--fps-probe`/`--stats`, the headless CLI, and complex-model operations (Simplify, Hollow, Cut, Emboss working on 1.68M-tri meshes). The workspace version stays `0.2.0` until the beta closes.
 - **Next (v1.0):** the human beta field trial (crash-free rate, measured repair success, data-loss check), final packaging on GitHub Releases, and the v1.0.0 tag. See [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
 - **Later (post-v1, not committed):** mirror/duplicate/smooth polish, wall-thickness visualization, 3MF production-extension read-through, `.fettle` ↔ CLI scripting, MCP server, web build, translations.
-- **Known limits today:** unsigned macOS build, Windows/macOS binaries produced by CI and not run on the Linux reference machine, integrated-graphics 60 fps unverified on the reference machine, dialog bodies not scrollable, vendor-specific navigation extras not shipped beyond the three presets. Run `fettle-app --fps-probe 600 --stats out.json` to check pacing on your own display.
+- **Known limits today:** unsigned macOS build, Windows/macOS binaries produced by CI and not run on the Linux reference machine, integrated-graphics 60 fps unverified on the reference machine, vendor-specific navigation extras not shipped beyond the three presets, and dense self-intersection clusters on large meshes (for example the 1.6M-triangle owlbear cub) cannot yet be fully cleaned — repair reports them honestly as blocking. See the [project homepage](https://sheppe.github.io/Fettle/) and [CHANGELOG](CHANGELOG.md) for the latest verified changes. Run `fettle-app --fps-probe 600 --stats out.json` to check pacing on your own display.
 
 ## Beta & feedback
 
@@ -159,6 +177,10 @@ The 0.2.0 preview is the beta build. The **v1.0 gate** is a human field trial �
 ## Contributing
 
 Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for build/test expectations, coding conventions, and the pull-request process. Please read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and report vulnerabilities per [SECURITY.md](SECURITY.md). Beta feedback is collected through the issue templates (crash yes/no + repair outcome) with no telemetry.
+
+## Support
+
+Fettle is free and open source (MIT), built and maintained in the open. If it saves you time, you can support development on [Ko-fi](https://ko-fi.com/sheppe). Bug reports and feature requests are just as welcome and equally valuable — open an issue with the [issue templates](https://github.com/sheppe/Fettle/issues/new/choose) or see [Contributing](#contributing).
 
 ## License
 
