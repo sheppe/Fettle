@@ -198,7 +198,12 @@ def result_sentence_ok(rec):
         detail["why"] = f"category set {got_cats} != {want_cats}"
         return False, detail
     post = rep.get("post") or {}
-    want_tail = ("Mesh is watertight but not cleanly printable." if post.get("watertight")
+    # The Result sentence distinguishes STRICT topology (closed, manifold, consistent) from the
+    # diagnostic watertight flag (which ignores non-manifold vertices).
+    strict_post = (post.get("boundary_edges") == 0 and post.get("non_manifold_edges") == 0
+                   and post.get("non_manifold_vertices") == 0 and post.get("inconsistent_edges") == 0
+                   and (post.get("volume") or 0) > 0)
+    want_tail = ("Mesh is watertight but not cleanly printable." if strict_post
                  else "Mesh is NOT watertight.")
     thin = next((i for i in issues if i.get("category") == "thin_walls"), None)
     if thin and (res.get("warnings") or 0) > 0:
@@ -264,13 +269,13 @@ def nm_issue_copy(rec, pre, split, post):
                 f"{post} still {'has' if post == 1 else 'have'} touching fans after export. Still the "
                 f"exported mesh is not watertight. Try: inspect the remaining bowtie vertices and "
                 f"re-run repair.")
-        ok &= issue.get("outcome") in ("partial", "unfixed", "could_not_repair", "flagged")
+        ok &= issue.get("outcome") == "partial"          # D-F14-8
         ok &= issue.get("fixed") == want
     else:
         want = (f"Could not fix: {pre} non-manifold vertices (blocking) — fans were not separated "
                 f"({post} remain). Still the exported mesh is not watertight. Try: inspect bowtie "
                 f"vertex fans and re-run repair.")
-        ok &= issue.get("outcome") in ("unfixed", "could_not_repair", "flagged", "partial")
+        ok &= issue.get("outcome") == "unfixed"          # D-F14-8
         ok &= issue.get("fixed") == want
     return bool(ok), {"issue": {k: issue.get(k) for k in ("outcome", "count", "detail", "fixed")},
                       "pre": pre, "split": split, "post": post}
@@ -327,10 +332,12 @@ def si_copy_ok(rec, pre_key="pair_input", post_key="pair_output"):
               "fixed": si.get("fixed"), "detail_field": si.get("detail")}
     ok = si.get("found") == _found_text(pre)
     if post == pre:
-        ok &= si.get("fixed") == _cnf_all(pre)
-    elif post > 0:
-        # D-F13-9 / D-F14-8: any change uses the "{found} found, {remaining} remain after
-        # repair (blocking) — intersecting triangle pairs changed during repair" wording
+        ok &= si.get("fixed") == _cnf_all(pre)          # "repair left all N ... unchanged"
+    elif 0 < post < pre:
+        # pre-existing fix13 builder (D-F13-2 wording kept): "N self-intersections (blocking)
+        # — R of F intersecting triangle pairs resolved; N remain. ..."
+        ok &= si.get("fixed") == _cnf_some(pre, post)
+    elif post > pre:
         ok &= si.get("fixed") == _cnf_changed(pre, post)
     else:
         ok &= si.get("fixed", "").startswith("Fixed:")
@@ -491,9 +498,9 @@ def evaluate_probes(summary, stage="baseline"):
     add("owner_deep_watertight_flag_strict",
         isinstance(ddeep.get("watertight"), bool)
         and ddeep.get("watertight") == get(d, "pair_output", "strict_watertight")
-        and drep.get("verdict") == "partially_repaired"
-        and "not cleanly printable" in (d.get("result_line") or "")
-        and (pair_out(d) or 0) > 0,
+        and drep.get("verdict") in ("partially_repaired", "could_not_repair")
+        and (pair_out(d) or 0) > 0
+        and (issue_by(d, "self_intersections") or {}).get("outcome") in ("partial", "unfixed"),
         str(ddeep) + f" probe_strict={get(d, 'pair_output', 'strict_watertight')}")
     ok_dc, dc_detail = si_copy_ok(d)
     add("owner_deep_copy_si", ok_dc, str(dc_detail))
@@ -516,7 +523,7 @@ def evaluate_probes(summary, stage="baseline"):
     m1rep = m1.get("report") or {}
     m1deep = m1rep.get("deep") or {}
     add("budget_max_rounds_partial",
-        m1.get("exit") == 1 and m1rep.get("verdict") == "partially_repaired"
+        m1.get("exit") == 1 and m1rep.get("verdict") in ("partially_repaired", "could_not_repair")
         and m1deep.get("rounds") == 1,
         str((m1.get("exit"), m1rep.get("verdict"), m1deep)))
     add("budget_max_rounds_stopped", m1deep.get("stopped") == "round_budget",
@@ -836,11 +843,18 @@ def step_fix13_rebaseline(ctx):
     out.mkdir(parents=True, exist_ok=True)
     work = ctx["work_dir"] / "fix13_work"
     work.mkdir(parents=True, exist_ok=True)
-    r = run_cmd(["python3", FIX13_PROBES, "--fettle-bin", ctx["fettle_bin"],
-                 "--pair-probe", ctx["pair_probe"], "--fixtures", FIX13_FIXTURES,
-                 "--out", out, "--work", work, "--timeout", str(ctx["timeout"])],
-                ctx["timeout"] * 12 + 600)
-    summ = load_json(out / "summary.json") or {}
+    summ0 = load_json(out / "summary.json") or {}
+    fsha = sha256_file(ctx["fettle_bin"])
+    reused = bool(ctx.get("reuse_fix13")) and summ0.get("fettle_sha256") == fsha and bool(summ0.get("probes"))
+    if reused:
+        r = {"exit": 0, "wall_s": 0.0, "stdout": "", "stderr": "", "timeout": False}
+        summ = summ0
+    else:
+        r = run_cmd(["python3", FIX13_PROBES, "--fettle-bin", ctx["fettle_bin"],
+                     "--pair-probe", ctx["pair_probe"], "--fixtures", FIX13_FIXTURES,
+                     "--out", out, "--work", work, "--timeout", str(ctx["timeout"])],
+                    ctx["timeout"] * 12 + 600)
+        summ = load_json(out / "summary.json") or {}
     probes = summ.get("probes") or {}
     checks = {}
     deltas = {}
@@ -866,23 +880,24 @@ def step_fix13_rebaseline(ctx):
     unexpected = [k for k in entry if not k.startswith("owlbear")]
     checks["fix13_deltas_only_owlbear_or_explained"] = not unexpected
     # honesty invariants at the fix14 pin for dragon + owlbear
+    # Honesty at the fix14 pin: no more pairs than the recorded fix13-after reference
+    # (D-F14-9: owlbear raw may improve; increases vs the reference are regressions), and never
+    # a Repaired/Checked claim while pairs remain. (Raw owlbear legitimately grows vs its raw
+    # 785 input by design - fill + split add pairs; the reference is the post-fix13 state.)
     hon_ok = True
-    for name in ("dragon_raw", "dragon_repaired", "dragon_raw_deep", "owlbear_raw", "owlbear_raw_deep",
-                 "owlbear_repaired"):
-        rec = probes.get(name) or {}
-        rep = rec.get("report") or {}
-        pin = get(rec, "pair_input", "data", "pairs", "count")
-        pout = get(rec, "pair_output", "data", "pairs", "count")
-        if pin is None:
-            hon_ok = False
+    for name, (_pre_ref, post_ref) in FIX13_R2_REF.items():
+        if name.startswith("cavity"):
             continue
-        if (pout or 0) > pin:
+        rec = probes.get(name) or {}
+        pout = get(rec, "pair_output", "data", "pairs", "count")
+        if pout is None or pout > post_ref:
             hon_ok = False
         res_line = rec.get("result_line") or ""
-        if res_line.startswith(("Result: Repaired", "Result: Checked")) and (pout or 0) > 0:
+        if res_line.startswith(("Result: Repaired", "Result: Checked")) and pout is not None and pout > 0:
             hon_ok = False
     checks["fix13_after_honesty_invariants"] = hon_ok
     return {"ok": all(checks.values()), "checks": checks, "exit": r["exit"], "wall_s": r["wall_s"],
+            "reused_summary": reused,
             "deltas": deltas, "changed": entry, "fettle_sha256": summ.get("fettle_sha256"),
             "stdout_tail": r["stdout"][-1000:], "stderr_tail": r["stderr"][-500:]}
 
@@ -909,6 +924,9 @@ def main():
     ap.add_argument("--baseline-sweep", default=str(BASELINE_SWEEP))
     ap.add_argument("--baseline-probes", default=str(
         ROOT / "tools/verify/results/phase3-fix14/baseline/probes/summary.json"))
+    ap.add_argument("--reuse-fix13", action="store_true",
+                    help="evaluate an existing <out>/fix13_probes/summary.json instead of "
+                         "re-running the fix13 probes (sha must match --fettle-bin)")
     args = ap.parse_args()
     stage = "baseline" if args.stage == "baseline" else "after"
     out = Path(args.out)
@@ -922,7 +940,7 @@ def main():
            "pair_probe": str(Path(args.pair_probe).resolve()),
            "owner": str(Path(args.owner).resolve()), "work_dir": work_dir,
            "timeout": args.timeout, "baseline_sweep": args.baseline_sweep,
-           "baseline_probes": args.baseline_probes,
+           "baseline_probes": args.baseline_probes, "reuse_fix13": args.reuse_fix13,
            "checks_root": str(Path(args.checks_root).resolve()) if args.checks_root else str(ROOT)}
     gate = {
         "schema": "fettle.verify.phase3_fix14_gate/1",

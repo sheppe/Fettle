@@ -1,0 +1,52 @@
+{
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix14/tester/fixtures/DnD_-_Ship_2.stl",
+ "input_sha256": "8caa4f02769b5708807e181774aaa2dc383f98bc853b67cbb361b274f753e670",
+ "exit": 0,
+ "pair_probe": {
+  "triangles": 24918,
+  "vertices": 11799,
+  "strict_watertight": false,
+  "signed_volume": 690938.5033161043,
+  "diag": {
+   "shells": 3,
+   "inverted_shells": 0,
+   "self_intersections": 29,
+   "self_intersections_checked": true,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 12,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 690938.5033161108
+  },
+  "pairs": {
+   "count": 29,
+   "distinct_faces": 37,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 3,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 689576.1714428372,
+     "triangles": 20050
+    },
+    {
+     "signed_volume": 681.1649628220091,
+     "triangles": 2436
+    },
+    {
+     "signed_volume": 681.166910451597,
+     "triangles": 2432
+    }
+   ]
+  }
+ },
+ "pair_probe_wall_s": 0.329,
+ "name": "owner_raw",
+ "wall_s": 0.329
+}
