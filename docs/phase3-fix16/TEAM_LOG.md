@@ -69,3 +69,11 @@
   - Real pointer `:20`: re-imported deep output (`owlbear_deep.fettle`, output sha `d52afb4d…`, no deep re-run) → dialog 562×422 exact §3 copy; **right-zone summary now `Repair: "owlbear_deep" — 1 issue remaining (self-intersection)`** during dialog and after Close (was `watertight`); left status Result sentence unchanged; no other text changed.
   - Controls: ship clean summary `Repair: "ship_clean" — watertight` + `Checked — 2 warnings, 0 issues to fix…`; clean Box unchanged; **normal raw owlbear summary `Repair: "working" — 1 issue remaining (non-manifold vertex)`** (pre-fix fast-diagnose value, no spurious claim); multi-select deep output + Box → `Repair: 1 of 2 selected objects watertight`. No new findings.
 - Writer R5 brief written (`briefs/r5-writer.md`); dispatch once tester R4 delta lands.
+
+## 2026-12-30 — Tester R4 delta DONE (`3f3ffda`, `9237427`, `13998d2`): **final pin `0253c38` PASS, 0 open P0/P1/P2**; writer R5 dispatched
+- **@application-tester R4** — `3f3ffda` R4 delta probe + evidence (`after_r4/`), `9237427` VERIFICATION final pin, `13998d2` UX-pointer fix. Clean archive build at `0253c38` (`r4_pin` fettle `fd92306f…`, app `61082871…`; fettle sha differs from R3 only by embedded build-dir path).
+  - Diff: `git diff d86e85e 0253c38 --stat -- crates` = `crates/app/src/lib.rs` only (+311/−12) → R3 CLI/repair evidence carries over.
+  - One owner `--deep` at `0253c38`: exit 1, wall 100.87 s, deep `{rounds 3, watertight true, no_progress, elapsed 74.09}`; 8/7/1; 1,029 pairs (own pair_probe, strict true); 0 NM; 4 shells; vol 4,378.051471398857; thin 223; kernel valid; copy byte-exact; **output sha `d52afb4d…` identical to R3**; R4_DELTA OK 16/16 vs R3 record.
+  - Checks PASS: **383 tests** (+5 `phase38_summary_tests`), SPDX 111/0, docs 27/27, fmt, clippy -D warnings, layers, license, release build, static audit; `fettle-app --help` exit 0.
+  - **VERIFICATION: PASS at final pin `0253c38`; 0 open P0/P1/P2.**
+- **Writer R5 brief dispatched** (`briefs/r5-writer.md`): CHANGELOG, user guide, `CLOSEOUT.md`.
