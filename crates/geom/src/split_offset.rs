@@ -58,16 +58,13 @@ impl SplitOffsetIndex {
         Self { exact, f32 }
     }
 
-    pub fn contains_f32_duplicate_of(&self, base: Vec3, candidate: Vec3) -> bool {
-        let key = f32_key(candidate);
-        key == f32_key(base) || self.f32.contains(&key)
-    }
-
-    /// Choose and reserve the smallest bounded durable offset for a copied
-    /// fan vertex. Returns `None` when every ladder step collides.
-    pub fn place(&mut self, base: Vec3, dir: Vec3, diag: f64) -> Option<Vec3> {
+    /// Candidate offsets in deterministic ladder order that survive the
+    /// binary-STL f32 round-trip and do not collide with already-reserved or
+    /// existing positions. Does not reserve anything, so callers can validate
+    /// pair safety before committing the chosen candidate (D-F14-4).
+    pub fn candidate_offsets(&self, base: Vec3, dir: Vec3, diag: f64) -> Vec<Vec3> {
         if !diag.is_finite() || diag <= 0.0 || !base.is_finite() || !dir.is_finite() {
-            return None;
+            return Vec::new();
         }
         let base_f32 = f32_key(base);
         let base_exact = exact_key(base);
@@ -76,6 +73,7 @@ impl SplitOffsetIndex {
         } else {
             Vec3::new(1.0, 1.0, 1.0).normalized()
         };
+        let mut out = Vec::new();
         for factor in SPLIT_OFFSET_FACTORS {
             let candidate = base + unit * (diag * SPLIT_OFFSET_BASE_SCALE * factor);
             if !candidate.is_finite() {
@@ -89,10 +87,23 @@ impl SplitOffsetIndex {
             if ke == base_exact || self.exact.contains(&ke) {
                 continue;
             }
-            self.f32.insert(k32);
-            self.exact.insert(ke);
-            return Some(candidate);
+            out.push(candidate);
         }
-        None
+        out
+    }
+
+    /// Reserve a previously validated candidate so subsequent split vertices
+    /// cannot collide with it.
+    pub fn reserve(&mut self, p: Vec3) {
+        self.exact.insert(exact_key(p));
+        self.f32.insert(f32_key(p));
+    }
+
+    /// Choose and reserve the smallest bounded durable offset for a copied
+    /// fan vertex. Returns `None` when every ladder step collides.
+    pub fn place(&mut self, base: Vec3, dir: Vec3, diag: f64) -> Option<Vec3> {
+        let candidate = self.candidate_offsets(base, dir, diag).into_iter().next()?;
+        self.reserve(candidate);
+        Some(candidate)
     }
 }

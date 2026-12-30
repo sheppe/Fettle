@@ -351,4 +351,44 @@ impl TriangleIndex {
     pub fn intersects(&self, mesh: &Mesh, tri: [u32; 3]) -> bool {
         self.count_intersections(mesh, tri) > 0
     }
+
+    /// Visit triangles whose geometry crosses the arbitrary candidate triangle
+    /// `a` (which may use moved/nonexistent vertex coordinates). `with_face`
+    /// returns true to stop and report a hit. Shared-vertex/semantic filtering
+    /// is left to the caller (D-F14-4 bowtie validation).
+    pub fn any_intersection_where(
+        &self,
+        mesh: &Mesh,
+        a: [Vec3; 3],
+        mut with_face: impl FnMut(u32) -> bool,
+    ) -> bool {
+        let bb = tri_aabb(a[0], a[1], a[2]);
+        let mut stack = vec![0u32];
+        while let Some(ni) = stack.pop() {
+            let node = &self.bvh.nodes[ni as usize];
+            if !node.aabb.overlaps(&bb) {
+                continue;
+            }
+            if node.is_leaf() {
+                for oi in node.start..node.end {
+                    let fi = self.bvh.order[oi as usize];
+                    let old = mesh.tris[fi as usize];
+                    let (Some(&q0), Some(&q1), Some(&q2)) = (
+                        mesh.positions.get(old[0] as usize),
+                        mesh.positions.get(old[1] as usize),
+                        mesh.positions.get(old[2] as usize),
+                    ) else {
+                        continue;
+                    };
+                    if tri_tri_intersect(a, [q0, q1, q2]) && with_face(fi) {
+                        return true;
+                    }
+                }
+            } else {
+                stack.push(node.left);
+                stack.push(node.right);
+            }
+        }
+        false
+    }
 }

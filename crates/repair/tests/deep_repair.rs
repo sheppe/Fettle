@@ -3,10 +3,14 @@
 //! report fields and bounded budgets. Uses synthetic sliver-box fixtures so the
 //! suite stays fast and deterministic.
 
-use fettle_geom::{Mesh, Vec3, diagnose_welded, shapes::box_mesh, strict_watertight, weld_exact};
+use fettle_geom::{
+    Mesh, Vec3, count_self_intersections, diagnose_welded, shapes::box_mesh, shapes::grid_cube,
+    strict_watertight, weld_exact,
+};
 use fettle_repair::{
-    DeepRepairOptions, RepairOptions, deep_repair, deep_repair_with_control,
-    deep_repair_with_options, repair_with_control, repair_with_options,
+    DeepRepairOptions, RepairOptions, ReportIssue, deep_repair, deep_repair_with_control,
+    deep_repair_with_options, deep_stopped_note, repair_with_control, repair_with_options,
+    report_result_sentence,
 };
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -65,6 +69,24 @@ fn opts() -> RepairOptions {
     }
 }
 
+/// Topology-clean self-intersecting fixture with one fixable duplicate face:
+/// the folded grid keeps checked residual pairs after repair; the duplicate
+/// gives round 1 a real fix so the honest verdict is partially_repaired.
+fn folded_grid_with_duplicate() -> Mesh {
+    let n = 24usize;
+    let s = 20.0f64;
+    let mut mesh = grid_cube(n, s);
+    for p in &mut mesh.positions {
+        if (p.z - s).abs() < 1e-9 && p.x > 1.0 && p.x < 19.0 && p.y > 1.0 && p.y < 19.0 {
+            p.z = -4.0;
+            p.x += 0.137;
+            p.y += 0.071;
+        }
+    }
+    mesh.tris.push(mesh.tris[0]);
+    mesh
+}
+
 #[test]
 fn deep_repair_converges_where_single_pass_leaves_a_sliver() {
     let mesh = sliver_face_box();
@@ -89,6 +111,7 @@ fn deep_repair_converges_where_single_pass_leaves_a_sliver() {
     assert_eq!(deep.outcome.report.result.status, "repaired");
     assert_eq!(deep.outcome.report.result.issues_remaining, 0);
     assert!(deep.outcome.report.deep.is_some());
+    assert_eq!(deep.deep.stopped, "clean");
     // Volume must stay that of the 20 mm box.
     assert!((deep.outcome.report.result.volume_mm3 - 8000.0).abs() < 1.0);
 }
@@ -115,6 +138,11 @@ fn deep_repair_nonconverging_fixture_stays_honest() {
     assert!(deep.outcome.report.result.issues_remaining > 0);
     assert!(!strict_watertight(&diagnose_welded(&deep.outcome.mesh)));
     assert!(deep.outcome.report.deep.is_some());
+    assert!(
+        deep.deep.stopped == "no_progress" || deep.deep.stopped == "round_budget",
+        "unexpected stop reason: {:?}",
+        deep.deep
+    );
 }
 
 #[test]
@@ -133,6 +161,11 @@ fn deep_repair_respects_round_and_time_budgets_and_reports_progress() {
         },
     );
     assert_eq!(out.deep.rounds, 1);
+    assert!(
+        out.deep.stopped == "round_budget" || out.deep.stopped == "clean",
+        "{:?}",
+        out.deep
+    );
     assert!(out.deep.elapsed_s >= 0.0 && out.deep.elapsed_s.is_finite());
     assert!(
         phases
@@ -159,6 +192,8 @@ fn deep_report_json_shape_and_single_pass_omits_deep() {
     assert!(d.get("rounds").unwrap().is_u64());
     assert!(d.get("watertight").unwrap().is_boolean());
     assert!(d.get("elapsed_s").unwrap().is_number());
+    assert!(d.get("stopped").unwrap().is_string());
+    assert_eq!(d["stopped"].as_str(), Some(deep.deep.stopped.as_str()));
     assert_eq!(d["watertight"].as_bool(), Some(deep.deep.watertight));
 }
 
@@ -189,6 +224,7 @@ fn deep_repair_empty_and_tiny_budgets_do_not_panic() {
         out.deep.rounds <= 1,
         "tiny time budget should stop after at most one round"
     );
+    assert_eq!(out.deep.stopped, "time_budget");
     assert!(out.deep.elapsed_s.is_finite());
 }
 
@@ -320,6 +356,7 @@ fn deep_time_budget_is_honoured_inside_round() {
         "round must not complete past the budget"
     );
     assert!(!out.deep.watertight);
+    assert_eq!(out.deep.stopped, "time_budget");
     assert_eq!(out.outcome.report.result.status, "could_not_repair");
     assert_eq!(out.outcome.mesh.tris.len(), mesh.tris.len());
     assert!(
@@ -392,4 +429,149 @@ fn repair_with_control_cancels_between_passes() {
         repair_with_control(&mesh, &opts(), &mut |_| {}, &cancel).is_none(),
         "pre-set token must cancel before any pass"
     );
+}
+
+#[test]
+fn deep_runs_again_and_reports_no_progress_on_checked_residual_pairs() {
+    let mesh = folded_grid_with_duplicate();
+    let out = deep_repair(&mesh, &opts());
+    let report = &out.outcome.report;
+    let post = diagnose_welded(&out.outcome.mesh);
+    assert!(
+        out.deep.rounds >= 2,
+        "deep must continue past a topology-clean round with residual pairs: {:?}",
+        out.deep
+    );
+    assert_eq!(out.deep.stopped, "no_progress");
+    assert!(out.deep.watertight, "strict topology flag should be true");
+    assert!(strict_watertight(&post), "{post:?}");
+    assert!(post.self_intersections_checked);
+    assert!(post.self_intersections > 0, "{post:?}");
+    assert_ne!(report.result.status, "repaired");
+    assert_eq!(report.result.status, "partially_repaired");
+    let note = report
+        .notes
+        .iter()
+        .find(|n| n.code == "deep_repair_no_progress")
+        .unwrap_or_else(|| panic!("missing honest no-progress note: {:?}", report.notes));
+    assert_eq!(note.level, "info");
+    assert!(
+        note.message
+            .starts_with("Note: deep repair stopped after 2 rounds — no further progress:")
+            && note.message.contains("self-intersection"),
+        "unexpected sentence: {}",
+        note.message
+    );
+    assert!(
+        !report
+            .warnings
+            .iter()
+            .any(|w| w.contains("no further progress")),
+        "no-progress sentence must not duplicate in warnings: {:?}",
+        report.warnings
+    );
+    assert!(
+        report_result_sentence(report, report.result.watertight).ends_with(&note.message),
+        "Result sentence must append the shared note clause: {}",
+        report_result_sentence(report, report.result.watertight)
+    );
+    assert_eq!(
+        report.deep.as_ref().map(|d| d.stopped.as_str()),
+        Some("no_progress")
+    );
+}
+
+#[test]
+fn deep_clean_mesh_stops_clean_in_one_round() {
+    let mesh = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+    let out = deep_repair(&mesh, &opts());
+    assert_eq!(out.deep.rounds, 1);
+    assert_eq!(out.deep.stopped, "clean");
+    assert!(out.deep.watertight);
+    assert_eq!(out.outcome.report.result.status, "clean");
+    assert!(
+        !out.outcome
+            .report
+            .notes
+            .iter()
+            .any(|n| n.code == "deep_repair_no_progress"),
+        "{:?}",
+        out.outcome.report.notes
+    );
+    assert!(
+        !out.outcome
+            .report
+            .warnings
+            .iter()
+            .any(|w| w.contains("no further progress")),
+        "{:?}",
+        out.outcome.report.warnings
+    );
+}
+
+#[test]
+fn deep_unchecked_self_intersections_fall_back_to_strict_topology() {
+    // Low bound simulates an unchecked >2M mesh without allocating it: the
+    // done predicate must fall back to strict topology as before D-F14-3.
+    let mesh = folded_grid_with_duplicate();
+    let limited = RepairOptions {
+        self_intersection_max_tris: 1,
+        ..opts()
+    };
+    let out = deep_repair(&mesh, &limited);
+    let report = &out.outcome.report;
+    assert_eq!(out.deep.rounds, 1, "{:?}", out.deep);
+    assert_eq!(out.deep.stopped, "clean");
+    assert!(out.deep.watertight);
+    assert!(!report.post.self_intersections_checked);
+    assert!(
+        report
+            .notes
+            .iter()
+            .any(|n| n.code == "self_intersections_unchecked"),
+        "missing unchecked disclosure: {:?}",
+        report.notes
+    );
+    assert!(
+        count_self_intersections(&weld_exact(&out.outcome.mesh).0, None, 100_000) > 0,
+        "fixture really has pairs; they are just unchecked"
+    );
+}
+
+#[test]
+fn deep_stopped_note_sentence_contract() {
+    let issue = |category: &str, count: usize, outcome: &str| ReportIssue {
+        category: category.to_string(),
+        severity: "blocking".to_string(),
+        count,
+        outcome: outcome.to_string(),
+        found: String::new(),
+        fixed: None,
+        detail: Default::default(),
+    };
+    let two = vec![
+        issue("self_intersections", 25, "unfixed"),
+        issue("nonmanifold_vertices", 6, "partial"),
+    ];
+    assert_eq!(
+        deep_stopped_note("no_progress", 2, &two).as_deref(),
+        Some(
+            "Note: deep repair stopped after 2 rounds — no further progress: 25 self-intersections (blocking) and non-manifold vertices remain."
+        )
+    );
+    let one = vec![issue("self_intersections", 1, "unfixed")];
+    assert_eq!(
+        deep_stopped_note("no_progress", 1, &one).as_deref(),
+        Some(
+            "Note: deep repair stopped after 1 round — no further progress: 1 self-intersection (blocking) remains."
+        )
+    );
+    assert_eq!(deep_stopped_note("clean", 2, &two), None);
+    assert_eq!(deep_stopped_note("round_budget", 1, &two), None);
+    assert_eq!(deep_stopped_note("time_budget", 1, &two), None);
+    let nonblocking = vec![ReportIssue {
+        severity: "warning".to_string(),
+        ..issue("self_intersections", 3, "unfixed")
+    }];
+    assert_eq!(deep_stopped_note("no_progress", 2, &nonblocking), None);
 }

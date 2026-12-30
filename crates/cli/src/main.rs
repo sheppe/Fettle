@@ -86,7 +86,7 @@ target triangle count. --simplify-algorithm selects the decimator (auto uses\n\
 tolerance at <=50k tris and chunked meshopt + pinch repair above; tolerance is\n\
 the legacy fallback; meshopt forces the new path). --deep runs the iterative repair loop (defaults: 5\n\
 rounds / 600 s; --max-rounds / --max-time override) and adds a top-level\n\
-`deep: {rounds, watertight, elapsed_s}` object to the JSON report. Exit: 0\n\
+`deep: {rounds, watertight, elapsed_s, stopped}` object to the JSON report. Exit: 0\n\
 clean/repaired, 1 remaining issues/rejected simplify/dropped below watertight,\n\
 2 usage/IO/parse error.\n"
 }

@@ -127,6 +127,8 @@ type DeepSignature = (
     usize,
     usize,
     usize,
+    bool,
+    usize,
 );
 
 fn residual_for(category: &str, post: &Diagnostics) -> Option<usize> {
@@ -389,9 +391,11 @@ pub fn deep_repair(input: &Mesh, opts: &RepairOptions) -> DeepRepairOutcome {
 /// `progress(phase, round, done, total)` is called with phase `"repair"`,
 /// `"clean"` or `"diagnose"` and the 1-based round index; `done`/`total` are
 /// the current round and the round budget. Iterates up to `max_rounds`,
-/// stopping early on strict watertightness, a round with no progress, or when
-/// the wall-clock budget is reached. The returned report describes the
-/// original input and the final state; `report.deep` records the summary.
+/// stopping early when strict topology is clean AND checked self-intersections
+/// are clean (or unchecked, D-F14-3), on a round with no progress, or when the
+/// wall-clock budget is reached. The returned report describes the original
+/// input and the final state; `report.deep` records the summary (including
+/// `stopped`: `clean`, `no_progress`, `round_budget`, or `time_budget`).
 pub fn deep_repair_with_options(
     input: &Mesh,
     opts: &RepairOptions,
@@ -444,6 +448,7 @@ fn deep_repair_impl(
     let mut current: Option<Mesh> = None;
     let mut rounds = 0usize;
     let mut stopped_by_time = false;
+    let mut stopped = "round_budget";
     let mut prev_sig: Option<DeepSignature> = None;
     // Intermediate rounds only need topology/geometry clearing: kernel
     // validation and wall-thickness checks are advisory and run once on the
@@ -461,6 +466,7 @@ fn deep_repair_impl(
                 return Err(RepairStop::Cancelled);
             }
             stopped_by_time = true;
+            stopped = "time_budget";
             break;
         }
         progress("repair", round, round, max_rounds);
@@ -479,6 +485,7 @@ fn deep_repair_impl(
             Err(RepairStop::Cancelled) => return Err(RepairStop::Cancelled),
             Err(RepairStop::TimedOut) => {
                 stopped_by_time = true;
+                stopped = "time_budget";
                 break;
             }
         };
@@ -498,6 +505,7 @@ fn deep_repair_impl(
             Err(RepairStop::TimedOut) => {
                 current = Some(mesh);
                 stopped_by_time = true;
+                stopped = "time_budget";
                 break;
             }
         };
@@ -545,6 +553,7 @@ fn deep_repair_impl(
             Err(RepairStop::TimedOut) => {
                 current = Some(mesh);
                 stopped_by_time = true;
+                stopped = "time_budget";
                 break;
             }
         };
@@ -561,16 +570,22 @@ fn deep_repair_impl(
             diag.triangles,
             diag.inverted_shells,
             diag.shells,
+            diag.self_intersections_checked,
+            diag.self_intersections,
         );
         current = Some(mesh);
-        if strict_watertight(&diag) {
+        let self_checked_clean = !diag.self_intersections_checked || diag.self_intersections == 0;
+        if strict_watertight(&diag) && self_checked_clean {
+            stopped = "clean";
             break;
         }
         if Instant::now() >= deadline {
             stopped_by_time = true;
+            stopped = "time_budget";
             break;
         }
         if prev_sig == Some(sig) && collapsed == 0 {
+            stopped = "no_progress";
             break;
         }
         prev_sig = Some(sig);
@@ -775,6 +790,14 @@ fn deep_repair_impl(
     report.kernel_status = kernel_status;
     report.warnings = warnings;
     let mut notes = std::mem::take(&mut report.notes);
+    if let Some(message) = crate::deep_stopped_note(stopped, rounds, &report.issues) {
+        notes.retain(|n| n.code != "deep_repair_no_progress");
+        notes.push(ReportNote {
+            code: "deep_repair_no_progress".to_string(),
+            level: "info".to_string(),
+            message,
+        });
+    }
     crate::sync_self_intersection_disclosure(&mut notes, &final_diag);
     report.notes = notes;
     report.post = final_diag;
@@ -782,6 +805,7 @@ fn deep_repair_impl(
         rounds,
         watertight: strict_post,
         elapsed_s: (elapsed_s * 1000.0).round() / 1000.0,
+        stopped: stopped.to_string(),
     };
     report.deep = Some(summary.clone());
     Ok(DeepRepairOutcome {
@@ -875,6 +899,7 @@ fn timeout_report(
             rounds: 0,
             watertight: strict,
             elapsed_s: (elapsed_s * 1000.0).round() / 1000.0,
+            stopped: "time_budget".to_string(),
         }),
     }
 }

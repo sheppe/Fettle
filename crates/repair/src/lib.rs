@@ -317,8 +317,15 @@ impl Default for DeepRepairOptions {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct DeepRepairSummary {
     pub rounds: usize,
+    /// Strict topological watertightness of the final mesh (D-F14-3). This is
+    /// NOT a clean verdict: checked self-intersections are tracked separately
+    /// by the report issues/verdict (and cause `stopped = "no_progress"`).
     pub watertight: bool,
     pub elapsed_s: f64,
+    /// Why the deep loop ended: `clean`, `no_progress`, `round_budget`, or
+    /// `time_budget` (D-F14-3). Additive in JSON; older reports omit it.
+    #[serde(default)]
+    pub stopped: String,
 }
 
 #[derive(Clone, Debug)]
@@ -419,7 +426,9 @@ fn result_category_label(category: &str, singular: bool) -> &'static str {
         ("nonmanifold_edges", false) => "non-manifold edges",
         ("nonmanifold_edges", true) => "non-manifold edge",
         ("nonmanifold_vertices", false) => "non-manifold vertices",
-        ("nonmanifold_vertices", true) => "non-manifold vertex",
+        // UX_DELTA §2: Result category label stays plural even when one
+        // remaining non-manifold vertex drives the category clause.
+        ("nonmanifold_vertices", true) => "non-manifold vertices",
         ("disconnected_pieces", false) => "disconnected pieces",
         ("disconnected_pieces", true) => "disconnected piece",
         ("loose_vertices", false) => "loose vertices",
@@ -496,6 +505,65 @@ pub(crate) fn sync_self_intersection_disclosure(notes: &mut Vec<ReportNote>, pos
             message: SELF_INTERSECTIONS_UNCHECKED_NOTE.to_string(),
         });
     }
+}
+
+/// Shared honest note for a deep loop stopped with no further progress while
+/// blocking residual issues remain (D-F14-3 / UX_DELTA §1). Returns `None`
+/// when the stop reason is not `no_progress` or nothing blocking remains.
+/// The returned message includes the `Note: ` prefix and is placed in
+/// `report.notes[]` with code `deep_repair_no_progress` and appended to the
+/// canonical Result sentence (CLI == dialog == status).
+pub fn deep_stopped_note(stopped: &str, rounds: usize, issues: &[ReportIssue]) -> Option<String> {
+    if stopped != "no_progress" {
+        return None;
+    }
+    let remaining: Vec<&ReportIssue> = issues
+        .iter()
+        .filter(|i| i.severity == "blocking" && (i.outcome == "partial" || i.outcome == "unfixed"))
+        .collect();
+    if remaining.is_empty() {
+        return None;
+    }
+    let category_name = |cat: &str| -> String {
+        match cat {
+            "open_holes" => "open holes".to_string(),
+            "self_intersections" => "self-intersections".to_string(),
+            "nonmanifold_vertices" => "non-manifold vertices".to_string(),
+            "nonmanifold_edges" => "non-manifold edges".to_string(),
+            "flipped_normals" => "flipped normals".to_string(),
+            "degenerate_triangles" => "degenerate triangles".to_string(),
+            "duplicate_shells" => "duplicate shells".to_string(),
+            other => other.replace('_', " "),
+        }
+    };
+    let si = remaining
+        .iter()
+        .find(|i| i.category == "self_intersections");
+    let others: Vec<String> = remaining
+        .iter()
+        .filter(|i| i.category != "self_intersections")
+        .map(|i| category_name(&i.category))
+        .collect();
+    let residual = if let Some(si) = si {
+        let n = si.count;
+        let word = if n == 1 {
+            "self-intersection"
+        } else {
+            "self-intersections"
+        };
+        let verb = if n == 1 { "remains" } else { "remain" };
+        if others.is_empty() {
+            format!("{n} {word} (blocking) {verb}.")
+        } else {
+            format!("{n} {word} (blocking) and {} remain.", others.join(", "))
+        }
+    } else {
+        format!("blocking issues remain ({}).", others.join(", "))
+    };
+    let rs = if rounds == 1 { "round" } else { "rounds" };
+    Some(format!(
+        "Note: deep repair stopped after {rounds} {rs} — no further progress: {residual}"
+    ))
 }
 
 /// Shared residual self-intersection copy for a checked repair (D-F13-2).
@@ -581,7 +649,9 @@ pub fn report_result_sentence(report: &RepairReport, after_watertight: bool) -> 
     };
     let mut out = format!("{base}{}", result_thin_wall_suffix(report));
     for note in &report.notes {
-        if note.code == "self_intersections_unchecked" && !note.message.is_empty() {
+        if (note.code == "self_intersections_unchecked" || note.code == "deep_repair_no_progress")
+            && !note.message.is_empty()
+        {
             out.push(' ');
             out.push_str(&note.message);
         }
@@ -1609,8 +1679,16 @@ fn repair_with_control_impl(
                 (
                     "partial",
                     Some(format!(
-                        "Could not fix: {} non-manifold vertices (blocking) — separated {} fan(s) but {} vertex/vertices still have touching fans after export. Still the exported mesh is not watertight. Try: inspect bowtie fan offsets and re-run repair.",
-                        pre.non_manifold_vertices, split, post.non_manifold_vertices
+                        "Could not fix: {} non-manifold vertices (blocking) — separated {} of {}; {} still {} touching fans after export. Still the exported mesh is not watertight. Try: inspect the remaining bowtie vertices and re-run repair.",
+                        pre.non_manifold_vertices,
+                        split,
+                        pre.non_manifold_vertices,
+                        post.non_manifold_vertices,
+                        if post.non_manifold_vertices == 1 {
+                            "has"
+                        } else {
+                            "have"
+                        }
                     )),
                 )
             } else {
