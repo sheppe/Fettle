@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fettle — Repair. Reshape. Print.</title>
+<meta name="description" content="Fettle is an open-source (MIT) desktop tool for fixing, combining and lightly editing 3D-printable models — honest mesh repair and a light modeling workbench in the spirit of 3D Builder, built in Rust with a headless CLI.">
+<meta name="author" content="Fettle contributors">
+<link rel="canonical" href="https://sheppe.github.io/Fettle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fettle">
+<meta property="og:title" content="Fettle — Repair. Reshape. Print.">
+<meta property="og:description" content="Honest mesh repair and a light modeling workbench for 3D-printable models. Open source (MIT), native Rust, no telemetry, no network calls.">
+<meta property="og:url" content="https://sheppe.github.io/Fettle/">
+<meta property="og:image" content="https://sheppe.github.io/Fettle/assets/hero.png">
+<meta property="og:image:alt" content="Fettle desktop app with a box and cylinder on the print bed">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fettle — Repair. Reshape. Print.">
+<meta name="twitter:description" content="Honest mesh repair and a light modeling workbench for 3D-printable models. Open source (MIT), native Rust, no telemetry, no network calls.">
+<meta name="twitter:image" content="https://sheppe.github.io/Fettle/assets/hero.png">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0f13">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<style>
+  /* ==========================================================================
+     Fettle — project homepage (static, self-contained, zero external requests)
+     Tokens follow the Fettle brand: ink surfaces, teal accent, amber warning.
+     ========================================================================== */
+
+  :root {
+    /* Surfaces */
+    --bg: #0a0f13;
+    --bg-band: #0d1419;
+    --surface: #101922;
+    --surface-2: #15222c;
+
+    /* Borders */
+    --hairline: #527485;
+    --border: #55788a;
+    --border-strong: #6f95a8;
+    --border-interactive: #7ba1b4;
+
+    /* Text */
+    --text: #e9f1f2;
+    --text-soft: #c3d3d6;
+    --text-muted: #a4b7bc;
+    --text-faint: #8ea3a9;
+
+    /* Accents & status */
+    --accent: #7fd1c1;
+    --accent-bright: #a8e6da;
+    --eyebrow: #6cc8b9;
+    --brand: #2fb6a8;
+    --brand-deep: #12595a;
+    --amber: #f5a623;
+    --kofi: #ff8579;
+    --state-ok: #7fd1c1;
+    --state-warn: #f5b350;
+    --state-error: #ff8a80;
+    --focus: #a8e6da;
+
+    /* Buttons */
+    --btn-primary-bg: #2fb6a8;
+    --btn-primary-bg-hover: #4ac6b7;
+    --btn-primary-bg-active: #27a094;
+    --btn-primary-text: #041614;
+    --btn-secondary-text: #e9f1f2;
+
+    /* Code */
+    --code-text: #d6e4e4;
+    --code-inline: #b7e6dc;
+
+    /* Type */
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Cantarell, Ubuntu, "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+
+    /* Shape */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-frame: 19px;
+    --radius-pill: 999px;
+  }
+
+  /* ---------- Base ---------- */
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(1100px 680px at 82% -8%, rgba(47, 182, 168, 0.14), transparent 62%),
+      radial-gradient(720px 520px at -12% 14%, rgba(18, 89, 90, 0.26), transparent 65%);
+    background-repeat: no-repeat;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img { max-width: 100%; height: auto; }
+  svg { display: block; }
+
+  h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba(127, 209, 193, 0.45);
+    text-underline-offset: 0.18em;
+  }
+  a:hover {
+    color: var(--accent-bright);
+    text-decoration-color: currentColor;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: rgba(47, 182, 168, 0.35);
+    color: #ffffff;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 5vw, 32px);
+  }
+
+  .icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .icon-sm { width: 14px; height: 14px; stroke-width: 1.8; }
+
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: #041614;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus-visible { transform: translateY(0); }
+
+  /* ---------- Header ---------- */
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(10, 15, 19, 0.84);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid var(--hairline);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-header { background: var(--bg); }
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    flex: none;
+  }
+  .brand:hover { color: var(--text); }
+  .brand img { display: block; width: 105px; height: 28px; }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(2px, 1.4vw, 16px);
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .nav-link:hover { color: var(--text); }
+  .nav-ext {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 42px;
+    padding: 0 6px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .nav-kofi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--kofi);
+    border-radius: 999px;
+    background: rgba(255, 133, 121, 0.12);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .nav-kofi .icon {
+    width: 16px;
+    height: 16px;
+    color: var(--kofi);
+  }
+  .nav-kofi-label { display: inline-block; white-space: nowrap; }
+  .nav-kofi:hover {
+    background: rgba(255, 133, 121, 0.2);
+    color: var(--text);
+  }
+
+  /* ---------- Hero ---------- */
+
+  .hero {
+    padding-top: clamp(44px, 6vw, 84px);
+    padding-bottom: clamp(56px, 8vw, 100px);
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: clamp(40px, 6vw, 56px);
+    align-items: center;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--eyebrow);
+    text-wrap: balance;
+  }
+
+  .hero h1 {
+    margin: 14px 0 0;
+    font-size: clamp(2.5rem, 1.7rem + 3.2vw, 3.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .tagline {
+    margin: 6px 0 0;
+    font-size: clamp(1.35rem, 1.1rem + 1.2vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .lead {
+    margin: 18px 0 0;
+    max-width: 48ch;
+    font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem);
+    line-height: 1.62;
+    color: var(--text-soft);
+  }
+
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 28px;
+    padding: 3px 12px;
+    border: 1px solid var(--amber);
+    border-radius: 999px;
+    background: rgba(245, 166, 35, 0.12);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    color: var(--amber);
+    white-space: nowrap;
+  }
+  .status-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 26px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .btn:focus-visible { outline-offset: 2px; }
+
+  .btn-primary {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    box-shadow: 0 10px 28px -14px rgba(47, 182, 168, 0.7);
+  }
+  .btn-primary:hover { background: var(--btn-primary-bg-hover); color: var(--btn-primary-text); }
+  .btn-primary:active { background: var(--btn-primary-bg-active); }
+
+  .btn-secondary {
+    background: #12202a;
+    border-color: var(--border-interactive);
+    color: var(--btn-secondary-text);
+  }
+  .btn-secondary:hover {
+    background: rgba(127, 209, 193, 0.1);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .btn-kofi {
+    background: rgba(255, 133, 121, 0.14);
+    border-color: var(--kofi);
+    color: var(--text);
+  }
+  .btn-kofi .icon { color: var(--kofi); }
+  .btn-kofi:hover {
+    background: rgba(255, 133, 121, 0.22);
+    border-color: var(--kofi);
+    color: var(--text);
+  }
+
+  .cta-note {
+    flex: 1 1 100%;
+    margin: 2px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-faint);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    row-gap: 4px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-faint);
+  }
+  .meta li:not(:last-child)::after {
+    content: "·";
+    margin-left: 12px;
+    color: var(--text-faint);
+  }
+
+  /* Screenshot */
+
+  .shot {
+    margin: 0;
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .shot-frame {
+    position: relative;
+    padding: 1px;
+    border-radius: var(--radius-frame);
+    background: linear-gradient(
+      155deg,
+      rgba(127, 209, 193, 0.5),
+      rgba(255, 255, 255, 0.08) 28%,
+      rgba(255, 255, 255, 0.05) 64%,
+      rgba(245, 166, 35, 0.32)
+    );
+    box-shadow:
+      0 30px 80px -30px rgba(0, 0, 0, 0.85),
+      0 0 110px -28px rgba(47, 182, 168, 0.45);
+  }
+  .shot-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    background: #05070a;
+  }
+  .shot-frame::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    pointer-events: none;
+    --corner: rgba(127, 209, 193, 0.5);
+    background:
+      linear-gradient(var(--corner), var(--corner)) top left / 22px 2px no-repeat,
+      linear-gradient(var(--corner), var(--corner)) top left / 2px 22px no-repeat,
+      linear-gradient(var(--corner), var(--corner)) top right / 22px 2px no-repeat,
+      linear-gradient(var(--corner), var(--corner)) top right / 2px 22px no-repeat,
+      linear-gradient(var(--corner), var(--corner)) bottom left / 22px 2px no-repeat,
+      linear-gradient(var(--corner), var(--corner)) bottom left / 2px 22px no-repeat,
+      linear-gradient(var(--corner), var(--corner)) bottom right / 22px 2px no-repeat,
+      linear-gradient(var(--corner), var(--corner)) bottom right / 2px 22px no-repeat;
+  }
+
+  .shot figcaption {
+    margin-top: 22px;
+    max-width: 60ch;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-faint);
+    text-wrap: pretty;
+  }
+  .shot figcaption strong {
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+  .shot-wide { max-width: 900px; margin-inline: auto; }
+  .shot-wide figcaption { margin-inline: auto; }
+
+  /* ---------- Sections ---------- */
+
+  .section { padding-block: clamp(60px, 8vw, 96px); }
+
+  .band {
+    background: var(--bg-band);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-head {
+    max-width: 780px;
+    margin-bottom: clamp(30px, 4vw, 44px);
+  }
+  .section-head .eyebrow { margin-bottom: 12px; }
+
+  h2 {
+    font-size: clamp(1.75rem, 1.45rem + 1.25vw, 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .section-intro {
+    margin: 14px 0 0;
+    max-width: 64ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  /* ---------- Features ---------- */
+
+  .cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+  }
+
+  .card-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    background: rgba(47, 182, 168, 0.12);
+    border: 1px solid rgba(127, 209, 193, 0.35);
+    color: var(--accent);
+  }
+  .card-icon .icon { width: 21px; height: 21px; }
+
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+    color: var(--text);
+  }
+  .card p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    color: var(--text-muted);
+  }
+  .card ul {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+  .card li + li { margin-top: 4px; }
+  .card p code, .path p code, .faq-item p code, .step p code, .report-foot code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .cli-panel {
+    margin-top: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 2.5vw, 28px);
+  }
+  .cli-panel h3 {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .cli-panel .panel-note {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-faint);
+  }
+
+  .workflow-figure { margin-top: clamp(44px, 6vw, 68px); }
+
+  /* Code */
+
+  pre {
+    margin: 16px 0 0;
+    padding: 15px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.75;
+    color: var(--code-text);
+    tab-size: 2;
+  }
+  pre:focus-visible { outline-offset: 2px; }
+  pre code {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    background: none;
+    padding: 0;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    color: var(--code-inline);
+    background: var(--surface-2);
+    padding: 0.1em 0.36em;
+    border-radius: 6px;
+  }
+
+  /* ---------- Honesty / Repair ---------- */
+
+  .honesty-points {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .honesty-points li {
+    position: relative;
+    padding-left: 22px;
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    color: var(--text-muted);
+  }
+  .honesty-points li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.58em;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .honesty-points strong { color: var(--text); font-weight: 600; }
+
+  .report-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-top: clamp(28px, 4vw, 40px);
+  }
+
+  .report {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 2.5vw, 26px);
+  }
+  .report-head {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px 14px;
+    margin-bottom: 14px;
+  }
+  .report h3 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text);
+  }
+  .report-badge { flex: none; margin-top: 2px; }
+  .report-meta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--text-faint);
+  }
+  .report-lines {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+  .report-lines p {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    color: var(--text-soft);
+    overflow-wrap: anywhere;
+  }
+  .report-lines .r-found { color: var(--text-muted); }
+  .report-lines .r-fixed { color: var(--state-ok); }
+  .report-lines .r-unfixed { color: var(--state-error); }
+  .report-lines .r-result {
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .report-foot {
+    margin: 14px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--text-faint);
+  }
+  .report-foot code { font-size: 0.78rem; }
+  .report-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .badge-ok {
+    color: var(--state-ok);
+    border: 1px solid rgba(127, 209, 193, 0.55);
+    background: rgba(47, 182, 168, 0.1);
+  }
+  .badge-warn {
+    color: var(--state-warn);
+    border: 1px solid rgba(245, 179, 80, 0.55);
+    background: rgba(245, 166, 35, 0.1);
+  }
+
+  /* ---------- Updates ---------- */
+
+  .updates {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+  .updates li {
+    display: grid;
+    gap: 6px 24px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .update-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .updates p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    color: var(--text-muted);
+  }
+  .updates .tag {
+    display: inline-block;
+    margin-right: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--eyebrow);
+    text-transform: uppercase;
+  }
+  .section-foot {
+    margin: 20px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--text-faint);
+  }
+
+  /* ---------- Install ---------- */
+
+  .install-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .path {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 2.4vw, 24px);
+  }
+
+  .path-label {
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--eyebrow);
+  }
+  .path h3 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .path p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    color: var(--text-muted);
+  }
+  .path p + p { margin-top: 10px; }
+  .path ul {
+    margin: 12px 0 0;
+    padding-left: 18px;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+  .path li + li { margin-top: 4px; }
+  .path-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: auto;
+    padding-top: 20px;
+  }
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 42px;
+    padding: 4px 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .first-run { margin-top: clamp(44px, 6vw, 64px); }
+  .first-run h3 {
+    margin: 0;
+    font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .run-steps {
+    display: grid;
+    gap: 22px;
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .run-step {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+  .run-step .num {
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--eyebrow);
+  }
+  .run-step h4 {
+    margin: 0 0 6px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text);
+  }
+  .run-step p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    color: var(--text-muted);
+  }
+
+  .callout {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-top: 28px;
+    padding: 18px 20px;
+    background: rgba(47, 182, 168, 0.07);
+    border: 1px solid rgba(127, 209, 193, 0.32);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-md);
+  }
+  .callout .icon {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    color: var(--accent);
+  }
+  .callout h3 {
+    margin: 0 0 4px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .callout p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.62;
+    color: var(--text-muted);
+  }
+
+  /* ---------- FAQ ---------- */
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .faq-item {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(18px, 2.2vw, 24px);
+  }
+  .faq-item h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .faq-item p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+  .faq-item p + p { margin-top: 8px; }
+  .faq-item code { font-size: 0.8125rem; white-space: normal; overflow-wrap: anywhere; }
+
+  /* ---------- Support ---------- */
+
+  .support-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 44px);
+    align-items: center;
+  }
+  .support-copy h2 { margin-bottom: 12px; }
+  .support-copy p {
+    margin: 0;
+    max-width: 56ch;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+  .support-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+  }
+  .support-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 2.5vw, 26px);
+  }
+  .support-card h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .support-card p {
+    margin: 0 0 16px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  /* ---------- Footer ---------- */
+
+  .site-footer {
+    padding-block: 48px 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 28px 40px;
+  }
+  .footer-brand { max-width: 360px; }
+  .footer-brand .brand { margin-bottom: 10px; }
+  .footer-brand .brand img { width: 96px; height: 26px; }
+  .footer-brand p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-faint);
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    font-size: 0.875rem;
+  }
+  .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 4px 0;
+    color: var(--text-muted);
+    text-decoration-color: rgba(164, 183, 188, 0.4);
+  }
+  .footer-nav a:hover { color: var(--text); }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 28px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-faint);
+  }
+  .footer-bottom p { margin: 0; }
+  .footer-bottom .disclaimer { color: var(--text-muted); }
+
+  /* ---------- Responsive ---------- */
+
+  @media (max-width: 819px) {
+    .nav-anchor { display: none; }
+    .nav { gap: 8px; }
+  }
+
+  @media (max-width: 479px) {
+    .header-inner { gap: 10px; }
+    .brand img { width: 97px; height: 26px; }
+    .nav-link, .nav-ext { padding: 0 4px; }
+    .nav-kofi { padding: 0 10px; }
+    .cta-row .btn { flex: 1 1 100%; }
+    .report-badge { margin-top: 2px; }
+    .meta { column-gap: 14px; }
+    .meta li::after { display: none; }
+  }
+
+  @media (max-width: 339px) {
+    .header-inner { gap: 8px; }
+    .brand img { width: 90px; height: 24px; }
+    .nav { gap: 6px; }
+    .nav-ext .icon { display: none; }
+    .nav-kofi { padding: 0; min-width: 42px; min-height: 42px; }
+    .nav-kofi-label { display: none; }
+  }
+
+  @media (max-width: 719px) {
+    .shot-frame::after { display: none; }
+    .shot { margin-inline: auto; }
+  }
+
+  @media (min-width: 640px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .faq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  }
+
+  @media (min-width: 860px) {
+    .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .install-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .support-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+  }
+
+  @media (min-width: 960px) {
+    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .hero-grid {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: clamp(40px, 5vw, 56px);
+    }
+    .run-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+    .updates li { grid-template-columns: minmax(210px, 0.36fr) minmax(0, 1fr); }
+  }
+
+  @media (max-width: 639px) {
+    .card { padding: 20px; }
+    .report { padding: 20px; }
+    .faq-item { padding: 18px; }
+    .path { padding: 20px; }
+  }
+
+  /* ---------- Reduced motion ---------- */
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+</head>
+<body id="top">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Inline icon sprite (no external requests) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <symbol id="i-import" viewBox="0 0 24 24">
+    <path d="M12 3v11"/>
+    <path d="m7.5 9.5 4.5 4.5 4.5-4.5"/>
+    <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+  </symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24">
+    <path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3z"/>
+    <path d="M14.7 6.3 17 4l3 3-2.3 2.3"/>
+  </symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24">
+    <path d="m12 3 9 5-9 5-9-5z"/>
+    <path d="m3 12 9 5 9-5"/>
+    <path d="m3 16 9 5 9-5"/>
+  </symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24">
+    <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/>
+    <path d="m4 7.5 8 4.5 8-4.5"/>
+    <path d="M12 12v9"/>
+  </symbol>
+  <symbol id="i-export" viewBox="0 0 24 24">
+    <path d="M12 15V4"/>
+    <path d="m7.5 8.5 4.5-4.5 4.5 4.5"/>
+    <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+  </symbol>
+  <symbol id="i-file" viewBox="0 0 24 24">
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+    <path d="M14 3v5h5"/>
+    <path d="M9 13h6"/>
+    <path d="M9 17h6"/>
+  </symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24">
+    <path d="m5 7 4 4-4 4"/>
+    <path d="M12 16h7"/>
+    <rect x="3" y="4" width="18" height="16" rx="2"/>
+  </symbol>
+  <symbol id="i-move" viewBox="0 0 24 24">
+    <path d="M12 3v18"/>
+    <path d="M3 12h18"/>
+    <path d="m9 6 3-3 3 3"/>
+    <path d="m9 18 3 3 3-3"/>
+    <path d="m6 9-3 3 3 3"/>
+    <path d="m18 9 3 3-3 3"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3 20 6v6c0 4.5-3.4 7.6-8 9-4.6-1.4-8-4.5-8-9V6z"/>
+    <path d="m8.5 12 2.4 2.4 4.6-4.8"/>
+  </symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20.3s-7.6-4.5-7.6-10.1a4.4 4.4 0 0 1 7.6-3 4.4 4.4 0 0 1 7.6 3c0 5.6-7.6 10.1-7.6 10.1z"/>
+  </symbol>
+  <symbol id="i-external" viewBox="0 0 24 24">
+    <path d="M14 4h6v6"/>
+    <path d="M20 4 11 13"/>
+    <path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24">
+    <path d="M12 4v11"/>
+    <path d="m7.5 11 4.5 4.5 4.5-4.5"/>
+    <path d="M5 20h14"/>
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 11v5"/>
+    <path d="M12 8h.01"/>
+  </symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24">
+    <path d="M10.3 4.2 2.6 17.5a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/>
+    <path d="M12 9v4"/>
+    <path d="M12 17h.01"/>
+  </symbol>
+</svg>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Fettle — back to top">
+      <img src="assets/logo-lockup-dark.svg" width="105" height="28" alt="Fettle">
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-link nav-anchor" href="#features">Features</a>
+      <a class="nav-link nav-anchor" href="#repair">Repair</a>
+      <a class="nav-link nav-anchor" href="#updates">Updates</a>
+      <a class="nav-link nav-anchor" href="#install">Install</a>
+      <a class="nav-link nav-anchor" href="#faq">FAQ</a>
+      <a class="nav-link nav-ext" href="https://github.com/sheppe/Fettle">
+        GitHub
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#i-external"/></svg>
+      </a>
+      <a class="nav-kofi" href="https://ko-fi.com/sheppe" aria-label="Support on Ko-fi">
+        <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+        <span class="nav-kofi-label">Ko-fi</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Open source · MIT · 3D-print repair &amp; editing</p>
+        <h1 id="hero-title">Fettle</h1>
+        <p class="tagline">Repair. Reshape. Print.</p>
+        <p class="lead">An open-source desktop tool for fixing, combining and lightly editing 3D-printable models: honest mesh repair plus a light modeling workbench in the spirit of 3D Builder — native Rust (egui + wgpu), with a headless CLI.</p>
+        <div class="status-row">
+          <span class="status-pill">0.2.0 preview · beta</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/sheppe/Fettle">
+            View on GitHub
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-external"/></svg>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/sheppe/Fettle/releases">Releases</a>
+          <a class="btn btn-secondary" href="https://github.com/sheppe/Fettle/blob/main/docs/user-guide.md">User guide</a>
+          <p class="cta-note">Prebuilt packages are attached to Releases when published.</p>
+        </div>
+        <ul class="meta" role="list">
+          <li>MIT license</li>
+          <li>No telemetry</li>
+          <li>Rust · egui + wgpu</li>
+          <li>Desktop app + CLI</li>
+        </ul>
+      </div>
+
+      <figure class="shot">
+        <div class="shot-frame">
+          <img src="assets/hero.png" width="1280" height="800" alt="Fettle desktop app with a box and cylinder on the print bed">
+        </div>
+        <figcaption><strong>Fettle on the print bed:</strong> a box and cylinder on the gridded print area, with the Objects and Properties panels and the status-bar diagnostics visible (fixture capture).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section band" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Features</p>
+        <h2 id="features-title">A repair tool that also lets you make the fix</h2>
+        <p class="section-intro">Fettle reads the formats 3D printing actually uses, repairs broken meshes with a plain-language report, and gives you enough modeling tools to get a printable result without switching apps. Every UI action goes through the same transactional command engine as the headless CLI.</p>
+      </header>
+
+      <ul class="cards" role="list">
+        <li class="card">
+          <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-import"/></svg></span>
+          <h3>Import &amp; export</h3>
+          <p>Read STL (binary + ASCII), OBJ, PLY (ASCII/binary, colours) and 3MF (multi-item, colours, production-extension paths). Export STL, OBJ or 3MF with units and scope — Fettle checks watertightness before writing.</p>
+        </li>
+        <li class="card">
+          <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-wrench"/></svg></span>
+          <h3>Honest repair report</h3>
+          <p>A plain-language <code>Found</code> / <code>Fixed</code> / <code>Could not fix</code> / <code>Result</code> report: what was found, what was fixed, and what could not be fixed. No silent successes — a mesh with remaining blocking issues is never called printable.</p>
+        </li>
+        <li class="card">
+          <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"/></svg></span>
+          <h3>Combine booleans</h3>
+          <p><strong>Merge</strong>, <strong>Subtract</strong> and <strong>Intersect</strong> two or more solids. The first selected object is kept as the <code>primary</code>; booleans carry inherited-issue notes and auto deep-repair when the normal pass leaves blocking issues.</p>
+        </li>
+        <li class="card">
+          <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-cube"/></svg></span>
+          <h3>Build &amp; edit</h3>
+          <p>Six primitives, Move/Rotate/Scale gizmo with numeric fields and snapping, Cut, Hollow, Simplify, Emboss text, Settle on a face, Image to Lithophane, and colour. Proportions can be locked; long ops run in the background with progress and cancel.</p>
+        </li>
+        <li class="card">
+          <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-export"/></svg></span>
+          <h3>Export with a check</h3>
+          <p>Choose format, units and scope (Selection or All visible). The Export dialog shows the resolved <code>Save to</code> destination; if the mesh is not watertight it warns plainly and offers <strong>Repair first</strong> or <strong>Export anyway</strong>.</p>
+        </li>
+        <li class="card">
+          <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-file"/></svg></span>
+          <h3>Projects</h3>
+          <p>Save and reopen <code>.fettle</code> scenes — objects, groups, transforms, colours and meshes. Undo/redo is transactional, so an operation either completes or leaves the scene unchanged.</p>
+        </li>
+        <li class="card">
+          <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-terminal"/></svg></span>
+          <h3>Headless CLI</h3>
+          <p><code>fettle repair</code>, <code>combine</code>, <code>convert</code> and scripted <code>fettle run</code> with <code>--json</code> reports and exit codes (<code>0</code> success, <code>1</code> remaining issues or runtime failure, <code>2</code> usage/IO/parse error).</p>
+        </li>
+        <li class="card">
+          <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-move"/></svg></span>
+          <h3>Navigation that fits your habits</h3>
+          <p>Three presets — <strong>Fusion 360</strong> (default), <strong>Blender</strong>, <strong>SolidWorks</strong> — with left mouse never moving the camera, cursor-anchored zoom, a clickable compass, and Fit view on <code>F6</code> or the toolbar.</p>
+        </li>
+        <li class="card">
+          <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+          <h3>Local &amp; private</h3>
+          <p>Everything runs on your machine: no accounts, no cloud, no telemetry, and no network code in the app. Your models are ordinary files on disk.</p>
+        </li>
+      </ul>
+
+      <div class="cli-panel" aria-labelledby="cli-title">
+        <h3 id="cli-title">One command engine, two surfaces</h3>
+        <p class="panel-note">Repair, boolean, convert or script a workflow from the terminal — the same engine drives the app.</p>
+<pre tabindex="0" role="region" aria-label="Fettle CLI example commands"><code># repair a mesh and write a plain-language report (no -o = report only)
+fettle repair broken.stl -o fixed.stl --json report.json
+
+# subtract b from a, merge two solids, convert formats
+fettle combine body.stl hole.stl --op subtract -o cut.stl
+fettle combine a.stl b.stl --op merge -o merged.stl
+fettle convert model.stl -o model.3mf
+
+# scripted modeling (import, primitives, booleans, cut, hollow, emboss, export…)
+fettle run workflow.json -o out</code></pre>
+      </div>
+
+      <figure class="shot shot-wide workflow-figure">
+        <div class="shot-frame">
+          <img src="assets/workflow.png" width="1280" height="800" alt="Fettle viewport showing part_a_bottom, an L-shaped bracket with a circular recess, in flat shading on the print-bed grid">
+        </div>
+        <figcaption><strong>Scripted workflow fixture:</strong> <code>part_a_bottom</code> (1,274 triangles), an L-shaped bracket with a circular recess, after the phase-4 full-workflow script — repaired and edited through the command engine, shown in flat shading. The capture shows the phase-4 UI chrome.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Honesty / Repair -->
+  <section class="section" id="repair" aria-labelledby="repair-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Honest repair</p>
+        <h2 id="repair-title">Repair you can trust — no silent successes</h2>
+        <p class="section-intro">Repair output is written the way a print shop would say it: what was found, what was fixed, what remains, and whether the mesh is actually watertight. Warnings are labelled and counted separately from blocking issues. If anything blocking remains, the result says so — and the deep-repair pass says why it stopped.</p>
+      </header>
+
+      <ul class="honesty-points" role="list">
+        <li><strong>Blocking vs advisory:</strong> self-intersections, open holes, non-manifold edges and vertices are blocking. Thin walls and disconnected pieces are warnings — reported, never counted as fixes and never hidden.</li>
+        <li><strong>Checked to 2,000,000 triangles:</strong> repair runs the self-intersection check for meshes up to 2,000,000 triangles. Above that, the report prints <code>Note: self-intersections were not checked for meshes above 2,000,000 triangles.</code></li>
+        <li><strong>Deep repair explains itself:</strong> iterative deep repair (<code>Try deep repair (slower)</code> / <code>--deep</code>) records a stop reason — <code>clean</code>, <code>no_progress</code>, <code>round_budget</code> or <code>time_budget</code> — and adds a plain <code>Note:</code> when it stops without progress.</li>
+        <li><strong>No clean claim while blocking pairs remain:</strong> <code>Mesh is watertight</code> describes topology only; when intersecting pairs remain blocking, the result is <code>Partially repaired</code> with <code>Mesh is watertight but not cleanly printable.</code> — never <code>Repaired</code>.</li>
+      </ul>
+
+      <div class="report-grid">
+        <article class="report" aria-labelledby="report-ship-title">
+          <div class="report-head">
+            <h3 id="report-ship-title">Ship model — repaired clean</h3>
+            <span class="report-badge badge-ok">Repaired</span>
+          </div>
+          <p class="report-meta">DnD_-_Ship_2.stl · 24,918 → 24,858 triangles · ~2.1 s · exit 0</p>
+          <div class="report-lines">
+            <p class="r-found">Found 29 self-intersections (blocking) — faces pass through each other.</p>
+            <p class="r-fixed">Fixed: resolved 29 self-intersections (rebuilt 4 seam zones).</p>
+            <p class="r-found">Found 12 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).</p>
+            <p class="r-fixed">Fixed: resolved 12 non-manifold vertices.</p>
+            <p class="r-result">Result: Repaired — 2 found, 2 fixed, 0 remaining. Mesh is watertight. Warning: thin walls — thinnest 0.01 mm &lt; 0.8 mm.</p>
+          </div>
+          <p class="report-foot">0 intersecting pairs · 0 non-manifold vertices · 3 disconnected pieces left unchanged · 360 thin-wall areas (advisory). The local seam-zone rebuild (<code>remesh_seam_zones</code> ×4) replaced 155 faces with 95 clean faces in 8 components; every result is validated and rolled back on mismatch.</p>
+        </article>
+
+        <article class="report" aria-labelledby="report-owl-title">
+          <div class="report-head">
+            <h3 id="report-owl-title">Owlbear cub — topology closed, pairs still blocking</h3>
+            <span class="report-badge badge-warn">Partially repaired</span>
+          </div>
+          <p class="report-meta">Owlbear_Cub_01_32mm.stl · 1,600,010 triangles · 4 shells · exit 1</p>
+          <div class="report-lines">
+            <p class="r-unfixed">Could not fix: 785 found, 1029 remain after repair (blocking) — intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.</p>
+            <p class="r-result">Result: Partially repaired — 8 found, 7 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls — thinnest 0.01 mm &lt; 0.8 mm. Note: deep repair stopped after 3 rounds — no further progress: 1029 self-intersections (blocking) remain.</p>
+          </div>
+          <p class="report-foot">Deep repair split the 12 remaining bowtie vertices at completion, closing topology (24 → 0 non-manifold vertices; 0 boundary/non-manifold edges). <strong>1,029 intersecting pairs are still reported blocking — the model is never called clean.</strong> The <code>deep.watertight</code> JSON field is the strict-topology flag, not a clean claim.</p>
+        </article>
+      </div>
+
+      <p class="section-foot">Dense, diffuse overlap cases like the owlbear cub honestly stay partial until the f32-stable solver research lands. Full copy rules and the CLI/JSON reference live in the <a href="https://github.com/sheppe/Fettle/blob/main/docs/user-guide.md">user guide</a>.</p>
+    </div>
+  </section>
+
+  <!-- Recent updates -->
+  <section class="section band" id="updates" aria-labelledby="updates-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Recent updates</p>
+        <h2 id="updates-title">What changed in the 0.2.0 preview</h2>
+        <p class="section-intro">Highlights from the last four fix rounds (fix13–fix16), all in the public changelog.</p>
+      </header>
+
+      <ul class="updates" role="list">
+        <li>
+          <p class="update-title"><span class="tag">fix13</span>Large-mesh self-intersection honesty</p>
+          <p>Repair now checks intersecting triangle pairs up to 2,000,000 triangles and reports residual pairs as blocking — <code>Partially repaired</code> / <code>Could not repair</code>, never <code>Repaired</code> while any remain. Above the bound, the unchecked note is explicit.</p>
+        </li>
+        <li>
+          <p class="update-title"><span class="tag">fix13</span>Bowties no longer add pairs</p>
+          <p>Each bowtie vertex split is pair-validated before it is applied; if no candidate is clean the vertex stays unsplit and the report says so. Other repair passes add far fewer intersecting pairs too.</p>
+        </li>
+        <li>
+          <p class="update-title"><span class="tag">fix14</span>Deep repair stops honestly — and says why</p>
+          <p>A deep round is clean only when topology is strictly watertight <em>and</em> checked self-intersections are clean. A no-progress stop appends a <code>Note: deep repair stopped after N rounds …</code> sentence and records <code>deep.stopped</code>; thin-wall advisories stay on closed meshes with residual bowtie pins.</p>
+        </li>
+        <li>
+          <p class="update-title"><span class="tag">fix15</span>Local seam-zone rebuild makes the ship model clean</p>
+          <p>A gated pass rebuilds small localized overlapping-seam defects from a clean internal reference — gated up to 150,000 triangles and 1–100 pairs in 1–8 localized clusters, validated and rolled back on mismatch. The ship model now reaches <code>Repaired</code>: 24,858 tris, 0 intersecting pairs, ~2.1 s.</p>
+        </li>
+        <li>
+          <p class="update-title"><span class="tag">fix16</span>Deep bowtie completion closes topology, reports pairs</p>
+          <p>At deep finalization, remaining bowtie vertices are split under a strict-topology gate. On the owlbear cub, non-manifold vertices go 24 → 0 and topology closes, while 1,029 intersecting pairs remain blocking and disclosed. A new honest selection summary reads <code>Repair: "{name}" — 1 issue remaining (self-intersection)</code>.</p>
+        </li>
+        <li>
+          <p class="update-title"><span class="tag">UI</span>Dialogs scroll, footers stay fixed</p>
+          <p>Every dialog keeps its action buttons in a fixed footer while only the body scrolls, growing to fit the window; long error lines and warnings stay visible. Export shows the real destination in <code>Save to</code>; the start card offers <code>Make a lithophane…</code> directly.</p>
+        </li>
+      </ul>
+
+      <p class="section-foot">Full details and verification notes: <a href="https://github.com/sheppe/Fettle/blob/main/CHANGELOG.md">CHANGELOG</a> · <a href="https://github.com/sheppe/Fettle/blob/main/docs/development.md">development reference</a>.</p>
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section class="section" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Install &amp; build</p>
+        <h2 id="install-title">Get Fettle</h2>
+        <p class="section-intro">Prebuilt packages are published on GitHub Releases; building from source takes a stable Rust toolchain (edition 2024).</p>
+      </header>
+
+      <div class="install-grid">
+        <article class="path" aria-labelledby="path-release-title">
+          <p class="path-label">Option A</p>
+          <h3 id="path-release-title">Prebuilt packages</h3>
+          <p>Attached to <a href="https://github.com/sheppe/Fettle/releases">GitHub Releases</a> when published:</p>
+          <ul>
+            <li><strong>Linux:</strong> tarball, AppImage, Flatpak</li>
+            <li><strong>Windows:</strong> MSI and portable zip (built by the release CI)</li>
+            <li><strong>macOS:</strong> unsigned DMG (built by the release CI)</li>
+          </ul>
+          <p>The 0.2.0 preview is a beta build. Package notes per platform live in the repository docs; the v1.0 tag is held until the human beta field trial closes.</p>
+          <div class="path-actions">
+            <a class="btn btn-primary" href="https://github.com/sheppe/Fettle/releases">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              Releases
+            </a>
+            <a class="text-link" href="https://github.com/sheppe/Fettle/blob/main/docs/user-guide.md">
+              User guide
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-external"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="path" aria-labelledby="path-source-title">
+          <p class="path-label">Option B</p>
+          <h3 id="path-source-title">From source</h3>
+          <p>Requires a stable Rust toolchain (edition 2024). On Linux you also need the usual desktop/wgpu system libraries and a Vulkan or GL driver.</p>
+<pre tabindex="0" role="region" aria-label="Build from source commands"><code>git clone https://github.com/sheppe/Fettle
+cd Fettle
+make build &amp;&amp; make run</code></pre>
+          <p>Or build the workspace directly:</p>
+<pre tabindex="0" role="region" aria-label="Direct cargo build command"><code>cargo build --release --workspace
+./target/release/fettle-app
+./target/release/fettle --help</code></pre>
+          <div class="path-actions">
+            <a class="text-link" href="https://github.com/sheppe/Fettle/blob/main/docs/development.md">
+              Development reference
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-external"/></svg>
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <div class="first-run">
+        <h3>First run</h3>
+        <ol class="run-steps" role="list">
+          <li class="run-step">
+            <span class="num" aria-hidden="true">01</span>
+            <h4>Import a model</h4>
+            <p>Click <strong>Import</strong> or drop a file on the window — STL, OBJ, PLY or 3MF. STL asks for units; <code>mm</code> is the default.</p>
+          </li>
+          <li class="run-step">
+            <span class="num" aria-hidden="true">02</span>
+            <h4>Repair and read the report</h4>
+            <p>If the mesh is not watertight, click <strong>Repair now</strong>, read <code>Found</code> / <code>Fixed</code> / <code>Could not fix</code> / <code>Result</code>, then <strong>Close</strong>. <code>Try deep repair (slower)</code> is offered when blocking issues remain.</p>
+          </li>
+          <li class="run-step">
+            <span class="num" aria-hidden="true">03</span>
+            <h4>Edit and export</h4>
+            <p>Add primitives, combine, cut or reshape; open <strong>File ▸ Export…</strong>, pick format, units and scope, check the destination, and export with a watertight check.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section band" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">FAQ · known limits</p>
+        <h2 id="faq-title">Straight answers about the beta</h2>
+        <p class="section-intro">Fettle is honest about what it does and what it cannot do yet. These are the limits worth knowing before you print.</p>
+      </header>
+
+      <div class="faq-grid">
+        <article class="faq-item">
+          <h3>Is this v1.0?</h3>
+          <p>No — the current version is <strong>0.2.0</strong>, a beta preview. The v1.0 tag is held until the human beta field trial closes: <strong>50 users</strong> from 3D-printing communities, <strong>≥95%</strong> crash-free sessions, <strong>≥85%</strong> measured repair success and <strong>0 P0 data-loss bugs</strong>. The workspace version stays <code>0.2.0</code> until then.</p>
+        </article>
+        <article class="faq-item">
+          <h3>Does it phone home?</h3>
+          <p>No. There is no telemetry, no account system, no cloud service and no network code in the app. Beta feedback comes only from voluntary GitHub issue reports (crash yes/no + repair outcome) and optional attached models or report JSON.</p>
+        </article>
+        <article class="faq-item">
+          <h3>Why does a dense model still say “Partially repaired”?</h3>
+          <p>Because intersecting pairs are still there. Dense, diffuse overlaps — like the 1.6M-triangle owlbear cub with 1,029 blocking pairs — stay partial until the f32-stable solver research lands. Fettle closes what it can and keeps the residual count in the report; it never calls the mesh clean.</p>
+        </article>
+        <article class="faq-item">
+          <h3>What about macOS and Windows?</h3>
+          <p>Windows MSI/zip and macOS DMG packages are produced by the release CI workflow when a release is published. The macOS build is <strong>unsigned</strong> for now; Linux is the reference platform for validation.</p>
+        </article>
+        <article class="faq-item">
+          <h3>Does it check huge meshes for self-intersections?</h3>
+          <p>Up to <strong>2,000,000 triangles</strong>, yes — residual pairs are reported blocking. Above that bound, repair prints <code>Note: self-intersections were not checked for meshes above 2,000,000 triangles.</code> so a skipped check is never a silent clean.</p>
+        </article>
+        <article class="faq-item">
+          <h3>Is Fettle open source? How do I report a problem?</h3>
+          <p>Yes — <strong>MIT</strong> licensed. Source, issues, discussions and releases live on <a href="https://github.com/sheppe/Fettle">GitHub</a>; use the <a href="https://github.com/sheppe/Fettle/issues">issue tracker</a> for bugs and feature requests, and see the <a href="https://github.com/sheppe/Fettle/blob/main/docs/user-guide.md">user guide</a> for usage and troubleshooting.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Support -->
+  <section class="section" id="support" aria-labelledby="support-title">
+    <div class="wrap support-grid">
+      <div class="support-copy">
+        <h2 id="support-title">Support Fettle</h2>
+        <p>Fettle is a spare-time open-source project. If it saves a print — or a model you thought was lost — you can support development on Ko-fi. Bug reports and feature requests are just as valuable: they go straight to the public issue tracker.</p>
+        <div class="support-actions" style="margin-top:22px">
+          <a class="btn btn-kofi" href="https://ko-fi.com/sheppe" aria-label="Support on Ko-fi">
+            <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+            Support on Ko-fi
+          </a>
+          <a class="text-link" href="https://github.com/sheppe/Fettle/issues">
+            Report an issue
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-external"/></svg>
+          </a>
+        </div>
+      </div>
+      <aside class="support-card" aria-labelledby="support-card-title">
+        <h3 id="support-card-title">What the beta needs most</h3>
+        <p>Real-world repair reports from varied printers and files: does the model slice? Did the report match the result? Voluntary issue reports are how the v1.0 gate is measured — no telemetry is collected.</p>
+        <a class="text-link" href="https://github.com/sheppe/Fettle/issues">
+          GitHub issues
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-external"/></svg>
+        </a>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Fettle — back to top">
+          <img src="assets/logo-lockup-dark.svg" width="96" height="26" alt="Fettle">
+        </a>
+        <p>Open-source mesh repair and light modeling for 3D-printable files. Native Rust, desktop app + headless CLI.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Project links">
+        <a href="https://github.com/sheppe/Fettle">GitHub</a>
+        <a href="https://github.com/sheppe/Fettle/blob/main/LICENSE">MIT license</a>
+        <a href="https://github.com/sheppe/Fettle/blob/main/docs/user-guide.md">User guide</a>
+        <a href="https://github.com/sheppe/Fettle/blob/main/CHANGELOG.md">CHANGELOG</a>
+        <a href="https://github.com/sheppe/Fettle/issues">Issues</a>
+        <a href="https://ko-fi.com/sheppe">Ko-fi</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Fettle contributors · MIT</p>
+      <p class="disclaimer">Fettle is an independent open-source project. Repair reports are honest by design — never a silent success.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
