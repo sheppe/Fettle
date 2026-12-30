@@ -1,6 +1,29 @@
 # Phase 3.8-fix 9 (phase3-fix16) — Independent verification (DR16-T3): owlbear cub deep repair — true-clean target
 
-> ## R3 verdict — **PASS at `d86e85e`** (final code pin; 0 open P0/P1/P2)
+> ## Final verdict (R4) — **PASS at `0253c38`** (final code pin; 0 open P0/P1/P2)
+>
+> Final code pin **`0253c38`** = `fix(app): honest repair summary when blocking intersections
+> remain (UX-16-1) (DR16-T2b)` (parent `afcea12`), one commit above the R3 pin `d86e85e`.
+> **Delta is app-only**: `git diff d86e85e 0253c38 -- crates` touches `crates/app/src/lib.rs`
+> only (+311/−12 — per-object repair-summary state); `crates/{repair,geom,kernel,cli,ops,scene,io}`
+> untouched, so the R3 CLI/repair evidence above carries over. Clean `git archive 0253c38`
+> build (2m44s): `r4_pin/fettle` `fd92306fab366ed08938700a9c0afbba9cc01b2b25e3567911716b63785322ec`
+> (differs from R3's `db18aacd…` only by the embedded build-dir path — debuginfo; verified by
+> identical behaviour below), `fettle-app` `610828716d10de0e9054ffb84d7ff140a8ac1e8ed379603a0901fbfd436339e5`.
+> **Tests 383 / 0 failed / 0 ignored** (+5 `phase38_summary_tests`: `report_with_remaining_overrides_fast_watertight_summary`,
+> `no_report_and_clean_report_keep_watertight`, `stale_or_mismatched_report_is_ignored_after_mesh_edit`,
+> `multi_selection_excludes_objects_with_blocking_report_issues`, `multiple_remaining_issues_use_count_and_existing_category_vocabulary`),
+> SPDX 111/0, docs 27/27, fmt/clippy `-D warnings`/layers/license/release build/static audit.
+> **One owner `--deep` at the final pin**: exit 1, wall 100.87 s, deep `{rounds 3, watertight
+> true, no_progress, elapsed 74.09}`, 8/7/1, **1,029 pairs** (own `pair_probe`, strict true,
+> 0 NM, 4 shells), vol 4378.051471398857 (Δ −0.036), thin 223, kernel valid, copy exact,
+> **output sha256 `d52afb4d…` — byte-identical to R3**, core report / result / issues / notes /
+> actions / post all equal to the R3 record (`R4_DELTA OK`, 16/16 comparisons). Determinism
+> stands from R3 (same code path; R3 ran it twice). App binary sanity: `fettle-app --help`
+> exit 0 headless (GUI check is UX R4's). UX R4 on `:20` — see `docs/phase3-fix16/UX_R3_REVIEW.md`
+> and `UX_R4_REVIEW.md` (UX evidence, not claimed here). Details §6. R3 at `d86e85e` below.
+>
+> ## R3 verdict — **PASS at `d86e85e`** (R3 code pin, carried to final `0253c38`; 0 open P0/P1/P2)
 >
 > Clean `git archive d86e85e` build (`fettle` `db18aacd…`, `fettle-app` `fa9e8c94…`) +
 > `phase3_fix16_gate.py --stage after` → **exit 0**: probes **37/37** (35 probe checks + runner),
@@ -59,7 +82,9 @@
 | Gate (`--stage baseline\|after`) | `tools/verify/phase3_fix16_gate.py` | R3: `--stage after` asserts the D-F16-10/11 fallback state (UX_DELTA strings) + controls; baseline branch unchanged (negative self-test history); own `step_fixtures` with ruled-delta-aware pairs rule |
 | Baseline evidence | `tools/verify/results/phase3-fix16/baseline/` | DONE at `940b7bf`: gate PASS — negative self-test 7/7, fixtures 0 deltas, corpus identical, checks PASS (374 tests / SPDX 111/0 / docs 27/27) |
 | R3 evidence | `tools/verify/results/phase3-fix16/after_r3/` | DONE at `d86e85e`: **gate PASS exit 0** — probes 37/37, fixtures 0 unruled deltas, corpus identical, checks PASS (378 tests / SPDX 111/0 / docs 27/27) |
-| This report | `docs/phase3-fix16/VERIFICATION.md` | FINAL — **PASS at `d86e85e`** (true-clean NO-GO documented; fallback verified; 0 open P0/P1/P2) |
+| R4 delta evidence | `tools/verify/results/phase3-fix16/after_r4/` | DONE at `0253c38`: deep rerun identical to R3 (`R4_DELTA OK`, sha `d52afb4d…`), checks PASS (**383 tests** / SPDX 111/0 / docs 27/27) |
+| Delta probe | `tools/verify/phase3_fix16_r4_delta.py` | one owner `--deep` at the final pin, 16-field comparison vs the R3 deep record |
+| This report | `docs/phase3-fix16/VERIFICATION.md` | FINAL — **PASS at `0253c38`** (final code pin; true-clean NO-GO documented; fallback verified; 0 open P0/P1/P2) |
 
 ## 1. Method
 
@@ -367,7 +392,7 @@ Observations recorded while verifying (not findings):
 
 ## 5. Final verdict
 
-**PASS at `d86e85e` (final code pin).** The true-clean objective (D-F16-1/7) is ruled NO-GO
+**PASS at `d86e85e` (R3 code pin; carried to the final pin `0253c38` in §6).** The true-clean objective (D-F16-1/7) is ruled NO-GO
 with measured evidence (D-F16-9; RESEARCH §3/§5.1/§7) and the accepted honest fallback
 (D-F16-10/11) is verified independently: at deep finalization the 12 residual bowtie vertices
 are split, topology closes (NM vertices 24 → 0, strict watertight true, boundary/NM edges/
@@ -384,3 +409,72 @@ clean box), corpus 321 identical and the fixture matrix 0 unruled deltas; gate `
 Baseline negative self-test history (§2) stands. **0 open P0/P1/P2; residuals: none beyond
 the ruled NO-GO limitation and the D-F16-10 pairs trade-off.** UX check 100 real-pointer and
 writer close-out remain with their owners.
+
+## 6. R4 delta — final code pin `0253c38` — PASS
+
+Final code pin **`0253c38`** — `fix(app): honest repair summary when blocking intersections
+remain (UX-16-1) (DR16-T2b)` (parent `afcea12`, above `d86e85e`; UX R3 found UX-16-1 P2 in
+the app right-zone summary after re-import: a repair report with blocking issues remaining
+was overridden by the fast `strict_watertight` diagnosis). Right-sized delta verification
+per the R4 brief — no full gate rerun.
+
+### 6.1 Diff and build
+
+- `git diff d86e85e 0253c38 --stat -- crates`: **`crates/app/src/lib.rs` only** (+311/−12:
+  per-object `RepairSummaryState` tied to object id + `mesh_digest`, single-select summary
+  override, multi-select exclusion count, stale-report pruning, 5 `phase38_summary_tests`).
+  repair / geom / kernel / cli / ops / scene / io untouched → the R3 CLI/repair evidence
+  (§3) carries over.
+- Clean `git archive 0253c38` release build (`fettle-fix16/tester/r4_src`, 2m44s, exit 0):
+
+| Binary | sha256 |
+|---|---|
+| `tester/r4_pin/fettle` | `fd92306fab366ed08938700a9c0afbba9cc01b2b25e3567911716b63785322ec` |
+| `tester/r4_pin/fettle-app` | `610828716d10de0e9054ffb84d7ff140a8ac1e8ed379603a0901fbfd436339e5` |
+
+The `fettle` CLI sha differs from R3 (`db18aacd…`) while its code is unchanged: each binary
+embeds its build-dir path (`…/tester/r3_src` resp. `…/tester/r4_src`, one occurrence each in
+the debuginfo); behaviour is proven identical by the delta run below (byte-identical output
+and equal core report).
+
+### 6.2 Owner `--deep` at `0253c38` (`after_r4/owner_deep_r4.json`, `phase3_fix16_r4_delta.py`)
+
+| quantity | R3 `d86e85e` | R4 `0253c38` |
+|---|---|---|
+| exit / status | 1 / `partially_repaired` | **1 / `partially_repaired`** |
+| counts | 8 found / 7 fixed / 1 remaining | **8 / 7 / 1** |
+| deep | 3 rounds, watertight true, `no_progress`, elapsed 74.71 s | **3 rounds, watertight true, `no_progress`, elapsed 74.09 s** |
+| wall | 100.42 s | **100.87 s** |
+| pairs (own `pair_probe`) | 1,029 (823 faces) | **1,029**, strict true, 0 NM, 4 shells |
+| volume / thin / kernel | 4378.051471398857 / 223 / valid | **identical** |
+| output sha256 | `d52afb4d…dd2` | **`d52afb4d2556a6a0faaab52c1f7753d1da95998d6a7f21a422cb10abfc1d9dd2`** — same |
+
+`R4_DELTA OK`: 16/16 comparisons against the R3 deep record — output sha, core report,
+result object, issues, notes, actions, post, pre, pairs, strict, shell stats, volume Δ,
+exit, result sentence — all equal. Determinism stands from R3 (two full deep runs
+byte-identical at the same code path; the R4 run reproduces the same sha).
+
+### 6.3 Tests / hygiene at `0253c38` (clean `r4_src`, `after_r4/gate.json` step `checks`, 301.8 s — PASS)
+
+- `cargo test --workspace`: **383 passed / 0 failed / 0 ignored** (378 + 5 new
+  `phase38_summary_tests`): `report_with_remaining_overrides_fast_watertight_summary`,
+  `no_report_and_clean_report_keep_watertight`,
+  `stale_or_mismatched_report_is_ignored_after_mesh_edit`,
+  `multi_selection_excludes_objects_with_blocking_report_issues`,
+  `multiple_remaining_issues_use_count_and_existing_category_vocabulary` — all ok.
+- fmt ✓, clippy `-D warnings` ✓, layers ✓, license ✓, SPDX **111 / 0 missing** ✓, docs
+  **27/27** ✓, release build ✓, static audit ✓.
+- App sanity (non-GUI): `fettle-app --help` exits 0 headless and prints the usage block.
+  GUI/real-pointer evidence for UX-16-1 is UX R4's (`docs/phase3-fix16/UX_R3_REVIEW.md`,
+  `UX_R4_REVIEW.md`).
+
+### 6.4 Verdict
+
+**PASS at `0253c38` (final code pin).** The only change above the R3-verified pin is the
+app-side repair-summary fix (UX-16-1): the CLI/repair pipeline is unchanged and a fresh
+owner `--deep` run at the final pin reproduces the R3 result byte-for-byte
+(`d52afb4d…`, exit 1 `partially_repaired` 8/7/1, 1,029 pairs blocking, strict topology,
+0 NM vertices, 4 shells, volume 4378.051471398857, thin 223, exact copy); workspace tests
+grew 378 → 383 with the five new summary tests, SPDX 111/0, docs 27/27. **0 open
+P0/P1/P2.** D-F16-9 true-clean NO-GO and D-F16-10 pairs trade-off stand as documented in
+§3.5; UX check 100 R4 and writer close-out remain with their owners.
