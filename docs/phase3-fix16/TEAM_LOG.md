@@ -63,3 +63,9 @@
   - **VERDICT PASS at `d86e85e`; true-clean NO-GO (D-F16-9) documented; 0 open P0/P1/P2.**
   - Note: sibling pin moved while verifying — `0253c38` app-only (`crates/app/src/lib.rs`); CLI/repair untouched, so CLI evidence stands.
 - **R4 delta brief committed + dispatched** (`briefs/r4-tester.md`): clean build at `0253c38`, app-only diff confirmation, 383 tests, one deep run unchanged sha/copy, VERIFICATION final pin PASS section.
+
+## 2026-12-30 — UX R4 DONE (`679b89f`): **UX-16-1 RESOLVED at `0253c38`**, check 100 final PASS; 0 open UX findings; writer brief ready
+- **@ux-designer R4** — `679b89f` `docs(phase3-fix16): UX R4 — UX-16-1 resolved at 0253c38; check 100 PASS`; app sha `ceaa794a…`; `git diff 0253c38 HEAD -- crates` empty; check_docs 27/27; 9 `shots/r4-*.png`.
+  - Real pointer `:20`: re-imported deep output (`owlbear_deep.fettle`, output sha `d52afb4d…`, no deep re-run) → dialog 562×422 exact §3 copy; **right-zone summary now `Repair: "owlbear_deep" — 1 issue remaining (self-intersection)`** during dialog and after Close (was `watertight`); left status Result sentence unchanged; no other text changed.
+  - Controls: ship clean summary `Repair: "ship_clean" — watertight` + `Checked — 2 warnings, 0 issues to fix…`; clean Box unchanged; **normal raw owlbear summary `Repair: "working" — 1 issue remaining (non-manifold vertex)`** (pre-fix fast-diagnose value, no spurious claim); multi-select deep output + Box → `Repair: 1 of 2 selected objects watertight`. No new findings.
+- Writer R5 brief written (`briefs/r5-writer.md`); dispatch once tester R4 delta lands.
