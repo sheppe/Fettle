@@ -1,0 +1,8 @@
+# Website + README phase — TEAM_LOG
+
+## 2026-12-30 — Scope + R1 dispatched (UX site, engineer Pages workflow/FUNDING, writer README/CHANGELOG)
+
+- **Owner request (verbatim):** *"Can you have the coding team build a website hosted on git? Commit and push when they're done and I'll review it there. Update the readme with recent changes and reference the website too."*
+- **Coordinator baseline checks:** `main` = `e74d2ea` (phase3-fix16 STATUS), tree clean; GitHub API: `has_pages:false`, `homepage:""`, `https://sheppe.github.io/Fettle/` → 404; no `site/` dir in repo; no `.github/FUNDING.yml`; existing `assets/brand/*` (logo lockups, mark, favicons), `assets/icon.svg` (teal `#12595A`/`#2FB6A8`/`#7FD1C1` + amber `#F5A623`), `docs/images/{hero.png,workflow.png}`; reference homepage `~/projects/K2-Camera-Widget/site/index.html` + its `.github/workflows/pages.yml` (configure-pages@v6 / upload-pages-artifact@v5 / deploy-pages@v5) and README `**Homepage:**`/`**Support:**` pattern; `github-pages-homepage` skill standards loaded. Public CI observation (pre-existing, unrelated): windows-latest `export_destination_tests` failing since fix10; bench job failed at `400fca3`; note recorded (D-WEB-6), not fixed here.
+- **Plan + rulings written:** `docs/website/PLAN.md` (D-WEB-1…7), tickets WEB-T1…T5.
+- **R1 dispatched:** `briefs/r1-ux.md` (`@ux-designer` — build `site/index.html` + assets, local DOM sweep/contrast/shots), `briefs/r1-engineer.md` (`@software-engineer` — `.github/workflows/pages.yml` with `enablement: true`, `.github/FUNDING.yml`), `briefs/r1-writer.md` (`@technical-writer` — README recent changes + Homepage/Support/website references + stale-limits fix, CHANGELOG bullet). Tester (WEB-T4) after R1 lands.
