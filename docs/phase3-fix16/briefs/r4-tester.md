@@ -1,0 +1,11 @@
+# R4 brief — @application-tester — final-pin delta check at `0253c38` (app-only change above `d86e85e`)
+
+Repo `/home/sheppe/projects/fettle`, branch `main`. **Final code pin `0253c38`** (`fix(app): honest repair summary when blocking intersections remain (UX-16-1) (DR16-T2b)`; parent `afcea12`; your R3 evidence `6922ab6` + `bf7a52f` at `d86e85e`). UX R4 is verifying the app summary on `:20` in parallel; you cover the build/tests/delta evidence. Read `docs/phase3-fix16/{VERIFICATION.md, ENGINEER_R3_REPORT.md}` (if present) and `docs/phase3-fix16/briefs/r4-ux.md`.
+
+## Tasks (right-sized delta — no full gate rerun needed, one deep run is enough)
+1. Clean `git archive 0253c38` release build: pin `fettle` + `fettle-app` sha256. Confirm the delta `git diff d86e85e 0253c38 --stat -- crates` is **app-only** (`crates/app/src/lib.rs` only; repair/geom/kernel/cli/ops/scene/io untouched) and document that your CLI/repair R3 evidence therefore carries over.
+2. `cargo test --workspace` → expect **383 passed / 0 failed / 0 ignored** (378 + 5 new `phase38_summary_tests`); list the 5 test names; SPDX (111/0), docs 27/27, fmt check, clippy `-D warnings`, layers.
+3. One owner `--deep` release run at `0253c38` (`-o`, `--json`): expect the R3 result unchanged — exit 1, `partially_repaired`, 8/7/1, 1,029 pairs (own `pair_probe`, strict true), 0 NM, 4 shells, vol 4,378.051471398857, thin 223, exact copy, **output sha256 `d52afb4d…`** (same as R3); record wall/deep elapsed; determinism from R3 stands (same code path; state it).
+4. Quick app-binary sanity (non-GUI is fine): app builds; optionally launch `fettle-app --help`/smoke under `:20` only if trivial — UX owns GUI evidence.
+5. **`VERIFICATION.md`:** append an **R4 delta section** — final code pin `0253c38`, app-only diff, 383 tests, deep run unchanged sha/copy, UX R4 result pointer (do not claim UX evidence yourself; write "UX R4 — see UX_R3_REVIEW/UX_R4_REVIEW"), final verdict **PASS at `0253c38`**, 0 open P0/P1/P2 (unless you find a real deviation → F16-N). Update the top verdict block to the final pin.
+6. Commit explicit paths (`test(verify): phase3-fix16 R4 delta at 0253c38 …`, `docs(phase3-fix16): VERIFICATION final pin 0253c38 …`), no push; siblings (UX R4) interleave — stack. Report `STATUS / SUMMARY / FILES / EVIDENCE / FINDINGS / NEXT`.
