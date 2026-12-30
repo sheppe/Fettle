@@ -1,0 +1,76 @@
+{
+ "name": "owlbear_repaired_fix7",
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/fixtures/owlbear_repaired.stl",
+ "sha256": "b4a92c1e0b8eba902abc278f89b492e0a0d1f90aef67340ee57aa33bdfbb5baf",
+ "exit": 0,
+ "wall_s": 7.228,
+ "pair": {
+  "triangles": 1600010,
+  "vertices": 799883,
+  "strict_watertight": true,
+  "signed_volume": 4378.051473729137,
+  "thickness_ready": true,
+  "thickness_ready_expr": true,
+  "diag": {
+   "shells": 4,
+   "inverted_shells": 0,
+   "self_intersections": 0,
+   "self_intersections_checked": false,
+   "watertight": true,
+   "boundary_edges": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_vertices": 0,
+   "inconsistent_edges": 0,
+   "degenerate_triangles": 0,
+   "duplicate_faces": 0,
+   "loose_vertices": 0,
+   "volume": 4378.051473729198
+  },
+  "pairs": {
+   "count": 1055,
+   "distinct_faces": 839,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 4,
+   "negative_volume_shells": 0,
+   "shells": [
+    {
+     "signed_volume": 4378.051099886926,
+     "triangles": 1599948
+    },
+    {
+     "signed_volume": 0.0001972549262397481,
+     "triangles": 38
+    },
+    {
+     "signed_volume": 0.0001700123684010707,
+     "triangles": 14
+    },
+    {
+     "signed_volume": 6.57497714695067e-06,
+     "triangles": 10
+    }
+   ]
+  }
+ },
+ "shells": [
+  {
+   "triangles": 1599948,
+   "signed_volume": 4378.051099886926
+  },
+  {
+   "triangles": 38,
+   "signed_volume": 0.0001972549262397481
+  },
+  {
+   "triangles": 14,
+   "signed_volume": 0.0001700123684010707
+  },
+  {
+   "triangles": 10,
+   "signed_volume": 6.57497714695067e-06
+  }
+ ],
+ "_elapsed_s": 7.38
+}

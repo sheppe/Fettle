@@ -1,0 +1,8 @@
+$ cargo build --release -p fettle-cli -p fettle-app
+exit=0 wall_s=9.961
+--- stdout ---
+
+--- stderr ---
+   Compiling fettle-app v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/r3_src/crates/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.88s
+

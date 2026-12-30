@@ -1,0 +1,462 @@
+{
+ "schema": "fettle.verify.phase3_fix16_gate/1",
+ "started": "2026-12-30T15:02:37-0700",
+ "stage": "after",
+ "head": "afcea12",
+ "fettle_bin": "/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/r3_pin/fettle",
+ "fettle_sha256": "db18aacd83e091fcdc03ddadf20fa0c88617b05eff2d415ef0a3c420fcbfb97e",
+ "pair_probe_sha256": "7c26ebfd4d002198d872adc31eabd537b344cfd1a313886b01f3b260f3d3b9bd",
+ "vol_tol_pct": 0.1,
+ "expected_fail_at_baseline": [
+  "owlbear_deep_exit0",
+  "owlbear_deep_status_repaired",
+  "owlbear_deep_counts_consistent",
+  "owlbear_deep_pairs_zero",
+  "owlbear_deep_strict_topology",
+  "owlbear_deep_stopped_clean",
+  "owlbear_deep_idempotent"
+ ],
+ "git_status_at_start": " M tools/verify/phase3_fix16_gate.py\n M tools/verify/phase3_fix16_probes.py\n?? docs/phase3-fix16/shots/\n?? tools/verify/results/phase3-fix16/after_r3/\n",
+ "steps": {
+  "probes": {
+   "ok": true,
+   "checks": {
+    "owlbear_raw_facts": true,
+    "owlbear_normal_pairs_not_worse": true,
+    "owlbear_normal_no_new_blocking_class": true,
+    "owlbear_normal_honest": true,
+    "owlbear_deep_kernel_valid": true,
+    "owlbear_deep_volume_tolerance": true,
+    "owlbear_deep_deterministic": true,
+    "owlbear_deep_rounds_le5": true,
+    "owlbear_deep_within_budget": true,
+    "owlbear_deep_copy_consistent": true,
+    "owlbear_fix7_recorded": true,
+    "ship_normal_ok": true,
+    "ship_normal_thin_360": true,
+    "ship_deep_raw_ok": true,
+    "ship_rerun_checked": true,
+    "dragon_raw_pairs_unchanged": true,
+    "dragon_repaired_pairs_unchanged": true,
+    "clean_box_ok": true,
+    "owlbear_deep_exit1_partial": true,
+    "owlbear_deep_result_obj": true,
+    "owlbear_deep_topology_closed": true,
+    "owlbear_deep_shells_4": true,
+    "owlbear_deep_post_json": true,
+    "owlbear_deep_stopped_no_progress": true,
+    "owlbear_deep_notes_exact": true,
+    "owlbear_deep_copy_blocking_lines": true,
+    "owlbear_deep_copy_other_lines": true,
+    "owlbear_deep_result_sentence": true,
+    "owlbear_deep_actions": true,
+    "owlbear_deep_rss_le_800mb": true,
+    "owlbear_deep_sha_pinned": true,
+    "owlbear_deep_on_output_noop": true,
+    "owlbear_reimport_state": true,
+    "owlbear_normal_core_unchanged": true,
+    "owlbear_normal_exact": true,
+    "runner_exit_zero": true,
+    "summary_written": true
+   },
+   "notes": {
+    "owlbear_raw_facts": "facts={'triangles': 1599871, 'shells': 14, 'boundary_edges': 430, 'non_manifold_edges': 13, 'non_manifold_vertices': 24, 'duplicate_faces': 4, 'degenerate_triangles': 1, 'inconsistent_edges': 8, 'pairs': 785, 'distinct_faces': 726, 'volume': 4378.087446251624} match=True",
+    "owlbear_normal_pairs_not_worse": "pairs_out=960 baseline=960 (pre 785)",
+    "owlbear_normal_no_new_blocking_class": "new=[] now=['nonmanifold_edges', 'nonmanifold_vertices', 'open_holes', 'self_intersections'] base=['nonmanifold_edges', 'nonmanifold_vertices', 'open_holes', 'self_intersections']",
+    "owlbear_normal_honest": "status=partially_repaired pairs_out=960 boundary=8 nm_vertices=12 result='Result: Partially repaired \u2014 8 found, 5 fixed, 3 remaining (open holes, self-intersections, non-manifold vertices). Mesh is NOT watertight.'",
+    "owlbear_deep_kernel_valid": "kernel={'kernel_checked': True, 'kernel_valid': True, 'kernel_status': 'NoError (volume 4378.051471)', 'geometry_changed': True} status=NoError (volume 4378.051471)",
+    "owlbear_deep_volume_tolerance": "dV=-0.03597485283444257 abs_tol=4.378087446 (0.1% of 4378.087446) ppm=-8.217024734223404",
+    "owlbear_deep_deterministic": "out_equal=True report_equal=True sha=d52afb4d2556a6a0faaab52c1f7753d1da95998d6a7f21a422cb10abfc1d9dd2 rerun=d52afb4d2556a6a0faaab52c1f7753d1da95998d6a7f21a422cb10abfc1d9dd2",
+    "owlbear_deep_rounds_le5": "rounds=3 max=5",
+    "owlbear_deep_within_budget": "wall_s=100.42 deep_elapsed_s=74.709 budget=600.0",
+    "owlbear_deep_copy_consistent": "status=partially_repaired notes=['deep_repair_no_progress'] result='Result: Partially repaired \u2014 8 found, 7 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm. Note: deep repair stoppe'",
+    "owlbear_fix7_recorded": "sha=b4a92c1e0b8eba902abc278f89b492e0a0d1f90aef67340ee57aa33bdfbb5baf pairs=1055 shells=4 vol=4378.051473729137",
+    "ship_normal_ok": "exit=0 tris=24858 vol=690938.4533740707 result='Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.'",
+    "ship_normal_thin_360": "{'areas': 360, 'min_thickness_mm': 0.012, 'threshold_mm': 0.8}",
+    "ship_deep_raw_ok": "exit=0 deep={'rounds': 1, 'watertight': True, 'elapsed_s': 1.898, 'stopped': 'clean'} result='Result: Repaired \u2014 2 found, 2 fixed, 0 remaining. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.'",
+    "ship_rerun_checked": "exit=0 status=checked result='Result: Checked \u2014 2 warnings, 0 issues to fix. Mesh is watertight. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.'",
+    "dragon_raw_pairs_unchanged": "pairs=1401->1401 verdict=partially_repaired",
+    "dragon_repaired_pairs_unchanged": "pairs=1401->1401",
+    "clean_box_ok": "repair=clean deep={'rounds': 1, 'watertight': True, 'elapsed_s': 0.0, 'stopped': 'clean'}",
+    "owlbear_deep_exit1_partial": "exit=1 verdict=partially_repaired result={'status': 'partially_repaired', 'triangles': 1600010, 'watertight': True, 'volume_mm3': 4378.051471398857, 'issues_found': 8, 'issues_fixed': 7, 'issues_remaining': 1, 'warnings': 1, 'simplify': None} line='Result: Partially repaired \u2014 8 found, 7 fixed, 1 remaining (self-intersections). Mesh is watertight '",
+    "owlbear_deep_result_obj": "{'status': 'partially_repaired', 'triangles': 1600010, 'watertight': True, 'volume_mm3': 4378.051471398857, 'issues_found': 8, 'issues_fixed': 7, 'issues_remaining': 1, 'warnings': 1, 'simplify': None}",
+    "owlbear_deep_topology_closed": "pairs=1029 strict=True tris=1600010 diag={'shells': 4, 'boundary_edges': 0, 'non_manifold_edges': 0, 'non_manifold_vertices': 0, 'inconsistent_edges': 0, 'degenerate_triangles': 0, 'duplicate_faces': 0, 'watertight': True}",
+    "owlbear_deep_shells_4": "[10, 14, 38, 1599948]",
+    "owlbear_deep_post_json": "{'input_vertices': 4800030, 'vertices': 799883, 'triangles': 1600010, 'bbox_min': [-65.02545166015625, -25.25112533569336, 0.0], 'bbox_max': [-40.40559005737305, -2.438992500305176, 22.863048553466797], 'bbox_diag': 40.61095885346435, 'boundary_edges': 0, 'non_manifold_edges': 0, 'non_manifold_vertices': 0, 'inconsistent_edges': 0, 'degenerate_triangles': 0, 'duplicate_faces': 0, 'shells': 4, 'inverted_shells': 0, 'loose_vertices': 0, 'self_intersections': 1029, 'self_intersections_checked': True, 'watertight': True, 'volume': 4378.051471398857, 'scale_warning': False, 'unit_warning': None, 'warnings': []}",
+    "owlbear_deep_stopped_no_progress": "{'rounds': 3, 'watertight': True, 'elapsed_s': 74.709, 'stopped': 'no_progress'}",
+    "owlbear_deep_notes_exact": "[{\"code\": \"deep_repair_no_progress\", \"level\": \"info\", \"message\": \"Note: deep repair stopped after 3 rounds \u2014 no further progress: 1029 self-intersections (blocking) remain.\"}]",
+    "owlbear_deep_copy_blocking_lines": "si='Found 785 self-intersections (blocking) \u2014 faces pass through each other.' | 'Could not fix: 785 found, 1029 remain after repair (blocking) \u2014 intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.' | unfixed/1029/{'found_pairs': 785, 'intersecting_pairs': 1029} nm='Found 24 non-manifold vertices (blocking) \u2014 two surface sheets touch at one vertex (bowtie).' | 'Fixed: resolved 24 non-manifold vertices (12 split at completion to close topology).' | fixed/24/{'remaining': 0, 'separated': 8}",
+    "owlbear_deep_copy_other_lines": "{\"open_holes\": {\"found\": \"Found 115 open holes (blocking) \u2014 the mesh is not closed; it cannot be sliced as one solid.\", \"fixed\": \"Fixed: closed 115 open holes during deep repair.\", \"outcome\": \"fixed\", \"count\": 115, \"detail\": {\"boundary_edges\": 0, \"triangles_added\": 174}}, \"flipped_normals\": {\"found\": \"Found 64 flipped faces (warning) \u2014 faces point inward or have conflicting winding, so inside and outside are wrong.\", \"fixed\": \"Fixed: reoriented 64 faces.\", \"outcome\": \"fixed\", \"count\": 64, \"detail\": {\"faces_flipped\": 64, \"inconsistent_edges\": 0, \"inverted_shells\": 0, \"remaining_inconsistent_edges\": 0, \"remaining_inverted_shells\": 0}}, \"duplicate_shells\": {\"found\": \"Found 4 duplicate faces (warning) \u2014 the same surface appears more than once.\", \"fixed\": \"Fixed: removed 4 duplicate faces.\", \"outcome\": \"fixed\", \"count\": 4, \"detail\": {\"duplicate_faces\": 4}}, \"self_intersections\": {\"found\": \"Fo",
+    "owlbear_deep_result_sentence": "got='Result: Partially repaired \u2014 8 found, 7 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm. Note: deep repair stopped after 3 rounds \u2014 no further progress: 1029 self-intersections (blocking) remain.'",
+    "owlbear_deep_actions": "[[\"remove_degenerate_triangles\", 1, \"Removed 1 zero-area or collapsed triangles.\"], [\"remove_duplicate_faces\", 4, \"Removed 4 duplicate faces.\"], [\"remove_nonmanifold_faces\", 19, \"Removed 19 triangles that made edges non-manifold (fins/excess faces).\"], [\"reorient_faces\", 12, \"Reoriented 12 faces so shared edges run in opposite directions.\"], [\"remove_dangling_faces\", 17, \"Removed 17 isolated flake or zero-volume duplicate fragment(s).\"], [\"fill_holes\", 116, \"Filled 116 hole(s) with 174 new triangles.\"], [\"fill_geometry_validation\", 66, \"Validated fill patches against the mesh and accepted patches: chose 0 clean alternative triangulation(s); 66 patch(es) retain 234 intersecting pair(s) to keep the mesh watertight.\"], [\"split_bowtie_vertices\", 8, \"Separated 8 bowtie vertices into independent surface fans (small inward offset so the split survives STL export).\"], [\"split_pinch_vertices\", 7,",
+    "owlbear_deep_rss_le_800mb": "peak_rss_kb=793464 (~775 MiB) cap=820000",
+    "owlbear_deep_sha_pinned": "sha=d52afb4d2556a6a0faaab52c1f7753d1da95998d6a7f21a422cb10abfc1d9dd2 rerun=d52afb4d2556a6a0faaab52c1f7753d1da95998d6a7f21a422cb10abfc1d9dd2 claimed=d52afb4d2556a6a0faaab52c1f7753d1da95998d6a7f21a422cb10abfc1d9dd2",
+    "owlbear_deep_on_output_noop": "exit=1 status=could_not_repair counts=1/0/1 acts=[] pairs=1029 nm=0 faces={'triangles_a': 1600010, 'triangles_b': 1600010, 'identical': 1600010, 'removed': 0, 'added': 0} bytes_equal=False deep={'rounds': 2, 'watertight': True, 'elapsed_s': 50.311, 'stopped': 'no_progress'} notes=['deep_repair_no_progress'] line='Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm. Note: '",
+    "owlbear_reimport_state": "exit=1 status=could_not_repair counts=1/0/1 warns=2 notes=[] line='Result: Could not repair \u2014 1 found, 0 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls \u2014 thinnest 0.01 mm < 0.8 mm.' issues={\"self_intersections\": {\"found\": \"Found 1029 self-intersections (blocking) \u2014 faces pass through each other.\", \"fixed\": \"Could not fix: 1029 self-intersections (blocking) \u2014 repair left all 1029 intersecting triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.\", \"outcome\": \"unfixed\", \"count\": 1029}, \"disconnected_pieces\": {\"found\": \"Found 4 disconnected pieces (warning) \u2014 separate shells in one file; may be intentional.\", \"fixed\": \"Left unchanged: 4 disconnected pieces (warning) \u2014 removing them could delete intended parts.\", \"outcome\": \"unchanged\", \"count\": 4}, \"thin_walls\": {\"found\": \"Found 223 thin-wall areas (warning) \u2014 thinnest wall 0.01 mm, below the 0.80 mm threshold; the print may be fragile or fail.\", \"f",
+    "owlbear_normal_core_unchanged": "core_report equal to baseline",
+    "owlbear_normal_exact": "pairs=960 boundary=8 nm_v=12 tris=1600004 result={'status': 'partially_repaired', 'triangles': 1600004, 'watertight': False, 'volume_mm3': 4378.051471772235, 'issues_found': 8, 'issues_fixed': 5, 'issues_remaining': 3, 'warnings': 0, 'simplify': None}"
+   },
+   "wall_s": 0.0,
+   "exit": 0,
+   "stage": "after",
+   "reused_summary": true,
+   "fettle_sha256": "db18aacd83e091fcdc03ddadf20fa0c88617b05eff2d415ef0a3c420fcbfb97e",
+   "owner_sha256": "36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df",
+   "vol_tol_abs": 4.378087446,
+   "vol_tol_pct": 0.1,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "elapsed_s": 0.14
+  },
+  "corpus_sweep": {
+   "ok": true,
+   "checks": {
+    "sweep_exit_zero": true,
+    "all_files_attempted": true,
+    "no_timeouts": true,
+    "no_errors": true,
+    "baseline_sweep_present": true,
+    "no_unexplained_status_deltas": true,
+    "no_zero_remaining_nonwatertight": true,
+    "no_partial_with_zero_remaining": true,
+    "all_deltas_listed": true
+   },
+   "wall_s": 1.389,
+   "corpus_files": 321,
+   "attempted": 321,
+   "status_histogram": {
+    "checked": 20,
+    "clean": 26,
+    "flagged": 25,
+    "repaired": 250
+   },
+   "verdict_histogram": {
+    "checked": 20,
+    "clean": 26,
+    "flagged": 25,
+    "repaired": 250
+   },
+   "exit_histogram": {
+    "0": 321
+   },
+   "kernel_valid_histogram": {
+    "True": 321
+   },
+   "timeouts": [],
+   "errors": [],
+   "zero_remaining_nonwatertight_or_kernel_invalid": [],
+   "partial_or_could_not_with_zero_remaining": [],
+   "baseline_histogram": {
+    "checked": 20,
+    "clean": 26,
+    "flagged": 25,
+    "repaired": 250
+   },
+   "baseline_sweep_fettle_sha256": "df52322abd055a53a63afb748d2e35414d2a79869842321ed4b96eda0323764d",
+   "deltas": [],
+   "unexplained_deltas": [],
+   "elapsed_s": 1.4
+  },
+  "checks": {
+   "ok": true,
+   "checks": {
+    "fmt": true,
+    "clippy": true,
+    "layers": true,
+    "license": true,
+    "spdx_pass": true,
+    "docs_pass": true,
+    "docs_27": true,
+    "workspace_tests": true,
+    "release_build": true,
+    "static_audit": true
+   },
+   "checks_root": "/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/r3_src",
+   "corpus_symlinked_for_docs": true,
+   "docs_summary": "27/27",
+   "spdx_files_checked": 111,
+   "spdx_missing": 0,
+   "workspace_tests": {
+    "passed": 378,
+    "failed": 0,
+    "ignored": 0
+   },
+   "items": {
+    "fmt": {
+     "exit": 0,
+     "wall_s": 0.94,
+     "tail": ""
+    },
+    "clippy": {
+     "exit": 0,
+     "wall_s": 55.3,
+     "tail": "x v0.8.12\n    Checking core_detect v1.0.0\n   Compiling crossbeam-epoch v0.9.21\n   Compiling crossbeam-deque v0.8.8\n   Compiling rayon-core v1.13.0\n    Checking fettle-cli v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/r3_src/crates/cli)\n    Checking rayon v1.12.0\n    Checking egui-wgpu v0.37.0\n    Checking proptest v1.12.0\n    Checking eframe v0.37.0\n    Checking egui_kittest v0.37.0\n    Checking fettle-bench v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/r3_src/crates/bench)\n    Checking fettle-corpusgen v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/r3_src/crates/corpusgen)\n    Checking xtask v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/r3_src/xtask)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 55.15s\n"
+    },
+    "layers": {
+     "exit": 0,
+     "wall_s": 3.199,
+     "tail": "xtask layers: OK \u2014 10 core crate(s) checked, no UI dependencies (fettle-bench, fettle-cli, fettle-corpusgen, fettle-geom, fettle-io, fettle-kernel, fettle-ops, fettle-repair, fettle-scene, xtask).\n  rule: core crates must not depend on egui/eframe/wgpu/winit or UI shell crates\n"
+    },
+    "license": {
+     "exit": 0,
+     "wall_s": 0.058,
+     "tail": "license-headers: scanned 111 Rust files under crates, xtask, fuzz/ (target/ excluded)\nPASS Cargo.toml [workspace.package] license = \"MIT\"\nPASS LICENSE contains 'MIT License'\nRESULT: PASS \u2014 111/111 files with SPDX, 0 missing\n"
+    },
+    "spdx": {
+     "exit": 0,
+     "wall_s": 0.063,
+     "tail": "PASS directory_exists:crates \nPASS directory_exists:xtask \nPASS directory_exists:fuzz \nPASS spdx_header_all_rs_first_2_lines \nPASS workspace_package_license_mit \nPASS license_file_exists \nPASS license_contains_MIT_License \nSPDX CHECK: PASS \u2014 111 rs files, 0 missing headers\n"
+    },
+    "docs": {
+     "exit": 0,
+     "wall_s": 0.139,
+     "tail": " code_of_conduct_mentions_Contributor_Covenant \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/bug_report.yml \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/feature_request.yml \nPASS issue_template_exists:.github/ISSUE_TEMPLATE/config.yml \nPASS bug_report_yaml_parses \nPASS bug_report_has_crash_yes_no_field \nPASS bug_report_has_repair_outcome_field \nPASS issue_config_yaml_parses \nPASS changelog_has_unreleased \nPASS changelog_has_0_1_0 \nPASS readme_hero_image_exists_nonempty \nPASS doc_exists:docs/phase4/BETA_PLAN.md \nPASS doc_exists:docs/RELEASE_CHECKLIST.md \nPASS doc_exists:docs/releases/v1.0.0.md \nPASS beta_plan_states_95pct_crash_free \nPASS beta_plan_states_85pct_repair_success \nPASS beta_plan_states_P0_data_loss \nPASS beta_plan_states_no_telemetry \nDOCS CHECK: PASS \u2014 27/27 checks\n"
+    },
+    "test": {
+     "exit": 0,
+     "wall_s": 260.313,
+     "tail": "out/project-6fb9532d2da3f1d4)\n     Running tests/proptest_scene.rs (target/debug/build/fettle-scene/7e392684a25c694e/out/proptest_scene-7e392684a25c694e)\n     Running tests/repair_cancel.rs (target/debug/build/fettle-scene/1991e53ab5cc8919/out/repair_cancel-1991e53ab5cc8919)\n     Running tests/repair_meta.rs (target/debug/build/fettle-scene/4dadaaef7f20e179/out/repair_meta-4dadaaef7f20e179)\n     Running tests/simplify_guard.rs (target/debug/build/fettle-scene/1a15284da08fd9ce/out/simplify_guard-1a15284da08fd9ce)\n     Running unittests src/main.rs (target/debug/build/xtask/92f4ee82a1cb3d8e/out/xtask-92f4ee82a1cb3d8e)\n   Doc-tests fettle_app\n   Doc-tests fettle_geom\n   Doc-tests fettle_io\n   Doc-tests fettle_kernel\n   Doc-tests fettle_ops\n   Doc-tests fettle_repair\n   Doc-tests fettle_scene\n"
+    },
+    "release_build": {
+     "exit": 0,
+     "wall_s": 9.961,
+     "tail": "   Compiling fettle-app v0.2.0 (/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/r3_src/crates/app)\n    Finished `release` profile [optimized + debuginfo] target(s) in 9.88s\n"
+    },
+    "static_audit": {
+     "exit": 0,
+     "wall_s": 0.22,
+     "tail": "f OpReason reason enum (D-F9-12 error mapping; no geometry call)\n  ALLOWED lib.rs:1072 /// `fettle_ops::relief::lithophane` grid clamp + `heightfield_mesh` layout). \u2014 doc/comment reference (not a call)\n  ALLOWED lib.rs:10219 let mut a = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap(); \u2014 test-only code (#[cfg(test)] module)\n  ALLOWED lib.rs:10220 let mut b = fettle_ops::primitives::box_mesh([10.0, 10.0, 10.0]).unwrap(); \u2014 test-only code (#[cfg(test)] module)\n  ALLOWED viewport.rs:1566 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings) \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n  ALLOWED viewport.rs:1685 let mesh = fettle_ops::primitives::sphere_mesh(50.0, seg, rings).unwrap(); \u2014 perf fixture sphere mesh generation only (run_perf/perf_scene)\n"
+    }
+   },
+   "elapsed_s": 330.21
+  },
+  "fixtures": {
+   "ok": true,
+   "checks": {
+    "fixtures_exit_zero": true,
+    "fixtures_present": true,
+    "fixtures_no_problems": true,
+    "fixtures_no_timeouts": true,
+    "fixtures_exit_dragon_raw": true,
+    "fixtures_exit_dragon_repaired": true,
+    "fixtures_exit_owlbear_raw": true,
+    "fixtures_exit_owlbear_repaired": true,
+    "fixtures_exit_cube_spike_120k": true,
+    "fixtures_exit_owlbear_raw_deep": true,
+    "fixtures_exit_dragon_raw_deep": true,
+    "fixtures_exit_cavity_sphere": true,
+    "fixtures_exit_cavity_owl_sub5": true,
+    "fixtures_exit_inverted_sphere": true,
+    "fixtures_exit_clean_cube": true
+   },
+   "exit": 0,
+   "wall_s": 0.0,
+   "reused_summary": true,
+   "deltas": {
+    "dragon_raw": {
+     "ref": [
+      1401,
+      1401
+     ],
+     "now": [
+      1401,
+      1401
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 14.14,
+     "thin": [
+      19
+     ],
+     "changed": false,
+     "allowed": false
+    },
+    "dragon_repaired": {
+     "ref": [
+      1401,
+      1401
+     ],
+     "now": [
+      1401,
+      1401
+     ],
+     "verdict": "could_not_repair",
+     "wall_s": 11.023,
+     "thin": [
+      19
+     ],
+     "changed": false,
+     "allowed": false
+    },
+    "dragon_raw_deep": {
+     "ref": [
+      1401,
+      1401
+     ],
+     "now": [
+      1401,
+      1401
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 21.524,
+     "thin": [
+      19
+     ],
+     "changed": false,
+     "allowed": false
+    },
+    "owlbear_raw": {
+     "ref": [
+      785,
+      960
+     ],
+     "now": [
+      785,
+      960
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 32.643,
+     "thin": [],
+     "changed": false,
+     "allowed": false
+    },
+    "owlbear_raw_deep": {
+     "ref": [
+      785,
+      975
+     ],
+     "now": [
+      785,
+      1029
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 103.765,
+     "thin": [
+      223
+     ],
+     "changed": true,
+     "allowed": true
+    },
+    "owlbear_repaired": {
+     "ref": [
+      1055,
+      1055
+     ],
+     "now": [
+      1055,
+      1055
+     ],
+     "verdict": "could_not_repair",
+     "wall_s": 28.407,
+     "thin": [
+      223
+     ],
+     "changed": false,
+     "allowed": false
+    },
+    "cube_spike_120k": {
+     "ref": [
+      6,
+      6
+     ],
+     "now": [
+      6,
+      6
+     ],
+     "verdict": "could_not_repair",
+     "wall_s": 1.247,
+     "thin": [],
+     "changed": false,
+     "allowed": false
+    },
+    "cavity_sphere": {
+     "ref": {
+      "volume": 31363.279354496583,
+      "verdict": "checked",
+      "shells": 2
+     },
+     "now": {
+      "volume": 31363.279354496583,
+      "verdict": "checked",
+      "shells": 2
+     },
+     "changed": false
+    },
+    "cavity_owl_sub5": {
+     "ref": {
+      "volume": 4110.054449226217,
+      "verdict": "could_not_repair",
+      "shells": 5
+     },
+     "now": {
+      "volume": 4110.054449226217,
+      "verdict": "could_not_repair",
+      "shells": 5
+     },
+     "changed": false
+    },
+    "inverted_sphere": {
+     "ref": {
+      "volume": 33507.634605681844,
+      "verdict": "repaired",
+      "shells": 1
+     },
+     "now": {
+      "volume": 33507.634605681844,
+      "verdict": "repaired",
+      "shells": 1
+     },
+     "changed": false
+    },
+    "clean_cube": {
+     "ref": {
+      "volume": 999.9999999998299,
+      "verdict": "clean",
+      "shells": 1
+     },
+     "now": {
+      "volume": 999.9999999998299,
+      "verdict": "clean",
+      "shells": 1
+     },
+     "changed": false
+    }
+   },
+   "changed": {
+    "owlbear_raw_deep": {
+     "ref": [
+      785,
+      975
+     ],
+     "now": [
+      785,
+      1029
+     ],
+     "verdict": "partially_repaired",
+     "wall_s": 103.765,
+     "thin": [
+      223
+     ],
+     "changed": true,
+     "allowed": true
+    }
+   },
+   "problems": [],
+   "allowed_deltas_keys": [
+    "owlbear_raw_deep:pairs"
+   ],
+   "fettle_sha256": "db18aacd83e091fcdc03ddadf20fa0c88617b05eff2d415ef0a3c420fcbfb97e",
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "elapsed_s": 0.2
+  }
+ },
+ "resumed_from": "2026-12-30T14:53:40-0700",
+ "steps_expected": [
+  "probes",
+  "fixtures",
+  "corpus_sweep",
+  "checks"
+ ],
+ "finished": "2026-12-30T15:02:38-0700",
+ "passed": true
+}

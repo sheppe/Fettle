@@ -69,6 +69,40 @@ SHIP_RESULT = ("Result: Repaired — 2 found, 2 fixed, 0 remaining. Mesh is wate
 SHIP_CHECKED = ("Result: Checked — 2 warnings, 0 issues to fix. Mesh is watertight. "
                 "Warning: thin walls — thinnest 0.01 mm < 0.8 mm.")
 
+# ---- after-state (D-F16-9/10/11): honest forced-bowtie-completion fallback, UX_DELTA exact ----
+DEEP_AFTER_SHA = "d52afb4d2556a6a0faaab52c1f7753d1da95998d6a7f21a422cb10abfc1d9dd2"
+DEEP_AFTER_PAIRS = 1029
+DEEP_AFTER_VOL = 4378.051471398857
+DEEP_AFTER_RSS_CAP_KB = 820000  # ~800 MB (engineer measured 791-792 MB = 774 MiB)
+DEEP_AFTER_RESULT = ("Result: Partially repaired — 8 found, 7 fixed, 1 remaining (self-intersections). "
+                     "Mesh is watertight but not cleanly printable. Warning: thin walls — thinnest 0.01 mm < 0.8 mm. "
+                     "Note: deep repair stopped after 3 rounds — no further progress: 1029 self-intersections (blocking) remain.")
+DEEP_AFTER_NOTE = {"code": "deep_repair_no_progress", "level": "info",
+                   "message": "Note: deep repair stopped after 3 rounds — no further progress: "
+                              "1029 self-intersections (blocking) remain."}
+DEEP_AFTER_ACTION = {"code": "complete_bowtie_splits", "count": 12,
+                     "message": "Split 12 remaining bowtie vertices to close topology; "
+                                "intersecting pairs remain blocking."}
+SI_FOUND_785 = "Found 785 self-intersections (blocking) — faces pass through each other."
+SI_COULD_FIX_785_1029 = ("Could not fix: 785 found, 1029 remain after repair (blocking) — intersecting triangle "
+                         "pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping "
+                         "faces in a modelling tool or run deep repair.")
+NM_FOUND_24 = ("Found 24 non-manifold vertices (blocking) — two surface sheets touch at one vertex (bowtie).")
+NM_FIXED_24_12 = "Fixed: resolved 24 non-manifold vertices (12 split at completion to close topology)."
+DISC_FOUND_14 = ("Found 14 overlapping/disconnected pieces (warning) — separate shells in one file; may be intentional.")
+DISC_FIXED_4 = "Fixed: removed isolated single-triangle flakes and separated pinched sheets; 4 shells remain."
+THIN_FOUND_223 = ("Found 223 thin-wall areas (warning) — thinnest wall 0.01 mm, below the 0.80 mm threshold; "
+                  "the print may be fragile or fail.")
+# re-import of the deep output (normal repair, UX_DELTA §3)
+REIMPORT_RESULT = ("Result: Could not repair — 1 found, 0 fixed, 1 remaining (self-intersections). "
+                   "Mesh is watertight but not cleanly printable. Warning: thin walls — thinnest 0.01 mm < 0.8 mm.")
+REIMPORT_SI_FOUND = "Found 1029 self-intersections (blocking) — faces pass through each other."
+REIMPORT_SI_COULDNOT = ("Could not fix: 1029 self-intersections (blocking) — repair left all 1029 intersecting "
+                        "triangle pairs unchanged. Still the mesh is not a clean solid. Try: fix the overlapping "
+                        "faces in a modelling tool or run deep repair.")
+REIMPORT_DISC_FOUND = ("Found 4 disconnected pieces (warning) — separate shells in one file; may be intentional.")
+REIMPORT_DISC_LEFT = ("Left unchanged: 4 disconnected pieces (warning) — removing them could delete intended parts.")
+
 # Target-state checks: MUST fail at the baseline pin (negative self-test).
 EXPECTED_FAIL_AT_BASELINE = [
     "owlbear_deep_exit0",
@@ -153,7 +187,6 @@ def evaluate_probes(summary, stage="baseline", baseline_summary=None, vol_tol_pc
     vol_tol_abs = OWNER_VOL * vol_tol_pct / 100.0
     raw = p.get("owlbear_raw") or {}
     raw_pair = raw.get("pair") or {}
-    d_raw = raw_pair.get("diag") or {}
 
     # ---- P1 raw facts (control) ----
     add("owlbear_raw_facts",
@@ -180,13 +213,11 @@ def evaluate_probes(summary, stage="baseline", baseline_summary=None, vol_tol_pc
         now_blocking <= base_blocking,
         f"new={sorted(now_blocking - base_blocking)} now={sorted(now_blocking)} base={sorted(base_blocking)}")
     add("owlbear_normal_honest",
-        _line_copy_consistent(n)
-        and (not _result_clean(nrep)
-             or _diag_clean(npo)),
+        _line_copy_consistent(n) and (not _result_clean(nrep) or _diag_clean(npo)),
         f"status={nres.get('status')} pairs_out={npairs} boundary={ndiag.get('boundary_edges')} "
         f"nm_vertices={ndiag.get('non_manifold_vertices')} result={str(n.get('result_line'))[:160]!r}")
 
-    # ---- target-state checks on --deep (must FAIL at baseline) ----
+    # ---- deep run common controls / invariants (must PASS at baseline and after) ----
     d = p.get("owlbear_deep") or {}
     drep = d.get("report") or {}
     dres = drep.get("result") or {}
@@ -194,52 +225,16 @@ def evaluate_probes(summary, stage="baseline", baseline_summary=None, vol_tol_pc
     ddiag = dpo.get("diag") or {}
     dpairs = get(dpo, "pairs", "count")
     ddeep = drep.get("deep") or {}
-    add("owlbear_deep_exit0", d.get("exit") == 0, f"exit={d.get('exit')}")
-    add("owlbear_deep_status_repaired",
-        drep.get("verdict") == "repaired" and dres.get("status") == "repaired"
-        and dres.get("issues_remaining") == 0 and not _blocking_unresolved(drep),
-        f"verdict={drep.get('verdict')} status={dres.get('status')} "
-        f"remaining={dres.get('issues_remaining')} unresolved={_blocking_unresolved(drep)}")
-    add("owlbear_deep_counts_consistent",
-        dres.get("issues_found") == dres.get("issues_fixed") and dres.get("issues_remaining") == 0
-        and isinstance(dres.get("warnings"), int),
-        f"found={dres.get('issues_found')} fixed={dres.get('issues_fixed')} "
-        f"remaining={dres.get('issues_remaining')} warnings={dres.get('warnings')}")
-    add("owlbear_deep_pairs_zero",
-        dpairs == 0 and ddiag.get("self_intersections") == 0 and dpo.get("strict_watertight") is True,
-        f"pairs={dpairs} diag_si={ddiag.get('self_intersections')} strict={dpo.get('strict_watertight')}")
-    add("owlbear_deep_strict_topology",
-        _diag_clean(dpo),
-        str({k: ddiag.get(k) for k in ("boundary_edges", "non_manifold_edges", "non_manifold_vertices",
-                                       "inconsistent_edges", "degenerate_triangles", "duplicate_faces")})
-        + f" strict={dpo.get('strict_watertight')}")
-    add("owlbear_deep_stopped_clean",
-        ddeep.get("stopped") == "clean" and ddeep.get("watertight") is True
-        and 1 <= (ddeep.get("rounds") or 0) <= DEEP_MAX_ROUNDS,
-        f"deep={ddeep}")
-    idem = p.get("owlbear_deep_idempotent") or {}
-    irep = idem.get("report") or {}
-    ipairs = get(idem, "pair_output", "pairs", "count")
-    add("owlbear_deep_idempotent",
-        idem.get("exit") == 0 and get(irep, "result", "status") in ("checked", "clean")
-        and not (irep.get("actions_taken") or [])
-        and get(irep, "result", "issues_found") in (0, None)
-        and ipairs == 0 and get(idem, "pair_output", "strict_watertight") is True,
-        f"exit={idem.get('exit')} status={get(irep, 'result', 'status')} "
-        f"actions={[(a.get('code'), a.get('count')) for a in (irep.get('actions_taken') or [])]} "
-        f"pairs={ipairs} result={str(idem.get('result_line'))[:140]!r}")
-
-    # ---- deep controls / invariants (must PASS at baseline and after) ----
+    rr = d.get("rerun") or {}
+    dvol = d.get("volume") or {}
     add("owlbear_deep_kernel_valid",
         get(d, "kernel", "kernel_checked") is True and get(d, "kernel", "kernel_valid") is True
         and str(drep.get("kernel_status") or "").startswith("NoError"),
         f"kernel={d.get('kernel')} status={drep.get('kernel_status')}")
-    dvol = d.get("volume") or {}
     add("owlbear_deep_volume_tolerance",
         dvol.get("dV") is not None and abs(dvol.get("dV")) <= vol_tol_abs,
         f"dV={dvol.get('dV')} abs_tol={vol_tol_abs} ({vol_tol_pct}% of {OWNER_VOL}) "
         f"ppm={dvol.get('dV_ppm_of_in')}")
-    rr = d.get("rerun") or {}
     add("owlbear_deep_deterministic",
         rr.get("output_equal") is True and rr.get("report_equal") is True,
         f"out_equal={rr.get('output_equal')} report_equal={rr.get('report_equal')} "
@@ -314,6 +309,201 @@ def evaluate_probes(summary, stage="baseline", baseline_summary=None, vol_tol_pc
         and (cbd.get("report") or {}).get("deep", {}).get("stopped") == "clean",
         f"repair={(cb.get('report') or {}).get('verdict')} deep={(cbd.get('report') or {}).get('deep')}")
 
+    # ---- stage-specific target rows ----
+    if stage == "baseline":
+        # true-clean target (D-F16-7 provisional): MUST FAIL at the baseline pin
+        add("owlbear_deep_exit0", d.get("exit") == 0, f"exit={d.get('exit')}")
+        add("owlbear_deep_status_repaired",
+            drep.get("verdict") == "repaired" and dres.get("status") == "repaired"
+            and dres.get("issues_remaining") == 0 and not _blocking_unresolved(drep),
+            f"verdict={drep.get('verdict')} status={dres.get('status')} "
+            f"remaining={dres.get('issues_remaining')} unresolved={_blocking_unresolved(drep)}")
+        add("owlbear_deep_counts_consistent",
+            dres.get("issues_found") == dres.get("issues_fixed") and dres.get("issues_remaining") == 0
+            and isinstance(dres.get("warnings"), int),
+            f"found={dres.get('issues_found')} fixed={dres.get('issues_fixed')} "
+            f"remaining={dres.get('issues_remaining')} warnings={dres.get('warnings')}")
+        add("owlbear_deep_pairs_zero",
+            dpairs == 0 and ddiag.get("self_intersections") == 0 and dpo.get("strict_watertight") is True,
+            f"pairs={dpairs} diag_si={ddiag.get('self_intersections')} strict={dpo.get('strict_watertight')}")
+        add("owlbear_deep_strict_topology", _diag_clean(dpo),
+            str({k: ddiag.get(k) for k in ("boundary_edges", "non_manifold_edges", "non_manifold_vertices",
+                                           "inconsistent_edges", "degenerate_triangles", "duplicate_faces")})
+            + f" strict={dpo.get('strict_watertight')}")
+        add("owlbear_deep_stopped_clean",
+            ddeep.get("stopped") == "clean" and ddeep.get("watertight") is True
+            and 1 <= (ddeep.get("rounds") or 0) <= DEEP_MAX_ROUNDS,
+            f"deep={ddeep}")
+        idem = p.get("owlbear_deep_idempotent") or {}
+        irep = idem.get("report") or {}
+        ipairs = get(idem, "pair_output", "pairs", "count")
+        add("owlbear_deep_idempotent",
+            idem.get("exit") == 0 and get(irep, "result", "status") in ("checked", "clean")
+            and not (irep.get("actions_taken") or [])
+            and get(irep, "result", "issues_found") in (0, None)
+            and ipairs == 0 and get(idem, "pair_output", "strict_watertight") is True,
+            f"exit={idem.get('exit')} status={get(irep, 'result', 'status')} "
+            f"actions={[(a.get('code'), a.get('count')) for a in (irep.get('actions_taken') or [])]} "
+            f"pairs={ipairs} result={str(idem.get('result_line'))[:140]!r}")
+
+    if stage == "after":
+        # D-F16-9/10/11 fallback after-state (UX_DELTA contract, byte-exact) — the true-clean
+        # target rows are documented NO-GO (RESEARCH §7) and are NOT asserted here.
+        by = {i.get("category"): i for i in (drep.get("issues") or [])}
+
+        def I(cat):
+            return by.get(cat) or {}
+
+        add("owlbear_deep_exit1_partial",
+            d.get("exit") == 1 and drep.get("verdict") == "partially_repaired"
+            and dres.get("status") == "partially_repaired"
+            and dres.get("issues_found") == 8 and dres.get("issues_fixed") == 7
+            and dres.get("issues_remaining") == 1 and dres.get("warnings") == 1
+            and not (d.get("result_line") or "").startswith(("Result: Repaired", "Result: Checked")),
+            f"exit={d.get('exit')} verdict={drep.get('verdict')} result={dres} "
+            f"line={str(d.get('result_line'))[:100]!r}")
+        add("owlbear_deep_result_obj",
+            dres.get("triangles") == 1600010 and dres.get("watertight") is True
+            and abs((dres.get("volume_mm3") or 0.0) - 4378.0514713989) < 1e-4,
+            str(dres))
+        add("owlbear_deep_topology_closed",
+            dpo.get("strict_watertight") is True and dpairs == DEEP_AFTER_PAIRS
+            and (dpo.get("pairs") or {}).get("capped") is False
+            and get(dpo, "triangles") == 1600010 and get(dpo, "diag", "shells") == 4
+            and ddiag.get("boundary_edges") == 0 and ddiag.get("non_manifold_edges") == 0
+            and ddiag.get("non_manifold_vertices") == 0 and ddiag.get("inconsistent_edges") == 0
+            and ddiag.get("degenerate_triangles") == 0 and (ddiag.get("duplicate_faces") or 0) == 0
+            and ddiag.get("watertight") is True,
+            f"pairs={dpairs} strict={dpo.get('strict_watertight')} tris={get(dpo, 'triangles')} "
+            f"diag={ {k: ddiag.get(k) for k in ('shells', 'boundary_edges', 'non_manifold_edges', 'non_manifold_vertices', 'inconsistent_edges', 'degenerate_triangles', 'duplicate_faces', 'watertight')} }")
+        sh_tris = sorted((s.get("triangles") for s in ((dpo.get("shell_stats") or {}).get("shells") or [])))
+        add("owlbear_deep_shells_4", sh_tris == [10, 14, 38, 1599948], str(sh_tris))
+        post = drep.get("post") or {}
+        add("owlbear_deep_post_json",
+            post.get("triangles") == 1600010 and post.get("shells") == 4
+            and post.get("self_intersections") == DEEP_AFTER_PAIRS
+            and post.get("self_intersections_checked") is True
+            and post.get("non_manifold_vertices") == 0 and post.get("boundary_edges") == 0
+            and post.get("non_manifold_edges") == 0 and post.get("inconsistent_edges") == 0
+            and post.get("degenerate_triangles") == 0 and (post.get("duplicate_faces") or 0) == 0
+            and post.get("watertight") is True
+            and abs((post.get("volume") or 0.0) - DEEP_AFTER_VOL) < 1e-6
+            and drep.get("kernel_valid") is True,
+            str(post))
+        add("owlbear_deep_stopped_no_progress",
+            ddeep.get("rounds") == 3 and ddeep.get("stopped") == "no_progress"
+            and ddeep.get("watertight") is True,
+            str(ddeep))
+        add("owlbear_deep_notes_exact",
+            (drep.get("notes") or []) == [DEEP_AFTER_NOTE],
+            json.dumps(drep.get("notes"), ensure_ascii=False)[:400])
+        si, nmv, disc, thin_i = I("self_intersections"), I("nonmanifold_vertices"), I("disconnected_pieces"), I("thin_walls")
+        add("owlbear_deep_copy_blocking_lines",
+            si.get("found") == SI_FOUND_785 and si.get("fixed") == SI_COULD_FIX_785_1029
+            and si.get("outcome") == "unfixed" and si.get("count") == DEEP_AFTER_PAIRS
+            and get(si, "detail", "found_pairs") == 785
+            and get(si, "detail", "intersecting_pairs") == DEEP_AFTER_PAIRS
+            and nmv.get("found") == NM_FOUND_24 and nmv.get("fixed") == NM_FIXED_24_12
+            and nmv.get("outcome") == "fixed" and nmv.get("count") == 24
+            and get(nmv, "detail", "remaining") == 0,
+            f"si={si.get('found')!r} | {si.get('fixed')!r} | {si.get('outcome')}/{si.get('count')}/{si.get('detail')} "
+            f"nm={nmv.get('found')!r} | {nmv.get('fixed')!r} | {nmv.get('outcome')}/{nmv.get('count')}/{nmv.get('detail')}")
+        add("owlbear_deep_copy_other_lines",
+            I("open_holes").get("fixed") == "Fixed: closed 115 open holes during deep repair."
+            and I("open_holes").get("outcome") == "fixed" and I("open_holes").get("count") == 115
+            and I("flipped_normals").get("fixed") == "Fixed: reoriented 64 faces."
+            and I("duplicate_shells").get("fixed") == "Fixed: removed 4 duplicate faces."
+            and I("degenerate_triangles").get("fixed") == "Fixed: removed 1 degenerate triangle."
+            and I("nonmanifold_edges").get("fixed") == "Fixed: resolved 13 non-manifold edges (removed 19 fin/excess triangles, filled 116 holes)."
+            and disc.get("found") == DISC_FOUND_14 and disc.get("fixed") == DISC_FIXED_4
+            and disc.get("outcome") == "fixed" and disc.get("count") == 10
+            and get(disc, "detail", "shells_before") == 14 and get(disc, "detail", "shells_after") == 4
+            and thin_i.get("found") == THIN_FOUND_223 and thin_i.get("outcome") == "unchanged"
+            and thin_i.get("count") == 223 and get(thin_i, "detail", "areas") == 223
+            and abs((get(thin_i, "detail", "min_thickness_mm") or 0) - 0.008) < 1e-9
+            and abs((get(thin_i, "detail", "threshold_mm") or 0) - 0.8) < 1e-9,
+            json.dumps({k: {"found": I(k).get("found"), "fixed": I(k).get("fixed"),
+                            "outcome": I(k).get("outcome"), "count": I(k).get("count"),
+                            "detail": I(k).get("detail")} for k in by}, ensure_ascii=False)[:900])
+        add("owlbear_deep_result_sentence", d.get("result_line") == DEEP_AFTER_RESULT,
+            f"got={d.get('result_line')!r}")
+        acts = drep.get("actions_taken") or []
+        add("owlbear_deep_actions",
+            len(acts) == 14 and acts[-1] == DEEP_AFTER_ACTION
+            and any(a.get("code") == "split_bowtie_vertices" and a.get("count") == 8 for a in acts[:-1])
+            and [a.get("code") for a in acts].count("complete_bowtie_splits") == 1,
+            json.dumps([(a.get("code"), a.get("count"), a.get("message")) for a in acts], ensure_ascii=False)[:900])
+        add("owlbear_deep_rss_le_800mb",
+            isinstance(rr.get("peak_rss_kb"), int) and 0 < rr["peak_rss_kb"] <= DEEP_AFTER_RSS_CAP_KB,
+            f"peak_rss_kb={rr.get('peak_rss_kb')} (~{(rr.get('peak_rss_kb') or 0) / 1024:.0f} MiB) cap={DEEP_AFTER_RSS_CAP_KB}")
+        add("owlbear_deep_sha_pinned",
+            d.get("output_sha256") == DEEP_AFTER_SHA and rr.get("output_sha256") == DEEP_AFTER_SHA
+            and rr.get("output_equal") is True and rr.get("report_equal") is True,
+            f"sha={d.get('output_sha256')} rerun={rr.get('output_sha256')} claimed={DEEP_AFTER_SHA}")
+        dd = p.get("owlbear_deep_on_output") or {}
+        ddrep = dd.get("report") or {}
+        ddres = ddrep.get("result") or {}
+        ddacts = ddrep.get("actions_taken") or []
+        ddpo = dd.get("pair_output") or {}
+        ddnotes = [x.get("code") for x in (ddrep.get("notes") or []) if isinstance(x, dict)]
+        add("owlbear_deep_on_output_noop",
+            dd.get("exit") == 1 and ddres.get("status") == "could_not_repair"
+            and not any(a.get("code") == "complete_bowtie_splits" for a in ddacts)
+            and ddacts == []
+            and get(ddpo, "pairs", "count") == DEEP_AFTER_PAIRS
+            and get(ddpo, "diag", "non_manifold_vertices") == 0
+            and ddpo.get("strict_watertight") is True
+            and (dd.get("faces_vs_input") or {}).get("removed") == 0
+            and (dd.get("faces_vs_input") or {}).get("added") == 0
+            and (dd.get("faces_vs_input") or {}).get("identical") == 1600010
+            and "deep_repair_no_progress" in ddnotes
+            and not (dd.get("result_line") or "").startswith(("Result: Repaired", "Result: Checked")),
+            f"exit={dd.get('exit')} status={ddres.get('status')} counts={ddres.get('issues_found')}/"
+            f"{ddres.get('issues_fixed')}/{ddres.get('issues_remaining')} acts={[a.get('code') for a in ddacts]} "
+            f"pairs={get(ddpo, 'pairs', 'count')} nm={get(ddpo, 'diag', 'non_manifold_vertices')} "
+            f"faces={dd.get('faces_vs_input')} bytes_equal={dd.get('bytes_equal_input')} "
+            f"deep={ddrep.get('deep')} notes={ddnotes} line={str(dd.get('result_line'))[:180]!r}")
+        idem = p.get("owlbear_deep_idempotent") or {}
+        irep = idem.get("report") or {}
+        ires = irep.get("result") or {}
+        iby = {i.get("category"): i for i in (irep.get("issues") or [])}
+        ipo = idem.get("pair_output") or {}
+        add("owlbear_reimport_state",
+            idem.get("exit") == 1 and ires.get("status") == "could_not_repair"
+            and ires.get("issues_found") == 1 and ires.get("issues_fixed") == 0
+            and ires.get("issues_remaining") == 1 and ires.get("warnings") == 2
+            and (idem.get("result_line") or "") == REIMPORT_RESULT
+            and not (irep.get("notes") or [])
+            and (iby.get("self_intersections") or {}).get("found") == REIMPORT_SI_FOUND
+            and (iby.get("self_intersections") or {}).get("fixed") == REIMPORT_SI_COULDNOT
+            and (iby.get("self_intersections") or {}).get("outcome") == "unfixed"
+            and (iby.get("self_intersections") or {}).get("count") == DEEP_AFTER_PAIRS
+            and (iby.get("disconnected_pieces") or {}).get("found") == REIMPORT_DISC_FOUND
+            and (iby.get("disconnected_pieces") or {}).get("fixed") == REIMPORT_DISC_LEFT
+            and (iby.get("disconnected_pieces") or {}).get("outcome") == "unchanged"
+            and (iby.get("thin_walls") or {}).get("count") == 223
+            and get(ipo, "pairs", "count") == DEEP_AFTER_PAIRS
+            and get(ipo, "diag", "non_manifold_vertices") == 0
+            and ipo.get("strict_watertight") is True,
+            f"exit={idem.get('exit')} status={ires.get('status')} counts={ires.get('issues_found')}/"
+            f"{ires.get('issues_fixed')}/{ires.get('issues_remaining')} warns={ires.get('warnings')} "
+            f"notes={[x.get('code') for x in (irep.get('notes') or []) if isinstance(x, dict)]} "
+            f"line={str(idem.get('result_line'))[:220]!r} "
+            f"issues={json.dumps({k: {'found': (iby.get(k) or {}).get('found'), 'fixed': (iby.get(k) or {}).get('fixed'), 'outcome': (iby.get(k) or {}).get('outcome'), 'count': (iby.get(k) or {}).get('count')} for k in iby}, ensure_ascii=False)[:800]}")
+        add("owlbear_normal_core_unchanged",
+            bool(base_probes.get("owlbear_normal"))
+            and n.get("core_report") == base_probes.get("owlbear_normal", {}).get("core_report"),
+            "core_report equal to baseline" if n.get("core_report") == base_probes.get("owlbear_normal", {}).get("core_report")
+            else "normal core_report differs from baseline")
+        add("owlbear_normal_exact",
+            npairs == 960 and ndiag.get("boundary_edges") == 8
+            and ndiag.get("non_manifold_vertices") == 12
+            and get(npo, "triangles") == 1600004
+            and (nres.get("status") == "partially_repaired" and nres.get("issues_found") == 8
+                 and nres.get("issues_fixed") == 5 and nres.get("issues_remaining") == 3),
+            f"pairs={npairs} boundary={ndiag.get('boundary_edges')} nm_v={ndiag.get('non_manifold_vertices')} "
+            f"tris={get(npo, 'triangles')} result={nres}")
+
     return {"ok": all(checks.values()), "checks": checks, "notes": notes,
             "vol_tol_abs": vol_tol_abs, "vol_tol_pct": vol_tol_pct}
 
@@ -351,7 +541,82 @@ def step_probes(ctx):
 
 
 def step_fixtures(ctx):
-    return g15.step_fixtures(ctx)
+    """Fix13 fixture matrix at the pin vs the fix15-final reference (identical to the fix15
+    gate step, except that a ruled pairs delta (--allowed-deltas "<probe>:pairs") also
+    permits a rise: D-F16-10 explicitly accepted owlbear_raw_deep 975 -> 1029 blocking.)"""
+    out = ctx["out"] / "fixtures"
+    out.mkdir(parents=True, exist_ok=True)
+    work = ctx["work_dir"] / "fixtures_work"
+    work.mkdir(parents=True, exist_ok=True)
+    summ0 = load_json(out / "summary.json") or {}
+    fsha = sha256_file(ctx["fettle_bin"])
+    reused = bool(ctx.get("reuse_fixtures")) and summ0.get("fettle_sha256") == fsha \
+        and bool(summ0.get("probes"))
+    if reused:
+        r = {"exit": 0, "wall_s": 0.0, "stdout": "", "stderr": "", "timeout": False}
+        summ = summ0
+    else:
+        r = run_cmd(["python3", str(g15.FIX13_PROBES), "--fettle-bin", ctx["fettle_bin"],
+                     "--pair-probe", ctx["pair_probe"], "--fixtures", str(ctx["fixtures_dir"]),
+                     "--out", str(out), "--work", str(work), "--timeout", str(ctx["timeout"])],
+                    ctx["timeout"] * 12 + 600)
+        summ = load_json(out / "summary.json") or {}
+    probes = summ.get("probes") or {}
+    allowed = ctx.get("allowed_deltas") or {}
+    checks, deltas, problems = {}, {}, []
+    for name, (pre_ref, post_ref) in g15.FIX14_REF.items():
+        rec = probes.get(name) or {}
+        pin = get(rec, "pair_input", "data", "pairs", "count")
+        pout = get(rec, "pair_output", "data", "pairs", "count")
+        verdict = get(rec, "report", "verdict")
+        res_line = rec.get("result_line") or ""
+        deltas[name] = {"ref": [pre_ref, post_ref], "now": [pin, pout], "verdict": verdict,
+                        "wall_s": rec.get("wall_s"),
+                        "thin": [i.get("count") for i in (get(rec, "report", "issues") or [])
+                                 if i.get("category") == "thin_walls"],
+                        "changed": [pin, pout] != [pre_ref, post_ref],
+                        "allowed": f"{name}:pairs" in allowed}
+        if pin is None or pout is None:
+            problems.append({"probe": name, "issue": "missing pairs"})
+            continue
+        key = f"{name}:pairs"
+        if pout > post_ref and key not in allowed:
+            problems.append({"probe": name, "issue": f"pairs worse than fix15-final: {pout} > {post_ref}"})
+        if res_line.startswith(("Result: Repaired", "Result: Checked")) and pout > 0:
+            problems.append({"probe": name, "issue": "claims Repaired/Checked with pairs remaining"})
+        if [pin, pout] != [pre_ref, post_ref] and key not in allowed:
+            problems.append({"probe": name, "issue": f"unruled pairs delta {pre_ref}/{post_ref} -> {pin}/{pout}"})
+    for name, ref in g15.FIX14_GEOM_REF.items():
+        rec = probes.get(name) or {}
+        rep = rec.get("report") or {}
+        post = rep.get("post") or {}
+        v_post = post.get("volume")
+        verdict = rep.get("verdict")
+        deltas[name] = {"ref": ref, "now": {"volume": v_post, "verdict": verdict,
+                                            "shells": post.get("shells")},
+                        "changed": (verdict != ref["verdict"]
+                                    or v_post is None or abs(v_post - ref["volume"]) > g15.SMALL_SHELL_TOL
+                                    or post.get("shells") != ref["shells"])}
+        if v_post is None:
+            problems.append({"probe": name, "issue": "missing post volume"})
+            continue
+        if abs(v_post - ref["volume"]) > g15.SMALL_SHELL_TOL:
+            problems.append({"probe": name, "issue": f"volume moved {ref['volume']:.6f} -> {v_post:.6f}"})
+        if verdict != ref["verdict"] or post.get("shells") != ref["shells"]:
+            key = f"{name}:verdict"
+            if key not in allowed:
+                problems.append({"probe": name, "issue": f"verdict/shells {ref['verdict']}/{ref['shells']} -> {verdict}/{post.get('shells')}"})
+    checks["fixtures_exit_zero"] = r["exit"] == 0
+    checks["fixtures_present"] = bool(probes)
+    checks["fixtures_no_problems"] = not problems
+    checks["fixtures_no_timeouts"] = all(not rec.get("timeout") for rec in probes.values())
+    for name, rec in probes.items():
+        checks[f"fixtures_exit_{name}"] = rec.get("exit") in (0, 1)
+    changed = {k: v for k, v in deltas.items() if v.get("changed")}
+    return {"ok": all(checks.values()), "checks": checks, "exit": r["exit"], "wall_s": r["wall_s"],
+            "reused_summary": reused, "deltas": deltas, "changed": changed, "problems": problems,
+            "allowed_deltas_keys": sorted(allowed), "fettle_sha256": summ.get("fettle_sha256"),
+            "stdout_tail": r["stdout"][-1000:], "stderr_tail": r["stderr"][-500:]}
 
 
 def step_corpus_sweep(ctx):

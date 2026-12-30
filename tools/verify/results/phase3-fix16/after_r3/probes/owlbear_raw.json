@@ -1,0 +1,236 @@
+{
+ "name": "owlbear_raw",
+ "input": "/home/sheppe/.hermes/cache/scratch/fettle-fix16/tester/fixtures/Owlbear_Cub_01_32mm.stl",
+ "sha256": "36a599da041ba50e17a4dbb0b8011d3f6b59f74f7096fea948cf431ca80c13df",
+ "sha_matches_pin": true,
+ "bytes": 79993634,
+ "exit": 0,
+ "wall_s": 7.32,
+ "pair": {
+  "triangles": 1599871,
+  "vertices": 799901,
+  "strict_watertight": false,
+  "signed_volume": 4378.087446251624,
+  "thickness_ready": false,
+  "thickness_ready_expr": false,
+  "diag": {
+   "shells": 14,
+   "inverted_shells": 8,
+   "self_intersections": 0,
+   "self_intersections_checked": false,
+   "watertight": false,
+   "boundary_edges": 430,
+   "non_manifold_edges": 13,
+   "non_manifold_vertices": 24,
+   "inconsistent_edges": 8,
+   "degenerate_triangles": 1,
+   "duplicate_faces": 4,
+   "loose_vertices": 0,
+   "volume": 4378.087446251694
+  },
+  "pairs": {
+   "count": 785,
+   "distinct_faces": 726,
+   "capped": false
+  },
+  "shell_stats": {
+   "components": 22,
+   "negative_volume_shells": 8,
+   "shells": [
+    {
+     "signed_volume": 4378.063575249463,
+     "triangles": 1599791
+    },
+    {
+     "signed_volume": -0.0001972549262397481,
+     "triangles": 38
+    },
+    {
+     "signed_volume": -0.0001700123684010707,
+     "triangles": 14
+    },
+    {
+     "signed_volume": 0.017139373092332526,
+     "triangles": 7
+    },
+    {
+     "signed_volume": 0.0,
+     "triangles": 2
+    },
+    {
+     "signed_volume": 1.8505975831611954e-17,
+     "triangles": 2
+    },
+    {
+     "signed_volume": 1.3877787807814457e-17,
+     "triangles": 2
+    },
+    {
+     "signed_volume": 1.4325225344687572e-05,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -3.247184832562885e-05,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -0.0010804296662359307,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.0011320177390155006,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -0.0007430159852731913,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 1.3147144971858982e-06,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.0,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.002732201628010744,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.0009927944621290763,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.002528756689785361,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.0029984716599680272,
+     "triangles": 1
+    },
+    {
+     "signed_volume": 0.00023927876486636487,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -0.001498016691812894,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -1.5686905282308317e-05,
+     "triangles": 1
+    },
+    {
+     "signed_volume": -0.00017064335323920451,
+     "triangles": 1
+    }
+   ]
+  }
+ },
+ "shells": [
+  {
+   "triangles": 1599791,
+   "signed_volume": 4378.063575249463
+  },
+  {
+   "triangles": 7,
+   "signed_volume": 0.017139373092332526
+  },
+  {
+   "triangles": 1,
+   "signed_volume": 0.0029984716599680272
+  },
+  {
+   "triangles": 1,
+   "signed_volume": 0.002732201628010744
+  },
+  {
+   "triangles": 1,
+   "signed_volume": 0.002528756689785361
+  },
+  {
+   "triangles": 1,
+   "signed_volume": 0.0011320177390155006
+  },
+  {
+   "triangles": 1,
+   "signed_volume": 0.0009927944621290763
+  },
+  {
+   "triangles": 1,
+   "signed_volume": 0.00023927876486636487
+  },
+  {
+   "triangles": 1,
+   "signed_volume": 1.4325225344687572e-05
+  },
+  {
+   "triangles": 1,
+   "signed_volume": 1.3147144971858982e-06
+  },
+  {
+   "triangles": 2,
+   "signed_volume": 1.8505975831611954e-17
+  },
+  {
+   "triangles": 2,
+   "signed_volume": 1.3877787807814457e-17
+  },
+  {
+   "triangles": 2,
+   "signed_volume": 0.0
+  },
+  {
+   "triangles": 1,
+   "signed_volume": 0.0
+  },
+  {
+   "triangles": 1,
+   "signed_volume": -1.5686905282308317e-05
+  },
+  {
+   "triangles": 1,
+   "signed_volume": -3.247184832562885e-05
+  },
+  {
+   "triangles": 14,
+   "signed_volume": -0.0001700123684010707
+  },
+  {
+   "triangles": 1,
+   "signed_volume": -0.00017064335323920451
+  },
+  {
+   "triangles": 38,
+   "signed_volume": -0.0001972549262397481
+  },
+  {
+   "triangles": 1,
+   "signed_volume": -0.0007430159852731913
+  },
+  {
+   "triangles": 1,
+   "signed_volume": -0.0010804296662359307
+  },
+  {
+   "triangles": 1,
+   "signed_volume": -0.001498016691812894
+  }
+ ],
+ "facts": {
+  "triangles": 1599871,
+  "shells": 14,
+  "boundary_edges": 430,
+  "non_manifold_edges": 13,
+  "non_manifold_vertices": 24,
+  "duplicate_faces": 4,
+  "degenerate_triangles": 1,
+  "inconsistent_edges": 8,
+  "pairs": 785,
+  "distinct_faces": 726,
+  "volume": 4378.087446251624
+ },
+ "facts_match_baseline": true,
+ "_elapsed_s": 7.63
+}

@@ -22,7 +22,9 @@ Probes (own pair_probe, own timing; owner file read from --owner, sha pinned):
   P3  owlbear_deep       --deep on the raw file: exit, deep {rounds, stopped, watertight,
                          elapsed_s}, pairs in->out, topology, volume, thin walls, issues, copy;
                          run twice -> output sha equality + core report equality (determinism)
-  P4  owlbear_deep_idempotent  repair of the deep output (re-repair): exit/status/actions/pairs
+  P4  owlbear_deep_idempotent  normal repair of the deep output (re-import state, UX_DELTA §3)
+  P4b owlbear_deep_on_output   --deep on the deep output (re-deep: completion gate false, no
+                               geometry change, no completion action); face-hash diff input/output
   P5  owlbear_repaired_fix7    pair_probe on the saved phase-3.8-fix7 output (historical ruler)
   P6  controls           ship normal + deep-raw + re-repair, dragon raw/repaired, clean box
 (P7 corpus sweep + workspace hygiene + the fix13 fixture matrix are run by the gate.)
@@ -32,9 +34,13 @@ Usage:
       --owner OWLBEAR.stl --fixtures DIR --out OUTDIR --work WORKDIR [--only name ...]
 """
 import argparse
+import hashlib
 import json
+import os
+import struct
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -91,14 +97,64 @@ def probe_owlbear_normal(ctx):
     return _repair_with_volume(ctx, "owlbear_normal", ctx["owner"], deep=False)
 
 
+def _make_rss_wrapper(work):
+    """A stand-in 'fettle' wrapper: runs the real binary and records the child's peak RSS
+    (ru_maxrss of the wrapper's only child) to $FT_RSS_FILE."""
+    work = Path(work)
+    py = work / "rss_wrap.py"
+    sh = work / "fettle_rss.sh"
+    py.write_text(
+        "import os, resource, subprocess, sys\n"
+        "r = subprocess.run([os.environ['FT_REAL_FETTLE']] + sys.argv[1:])\n"
+        "open(os.environ['FT_RSS_FILE'], 'w').write(str(resource.getrusage("
+        "resource.RUSAGE_CHILDREN).ru_maxrss))\n"
+        "sys.exit(r.returncode)\n")
+    sh.write_text(f"#!/bin/sh\nexec python3 {py} \"$@\"\n")
+    sh.chmod(0o755)
+    return str(sh)
+
+
+def _face_hash_counts(path):
+    data = Path(path).read_bytes()
+    (n,) = struct.unpack_from("<I", data, 80)
+    c = Counter()
+    for v in struct.iter_unpack("<12fxx", data[84:84 + n * 50]):
+        bits = struct.unpack("<9I", struct.pack("<9f", v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11]))
+        tri = tuple(sorted((bits[0:3], bits[3:6], bits[6:9])))
+        c[hashlib.blake2b(struct.pack("<9I", *tri[0], *tri[1], *tri[2]), digest_size=12).digest()] += 1
+    return n, c
+
+
+def face_hash_diff(path_a, path_b):
+    """Face-key multiset diff of two binary STLs (f32 bits, sorted-vertex canonical,
+    96-bit blake2b digest per face) — independent of triangle order and normals."""
+    na, ca = _face_hash_counts(path_a)
+    nb, cb = _face_hash_counts(path_b)
+    return {"triangles_a": na, "triangles_b": nb,
+            "identical": sum((ca & cb).values()), "removed": sum((ca - cb).values()),
+            "added": sum((cb - ca).values())}
+
+
 def probe_owlbear_deep(ctx):
     rec = _repair_with_volume(ctx, "owlbear_deep", ctx["owner"], deep=True)
-    # determinism: second identical deep run
-    rec2 = _repair_with_volume(ctx, "owlbear_deep_rerun", ctx["owner"], deep=True)
+    # determinism: second identical deep run, via the RSS wrapper (peak RSS of the child)
+    rss_file = Path(ctx["work_dir"]) / "rss_deep_rerun.txt"
+    if rss_file.exists():
+        rss_file.unlink()
+    os.environ["FT_REAL_FETTLE"] = ctx["fettle"]
+    os.environ["FT_RSS_FILE"] = str(rss_file)
+    ctx2 = dict(ctx, fettle=_make_rss_wrapper(ctx["work_dir"]))
+    rec2 = _repair_with_volume(ctx2, "owlbear_deep_rerun", ctx["owner"], deep=True)
+    peak = None
+    try:
+        peak = int(rss_file.read_text().strip())
+    except Exception:
+        pass
     rec["rerun"] = {"output_sha256": rec2.get("output_sha256"), "exit": rec2.get("exit"),
                     "wall_s": rec2.get("wall_s"), "deep": (rec2.get("report") or {}).get("deep"),
                     "output_equal": rec2.get("output_sha256") == rec.get("output_sha256"),
-                    "report_equal": rec2.get("core_report") == rec.get("core_report")}
+                    "report_equal": rec2.get("core_report") == rec.get("core_report"),
+                    "peak_rss_kb": peak}
     return rec
 
 
@@ -108,6 +164,18 @@ def probe_owlbear_deep_idempotent(ctx):
         return {"name": "owlbear_deep_idempotent", "skipped": "owlbear_deep output missing"}
     rec = _repair_with_volume(ctx, "owlbear_deep_idempotent", str(deep_out), deep=False)
     rec["output_equals_input"] = rec.get("output_sha256") == p14.sha256_file(deep_out)
+    return rec
+
+
+def probe_owlbear_deep_on_output(ctx):
+    deep_out = Path(ctx["work_dir"]) / "repaired" / "owlbear_deep.repaired.stl"
+    if not deep_out.is_file():
+        return {"name": "owlbear_deep_on_output", "skipped": "owlbear_deep output missing"}
+    rec = _repair_with_volume(ctx, "owlbear_deep_on_output", str(deep_out), deep=True)
+    out = rec.get("output")
+    if out and Path(out).is_file():
+        rec["faces_vs_input"] = face_hash_diff(str(deep_out), out)
+        rec["bytes_equal_input"] = p14.sha256_file(str(deep_out)) == p14.sha256_file(out)
     return rec
 
 
@@ -148,6 +216,7 @@ PROBES = [
     ("owlbear_normal", probe_owlbear_normal),
     ("owlbear_deep", probe_owlbear_deep),
     ("owlbear_deep_idempotent", probe_owlbear_deep_idempotent),
+    ("owlbear_deep_on_output", probe_owlbear_deep_on_output),
     ("owlbear_fix7", probe_owlbear_fix7),
     ("controls", probe_controls),
 ]
