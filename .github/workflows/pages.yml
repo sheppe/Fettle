@@ -1,6 +1,10 @@
 # Publish the static project homepage in site/ to GitHub Pages.
-# enablement lets the workflow create the Pages site (build type workflow) on
-# first run when the repository has no Pages site yet.
+# One-time setup: Settings -> Pages -> Build and deployment -> Source must be
+# "GitHub Actions". A workflow's GITHUB_TOKEN cannot create the Pages site on a
+# repository that has none (configure-pages' enablement fails with "Resource
+# not accessible by integration"), so enable it once in the repository settings;
+# `enablement: true` then keeps the site create-able by the workflow token if it
+# is ever turned off.
 name: Pages
 
 on:
