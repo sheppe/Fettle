@@ -10645,129 +10645,302 @@ mod export_destination_tests {
         )
     }
 
+    /// Platform-native root for pure resolver tests: `/work` on Unix,
+    /// `C:\work` on Windows (`""` gives `/` or `C:\`).
+    fn native_root(name: &str) -> PathBuf {
+        #[cfg(windows)]
+        {
+            PathBuf::from(format!(r"C:\{name}"))
+        }
+        #[cfg(not(windows))]
+        {
+            PathBuf::from(format!("/{name}"))
+        }
+    }
+
+    fn path_s(path: &Path) -> String {
+        path.to_string_lossy().into_owned()
+    }
+
+    /// Build a relative display string with the host path separator.
+    fn rel_text(parts: &[&str]) -> String {
+        let mut p = PathBuf::new();
+        for part in parts {
+            p.push(part);
+        }
+        p.to_string_lossy().into_owned()
+    }
+
     #[test]
     fn under_cwd_destination_uses_cwd_relative_status() {
-        let d = resolve("model.stl", "", "/work/proj", "/work");
-        assert_eq!(d.path, PathBuf::from("/work/proj/model.stl"));
-        assert_eq!(d.folder_display, "/work/proj");
-        assert_eq!(d.status_display, "proj/model.stl");
+        let work = native_root("work");
+        let proj = work.join("proj");
+        let d = resolve("model.stl", "", &path_s(&proj), &path_s(&work));
+        assert_eq!(d.path, proj.join("model.stl"));
+        assert_eq!(d.folder_display, path_s(&proj));
+        assert_eq!(d.status_display, rel_text(&["proj", "model.stl"]));
     }
 
     #[test]
     fn outside_cwd_destination_uses_full_absolute_status() {
-        let d = resolve("part.stl", "/tmp/export", "/work/proj", "/work");
-        assert_eq!(d.path, PathBuf::from("/tmp/export/part.stl"));
-        assert_eq!(d.folder_display, "/tmp/export");
-        assert_eq!(d.status_display, "/tmp/export/part.stl");
+        let work = native_root("work");
+        let export = native_root("tmp").join("export");
+        let dest = export.join("part.stl");
+        let d = resolve(
+            "part.stl",
+            &path_s(&export),
+            &path_s(&work.join("proj")),
+            &path_s(&work),
+        );
+        assert_eq!(d.path, dest);
+        assert_eq!(d.folder_display, path_s(&export));
+        assert_eq!(d.status_display, path_s(&dest));
         assert!(!d.status_display.ends_with("→ part.stl"));
         assert_ne!(d.status_display, "part.stl");
     }
 
     #[test]
     fn absolute_file_name_wins_over_browse_dir() {
+        let work = native_root("work");
+        let chosen = native_root("tmp").join("chosen");
+        let chosen_file = chosen.join("part.stl");
+        let ignored = work.join("ignored");
+        let proj = work.join("proj");
         let d = resolve(
-            "/tmp/chosen/part.stl",
-            "/work/ignored",
-            "/work/proj",
-            "/work",
+            &path_s(&chosen_file),
+            &path_s(&ignored),
+            &path_s(&proj),
+            &path_s(&work),
         );
-        assert_eq!(d.path, PathBuf::from("/tmp/chosen/part.stl"));
-        assert_eq!(d.folder_display, "/tmp/chosen");
-        assert_eq!(d.status_display, "/tmp/chosen/part.stl");
+        assert_eq!(d.path, chosen_file);
+        assert_eq!(d.folder_display, path_s(&chosen));
+        assert_eq!(d.status_display, path_s(&chosen_file));
 
         // An absolute name that lands under cwd still reports cwd-relative.
-        let inside = resolve("/work/sub/part.stl", "", "/work/proj", "/work");
-        assert_eq!(inside.path, PathBuf::from("/work/sub/part.stl"));
-        assert_eq!(inside.folder_display, "/work/sub");
-        assert_eq!(inside.status_display, "sub/part.stl");
+        let inside_file = work.join("sub").join("part.stl");
+        let inside = resolve(&path_s(&inside_file), "", &path_s(&proj), &path_s(&work));
+        assert_eq!(inside.path, inside_file);
+        assert_eq!(inside.folder_display, path_s(&work.join("sub")));
+        assert_eq!(inside.status_display, rel_text(&["sub", "part.stl"]));
 
-        let root = resolve("/part.stl", "", "/work/proj", "/work");
-        assert_eq!(root.folder_display, "/");
-        assert_eq!(root.status_display, "/part.stl");
+        let root = native_root("");
+        let root_file = root.join("part.stl");
+        let root_dest = resolve(&path_s(&root_file), "", &path_s(&proj), &path_s(&work));
+        assert_eq!(root_dest.folder_display, path_s(&root));
+        assert_eq!(root_dest.status_display, path_s(&root_file));
     }
 
     #[test]
     fn relative_subpath_updates_effective_folder_and_dest() {
-        let d = resolve("sub/deep/part.stl", "/work/base", "/work/proj", "/work");
-        assert_eq!(d.path, PathBuf::from("/work/base/sub/deep/part.stl"));
-        assert_eq!(d.folder_display, "/work/base/sub/deep");
-        assert_eq!(d.status_display, "base/sub/deep/part.stl");
+        let work = native_root("work");
+        let base = work.join("base");
+        let proj = work.join("proj");
+        let d = resolve(
+            &rel_text(&["sub", "deep", "part.stl"]),
+            &path_s(&base),
+            &path_s(&proj),
+            &path_s(&work),
+        );
+        assert_eq!(d.path, base.join("sub").join("deep").join("part.stl"));
+        assert_eq!(d.folder_display, path_s(&base.join("sub").join("deep")));
+        assert_eq!(
+            d.status_display,
+            rel_text(&["base", "sub", "deep", "part.stl"])
+        );
 
-        let dotdot = resolve("../out/part.stl", "/work/base", "/work/proj", "/work");
-        assert_eq!(dotdot.path, PathBuf::from("/work/out/part.stl"));
-        assert_eq!(dotdot.folder_display, "/work/out");
-        assert_eq!(dotdot.status_display, "out/part.stl");
+        let dotdot = resolve(
+            &rel_text(&["..", "out", "part.stl"]),
+            &path_s(&base),
+            &path_s(&proj),
+            &path_s(&work),
+        );
+        assert_eq!(dotdot.path, work.join("out").join("part.stl"));
+        assert_eq!(dotdot.folder_display, path_s(&work.join("out")));
+        assert_eq!(dotdot.status_display, rel_text(&["out", "part.stl"]));
 
-        let dot = resolve("./part.stl", "/work/base", "/work/proj", "/work");
-        assert_eq!(dot.path, PathBuf::from("/work/base/part.stl"));
-        assert_eq!(dot.folder_display, "/work/base");
+        let dot = resolve(
+            &rel_text(&[".", "part.stl"]),
+            &path_s(&base),
+            &path_s(&proj),
+            &path_s(&work),
+        );
+        assert_eq!(dot.path, base.join("part.stl"));
+        assert_eq!(dot.folder_display, path_s(&base));
     }
 
     #[test]
     fn empty_and_whitespace_browse_dir_fall_back_to_project_dir() {
-        let empty = resolve("model.stl", "", "/work/proj", "/work");
-        let ws = resolve("model.stl", "   \t ", "/work/proj", "/work");
+        let work = native_root("work");
+        let proj = work.join("proj");
+        let empty = resolve("model.stl", "", &path_s(&proj), &path_s(&work));
+        let ws = resolve("model.stl", "   \t ", &path_s(&proj), &path_s(&work));
         assert_eq!(empty, ws);
-        assert_eq!(empty.path, PathBuf::from("/work/proj/model.stl"));
-        assert_eq!(empty.folder_display, "/work/proj");
+        assert_eq!(empty.path, proj.join("model.stl"));
+        assert_eq!(empty.folder_display, path_s(&proj));
 
         // Non-empty browse_dir is trimmed exactly as the old write path did.
-        let padded = resolve("model.stl", "  /work/out  ", "/work/proj", "/work");
-        assert_eq!(padded.path, PathBuf::from("/work/out/model.stl"));
-        assert_eq!(padded.folder_display, "/work/out");
-        assert_eq!(padded.status_display, "out/model.stl");
+        let out = work.join("out");
+        let padded = resolve(
+            "model.stl",
+            &format!("  {}  ", path_s(&out)),
+            &path_s(&proj),
+            &path_s(&work),
+        );
+        assert_eq!(padded.path, out.join("model.stl"));
+        assert_eq!(padded.folder_display, path_s(&out));
+        assert_eq!(padded.status_display, rel_text(&["out", "model.stl"]));
     }
 
     #[test]
     fn dot_or_relative_project_dir_shows_resolved_absolute_folder() {
-        let dot = resolve("model.stl", "", ".", "/work");
-        assert_eq!(dot.path, PathBuf::from("/work/model.stl"));
-        assert_eq!(dot.folder_display, "/work");
-        assert_eq!(dot.status_display, "model.stl");
+        let work = native_root("work");
+        let dot = resolve("model.stl", "", ".", &path_s(&work));
+        assert_eq!(dot.path, work.join("model.stl"));
+        assert_eq!(dot.folder_display, path_s(&work));
+        assert_eq!(dot.status_display, rel_text(&["model.stl"]));
         assert_ne!(dot.folder_display, ".");
         assert_ne!(dot.folder_display, "");
 
-        let blank = resolve("model.stl", "", "", "/work");
-        assert_eq!(blank.path, PathBuf::from("/work/model.stl"));
-        assert_eq!(blank.folder_display, "/work");
+        let blank = resolve("model.stl", "", "", &path_s(&work));
+        assert_eq!(blank.path, work.join("model.stl"));
+        assert_eq!(blank.folder_display, path_s(&work));
 
-        let rel = resolve("model.stl", "", "rel/dir", "/work");
-        assert_eq!(rel.path, PathBuf::from("/work/rel/dir/model.stl"));
-        assert_eq!(rel.folder_display, "/work/rel/dir");
-        assert_eq!(rel.status_display, "rel/dir/model.stl");
+        let rel_proj = rel_text(&["rel", "dir"]);
+        let rel = resolve("model.stl", "", &rel_proj, &path_s(&work));
+        assert_eq!(rel.path, work.join("rel").join("dir").join("model.stl"));
+        assert_eq!(rel.folder_display, path_s(&work.join("rel").join("dir")));
+        assert_eq!(rel.status_display, rel_text(&["rel", "dir", "model.stl"]));
 
-        let outside = resolve("model.stl", "", "../out", "/work");
-        assert_eq!(outside.path, PathBuf::from("/out/model.stl"));
-        assert_eq!(outside.folder_display, "/out");
-        assert_eq!(outside.status_display, "/out/model.stl");
+        let expected_outside = work.parent().unwrap().join("out");
+        let outside = resolve("model.stl", "", &rel_text(&["..", "out"]), &path_s(&work));
+        assert_eq!(outside.path, expected_outside.join("model.stl"));
+        assert_eq!(outside.folder_display, path_s(&expected_outside));
+        assert_eq!(
+            outside.status_display,
+            path_s(&expected_outside.join("model.stl"))
+        );
 
-        let rel_browse = resolve("model.stl", "out", "/work/proj", "/work");
-        assert_eq!(rel_browse.path, PathBuf::from("/work/out/model.stl"));
-        assert_eq!(rel_browse.folder_display, "/work/out");
-        assert_eq!(rel_browse.status_display, "out/model.stl");
+        let rel_browse = resolve(
+            "model.stl",
+            "out",
+            &path_s(&work.join("proj")),
+            &path_s(&work),
+        );
+        assert_eq!(rel_browse.path, work.join("out").join("model.stl"));
+        assert_eq!(rel_browse.folder_display, path_s(&work.join("out")));
+        assert_eq!(rel_browse.status_display, rel_text(&["out", "model.stl"]));
 
         // Empty/whitespace File name keeps the base folder visible (no write).
-        let unnamed = resolve("   ", "", "/work/other", "/work");
-        assert_eq!(unnamed.folder_display, "/work/other");
-        assert_eq!(unnamed.path, PathBuf::from("/work/other"));
+        let unnamed = resolve("   ", "", &path_s(&work.join("other")), &path_s(&work));
+        assert_eq!(unnamed.folder_display, path_s(&work.join("other")));
+        assert_eq!(unnamed.path, work.join("other"));
     }
 
     #[test]
     fn tilde_is_not_expanded_and_parent_components_are_lexical() {
-        let tilde = resolve("part.stl", "~", "/work/proj", "/work");
-        assert_eq!(tilde.path, PathBuf::from("/work/~/part.stl"));
-        assert_eq!(tilde.folder_display, "/work/~");
-        assert_eq!(tilde.status_display, "~/part.stl");
+        let work = native_root("work");
+        let proj = work.join("proj");
+        let tilde = resolve("part.stl", "~", &path_s(&proj), &path_s(&work));
+        assert_eq!(tilde.path, work.join("~").join("part.stl"));
+        assert_eq!(tilde.folder_display, path_s(&work.join("~")));
+        assert_eq!(tilde.status_display, rel_text(&["~", "part.stl"]));
 
-        let messy = resolve("part.stl", "/work/base/../out", "/work/proj", "/work");
-        assert_eq!(messy.path, PathBuf::from("/work/out/part.stl"));
-        assert_eq!(messy.folder_display, "/work/out");
-        assert_eq!(messy.status_display, "out/part.stl");
+        let base = work.join("base");
+        let mut messy_browse = base.clone();
+        messy_browse.push("..");
+        messy_browse.push("out");
+        let messy = resolve(
+            "part.stl",
+            &path_s(&messy_browse),
+            &path_s(&proj),
+            &path_s(&work),
+        );
+        assert_eq!(messy.path, work.join("out").join("part.stl"));
+        assert_eq!(messy.folder_display, path_s(&work.join("out")));
+        assert_eq!(messy.status_display, rel_text(&["out", "part.stl"]));
 
-        let abs_clean = resolve("/work/base/../out//part.stl", "", "/work/proj", "/work");
-        assert_eq!(abs_clean.path, PathBuf::from("/work/out/part.stl"));
-        assert_eq!(abs_clean.folder_display, "/work/out");
-        assert_eq!(abs_clean.status_display, "out/part.stl");
+        let sep = std::path::MAIN_SEPARATOR;
+        let abs_clean_in = format!("{}{sep}..{sep}out{sep}{sep}part.stl", path_s(&base));
+        let abs_clean = resolve(&abs_clean_in, "", &path_s(&proj), &path_s(&work));
+        assert_eq!(abs_clean.path, work.join("out").join("part.stl"));
+        assert_eq!(abs_clean.folder_display, path_s(&work.join("out")));
+        assert_eq!(abs_clean.status_display, rel_text(&["out", "part.stl"]));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_drive_letter_forward_slash_and_root_file_shapes() {
+        // Drive-letter absolute path wins over browse/project, normalises
+        // separators, and is cwd-relative when under cwd.
+        let d = resolve(
+            r"C:\work\proj\model.stl",
+            r"C:\ignored",
+            r"C:\work\proj",
+            r"C:\work",
+        );
+        assert_eq!(d.path, PathBuf::from(r"C:\work\proj\model.stl"));
+        assert_eq!(d.folder_display, r"C:\work\proj");
+        assert_eq!(d.status_display, r"proj\model.stl");
+
+        // Forward-slash Windows input is accepted for an absolute file name
+        // and for an absolute browse folder; the resolved display is native.
+        let slash_file = resolve("C:/work/sub/part.stl", "", r"C:\work\proj", r"C:\work");
+        assert_eq!(slash_file.path, PathBuf::from(r"C:\work\sub\part.stl"));
+        assert_eq!(slash_file.folder_display, r"C:\work\sub");
+        assert_eq!(slash_file.status_display, r"sub\part.stl");
+
+        let slash_browse = resolve("part.stl", "C:/work/base", r"C:\work\proj", r"C:\work");
+        assert_eq!(slash_browse.path, PathBuf::from(r"C:\work\base\part.stl"));
+        assert_eq!(slash_browse.folder_display, r"C:\work\base");
+        assert_eq!(slash_browse.status_display, r"base\part.stl");
+
+        // Root-level file: parent is the drive root, status is the full path.
+        let root_file = resolve(r"C:\file.stl", "", r"C:\work\proj", r"C:\work");
+        assert_eq!(root_file.path, PathBuf::from(r"C:\file.stl"));
+        assert_eq!(root_file.folder_display, r"C:\");
+        assert_eq!(root_file.status_display, r"C:\file.stl");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_unc_mixed_separators_root_clamp_and_blank_name() {
+        let unc = resolve(
+            r"\\server\share\models\part.stl",
+            r"C:\work\ignored",
+            r"C:\work\proj",
+            r"C:\work",
+        );
+        assert_eq!(unc.path, PathBuf::from(r"\\server\share\models\part.stl"));
+        assert_eq!(unc.folder_display, r"\\server\share\models");
+        assert_eq!(unc.status_display, r"\\server\share\models\part.stl");
+
+        // Mixed separator components clean lexically to the native path.
+        let mixed = resolve(
+            r"C:\work\base/../out\part.stl",
+            "",
+            r"C:\work\proj",
+            r"C:\work",
+        );
+        assert_eq!(mixed.path, PathBuf::from(r"C:\work\out\part.stl"));
+        assert_eq!(mixed.folder_display, r"C:\work\out");
+        assert_eq!(mixed.status_display, r"out\part.stl");
+
+        // `..` above a drive root is clamped at the root, never escapes it.
+        let clamped = resolve(
+            r"C:\work\..\..\out\part.stl",
+            "",
+            r"C:\work\proj",
+            r"C:\work",
+        );
+        assert_eq!(clamped.path, PathBuf::from(r"C:\out\part.stl"));
+        assert_eq!(clamped.folder_display, r"C:\out");
+        assert_eq!(clamped.status_display, r"C:\out\part.stl");
+
+        // Blank/unnamed File name keeps the resolved folder visible.
+        let unnamed = resolve("   ", "", r"C:\work\proj", r"C:\work");
+        assert_eq!(unnamed.path, PathBuf::from(r"C:\work\proj"));
+        assert_eq!(unnamed.folder_display, r"C:\work\proj");
+        assert_eq!(unnamed.status_display, r"proj");
     }
 
     #[test]

@@ -13,12 +13,55 @@ use fettle_scene::command::Command;
 use std::path::PathBuf;
 
 fn tmpdir(tag: &str) -> PathBuf {
-    // Short path under /tmp so the row shows the full folder without the
-    // long scratch TMPDIR prefix; the long-path test covers truncation.
-    let dir = PathBuf::from("/tmp").join(format!("fettle-fx16-{tag}-{}", std::process::id()));
+    // Platform temp root: /tmp on Unix, the OS temp dir on Windows. The row
+    // may middle-truncate long temp prefixes for painting, but its accessible
+    // name always carries the full resolved folder (see helpers below).
+    let dir = std::env::temp_dir().join(format!("fettle-fx16-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
+}
+
+/// Independent implementation of the documented row-label rule (≤56 chars,
+/// middle ellipsis; production also applies the 420 px width cap). Used only
+/// to compute expected labels in tests, never calling production code.
+fn middle_truncate_rule(text: &str, max_chars: usize) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    if chars.len() <= max_chars || max_chars < 6 {
+        return text.to_string();
+    }
+    let keep = max_chars - 1;
+    let left = keep / 2;
+    let right = keep - left;
+    let mut out: String = chars[..left].iter().collect();
+    out.push('…');
+    out.extend(chars[chars.len() - right..].iter());
+    out
+}
+
+fn visible_label_candidates(full: &str) -> Vec<String> {
+    let mut out = vec![full.to_string()];
+    let len = full.chars().count();
+    for keep in 6..=56.min(len) {
+        let candidate = middle_truncate_rule(full, keep);
+        if !out.contains(&candidate) {
+            out.push(candidate);
+        }
+    }
+    out
+}
+
+fn assert_destination_row_shows(h: &Harness<'static, FettleApp>, full: &str) {
+    assert!(
+        h.query_by_label(full).is_some(),
+        "destination row accessible name must be the full folder: {full:?}"
+    );
+    let painted = painted_texts(h);
+    let candidates = visible_label_candidates(full);
+    assert!(
+        painted.iter().any(|t| candidates.iter().any(|c| c == t)),
+        "painted destination label must be the full folder or a documented middle-truncated form for {full:?}; painted={painted:?}"
+    );
 }
 
 fn harness() -> Harness<'static, FettleApp> {
@@ -137,10 +180,7 @@ fn export_dialog_shows_destination_on_open_and_after_browse() {
     open_menu(&mut h, "File", "Export…");
     assert!(matches!(h.state().dialog, Some(Dialog::Export(_))));
     assert!(h.query_by_label("Save to").is_some(), "destination label");
-    assert!(
-        h.query_by_label(&project_s).is_some(),
-        "destination folder must be visible on first open: {project_s}"
-    );
+    assert_destination_row_shows(&h, &project_s);
     {
         let card = export_card_rect(&h);
         let btn = dialog_button(&h, "Export").rect();
@@ -184,10 +224,7 @@ fn export_dialog_shows_destination_on_open_and_after_browse() {
         }
         other => panic!("expected Export dialog, got {other:?}"),
     }
-    assert!(
-        h.query_by_label(&browsed_s).is_some(),
-        "destination row must show the Browse folder: {browsed_s}"
-    );
+    assert_destination_row_shows(&h, &browsed_s);
     assert!(
         h.query_by_label(&project_s).is_none(),
         "old project folder must not linger in the row"
@@ -249,21 +286,16 @@ fn export_row_follows_file_name_edits_and_absolute_path_wins() {
     assert!(matches!(h.state().dialog, Some(Dialog::Export(_))));
 
     // Relative subpath shows the effective folder (base + sub).
-    fill_field(&mut h, "File name", "sub/typed.stl");
+    let sub_name = PathBuf::from("sub").join("typed.stl");
+    fill_field(&mut h, "File name", &sub_name.to_string_lossy());
     let sub_folder = browsed.join("sub").to_string_lossy().into_owned();
-    assert!(
-        h.query_by_label(&sub_folder).is_some(),
-        "relative subpath must show effective folder {sub_folder:?}"
-    );
+    assert_destination_row_shows(&h, &sub_folder);
     assert!(h.query_by_label(&browsed_s).is_none());
 
     // Typed absolute path wins over the hidden browse_dir.
     let typed = absolute_dir.join("abs.stl");
     fill_field(&mut h, "File name", typed.to_str().unwrap());
-    assert!(
-        h.query_by_label(&absolute_dir_s).is_some(),
-        "absolute File name must drive the destination row"
-    );
+    assert_destination_row_shows(&h, &absolute_dir_s);
     dialog_button(&h, "Export").click();
     h.run();
     assert_eq!(
@@ -291,10 +323,7 @@ fn export_row_follows_file_name_edits_and_absolute_path_wins() {
         browse_dir: "   ".into(),
     }));
     h.run();
-    assert!(
-        h.query_by_label(&project.to_string_lossy()).is_some(),
-        "whitespace browse_dir must fall back to project_dir in the row"
-    );
+    assert_destination_row_shows(&h, &project.to_string_lossy());
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -332,10 +361,7 @@ fn export_row_survives_warning_repair_first_and_empty_scope_states() {
     assert!(h.query_by_label("Repair first").is_some());
     assert!(h.query_by_label("Export anyway").is_some());
     assert!(h.query_by_label("Save to").is_some());
-    assert!(
-        h.query_by_label(&project_s).is_some(),
-        "warning state must keep the destination row"
-    );
+    assert_destination_row_shows(&h, &project_s);
     // Repair first must not rebuild/lose the dialog's destination state.
     enabled_node(&h, "Repair first").click();
     h.run();
@@ -346,10 +372,7 @@ fn export_row_survives_warning_repair_first_and_empty_scope_states() {
         }
         other => panic!("Repair first closed/changed the dialog: {other:?}"),
     }
-    assert!(
-        h.query_by_label(&project_s).is_some(),
-        "destination row must survive Repair first refresh"
-    );
+    assert_destination_row_shows(&h, &project_s);
 
     // Empty-scope state (no visible objects) still renders the destination row.
     let mut empty = harness();
@@ -371,10 +394,7 @@ fn export_row_survives_warning_repair_first_and_empty_scope_states() {
         "expected empty-scope state"
     );
     assert!(empty.query_by_label("Save to").is_some());
-    assert!(
-        empty.query_by_label(&project_s).is_some(),
-        "empty-scope state must keep the destination row"
-    );
+    assert_destination_row_shows(&empty, &project_s);
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -410,13 +430,26 @@ fn long_destination_middle_truncates_with_full_path_tooltip() {
     );
 
     // Visible painted text is middle-truncated (accessible name stays full).
+    // Compute the allowed labels independently from the documented rule.
     let painted = painted_texts(&h);
+    let candidates: Vec<String> = visible_label_candidates(&long_s)
+        .into_iter()
+        .filter(|c| c != &long_s && c.contains('…') && c.ends_with("ccc"))
+        .collect();
+    assert!(
+        !candidates.is_empty(),
+        "long path must truncate under the rule"
+    );
     let visible = painted
         .iter()
-        .find(|t| t.starts_with("/") && t.contains('…') && t.ends_with("ccc"))
-        .expect("visible destination must be middle-truncated with ellipsis");
+        .find(|t| candidates.iter().any(|c| c == *t))
+        .expect("visible destination must be a documented middle-truncated label");
     assert!(visible.chars().count() <= 56, "{visible:?}");
     assert_ne!(visible, &long_s);
+    assert_eq!(
+        visible,
+        &middle_truncate_rule(&long_s, visible.chars().count())
+    );
 
     // Hovering the truncated row exposes the complete path in a tooltip too.
     let before = h.query_all_by_label(&long_s).count();
@@ -446,10 +479,7 @@ fn export_inside_cwd_status_is_cwd_relative_for_browse_and_typed_absolute() {
     open_menu(&mut h, "File", "Export…");
     assert!(matches!(h.state().dialog, Some(Dialog::Export(_))));
     let inside_s = inside.to_string_lossy().into_owned();
-    assert!(
-        h.query_by_label(&inside_s).is_some(),
-        "row should show the inside-cwd project folder"
-    );
+    assert_destination_row_shows(&h, &inside_s);
     dialog_button(&h, "Export").click();
     h.run();
     assert_eq!(
