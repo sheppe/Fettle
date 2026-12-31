@@ -71,10 +71,21 @@ jobs:
         run: cargo build --release --workspace
       - name: Generate offline synthetic corpus (310 defects + 30 controls + 30 pairs)
         run: scripts/gen-defects.sh
+      - name: Self-test bench summary helper
+        run: python3 scripts/bench-ci-summary.py --selftest
       - name: Run repair + pairs + perf + P1-B e2e (3 reps)
+        shell: bash
         run: |
+          set +e
           ./target/release/fettle-bench all --corpus corpus --jobs 1 --reps 3 --e2e \
-            --json ci-bench.json
+            --json ci-bench.json 2>&1 | tee bench-ci.log
+          bench_rc=${PIPESTATUS[0]}
+          python3 scripts/bench-ci-summary.py bench-ci.log "$bench_rc"
+          summary_rc=$?
+          if [ "$summary_rc" -ne 0 ] && [ "$bench_rc" -eq 0 ]; then
+            bench_rc=$summary_rc
+          fi
+          exit "$bench_rc"
       - name: CLI report scan over generated corpus (no zero-count Fixed clauses, D9/D10 consistency)
         run: cargo test -p fettle-cli --test corpus_scan -- --nocapture
       - name: Regression gate vs Phase 0 baseline (2x perf tolerance; strict quality gates)

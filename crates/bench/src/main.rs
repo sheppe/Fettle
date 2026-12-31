@@ -2951,6 +2951,21 @@ fn run_report(file: &Path, json_out: Option<&str>) -> i32 {
 // main
 // ---------------------------------------------------------------------------
 
+/// Aggregate the measured `all` gates. `perf` is `None` only when the user
+/// explicitly passed `--skip-perf`; a skipped section is not required (the same
+/// convention as `--e2e` absent), while a perf section that ran must pass.
+/// G3 pairs remain required whenever `all` is invoked (its manifest is part of
+/// the generated corpus contract).
+fn aggregate_all_gates(
+    g1: bool,
+    g2: Option<bool>,
+    g3: Option<bool>,
+    g4: bool,
+    g_e2e: Option<bool>,
+) -> bool {
+    g1 && g2.unwrap_or(true) && g3.unwrap_or(false) && g4 && g_e2e.unwrap_or(true)
+}
+
 fn main() {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     if raw.is_empty() {
@@ -3270,8 +3285,7 @@ fn main() {
                 g4_wrong_unit: Some(repair.gate4_wrong_unit),
                 overall_pass: None,
             };
-            let all_pass =
-                g1 && g2.unwrap_or(false) && g3.unwrap_or(false) && g4 && g_e2e.unwrap_or(true);
+            let all_pass = aggregate_all_gates(g1, g2, g3, g4, g_e2e);
             report.gates.overall_pass = Some(all_pass);
 
             println!(
@@ -3309,7 +3323,7 @@ fn main() {
                     }
                 }
             } else {
-                println!("  G2 Perf                    NOT RUN (--skip-perf)");
+                println!("  G2 Perf                    NOT RUN / not required (--skip-perf)");
             }
             if let Some(p) = &pairs {
                 println!(
@@ -3373,4 +3387,59 @@ fn main() {
         _ => unreachable!(),
     }
     std::process::exit(exit);
+}
+
+#[cfg(test)]
+mod gate_aggregation_tests {
+    use super::aggregate_all_gates;
+
+    #[test]
+    fn skip_perf_is_not_required_but_ran_perf_failure_still_fails() {
+        // default all without --e2e, required gates pass, perf skipped.
+        assert!(aggregate_all_gates(true, None, Some(true), true, None));
+        // --e2e absent is optional (existing behavior).
+        assert!(aggregate_all_gates(
+            true,
+            Some(true),
+            Some(true),
+            true,
+            None
+        ));
+        // perf ran and failed: still blocks.
+        assert!(!aggregate_all_gates(
+            true,
+            Some(false),
+            Some(true),
+            true,
+            None
+        ));
+        // perf ran and passed; e2e ran/passed.
+        assert!(aggregate_all_gates(
+            true,
+            Some(true),
+            Some(true),
+            true,
+            Some(true)
+        ));
+        // e2e ran and failed: blocks.
+        assert!(!aggregate_all_gates(
+            true,
+            Some(true),
+            Some(true),
+            true,
+            Some(false)
+        ));
+        // G3 missing/failed remains required in `all`.
+        assert!(!aggregate_all_gates(true, Some(true), None, true, None));
+        assert!(!aggregate_all_gates(
+            true,
+            Some(true),
+            Some(false),
+            true,
+            None
+        ));
+        // G1/G4 failures block even if perf is skipped.
+        assert!(!aggregate_all_gates(false, None, Some(true), true, None));
+        assert!(!aggregate_all_gates(true, None, Some(true), false, None));
+    }
 }
