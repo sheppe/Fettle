@@ -190,7 +190,7 @@ def summarize_from_text(raw: str, exit_code: int) -> tuple[list[str], Parsed | N
     return annotations(parsed, exit_code), parsed
 
 
-def run_file(log_path: str, exit_code: int) -> int:
+def run_file(log_path: str, exit_code: int, *, emit_annotations: bool = True) -> int:
     try:
         with open(log_path, "rb") as fh:
             data = fh.read(MAX_LOG_BYTES + 1)
@@ -208,12 +208,24 @@ def run_file(log_path: str, exit_code: int) -> int:
             file=sys.stderr,
         )
         return 2
-    for line in ann:
-        print(line)
+    if emit_annotations:
+        for line in ann:
+            print(line)
     return 0 if write_step_summary(parsed, exit_code) else 2
 
 
 def selftest() -> int:
+    import contextlib
+    import io
+
+    checks = 0
+
+    def check(condition: bool, name: str) -> None:
+        nonlocal checks
+        if not condition:
+            raise AssertionError(name)
+        checks += 1
+
     pass_raw = "\n".join(
         [
             "fettle-bench all — corpus corpus — 2026-12-31T00:00:00Z — commit test",
@@ -235,53 +247,97 @@ def selftest() -> int:
             "  G2 Perf  ~100k <=5s (3 reps): PASS | ~1M <=5s: PASS | ~2M <=10s: PASS | ~5M <=30s: PASS  (3 reps each + 1 warm-up)",
         ]
     )
-    ann, parsed = summarize_from_text(pass_raw.replace("  G2 Perf p50 @ 3M tris     FAIL  1.0 ms  threshold <= 1 ms\\n", ""), 0)
-    assert parsed is not None and ann and all(a.startswith("::notice ") for a in ann), ann
-    assert "VERDICT: PASS" in ann[0] and "G2 Perf p50 @ 1M tris" in ann[0], ann
-    assert "100k: median 284.4 ms / threshold <= 5000 ms (PASS)" in ann[0], ann
-    fail_raw = pass_raw.replace("VERDICT: PASS", "VERDICT: FAIL").replace(
-        "  G2 Perf p50 @ 1M tris     PASS", "  G2 Perf p50 @ 1M tris     FAIL"
-    ).replace("  G2 Perf p50 @ 2M tris     PASS", "  G2 Perf p50 @ 2M tris     FAIL")
-    fail_raw = fail_raw.replace(
-        "  P1-B End-to-end pipeline   PASS  310/310 (100.0%)  threshold >=90%",
-        "  P1-B End-to-end pipeline   PASS  310/310 (100.0%)  threshold >=90%\n  G2 Perf p50 @ 3M tris     FAIL  1.0 ms  threshold <= 1 ms",
-    )
-    ann, parsed = summarize_from_text(fail_raw, 1)
-    assert parsed is not None, parsed
-    gate_errors = [a for a in ann if a.startswith("::error title=fettle-bench gate::")]
-    assert len(gate_errors) == 3, gate_errors
-    assert all("FAIL" in a for a in gate_errors), gate_errors
-    assert any("VERDICT: FAIL (exit 1)" in a for a in ann), ann
-    # Hostile control/percent text must not create a new workflow command.
-    hostile = fail_raw.replace(
-        "  G2 Perf p50 @ 3M tris     FAIL  1.0 ms  threshold <= 1 ms",
-        "  G2 Perf p50 @ 3M tris     FAIL  1.0 ms %0A::error pwn",
-    )
-    ann, parsed = summarize_from_text(hostile, 1)
-    assert parsed is not None
-    for line in ann:
-        assert "\n" not in line and "\r" not in line
-    assert any("%250A::error pwn" in line for line in ann), ann
-    # Missing/garbled logs are rejected, not summarized.
-    ann, parsed = summarize_from_text("no verdict here\n", 1)
-    assert parsed is None and not ann
-    # Ensure selftest never touches a real step summary.
-    saved = os.environ.pop("GITHUB_STEP_SUMMARY", None)
-    try:
-        with tempfile.TemporaryDirectory() as td:
-            log = os.path.join(td, "pass.log")
-            with open(log, "w", encoding="utf-8") as fh:
-                fh.write(pass_raw.replace("  G2 Perf p50 @ 3M tris     FAIL  1.0 ms  threshold <= 1 ms\\n", ""))
-            os.environ["GITHUB_STEP_SUMMARY"] = os.path.join(td, "summary.md")
-            rc = run_file(log, 0)
-            assert rc == 0, rc
-            summary = open(os.environ["GITHUB_STEP_SUMMARY"], encoding="utf-8").read()
-            assert "VERDICT: PASS" in summary and "G2 buckets" in summary
-    finally:
-        os.environ.pop("GITHUB_STEP_SUMMARY", None)
-        if saved is not None:
-            os.environ["GITHUB_STEP_SUMMARY"] = saved
-    print("bench-ci-summary selftest: PASS")
+
+    # Selftest diagnostics must never become public workflow annotations: capture
+    # anything the selftest path prints and verify no line is a raw command.
+    captured = io.StringIO()
+    with contextlib.redirect_stdout(captured):
+        ann, parsed = summarize_from_text(pass_raw, 0)
+        check(
+            parsed is not None and bool(ann) and all(a.startswith("::notice ") for a in ann),
+            "pass annotations are notices",
+        )
+        check(
+            "VERDICT: PASS" in ann[0] and "G2 Perf p50 @ 1M tris" in ann[0],
+            "pass notice carries verdict and G2",
+        )
+        check(
+            "100k: median 284.4 ms / threshold <= 5000 ms (PASS)" in ann[0],
+            "pass notice carries G2 buckets",
+        )
+
+        fail_raw = pass_raw.replace("VERDICT: PASS", "VERDICT: FAIL").replace(
+            "  G2 Perf p50 @ 1M tris     PASS", "  G2 Perf p50 @ 1M tris     FAIL"
+        ).replace(
+            "  G2 Perf p50 @ 2M tris     PASS", "  G2 Perf p50 @ 2M tris     FAIL"
+        )
+        fail_raw = fail_raw.replace(
+            "  P1-B End-to-end pipeline   PASS  310/310 (100.0%)  threshold >=90%",
+            "  P1-B End-to-end pipeline   PASS  310/310 (100.0%)  threshold >=90%\n  G2 Perf p50 @ 3M tris     FAIL  1.0 ms  threshold <= 1 ms",
+        )
+        ann, parsed = summarize_from_text(fail_raw, 1)
+        check(parsed is not None, "fail log parses")
+        gate_errors = [a for a in ann if a.startswith("::error title=fettle-bench gate::")]
+        check(len(gate_errors) == 3, "fail emits one gate error per FAIL line")
+        check(all("FAIL" in a for a in gate_errors), "gate errors identify FAIL")
+        check(
+            any("VERDICT: FAIL (exit 1)" in a for a in ann),
+            "fail emits verdict context error",
+        )
+
+        # Hostile control/percent text must not create a new workflow command.
+        hostile = fail_raw.replace(
+            "  G2 Perf p50 @ 3M tris     FAIL  1.0 ms  threshold <= 1 ms",
+            "  G2 Perf p50 @ 3M tris     FAIL  1.0 ms %0A::error pwn",
+        )
+        ann, parsed = summarize_from_text(hostile, 1)
+        check(parsed is not None, "hostile log parses")
+        check(all("\n" not in line and "\r" not in line for line in ann), "no raw newlines")
+        check(
+            any("%250A::error pwn" in line for line in ann),
+            "hostile workflow command is escaped",
+        )
+        # Missing/garbled logs are rejected, not summarized.
+        ann, parsed = summarize_from_text("no verdict here\n", 1)
+        check(parsed is None and not ann, "garbled log rejected")
+
+        # Ensure selftest never writes a real step summary and run_file can
+        # suppress annotation output for selftest-only invocations.
+        saved = os.environ.pop("GITHUB_STEP_SUMMARY", None)
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                log = os.path.join(td, "pass.log")
+                with open(log, "w", encoding="utf-8") as fh:
+                    fh.write(pass_raw)
+                os.environ["GITHUB_STEP_SUMMARY"] = os.path.join(td, "summary.md")
+                rc = run_file(log, 0, emit_annotations=False)
+                check(rc == 0, "selftest run_file exits 0")
+                summary = open(
+                    os.environ["GITHUB_STEP_SUMMARY"], encoding="utf-8"
+                ).read()
+                check(
+                    "VERDICT: PASS" in summary and "G2 buckets" in summary,
+                    "selftest run_file writes step summary",
+                )
+        finally:
+            os.environ.pop("GITHUB_STEP_SUMMARY", None)
+            if saved is not None:
+                os.environ["GITHUB_STEP_SUMMARY"] = saved
+
+    checks_after_body = checks
+    final_line = f"bench-ci-summary selftest: PASS ({checks_after_body + 1} checks)"
+    selftest_stdout = captured.getvalue() + final_line + "\n"
+    bad_lines = [
+        line
+        for line in selftest_stdout.splitlines()
+        if re.match(r"^\s*(::|%3[Aa]%3[Aa])", line)
+    ]
+    if bad_lines:
+        preview = [line[:60].replace("::", "~:~") for line in bad_lines]
+        raise AssertionError(f"selftest stdout contains workflow command lines: {preview}")
+    checks += 1
+    assert checks == checks_after_body + 1
+    print(final_line)
     return 0
 
 

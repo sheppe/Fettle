@@ -208,3 +208,7 @@ GATE CRITERIA
   repair/geom/workspace/honesty fixtures, diff/skip audit.
 - Coordinator CI-BENCH-T5: push, watch bench CI job, confirm public annotation
   + step summary and green windows/ubuntu/macos jobs; writer/docs close-out.
+
+## R2b — F18-1 fix (selftest annotation leak)
+- `scripts/bench-ci-summary.py`: `run_file(..., emit_annotations=False)` is used by `selftest()`; the selftest path captures its own stdout and asserts no line starts with a workflow command (`::` / `%3A%3A` variants), so `--selftest` never emits a public `::notice::`/`::error::` annotation. Selftest now reports **14 checks** (was 13 + new no-command-stdout guard); output is one line `bench-ci-summary selftest: PASS (14 checks)` (0 `::` lines; before: one leaked `::notice` + PASS = 2 lines).
+- Real log-driven path unchanged: on `~/.hermes/cache/scratch/fettle-fix18/logs/coord_bench.stdout` (rc 0) it emits exactly one `::notice title=fettle-bench::…` line with VERDICT + gate lines + G2 medians; on a synthetic FAIL log (rc 1) it emits three `::error` lines (verdict context + per failed G2 gate line). CI selftest step now adds no annotation; only the real bench step annotates.
