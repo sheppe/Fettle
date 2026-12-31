@@ -1,13 +1,13 @@
 {
  "schema": "fettle.verify.website_check/1",
- "generated": "2026-12-30T16:09:16-0700",
+ "generated": "2026-12-30T17:35:57-0700",
  "repo": "/home/sheppe/projects/fettle",
- "head": "8345469",
+ "head": "dfa2e1f",
  "results": {
   "site_index": {
    "path": "site/index.html",
-   "bytes": 58078,
-   "sha256": "ecb20a303cad1b82838b74f066a0c49695baf57cd6170cd88dc58e2ec2a6e5eb"
+   "bytes": 58080,
+   "sha256": "841e485dcd7d985e158f8b7307f0b4fd0747ba9c220fefc90f5f3056deffb154"
   },
   "assets": [
    {
@@ -36,7 +36,7 @@
     "sha256": "a67816751100f009e1a0b2765b52b91bd84e74f3e94fc2f9690d9ccf5d69dcfa"
    }
   ],
-  "site_total_bytes": 573543,
+  "site_total_bytes": 573545,
   "external_anchor_count": 24,
   "internal_anchor_count": 26,
   "local_refs": 6,
@@ -93,7 +93,7 @@
   {
    "id": "A.site_index_exists",
    "ok": true,
-   "detail": "site/index.html 58078 B sha256 ecb20a303cad1b82\u2026"
+   "detail": "site/index.html 58080 B sha256 841e485dcd7d985e\u2026"
   },
   {
    "id": "A.assets_expected_5",
@@ -326,7 +326,7 @@
    "detail": ""
   },
   {
-   "id": "D.copy_owlbear_1029",
+   "id": "D.copy_dense_1029",
    "ok": true,
    "detail": ""
   },
@@ -358,7 +358,7 @@
   {
    "id": "D.copy_recent_updates_section",
    "ok": true,
-   "detail": "#updates len=2053 missing=[]"
+   "detail": "#updates len=2072 missing=[]"
   },
   {
    "id": "D.link_kofi_ge2",
@@ -371,9 +371,14 @@
    "detail": "{'repo': True, 'releases': True, 'issues': True, 'user_guide': True, 'changelog': True, 'license': True}"
   },
   {
-   "id": "D.neg_owlbear_not_claimed_repaired",
+   "id": "D.neg_partial_not_claimed_repaired",
    "ok": true,
-   "detail": "4 owlbear sentences; bad=[]"
+   "detail": "4 partial/dense sentences; bad=[]"
+  },
+  {
+   "id": "D.neg_no_specific_model_names",
+   "ok": true,
+   "detail": "named=[]"
   },
   {
    "id": "D.neg_no_ci_green_claim",
@@ -428,7 +433,7 @@
   {
    "id": "F.readme_support_before_license",
    "ok": true,
-   "detail": "support@16752 license@17132"
+   "detail": "support@16747 license@17127"
   },
   {
    "id": "F.readme_stale_limits_gone",
@@ -508,17 +513,17 @@
   {
    "id": "G.site_types_and_size",
    "ok": true,
-   "detail": "total=573543 B (< 1500000); files=6; bad_ext=[]"
+   "detail": "total=573545 B (< 1500000); files=6; bad_ext=[]"
   },
   {
    "id": "G.docs_website_files",
    "ok": true,
-   "detail": "missing=[] shots=4"
+   "detail": "missing=[] shots=5"
   }
  ],
  "counts": {
-  "total": 85,
-  "passed": 85,
+  "total": 86,
+  "passed": 86,
   "failed": 0
  },
  "failed": [],

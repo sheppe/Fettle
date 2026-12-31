@@ -526,7 +526,7 @@ def main():
          "No telemetry" in text or "no telemetry" in text_l),
         ("D.copy_ship_24858", "24,858" in text),
         ("D.copy_ship_zero_pairs", "0 intersecting pairs" in text or "0 self-intersections" in text),
-        ("D.copy_owlbear_1029", "1,029" in text and "Partially repaired" in text),
+        ("D.copy_dense_1029", "1,029" in text and "Partially repaired" in text),
         ("D.copy_ship_result", "Repaired — 2 found, 2 fixed, 0 remaining" in text),
         ("D.copy_never_called_clean", "never called clean" in text_l or "never calls the mesh clean" in text_l),
         ("D.copy_seam_zone", "remesh_seam_zones" in text and "seam-zone" in text_l),
@@ -556,13 +556,19 @@ def main():
     add("D.link_core_targets", all(need_links.values()), f"{need_links}")
 
     # negative assertions
-    owl_sents = [s for s in sentences(text) if "owlbear" in s.lower()]
-    owl_bad = [s[:140] for s in owl_sents
-               if re.search(r"(?<!Partially )\brepaired\b", s) and "Partially repaired" not in s
-               and not re.search(r"never (?:called|calls)", s, re.I)]
-    add("D.neg_owlbear_not_claimed_repaired",
-        len(owl_sents) >= 1 and not owl_bad and "Partially repaired" in text,
-        f"{len(owl_sents)} owlbear sentences; bad={owl_bad}")
+    # (site copy uses generic model descriptions: no specific model/file names)
+    part_sents = [s for s in sentences(text)
+                  if "1,029" in s or "1.6m" in s.lower() or "1,600,010" in s]
+    part_bad = [s[:140] for s in part_sents
+                if re.search(r"(?<!Partially )\brepaired\b", s) and "Partially repaired" not in s
+                and not re.search(r"never (?:called|calls)", s, re.I)]
+    named = re.findall(r"(?i)owlbear|ship model|DnD_-_Ship|Owlbear_Cub|dragon_head|dragon head|dragon_repaired", text)
+    add("D.neg_partial_not_claimed_repaired",
+        len(part_sents) >= 1 and not part_bad and "Partially repaired" in text,
+        f"{len(part_sents)} partial/dense sentences; bad={part_bad}")
+    add("D.neg_no_specific_model_names",
+        not named,
+        f"named={named[:8]}")
     ci_bad = re.findall(r"(?i)\bci\b[^.]{0,30}\b(?:green|passing|passes|succeeds|clean)\b", text)
     badge_bad = [k for k in ("shields.io", "badgen", "badge.fury", "travis-ci", "/badge.svg",
                              "workflows/pages.yml/badge", "ci passing", "ci green",
@@ -602,7 +608,7 @@ def main():
     add("F.readme_support_top", "**Support:** https://ko-fi.com/sheppe" in top,
         f"line={next((i + 1 for i, l in enumerate(rl) if '**Support:**' in l), None)}")
     ru = section_slice(readme, "## Recent updates")
-    ru_tokens = ["seam-zone", "24,858", "0 intersecting pairs", "owlbear", "1,029", "blocking",
+    ru_tokens = ["seam-zone", "24,858", "0 intersecting pairs", "1,029", "blocking",
                  "Partially repaired", "Never called clean", "2,000,000", "selection summary",
                  "issue remaining"]
     missing_ru = [] if ru is None else [t for t in ru_tokens if t.lower() not in ru.lower()]

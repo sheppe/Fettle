@@ -1390,12 +1390,12 @@ fettle run workflow.json -o out</code></pre>
       </ul>
 
       <div class="report-grid">
-        <article class="report" aria-labelledby="report-ship-title">
+        <article class="report" aria-labelledby="report-clean-title">
           <div class="report-head">
-            <h3 id="report-ship-title">Ship model — repaired clean</h3>
+            <h3 id="report-clean-title">A seam-overlap model — repaired clean</h3>
             <span class="report-badge badge-ok">Repaired</span>
           </div>
-          <p class="report-meta">DnD_-_Ship_2.stl · 24,918 → 24,858 triangles · ~2.1 s · exit 0</p>
+          <p class="report-meta">24,918 → 24,858 triangles · ~2.1 s · exit 0</p>
           <div class="report-lines">
             <p class="r-found">Found 29 self-intersections (blocking) — faces pass through each other.</p>
             <p class="r-fixed">Fixed: resolved 29 self-intersections (rebuilt 4 seam zones).</p>
@@ -1406,12 +1406,12 @@ fettle run workflow.json -o out</code></pre>
           <p class="report-foot">0 intersecting pairs · 0 non-manifold vertices · 3 disconnected pieces left unchanged · 360 thin-wall areas (advisory). The local seam-zone rebuild (<code>remesh_seam_zones</code> ×4) replaced 155 faces with 95 clean faces in 8 components; every result is validated and rolled back on mismatch.</p>
         </article>
 
-        <article class="report" aria-labelledby="report-owl-title">
+        <article class="report" aria-labelledby="report-dense-title">
           <div class="report-head">
-            <h3 id="report-owl-title">Owlbear cub — topology closed, pairs still blocking</h3>
+            <h3 id="report-dense-title">A dense 1.6M-triangle model — topology closed, pairs still blocking</h3>
             <span class="report-badge badge-warn">Partially repaired</span>
           </div>
-          <p class="report-meta">Owlbear_Cub_01_32mm.stl · 1,600,010 triangles · 4 shells · exit 1</p>
+          <p class="report-meta">1,600,010 triangles · 4 shells · exit 1</p>
           <div class="report-lines">
             <p class="r-unfixed">Could not fix: 785 found, 1029 remain after repair (blocking) — intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair.</p>
             <p class="r-result">Result: Partially repaired — 8 found, 7 fixed, 1 remaining (self-intersections). Mesh is watertight but not cleanly printable. Warning: thin walls — thinnest 0.01 mm &lt; 0.8 mm. Note: deep repair stopped after 3 rounds — no further progress: 1029 self-intersections (blocking) remain.</p>
@@ -1420,7 +1420,7 @@ fettle run workflow.json -o out</code></pre>
         </article>
       </div>
 
-      <p class="section-foot">Dense, diffuse overlap cases like the owlbear cub honestly stay partial until the f32-stable solver research lands. Full copy rules and the CLI/JSON reference live in the <a href="https://github.com/sheppe/Fettle/blob/main/docs/user-guide.md">user guide</a>.</p>
+      <p class="section-foot">Dense, diffuse overlap cases like the one above honestly stay partial until the f32-stable solver research lands. Full copy rules and the CLI/JSON reference live in the <a href="https://github.com/sheppe/Fettle/blob/main/docs/user-guide.md">user guide</a>.</p>
     </div>
   </section>
 
@@ -1447,12 +1447,12 @@ fettle run workflow.json -o out</code></pre>
           <p>A deep round is clean only when topology is strictly watertight <em>and</em> checked self-intersections are clean. A no-progress stop appends a <code>Note: deep repair stopped after N rounds …</code> sentence and records <code>deep.stopped</code>; thin-wall advisories stay on closed meshes with residual bowtie pins.</p>
         </li>
         <li>
-          <p class="update-title"><span class="tag">fix15</span>Local seam-zone rebuild makes the ship model clean</p>
-          <p>A gated pass rebuilds small localized overlapping-seam defects from a clean internal reference — gated up to 150,000 triangles and 1–100 pairs in 1–8 localized clusters, validated and rolled back on mismatch. The ship model now reaches <code>Repaired</code>: 24,858 tris, 0 intersecting pairs, ~2.1 s.</p>
+          <p class="update-title"><span class="tag">fix15</span>Local seam-zone rebuild makes small seam defects clean</p>
+          <p>A gated pass rebuilds small localized overlapping-seam defects from a clean internal reference — gated up to 150,000 triangles and 1–100 pairs in 1–8 localized clusters, validated and rolled back on mismatch. A 24,918-triangle model now reaches <code>Repaired</code>: 24,858 tris, 0 intersecting pairs, ~2.1 s.</p>
         </li>
         <li>
           <p class="update-title"><span class="tag">fix16</span>Deep bowtie completion closes topology, reports pairs</p>
-          <p>At deep finalization, remaining bowtie vertices are split under a strict-topology gate. On the owlbear cub, non-manifold vertices go 24 → 0 and topology closes, while 1,029 intersecting pairs remain blocking and disclosed. A new honest selection summary reads <code>Repair: "{name}" — 1 issue remaining (self-intersection)</code>.</p>
+          <p>At deep finalization, remaining bowtie vertices are split under a strict-topology gate. On a 1.6M-triangle model, non-manifold vertices go 24 → 0 and topology closes, while 1,029 intersecting pairs remain blocking and disclosed. A new honest selection summary reads <code>Repair: "{name}" — 1 issue remaining (self-intersection)</code>.</p>
         </li>
         <li>
           <p class="update-title"><span class="tag">UI</span>Dialogs scroll, footers stay fixed</p>
@@ -1559,7 +1559,7 @@ make build &amp;&amp; make run</code></pre>
         </article>
         <article class="faq-item">
           <h3>Why does a dense model still say “Partially repaired”?</h3>
-          <p>Because intersecting pairs are still there. Dense, diffuse overlaps — like the 1.6M-triangle owlbear cub with 1,029 blocking pairs — stay partial until the f32-stable solver research lands. Fettle closes what it can and keeps the residual count in the report; it never calls the mesh clean.</p>
+          <p>Because intersecting pairs are still there. Dense, diffuse overlaps — like the 1.6M-triangle model above with 1,029 blocking pairs — stay partial until the f32-stable solver research lands. Fettle closes what it can and keeps the residual count in the report; it never calls the mesh clean.</p>
         </article>
         <article class="faq-item">
           <h3>What about macOS and Windows?</h3>
