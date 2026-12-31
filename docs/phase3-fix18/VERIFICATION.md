@@ -1,7 +1,8 @@
 # Phase 3.8-fix 11 (phase3-fix18) — independent verification: bench G2 1M/2M regression fix (CI-BENCH-1)
 
 **Status: PASS at code pin `0f44e4c` (pushed head `0dc0f79`, CI run 53024671780 bench job
-SUCCESS) with one open P2 finding (F18-1, diagnostics hygiene) and 0 open P0/P1.**
+SUCCESS); F18-1 P2 found in R2 is CLOSED by the R2c delta (`eeb249f`, head `5e26af9`, CI run
+53026784926 — see §R2c). 0 open P0/P1/P2.**
 Independent, read-only verification of the Route A/C1 fix per `docs/phase3-fix18/PLAN.md`
 (D-F18-1…10), `REPRO.md`, `ENGINEER_R2_REPORT.md` and the `TEAM_LOG.md` ruling (Route A/C1;
 no threshold changes).
@@ -234,3 +235,46 @@ conclusion not final, bench result unaffected; (3) the >2M-triangle unchecked br
 by unit test + static audit only (no >2M CLI artifact); (4) hosted-runner perf variance remains
 inherent, now with ~25–35% margin (CI 27.8% / 27.6%; own 24.9% / 28.7%); (5) local clean-worktree
 `check_docs` needs the untracked `corpus/3mf-samples/MANIFEST.md` copied in (26/27 → 27/27).
+
+## R2c — F18-1 re-verification (delta at `eeb249f`; pushed head `5e26af9`)
+
+**Status: PASS — F18-1 CLOSED.** Scoped re-check of `eeb249f` (`fix(bench): keep selftest
+fixture annotations out of CI log (F18-1)`; 2 files: `scripts/bench-ci-summary.py` +110/−50,
+`docs/phase3-fix18/ENGINEER_R2_REPORT.md` +4; nothing else) and the CI run on the pushed head.
+
+- **Diff audit:** three hunks only — `run_file(log_path, exit_code, *, emit_annotations=True)`
+  (new keyword-only flag, default True), `if emit_annotations:` guarding the annotation print,
+  and the selftest rewrite (`check(...)` counter, stdout capture + self-assertion). Parsing,
+  formatting and gate logic (`summarize_from_text`, notice/error text) are untouched;
+  `emit_annotations` appears only at the signature (line 193), the print guard (211) and the
+  selftest's `run_file(log, 0, emit_annotations=False)` call (313).
+- **Selftest hygiene (own run):** `python3 scripts/bench-ci-summary.py --selftest` → exit 0,
+  stdout single line `bench-ci-summary selftest: PASS (14 checks)`, stderr 0 bytes; lines
+  starting with `::` = **0**; workflow-command tokens anywhere = 0; `%3A%3A` = 0. The selftest
+  asserts this itself (captures its stdout, fails on any line matching `^\s*(::|%3A%3A)` —
+  the 14th check).
+- **Real-path equivalence (own runs):**
+  - real passing log (`fettle-fix18/tester/bench.out` recorded at `0f44e4c`, exit 0) → helper
+    exit 0, **1 line**: `::notice title=fettle-bench::VERDICT: PASS (exit 0)%0A…` (same
+    single-line escaped format with VERDICT + gate lines + G2 medians).
+  - synthetic failing log (rc 1) → helper exit 0, **3 lines**: `::error title=fettle-bench
+    verdict::VERDICT: FAIL (exit 1)…` + `::error title=fettle-bench gate::G2 Perf p50 @ 1M
+    tris FAIL 6109.2 ms …` + `… @ 2M tris FAIL 12177.9 ms …` — unchanged from R2.
+- **CI evidence — run 53026784926** (head `5e26af9`, read 19:41–19:43Z):
+  - **offline synthetic bench regression gate (job 164193145947): SUCCESS** (completed
+    19:41:37Z), all steps success, incl. `Self-test bench summary helper` (prints
+    `selftest: PASS (14 checks)`, no `::` lines) and the bench run.
+  - **Annotations on the bench job: exactly 1** — `notice | fettle-bench` = the real gate
+    summary: `VERDICT: PASS (exit 0)`, G1 310/310, **G2 1M 3890.7 ms** (22.2% under 5,000) /
+    **2M 7836.4 ms** (21.6% under 10,000) / 5M 9486.7 ms, G3 30/30, G4, P1-B 310/310, G2 buckets
+    100k 292.1 / 1M 3890.7 / 2M 7836.4 / 5M 9486.7 ms. **No fixture annotation:** 3354.3,
+    6794.5, 7589.4, 284.4 all absent from the message.
+  - Other jobs at 19:43:34Z: ubuntu-latest success (19:41:50Z), fuzz smoke success
+    (19:41:28Z), windows-latest in_progress, **macos-latest queued** — run-level conclusion
+    not final at report time (previous run's macOS job 164186103448 was cancelled after
+    ~15 min queued; runner availability infra, not a test failure). The bench job and its
+    annotation result are complete.
+- **Verdict:** F18-1 **CLOSED** — the selftest no longer emits workflow-command lines, the only
+  public bench annotation on the pushed head is the single real `::notice::` gate summary, and
+  the real-pass / fail paths produce the same output as before the diff. **0 open P0/P1/P2**;
+  phase3-fix18 remains **PASS** (code pin `0f44e4c` + F18-1 delta `eeb249f`).
