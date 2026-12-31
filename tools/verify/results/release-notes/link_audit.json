@@ -1,0 +1,55 @@
+{
+ "root": "/home/sheppe/.hermes/cache/scratch/fettle-release-notes/verify-0e50e12",
+ "files": {
+  "README.md": {
+   "links": 43,
+   "relative": 38,
+   "external": 4,
+   "internal": 1,
+   "ok": 39,
+   "broken": []
+  },
+  "CHANGELOG.md": {
+   "links": 1,
+   "relative": 0,
+   "external": 1,
+   "internal": 0,
+   "ok": 0,
+   "broken": []
+  },
+  "docs/user-guide.md": {
+   "links": 10,
+   "relative": 9,
+   "external": 0,
+   "internal": 1,
+   "ok": 10,
+   "broken": []
+  },
+  "docs/releases/v1.0.0.md": {
+   "links": 14,
+   "relative": 11,
+   "external": 3,
+   "internal": 0,
+   "ok": 11,
+   "broken": []
+  },
+  "docs/development.md": {
+   "links": 45,
+   "relative": 45,
+   "external": 0,
+   "internal": 0,
+   "ok": 45,
+   "broken": []
+  }
+ },
+ "totals": {
+  "links": 113,
+  "relative": 103,
+  "external": 8,
+  "internal_anchor": 2,
+  "ok": 105,
+  "broken": 0
+ },
+ "broken": [],
+ "verdict": "PASS"
+}
