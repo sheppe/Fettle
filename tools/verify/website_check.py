@@ -21,7 +21,8 @@ Groups (PLAN D-WEB-1..7, brief WEB-T4):
                                   ko-fi; target=_blank rel=noopener; internal anchors
   F README/CHANGELOG/FUNDING/Pages  README lines/sections, CHANGELOG bullet, FUNDING.yml,
                                   pages.yml trigger/permissions/concurrency/job/steps
-  G hygiene / scope               git diff e74d2ea..HEAD -- crates empty; check_docs 27/27;
+  G hygiene / scope               git diff SCOPE_BASE..HEAD -- crates empty (SCOPE_BASE =
+                                  fix17 code pin d2a14d5, re-baselined per O-1); check_docs 27/27;
                                   SPDX 111/111; site files type/size (< 1.5 MB); docs/website
 
 Usage: python3 tools/verify/website_check.py [--json PATH] [--repo ROOT] [--quiet]
@@ -48,7 +49,11 @@ CANONICAL = BASE_URL
 OG_IMAGE = BASE_URL + "assets/hero.png"
 KO_FI = "https://ko-fi.com/sheppe"
 REPO_URL = "https://github.com/sheppe/Fettle"
-SCOPE_BASE = "e74d2ea"
+# Scope baseline for the G-group crates assertions ("no crates changes since the latest
+# code pin"). Re-baselined per O-1 / phase3-fix17 (CI-WIN-1): the original website-phase
+# baseline e74d2ea predated the fix17 test-only crates/app commit, so the scope diff now
+# starts at the fix17 code pin (test-only; no production change).
+SCOPE_BASE = "d2a14d5"
 EXPECTED_ASSETS = ["favicon-16.png", "favicon-32.png", "hero.png", "logo-lockup-dark.svg",
                    "workflow.png"]
 MAX_SITE_BYTES = 1_500_000  # < 1.5 MB (brief: assert < 1.5 MB)
