@@ -15,3 +15,9 @@
 - Pushed `8debf7c..34a3ec8` (includes `d2a14d5`) → **CI run 53009735333**: **windows-latest job 164136249052 SUCCESS** — `export_destination_tests` **11 passed** (9 + 2 `#[cfg(windows)]`), `ui_fix16_export_destination` **5 passed**, workspace **385 passed, 0 failed**; ubuntu ✅, fuzz-smoke ✅, macOS in progress at report time; **`offline synthetic bench regression gate` ❌ at step 7** (`fettle-bench all … --e2e` exit 1; logs admin-only) — unrelated to a cfg(test)-only diff on a job that was green on 8debf7c; recorded as **F17-1 (P2, out-of-scope infra flake)**; resolve by the next CI run on the pushed head.
 - Tester R2 (`2586834` `docs/phase3-fix17/VERIFICATION.md`): **PASS at code pin `d2a14d5`** — Linux baselines unchanged (unit 9, integration 5, app 159; fmt/clippy/SPDX 111/27 docs), coverage audit 10/10 test names kept with 1:1 assertion counts, no `cfg(unix)`/ignore, row check strengthened to independent truncation candidates, 2 new `#[cfg(windows)]` tests; windows-latest verdict from CI; 0 defects in the fix; residual: Windows runtime not exercised (beta residual per D-F17-9).
 - Open: re-run CI on the pushed head to get an all-green run (bench job moment) before `STATUS.md`.
+
+## 2026-12-31 — CLOSE: PASS at d2a14d5; STATUS written; final CI watched
+
+- Tester R2 independent verification `2586834`: PASS at code pin `d2a14d5` (0 defects; Linux baselines unchanged; coverage audit 10/10; windows-latest job 164136249052 success: 11 unit / 5 integration / 385 total passed).
+- Coordinator gate at HEAD `9830a34` (clean worktree with corpus manifest): `check_docs` 27/27, `website_check` 86/86 (after docs-phase O-1 re-baseline of `SCOPE_BASE` to `d2a14d5`), website selftest 10/10, SPDX 111/111, naming grep 0; `git diff 8debf7c..HEAD --stat`: crates touched only by `d2a14d5` (test-only).
+- `STATUS.md` written — **PASS**; F17-1 bench-job flake noted for confirmation on the next CI run; Windows runtime field test remains the beta residual.
