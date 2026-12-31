@@ -738,6 +738,30 @@ pub(crate) fn repair_with_deadline(
     repair_with_control_impl(input, opts, progress, &ctl)
 }
 
+/// Final repair diagnostics: when no pass touched the welded mesh since the
+/// pre-diagnose, mirror `pre` instead of re-running the expensive topology +
+/// self-intersection diagnostic (CI-BENCH-1 / D-F18-2). The two report-owned
+/// fields are always applied here exactly as the recomputed path did, so
+/// `post` is field-identical either way.
+fn repair_post_diagnostics(
+    mesh: &Mesh,
+    pre: &Diagnostics,
+    mesh_dirty: bool,
+    ctl: &RepairControl<'_>,
+    diag_opts: &fettle_geom::DiagnoseOptions,
+) -> Result<Diagnostics, RepairStop> {
+    let mut post = if mesh_dirty {
+        topology::diagnose_welded_polled(mesh, ctl, diag_opts)?
+    } else {
+        ctl.poll()?;
+        pre.clone()
+    };
+    ctl.poll()?;
+    post.input_vertices = mesh.positions.len();
+    post.loose_vertices = 0;
+    Ok(post)
+}
+
 fn repair_with_control_impl(
     input: &Mesh,
     opts: &RepairOptions,
@@ -768,6 +792,9 @@ fn repair_with_control_impl(
     };
     let mut actions: Vec<RepairItem> = Vec::new();
     let mut warnings: Vec<String> = Vec::new();
+    // True only when a pass actually changed the welded mesh; gates the
+    // post-diagnose reuse below (CI-BENCH-1).
+    let mut mesh_dirty = false;
     if let Some(w) = &pre.unit_warning {
         warnings.push(w.clone());
     }
@@ -782,6 +809,7 @@ fn repair_with_control_impl(
     let mut seam_clusters = 0usize;
     if let Some(seam_out) = seam_result {
         mesh = seam_out.mesh;
+        mesh_dirty = true;
         seam_clusters = seam_out.clusters;
         actions.push(item(
             "remesh_seam_zones",
@@ -823,6 +851,7 @@ fn repair_with_control_impl(
             ctl.poll()?;
             if merged > 0 {
                 mesh = m2;
+                mesh_dirty = true;
                 tolerance_merged = merged;
                 actions.push(item(
                     "weld_near_vertices",
@@ -863,6 +892,7 @@ fn repair_with_control_impl(
     mesh.tris = kept_tris;
     let removed_degen = before_degen - mesh.tris.len();
     if removed_degen > 0 {
+        mesh_dirty = true;
         actions.push(item(
             "remove_degenerate_triangles",
             removed_degen,
@@ -899,6 +929,7 @@ fn repair_with_control_impl(
         mesh.tris = kept;
         removed_dup = before_dup - mesh.tris.len();
         if removed_dup > 0 {
+            mesh_dirty = true;
             actions.push(item(
                 "remove_duplicate_faces",
                 removed_dup,
@@ -915,6 +946,7 @@ fn repair_with_control_impl(
         0
     };
     if removed_nm > 0 {
+        mesh_dirty = true;
         actions.push(item(
             "remove_nonmanifold_faces",
             removed_nm,
@@ -941,6 +973,7 @@ fn repair_with_control_impl(
             fettle_geom::OrientStats::default()
         };
     if orient.faces_flipped > 0 {
+        mesh_dirty = true;
         actions.push(item(
             "reorient_faces",
             orient.faces_flipped,
@@ -976,6 +1009,7 @@ fn repair_with_control_impl(
         0
     };
     if removed_dangling > 0 {
+        mesh_dirty = true;
         actions.push(item(
             "remove_dangling_faces",
             removed_dangling,
@@ -1088,6 +1122,7 @@ fn repair_with_control_impl(
         filled_loops = filled;
         filled_tris_added = added;
         if filled > 0 {
+            mesh_dirty = true;
             actions.push(item(
                 "fill_holes",
                 filled,
@@ -1127,6 +1162,7 @@ fn repair_with_control_impl(
         0
     };
     if split > 0 {
+        mesh_dirty = true;
         actions.push(item(
             "split_bowtie_vertices",
             split,
@@ -1154,6 +1190,7 @@ fn repair_with_control_impl(
         0
     };
     if pinch_splits > 0 {
+        mesh_dirty = true;
         actions.push(item(
             "split_pinch_vertices",
             pinch_splits,
@@ -1182,6 +1219,7 @@ fn repair_with_control_impl(
         fettle_geom::OrientStats::default()
     };
     if orient_after.faces_flipped > 0 {
+        mesh_dirty = true;
         actions.push(item(
             "reorient_faces",
             orient_after.faces_flipped,
@@ -1208,6 +1246,7 @@ fn repair_with_control_impl(
         fettle_geom::NormalizeStats::default()
     };
     if norm.shells_flipped > 0 {
+        mesh_dirty = true;
         actions.push(item(
             "flip_shells",
             norm.shells_flipped,
@@ -1235,6 +1274,7 @@ fn repair_with_control_impl(
     let mut merge_orient = fettle_geom::OrientStats::default();
     let mut merge_norm = fettle_geom::NormalizeStats::default();
     if merge_groups > 0 {
+        mesh_dirty = true;
         progress("orient_merge");
         merge_orient = orient_consistent(&mut mesh);
         ctl.poll()?;
@@ -1264,10 +1304,7 @@ fn repair_with_control_impl(
 
     // ---- 9. validate + report ----
     progress("validate");
-    let mut post = topology::diagnose_welded_polled(&mesh, ctl, &diag_opts)?;
-    ctl.poll()?;
-    post.input_vertices = mesh.positions.len();
-    post.loose_vertices = 0;
+    let post = repair_post_diagnostics(&mesh, &pre, mesh_dirty, ctl, &diag_opts)?;
     let strict_post = strict_watertight(&post);
 
     let mut kernel_valid = false;
@@ -2861,5 +2898,145 @@ mod tests {
             self_intersection_residual_sentence(785, 1037),
             "Could not fix: 785 found, 1037 remain after repair (blocking) — intersecting triangle pairs changed during repair. Still the mesh is not a clean solid. Try: fix the overlapping faces in a modelling tool or run deep repair."
         );
+    }
+    fn expected_post(input: &Mesh, opts: &RepairOptions) -> Diagnostics {
+        let (welded, _) = weld_exact(input);
+        let cancel = AtomicBool::new(false);
+        let ctl = RepairControl::new(&cancel);
+        let mut want =
+            topology::diagnose_welded_polled(&welded, &ctl, &repair_diagnose_options(opts))
+                .expect("recompute post diagnostics");
+        want.input_vertices = welded.positions.len();
+        want.loose_vertices = 0;
+        want
+    }
+
+    fn assert_same_diagnostics(label: &str, got: &Diagnostics, want: &Diagnostics) {
+        assert_eq!(
+            serde_json::to_value(got).unwrap(),
+            serde_json::to_value(want).unwrap(),
+            "{label}: post diagnostics must be field-identical to recompute"
+        );
+    }
+
+    #[test]
+    fn reused_clean_post_matches_recomputed_including_checked_path() {
+        let input = soup(&box_mesh(Vec3::ZERO, Vec3::splat(10.0)));
+        let opts = RepairOptions {
+            validate_with_kernel: false,
+            ..Default::default()
+        };
+        let out = repair_with_options(&input, &opts);
+        assert!(
+            out.report.actions_taken.is_empty(),
+            "{:?}",
+            out.report.actions_taken
+        );
+        let want = expected_post(&input, &opts);
+        assert!(want.self_intersections_checked);
+        assert_same_diagnostics("clean checked", &out.report.post, &want);
+        assert!(out.report.post.self_intersections_checked);
+        assert_eq!(out.report.post.input_vertices, 8);
+        assert_eq!(out.report.post.loose_vertices, 0);
+    }
+
+    #[test]
+    fn reused_clean_post_matches_recomputed_on_unchecked_bound() {
+        let input = soup(&box_mesh(Vec3::ZERO, Vec3::splat(10.0)));
+        let opts = RepairOptions {
+            validate_with_kernel: false,
+            self_intersection_max_tris: 1,
+            ..Default::default()
+        };
+        let out = repair_with_options(&input, &opts);
+        assert!(out.report.actions_taken.is_empty());
+        let want = expected_post(&input, &opts);
+        assert!(!want.self_intersections_checked);
+        assert_same_diagnostics("clean unchecked", &out.report.post, &want);
+        assert!(!out.report.post.self_intersections_checked);
+        assert!(
+            out.report
+                .notes
+                .iter()
+                .any(|n| n.code == "self_intersections_unchecked")
+        );
+    }
+
+    #[test]
+    fn reused_post_with_loose_input_vertices_matches_recomputed() {
+        // A loose (unreferenced) input position makes repair emit the
+        // remove_loose_vertices action, but weld_exact already removed it
+        // before pre; the welded mesh is unchanged, so post is reused and
+        // must still report loose_vertices=0 and the welded vertex count.
+        let mut input = soup(&box_mesh(Vec3::ZERO, Vec3::splat(10.0)));
+        input.positions.push(Vec3::new(99.0, 0.0, 0.0));
+        let opts = RepairOptions {
+            validate_with_kernel: false,
+            ..Default::default()
+        };
+        let out = repair_with_options(&input, &opts);
+        assert!(
+            out.report
+                .actions_taken
+                .iter()
+                .any(|a| a.code == "remove_loose_vertices")
+        );
+        assert_eq!(out.report.pre.loose_vertices, 1);
+        assert_eq!(out.report.post.loose_vertices, 0);
+        let want = expected_post(&input, &opts);
+        assert_same_diagnostics("loose input", &out.report.post, &want);
+        assert_eq!(
+            out.report.post.input_vertices,
+            weld_exact(&input).0.positions.len()
+        );
+    }
+
+    #[test]
+    fn repair_post_diagnostics_recomputes_when_mesh_dirty() {
+        let mesh = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+        let cancel = AtomicBool::new(false);
+        let ctl = RepairControl::new(&cancel);
+        let opts = repair_diagnose_options(&RepairOptions::default());
+        let pre = topology::diagnose_welded_polled(&mesh, &ctl, &opts).unwrap();
+        assert_eq!(pre.boundary_edges, 0);
+        let reused = repair_post_diagnostics(&mesh, &pre, false, &ctl, &opts).unwrap();
+        assert_same_diagnostics("reused helper", &reused, &pre);
+        let mut changed = mesh;
+        changed.tris.pop();
+        let recomputed = repair_post_diagnostics(&changed, &pre, true, &ctl, &opts).unwrap();
+        assert!(recomputed.boundary_edges > 0);
+        assert_ne!(
+            serde_json::to_value(&recomputed).unwrap(),
+            serde_json::to_value(&pre).unwrap()
+        );
+    }
+
+    #[test]
+    fn changed_repairs_recompute_post_instead_of_reusing_pre() {
+        // Fill path: pre sees an open boundary; post must see it closed.
+        let mut open = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+        open.tris.remove(1);
+        let out = repair(&soup(&open));
+        assert!(
+            out.report
+                .actions_taken
+                .iter()
+                .any(|a| a.code == "fill_holes")
+        );
+        assert!(out.report.pre.boundary_edges > 0);
+        assert_eq!(out.report.post.boundary_edges, 0);
+
+        // Orientation path: pre sees inconsistent winding; post must see 0.
+        let mut flipped = box_mesh(Vec3::ZERO, Vec3::splat(10.0));
+        flipped.tris[0].swap(1, 2);
+        let out = repair(&soup(&flipped));
+        assert!(
+            out.report
+                .actions_taken
+                .iter()
+                .any(|a| a.code == "reorient_faces")
+        );
+        assert!(out.report.pre.inconsistent_edges > 0);
+        assert_eq!(out.report.post.inconsistent_edges, 0);
     }
 }
