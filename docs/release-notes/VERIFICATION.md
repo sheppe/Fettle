@@ -171,5 +171,23 @@ Residual notes: the live site was verified in the website phase (tester R2 PASS 
 `8345469`, coordinator live check after push per D-WEB-7) and re-probed here (`200`); the
 Windows/macOS CI evidence belongs to phase3-fix17; writer R1b/R1c scope is the two
 `docs/development.md` lines only (verified by diff); clean worktrees under
-`~/.hermes/cache/scratch/fettle-release-notes/` can be removed by the coordinator
-(`git worktree remove`).
+`~/.hermes/cache/scratch/fettle-release-notes/` were removed after use.
+
+## 9. O-1 resolution (coordinator ruling GO)
+
+- **Change:** `tools/verify/website_check.py` `SCOPE_BASE` re-baselined from `e74d2ea`
+  (website-phase baseline) to **`d2a14d5`** (the phase3-fix17 code pin, CI-WIN-1), with a
+  comment recording the reason (fix17 test-only `crates/app` commit landed after the
+  website phase). `G.no_crates_change` / `G.crates_tree_clean` logic and all other checks
+  are unchanged — the check keeps its meaning ("no `crates` changes since the latest code
+  pin") and is not weakened or removed.
+- **Verification** at the live tree (HEAD `7139692`, clean, above tester `a918d64`):
+  `python3 tools/verify/website_check.py` → `WEBSITE_CHECK PASS — 86/86 checks passed`
+  (selftest: `WEBSITE_CHECK SELFTEST OK — 10/10 cases`); `python3
+  tools/verify/phase4/check_docs.py` → `DOCS CHECK: PASS — 27/27 checks`; `python3
+  scripts/check-license-headers.py` → `RESULT: PASS — 111/111 files with SPDX, 0 missing`.
+  The checker run rewrote `tools/verify/results/website/r2/website_check.json`; that file
+  was restored (`git restore`) and is not part of this commit.
+- **Commit:** `024a7d4` — `test(verify): re-baseline website_check crates scope to fix17 code pin d2a14d5 (O-1)` (paths: `tools/verify/website_check.py`; this O-1 note was added in the follow-up docs commit).
+- **O-1 closed:** the website checker is green at HEAD again with the check intact; no
+  docs-refresh change was needed.
