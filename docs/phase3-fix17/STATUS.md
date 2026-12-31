@@ -6,7 +6,7 @@
 
 - **Code pin `d2a14d5`** — `fix(app): make export-destination tests portable to Windows (CI-WIN-T1/T2)`; pushed as part of `34a3ec8`.
 - **Change surface:** `crates/app/src/lib.rs` — one hunk inside `#[cfg(test)] mod export_destination_tests` (no production lines); `crates/app/tests/ui_fix16_export_destination.rs` (platform-native temp root, native expectations, independent truncation-label helper); `docs/phase3-fix17/ENGINEER_REPORT.md`. No new dependencies, no engine/CLI/resolver change.
-- **CI run 53009735333 on `34a3ec8`:**
+- **CI run 53009735333 on `34a3ec8` (re-confirmed on `3c74ac1`, run 53011905373: ubuntu/windows/macos/fuzz all ✅, bench ❌ F17-1):**
   - `fmt, clippy, test, layers, license (ubuntu-latest)` ✅
   - **`fmt, clippy, test, layers, license (windows-latest)` ✅** — `export_destination_tests` **11 passed** (9 + 2 new `#[cfg(windows)]`), `ui_fix16_export_destination` **5 passed**, workspace **385 passed, 0 failed**
   - `fmt, clippy, test, layers, license (macos-latest)` ✅
@@ -27,6 +27,6 @@
 
 ## Residual / follow-ups
 
-- **F17-1 (P2, infra/out-of-scope):** `offline synthetic bench regression gate` job failed at step 7 in run 53009735333 on a `cfg(test)`-only diff (job was green on `8debf7c`); confirm it is hosted-runner flake on the next CI run, otherwise investigate separately from this phase.
+- **F17-1 (P2, pre-existing CI flake, out of scope):** the `offline synthetic bench regression gate` job fails at step 7 (`fettle-bench all … --e2e`) intermittently on the hosted runner — it failed on 6 of the last 7 CI runs (incl. docs-only and pre-phase commits: `e74d2ea`, `62d8708`, `1489799`, `550abcd`, `dfa2e1f`, `752725c`, `34a3ec8`, `3c74ac1`) and passed on `8debf7c`. It is not caused by this diff (`cfg(test)`-only; release binaries unchanged) and is recorded as a separate follow-up (local reproduction / tighter gate or job quarantine).
 - **Windows runtime field test remains the recorded beta residual** (D-F17-9): a green CI job proves the tests compile and pass on Windows; it does not replace the beta's real-Windows runtime check.
 - `website_check.py`'s G-group crates-scope baseline was re-baselined to `d2a14d5` under the docs phase's O-1 (`024a7d4`) so the checker stays green at HEAD.

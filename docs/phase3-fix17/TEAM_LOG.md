@@ -21,3 +21,5 @@
 - Tester R2 independent verification `2586834`: PASS at code pin `d2a14d5` (0 defects; Linux baselines unchanged; coverage audit 10/10; windows-latest job 164136249052 success: 11 unit / 5 integration / 385 total passed).
 - Coordinator gate at HEAD `9830a34` (clean worktree with corpus manifest): `check_docs` 27/27, `website_check` 86/86 (after docs-phase O-1 re-baseline of `SCOPE_BASE` to `d2a14d5`), website selftest 10/10, SPDX 111/111, naming grep 0; `git diff 8debf7c..HEAD --stat`: crates touched only by `d2a14d5` (test-only).
 - `STATUS.md` written — **PASS**; F17-1 bench-job flake noted for confirmation on the next CI run; Windows runtime field test remains the beta residual.
+
+- **Final CI confirmation on pushed head `3c74ac1` (run `53011905373`):** ubuntu ✅, **windows ✅**, macos ✅, fuzz ✅; only `offline synthetic bench regression gate` ❌ (same step 7). History check: the bench job failed on 6 of the last 7 CI runs across docs-only and earlier commits (passed on `8debf7c`) → **F17-1 is a pre-existing hosted-runner bench-gate flake, not caused by this phase's test-only diff**; left as a recorded follow-up. Phase stays PASS at `d2a14d5`; STATUS updated.
